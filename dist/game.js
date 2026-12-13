@@ -469,7 +469,7 @@ function summary(){
   const last=at===lessons.length-1,done=data.done.length===lessons.length
   const codeBlock='<pre>'+esc(report[tab].code)+'</pre>'
   dialog(done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>'+esc(lesson.outro)+'</p><div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
-    codeBlock+actionBar(textBtn('close','留在本关'),primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success')
+    codeBlock+actionBar(textBtn('close','留在本关'),primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
 const progress=(start=0,n=lessons.length)=>data.done.filter(i=>i>=start&&i<start+n).length
 function mapRows(j,expanded){
@@ -527,7 +527,7 @@ function preface(){
   dialog('前言 · '+esc(lesson.name),illustration(lesson.config.introFigure)+'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
     (note?'<p class="sub">'+esc(note)+'</p>':'')+
     '<p class="intro-target"><b>任务</b>　'+esc(lesson.task)+'</p>'+
-    actionBar(textBtn('book','百科','book'),primary('close','开始拼装')),'reading preface-sheet')
+    actionBar(textBtn('book','百科','book'),primary('close','开始拼装')),'reading bottom-sheet')
 }
 function book(){
   const entries=[lesson,...lessons.filter(l=>l!==lesson)].map(l=>l.config.encyclopedia).filter(Boolean)

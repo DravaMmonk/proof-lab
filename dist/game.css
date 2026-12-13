@@ -429,14 +429,18 @@ textarea{height:144px;font-family:var(--mono)}
 .preface-figure em{font:700 1.2rem var(--mono);color:var(--play-link)}
 .preface-figure figcaption{margin:10px 0 0;text-align:center;font-size:.9rem;color:var(--play-link);font-weight:650}
 @media(orientation:portrait) and (max-width:1024px){
- :root dialog.play-dialog.preface-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,620px);max-height:91dvh;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
- .preface-sheet>div>section{padding:15px 16px 20px}
- .preface-sheet .dialog-actions{justify-content:space-between;margin-top:16px}
- .preface-sheet .intro-target{margin-top:14px}
+ :root dialog.play-dialog.bottom-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,620px);max-height:91dvh;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+ .bottom-sheet>div>section{padding:15px 16px 20px}
+ .bottom-sheet .dialog-actions{justify-content:space-between;margin-top:16px}
+ .bottom-sheet .intro-target{margin-top:14px}
+ .success.bottom-sheet .won>svg{max-height:16dvh;width:100%;margin-bottom:4px}
+ .success.bottom-sheet pre{max-height:20dvh;overflow:auto;margin:12px 0 0;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+ .success.bottom-sheet .dialog-actions{gap:6px;flex-wrap:nowrap}
+ .success.bottom-sheet .dialog-actions .btn{padding-inline:10px}
 }
 @media(orientation:portrait) and (max-width:1024px) and (prefers-reduced-motion:no-preference){
- :root dialog.preface-sheet[open]{animation:sheet-up .24s ease-out}
- :root dialog.preface-sheet[open]>div{animation:none}
+ :root dialog.bottom-sheet[open]{animation:sheet-up .24s ease-out}
+ :root dialog.bottom-sheet[open]>div{animation:none}
 }
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(max-width:360px){
