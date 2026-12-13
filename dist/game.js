@@ -26,7 +26,7 @@ try{
 }
 const {lessons,chapters,number}=course
 const key='qed.terms.v2'
-let data={at:0,done:[],sets:{},theme:'cartoon',wire:0,wiresFront:true,open:false}
+let data={at:0,done:[],sets:{},theme:'cartoon',wiresFront:true,open:false}
 try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
 // Store progress using the stable level ID so changing order never changes the saved puzzle.
 const locate=id=>lessons.findIndex(l=>l.id===id)
@@ -94,7 +94,6 @@ function tools(){
   $('tools').innerHTML='<div class="board-corner">'+btn('slots','切换方案',null,'slots-toggle','',icon('slots',18)+'<span>'+esc(slot().name)+'</span>'+icon('down',15))+'</div>'+
     '<div class="board-zoom">'+textBtn('clear','清空工作台','delete','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',undo.length?'':'disabled')+
     textBtn('redo','重做','redo','',redo.length?'':'disabled')+'<i class="sep"></i>'+
-    btn('wire',['隐藏输入连线','隐藏所有连线','显示全部连线'][data.wire],data.wire?'hidden':'eye','','aria-pressed="'+!!data.wire+'"','<span>连线显隐</span>')+
     btn('layer',data.wiresFront?'将接线移到元件下方':'将接线移到元件上方',data.wiresFront?'wireFront':'wireBack','','','<span>接线图层</span>')+
     (phone?'':'<i class="sep"></i>'+btn('minus','缩小','minus')+'<output id="zoom">'+Math.round(camera.z*100)+'%</output>'+btn('plus','放大','plus'))+
     textBtn('fit',phone?'回到画布顶部':'适配画布','fit','')+'</div>'
@@ -273,7 +272,6 @@ function draw(ghost=null,hover=''){
   for(const [input,output] of pairs){
     const active=hover===output||hover===input||port===output||port===input
     if(active){lit.add(input);lit.add(output)}
-    if(data.wire===2||data.wire===1&&output.startsWith('s'))continue
     const from=point(output),to=point(input),d=curve(from,to,data.wiresFront)
     const fail=checked&&input.startsWith('t')&&!report[tab].results[+input[1]].pass
     const c=fail?'var(--fail)':'var(--w'+tone(output)+')'
@@ -374,7 +372,6 @@ function pick(k){
     if(loop(board.links,src,nodeOf(input))){blockedWire=true;cue('blocked');return}
     const next=structuredClone(board);next.links[input]=src
     edit(next);cue('connect')
-    if(data.wire!==0)toast('当前有连线已隐藏，可用眼睛图标切换。')
   }
   refresh()
 }
@@ -529,7 +526,7 @@ function settings(){
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
-    ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。眼睛按钮单独控制接线的显示与隐藏。'],
+    ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
     ['tray','取用元件','需要推理的关卡会出现元件托盘。点元件自动放置，或拖到空位。点「＋」查看规则。选中元件可查看详情或删除。'],
     ['fit','移动画布','拖动元件来整理布局。横屏拖动空白处平移，用滚轮或双指缩放，点四角图标适配画布。竖屏上下滑动空白处查看画布，点四角图标回到顶部。左下角的文档按钮可以切换任务。'],
     ['scroll','查看前言','点任务旁的卷轴重读本关的概念、例子和拼装说明。点书本打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
@@ -729,7 +726,6 @@ function action(act,el){
       toast(data.wiresFront?'接线在元件上方':'接线在元件下方')
       break
     }
-    case 'wire':data.wire=(data.wire+1)%3;tools();draw();save();toast(['显示全部连线','已隐藏输入连线','已隐藏所有连线'][data.wire]);break
     case 'add':add(k);break
     case 'parts':catalog();break
     case 'put':closeAll();add(k);break
