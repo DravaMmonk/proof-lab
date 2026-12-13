@@ -18,18 +18,11 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "设想一条“加一”的规则。无论输入是 3 还是 30，规则都可以写成 `fun (n : Nat) => n + 1`。这里 n 是给任意输入取的局部名字，箭头后的表达式称为函数体。",
+      "intro": "函数抽象把一段表达式变成一个函数。画布上，抽象元件接到函数类型后，紫色卡片就会出现，代表这个函数的输入。带问号的字母表示暂时未知的类型。",
       "objective": "构造一个原样返回输入的函数。",
-      "example": "变量的名字只在它所属的范围内有效。",
+      "example": "函数可以在收到具体输入之前就定义好。",
       "context": "(A : Type)",
-      "inputs": [
-        {
-          "id": "s0",
-          "term": "x",
-          "type": "A",
-          "role": "local"
-        }
-      ],
+      "inputs": [],
       "outputs": [
         {
           "id": "t0",
@@ -39,14 +32,7 @@
       "additionalCases": [
         {
           "context": "",
-          "inputs": [
-            {
-              "id": "s0",
-              "term": "n",
-              "type": "Nat",
-              "role": "local"
-            }
-          ],
+          "inputs": [],
           "outputs": [
             {
               "id": "t0",
@@ -60,14 +46,14 @@
           "bind"
         ],
         "recommended": [
-          "bind0"
+          "bind"
         ]
       },
       "initialBoard": {
         "nodes": [
           {
             "id": "p0",
-            "kind": "bind0"
+            "kind": "bind"
           }
         ],
         "links": {},
@@ -77,12 +63,12 @@
       "referenceAnswer": {
         "nodes": [
           {
-            "kind": "bind0",
+            "kind": "bind",
             "id": "p0"
           }
         ],
         "links": {
-          "p0.0": "s0",
+          "p0.0": "l0",
           "t0.0": "p0"
         },
         "uid": 1,
@@ -93,42 +79,42 @@
         "layout": "auto"
       },
       "hints": [
-        "直接输出局部变量只能得到一个值。目标要求的是函数。",
-        "把局部变量接到对应抽象元件的函数体，再把抽象的输出接到目标。"
+        "观察目标箭头两边的类型。抽象元件的输出可以先和目标连接。",
+        "将函数抽象的输出接到目标，再把出现的紫色变量接入函数体。"
       ],
       "outro": "恒等函数常记作 id。它与任意类型匹配的函数复合，都不会改变那个函数的结果。",
       "introFigure": {
         "items": [
           {
-            "icon": "num",
-            "label": "3",
-            "description": "一个输入"
-          },
-          {
             "icon": "type",
-            "label": "n",
-            "description": "局部名称"
+            "label": "String",
+            "description": "输入类型"
           },
           {
-            "icon": "prop",
-            "label": "n + 1",
-            "description": "函数体"
+            "icon": "bind",
+            "label": "s",
+            "description": "输入的名字"
+          },
+          {
+            "icon": "num",
+            "label": "Nat",
+            "description": "结果类型"
           }
         ],
         "links": [
           "·",
           "·"
         ],
-        "caption": "变量的名字只在它所属的范围内有效。"
+        "caption": "求长度的函数具有类型 String → Nat。"
       },
-      "introHeading": "变量的名字和作用范围",
+      "introHeading": "函数抽象",
       "introPages": [
         {
-          "title": "局部名字",
-          "icon": "type",
-          "formula": "x : A",
-          "caption": "这里的 x 代表某个 A 类型的输入。",
-          "body": "数学里写“设 x 为任意自然数”时，并没有指定 x 是几。程序中的局部变量也能扮演这样的角色。它的含义由所在的范围决定。"
+          "title": "给输入起一个名字",
+          "icon": "bind",
+          "formula": "fun (s : String) => s.length",
+          "caption": "s 代表任意一段文字，s.length 是它的长度。",
+          "body": "只要写下输入的名字和计算规则，就可以描述一个函数。这里的 s 代指将来收到的文字，箭头 => 右边的表达式叫作函数体。"
         }
       ]
     }
@@ -136,5 +122,8 @@
   "requires": [
     "01-06"
   ],
-  "teaches": []
+  "teaches": [
+    "abstraction",
+    "named"
+  ]
 }

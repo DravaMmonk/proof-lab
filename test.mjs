@@ -61,8 +61,8 @@ const knownAt=(level,last)=>inventory(lessons,lessons[level],i=>i<=last)
 assert.deepEqual(knownAt(0,0),[])
 assert.deepEqual(knownAt(3,3),[{kind:'app',reason:''}])
 assert.deepEqual(knownAt(0,3),[])
-assert(knownAt(9,24).find(e=>e.kind==='bind').reason)
-assert(knownAt(8,8).some(e=>e.kind==='bind2'&&!e.reason))
+assert.equal(knownAt(9,24).find(e=>e.kind==='bind').reason,'')
+assert(knownAt(8,8).some(e=>e.kind==='bind'&&!e.reason))
 assert.equal(knownAt(lessons.length-1,lessons.length-1).length,Object.keys(parts).length)
 for(const [i,l] of lessons.entries()){
   const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)
@@ -227,12 +227,16 @@ import {escapesScope} from './dist/proof.js'
 import {migrateCircuit,restoreBoard} from './dist/progress.js'
 const atNumber=n=>lessons.find(l=>l.number===n)
 const puzzle=(kinds,links={})=>({nodes:kinds.map((kind,i)=>({id:'p'+i,kind})),uid:kinds.length,links,pos:{}})
-assert.deepEqual(atNumber('3-3').features,{})
-assert.deepEqual(atNumber('3-6').features,{metas:true})
-assert.deepEqual(atNumber('4-3').features,{metas:true,backward:true})
-assert.deepEqual(atNumber('4-4').features,{metas:true,backward:true,scope:true})
+assert.deepEqual(atNumber('1-6').features,{})
+const early={abstraction:true,named:true}
+assert.deepEqual(atNumber('2-1').features,early)
+assert.deepEqual(atNumber('3-3').features,early)
+assert.deepEqual(atNumber('3-6').features,{...early,metas:true})
+assert.deepEqual(atNumber('4-3').features,{...early,metas:true,backward:true})
+assert.deepEqual(atNumber('4-4').features,{...early,metas:true,backward:true,scope:true})
 assert(!validate(puzzle(['pair']),atNumber('1-4')))
-assert(!validate(puzzle(['bind']),atNumber('2-1')))
+assert(validate(puzzle(['bind']),atNumber('2-1')))
+assert(!validate(puzzle(['bind0']),atNumber('2-1')))
 assert(!validate(puzzle(['refl']),atNumber('4-3')))
 assert(!validate(puzzle(['trans']),atNumber('4-5')))
 assert.throws(()=>course([{...lessons[0].config,requires:['no-such-level']}]))
@@ -362,7 +366,7 @@ delete before.links['p1.1']
 assert.equal(infer(before,targetCase('5-2')).ports['p1.1'].type,'x = x')
 assert(!infer(puzzle(['subst'],{'p0.0':'s1','p0.1':'s0','t0.0':'p0'}),targetCase('5-1')).pass)
 const direct=structuredClone(reference('3-3'))
-direct.links['t0.0']='s1'
+direct.links['t0.0']='l1'
 assert(!infer(direct,targetCase('3-3')).pass)
 assert(infer(puzzle(['andSwap'],{'p0.0':'s0','t0.0':'p0'}),{...targetCase('3-4'),goals:['Q ∧ P']}).pass)
 assert.equal(Object.keys(pathState.proofs).length,derived.length)
@@ -375,3 +379,26 @@ assert.equal(infer(primitive,targetCase('5-1')).values.p0.type,'P y')
 const wrongDomain=structuredClone(targetCase('5-7'))
 wrongDomain.given[0].type='Bool → B'
 assert(!infer(reference('5-7'),wrongDomain).pass)
+
+for(const l of lessons)for(const t of l.tasks){
+  assert(!t.tools.some(k=>/^bind\d+$/.test(k)))
+  assert(t.cases.every(c=>c.given.every(v=>!v.local)))
+}
+const identity=atNumber('2-1'),blank=infer(identity.start,identity.cases[0])
+assert.equal(blank.values.p0.type,'?A₁ → ?B₁')
+assert.equal(blank.ports['p0.0'].type,'?B₁')
+for(const [i,c] of identity.cases.entries()){
+  const connected=infer(puzzle(['bind'],{'t0.0':'p0'}),c)
+  assert(!connected.pass)
+  assert.equal(connected.locals.l0.type,i?'Nat':'A')
+  assert.equal(connected.ports['p0.0'].type,connected.locals.l0.type)
+}
+const oldConstant=puzzle(['bind0'],{'p0.0':'s1','t0.0':'p0'})
+oldConstant.pos.phone={s0:[17,0],s1:[26,2]}
+const migratedConstant=migrateCircuit(oldConstant,atNumber('2-2'))
+assert.deepEqual(migratedConstant.pos.phone,{l0:[17,0],s0:[26,2]})
+assert.deepEqual(migrateCircuit(migratedConstant,atNumber('2-2')),migratedConstant)
+assert(atNumber('2-2').cases.every(c=>infer(migratedConstant,c).pass))
+const oldProjection=puzzle(['bind2','bind1','split'],{'p0.0':'s1','p1.0':'p0','p2.0':'s0','p2.1':'p1','t0.0':'p2'})
+assert.deepEqual(migrateCircuit(oldProjection,atNumber('3-3')),reference('3-3'))
+console.log('Early abstraction, typed locals, constant inputs and nested projections passed.')

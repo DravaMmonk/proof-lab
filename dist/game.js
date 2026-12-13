@@ -357,9 +357,9 @@ function terminals(){
 let labels
 function unit(node){
   const {id,kind}=node,d=component(kind,task),v=report[tab].values[id],bad=v.msg&&!v.empty
-  const reverse=lesson.features.backward
+  const reverse=lesson.features.named
   const name=labels.get(id)
-  const preview=bad?'×':!reverse&&(v.empty||(!lesson.features.metas&&v.type?.includes('?')))?'?':v.type||'?'
+  const preview=bad?'×':!reverse&&(v.empty||v.type?.includes('?'))?'?':v.type||'?'
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
   const wide=preview.length>7
   return tile(id,gateFace(d,name,id,preview,bad,v.msg?'':v.term+' : '+v.type),
@@ -369,9 +369,9 @@ function gateFace(d,name,id,preview,bad=false,title=''){
   const portAt=(j,s)=>id?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
     '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
   function premise(s,j){
-    if(!id||!lesson.features.backward)return '<span>'+esc(s)+portAt(j,s)+'</span>'
+    if(!id||!lesson.features.named)return '<span>'+esc(s)+portAt(j,s)+'</span>'
     const p=report[tab].ports[id+'.'+j]
-    const text=p.filled?p.type:p.name+' : '+p.type
+    const text=p.filled||!lesson.features.backward?p.type:p.name+' : '+p.type
     return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+esc(text)+'">'+esc(text)+'</b>'+portAt(j,text)+'</span>'
   }
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
@@ -544,7 +544,7 @@ function pick(k){
     const input=isIn(k)?k:port,src=isIn(k)?port:k
     if(loop(board.links,src,nodeOf(input))){blockedWire=true;cue('blocked');return}
     const next=structuredClone(board);next.links[input]=src
-    if(lesson.features.scope&&escapesScope(next)){
+    if(escapesScope(next)){
       blockedWire='局部变量只能用于所属抽象的函数体。'
       cue('blocked');return
     }
@@ -798,8 +798,9 @@ function introduction(){
     ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。长按画布上的元件也可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
     ['scroll','查看前言','点任务旁的卷轴重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
-    ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示缺少输入。'+(lesson.features.metas?'带名字的问号表示尚待确定的内容。':'')],
+    ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示缺少输入。'+(lesson.features.named?'带名字的问号表示尚待确定的内容。':'')],
     ...(lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会显示待补的项及其类型。继续连接其他元件，子目标会随接线更新。']]:[]),
+    ...(lesson.features.abstraction&&!lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。紫色卡片代表输入，函数体端口显示需要返回的类型。']]:[]),
     ...(lesson.features.scope?[['tray','局部作用域','函数抽象接到函数类型后会生成紫色局部变量。它只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
     ['flag','提交验证','点旗子检查所有案例。通过后，点 ✓ 重看通关小结，点 ＞ 进入下一任务，点 ＜ 回到上一任务。完成本关全部任务后解锁下一关。'],
     ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
@@ -1008,9 +1009,9 @@ function browsePart(el,k){
 }
 function detail(k){
   const d=component(k,task),v=report[tab].values[sel]
-  const premises=lesson.features.backward?d[3].map((_,i)=>{
+  const premises=lesson.features.named?d[3].map((_,i)=>{
     const p=report[tab].ports[sel+'.'+i]
-    return '<p>'+(p.filled?'已有':'待满足')+' '+code(p.name+' : '+p.type)+'</p>'
+    return '<p>'+(p.filled?'已有':'待满足')+' '+code(lesson.features.backward?p.name+' : '+p.type:p.type)+'</p>'
   }).join(''):''
   dialog(esc(labels.get(sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
     origin(k)+premises+(v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(phone?' bottom-sheet':''))

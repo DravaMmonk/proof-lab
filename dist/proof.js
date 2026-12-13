@@ -153,7 +153,8 @@ export function infer(board,task){
   task.given.forEach((v,i)=>source('s'+i,v.term,parse(v.type),v.local))
   const names=new Set(task.given.map(t=>t.term))
   for(const {id,kind} of board.nodes){
-    const inputs=component(kind,task)[3].map((_,i)=>({key:id+'.'+i,ty:type()}))
+    const parameter=kind==='bind'?type():null
+    const inputs=component(kind,task)[3].map((_,i)=>({key:id+'.'+i,ty:parameter?fresh('B'):type()}))
     const d={id,kind,inputs,out:type()}
     defs.set(id,d)
     if(kind==='bind'){
@@ -161,7 +162,7 @@ export function infer(board,task){
       let name='x',index=1
       while(names.has(name)||contextText.split(/\W+/).includes(name))name='x'+sub(++index)
       names.add(name)
-      source(key,name,type(),true)
+      source(key,name,parameter,true)
       d.local=key
       locals[key]={owner:id,name}
     }else if(kind.startsWith('bind'))d.local='s'+kind.slice(4)

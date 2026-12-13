@@ -18,6 +18,7 @@ export const parts = {
   witness: ['存在引入','gold','exists',['见证','证据'],'给出具体的 x : A 和 P x 的证明，得到 ∃ x : A, P x 的证明。','Exists.intro x hx']
 }
 export function component(kind,task) {
+  if(kind==='bind'&&task.features?.abstraction&&!task.features.scope)return ['函数抽象','sky','lambda',['函数体'],'函数的类型确定后，紫色卡片代表它的输入。函数体给出返回值。','fun x => …']
   if(kind==='bind'&&task.features?.scope)return ['函数抽象','sky','lambda',['函数体'],'给定箭头或全称类型后，生成专属的局部变量和函数体子目标。局部变量只能用于这一层抽象内部。','fun x => …']
   if(kind==='bind'||!kind.startsWith('bind'))return parts[kind]
   const [label,tone,art,ports,info]=parts.bind
@@ -31,7 +32,7 @@ export function inventory(lessons,lesson){
   const known=lesson.known||lesson.unlock
   return known.flatMap(k=>k==='bind'&&lesson.local.length?lesson.local:[k]).map(kind=>{
     const reason=!lesson.canAdd?'本关不可添加元件':
-      kind==='bind'&&!lesson.features?.scope?'需要局部变量或局部假设':
+      kind==='bind'&&!lesson.features?.abstraction?'需要先学习函数抽象':
       !lesson.tools.includes(kind)?'本关限制使用':''
     return {kind,reason}
   })
@@ -117,7 +118,7 @@ export function course(configs){
       for(const k of t.unlock)introduced.add(k)
       t.features=features
       t.known=[...introduced]
-      t.tools=t.tools.filter(k=>introduced.has(family(k))&&(k!=='bind'||features.scope))
+      t.tools=t.tools.filter(k=>introduced.has(family(k))&&(k!=='bind'||features.abstraction))
       if(t.tray.some(k=>!t.tools.includes(k)))throw Error('推荐元件尚未引入 '+l.id)
       for(const c of t.cases)c.features=features
     }

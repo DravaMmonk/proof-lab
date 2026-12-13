@@ -18,7 +18,7 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "一本书有 12 章，这个数字只描述这一本书。统计章节数的规则却可以适用于整座图书馆。在类型论中，函数本身也是项，和它在某次输入上产生的值有各自的类型。",
+      "intro": "一本书可以先交给统计程序得到字数，再由估时程序给出阅读时长。把这两条规则连成一条从书到时长的规则，就得到复合函数。",
       "objective": "构造给定两个函数的复合函数。",
       "example": "规则可以反复使用，一次统计只有一个结果。",
       "context": "(A B C : Type)",
@@ -34,12 +34,6 @@
           "term": "g",
           "type": "B → C",
           "role": "given"
-        },
-        {
-          "id": "s2",
-          "term": "x",
-          "type": "A",
-          "role": "local"
         }
       ],
       "outputs": [
@@ -63,12 +57,6 @@
               "term": "g",
               "type": "Bool → String",
               "role": "given"
-            },
-            {
-              "id": "s2",
-              "term": "n",
-              "type": "Nat",
-              "role": "local"
             }
           ],
           "outputs": [
@@ -83,7 +71,7 @@
         "unlock": [],
         "recommended": [
           "app",
-          "bind2"
+          "bind"
         ]
       },
       "initialBoard": {
@@ -103,13 +91,13 @@
             "id": "p1"
           },
           {
-            "kind": "bind2",
+            "kind": "bind",
             "id": "p2"
           }
         ],
         "links": {
           "p0.0": "s0",
-          "p0.1": "s2",
+          "p0.1": "l2",
           "p1.0": "s1",
           "p1.1": "p0",
           "p2.0": "p1",
@@ -123,7 +111,7 @@
         "layout": "auto"
       },
       "hints": [
-        "先用局部变量作为输入，检查第一个函数的结果能否交给第二个函数。",
+        "先把函数抽象接到目标，观察紫色变量可以交给哪个函数。",
         "串联两次「函数应用」，再把最终结果接到抽象元件的函数体。"
       ],
       "outro": "函数复合满足结合律。三个函数的类型相容时，(h ∘ g) ∘ f 和 h ∘ (g ∘ f) 在每个输入上给出相同结果。",
@@ -131,27 +119,27 @@
         "items": [
           {
             "icon": "type",
-            "label": "String → Nat",
-            "description": "规则的类型"
-          },
-          {
-            "icon": "prop",
-            "label": "字数",
-            "description": "统计规则"
+            "label": "书",
+            "description": "起点"
           },
           {
             "icon": "num",
-            "label": "12",
-            "description": "一次统计结果"
+            "label": "字数",
+            "description": "中间结果"
+          },
+          {
+            "icon": "type",
+            "label": "时长",
+            "description": "终点"
           }
         ],
         "links": [
-          "·",
-          "·"
+          "→",
+          "→"
         ],
-        "caption": "规则可以反复使用，一次统计只有一个结果。"
+        "caption": "两条规则通过中间的类型衔接。"
       },
-      "introHeading": "一条规则和一次计算"
+      "introHeading": "前一个结果，后一个输入"
     }
   ],
   "requires": [

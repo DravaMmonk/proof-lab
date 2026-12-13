@@ -18,7 +18,7 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "一个收下两份材料的函数，返回值可能只依赖其中一份。紫色的 u 和 v 是暂时的假设，各自只在相应抽象的函数体内有效。",
+      "intro": "有两个参数的函数可以看成两层函数。每一层都给自己的输入起一个名字。内层可以使用外层的输入，返回值也可以只依赖其中一个参数。",
       "objective": "证明合取的左侧命题。",
       "example": "最外层函数返回的仍是一个函数。",
       "context": "(P Q : Prop)",
@@ -28,18 +28,6 @@
           "term": "h",
           "type": "P ∧ Q",
           "role": "given"
-        },
-        {
-          "id": "s1",
-          "term": "u",
-          "type": "P",
-          "role": "local"
-        },
-        {
-          "id": "s2",
-          "term": "v",
-          "type": "Q",
-          "role": "local"
         }
       ],
       "outputs": [
@@ -57,18 +45,6 @@
               "term": "h",
               "type": "A ∧ B",
               "role": "given"
-            },
-            {
-              "id": "s1",
-              "term": "u",
-              "type": "A",
-              "role": "local"
-            },
-            {
-              "id": "s2",
-              "term": "v",
-              "type": "B",
-              "role": "local"
             }
           ],
           "outputs": [
@@ -82,8 +58,7 @@
       "components": {
         "unlock": [],
         "recommended": [
-          "bind1",
-          "bind2",
+          "bind",
           "split"
         ]
       },
@@ -96,11 +71,11 @@
       "referenceAnswer": {
         "nodes": [
           {
-            "kind": "bind2",
+            "kind": "bind",
             "id": "p0"
           },
           {
-            "kind": "bind1",
+            "kind": "bind",
             "id": "p1"
           },
           {
@@ -109,7 +84,7 @@
           }
         ],
         "links": {
-          "p0.0": "s1",
+          "p0.0": "l1",
           "p1.0": "p0",
           "p2.0": "s0",
           "p2.1": "p1",
@@ -123,8 +98,8 @@
         "layout": "auto"
       },
       "hints": [
-        "需要一条依次接收 u、v 的规则，返回 u。",
-        "把 u 接入抽象 v，再接入抽象 u。用所得函数和 h 做合取消去。"
+        "合取消去需要一条接收两个参数的规则。箭头向右结合，这条规则由两层函数组成。",
+        "将合取接入合取消去。把外层抽象的输出接到处理规则端，内层抽象的输出接到外层函数体。把外层的紫色变量接入内层函数体。"
       ],
       "outro": "投影可以由更一般的消去规则构造。只要返回值类型允许，函数就可以忽略某个参数。",
       "introHeading": "函数可以忽略参数",
@@ -159,18 +134,6 @@
           "term": "h",
           "type": "P ∧ Q",
           "role": "given"
-        },
-        {
-          "id": "s1",
-          "term": "u",
-          "type": "P",
-          "role": "local"
-        },
-        {
-          "id": "s2",
-          "term": "v",
-          "type": "Q",
-          "role": "local"
         }
       ],
       "outputs": [
@@ -188,18 +151,6 @@
               "term": "h",
               "type": "A ∧ B",
               "role": "given"
-            },
-            {
-              "id": "s1",
-              "term": "u",
-              "type": "A",
-              "role": "local"
-            },
-            {
-              "id": "s2",
-              "term": "v",
-              "type": "B",
-              "role": "local"
             }
           ],
           "outputs": [
@@ -213,8 +164,7 @@
       "components": {
         "unlock": [],
         "recommended": [
-          "bind1",
-          "bind2",
+          "bind",
           "split"
         ]
       },
@@ -227,11 +177,11 @@
       "referenceAnswer": {
         "nodes": [
           {
-            "kind": "bind2",
+            "kind": "bind",
             "id": "p0"
           },
           {
-            "kind": "bind1",
+            "kind": "bind",
             "id": "p1"
           },
           {
@@ -240,7 +190,7 @@
           }
         ],
         "links": {
-          "p0.0": "s2",
+          "p0.0": "l0",
           "p1.0": "p0",
           "p2.0": "s0",
           "p2.1": "p1",
@@ -254,8 +204,8 @@
         "layout": "auto"
       },
       "hints": [
-        "这次处理规则需要返回第二个参数。",
-        "把 v 接入抽象 v，再接入抽象 u。将这个函数交给合取消去。"
+        "合取消去需要一条接收两个参数的规则。箭头向右结合，这条规则由两层函数组成。",
+        "将合取接入合取消去。把外层抽象的输出接到处理规则端，内层抽象的输出接到外层函数体。把内层的紫色变量接入内层函数体。"
       ],
       "outro": "投影可以反复使用，同一份合取证据能同时支持多个结论。",
       "introHeading": "两个位置的区别",

@@ -25,12 +25,6 @@
       "inputs": [
         {
           "id": "s0",
-          "term": "x",
-          "type": "A",
-          "role": "local"
-        },
-        {
-          "id": "s1",
           "term": "b",
           "type": "B",
           "role": "given"
@@ -48,12 +42,6 @@
           "inputs": [
             {
               "id": "s0",
-              "term": "n",
-              "type": "Nat",
-              "role": "local"
-            },
-            {
-              "id": "s1",
               "term": "s",
               "type": "String",
               "role": "given"
@@ -70,7 +58,7 @@
       "components": {
         "unlock": [],
         "recommended": [
-          "bind0"
+          "bind"
         ]
       },
       "initialBoard": {
@@ -82,12 +70,12 @@
       "referenceAnswer": {
         "nodes": [
           {
-            "kind": "bind0",
+            "kind": "bind",
             "id": "p0"
           }
         ],
         "links": {
-          "p0.0": "s1",
+          "p0.0": "s0",
           "t0.0": "p0"
         },
         "uid": 1,
@@ -126,7 +114,16 @@
         ],
         "caption": "函数的类型规定输入和输出的种类。"
       },
-      "introHeading": "输入会影响结果吗"
+      "introHeading": "输入会影响结果吗",
+      "introPages": [
+        {
+          "title": "名字从哪里来",
+          "icon": "bind",
+          "formula": "fun x => f x",
+          "caption": "x 由这个函数引入，f 来自外部。",
+          "body": "在这段表达式里，x 是绑定变量，换一个名字时只需把对应的两处一起改掉。f 是自由变量，要从周围的环境中查找它的含义。函数体可以使用外部已有的值。"
+        }
+      ]
     }
   ],
   "requires": [

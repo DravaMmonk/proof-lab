@@ -7,6 +7,10 @@ export function resumeTasks(state,lessons){
   // Earlier saves completed only the original task. Preserve access to later levels.
   state.taskDone??=state.done.map(i=>lessons[i].id)
   state.taskAt??={}
+  for(const level of lessons)for(const t of level.tasks){
+    const key=taskKey(level,t)
+    if(state.proofs?.[key])state.proofs[key]=migrateCircuit(state.proofs[key],t)
+  }
   // A previously completed full proof already discharged the new preparatory exercise.
   for(const i of state.done){
     const level=lessons[i]
@@ -123,18 +127,33 @@ export function aboutGesture(){
   }
 }
 
-// Existing local boards used a fixed s0. Keep their topology and positions
-// while moving the variable under the owning abstraction.
+// Legacy input indexes refer to the old ordering, before removal of the
+// preassigned local cards. A repeated migration must leave new circuits alone.
+const previousLocals={
+  '02-01':[0],'02-02':[0],'02-03':[2],'02-05':[2],
+  '03-project':[1,2],'03-03':[0],'03-06':[0],'04-03':[0],'04-06':[0]
+}
 export function migrateCircuit(board,lesson){
-  if(!lesson.features.scope||lesson.cases[0].given.length||!Array.isArray(board?.nodes))return board
-  if(!board.nodes.some(n=>n?.kind==='bind0')&&!Object.values(board.links||{}).includes('s0'))return board
-  const b=structuredClone(board)
-  let binder=b.nodes.find(n=>n.kind==='bind0')
-  if(!binder){binder={id:'p'+b.uid++,kind:'bind'};b.nodes.push(binder)}
-  for(const n of b.nodes)if(n.kind==='bind0')n.kind='bind'
-  const local='l'+binder.id.slice(1)
-  for(const [k,v] of Object.entries(b.links))if(v==='s0')b.links[k]=local
-  for(const pos of Object.values(b.pos))if(pos.s0){pos[local]=pos.s0;delete pos.s0}
+  const indices=previousLocals[lesson.id]
+  if(!indices||!Array.isArray(board?.nodes)||!board.links||!board.pos)return board
+  if(board.nodes.some(n=>n?.kind==='bind'))return board
+  const count=lesson.cases[0].given.length
+  const refs=new Set([...Object.values(board.links),...Object.values(board.pos).flatMap(p=>Object.keys(p||{}))])
+  if(!board.nodes.some(n=>/^bind\d+$/.test(n?.kind))&&
+    ![...refs].some(id=>/^s\d+$/.test(id)&&+id.slice(1)>=count))return board
+  const b=structuredClone(board),remap={}
+  for(let j=0,next=0;j<indices.length+count;j++){
+    const src='s'+j
+    if(!indices.includes(j)){remap[src]='s'+next++;continue}
+    let binder=b.nodes.find(n=>n?.kind==='bind'+j)
+    if(!binder&&!refs.has(src))continue
+    if(!binder){binder={id:'p'+b.uid++,kind:'bind'};b.nodes.push(binder)}
+    for(const n of b.nodes)if(n?.kind==='bind'+j)n.kind='bind'
+    remap[src]='l'+binder.id.slice(1)
+  }
+  for(const [k,v] of Object.entries(b.links))b.links[k]=remap[v]??v
+  for(const [mode,pos] of Object.entries(b.pos))if(pos)
+    b.pos[mode]=Object.fromEntries(Object.entries(pos).map(([k,v])=>[remap[k]??k,v]))
   return b
 }
 
