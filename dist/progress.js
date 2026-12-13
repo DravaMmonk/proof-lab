@@ -42,3 +42,13 @@ export function applyProgress(state,lessons,current,choice){
   else state.grants=[...new Set([...state.grants,...selected.map(l=>l.id)])]
   return selected.length
 }
+
+// Each About window owns one gesture. Extra taps invalidate the current run.
+export function aboutGesture(){
+  let count=0,last=-Infinity
+  return {
+    tap(now){count=now-last<1500?count+1:1;last=now},
+    interrupt(){count=0},
+    close(now){return count===5&&now>=last&&now-last<=3000}
+  }
+}

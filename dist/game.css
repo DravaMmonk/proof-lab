@@ -696,7 +696,7 @@ textarea{height:144px;font-family:var(--mono)}
 
 :root{--dev-fg:#602799;--dev-bg:#f1e8ff;--dev-edge:#8754bf}
 :root[data-theme=night]{--dev-fg:#ecd9ff;--dev-bg:#37234f;--dev-edge:#bc8bf1}
-:root .play-dialog .dev-control,[data-developer] .volume-btn,[data-developer] .about-icon,
+:root .play-dialog .dev-control,[data-developer] .volume-btn,
 .progress-options label{
   color:var(--dev-fg);background:var(--dev-bg);border:1.5px dashed var(--dev-edge);
   border-radius:11px;box-shadow:0 2px 0 var(--dev-edge)
@@ -708,5 +708,3 @@ textarea{height:144px;font-family:var(--mono)}
 .progress-options input{accent-color:var(--dev-edge)}
 .all-configs{display:inline-flex;align-items:center;text-decoration:none;margin-top:12px}
 .settings-links button:only-child{grid-column:1/-1}
-[data-developer] .about-icon{padding:5px 10px}
-[data-developer] .about [role=status]{color:var(--dev-fg)}

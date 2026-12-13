@@ -1,4 +1,4 @@
-import {actions,targets,applyProgress} from './progress.js'
+import {actions,targets,applyProgress,aboutGesture} from './progress.js'
 import {watchLayout} from './viewport.js'
 import {loadCourse,inventory,component,componentLabels,parts,findEntries} from './lessons.js'
 import {starter,infer,loop,validate} from './proof.js'
@@ -600,18 +600,29 @@ function syncDeveloper(){
   }
 }
 syncDeveloper()
-function tapEmblem(el){
-  const now=performance.now()
-  el.taps=now-el.lastTap<1500?el.taps+1:1
-  el.lastTap=now
-  if(el.taps<5)return
-  el.taps=0
-  data.developer=!data.developer
+function setDeveloper(enabled){
+  if(data.developer===enabled)return
+  data.developer=enabled
   syncDeveloper()
-  el.closest('.about').querySelector('[role=status]').textContent=data.developer?'开发者模式已开启':'开发者模式已关闭'
   save()
-  if(!unlocked(at)){go(0,true);toast('开发者模式已关闭');return}
   render(true)
+}
+function showAbout(){
+  setDeveloper(false)
+  const sequence=aboutGesture()
+  const d=dialog('证明完毕','<div class="about">'+btn('emblem','证明完毕图标',null,'about-icon','data-silent',art)+'<h3>项与类型</h3></div><p>用线路拼出证明项。游戏在浏览器内检查本课程涵盖的类型规则，支持的表达式限于关卡元件。Lean 窗口展示生成的代码，未调用完整的 Lean 内核。</p><p>工作台、场景与音效改编自 DravaMmonk 的 <a href="https://github.com/DravaMmonk/games" target="_blank" rel="noopener">games</a>。本版重新编写了关卡和类型检查逻辑。</p><a href="./LICENSE.txt" target="_blank">查看许可说明</a>')
+  let closedAt
+  d.addEventListener('click',e=>{
+    if(e.target.closest('.about-icon'))sequence.tap(performance.now())
+    else if(e.target!==d&&!e.target.closest('[data-do=close]'))sequence.interrupt()
+  },true)
+  d.addEventListener('beforetoggle',e=>{
+    if(e.newState==='closed')closedAt=performance.now()
+  })
+  d.addEventListener('close',()=>{
+    if(sequence.close(closedAt??performance.now()))setDeveloper(true)
+    else if(!unlocked(at))go(0,true)
+  },{once:true})
 }
 function manageProgress(){
   const chapter=lesson.chapter.title,series=lesson.config.series?.title||'数学基础'
@@ -909,13 +920,13 @@ function action(act,el){
     case 'next':go(at+1);break
     case 'unlock':if(data.developer)manageProgress();break
     case 'apply-progress':if(data.developer)confirmProgress();break
-    case 'emblem':tapEmblem(el);break
+    case 'emblem':break
     case 'resetProgress':dialog('重置通关记录','<p>清除全部通关标记和额外解锁的关卡，回到第一关。所有已保存的方案会保留。</p>'+actionBar(textBtn('close','取消'),primary('resetDone','确认重置')));break
     case 'resetDone':data.done=[];data.grants=[];data.open=false;go(0);break
     case 'settings':settings();break
     case 'preface':preface();break
     case 'guide':introduction();break
-    case 'about':dialog('证明完毕','<div class="about">'+btn('emblem','证明完毕图标',null,'about-icon','data-silent',art)+'<h3>项与类型</h3><span role="status">'+(data.developer?'开发者模式已开启':'')+'</span></div><p>用线路拼出证明项。游戏在浏览器内检查本课程涵盖的类型规则，支持的表达式限于关卡元件。Lean 窗口展示生成的代码，未调用完整的 Lean 内核。</p><p>工作台、场景与音效改编自 DravaMmonk 的 <a href="https://github.com/DravaMmonk/games" target="_blank" rel="noopener">games</a>。本版重新编写了关卡和类型检查逻辑。</p><a href="./LICENSE.txt" target="_blank">查看许可说明</a>');break
+    case 'about':showAbout();break
     case 'restoreSound':restoreAudio();break
     case 'sound':toggleAudio();break
     case 'theme':data.theme=k;document.documentElement.dataset.theme=k;save();all('.play-themes button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
@@ -1148,8 +1159,6 @@ window.addEventListener('blur',stopDrag)
 document.addEventListener('click',e=>{
   if($('screen-notice').open||performance.now()<ignoreClick&&e.detail)return
   const t=e.target,el=t.closest('[data-do]'),jack=t.closest('.port'),card=t.closest('.node')
-  const emblem=topDialog()?.querySelector('.about-icon')
-  if(emblem&&el!==emblem)emblem.taps=0
   if(el){action(el.dataset.do,el);return}
   if(topDialog())return
   if(jack){pick(jack.dataset.port);return}

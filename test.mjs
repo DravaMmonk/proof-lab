@@ -120,3 +120,23 @@ broken.at(-1).config.referenceAnswer.links={}
 assert.throws(()=>applyProgress(state,broken,current,'finishSeries'))
 assert.deepEqual(state,player())
 console.log('All five developer actions, gating, saved answers and failure handling passed.')
+
+import {aboutGesture} from './dist/progress.js'
+for(const count of [0,1,4,5,6,7,10]){
+  const seq=aboutGesture()
+  for(let i=1;i<=count;i++)seq.tap(i*100)
+  assert.equal(seq.close(count*100+100),count===5)
+}
+for(const delay of [0,2999,3000,3001,5000]){
+  const seq=aboutGesture()
+  for(let i=1;i<=5;i++)seq.tap(i*200)
+  assert.equal(seq.close(1000+delay),delay<=3000)
+}
+const interrupted=aboutGesture()
+for(let i=0;i<5;i++)interrupted.tap(i*100)
+interrupted.interrupt()
+assert(!interrupted.close(500))
+const paused=aboutGesture()
+for(const time of [0,100,200,1800,1900])paused.tap(time)
+assert(!paused.close(2000))
+console.log('About gesture count, timeout boundary and interrupted runs passed.')
