@@ -90,11 +90,27 @@ function tools(){
     btn('redo','重做','redo','',redo.length?'':'disabled')+'<i class="sep"></i>'+
     btn('wire',['显示全部连线','隐藏输入连线','隐藏所有连线'][data.wire],data.wire?'hidden':'eye','','aria-pressed="'+!!data.wire+'"')+
     (phone?'':'<i class="sep"></i>'+btn('minus','缩小','minus')+'<output id="zoom">'+Math.round(camera.z*100)+'%</output>'+btn('plus','放大','plus'))+
-    btn('fit','适配画布','fit')+'</div>'
+    btn('fit',phone?'回到画布顶部':'适配画布','fit')+'</div>'
 }
 function measure(){
   const w=$('board').clientWidth,h=$('board').clientHeight
   size={w,h,cx:w/2,cy:h/2+(phone?15:18)}
+}
+// Keep the upper edge in world coordinates, independent of the highest saved card.
+const mobileTop=-292
+function mobileOrigin(){
+  const n=board.nodes.length
+  const room=n>1?224+Math.max(0,Math.ceil(n/2)-2)*72:n?145:96
+  const span=Math.max(room,Math.min((size.h-205)/2,235))
+  return mobileTop+50+span
+}
+function topLimit(){
+  const toolbar=$('tools').querySelector('.board-zoom')
+  const inset=toolbar.offsetTop+toolbar.offsetHeight+24
+  return inset-size.cy-mobileTop*camera.z
+}
+function boundY(y,height){
+  return phone?Math.max(y,mobileTop+Math.ceil(height/2)):y
 }
 function position(id){
   const stored=board.pos[phone?'phone':'desk']?.[id]
@@ -104,19 +120,19 @@ function position(id){
   if(src||end){
     const n=(src?task.given:task.goals).length,i=+id.slice(1),f=i-(n-1)/2
     if(phone){
-      const room=board.nodes.length>1?224+Math.max(0,Math.ceil(board.nodes.length/2)-2)*72:board.nodes.length?145:96
-      return [f*Math.min(170,(w-12)/n),(end?1:-1)*Math.max(room,Math.min((h-190)/2,235))]
+      const first=mobileTop+50
+      return [f*Math.min(170,(w-12)/n),end?2*mobileOrigin()-first:first]
     }
     const room=board.nodes.length===3?418:board.nodes.length>1?354:board.nodes.length?254:170
     const span=lesson.presentation.mode!=='proof'?Math.min(370,(w-260)*.43):Math.min(430,(w-245)*.46)
     return [(end?1:-1)*Math.max(room,span),f*Math.max(115,Math.min(158,(h-115)/Math.max(2.5,n)))]
   }
   const i=board.nodes.findIndex(n=>n.id===id),n=board.nodes.length
-  if(n===1)return [0,0]
+  if(n===1)return [0,phone?mobileOrigin():0]
   if(phone){
     const cols=n>2?2:1
     const mid=n%2===1&&i===n-1
-    return [mid?0:cols===2?88*(i%2?1:-1):(i?28:-28),(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*144]
+    return [mid?0:cols===2?88*(i%2?1:-1):(i?28:-28),mobileOrigin()+(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*144]
   }
   if(n===2)return [(i?1:-1)*Math.min(136,Math.max(98,(w-465)/4)),(i?1:-1)*(w<940?76:45)]
   if(n===3){
@@ -132,18 +148,23 @@ function boundX(x,width){
   return clamp(x,-edge,edge)
 }
 function setPosition(id,x,y){
-  x=boundX(x,$('node-'+id).offsetWidth)
+  const node=$('node-'+id)
+  x=boundX(x,node.offsetWidth)
+  y=boundY(y,node.offsetHeight)
   const pos=board.pos[phone?'phone':'desk']??={}
   pos[id]=[Math.round(clamp(x,-4800,4800)),Math.round(clamp(y,-4800,4800))]
 }
 function applyView(){
   if(phone){
     camera.x=0
+    camera.y=Math.min(camera.y,topLimit())
     for(const node of all('.node',$('pieces'))){
       const id=node.dataset.id
-      const x=boundX(position(id)[0],node.offsetWidth)
+      const [px,py]=position(id)
+      const x=boundX(px,node.offsetWidth),y=boundY(py,node.offsetHeight)
       node.style.left=x+'px'
-      if(board.pos.phone?.[id])board.pos.phone[id][0]=x
+      node.style.top=y+'px'
+      if(board.pos.phone?.[id])board.pos.phone[id]=[x,y]
     }
   }
   const {x,y,z}=camera
@@ -164,8 +185,8 @@ function fit(reset=false){
   }
   const z=clamp(Math.min((size.w-(phone?18:44))/(x2-x1),(size.h-(phone?100:116))/(y2-y1),reset?1:1.15),.22,2)
   if(phone){
-    const scale=Math.min(1,Math.max(.85,z))
-    camera={x:0,y:(y2-y1)*scale>size.h-100?65-size.cy-y1*scale:-(y1+y2)*scale/2,z:scale}
+    camera.z=clamp(Math.min(z,(size.h-96)/(y2-mobileTop)),.85,1)
+    camera.y=topLimit()
   }else camera={x:-(x1+x2)*z/2,y:-(y1+y2)*z/2,z}
   applyView()
   draw()
@@ -216,6 +237,8 @@ function renderBoard(){
   $('board').style.setProperty('--num',Math.max(task.given.length,task.goals.length))
   $('pieces').innerHTML=terminals()+board.nodes.map(unit).join('')+
     (!board.nodes.length&&lesson.tray.length?btn('parts','放入元件','plus','board-slot','','<span>放入元件</span>'):'')
+  const placeholder=$('pieces').querySelector('.board-slot')
+  if(phone&&placeholder)placeholder.style.top=mobileOrigin()+'px'
   applyView()
   refresh()
 }
@@ -705,7 +728,7 @@ document.addEventListener('pointermove',e=>{
     $('monitor').style.setProperty('--mh',clamp(g.h-dy,92,innerHeight*.52)+'px')
   }else if(g.type==='move'){
     const n=$('node-'+g.id)
-    n.style.left=boundX(g.loc[0]+dx/camera.z,n.offsetWidth)+'px';n.style.top=g.loc[1]+dy/camera.z+'px'
+    n.style.left=boundX(g.loc[0]+dx/camera.z,n.offsetWidth)+'px';n.style.top=boundY(g.loc[1]+dy/camera.z,n.offsetHeight)+'px'
     n.classList.add('moving')
     if(g.id.startsWith('p'))$('shelf').classList.toggle('drop',!!document.elementFromPoint(x,y)?.closest('#shelf'))
     draw()

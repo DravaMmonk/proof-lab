@@ -420,3 +420,5 @@ textarea{height:144px;font-family:var(--mono)}
 .play-phone .brief-text .objective{padding-top:5px}
 .intro-target{border-radius:10px;padding:12px 14px}
 .gloss code{white-space:normal;overflow-wrap:anywhere}
+.play-phone #tools{position:absolute;inset:0 0 auto;height:0;z-index:6;pointer-events:none}
+.play-phone #tools :is(.slots-toggle,.board-zoom){pointer-events:auto}
