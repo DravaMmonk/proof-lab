@@ -608,7 +608,6 @@ function setDeveloper(enabled){
   render(true)
 }
 function showAbout(){
-  setDeveloper(false)
   const sequence=aboutGesture()
   const d=dialog('证明完毕','<div class="about">'+btn('emblem','证明完毕图标',null,'about-icon','data-silent',art)+'<h3>项与类型</h3></div><p>用线路拼出证明项。游戏在浏览器内检查本课程涵盖的类型规则，支持的表达式限于关卡元件。Lean 窗口展示生成的代码，未调用完整的 Lean 内核。</p><p>工作台、场景与音效改编自 DravaMmonk 的 <a href="https://github.com/DravaMmonk/games" target="_blank" rel="noopener">games</a>。本版重新编写了关卡和类型检查逻辑。</p><a href="./LICENSE.txt" target="_blank">查看许可说明</a>')
   let closedAt
@@ -620,8 +619,9 @@ function showAbout(){
     if(e.newState==='closed')closedAt=performance.now()
   })
   d.addEventListener('close',()=>{
-    if(sequence.close(closedAt??performance.now()))setDeveloper(true)
-    else if(!unlocked(at))go(0,true)
+    if(!sequence.close(closedAt??performance.now()))return
+    setDeveloper(!data.developer)
+    if(!unlocked(at))go(0,true)
   },{once:true})
 }
 function manageProgress(){
