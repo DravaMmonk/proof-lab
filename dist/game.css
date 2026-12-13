@@ -642,9 +642,14 @@ textarea{height:144px;font-family:var(--mono)}
 .progress-note{padding:10px;border-radius:10px;font-weight:650}
 
 /* Native text selection competes with wiring and long presses on mobile. */
-:is(.node,[data-piece],[data-choice],#floating),
-:is(.node,[data-piece],[data-choice],#floating) *{
+:is(.node,[data-piece],[data-choice],#floating,#selection .choice,.part-detail,.part-copy code),
+:is(.node,[data-piece],[data-choice],#floating,#selection .choice,.part-detail,.part-copy code) *{
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none
+}
+/* Send touches on formula text to the card while keeping the sockets live. */
+@media (any-pointer:coarse), (hover:none){
+  .node :is(.labels,.labels>span,.premise b,.readout,.terminal-text,.terminal-text *,.io-badge){pointer-events:none}
+  .kit-board .node .labels button.port{pointer-events:auto}
 }
 :root dialog.picker{
   width:min(690px,calc(100vw - 24px));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));

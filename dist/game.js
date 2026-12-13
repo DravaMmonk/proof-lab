@@ -956,7 +956,7 @@ function detail(k){
     return '<p>'+(p.filled?'已有':'待满足')+' '+code(p.name+' : '+p.type)+'</p>'
   }).join(''):''
   dialog(esc(labels.get(sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
-    premises+(v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),phone?'bottom-sheet':'')
+    premises+(v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(phone?' bottom-sheet':''))
 }
 function slots(){
   dialog('我的方案','<div class="stack">'+group.saves.map((s,i)=>textBtn('slot:'+i,s.name,i===group.index?'check':'file','btn','aria-pressed="'+(i===group.index)+'"')).join('')+
@@ -1134,10 +1134,11 @@ function clearHold(){
   hold=null
 }
 const holdSelector='#board .node.is-part,[data-piece],[data-choice]'
-const partSelector='.node,[data-piece],[data-choice],#floating,h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,.wb-strip-head b,[role=heading]'
+const partSelector='.node,[data-piece],[data-choice],#floating,#selection .choice,.part-detail,.part-copy code,h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,.wb-strip-head b,[role=heading]'
 for(const event of ['contextmenu','selectstart','dragstart']){
   document.addEventListener(event,e=>{
-    if(e.target.closest?.(partSelector))e.preventDefault()
+    const target=e.target.nodeType===Node.TEXT_NODE?e.target.parentElement:e.target
+    if(target?.closest?.(partSelector))e.preventDefault()
   },true)
 }
 function openHeld(el){
