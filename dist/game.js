@@ -32,7 +32,7 @@ try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
 const locate=id=>lessons.findIndex(l=>l.id===id)
 data.done=data.done.map(locate).filter(i=>i>=0)
 let at=Math.max(0,locate(data.at)),lesson,group,board,tab,task,checked,report,sel,port,undo,redo
-let phone,closed=false,fold=false,drawer='',camera={x:0,y:0,z:1},size,gesture,flashTimer,busy,tipCount=1,spot=null
+let phone,fold=false,drawer='',camera={x:0,y:0,z:1},size,gesture,flashTimer,busy,tipCount=1,spot=null
 let storeFailed=false,blockedWire=false
 const slot=()=>group.saves[group.index]
 function save(){
@@ -71,7 +71,7 @@ function header(){
 function mission(){
   const {diagram}=lesson.presentation
   const bulb=phone||!lesson.hints.length?'':btn('hint','提示',null,'hint-toggle','',icon('hint',21,'var(--play-gold)')+'<span>提示</span>')
-  $('mission').className='play-mission'+(phone?closed?' shut':'':fold?' is-folded':'')
+  $('mission').className='play-mission'+(phone?drawer==='mission'?'':' shut':fold?' is-folded':'')
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+esc(lesson.name)+'</h1>'+bulb+'</div>'+
     '<div class="brief-text">'+textBtn('preface','前言','scroll','preface-link')+'<p class="objective"><b>任务</b> '+esc(lesson.task)+'</p></div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
@@ -80,10 +80,7 @@ function mission(){
     (phone?'':btn('fold',fold?'展开任务':'收起任务','down','mission-fold','aria-expanded="'+!fold+'"'))
 }
 function shelf(){
-  // Several elimination and introduction rules share an icon. Keep their names together.
-  const icons=lesson.tray.map(k=>component(k,task)[2])
-  const labels=new Set(icons).size<icons.length?' needs-labels':''
-  $('shelf').innerHTML=lesson.tray.length?'<div class="assembly-tray-scroll palette'+labels+'">'+lesson.tray.map(k=>{
+  $('shelf').innerHTML=lesson.tray.length?'<div class="assembly-tray-scroll palette">'+lesson.tray.map(k=>{
     const d=component(k,task)
     return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"','<span class="assembly-icon">'+partArt(d)+'</span><span class="assembly-label">'+d[0]+'</span>'+(k.startsWith('bind')?'<span class="bound-name">'+esc(task.given[+k.slice(4)].term)+'</span>':''))
   }).join('')+btn('parts','全部元件','plus','catalog-slot','data-tray-slot','<span>全部元件</span>')+'</div>':''
@@ -104,7 +101,8 @@ function measure(){
   size={w,h,cx:w/2,cy:h/2+(phone?15:18)}
 }
 // Keep the upper edge in world coordinates, independent of the highest saved card.
-const mobileTop=-292,maxZoom=2.4
+const mobileTop=-292
+const maxZoom=()=>phone?1.8:2.4
 let minZoom=1
 function mobileOrigin(){
   const n=board.nodes.length
@@ -176,7 +174,9 @@ function applyView(){
       node.style.top=y+'px'
       bottom=Math.max(bottom,y+node.offsetHeight/2)
     }
-    const limit=size.h-size.cy-bottom*camera.z-(lesson.tray.length?126:36)
+    // Allow panning past floating controls without resizing or refitting the board.
+    const clearance=$('monitor').offsetHeight+Math.min(innerHeight*.27,220)+32
+    const limit=size.h-size.cy-bottom*camera.z-clearance
     camera.y=clamp(camera.y,Math.min(top,limit),top)
   }
   const {x,y,z}=camera
@@ -184,7 +184,7 @@ function applyView(){
   $('board').style.backgroundSize=23*z+'px '+23*z+'px'
   $('board').style.backgroundPosition=x+'px '+y+'px'
   $('tools').querySelector('[data-do="minus"]').disabled=z<=minZoom
-  $('tools').querySelector('[data-do="plus"]').disabled=z>=maxZoom
+  $('tools').querySelector('[data-do="plus"]').disabled=z>=maxZoom()
   if($('zoom'))$('zoom').textContent=Math.round(z*100)+'%'
 }
 function fit(reset=false){
@@ -309,6 +309,8 @@ function monitor(){
   // Keep the selected item's actions reachable without covering the lower ports.
   const selection=$('selection')
   const res=report[tab],passed=report.filter(t=>t.pass).length,won=checked&&passed===report.length
+  const closed=drawer!=='mission'
+  if(phone)$('mission').classList.toggle('shut',closed)
   const open=phone?drawer==='monitor':!foldMonitor
   const head='<div class="wb-strip-head">'+btn('monitor',open?'收起监视窗':'展开监视窗','down','monitor-fold panel-toggle','aria-expanded="'+open+'"')+
     '<b>'+icon('wave')+'监视</b><div class="tabs">'+report.map((r,i)=>textBtn('tab:'+i,'案例 '+(i+1),checked?r.pass?'check':'close':'','tab '+(checked?r.pass?'good':'bad':''),'aria-pressed="'+(tab===i)+'"')).join('')+
@@ -343,7 +345,7 @@ function go(i,keep=false){
   if(!validate(slot().board,lesson))group.saves[group.index]=newSlot()
   board=slot().board
   undo=[];redo=[];checked=false;tab=0;sel=port=null;spot=null
-  if(!keep){closed=fold=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':''}
+  if(!keep){fold=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':'mission'}
   toast('');render(true,true)
   if(!keep && !group.readIntro){
     preface()
@@ -534,7 +536,7 @@ function introduction(){
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
     ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
     ['tray','取用元件','需要推理的关卡会出现元件托盘。点元件自动放置，或拖到空位。点「＋」查看规则。选中元件可查看详情或删除。'],
-    ['fit','移动画布','拖动元件来整理布局。用加减按钮、双指或电脑滚轮缩放，拖动空白处平移。点四角图标恢复最小比例，竖屏同时回到顶部。左下角的文档按钮可以切换任务。'],
+    ['fit','移动画布','拖动元件来整理布局。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
     ['scroll','查看前言','点任务旁的卷轴重读本关的概念、例子和拼装说明。点书本打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示还缺输入。'],
     ['flag','提交验证','点旗子检查所有案例，全部通过后解锁下一关。点灯泡可逐条查看提示。'],
@@ -711,7 +713,7 @@ function action(act,el){
     case 'hint':hint();break
     case 'more':close();tipCount++;hint();break
     case 'tray':drawer=drawer==='tray'?'':'tray';shelf();monitor();break
-    case 'fold':if(phone){closed=!closed;monitor()}else fold=!fold;mission();break
+    case 'fold':if(phone){drawer=drawer==='mission'?'':'mission';shelf();monitor()}else{fold=!fold;mission()}break
     case 'monitor':if(phone)drawer=drawer==='monitor'?'':'monitor';else foldMonitor=!foldMonitor;shelf();monitor();break
     case 'tab':tab=i;render();break
     case 'lean':viewLean();break
@@ -773,7 +775,7 @@ const localXY=(x,y)=>{
   return [(x-r.left-size.cx-camera.x)/camera.z,(y-r.top-size.cy-camera.y)/camera.z]
 }
 function zoom(factor,dx=0,dy=0){
-  const z=clamp(camera.z*factor,minZoom,maxZoom)
+  const z=clamp(camera.z*factor,minZoom,maxZoom())
   if(z===camera.z)return
   camera.x=dx+(camera.x-dx)*z/camera.z
   camera.y=dy+(camera.y-dy)*z/camera.z
@@ -825,7 +827,7 @@ document.addEventListener('pointermove',e=>{
   points.set(e.pointerId,[x,y])
   if(g.type==='pinch'){
     if(points.size===2){
-      const p=pinchState(),z=clamp(g.z*p.distance/g.distance,minZoom,maxZoom)
+      const p=pinchState(),z=clamp(g.z*p.distance/g.distance,minZoom,maxZoom())
       camera={x:p.cx+(g.camera.x-g.cx)*z/g.z,y:p.cy+(g.camera.y-g.cy)*z/g.z,z}
       applyView()
     }

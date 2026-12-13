@@ -245,8 +245,8 @@ textarea{height:144px;font-family:var(--mono)}
  .head-tools .sep,.headbtn span{display:none}
  .headbtn{min-width:40px;height:44px;padding:0}
  .brief-id{font-size:.85rem;min-width:0;padding:6px 7px}
- .play-phone{display:grid;min-width:0;min-height:0;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:'mission' 'scene' 'tray' 'footer';overflow:hidden}
- .play-phone .play-mission{grid-area:mission;background:var(--play-paper);display:flex;position:relative;min-height:0;max-height:min(25dvh,190px);overflow:hidden;border-bottom:var(--edge)}
+ .play-phone{position:relative;min-width:0;min-height:0;overflow:hidden;isolation:isolate;--panel-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .play-phone .play-mission{background:var(--play-paper);display:flex;min-height:0;max-height:min(25dvh,190px);overflow:hidden;border-bottom:var(--edge)}
  .play-phone .mission-copy{flex:1;min-width:0;padding:3px 12px 10px 15px;overflow:auto}
  .play-phone .brief-head{display:none}
  .play-phone .mission-illustration,.play-phone .judgment,.play-phone .how,.play-phone .formula{display:none}
@@ -254,7 +254,7 @@ textarea{height:144px;font-family:var(--mono)}
  .play-phone .brief-text p{font-size:.96rem;line-height:1.54;margin:0}
  .play-phone .brief-text .objective{font-size:1rem;margin-bottom:4px}
  .mobile-key[aria-pressed=true]{background:var(--play-gold);color:var(--play-on-gold)}
- .stage-pane{grid-area:scene}
+ .play-phone .stage-pane{position:absolute;inset:0}
  .play-phone #tools{position:absolute;inset:10px 10px auto;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
  .play-phone .board-zoom,.play-phone .slots-toggle{pointer-events:auto;position:static;min-height:44px}
  .board-zoom{gap:0;padding:0 2px;flex:none}
@@ -263,9 +263,19 @@ textarea{height:144px;font-family:var(--mono)}
  .play-phone .board-corner{min-width:0}
  .slots-toggle{max-width:100%;padding:0 8px;gap:4px}
  .slots-toggle span{max-width:30vw;font-size:.88rem}
- .game .play-phone .play-shelf{display:none;grid-area:tray;background:var(--play-panel);border-top:var(--edge)}
+ .game .play-phone .play-shelf{display:none;background:var(--play-panel);border-top:var(--edge)}
  .game .play-phone .play-shelf:not(:empty).open{display:flex;padding:4px 9px 2px}
- .play-phone .play-console{grid-area:footer;flex-direction:column}
+ .game .play-phone .play-console{position:absolute;inset:auto 0 0;z-index:8;border:0;background:none;pointer-events:none;flex-direction:column}
+ :root .game .play-phone .play-dock.wb-rail{background:none;border:0;box-shadow:none}
+ .play-phone .wb-rail button,.play-phone .wb-strip{pointer-events:auto}
+ .game .play-phone .play-mission,.game .play-phone .play-shelf,.game .play-phone .play-console>.wb-strip{
+   position:absolute;inset:auto 10px var(--panel-bottom);max-width:720px;margin-inline:auto;
+   z-index:7;border:var(--edge);border-radius:16px;box-shadow:var(--float-shadow);overflow:hidden
+ }
+ .play-phone .play-mission .mission-copy{padding:10px 14px}
+ .play-phone .choice:not(:empty){pointer-events:auto;background:var(--play-panel);box-shadow:var(--float-shadow);border-radius:13px;width:max-content;max-width:100%;margin:auto}
+ .play-phone #message:not(:empty){bottom:var(--panel-bottom);z-index:9}
+ .play-phone .play-shelf .palette{overflow-x:auto;overscroll-behavior-x:contain}
  .play-phone .wb-strip{background:var(--play-panel);max-height:27dvh}
  .play-phone .wb-strip.is-stowed{display:none}
  .play-phone .wb-strip-head{height:48px;gap:4px;padding:0 8px}
@@ -479,9 +489,6 @@ textarea{height:144px;font-family:var(--mono)}
  .play-phone .choice button{min-width:40px;background:var(--work-tint)}
  .game .play-phone .assembly-tray-scroll{gap:8px}
  .game .play-phone .assembly-tray-scroll button[data-assembly-part=tray]{min-width:55px;padding:3px 6px 6px}
- .game .play-phone .palette:not(.needs-labels) button[data-assembly-part=tray]{flex-direction:row;min-height:46px;gap:3px}
- .game .play-phone .palette:not(.needs-labels) .assembly-label{display:none}
- .game .play-phone .palette:not(.needs-labels) .bound-name{display:inline;font:700 1rem var(--mono)}
  .play-phone .play-shelf .catalog-slot{margin-inline:0}
 }
 @media(min-width:1133px) and (max-width:1250px){
@@ -594,7 +601,8 @@ textarea{height:144px;font-family:var(--mono)}
  .play-desk .port.out,.play-desk .node[data-io] .port{height:48px}
 }
 
-@media(max-width:479px){
-  .play-phone .slots-toggle span{display:none}
-  .play-phone .board-zoom button{width:clamp(40px,10.7vw,44px)}
+@media(max-width:679px){
+  .play-phone .board-zoom :is([data-do=minus],[data-do=plus],[data-do=fit],.sep:last-of-type){display:none}
+  .game .play-phone .assembly-tray-scroll button[data-assembly-part=tray]{flex:none;flex-direction:column;gap:3px;min-height:60px;padding:5px 10px 7px}
+  .game .play-phone .assembly-tray-scroll .assembly-label{display:block}
 }
