@@ -95,15 +95,17 @@ function tools(){
     '<div class="board-zoom">'+textBtn('clear','清空工作台','delete','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',undo.length?'':'disabled')+
     textBtn('redo','重做','redo','',redo.length?'':'disabled')+'<i class="sep"></i>'+
     btn('layer',data.wiresFront?'将接线移到元件下方':'将接线移到元件上方',data.wiresFront?'wireFront':'wireBack','','','<span>接线图层</span>')+
-    (phone?'':'<i class="sep"></i>'+btn('minus','缩小','minus')+'<output id="zoom">'+Math.round(camera.z*100)+'%</output>'+btn('plus','放大','plus'))+
-    textBtn('fit',phone?'回到画布顶部':'适配画布','fit','')+'</div>'
+    '<i class="sep"></i>'+btn('minus','缩小','minus')+
+    (phone?'':'<output id="zoom">'+Math.round(camera.z*100)+'%</output>')+btn('plus','放大','plus')+
+    textBtn('fit',phone?'恢复最小比例并回到顶部':'适配画布','fit','')+'</div>'
 }
 function measure(){
   const w=$('board').clientWidth,h=$('board').clientHeight
   size={w,h,cx:w/2,cy:h/2+(phone?15:18)}
 }
 // Keep the upper edge in world coordinates, independent of the highest saved card.
-const mobileTop=-292
+const mobileTop=-292,maxZoom=2.4
+let minZoom=1
 function mobileOrigin(){
   const n=board.nodes.length
   const room=n>1?224+Math.max(0,Math.ceil(n/2)-2)*72:n?125:96
@@ -150,7 +152,7 @@ function position(id){
 // Mobile uses a fixed-width board. Measure rendered cards, including saved layouts.
 function boundX(x,width){
   if(!phone)return x
-  const edge=Math.max(0,Math.floor((size.w/2-8)/camera.z-width/2))
+  const edge=Math.max(0,Math.floor((size.w/2-8)/minZoom-width/2))
   return clamp(x,-edge,edge)
 }
 function setPosition(id,x,y){
@@ -162,7 +164,8 @@ function setPosition(id,x,y){
 }
 function applyView(){
   if(phone){
-    camera.x=0
+    const range=size.w/2*Math.max(0,camera.z/minZoom-1)
+    camera.x=clamp(camera.x,-range,range)
     const top=topLimit()
     let bottom=mobileTop
     for(const node of all('.node',$('pieces'))){
@@ -180,6 +183,8 @@ function applyView(){
   $('world').style.transform='translate('+(size.cx+x)+'px,'+(size.cy+y)+'px) scale('+z+')'
   $('board').style.backgroundSize=23*z+'px '+23*z+'px'
   $('board').style.backgroundPosition=x+'px '+y+'px'
+  $('tools').querySelector('[data-do="minus"]').disabled=z<=minZoom
+  $('tools').querySelector('[data-do="plus"]').disabled=z>=maxZoom
   if($('zoom'))$('zoom').textContent=Math.round(z*100)+'%'
 }
 function fit(reset=false){
@@ -197,6 +202,7 @@ function fit(reset=false){
     camera.z=clamp(Math.min(z,(size.h-104)/(y2-mobileTop)),.9,1)
     camera.y=topLimit()
   }else camera={x:-(x1+x2)*z/2,y:-(y1+y2)*z/2,z}
+  minZoom=camera.z
   applyView()
   draw()
 }
@@ -528,7 +534,7 @@ function introduction(){
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
     ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
     ['tray','取用元件','需要推理的关卡会出现元件托盘。点元件自动放置，或拖到空位。点「＋」查看规则。选中元件可查看详情或删除。'],
-    ['fit','移动画布','拖动元件来整理布局。横屏拖动空白处平移，用滚轮或双指缩放，点四角图标适配画布。竖屏上下滑动空白处查看画布，点四角图标回到顶部。左下角的文档按钮可以切换任务。'],
+    ['fit','移动画布','拖动元件来整理布局。用加减按钮、双指或电脑滚轮缩放，拖动空白处平移。点四角图标恢复最小比例，竖屏同时回到顶部。左下角的文档按钮可以切换任务。'],
     ['scroll','查看前言','点任务旁的卷轴重读本关的概念、例子和拼装说明。点书本打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示还缺输入。'],
     ['flag','提交验证','点旗子检查所有案例，全部通过后解锁下一关。点灯泡可逐条查看提示。'],
@@ -767,7 +773,8 @@ const localXY=(x,y)=>{
   return [(x-r.left-size.cx-camera.x)/camera.z,(y-r.top-size.cy-camera.y)/camera.z]
 }
 function zoom(factor,dx=0,dy=0){
-  const z=clamp(camera.z*factor,.3,2.4)
+  const z=clamp(camera.z*factor,minZoom,maxZoom)
+  if(z===camera.z)return
   camera.x=dx+(camera.x-dx)*z/camera.z
   camera.y=dy+(camera.y-dy)*z/camera.z
   camera.z=z
@@ -783,7 +790,10 @@ function near(x,y){
   return target
 }
 const points=new Map()
-const pinchDistance=()=>Math.hypot(...Array.from(points.values())[0].map((v,i)=>v-Array.from(points.values())[1][i]))
+function pinchState(){
+  const [[x,y],[u,v]]=points.values(),r=$('board').getBoundingClientRect()
+  return {distance:Math.max(1,Math.hypot(x-u,y-v)),cx:(x+u)/2-r.left-size.cx,cy:(y+v)/2-r.top-size.cy}
+}
 let ignoreClick=0
 function stopDrag(){
   if(gesture?.moved){
@@ -802,7 +812,7 @@ document.addEventListener('pointerdown',e=>{
   const x=e.clientX,y=e.clientY
   points.set(e.pointerId,[x,y])
   if(points.size===2){
-    gesture={type:'pinch',z:camera.z,distance:pinchDistance(),moved:true};port=null;renderBoard();return
+    gesture={type:'pinch',z:camera.z,...pinchState(),camera:{...camera},moved:true};port=null;renderBoard();return
   }
   if(points.size>2)return
   const id=card?.dataset.id
@@ -814,7 +824,11 @@ document.addEventListener('pointermove',e=>{
   const g=gesture,x=e.clientX,y=e.clientY,dx=x-g.x,dy=y-g.y
   points.set(e.pointerId,[x,y])
   if(g.type==='pinch'){
-    if(!phone&&points.size===2)zoom(g.z*pinchDistance()/g.distance/camera.z)
+    if(points.size===2){
+      const p=pinchState(),z=clamp(g.z*p.distance/g.distance,minZoom,maxZoom)
+      camera={x:p.cx+(g.camera.x-g.cx)*z/g.z,y:p.cy+(g.camera.y-g.cy)*z/g.z,z}
+      applyView()
+    }
     return
   }
   if(g.pointer!==e.pointerId||(!g.moved&&Math.hypot(dx,dy)<6))return
@@ -828,7 +842,7 @@ document.addEventListener('pointermove',e=>{
     }
   }
   if(g.type==='pan'){
-    camera.x=phone?0:g.camera.x+dx;camera.y=g.camera.y+dy;applyView()
+    camera.x=g.camera.x+dx;camera.y=g.camera.y+dy;applyView()
   }else if(g.type==='resize'){
     $('monitor').style.setProperty('--mh',clamp(g.h-dy,92,innerHeight*.52)+'px')
   }else if(g.type==='move'){
@@ -889,7 +903,7 @@ document.addEventListener('click',e=>{
 $('board').addEventListener('wheel',e=>{
   e.preventDefault()
   const r=$('board').getBoundingClientRect()
-  if(phone){camera.y-=e.deltaY;applyView();return}
+  if(phone&&!e.ctrlKey){camera.y-=e.deltaY;applyView();return}
   zoom(Math.exp(-clamp(e.deltaY,-180,180)*.0016),e.clientX-r.left-size.cx,e.clientY-r.top-size.cy)
 },{passive:false})
 $('board').addEventListener('pointerover',e=>{if(!gesture&&e.target.classList.contains('port'))draw(null,e.target.dataset.port)})

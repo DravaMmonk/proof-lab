@@ -593,3 +593,8 @@ textarea{height:144px;font-family:var(--mono)}
  .play-desk .port{width:48px}
  .play-desk .port.out,.play-desk .node[data-io] .port{height:48px}
 }
+
+@media(max-width:479px){
+  .play-phone .slots-toggle span{display:none}
+  .play-phone .board-zoom button{width:clamp(40px,10.7vw,44px)}
+}
