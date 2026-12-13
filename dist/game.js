@@ -30,7 +30,7 @@ try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
 const locate=id=>lessons.findIndex(l=>l.id===id)
 data.done=data.done.map(locate).filter(i=>i>=0)
 let at=Math.max(0,locate(data.at)),lesson,group,board,tab,task,checked,report,sel,port,undo,redo
-let phone,closed=false,fold=false,pin=false,drawer='',camera={x:0,y:0,z:1},size,gesture,flashTimer,busy,tipCount=1,spot=null
+let phone,closed=false,fold=false,drawer='',camera={x:0,y:0,z:1},size,gesture,flashTimer,busy,tipCount=1,spot=null
 let storeFailed=false
 const slot=()=>group.saves[group.index]
 function save(){
@@ -61,7 +61,7 @@ function header(){
       const i=start+j,done=data.done.includes(i)
       return navBtn(i,i===at?'here':done?'done':'',done?icon('check'):i-chapter.start+1)
     }).join('')+'</nav>')+
-    '<div class="head-tools">'+textBtn('guide','操作指南','guide','headbtn guide')+
+    '<div class="head-tools">'+(phone&&lesson.hints.length?btn('hint','提示',null,'headbtn hint-toggle','',icon('hint',21,'var(--play-gold)')):'')+textBtn('guide','操作指南','guide','headbtn guide')+
     textBtn('book','百科','book','headbtn')+'<i class="sep"></i>'+
     btn('sound',audio?'静音':'开启音效',audio?'sound':'mute','headbtn audio','data-silent')+
     btn('settings','设置','gear','headbtn')+'</div>'
@@ -69,7 +69,7 @@ function header(){
 function mission(){
   const {diagram,guide,phoneGuide}=lesson.presentation
   const intro=esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')
-  const bulb=!lesson.hints.length?'':btn('hint','提示',null,'hint-toggle','',icon('hint',21,'var(--play-gold)')+'<span>提示</span>')
+  const bulb=phone||!lesson.hints.length?'':btn('hint','提示',null,'hint-toggle','',icon('hint',21,'var(--play-gold)')+'<span>提示</span>')
   $('mission').className='play-mission'+(phone?closed?' shut':'':fold?' is-folded':'')
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+esc(lesson.name)+'</h1>'+bulb+'</div>'+
     '<div class="brief-text"><p class="objective">'+esc(lesson.task)+'</p><p>'+intro+'</p>'+(phone&&phoneGuide?'<p class="phone-tip">'+esc(phoneGuide)+'</p>':'')+'</div>'+
@@ -77,7 +77,7 @@ function mission(){
     '<div class="formula">'+code(lesson.formula)+'</div>')+
     (guide?'<div class="how"><b>'+icon('wire',19)+'接线方法</b><p>'+esc(guide)+'</p></div>':'')+
     '</div><div class="mission-illustration">'+missionScene('detach')+'</div>'+
-    (phone?'<div class="mobile-fold">'+btn('pin',pin?'取消固定':'固定题面','pin','','aria-pressed="'+pin+'"')+btn('fold',closed?'展开题面':'收起题面',closed?'down':'up')+'</div>':btn('fold',fold?'展开任务':'收起任务','down','mission-fold','aria-expanded="'+!fold+'"'))
+    (phone?'':btn('fold',fold?'展开任务':'收起任务','down','mission-fold','aria-expanded="'+!fold+'"'))
 }
 function shelf(){
   $('shelf').innerHTML=lesson.tray.length?'<div class="assembly-tray-scroll palette">'+lesson.tray.map(k=>{
@@ -106,7 +106,7 @@ function position(id){
   if(src||end){
     const n=(src?task.given:task.goals).length,i=+id.slice(1),f=i-(n-1)/2
     if(phone){
-      const room=board.nodes.length>1?224:board.nodes.length?145:96
+      const room=board.nodes.length>1?224+Math.max(0,Math.ceil(board.nodes.length/2)-2)*72:board.nodes.length?145:96
       return [f*Math.min(170,(w-12)/n),(end?1:-1)*Math.max(room,Math.min((h-190)/2,235))]
     }
     const room=board.nodes.length===3?418:board.nodes.length>1?354:board.nodes.length?254:170
@@ -127,11 +127,27 @@ function position(id){
   }
   return [((i%2)-.5)*230,(Math.floor(i/2)-(Math.ceil(n/2)-1)/2)*158]
 }
+// Mobile uses a fixed-width board. Measure rendered cards, including saved layouts.
+function boundX(x,width){
+  if(!phone)return x
+  const edge=Math.max(0,Math.floor((size.w/2-8)/camera.z-width/2))
+  return clamp(x,-edge,edge)
+}
 function setPosition(id,x,y){
+  x=boundX(x,$('node-'+id).offsetWidth)
   const pos=board.pos[phone?'phone':'desk']??={}
   pos[id]=[Math.round(clamp(x,-4800,4800)),Math.round(clamp(y,-4800,4800))]
 }
 function applyView(){
+  if(phone){
+    camera.x=0
+    for(const node of all('.node',$('pieces'))){
+      const id=node.dataset.id
+      const x=boundX(position(id)[0],node.offsetWidth)
+      node.style.left=x+'px'
+      if(board.pos.phone?.[id])board.pos.phone[id][0]=x
+    }
+  }
   const {x,y,z}=camera
   $('world').style.transform='translate('+(size.cx+x)+'px,'+(size.cy+y)+'px) scale('+z+')'
   $('board').style.backgroundSize=23*z+'px '+23*z+'px'
@@ -149,8 +165,12 @@ function fit(reset=false){
     y2=Math.max(y2,y+node.offsetHeight/2)
   }
   const z=clamp(Math.min((size.w-(phone?18:44))/(x2-x1),(size.h-(phone?100:116))/(y2-y1),reset?1:1.15),.22,2)
-  camera={x:-(x1+x2)*z/2,y:-(y1+y2)*z/2,z}
+  if(phone){
+    const scale=Math.min(1,Math.max(.85,z))
+    camera={x:0,y:(y2-y1)*scale>size.h-100?65-size.cy-y1*scale:-(y1+y2)*scale/2,z:scale}
+  }else camera={x:-(x1+x2)*z/2,y:-(y1+y2)*z/2,z}
   applyView()
+  draw()
 }
 const isIn=k=>k.includes('.')
 const nodeOf=k=>k.split('.')[0]
@@ -257,7 +277,7 @@ function monitor(){
   const msg=res.first&&(!res.first.empty||checked)?'<p class="issue">'+icon('info',17)+esc(res.first.msg)+'</p>':''
   $('monitor').innerHTML='<div class="wb-strip '+(!open?'is-stowed':'')+'">'+(open&&!phone?'<div class="resize" role="separator" aria-label="拖动调整监视窗高度，双击恢复" tabindex="0"></div>':'')+
     head+(open?'<div class="readings">'+lines+msg+'</div>':'')+'</div><div class="play-dock wb-rail">'+
-    (phone?(lesson.tray.length?btn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
+    (phone?btn('fold',closed?'展开任务':'收起任务','file','mobile-key task-key','aria-controls="mission" aria-expanded="'+!closed+'"','<span>任务</span>')+(lesson.tray.length?btn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
     btn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
     btn('submit',busy?'快进':won?'已通过':'提交验证',busy?'fast':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+(busy?'快进':won?'已通过':'提交验证')+'</span>')+'</div>'
 }
@@ -279,13 +299,13 @@ function go(i,keep=false){
   if(!validate(slot().board,lesson))group.saves[group.index]=newSlot()
   board=slot().board
   undo=[];redo=[];checked=false;tab=0;sel=port=null;spot=null
-  if(!keep){closed=fold=pin=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':''}
+  if(!keep){closed=fold=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':''}
   toast('');render(true,true);save()
 }
 function edit(next,refit=false,chosen=null){
   undo.push(board)
   if(undo.length>100)undo.shift()
-  redo=[];board=next;sel=chosen;port=null;checked=false;stopRun();toast('');save();render(false,refit)
+  redo=[];board=next;sel=chosen;port=null;checked=false;stopRun();toast('');render(false,refit);save()
 }
 function history(back){
   const from=back?undo:redo
@@ -459,7 +479,7 @@ function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
     ['tray','取用元件','需要推理的关卡会出现元件托盘。点元件自动放置，或拖到空位。点「＋」查看规则。选中元件可查看详情或删除。'],
-    ['fit','移动画布','拖动元件来整理布局。拖空白处平移，滚轮或双指缩放。点四角图标让所有元件回到视野中。手机可收起题面或托盘。'],
+    ['fit','移动画布','拖动元件来整理布局。电脑上拖空白处平移，滚轮缩放。点四角图标让所有元件回到视野中。手机用左下角的「任务」切换题面，滑动画布只会上下移动视野。'],
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示还缺输入。'],
     ['flag','提交验证','点旗子检查所有案例，全部通过后解锁下一关。点灯泡可逐条查看提示。'],
     ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
@@ -562,8 +582,7 @@ function action(act,el){
     case 'hint':hint();break
     case 'more':close();tipCount++;hint();break
     case 'tray':drawer=drawer==='tray'?'':'tray';shelf();monitor();break
-    case 'fold':if(phone)closed=!closed;else fold=!fold;mission();break
-    case 'pin':pin=!pin;mission();break
+    case 'fold':if(phone){closed=!closed;monitor()}else fold=!fold;mission();break
     case 'monitor':if(phone)drawer=drawer==='monitor'?'':'monitor';else foldMonitor=!foldMonitor;shelf();monitor();break
     case 'tab':tab=i;render();break
     case 'lean':viewLean();break
@@ -657,7 +676,7 @@ document.addEventListener('pointerdown',e=>{
   }
   if(points.size>2)return
   const id=card?.dataset.id
-  gesture={type,x,y,id,camera:{...camera},loc:id?position(id):null,jack:jack?.dataset.port,
+  gesture={type,x,y,id,camera:{...camera},loc:id?[parseFloat(card.style.left),parseFloat(card.style.top)]:null,jack:jack?.dataset.port,
     kind:tray?.dataset.piece,h:$('monitor').clientHeight,pointer:e.pointerId,target:t.closest('button,.node')||t}
 })
 document.addEventListener('pointermove',e=>{
@@ -665,7 +684,7 @@ document.addEventListener('pointermove',e=>{
   const g=gesture,x=e.clientX,y=e.clientY,dx=x-g.x,dy=y-g.y
   points.set(e.pointerId,[x,y])
   if(g.type==='pinch'){
-    if(points.size===2)zoom(g.z*pinchDistance()/g.distance/camera.z)
+    if(!phone&&points.size===2)zoom(g.z*pinchDistance()/g.distance/camera.z)
     return
   }
   if(g.pointer!==e.pointerId||(!g.moved&&Math.hypot(dx,dy)<6))return
@@ -679,17 +698,19 @@ document.addEventListener('pointermove',e=>{
     }
   }
   if(g.type==='pan'){
-    camera.x=g.camera.x+dx;camera.y=g.camera.y+dy;applyView()
+    camera.x=phone?0:g.camera.x+dx;camera.y=g.camera.y+dy;applyView()
   }else if(g.type==='resize'){
     $('monitor').style.setProperty('--mh',clamp(g.h-dy,92,innerHeight*.52)+'px')
   }else if(g.type==='move'){
     const n=$('node-'+g.id)
-    n.style.left=g.loc[0]+dx/camera.z+'px';n.style.top=g.loc[1]+dy/camera.z+'px'
+    n.style.left=boundX(g.loc[0]+dx/camera.z,n.offsetWidth)+'px';n.style.top=g.loc[1]+dy/camera.z+'px'
     n.classList.add('moving')
     if(g.id.startsWith('p'))$('shelf').classList.toggle('drop',!!document.elementFromPoint(x,y)?.closest('#shelf'))
     draw()
   }else if(g.type==='add'){
-    $('floating').style.cssText='pointer-events:none;left:'+x+'px;top:'+y+'px'
+    const margin=$('floating').offsetWidth/2+8
+    const px=phone?clamp(x,margin,size.w-margin):x
+    $('floating').style.cssText='pointer-events:none;left:'+px+'px;top:'+y+'px'
   }else if(g.type==='wire'){
     const k=near(x,y)
     draw(k?point(k):localXY(x,y),k)
@@ -715,9 +736,6 @@ document.addEventListener('pointerup',e=>{
     if(k)pick(k)
     else{port=null;refresh()}
   }else if(g.type==='add'&&over?.closest('.stage-pane'))add(g.kind,localXY(x,y))
-  else if(phone&&!pin&&g.type==='pan'&&Math.abs(y-g.y)>68&&Math.abs(x-g.x)<45&&closed===(y>g.y)){
-    closed=!closed;mission()
-  }
 })
 document.addEventListener('pointercancel',stopDrag)
 window.addEventListener('blur',stopDrag)
@@ -741,6 +759,7 @@ document.addEventListener('click',e=>{
 $('board').addEventListener('wheel',e=>{
   e.preventDefault()
   const r=$('board').getBoundingClientRect()
+  if(phone){camera.y-=e.deltaY;applyView();return}
   zoom(Math.exp(-clamp(e.deltaY,-180,180)*.0016),e.clientX-r.left-size.cx,e.clientY-r.top-size.cy)
 },{passive:false})
 $('board').addEventListener('pointerover',e=>{if(!gesture&&e.target.classList.contains('port'))draw(null,e.target.dataset.port)})
@@ -789,13 +808,6 @@ document.addEventListener('keydown',e=>{
     }
   }
 })
-let touchY
-$('header').addEventListener('touchstart',e=>touchY=e.touches[0].clientY,{passive:true})
-$('header').addEventListener('touchend',e=>{
-  if(phone&&!pin&&Math.abs(e.changedTouches[0].clientY-touchY)>30){
-    closed=e.changedTouches[0].clientY<touchY;mission()
-  }
-},{passive:true})
 soundSettings.subscribe(()=>{
   header()
   if($('vol')){

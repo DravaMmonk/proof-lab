@@ -270,14 +270,7 @@ textarea{height:144px;font-family:var(--mono)}
  .play-phone .brief-text{padding-right:22px}
  .play-phone .brief-text p{font-size:.96rem;line-height:1.54;margin:0}
  .play-phone .brief-text .objective{font-size:1rem;margin-bottom:4px}
- .mobile-fold{display:flex;flex-direction:column;justify-content:space-between;align-items:center;margin:36px 10px 3px 0}
- .mobile-fold button{height:30px;width:36px;border-radius:10px}
- .mobile-fold [aria-pressed=true],.mobile-key[aria-pressed=true]{background:var(--play-gold);color:var(--play-on-gold)}
- .shut .mission-copy{height:0;overflow:visible;padding:0}
- .shut .brief-text,.shut .mobile-fold [data-do=pin]{display:none}
- .shut .brief-head{top:-3px;right:54px}
- .shut .mobile-fold{margin-top:0;width:100%;margin-right:0}
- .shut .mobile-fold button{width:110px}
+ .mobile-key[aria-pressed=true]{background:var(--play-gold);color:var(--play-on-gold)}
  .stage-pane{grid-area:scene}
  .play-phone .board-zoom,.play-phone .slots-toggle{min-height:33px;top:10px}
  .board-zoom{right:10px;gap:0;padding:0 2px}
@@ -362,7 +355,6 @@ textarea{height:144px;font-family:var(--mono)}
  .wb-strip-head{height:42px}
  .readings{padding-bottom:5px}
  .play-phone .play-mission:not(.shut){max-height:22vh}
- .play-phone .mobile-fold{margin-top:25px}
  .play-phone .wb-rail{padding:2px 9px 6px}
  .play-phone .mobile-key,.game .play-phone .run-go{min-height:36px}
 }
@@ -411,3 +403,12 @@ textarea{height:144px;font-family:var(--mono)}
 .won p{text-align:left}
 .config-preview{max-height:39dvh;overflow:auto;white-space:pre;tab-size:2}
 .load-error{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px}
+.play-phone .play-mission.shut{display:none}
+.play-phone .brief-head{display:none}
+.play-phone .brief-text{padding-right:0}
+.play-phone .task-key{width:auto;padding:0 11px;font-weight:700;font-size:.94rem}
+.play-phone .task-key[aria-expanded=true]{background:var(--play-mint);color:var(--play-link)}
+.play-phone .task-key svg{width:19px}
+.game:has(.play-phone) .headbtn.hint-toggle{box-shadow:none;margin:0}
+@media(max-width:390px){.game:has(.play-phone) .headbtn.guide{display:none}}
+@media(max-width:330px){.play-phone .task-key{padding:0 6px}}
