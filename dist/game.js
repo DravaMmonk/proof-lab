@@ -178,6 +178,53 @@ function topLimit(initial=false){
 function boundY(y,height){
   return phone?Math.max(y,mobileTop+Math.ceil(height/2)):y
 }
+// Keep automatically paired cards apart when a formula expands.
+const rowOffsets=new Map()
+function spaceRows(){
+  if(board.nodes.length<(phone?3:4))return
+  const placed=board.pos[phone?'phone':'desk']||{}
+  const pairs=[]
+  for(let i=0;i+1<board.nodes.length;i+=2){
+    const a=board.nodes[i].id,b=board.nodes[i+1].id
+    if(placed[a]||placed[b])continue
+    const left=$('node-'+a),right=$('node-'+b)
+    pairs.push({a,b,left,right,w:left.offsetWidth,v:right.offsetWidth})
+  }
+  for(const {a,b,left,right,w,v} of pairs){
+    const gap=phone?16:32,base=phone?176:230
+    const available=phone?size.w-20-gap:Infinity
+    // Give unused space from the shorter card to its neighbour.
+    const l=Math.min(w,available-Math.min(v,available/2))
+    const r=Math.min(v,available-l)
+    if(l<w)left.style.maxWidth=l+'px'
+    if(r<v)right.style.maxWidth=r+'px'
+    const distance=Math.max(base,(l+r)/2+gap)
+    const shift=phone?(l-r)/4:0
+    for(const [id,el,x] of [[a,left,shift-distance/2],[b,right,shift+distance/2]]){
+      rowOffsets.set(id,x)
+      el.style.left=x+'px'
+    }
+  }
+}
+// Leave room for the ports of widened cards on the outer edges of a desktop row.
+function spaceTerminals(){
+  if(phone||!board.nodes.length)return
+  let left=0,right=0
+  for(const {id} of board.nodes){
+    if(board.pos.desk?.[id])continue
+    const [x]=position(id),half=$('node-'+id).offsetWidth/2
+    left=Math.min(left,x-half)
+    right=Math.max(right,x+half)
+  }
+  for(const el of all('.node[data-io]',$('pieces'))){
+    const {id}=el.dataset
+    if(board.pos.desk?.[id])continue
+    const [x]=position(id),margin=el.offsetWidth/2+46
+    const target=id.startsWith('s')?Math.min(x,left-margin):Math.max(x,right+margin)
+    rowOffsets.set(id,target)
+    el.style.left=target+'px'
+  }
+}
 function position(id){
   const stored=board.pos[phone?'phone':'desk']?.[id]
   if(stored)return stored
@@ -191,21 +238,21 @@ function position(id){
     }
     const room=board.nodes.length===3?418:board.nodes.length>1?354:board.nodes.length?254:170
     const span=lesson.presentation.mode!=='proof'?Math.min(370,(w-260)*.43):Math.min(430,(w-245)*.46)
-    return [(end?1:-1)*Math.max(room,span),f*Math.max(115,Math.min(158,(h-115)/Math.max(2.5,n)))]
+    return [rowOffsets.get(id)??(end?1:-1)*Math.max(room,span),f*Math.max(115,Math.min(158,(h-115)/Math.max(2.5,n)))]
   }
   const i=board.nodes.findIndex(n=>n.id===id),n=board.nodes.length
   if(n===1)return [0,phone?mobileOrigin():0]
   if(phone){
     const cols=n>2?2:1
     const mid=n%2===1&&i===n-1
-    return [mid?0:cols===2?88*(i%2?1:-1):(i?28:-28),mobileOrigin()+(Math.floor(i/cols)-(mobileRows(n)-1)/2)*mobileRowGap]
+    return [rowOffsets.get(id)??(mid?0:cols===2?88*(i%2?1:-1):(i?28:-28)),mobileOrigin()+(Math.floor(i/cols)-(mobileRows(n)-1)/2)*mobileRowGap]
   }
   if(n===2)return [(i?1:-1)*Math.min(136,Math.max(98,(w-465)/4)),(i?1:-1)*(w<940?76:45)]
   if(n===3){
     if(lesson.presentation.layout==='parallel')return [i===2?125:-125,i===2?0:(i?90:-90)]
     return [[-186,-82],[0,84],[180,-76]][i]
   }
-  return [((i%2)-.5)*230,(Math.floor(i/2)-(Math.ceil(n/2)-1)/2)*158]
+  return [rowOffsets.get(id)??((i%2)-.5)*230,(Math.floor(i/2)-(Math.ceil(n/2)-1)/2)*158]
 }
 // Mobile uses a fixed-width board. Measure rendered cards, including saved layouts.
 function boundX(x,width){
@@ -302,7 +349,7 @@ function terminals(){
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+esc(g)+'</b>'+
       (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
       socket(id+'.0',tag+' '+g+' 的输入端口')+(checked?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
-      'data-io="out" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(checked?(r.pass?' pass':' fail'):''))
+      'data-io="out" data-goals="'+task.goals.length+'" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(checked?(r.pass?' pass':' fail'):''))
   }).join('')
 }
 let labels
@@ -310,7 +357,7 @@ function unit(node){
   const {id,kind}=node,d=component(kind,task),v=report[tab].values[id],bad=v.msg&&!v.empty
   const name=labels.get(id)
   const preview=bad?'×':v.type||'?'
-  const wide=preview.length>9
+  const wide=preview.length>7
   return tile(id,gateFace(d,name,id,preview,bad,v.msg?'':v.term+' : '+v.type),
     'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+(wide?' long':'')+(d[3].length===2?' dual':''))
 }
@@ -326,7 +373,10 @@ function renderBoard(){
   measure()
   $('board').className='kit-board'+(lesson.presentation.mode!=='proof'?' intro':'')+(lesson.presentation.mode==='match'?' first':'')
   $('board').style.setProperty('--num',Math.max(task.given.length,task.goals.length))
+  rowOffsets.clear()
   $('pieces').innerHTML=terminals()+board.nodes.map(unit).join('')
+  spaceRows()
+  spaceTerminals()
   applyView()
   refresh()
 }

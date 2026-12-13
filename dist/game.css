@@ -466,7 +466,6 @@ textarea{height:144px;font-family:var(--mono)}
  .play-phone .wb-rail{padding-inline:20px}
  .play-phone .brief-text{padding-inline:5px}
  .play-phone .kit-board .node .terminal-text{font-size:1rem}
- .play-phone .kit-board .node.is-part{width:156px}
  .play-phone .node-head{font-size:.96rem}
  .play-phone .labels>span,.play-phone .readout{font-size:.9rem}
 }
@@ -734,3 +733,29 @@ textarea{height:144px;font-family:var(--mono)}
   .game .play-phone .wb-rail:has(#selection:not(:empty)){gap:5px;padding-inline:7px}
   .game .play-phone .wb-rail:has(#selection:not(:empty)) :is(.mobile-key,.run-go){width:44px;min-width:44px;padding-inline:0}
 }
+
+/* Size proof cards from the rendered formula, including padding and borders. */
+.game .kit-board .node.is-part{
+  --card-width:172px;
+  width:max-content;
+  min-width:var(--card-width);
+  max-width:calc(var(--card-width) * 1.5)
+}
+.game .play-phone .kit-board .node.is-part{--card-width:140px}
+@media(min-width:680px){
+  .game .play-phone .kit-board .node.is-part{--card-width:156px}
+}
+.game .kit-board .node.is-part .readout,
+.game .kit-board:not(.intro) .terminal-text{
+  word-spacing:-.23em;
+  letter-spacing:-.015em;
+  text-wrap:balance;
+  overflow-wrap:anywhere
+}
+.game .kit-board .node.is-part .readout{max-height:none;line-height:1.25}
+.game .play-phone .kit-board .readout{padding-inline:6px}
+.game .play-desk .kit-board:not(.intro) .node[data-io]{max-width:336px}
+.game .play-phone .kit-board:not(.intro) .node[data-io]{
+  max-width:min(calc((100vw - 24px) / var(--num) - 8px),300px)
+}
+.game .play-phone .kit-board:not(.intro) .node[data-goals="1"]{--num:1}
