@@ -451,8 +451,7 @@ function monitor(){
   // Keep the selected item's actions reachable without covering the lower ports.
   const selection=$('selection')
   const res=report[tab],passed=report.filter(t=>t.pass).length,won=checked&&passed===report.length
-  const advance=won&&hasNextTask()&&!busy
-  const label=busy?'快进':advance?'下一任务':won?'已通过':'提交验证'
+  const label=busy?'快进':won?'通关小结':'提交验证'
   const open=phone?drawer==='monitor':!foldMonitor
   const head='<div class="wb-strip-head">'+(phone?'':btn('monitor',open?'收起监视窗':'展开监视窗','down','monitor-fold panel-toggle','aria-expanded="'+open+'"'))+
     '<b>'+icon('wave')+'监视</b><div class="tabs">'+report.map((r,i)=>textBtn('tab:'+i,'案例 '+(i+1),checked?r.pass?'check':'close':'','tab '+(checked?r.pass?'good':'bad':''),'aria-pressed="'+(tab===i)+'"')).join('')+
@@ -465,8 +464,8 @@ function monitor(){
     (phone?textBtn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(hasCatalog()?textBtn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
     textBtn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
     '<div class="task-controls">'+(taskIndex?btn('prevTask','上一任务','taskBack','play-action run-go task-back'):'')+
-    btn(advance?'nextTask':'submit',label,busy?'fast':advance?'taskNext':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+label+'</span>')+
-    (!advance&&canAdvance()?btn('nextTask','下一任务','taskNext','play-action run-go task-skip'+(solved(data,lessons[at],lesson)?'':' dev-control')):'')+'</div></div>'
+    btn(won&&!busy?'summary':'submit',label,busy?'fast':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+label+'</span>')+
+    (canAdvance()?btn('nextTask','下一任务','taskNext','play-action run-go task-skip'+(solved(data,lessons[at],lesson)?'':' dev-control')):'')+'</div></div>'
   if(phone)$('monitor').querySelector('.mobile-key[data-do=monitor]').before(selection)
   else $('message').before(selection)
 }
@@ -500,10 +499,7 @@ function go(i,keep=false,requested){
   checked=solved(data,level,lesson)&&lesson.cases.every(t=>infer(board,t).pass)
   if(!keep){closed=fold=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':''}
   toast('');render(true,true)
-  if(lesson.text&&!keep&&!group.readIntro){
-    preface()
-    group.readIntro=true
-  }
+  if(!keep&&lesson.text)preface()
   save()
 }
 function edit(next,refit=false,chosen=null){
@@ -716,8 +712,8 @@ function showAbout(){
   d.addEventListener('close',()=>{
     if(!sequence.close(closedAt??performance.now()))return
     setDeveloper(!data.developer)
-    if(!unlocked(at))go(0,true)
-    else if(taskStatus(data,lessons[at],taskIndex,true)==='locked')go(at,true,0)
+    if(!unlocked(at))go(0)
+    else if(taskStatus(data,lessons[at],taskIndex,true)==='locked')go(at,false,0)
   },{once:true})
 }
 function manageProgress(){
@@ -780,7 +776,7 @@ function introduction(){
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示缺少输入。'+(lesson.features.metas?'带名字的问号表示尚待确定的内容。':'')],
     ...(lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会显示待补的项及其类型。继续连接其他元件，子目标会随接线更新。']]:[]),
     ...(lesson.features.scope?[['tray','局部作用域','函数抽象接到函数类型后会生成紫色局部变量。它只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
-    ['flag','提交验证','点旗子检查所有案例，全部通过后，点 ＞ 进入下一任务，点 ＜ 回到上一任务。完成本关全部任务后解锁下一关。'],
+    ['flag','提交验证','点旗子检查所有案例。通过后，点 ✓ 重看通关小结，点 ＞ 进入下一任务，点 ＜ 回到上一任务。完成本关全部任务后解锁下一关。'],
     ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
     ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
   ].map(([i,h,s])=>'<article>'+icon(i,23)+'<div><b>'+h+'</b><p>'+s+'</p></div></article>').join('')+'</div>','reading')
@@ -1043,6 +1039,7 @@ function action(act,el){
     case 'tab':tab=i;render();break
     case 'lean':viewLean();break
     case 'copy':copyText();break
+    case 'summary':summary();break
     case 'submit':submit();break
     case 'confirm-restart':
       dialog('恢复开局？','<p>当前方案的元件、位置和连线将恢复到本关的初始状态。恢复后可以撤销。</p>'+
