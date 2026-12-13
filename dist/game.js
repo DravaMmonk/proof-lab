@@ -53,20 +53,28 @@ const art=emblem('detach')
 const logo='<span class="course-seal">'+art+'</span>'
 const navBtn=(i,style,content)=>btn('level:'+i,number(i)+' '+lessons[i].name,null,style,
   (i===at?'aria-current="step" ':'')+(unlocked(i)?'':'aria-disabled="true" data-blocked'),content)
+function adjacentStops(offset){
+  const chapter=chapters[lesson.chapterIndex+offset]
+  if(!chapter)return ''
+  const count=Math.min(2,chapter.count)
+  const start=chapter.start+(offset<0?chapter.count-count:0)
+  const side=offset<0?'previous':'next'
+  return '<span class="adjacent '+side+'" role="group" aria-label="'+(offset<0?'上一章':'下一章')+' · '+esc(chapter.title)+'">'+
+    Array.from({length:count},(_,j)=>{
+      const i=start+j
+      return navBtn(i,'ghost'+(offset<0&&count===2&&!j?' partial':''),i-chapter.start+1)
+    }).join('')+'</span>'
+}
 function header(){
   const chapter=chapters[lesson.chapterIndex]
   const start=Math.max(chapter.start,Math.min(at-3,chapter.start+chapter.count-7))
-  const audio=audible(soundSettings.read())
-  $('header').innerHTML=btn('map','关卡地图',null,'course-switch'+(phone&&lesson.name.length>4?' long-title':''),'aria-haspopup="dialog"',logo+
-    (phone?badge(at)+'<strong>'+esc(lesson.name)+'</strong>'+icon('down',16):'<strong>证明完毕</strong><span class="course-location">'+icon('map',18)+'关卡地图'+icon('down',14)+'</span>'))+
-    (phone?'':'<nav class="play-stops" aria-label="本章关卡">'+lessons.slice(start,Math.min(chapter.start+chapter.count,start+7)).map((_,j)=>{
+  $('header').innerHTML=btn('map','关卡地图 · '+number(at)+' '+lesson.name,null,'course-switch'+(lesson.name.length>7?' long-title':''),'aria-haspopup="dialog"',
+    logo+badge(at)+'<strong>'+esc(lesson.name)+'</strong>'+icon('down',16))+
+    (phone?'':'<nav class="play-stops" aria-label="关卡导航">'+adjacentStops(-1)+lessons.slice(start,Math.min(chapter.start+chapter.count,start+7)).map((_,j)=>{
       const i=start+j,done=data.done.includes(i)
       return navBtn(i,i===at?'here':done?'done':'',done?icon('check'):i-chapter.start+1)
-    }).join('')+'</nav>')+
-    '<div class="head-tools">'+(phone&&lesson.hints.length?btn('hint','提示',null,'headbtn hint-toggle','',icon('hint',21,'var(--play-gold)')):'')+textBtn('guide','操作指南','guide','headbtn guide')+
-    textBtn('book','百科','book','headbtn')+'<i class="sep"></i>'+
-    btn('sound',audio?'静音':'开启音效',audio?'sound':'mute','headbtn audio','data-silent')+
-    btn('settings','设置','gear','headbtn')+'</div>'
+    }).join('')+adjacentStops(1)+'</nav>')+
+    '<div class="head-tools">'+btn('settings','设置','gear','headbtn')+'</div>'
 }
 function mission(){
   const diagram=lesson.presentation.diagram&&task.given[0]
@@ -537,11 +545,11 @@ function locked(i){
 }
 function settings(){
   const audio=soundSettings.read()
-  dialog('设置','<h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
+  dialog('设置','<div class="quick-tools">'+(lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+'</div><h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
     btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
     '</div><h3>音效</h3><div class="volume">'+btn('sound','切换音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
     '<input aria-label="音量" id="volume" type="range" min="0" max="100" value="'+audio.volume+'"><output id="vol">'+audio.volume+'%</output></div>'+
-    '<div class="stack">'+textBtn('restoreSound','恢复并试听音效','sound','btn','data-silent')+textBtn('guide','操作指南','guide')+textBtn('fullmap','完整地图','map')+textBtn('config','导出本关配置','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
+    '<div class="stack">'+textBtn('restoreSound','恢复并试听音效','sound','btn','data-silent')+textBtn('fullmap','完整地图','map')+textBtn('config','导出本关配置','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
@@ -549,9 +557,9 @@ function introduction(){
     ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
     ['tray','取用元件','需要推理的关卡会出现元件托盘。点元件自动放置，或拖到空位。点「＋」查看规则。再点一次选中的元件可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
-    ['scroll','查看前言','点任务旁的卷轴重读本关的概念、例子和拼装说明。点书本打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
+    ['scroll','查看前言','点任务旁的卷轴重读本关的概念、例子和拼装说明。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示还缺输入。'],
-    ['flag','提交验证','点旗子检查所有案例，全部通过后解锁下一关。点灯泡可逐条查看提示。'],
+    ['flag','提交验证','点旗子检查所有案例，全部通过后解锁下一关。在设置中可逐条查看提示。'],
     ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
     ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
   ].map(([i,h,s])=>'<article>'+icon(i,23)+'<div><b>'+h+'</b><p>'+s+'</p></div></article>').join('')+'</div>','reading')
@@ -704,6 +712,7 @@ async function copyText(){
 function action(act,el){
   const [cmd,k]=act.split(':'),i=+k
   if(busy&&cmd!=='submit'){stopRun();monitor()}
+  if(el.closest('.quick-tools'))close()
   switch(cmd){
     case 'close':close();break
     case 'map':showMap();break

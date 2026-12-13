@@ -17,7 +17,7 @@ hr{border:0;border-bottom:var(--thin);margin:18px 0}
 .sr-only{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
 .game .play-header{padding:0 var(--work-gap);justify-content:space-between;border-bottom:var(--edge);background:var(--play-paper);z-index:3}
 .game .play-header .course-switch{gap:10px}
-.game .play-header .course-switch strong{font-weight:900;font-size:1.35rem;letter-spacing:.04em}
+.game .play-header .course-switch strong{font-weight:900;max-width:none;white-space:normal;line-height:1.2;text-align:left;font-size:1.35rem;letter-spacing:.04em}
 .game .play-header .course-seal{width:54px;height:48px}
 .game .play-header .course-seal svg{max-height:none}
 .game .play-header .course-location{padding:8px 10px;font-size:.94rem}
@@ -606,4 +606,25 @@ textarea{height:144px;font-family:var(--mono)}
   .play-phone .board-zoom :is([data-do=minus],[data-do=plus],[data-do=fit],.sep:last-of-type){display:none}
   .game .play-phone .assembly-tray-scroll button[data-assembly-part=tray]{flex:none;flex-direction:column;gap:3px;min-height:60px;padding:5px 10px 7px}
   .game .play-phone .assembly-tray-scroll .assembly-label{display:block}
+}
+
+.quick-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.quick-tools button{flex:1 0 auto;min-height:44px;padding-inline:10px}
+.game .play-header .course-switch>.brief-id,.game .play-header .course-switch>svg{flex:none}
+@media(min-width:1133px){
+ .game .play-header .course-switch{max-width:calc(50% - 248px)}
+ .game .play-header .course-switch strong{font-size:clamp(1.08rem,1.5vw,1.35rem);text-wrap:balance}
+ .game .play-header .course-switch.long-title .course-seal{display:none}
+ .game .play-header .course-switch .course-seal{flex:none}
+ .game .play-header .headbtn{height:44px;width:44px}
+ .play-stops .adjacent{display:flex;align-items:center;gap:14px;position:absolute;top:50%;transform:translateY(-50%)}
+ .play-stops .previous{right:calc(100% + 32px)}
+ .play-stops .next{left:calc(100% + 32px)}
+ .play-stops .adjacent::before{content:'';position:absolute;top:5px;width:1px;height:20px;background:var(--play-hair)}
+ .play-stops .previous::before{right:-16px}
+ .play-stops .next::before{left:-16px}
+ .game .play-stops .ghost{opacity:.56;transition:opacity .15s ease}
+ .game .play-stops .ghost[aria-disabled=true]{opacity:.4;cursor:not-allowed}
+ .game .play-stops .ghost.partial{mask-image:linear-gradient(to right,transparent 43%,black 56%)}
+ .game .play-stops .ghost:is(:hover,:focus-visible){opacity:1;mask-image:none}
 }
