@@ -83,11 +83,7 @@ function mission(){
 }
 function alignTools(){
   if(!phone)return
-  const tools=$('tools'),height=$('mission').offsetHeight
-  if(tools.style.getPropertyValue('--task-height')===height+'px')return
-  const pinned=size&&tools.querySelector('.board-zoom')&&Math.abs(camera.y-topLimit())<1
-  tools.style.setProperty('--task-height',height+'px')
-  if(pinned){camera.y=topLimit();applyView()}
+  $('tools').style.setProperty('--task-height',closed?'0px':$('mission').offsetHeight+10+'px')
 }
 function shelf(){
   $('shelf').innerHTML=lesson.tray.length?'<div class="assembly-tray-scroll palette">'+lesson.tray.map(k=>{
@@ -120,10 +116,12 @@ function mobileOrigin(){
   const span=Math.max(room,Math.min((size.h-219)/2,235))
   return mobileTop+50+span
 }
-function topLimit(){
+function topLimit(initial=false){
   const toolbar=$('tools').querySelector('.board-zoom')
   const inset=toolbar.getBoundingClientRect().bottom-$('board').getBoundingClientRect().top+24
-  return inset-size.cy-mobileTop*camera.z
+  // Keep pan bounds stable when only the floating task is toggled.
+  const extra=closed&&!initial?$('mission').offsetHeight+10:0
+  return inset+extra-size.cy-mobileTop*camera.z
 }
 function boundY(y,height){
   return phone?Math.max(y,mobileTop+Math.ceil(height/2)):y
@@ -210,7 +208,7 @@ function fit(reset=false){
   const z=clamp(Math.min((size.w-(phone?18:44))/(x2-x1),(size.h-(phone?100:112))/(y2-y1),reset?1:1.15),.22,2)
   if(phone){
     camera.z=clamp(Math.min(z,(size.h-104)/(y2-mobileTop)),.9,1)
-    camera.y=topLimit()
+    camera.y=topLimit(true)
   }else camera={x:-(x1+x2)*z/2,y:-(y1+y2)*z/2,z}
   minZoom=camera.z
   applyView()
