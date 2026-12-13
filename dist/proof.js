@@ -1,3 +1,7 @@
+import {lower,annotate,localId} from './proof-ir.js'
+import {show} from './type-text.js'
+import {preview} from './lean-preview.js'
+export {localId}
 import {component} from './lessons.js'
 
 // Closed teaching fragment. Only the given terms and typed constructors below can produce a proof.
@@ -36,15 +40,6 @@ function parse(s){
   const pred=s.match(/^([A-Za-z]\w*) ([a-z]\w*[₀-₉]*)$/)
   if(pred)return {op:'pred',name:pred[1],left:parse(pred[1]),right:parse(pred[2])}
   return {op:'atom',text:s}
-}
-const prec={pred:5,meta:6,'→':1,'∨':2,'∧':3,'=':4,atom:6,'∀':0,'∃':0}
-function show(t,p=0,limit={left:1600}){
-  if(--limit.left<0)return '…'
-  if(t.link)return show(t.link,p,limit)
-  if(t.op==='pred')return show(t.left,5,limit)+' '+show(t.right,6,limit)
-  const n=prec[t.op]
-  const s=t.text??(t.body?t.op+' '+t.name+' : '+show(t.dom,0,limit)+', '+show(t.body,0,limit):show(t.left,n+1,limit)+' '+t.op+' '+show(t.right,n,limit))
-  return n<p?'('+s+')':s
 }
 // Metavariables belong to a single inference pass. Share each one across fan-out.
 function unify(a,b,isProp){
@@ -85,7 +80,7 @@ function substitute(t,x,value){
   if(t.body)return {...t,dom:substitute(t.dom,x,value),body:t.name===x?t.body:substitute(t.body,x,value)}
   return {...t,left:substitute(t.left,x,value),right:substitute(t.right,x,value)}
 }
-const paren=x=>x.includes(' ')?'('+x+')':x
+
 const join=(op,left,right)=>({op,left,right})
 
 export function starter(lesson){
@@ -122,7 +117,7 @@ export function loop(links,src,to,ignoreFirst=false,seen=new Set()){
 // but only a wired, checked term can discharge a premise.
 const sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
 const deref=t=>t.link?deref(t.link):t
-export const localId=id=>'l'+id.slice(1)
+
 // Compute free variables through the connected proof DAG; a binder discharges
 // only its own variable. Unfinished, unattached fragments are allowed.
 export function escapesScope({links,nodes}){
@@ -141,8 +136,8 @@ export function escapesScope({links,nodes}){
 }
 // Compare definitions by normalization on fresh symbolic inputs. For Nat.rec,
 // check both constructor equations with an arbitrary previous result.
-function satisfies(board,task,root){
-  const byId=new Map(board.nodes.map(n=>[n.id,n]))
+function satisfies(task,root){
+  const byId=new Map(task.nodes.map(n=>[n.id,n]))
   let fuel=4096
   const symbol=(f,x)=>[f,x]
   function run(id,env){
@@ -155,9 +150,9 @@ function satisfies(board,task,root){
       if(v.type.startsWith('Nat →'))return n=>x=>['step',n,x]
       return v.type.includes('→')?x=>symbol('f',x):'base'
     }
-    const input=i=>run(board.links[id+'.'+i],env)
-    switch(byId.get(id).kind){
-      case 'bind':return x=>run(board.links[id+'.0'],{...env,[localId(id)]:x})
+    const node=byId.get(id),input=i=>run(node.args[i],env)
+    switch(node.op){
+      case 'bind':return x=>run(node.args[0],{...env,[node.binds]:x})
       case 'app':return input(0)(input(1))
       case 'twice':return x=>input(0)(input(0)(x))
       case 'choose':return x=>input(x?1:0)
@@ -182,8 +177,14 @@ function satisfies(board,task,root){
 }
 
 export function infer(board,task){
+  return checkGraph(lower(board,task))
+}
+// Internal graph from trusted course data and the validated workbench only.
+// Exported annotations are never loaded as evidence.
+export function checkGraph(task){
+  if(task.format!=='qed.proof'||task.version!==1)throw Error('Unsupported proof format')
   const values={},ports={},locals={},counts={},defs=new Map(),errors={},pending=[]
-  const links=board.links, goals=task.goals.map(parse)
+  const goals=task.goals.map(g=>parse(g.statement))
   const fresh=(prefix,prop=false)=>({op:'meta',prop,text:'?'+prefix+sub(counts[prefix]=(counts[prefix]||0)+1)})
   const prop=()=>fresh('P',true),type=()=>fresh('A'),item=()=>fresh('x')
   const contextText=task.context||''
@@ -202,20 +203,22 @@ export function infer(board,task){
   }
   task.given.forEach((v,i)=>source('s'+i,v.term,parse(v.type),v.local))
   const names=new Set(task.given.map(t=>t.term))
-  for(const {id,kind,positions} of board.nodes){
+  for(const node of task.nodes){
+    const {id,op,positions,binds}=node
+    const kind=binds?.startsWith('s')?'bind'+binds.slice(1):op
     const parameter=kind==='bind'?type():null
-    const inputs=component(kind,task)[3].map((_,i)=>({key:id+'.'+i,ty:parameter?fresh('B'):type()}))
-    const d={id,kind,inputs,positions,out:type()}
+    const inputs=node.args.map((src,i)=>({src,key:id+'.'+i,ty:parameter?fresh('B'):type()}))
+    const d={node,id,kind,inputs,positions,out:type()}
     defs.set(id,d)
     if(kind==='bind'){
-      const key=localId(id)
+      const key=binds
       let name='x',index=1
       while(names.has(name)||contextText.split(/\W+/).includes(name))name='x'+sub(++index)
       names.add(name)
       source(key,name,parameter,true)
       d.local=key
       locals[key]={owner:id,name}
-    }else if(kind.startsWith('bind'))d.local='s'+kind.slice(4)
+    }else if(kind.startsWith('bind'))d.local=binds
   }
   function output(id){return values[id]?.ty||defs.get(id)?.out}
   // Assign one signature per component, sharing the same variables across ports.
@@ -286,13 +289,13 @@ export function infer(board,task){
     }
   }
   for(const {id,inputs} of defs.values())for(const input of inputs){
-    const src=links[input.key]
+    const src=input.src
     if(!src)continue
     constrain(input.ty,output(src),id)
     if(input.item&&values[src])constrain(input.item,parse(values[src].term),id)
   }
   goals.forEach((g,i)=>{
-    const src=links['t'+i+'.0']
+    const src=task.goals[i].root
     if(src)constrain(g,output(src),'t'+i)
   })
   // Quantifiers use the expected family from the connected consumer only.
@@ -304,9 +307,9 @@ export function infer(board,task){
       if(f.op==='∀'){
         constrain(f.dom,b.ty,id)
         d.universal=f
-        const arg=values[links[b.key]]
-        if(arg)constrain(out,substitute(f.body,f.name,paren(arg.term)),id)
-        else if(!links[b.key]){
+        const arg=values[b.src]
+        if(arg)constrain(out,substitute(f.body,f.name,parse(arg.term)),id)
+        else if(!b.src){
           b.item=item()
           constrain(out,substitute(f.body,f.name,b.item),id)
         }
@@ -337,9 +340,9 @@ export function infer(board,task){
         errors[id]=bad('存在引入需要一个确定的存在命题。',id,t.op==='meta')
       }else{
         constrain(t.dom,a.ty,id)
-        const x=values[links[a.key]]
-        if(x)constrain(substitute(t.body,t.name,paren(x.term)),b.ty,id)
-        else if(!links[a.key]){
+        const x=values[a.src]
+        if(x)constrain(substitute(t.body,t.name,parse(x.term)),b.ty,id)
+        else if(!a.src){
           a.item=item()
           constrain(substitute(t.body,t.name,a.item),b.ty,id)
         }
@@ -418,7 +421,7 @@ export function infer(board,task){
         }
       }
     }
-    if(!links[proof.key]&&!show(d.out).includes('?')&&deref(rel.right).op==='atom')
+    if(!proof.src&&!show(d.out).includes('?')&&deref(rel.right).op==='atom')
       constrain(proof.ty,substitute(d.out,to,rel.left),d.id)
     if([proof.ty,d.out].some(t=>show(t).includes('?')))return
     let name='w'
@@ -434,9 +437,8 @@ export function infer(board,task){
     }
     const m=motive(proof.ty,d.out)
     if(!m||!changed)errors[d.id]=bad('只有沿已知等式方向替换的部分可以改变。',d.id)
-    else d.motive='fun '+name+' _ => '+show(m)
+    else d.motive={name,body:m}
   }
-  const constructors={congr:'congrArg',pair:'And.intro',left:'And.left',right:'And.right',inl:'Or.inl',inr:'Or.inr',refl:'Eq.refl',symm:'Eq.symm',trans:'Eq.trans',witness:'Exists.intro'}
   // Terms in equality endpoints must respect the function domain even when
   // their declarations live in the implicit context rather than on the canvas.
   const env=new Map()
@@ -466,13 +468,16 @@ export function infer(board,task){
     const ty=termType(expected)
     if(ty)constrain(input.ty,ty,d.id)
   }
-  const active=new Set()
+  // Only first-order applications occur inside course propositions.
+  // Other constructed terms stay opaque to the teaching type language.
+  const active=new Set(),objects=new Map()
+  const object=v=>objects.get(v)||parse(v.term)
   function read(id){
     if(values[id])return values[id]
     if(active.has(id))return bad('线路形成了循环。',id)
     active.add(id)
     const d=defs.get(id),{kind,inputs,out}=d
-    const args=inputs.map(p=>links[p.key]?read(links[p.key]):null)
+    const args=inputs.map(p=>p.src?read(p.src):null)
     const scope=new Set(args.flatMap(a=>[...(a?.scope||[])]))
     const v={ty:out,scope,rule:d.rule}
     if(d.local)scope.delete(d.local)
@@ -481,39 +486,23 @@ export function infer(board,task){
     if(kind==='subst'&&args.includes(null)&&!issue){transport(d);issue=errors[id]}
     if(!issue&&args.includes(null))issue=bad(component(kind,task)[0]+'还有未满足的输入。',id,true)
     if(!issue){
-      const x=a&&paren(a.term),y=b&&paren(b.term)
+      const x=a&&object(a),y=b&&object(b)
+      objects.set(v,kind==='app'?join('pred',x,y):{op:'atom',text:'⟨'+id+'⟩'})
       if(kind==='subst'){
         transport(d)
         if(!d.motive)errors[id]??=bad('还需要确定等式两端和替换后的目标。',id,true)
-        v.term='Eq.rec (motive := '+(d.motive||'_')+') '+y+' '+x
-      }else if(kind==='either')v.term='(fun z₀ => Or.elim z₀ '+x+' '+y+')'
-      else if(kind==='unpack')v.term='Exists.elim '+x+' '+y
-      else if(kind==='absurd')v.term='False.elim '+x
-      else if(kind==='contra')v.term='(fun z₀ => '+y+' ('+x+' z₀))'
-      else if(kind==='twice')v.term='(fun z₀ => '+x+' ('+x+' z₀))'
-      else if(kind==='choose')v.term='Bool.rec (motive := fun _ => '+show(a.ty)+') '+x+' '+y
-      else if(kind==='recur')v.term='Nat.rec (motive := fun _ => '+show(a.ty)+') '+x+' '+y
-      else if(kind==='induction')v.term='Nat.rec (motive := '+show(deref(out).body.left)+') '+x+' '+y
-      else if(kind==='em')v.term='Classical.em ('+show(deref(out).left)+')'
-      else if(kind==='dne')v.term='Classical.byContradiction '+x
-      else if(kind==='split')v.term='And.rec '+y+' '+x
-      else if(kind==='andSwap')v.term='And.intro (And.right '+x+') (And.left '+x+')'
-      else if(kind==='app'){
-        if(d.universal)constrain(out,substitute(d.universal.body,d.universal.name,y),id)
-        v.term=(a.term.startsWith('fun ')?x:a.term)+' '+y
-      }else if(d.local){
-        const l=values[d.local]
-        v.term='fun ('+l.term+' : '+show(l.ty)+') => '+a.term
-      }else{
-        if(kind==='refl'||kind==='congr')constrain(inputs[0].item,parse(x),id)
-        if(d.existential){
-          const g=d.existential
-          constrain(substitute(g.body,g.name,x),b.ty,id)
-        }
-        v.term=constructors[kind]+' '+x+(b?' '+y:'')
+      }else if(kind==='app'&&d.universal){
+        constrain(out,substitute(d.universal.body,d.universal.name,y),id)
+      }else if(kind==='refl'||kind==='congr'){
+        constrain(inputs[0].item,x,id)
+      }else if(d.existential){
+        const g=d.existential
+        constrain(substitute(g.body,g.name,x),b.ty,id)
       }
+      // Bound expanded work independently of how a backend prints it.
+      v.cost=1+args.reduce((sum,arg)=>sum+(arg.cost||1),0)
       issue=errors[id]
-      if(v.term.length>1600||show(out).length>750)issue=bad('表达式太长，请减少重复嵌套。',id)
+      if(v.cost>1600||show(out).length>750)issue=bad('表达式太长，请减少重复嵌套。',id)
     }
     if(d.sites)v.sites=d.sites
     if(issue)Object.assign(v,bad(issue.msg,issue.id,issue.empty))
@@ -525,10 +514,33 @@ export function infer(board,task){
     v.type=show(v.ty)
     if(locals[id])locals[id].type=v.type
   }
+  // A local variable can be shared inside its own body, never exported as a free term.
+  function unresolved(id,seen=new Set()){
+    if(seen.has(id))return false
+    seen.add(id)
+    return values[id].type.includes('?')||defs.get(id)?.inputs.some(p=>unresolved(p.src,seen))
+  }
+  const results=goals.map((g,i)=>{
+    const id='t'+i,src=task.goals[i].root,a=values[src],goal=task.goals[i].statement
+    if(!a)return {goal,...bad('目标 '+goal+' 还没有接线。',id,true)}
+    if(a.msg)return {goal,...a}
+    if(a.scope.size)return {goal,...a,...bad('局部变量 '+[...a.scope].map(k=>values[k].term).join('、')+' 超出了作用域。',id)}
+    if(errors[id])return {goal,...a,...errors[id]}
+    if(unresolved(src))return {goal,...a,...bad('证明中仍有无法确定的类型。',id,true)}
+    if(task.behavior&&!satisfies(task,src))return {goal,...a,...bad('类型正确，但函数的计算结果不符合任务要求。',id)}
+    return {goal,...a,pass:true}
+  })
+  const ir=annotate(task,values,defs,goals,results)
+  const {terms,code}=preview(ir)
+  for(const [id,term] of Object.entries(terms))values[id].term=term
+  results.forEach((result,i)=>{
+    const root=ir.goals[i].root
+    if(terms[root])result.term=terms[root]
+  })
   let hole=0
   for(const d of defs.values()){
     for(const [i,p] of d.inputs.entries()){
-      const src=links[p.key],v=values[src]
+      const src=p.src,v=values[src]
       const expected=show(p.ty)
       const prefix=d.kind==='app'&&!i?'f':p.item||d.kind==='witness'&&!i||!isProp(p.ty)?'x':'h'
       const serial=++hole
@@ -536,25 +548,7 @@ export function infer(board,task){
       ports[p.key]={type:expected,name,filled:!!v?.term&&!v.msg,connected:!!src}
     }
   }
-  // A local variable can be shared inside its own body, never exported as a free term.
-  function unresolved(id,seen=new Set()){
-    if(seen.has(id))return false
-    seen.add(id)
-    return values[id].type.includes('?')||defs.get(id)?.inputs.some(p=>unresolved(links[p.key],seen))
-  }
-  const results=goals.map((g,i)=>{
-    const id='t'+i,src=links[id+'.0'],a=values[src],goal=task.goals[i]
-    if(!a)return {goal,...bad('目标 '+goal+' 还没有接线。',id,true)}
-    if(a.msg)return {goal,...a}
-    if(a.scope.size)return {goal,...a,...bad('局部变量 '+[...a.scope].map(k=>values[k].term).join('、')+' 超出了作用域。',id)}
-    if(errors[id])return {goal,...a,...errors[id]}
-    if(unresolved(src))return {goal,...a,...bad('证明中仍有无法确定的类型。',id,true)}
-    if(task.behavior&&!satisfies(board,task,src))return {goal,...a,...bad('类型正确，但函数的计算结果不符合任务要求。',id)}
-    return {goal,...a,pass:true}
-  })
-  const context=[task.context,...task.given.filter(v=>!v.local&&!v.constant).map(v=>'('+v.term+' : '+v.type+')')].filter(Boolean).join(' ')
-  const code=results.map(r=>'example '+(context?context+' ':'')+': '+r.goal+' := '+(r.term||'_')).join('\n')
-  return {values,ports,locals,results,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}
+  return {ir,values,ports,locals,results,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}
 }
 
 // An exercise may ask for a proof state only. Keep infer().pass strict even then.
@@ -562,7 +556,7 @@ export function assess(board,task){
   const proof=infer(board,task)
   if(task.assessment!=='subgoals')return proof
   const results=proof.results.map((r,i)=>{
-    const id='t'+i,src=board.links[id+'.0']
+    const id='t'+i,src=proof.ir.goals[i].root
     const local=src&&proof.locals[localId(src)]
     const body=proof.ports[src+'.0']
     const goal=parse(r.goal)

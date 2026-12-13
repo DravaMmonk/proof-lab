@@ -1,3 +1,4 @@
+import {proofPackage} from './proof-package.js'
 import {readArchive,loadPlayer,writePlayer} from './profiles.js'
 import {nextMain,canEnter,restoreBoard,migrateCircuit,hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
 import {watchLayout} from './viewport.js'
@@ -635,7 +636,7 @@ function viewLean(){
     }
   })
   const log=steps.map(s=>'<li class="'+(s.issue?'bad':'')+'"><span>'+s.label+'</span><code>'+esc(s.expr)+'</code></li>').join('')
-  dialog('Lean · 案例 '+(tab+1),'<h3>构造过程</h3><ol class="trace">'+log+'</ol><h3>由接线生成的代码</h3><pre tabindex="0">'+esc(report[tab].code)+'</pre><p class="sub">'+(report[tab].code.includes('_')?'下划线表示缺少可用的证明项。':'')+'本关使用内置的教学类型检查器。</p>'+actionBar(textBtn('copy','复制代码','copy','btn aux'),primary('close','回到工作台')),'reading')
+  dialog('Lean 预览 · 案例 '+(tab+1),'<h3>构造过程</h3><ol class="trace">'+log+'</ol><h3>由接线生成的代码</h3><pre tabindex="0">'+esc(report[tab].code)+'</pre><p class="sub">'+(report[tab].ir.goals.some(g=>!g.root||!report[tab].ir.facts[g.root].valid)?'下划线表示缺少可用的证明项。':'')+'当前由游戏检查，代码尚未经 Lean 内核验证。</p>'+actionBar(textBtn('copy','复制代码','copy','btn aux'),primary('close','回到工作台')),'reading')
 }
 function submit(){
   const blocked=unavailable(board)
@@ -697,7 +698,7 @@ function summary(){
   const steps=trace(tab).filter(s=>s.id.startsWith('p')||!board.nodes.length)
   const codeBlock=res.judgments?'<pre>'+esc(res.judgments.join('\n'))+'</pre>':
     '<ol class="trace math-steps">'+steps.map(s=>'<li><span>'+esc(s.label)+'</span>'+code(s.expr)+'</li>').join('')+'</ol>'+
-    '<details class="origin"><summary>查看 Lean 表达式</summary><pre>'+esc(res.code)+'</pre></details>'
+    '<details class="origin"><summary>查看 Lean 表达式预览</summary><pre>'+esc(res.code)+'</pre></details>'
   dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?'数学基础 · 全部通关':lesson.optional?'挑战通过':next<0?'数学基础 · 主线通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
     prize+codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(next<0?'fullmap':'next',next<0?'完整地图':lesson.optional||next<at?'继续主线':lessons[next].chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
@@ -1149,6 +1150,8 @@ function exportConfig(){
   const filename=lesson.id+'.json'
   dialog('导出本关配置','<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>包含本关全部任务的题面、案例、元件规则、初始接线、参考答案、提示和通关结语。个人方案与进度另行保存。</p>'+
     '<a class="all-configs btn dev-control" href="./proof-levels-v2.zip" download>'+icon('code',17)+'下载全部关卡配置（含参考答案）</a>'+
+    textBtn('get-proof','导出当前任务证明图','save','btn dev-control')+
+    '<p class="sub">证明图 JSON 包含当前接线在所有案例中的推断结果，保留未完成的输入。仅供开发检查，不包含个人档案。</p>'+
     '<pre class="config-preview" tabindex="0">'+esc(src)+'</pre>'+
     actionBar(textBtn('copy','复制 JSON','copy','btn dev-control'),textBtn('get-config','下载 '+filename,'save','btn dev-control')),'reading')
 }
@@ -1273,6 +1276,9 @@ function action(act,el){
     case 'export':case 'import':transfer(cmd==='export');break
     case 'curriculum':showCurriculum();break
     case 'config':exportConfig();break
+    case 'get-proof':
+      if(data.developer)downloadJSON(JSON.stringify(proofPackage(lessons,lesson,board),null,2)+'\n',lesson.id+'-'+lesson.taskId+'.proof.json')
+      break
     case 'get-config':if(data.developer)downloadJSON(JSON.stringify(lessons[at].config,null,2)+'\n',lesson.id+'.json');break
     case 'download':downloadJSON($('transfer').value,'QED-'+number(at)+'.json');break
     case 'load':{

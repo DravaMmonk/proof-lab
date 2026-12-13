@@ -514,7 +514,7 @@ import {series as syllabus,pages as planPages,directory} from './dist/curriculum
 const sections=planPages(lessons)
 assert.deepEqual(syllabus.map(s=>s.chapters.length),[9,6,7,8,8,7,5,9,5])
 assert(syllabus.every(s=>s.chapters.every(c=>c.en&&c.title&&c.topics.length>=3)))
-assert.equal(sections.length,26)
+assert.equal(sections.length,27)
 assert.equal(sections[10][1].match(/class="plan-step"/g).length,19)
 assert.equal(sections[13][1].match(/<small>/g).length,11)
 assert.equal(sections[1][1].match(/class="live"/g).length,9)
@@ -536,7 +536,9 @@ assert(links.includes(String(sections.length)))
 import {guideKeys,projection,reviewCount,syncReview} from './dist/design-guide.js'
 const toc=directory(),ids=toc.flatMap(([,items])=>items)
 assert.deepEqual([...ids].sort((a,b)=>a-b),sections.map((_,i)=>i).concat(sections.length))
-const guides=sections.slice(18).map(([,body])=>body)
+assert.equal(sections[18][0],"证明结构与 Lean 接入")
+assert(sections[18][1].includes("离线核对"))
+const guides=sections.slice(19).map(([,body])=>body)
 assert.equal(sections[ids[0]][0],'设计宣言')
 assert.equal(toc[0][1].length,guides.length)
 assert.equal(guideKeys.length,guides.length)
@@ -581,3 +583,58 @@ for(const l of lessons)for(const t of l.tasks){
  if(t.config.assessment!=='subgoals')assert(t.cases.some(c=>!assess(t.start,c).pass),l.id)
 }
 console.log('Behavior checks, alternative iteration, classical boundaries and starter states passed.')
+
+import {checkGraph} from './dist/proof.js'
+import {preview} from './dist/lean-preview.js'
+import {proofPackage} from './dist/proof-package.js'
+let replays=0,openExercises=0
+for(const level of lessons)for(const t of level.tasks){
+  const b=t.config.referenceAnswer
+  const packet=JSON.parse(JSON.stringify(proofPackage(lessons,t,b)))
+  assert(packet.policy.boardValid)
+  assert.equal(packet.task,t.taskId)
+  for(const {proof:ir,index,exercisePassed,judgments} of packet.cases){
+    const c=t.cases[index],original=assess(b,c)
+    assert(exercisePassed)
+    assert.equal(ir.version,1)
+    assert.equal(ir.verification.lean,'unchecked')
+    assert.deepEqual(ir,original.ir)
+    assert.deepEqual(infer({...b,pos:{},uid:9999},c).ir,ir)
+    assert.equal(preview(ir).code,original.code)
+    assert(!original.code.includes('undefined'))
+    assert.deepEqual(checkGraph(ir).ir,ir)
+    for(const n of ir.nodes){
+      assert(n.args.every(k=>k===null||ir.facts[k]))
+      if(n.binds)assert(!ir.facts[n.id].free.includes(n.binds))
+    }
+    for(const goal of ir.goals)assert(ir.types[goal.type])
+    if(c.assessment==='subgoals'){
+      assert(!ir.verification.local&&judgments.length&&ir.goals.every(g=>g.status==='open'))
+      openExercises++
+    }else assert(ir.verification.local)
+    replays++
+  }
+}
+assert.equal(replays,cases)
+const unused={...reference('2-1'),nodes:[...reference('2-1').nodes,{id:'p99',kind:'em'}]}
+const detached=infer(unused,targetCase('2-1')).ir
+assert(!detached.rules.includes('em'))
+const forged=structuredClone(detached)
+forged.goals[0].root=null
+forged.verification.lean='verified'
+const checkedAgain=checkGraph(forged)
+assert(!checkedAgain.pass&&checkedAgain.ir.verification.lean==='unchecked')
+assert.throws(()=>checkGraph({...detached,version:2}))
+console.log('Proof graph round trips:',replays,'cases including',openExercises,'open exercises.')
+let cuts=0
+for(const l of lessons)for(const t of l.tasks)for(const c of t.cases){
+  const b=t.config.referenceAnswer
+  for(const key of Object.keys(b.links)){
+    const partial=structuredClone(b)
+    delete partial.links[key]
+    const {ir,code}=infer(partial,c)
+    assert.equal(preview(JSON.parse(JSON.stringify(ir))).code,code)
+    cuts++
+  }
+}
+console.log('Partially disconnected graphs rendered:',cuts)
