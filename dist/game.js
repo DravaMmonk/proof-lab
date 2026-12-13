@@ -232,14 +232,14 @@ function terminals(){
       'data-io="out" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(checked?(r.pass?' pass':' fail'):''))
   }).join('')
 }
-function unit(node,i){
+function unit(node){
   const {id,kind}=node,d=component(kind,task),v=report[tab].values[id],bad=v.msg&&!v.empty
   const preview=bad?'×':v.type||'?'
   const wide=preview.length>9
-  return tile(id,'<div class="node-head"><span class="index">'+(i+1)+'</span>'+partArt(d)+'<b>'+d[0]+'</b></div>'+
-    '<div class="labels">'+d[3].map((s,j)=>'<span>'+s+socket(id+'.'+j,d[0]+' '+(i+1)+' · '+s+'输入',j,d[3].length)+'</span>').join('')+'</div>'+
+  return tile(id,'<div class="node-head">'+partArt(d)+'<b>'+d[0]+'</b></div>'+
+    '<div class="labels">'+d[3].map((s,j)=>'<span>'+s+socket(id+'.'+j,d[0]+' · '+s+'输入',j,d[3].length)+'</span>').join('')+'</div>'+
     '<span class="readout '+(bad?'bad':'')+'" title="'+esc(v.msg?'':v.term+' : '+v.type)+'">'+esc(preview.length>39?preview.slice(0,36)+'…':preview||'?')+'</span>'+
-    socket(id,d[0]+' '+(i+1)+' 的输出端口'),'data-assembly-part="gate" aria-label="'+d[0]+' '+(i+1)+'"','is-part'+(wide?' long':'')+(d[3].length===2?' dual':''))
+    socket(id,d[0]+' 的输出端口'),'data-assembly-part="gate" aria-label="'+d[0]+'"','is-part'+(wide?' long':'')+(d[3].length===2?' dual':''))
 }
 function renderBoard(){
   measure()
@@ -417,7 +417,7 @@ function trace(index){
     let label=t.given[+id.slice(1)]?.local?'局部假设':'已知'
     if(j>=0){
       const def=component(board.nodes[j].kind,t)
-      label=(j+1)+' · '+def[0]
+      label=def[0]
       def[3].forEach((_,i)=>visit(board.links[id+'.'+i]))
     }
     if(!val.msg||val.id===id)steps.push({id,label,expr:val.msg||val.term+' : '+val.type,issue:!!val.msg})
@@ -432,10 +432,10 @@ function viewLean(){
   const steps=trace(tab)
   if(blockedWire)steps.unshift({label:'接线',expr:'不能把输出接回它自己的输入。',issue:true})
   // Disconnected components do not participate in validation, but can still have errors.
-  board.nodes.forEach(({id,kind},i)=>{
+  board.nodes.forEach(({id,kind})=>{
     const v=report[tab].values[id]
     if(v?.msg&&v.id===id&&!steps.some(s=>s.id===id)){
-      steps.push({label:'未接入目标 · '+(i+1)+' · '+component(kind,task)[0],expr:v.msg,issue:true})
+      steps.push({label:'未接入目标 · '+component(kind,task)[0],expr:v.msg,issue:true})
     }
   })
   const log=steps.map(s=>'<li class="'+(s.issue?'bad':'')+'"><span>'+s.label+'</span><code>'+esc(s.expr)+'</code></li>').join('')
