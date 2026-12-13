@@ -296,7 +296,7 @@ textarea{height:144px;font-family:var(--mono)}
  .play-phone .preface-link+.objective{line-height:1.6}
  .play-phone .wb-rail{padding:8px 12px calc(12px + env(safe-area-inset-bottom));gap:9px}
  .mobile-key,.play-phone .run-go{width:50px;min-height:46px;border:var(--edge);background:var(--play-panel);box-shadow:var(--play-shadow);border-radius:14px}
- .play-phone .run-go{margin-left:0}
+ .play-phone .run-go{margin-left:0;width:58px}
  .play-phone .run-go span{display:none}
  .play-phone .mobile-key[data-do=monitor]{margin-left:auto}
  .mobile-key svg,.play-phone .run-go svg{width:23px;height:23px}
@@ -722,30 +722,19 @@ textarea{height:144px;font-family:var(--mono)}
 .task-marks .ready{border:2px dashed currentColor;background:transparent}
 .task-marks .done{background:#168452;color:white}
 .task-marks .done svg{stroke-width:3}
-/* Reserve one verification footprint. Task arrows share it with the main action. */
-.task-controls{display:flex;align-items:stretch;flex:none;width:116px;--arrow:44px}
-.game .play-console .task-controls .run-go:is([data-do=submit],[data-do=summary]){
-  flex:1 1 0;width:auto;min-width:0;padding-inline:0
-}
-@media(max-width:679px){
-  .task-controls:has(.task-back):has(.task-skip){--arrow:38px}
-}
-@media(min-width:680px){
-  .play-phone .task-controls{width:240px}
-}
-@media(min-width:831px){
-  .play-phone .task-controls{width:268px}
-}
-.play-desk .task-controls{width:clamp(276px,24vw,384px)}
-.game .level.play-desk .play-console .play-dock.wb-rail{max-width:none;flex:none}
+.task-controls{display:flex;align-items:stretch;flex:none}
 .game .play-desk .play-console .task-controls{margin-left:auto}
-.game .play-console .task-controls .task-back{min-width:var(--arrow);width:var(--arrow);padding:0;border-radius:14px 0 0 14px;background:var(--play-panel);color:var(--play-ink)}
+.game .play-console .task-controls .task-back{min-width:46px;width:46px;padding:0;border-radius:14px 0 0 14px;background:var(--play-panel);color:var(--play-ink)}
 .game .play-console .task-controls .task-back+.run-go{border-radius:0 14px 14px 0;margin-left:-1px}
+.game .play-phone .task-controls:has(.task-back) .run-go{padding-inline:8px}
+@media(max-width:760px){
+  .game .play-phone .task-controls:has(.task-back) span{display:none}
+}
 :is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,.wb-strip-head b,[role=heading],button),
 :is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.maprow,[role=heading],button) *{
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 }
-:root .game .play-console .task-controls .task-skip{min-width:var(--arrow);width:var(--arrow);padding:0;margin-left:-1px;border-radius:0 14px 14px 0}
+:root .game .play-console .task-controls .task-skip{min-width:44px;width:44px;padding:0;margin-left:-1px;border-radius:0 14px 14px 0}
 :root .game .play-console .task-controls .run-go:has(+.task-skip){border-top-right-radius:0;border-bottom-right-radius:0}
 @media(max-width:360px){
   .game .play-phone .wb-rail{gap:5px;padding-inline:7px}
@@ -801,4 +790,16 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 .origin code,.picker .origin code{display:inline;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
 .dependency{border-left:2px solid currentColor;padding-left:9px;margin-top:12px;color:var(--play-ink)}
 .dependency .origin{margin-top:2px}
-:root .game .play-dock .task-controls:has(> :nth-child(2)) .play-action:enabled:is(:hover,:active){transform:none}
+
+/* In compact portrait mode the arrows share the verification button's width. */
+@media(max-width:679px){
+  .play-phone .task-controls{width:116px;--arrow:44px}
+  .play-phone .task-controls:has(.task-back):has(.task-skip){--arrow:38px}
+  .game .play-phone .play-console .task-controls .run-go:is([data-do=submit],[data-do=summary]){
+    flex:1 1 0;width:auto;min-width:0;padding-inline:0
+  }
+  :root .game .play-phone .play-console .task-controls :is(.task-back,.task-skip){
+    width:var(--arrow);min-width:var(--arrow);padding:0
+  }
+  :root .game .play-phone .play-dock .task-controls:has(> :nth-child(2)) .play-action:enabled:is(:hover,:active){transform:none}
+}
