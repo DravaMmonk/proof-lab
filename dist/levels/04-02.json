@@ -7,9 +7,9 @@
   },
   "chapter": {
     "id": 4,
-    "title": "量词与等式"
+    "title": "量词与证明目标"
   },
-  "title": "给出见证",
+  "title": "存在与见证",
   "encyclopedia": {
     "title": "存在量词",
     "formula": "Exists.intro a ha : ∃ x : A, P x",

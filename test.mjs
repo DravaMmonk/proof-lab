@@ -402,3 +402,32 @@ assert(atNumber('2-2').cases.every(c=>infer(migratedConstant,c).pass))
 const oldProjection=puzzle(['bind2','bind1','split'],{'p0.0':'s1','p1.0':'p0','p2.0':'s0','p2.1':'p1','t0.0':'p2'})
 assert.deepEqual(migrateCircuit(oldProjection,atNumber('3-3')),reference('3-3'))
 console.log('Early abstraction, typed locals, constant inputs and nested projections passed.')
+
+assert.equal(targetCase('1-2').goals[2],'Type 1')
+assert.equal(infer(reference('2-1'),targetCase('2-1')).locals.l0.role,'parameter')
+assert.equal(infer(reference('2-5'),targetCase('2-5')).locals.l2.role,'assumption')
+assert.equal(infer(reference('2-5'),targetCase('2-5')).locals.l2.name,'h')
+assert.equal(infer(reference('2-4'),targetCase('2-4')).values.p0.rule,'应用条件')
+assert.equal(infer(reference('4-1'),targetCase('4-1')).values.p0.rule,'代入特例')
+assert.equal(infer(reference('4-4'),targetCase('4-4')).locals.l0.role,'arbitrary')
+for(const [num,correct] of [['5-2',0],['5-6',1]]){
+  const level=atNumber(num),ref=reference(num)
+  for(const c of level.cases){
+    const id=ref.links['t0.0'],v=infer(ref,c).values[id]
+    assert.equal(v.sites.count,2)
+    for(const pos of [[0],[1],[0,1],[2]]){
+      const b=structuredClone(ref)
+      b.nodes.find(n=>n.id===id).positions=pos
+      assert(validate(b,level))
+      assert.equal(infer(b,c).pass,pos.length===1&&pos[0]===correct,num+' '+pos)
+      delete b.links['t0.0']
+      if(pos[0]===correct&&pos.length===1)assert.equal(infer(b,c).values[id].type,c.goals[0])
+    }
+  }
+}
+for(const positions of [[],[1,1],[-1],['0'],0]){
+  const b=structuredClone(reference('5-2'))
+  b.nodes[1].positions=positions
+  assert(!validate(b,atNumber('5-2')))
+}
+console.log('Contextual reasoning labels, Type 1 and explicit substitution sites passed.')

@@ -7,9 +7,9 @@
   },
   "chapter": {
     "id": 5,
-    "title": "从等式到定理"
+    "title": "等式与代换"
   },
-  "title": "方向不同的等式",
+  "title": "连接两条等式",
   "encyclopedia": {
     "title": "等式传递性",
     "formula": "Eq.trans h k : x = z",

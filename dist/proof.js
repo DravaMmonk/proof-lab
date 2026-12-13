@@ -96,6 +96,9 @@ export function validate(board,lesson){
   const outs=new Set(task.given.map((_,i)=>'s'+i)),ins=new Set(task.goals.map((_,i)=>'t'+i+'.0'))
   for(const node of nodes){
     if(!node||typeof node.id!=='string'||!lesson.tools.includes(node.kind)||!/^p(0|[1-9]\d*)$/.test(node.id)||+node.id.slice(1)>=uid||outs.has(node.id))return false
+    if(node.positions!==undefined&&(node.kind!=='subst'||!Array.isArray(node.positions)||
+      !node.positions.length||node.positions.length>128||new Set(node.positions).size!==node.positions.length||
+      node.positions.some(i=>!Number.isInteger(i)||i<0||i>=128)))return false
     outs.add(node.id)
     if(node.kind==='bind')outs.add(localId(node.id))
     component(node.kind,task)[3].forEach((_,i)=>ins.add(node.id+'.'+i))
@@ -152,10 +155,10 @@ export function infer(board,task){
   }
   task.given.forEach((v,i)=>source('s'+i,v.term,parse(v.type),v.local))
   const names=new Set(task.given.map(t=>t.term))
-  for(const {id,kind} of board.nodes){
+  for(const {id,kind,positions} of board.nodes){
     const parameter=kind==='bind'?type():null
     const inputs=component(kind,task)[3].map((_,i)=>({key:id+'.'+i,ty:parameter?fresh('B'):type()}))
-    const d={id,kind,inputs,out:type()}
+    const d={id,kind,inputs,positions,out:type()}
     defs.set(id,d)
     if(kind==='bind'){
       const key=localId(id)
@@ -274,14 +277,56 @@ export function infer(board,task){
       resolve(pending.splice(Math.max(0,i),1)[0],true)
     }
   }
+  // Derive the mathematical reading from the settled signature, not the level.
+  for(const d of defs.values()){
+    const ty=deref(d.out)
+    if(d.kind==='bind'){
+      const l=locals[d.local],local=values[d.local],domain=deref(local.ty)
+      l.role=ty.op==='∀'?'arbitrary':ty.op==='→'&&domain.op!=='meta'&&isProp(domain)?'assumption':'parameter'
+      if(l.role==='assumption'){
+        let h='h',i=1
+        while(names.has(h)||contextText.split(/\W+/).includes(h))h='h'+sub(++i)
+        names.add(h)
+        local.term=l.name=h
+      }
+    }
+    if(d.kind==='app'){
+      const f=deref(d.inputs[0].ty)
+      if(f.op==='∀')d.rule='代入特例'
+      else if(f.op==='→'&&!show(f).includes('?')&&isProp(f))d.rule='应用条件'
+    }
+  }
   // Infer a single motive from the actual changes. Only corresponding subterms
   // can vary, always in the direction of the supplied equality. Do not cross binders.
   function transport(d){
     const [eq,proof]=d.inputs,rel=deref(eq.ty)
     const from=show(rel.left),to=show(rel.right)
     if(from.includes('?')||to.includes('?'))return
-    if(deref(d.out).op==='meta'&&!show(proof.ty).includes('?')&&deref(rel.left).op==='atom')
-      constrain(d.out,substitute(proof.ty,from,rel.right),d.id)
+    if(!show(proof.ty).includes('?')){
+      // Number matching subterms in reading order. Occurrences are structural,
+      // so x never matches x₂ and replacement never crosses a binder.
+      const selected=d.positions
+      let count=0
+      function rewrite(node,mark){
+        const t=deref(node)
+        if(show(t)===from){
+          const i=count++
+          if(mark)return {op:'atom',text:'§'+i+'§'}
+          return !selected||selected.includes(i)?rel.right:t
+        }
+        if(t.text||t.body)return t
+        return {...t,left:rewrite(t.left,mark),right:rewrite(t.right,mark)}
+      }
+      const template=show(rewrite(proof.ty,true))
+      if(count>0&&count<=128){
+        d.sites={from,to,count,template,selected}
+        if(selected?.some(i=>i>=count))errors[d.id]=bad('原命题已变化，请重新选择替换位置。',d.id)
+        if(selected||deref(d.out).op==='meta'){
+          count=0
+          constrain(d.out,rewrite(proof.ty,false),d.id)
+        }
+      }
+    }
     if(!links[proof.key]&&!show(d.out).includes('?')&&deref(rel.right).op==='atom')
       constrain(proof.ty,substitute(d.out,to,rel.left),d.id)
     if([proof.ty,d.out].some(t=>show(t).includes('?')))return
@@ -338,7 +383,7 @@ export function infer(board,task){
     const d=defs.get(id),{kind,inputs,out}=d
     const args=inputs.map(p=>links[p.key]?read(links[p.key]):null)
     const scope=new Set(args.flatMap(a=>[...(a?.scope||[])]))
-    const v={ty:out,scope}
+    const v={ty:out,scope,rule:d.rule}
     if(d.local)scope.delete(d.local)
     const [a,b]=args
     let issue=args.find(a=>a?.msg&&!a.empty)||errors[id]||args.find(a=>a?.msg)
@@ -369,6 +414,7 @@ export function infer(board,task){
       issue=errors[id]
       if(v.term.length>1600||show(out).length>750)issue=bad('表达式太长，请减少重复嵌套。',id)
     }
+    if(d.sites)v.sites=d.sites
     if(issue)Object.assign(v,bad(issue.msg,issue.id,issue.empty))
     active.delete(id)
     return values[id]=v

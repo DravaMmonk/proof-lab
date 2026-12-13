@@ -7,7 +7,7 @@
   },
   "chapter": {
     "id": 4,
-    "title": "量词与等式"
+    "title": "量词与证明目标"
   },
   "title": "从目标出发",
   "encyclopedia": {
@@ -44,8 +44,8 @@
         ],
         "caption": "知道需要什么类型的证据，还不等于拥有了证据。"
       },
-      "objective": "证明两个命题同时成立。",
-      "example": "?h₁ : S",
+      "objective": "补全两个子目标的证明。",
+      "example": "知道需要什么类型的证据，还不等于拥有了证据。",
       "context": "(P Q : Prop)",
       "inputs": [
         {
@@ -99,9 +99,16 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
+        "nodes": [
+          {
+            "kind": "pair",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "t0.0": "p0"
+        },
+        "uid": 1,
         "pos": {}
       },
       "referenceAnswer": {
@@ -167,7 +174,7 @@
         "caption": "每个子目标都需要证据。"
       },
       "objective": "证明所有给定条件同时成立。",
-      "example": "?h₁ : S",
+      "example": "每个子目标都需要证据。",
       "context": "(P Q R : Prop)",
       "inputs": [
         {

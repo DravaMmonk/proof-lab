@@ -378,19 +378,27 @@ function gateFace(d,name,id,preview,bad=false,title=''){
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
     '<span class="readout '+(bad?'bad':'')+'" title="'+esc(title)+'">'+esc(preview.length>39?preview.slice(0,36)+'…':preview||'?')+'</span>'+portAt(0)
 }
+const localTag=l=>({parameter:'局部输入',assumption:'局部假设',arbitrary:'任取对象'})[l.role]
 function renderBoard(){
   labels=componentLabels(board.nodes,task)
   layoutNodes=board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
   localEntries=Object.entries(report[tab].locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(board.links).includes(key))
-  for(const [,l] of localEntries)labels.set(l.owner,'抽象 '+l.name)
+  for(const [,l] of localEntries)labels.set(l.owner,({parameter:'函数抽象',assumption:'假设',arbitrary:'任取'})[l.role]+' '+l.name)
+  const grouped=new Map()
+  for(const {id,kind} of board.nodes)if(kind==='app'){
+    const name=report[tab].values[id].rule||parts.app[0]
+    if(!grouped.has(name))grouped.set(name,[])
+    grouped.get(name).push(id)
+  }
+  for(const [name,ids] of grouped)ids.forEach((id,i)=>labels.set(id,ids.length>1?name+' '+(i+1):name))
   measure()
   $('board').className='kit-board'+(lesson.presentation.mode!=='proof'?' intro':'')+(lesson.presentation.mode==='match'?' first':'')
   $('board').style.setProperty('--num',Math.max(task.given.length+localEntries.length,task.goals.length))
   rowOffsets.clear()
   const localCards=localEntries.map(([id,l])=>{
-    const desc=l.name+' : '+l.type
-    return tile(id,'<span class="io-badge">局部 · '+esc(l.name)+'</span><div class="terminal-text">'+esc(desc)+'</div>'+
-      socket(id,'局部变量 '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
+    const desc=l.name+' : '+l.type,tag=localTag(l)
+    return tile(id,'<span class="io-badge">'+tag+' · '+esc(l.name)+'</span><div class="terminal-text">'+esc(desc)+'</div>'+
+      socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+board.nodes.map(unit).join('')
   spaceRows()
@@ -445,7 +453,7 @@ function refresh(){
   if(!node||moveTarget!==sel)moveTarget=null
   $('board').classList.toggle('placing',!!moveTarget)
   $('selection').innerHTML=port?'<div class="choice"><span>'+esc(portName(port))+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>':
-    node?'<div class="choice inspect-choice">'+textBtn('inspect','详情','info','')+'</div><div class="choice"><b>'+esc(labels.get(sel))+'</b>'+textBtn('move','移动','move','','aria-pressed="'+!!moveTarget+'"')+(lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>':''
+    node?'<div class="choice inspect-choice">'+textBtn('inspect','详情','info','')+'</div><div class="choice"><b>'+esc(labels.get(sel))+'</b>'+(node.kind==='subst'&&(report[tab].values[sel].sites?.count>1||node.positions)?textBtn('positions','替换位置','replace',''):'')+textBtn('move','移动','move','','aria-pressed="'+!!moveTarget+'"')+(lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>':''
 }
 // The workspace stays full-size. Measure only the overlays that sit below
 // the selected component's actions, including safe-area padding and wrapping.
@@ -473,7 +481,7 @@ function monitor(){
     '</div>'+btn('lean','查看 Lean 代码','code','code-key','','<span>Lean</span>')+
     '<div class="score">'+report.map(t=>'<i class="'+(checked?t.pass?'good':'bad':'')+'"></i>').join('')+'<strong>'+(checked?passed:'–')+'/'+report.length+'</strong></div></div>'
   const lines=res.results.map(r=>r.judgment?'<span class="expression"><code>'+esc(r.judgment)+'</code></span>':'<span class="expression '+(checked?r.pass?'good':'bad':'')+'">'+(checked?icon(r.pass?'check':'close',16):'')+
-    '<code>'+esc(r.term||'?')+' <span>:</span> <b>'+esc(r.empty&&!lesson.features.backward?r.goal:r.type||r.goal)+'</b></code></span>').join('')
+    '<code>'+esc(r.pass?'已得到':r.msg&&!r.empty?'待检查':'待完成')+' <b>'+esc(r.pass?r.type:r.goal)+'</b></code></span>').join('')
   $('monitor').innerHTML='<div class="wb-strip '+(!open?'is-stowed':'')+'">'+(open&&!phone?'<div class="resize" role="separator" aria-label="拖动调整监视窗高度，双击恢复" tabindex="0"></div>':'')+
     head+(open?'<div class="readings">'+lines+'</div>':'')+'</div><div class="play-dock wb-rail">'+
     (phone?textBtn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(hasCatalog()?textBtn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
@@ -592,13 +600,13 @@ function trace(index){
     const j=board.nodes.findIndex(n=>n.id===id)
     const val=r.values[id]
     if(!val)return
-    let label=id.startsWith('l')||t.given[+id.slice(1)]?.local?'局部假设':'已知'
+    let label=r.locals[id]?localTag(r.locals[id]):'已知'
     if(j>=0){
       const def=component(board.nodes[j].kind,t)
       label=labels.get(id)
       def[3].forEach((_,i)=>visit(board.links[id+'.'+i]))
     }
-    if(!val.msg||val.id===id)steps.push({id,label,expr:val.msg||val.term+' : '+val.type,issue:!!val.msg})
+    if(!val.msg||val.id===id)steps.push({id,label,expr:val.msg||(j<0?val.term+' : ':'')+val.type,issue:!!val.msg})
   }
   r.results.forEach((result,i)=>{
     visit(board.links['t'+i+'.0'])
@@ -677,7 +685,10 @@ function summary(){
   const earned=lessons[at].rewards
   const prize=earned.length&&!hasNextTask()&&data.done.includes(at)?
     '<div class="earned">后续关卡可用 · '+earned.map(k=>esc(parts[k][0])).join('、')+'</div>':''
-  const codeBlock=res.judgments?'<pre>'+esc(res.judgments.join('\n'))+'</pre>':'<pre>'+esc(res.code)+'</pre>'
+  const steps=trace(tab).filter(s=>s.id.startsWith('p')||!board.nodes.length)
+  const codeBlock=res.judgments?'<pre>'+esc(res.judgments.join('\n'))+'</pre>':
+    '<ol class="trace math-steps">'+steps.map(s=>'<li><span>'+esc(s.label)+'</span>'+code(s.expr)+'</li>').join('')+'</ol>'+
+    '<details class="origin"><summary>查看 Lean 表达式</summary><pre>'+esc(res.code)+'</pre></details>'
   dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
     prize+codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
@@ -799,6 +810,7 @@ function introduction(){
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
     ['scroll','查看前言','点任务旁的卷轴重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示缺少输入。'+(lesson.features.named?'带名字的问号表示尚待确定的内容。':'')],
+    ...(lesson.known.includes('subst')?[['replace','等量代换','先给出等式和原证明。同一个项出现多次时，可以选中元件，点“替换位置”指定一处或多处。默认由接线推断。']]:[]),
     ...(lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会显示待补的项及其类型。继续连接其他元件，子目标会随接线更新。']]:[]),
     ...(lesson.features.abstraction&&!lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。紫色卡片代表输入，函数体端口显示需要返回的类型。']]:[]),
     ...(lesson.features.scope?[['tray','局部作用域','函数抽象接到函数类型后会生成紫色局部变量。它只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
@@ -1007,13 +1019,49 @@ function browsePart(el,k){
   if(d.currentKind||!canPlace(k))inspectPart(d,k)
   else{d.close();add(k)}
 }
+function choosePositions(){
+  const id=sel,sites=report[tab].values[id].sites
+  const chosen=new Set(sites?.selected?.filter(i=>i<sites.count)||[])
+  const tokens=sites?.template.split(/§(\d+)§/)||[]
+  const d=dialog('替换位置',sites?'<p>点选要把 '+code(sites.from)+' 换成 '+code(sites.to)+' 的位置，可多选。所有案例共用相同的位置。</p>'+
+    '<div class="replace-line">'+tokens.map((v,i)=>i%2?'<button class="btn" data-occurrence="'+v+'" aria-label="第 '+(+v+1)+' 处 '+esc(sites.from)+'">'+esc(sites.from)+'</button>':esc(v)).join('')+'</div>'+
+    '<p class="replacement">代换后 <output aria-live="polite"></output></p>':'<p>请先接好等式和原证明，或恢复自动推断。</p>','bottom-sheet')
+  const body=d.querySelector('section')
+  body.insertAdjacentHTML('beforeend','<div class="dialog-actions"><button class="btn" data-auto>自动推断</button><button class="btn is-primary" data-accept>应用</button></div>')
+  const ok=body.querySelector('[data-accept]')
+  function update(){
+    ok.disabled=!chosen.size
+    if(!sites)return
+    for(const el of body.querySelectorAll('[data-occurrence]'))el.setAttribute('aria-pressed',String(chosen.has(+el.dataset.occurrence)))
+    body.querySelector('output').textContent=tokens.map((v,i)=>i%2?(chosen.has(+v)?sites.to:sites.from):v).join('')
+  }
+  function commit(auto){
+    const next=structuredClone(board),node=next.nodes.find(n=>n.id===id)
+    if(auto)delete node.positions
+    else node.positions=[...chosen].sort((a,b)=>a-b)
+    d.close();edit(next,false,id)
+  }
+  body.querySelector('[data-auto]').onclick=()=>commit(true)
+  ok.onclick=()=>commit(false)
+  for(const el of body.querySelectorAll('[data-occurrence]'))el.onclick=()=>{
+    const i=+el.dataset.occurrence
+    if(!chosen.delete(i))chosen.add(i)
+    update()
+  }
+  update()
+}
 function detail(k){
   const d=component(k,task),v=report[tab].values[sel]
+  const local=report[tab].locals[localId(sel)]
+  const reading=local?.role==='assumption'?'暂时假设 '+local.type+' 成立。在这条假设下得到结论，就能证明对应的条件句。':
+    local?.role==='arbitrary'?'任取一个 '+local.type+' 类型的对象。论证必须适用于这个类型的每一个对象。':
+    v.rule==='应用条件'?'前提成立时，可以使用条件句得到结论。这与函数应用共用一个元件。':
+    v.rule==='代入特例'?'把一个具体对象代入已知的全称命题，得到关于它的结论。':d[4]
   const premises=lesson.features.named?d[3].map((_,i)=>{
     const p=report[tab].ports[sel+'.'+i]
     return '<p>'+(p.filled?'已有':'待满足')+' '+code(lesson.features.backward?p.name+' : '+p.type:p.type)+'</p>'
   }).join(''):''
-  dialog(esc(labels.get(sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
+  dialog(esc(labels.get(sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+esc(reading)+'</p>'+
     origin(k)+premises+(v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(phone?' bottom-sheet':''))
 }
 function slots(){
@@ -1121,6 +1169,7 @@ function action(act,el){
     case 'view-mode':{const d=el.closest('.picker');drawCatalog(d,!d.classList.contains('compact'));break}
     case 'browse':browsePart(el,k);break
     case 'inspect':moveTarget=null;refresh();detail(board.nodes.find(n=>n.id===sel).kind);break
+    case 'positions':choosePositions();break
     case 'move':
       moveTarget=moveTarget?null:sel
       refresh()
@@ -1153,7 +1202,7 @@ function action(act,el){
         if(obj.version!==1||obj.level!==lesson.id||(obj.taskId??'1')!==lesson.taskId||!validate(obj.board,lesson))throw Error()
         if(unavailable(obj.board)){topDialog().querySelector('.form-error').textContent='方案含有尚未解锁的元件。';return}
         const {nodes,links,pos,uid}=obj.board
-        addSlot('导入方案 '+(group.saves.length+1),{nodes:nodes.map(({id,kind})=>({id,kind})),links,pos,uid})
+        addSlot('导入方案 '+(group.saves.length+1),{nodes:nodes.map(({id,kind,positions})=>positions?{id,kind,positions}:{id,kind}),links,pos,uid})
       }catch{topDialog().querySelector('.form-error').textContent='文件无效。请使用本关导出的完整电路文本。'}
       break}
   }

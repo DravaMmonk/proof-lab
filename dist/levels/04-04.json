@@ -7,9 +7,9 @@
   },
   "chapter": {
     "id": 5,
-    "title": "从等式到定理"
+    "title": "等式与代换"
   },
-  "title": "复用对称性",
+  "title": "反向使用等式",
   "encyclopedia": {
     "title": "等式对称性",
     "formula": "Eq.symm h : y = x",

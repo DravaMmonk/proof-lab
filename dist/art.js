@@ -1,5 +1,6 @@
 // Line icons and the illustrated term pieces.
 const paths={
+ replace:'M3 7h17l-4-4m5 14H4l4 4M4 12h5m6 0h5',
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  move:'M3 12h18M12 3v18M6 9l-3 3 3 3m12-6 3 3-3 3M9 6l3-3 3 3M9 18l3 3 3-3',
  map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16m6-14v16',

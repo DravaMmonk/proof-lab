@@ -803,3 +803,14 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
   }
   :root .game .play-phone .play-dock .task-controls:has(> :nth-child(2)) .play-action:enabled:is(:hover,:active){transform:none}
 }
+
+.math-steps{margin-top:16px}
+.replace-line,.replacement output{font:700 1.1rem/1.65 var(--mono);color:var(--play-ink);overflow-wrap:anywhere}
+.replace-line{padding:16px 10px;background:var(--soft);border-radius:14px;text-align:center;white-space:pre-wrap}
+.replace-line .btn{display:inline-flex;vertical-align:middle;min-width:46px;min-height:46px;margin:3px;font:inherit}
+.replace-line .btn[aria-pressed=true]{color:var(--play-on-gold);background:var(--play-gold);outline:2px solid var(--play-ink)}
+.replacement output{padding-left:10px}
+.play-dialog [data-accept]:disabled{opacity:.5}
+.play-phone .choice [data-do=positions]{width:auto;padding-inline:8px}
+.play-phone .choice [data-do=positions] span{display:inline;font-size:.84rem}
+.play-phone .choice [data-do=positions] svg{display:none}

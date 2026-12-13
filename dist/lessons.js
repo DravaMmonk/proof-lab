@@ -1,25 +1,25 @@
 // A derived part can enter the catalog only through a predecessor's proof.
 export const derived=['left','right','andSwap','symm','trans','congr']
 export const parts = {
-  split: ['合取消去','lilac','split',['合取','处理规则'],'给定 P ∧ Q 的证据和一条 P → Q → R 的规则，拆开这份合取并把两份证据交给规则，得到 R。','And.rec k h'],
+  split: ['合取消去','lilac','split',['合取','处理规则'],'一份合取证据同时包含两项条件。凡是需要这两项条件的规则，都能使用这份证据。','And.rec k h'],
   andSwap: ['交换合取','mint','swap',['合取'],'将 P ∧ Q 的证明转换成 Q ∧ P 的证明。','And.intro h.right h.left'],
-  subst: ['等式消去','gold','subst',['等式','原证明'],'给定 h : x = y，可以把关于 x 的证明迁移到 y。目标决定变化的位置，同一对象在别处可以保持不变。','x = y → P x → P y'],
+  subst: ['等量代换','gold','subst',['等式','原证明'],'由 x = y 和关于 x 的已知事实，可以得到关于 y 的事实。同一项出现多次时，可选择替换位置。形式上这叫等式消去。','x = y → P x → P y'],
   congr: ['函数保等','berry','congr',['函数','等式'],'把同一个函数作用到等式两端。函数不必可逆。','congrArg f h'],
   app: ['函数应用','sand','apply',['函数','参数'],'把 f : A → B 和 a : A 接进来，输出 f a : B。函数本身也是一个项。','f a'],
   bind: ['函数抽象','sky','lambda',['函数体'],'用指定的局部变量构造函数。把结果接入函数体，输出的函数就不再依赖这个局部变量。','fun x => t'],
-  pair: ['合取引入','mint','join',['左证据','右证据'],'分别证明 P 和 Q，就能组成 P ∧ Q 的证明。顺序会影响类型。','And.intro hp hq'],
+  pair: ['合取引入','mint','join',['左证据','右证据'],'把两个已经证明的命题合成一条“并且”的陈述。左右两份证据各有自己的位置。','And.intro hp hq'],
   left: ['取左','sky','left',['合取'],'从 P ∧ Q 的证明里取出 P 的证明。','And.left h'],
   right: ['取右','lilac','right',['合取'],'从 P ∧ Q 的证明里取出 Q 的证明。','And.right h'],
   inl: ['左引入','gold','left',['左证据'],'用 P 的证明构造 P ∨ Q 的证明。先留出 ?Q，接线后由接收端推断右侧命题。','Or.inl hp'],
   inr: ['右引入','berry','right',['右证据'],'用 Q 的证明构造 P ∨ Q 的证明。先留出 ?P，接线后由接收端推断左侧命题。','Or.inr hq'],
-  refl: ['自反性','lilac','eq',['项'],'这是等式定义中唯一的构造器。给出 x，得到 x = x 的证明。','Eq.refl x'],
+  refl: ['自反性','lilac','eq',['项'],'同一个对象必定等于自身。这个基本规则直接来自等式的定义。','Eq.refl x'],
   symm: ['对称性','sky','swap',['等式'],'把 x = y 的证明反转为 y = x 的证明。','Eq.symm h'],
   trans: ['传递性','mint','chain',['第一式','第二式'],'第一式的右端要与第二式的左端一致。由 x = y 和 y = z 得到 x = z。','Eq.trans h₁ h₂'],
   witness: ['存在引入','gold','exists',['见证','证据'],'给出具体的 x : A 和 P x 的证明，得到 ∃ x : A, P x 的证明。','Exists.intro x hx']
 }
 export function component(kind,task) {
-  if(kind==='bind'&&task.features?.abstraction&&!task.features.scope)return ['函数抽象','sky','lambda',['函数体'],'函数的类型确定后，紫色卡片代表它的输入。函数体给出返回值。','fun x => …']
-  if(kind==='bind'&&task.features?.scope)return ['函数抽象','sky','lambda',['函数体'],'给定箭头或全称类型后，生成专属的局部变量和函数体子目标。局部变量只能用于这一层抽象内部。','fun x => …']
+  if(kind==='bind'&&task.features?.abstraction&&!task.features.scope)return ['函数抽象','sky','lambda',['函数体'],'紫色卡片表示函数的输入。证明条件句时，它表示暂时接受的假设。','fun x => …']
+  if(kind==='bind'&&task.features?.scope)return ['函数抽象','sky','lambda',['函数体'],'函数需要一个输入，蕴含需要一条临时假设，全称证明需要任取一个对象。三种情形共用同一个抽象元件。','fun x => …']
   if(kind==='bind'||!kind.startsWith('bind'))return parts[kind]
   const [label,tone,art,ports,info]=parts.bind
   const {term,type}=task.given[+kind.slice(4)]
