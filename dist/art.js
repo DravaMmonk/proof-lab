@@ -1,5 +1,6 @@
 // Line icons and the illustrated term pieces.
 const paths={
+ move:'M3 12h18M12 3v18M6 9l-3 3 3 3m12-6 3 3-3 3M9 6l3-3 3 3M9 18l3 3 3-3',
  map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16m6-14v16',
  down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',check:'M4 12l5 5L20 6',close:'M6 6l12 12M18 6L6 18',
  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
