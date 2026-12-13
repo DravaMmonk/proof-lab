@@ -729,11 +729,22 @@ function showMap(full=false){
 function configButton(){
   return data.developer?textBtn('config','导出本关配置','code','btn dev-control'):''
 }
+function developerLinks(){
+  return data.developer?textBtn('curriculum','开发纲要','book','btn dev-control')+configButton():''
+}
+async function showCurriculum(){
+  if(!data.developer)return
+  const d=dialog('开发纲要','正在读取纲要…','plan')
+  try{
+    const {mountPlan}=await import('./curriculum.js')
+    if(d.open&&data.developer)mountPlan(d,lessons)
+  }catch{d.querySelector('section').textContent='读取失败，请关闭后重试。'}
+}
 function syncDeveloper(){
   document.documentElement.toggleAttribute('data-developer',data.developer)
   for(const links of all('.settings-links')){
-    links.querySelector('[data-do=config]')?.remove()
-    if(data.developer)links.insertAdjacentHTML('afterbegin',configButton())
+    links.querySelectorAll('.dev-control').forEach(b=>b.remove())
+    if(data.developer)links.insertAdjacentHTML('afterbegin',developerLinks())
   }
 }
 syncDeveloper()
@@ -853,7 +864,7 @@ function settings(){
     btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
     '</div><h3>音效</h3><div class="volume">'+btn('restoreSound','音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
     '<input aria-label="音量" id="volume" type="range" min="0" max="100" value="'+audio.volume+'"><output id="vol">'+audio.volume+'%</output></div>'+
-    '<div class="settings-links">'+configButton()+textBtn('profiles','游玩档案','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">当前档案 · '+esc(archive.profiles.find(p=>p.id===profileId).name)+'，自动保存在此浏览器。</p>')
+    '<div class="settings-links">'+developerLinks()+textBtn('profiles','游玩档案','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">当前档案 · '+esc(archive.profiles.find(p=>p.id===profileId).name)+'，自动保存在此浏览器。</p>')
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
@@ -1254,6 +1265,7 @@ function action(act,el){
       else{slot().name=name;save();closeAll();tools()}
       break}
     case 'export':case 'import':transfer(cmd==='export');break
+    case 'curriculum':showCurriculum();break
     case 'config':exportConfig();break
     case 'get-config':if(data.developer)downloadJSON(JSON.stringify(lessons[at].config,null,2)+'\n',lesson.id+'.json');break
     case 'download':downloadJSON($('transfer').value,'QED-'+number(at)+'.json');break
