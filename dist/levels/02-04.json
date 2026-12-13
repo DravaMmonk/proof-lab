@@ -56,16 +56,10 @@
     }
   ],
   "components": {
-    "base": [
-      "app",
-      "bind2"
-    ],
-    "add": [],
-    "remove": [
-      "bind2"
-    ],
-    "canAdd": true,
-    "canDelete": true
+    "unlock": [],
+    "recommended": [
+      "app"
+    ]
   },
   "initialBoard": {
     "nodes": [],

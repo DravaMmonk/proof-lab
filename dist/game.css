@@ -604,7 +604,16 @@ textarea{height:144px;font-family:var(--mono)}
   .game .play-phone .assembly-tray-scroll .assembly-label{display:block}
 }
 
-.quick-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.quick-tools,.settings-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.settings-links{margin-top:10px}
+.settings-links button{min-width:0;padding-inline:5px;white-space:normal}
+.game .play-header .head-tools{flex:none}
+.game .play-header .head-tools button[hidden],.head-tools.icons-only button span{display:none}
+.game .play-header .course-switch{flex:none}
+.game .play-header .head-tools:not(.icons-only) button:has(span){width:auto}
+@media(max-width:1132px){
+ .game .play-header .course-switch{max-width:calc(100% - 54px)}
+}
 .quick-tools button{flex:1 0 auto;min-height:44px;padding-inline:10px}
 .game .play-header .course-switch>.brief-id,.game .play-header .course-switch>svg{flex:none}
 @media(min-width:1133px){
@@ -624,3 +633,5 @@ textarea{height:144px;font-family:var(--mono)}
  .game .play-stops .ghost.partial{mask-image:linear-gradient(to right,transparent 43%,black 56%)}
  .game .play-stops .ghost:is(:hover,:focus-visible){opacity:1;mask-image:none}
 }
+.restriction,.part-reason{display:block;font-size:.9rem;line-height:1.45;margin-top:4px;color:var(--play-link)}
+.catalog .part-reason{white-space:normal;font-weight:500}

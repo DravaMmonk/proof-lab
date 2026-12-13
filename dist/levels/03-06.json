@@ -44,22 +44,13 @@
     }
   ],
   "components": {
-    "base": [
+    "unlock": [],
+    "recommended": [
       "left",
       "right",
-      "inl",
-      "inr"
-    ],
-    "add": [
       "app",
       "bind0"
-    ],
-    "remove": [
-      "inl",
-      "inr"
-    ],
-    "canAdd": true,
-    "canDelete": true
+    ]
   },
   "initialBoard": {
     "nodes": [],

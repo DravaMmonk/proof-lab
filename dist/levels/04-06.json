@@ -44,21 +44,12 @@
     }
   ],
   "components": {
-    "base": [
-      "symm",
-      "trans"
-    ],
-    "add": [
+    "unlock": [],
+    "recommended": [
       "refl",
       "witness",
       "bind0"
-    ],
-    "remove": [
-      "symm",
-      "trans"
-    ],
-    "canAdd": true,
-    "canDelete": true
+    ]
   },
   "initialBoard": {
     "nodes": [],

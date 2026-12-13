@@ -44,24 +44,14 @@
     }
   ],
   "components": {
-    "base": [
-      "left",
-      "right",
-      "pair",
-      "bind0"
-    ],
-    "add": [
+    "unlock": [
       "inl",
       "inr"
     ],
-    "remove": [
-      "left",
-      "right",
-      "pair",
-      "bind0"
-    ],
-    "canAdd": true,
-    "canDelete": true
+    "recommended": [
+      "inl",
+      "inr"
+    ]
   },
   "initialBoard": {
     "nodes": [],

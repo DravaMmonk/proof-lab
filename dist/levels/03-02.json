@@ -52,18 +52,14 @@
     }
   ],
   "components": {
-    "base": [
-      "pair"
-    ],
-    "add": [
+    "unlock": [
       "left",
       "right"
     ],
-    "remove": [
-      "pair"
-    ],
-    "canAdd": true,
-    "canDelete": true
+    "recommended": [
+      "left",
+      "right"
+    ]
   },
   "initialBoard": {
     "nodes": [],

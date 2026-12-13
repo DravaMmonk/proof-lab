@@ -84,11 +84,8 @@
     }
   ],
   "components": {
-    "base": [],
-    "add": [],
-    "remove": [],
-    "canAdd": true,
-    "canDelete": true
+    "unlock": [],
+    "recommended": []
   },
   "initialBoard": {
     "nodes": [],

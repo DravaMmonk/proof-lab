@@ -68,17 +68,12 @@
     }
   ],
   "components": {
-    "base": [
-      "app"
-    ],
-    "add": [
+    "unlock": [
       "witness"
     ],
-    "remove": [
-      "app"
-    ],
-    "canAdd": true,
-    "canDelete": true
+    "recommended": [
+      "witness"
+    ]
   },
   "initialBoard": {
     "nodes": [],

@@ -44,18 +44,13 @@
     }
   ],
   "components": {
-    "base": [
-      "witness"
+    "unlock": [
+      "refl"
     ],
-    "add": [
+    "recommended": [
       "refl",
       "bind0"
-    ],
-    "remove": [
-      "witness"
-    ],
-    "canAdd": true,
-    "canDelete": true
+    ]
   },
   "initialBoard": {
     "nodes": [],

@@ -68,18 +68,13 @@
     }
   ],
   "components": {
-    "base": [
-      "refl",
-      "bind0"
-    ],
-    "add": [
+    "unlock": [
       "symm"
     ],
-    "remove": [
-      "bind0"
-    ],
-    "canAdd": true,
-    "canDelete": true
+    "recommended": [
+      "refl",
+      "symm"
+    ]
   },
   "initialBoard": {
     "nodes": [],

@@ -53,7 +53,7 @@ export function validate(board,lesson){
   if(!Array.isArray(nodes)||nodes.length>48||!Number.isSafeInteger(uid)||uid<0||uid>100000||!links||!pos||Array.isArray(pos)||Array.isArray(links))return false
   const initial=lesson.start.nodes
   if(!lesson.deletable&&initial.some(n=>!nodes.some(v=>v?.id===n.id&&v.kind===n.kind)))return false
-  if(!lesson.tray.length&&nodes.some(n=>!initial.some(v=>v.id===n?.id&&v.kind===n.kind)))return false
+  if(!lesson.canAdd&&nodes.some(n=>!initial.some(v=>v.id===n?.id&&v.kind===n.kind)))return false
   const outs=new Set(task.given.map((_,i)=>'s'+i)),ins=new Set(task.goals.map((_,i)=>'t'+i+'.0'))
   for(const node of nodes){
     if(!node||typeof node.id!=='string'||!lesson.tools.includes(node.kind)||!/^p(0|[1-9]\d*)$/.test(node.id)||+node.id.slice(1)>=uid||outs.has(node.id))return false
@@ -105,6 +105,7 @@ export function infer(board,task){
           return ok('And.'+kind+' '+x,u[kind])
         case 'inl':case 'inr':{
           const goal=goals[0]
+          if(goal.op!=='∨')return err('一个析取目标来确定另一侧命题')
           const expect=kind==='inl'?goal.left:goal.right
           if(!same(u,expect))return err(show(expect)+' 的证明，收到的是 '+a.type)
           return ok('Or.'+kind+' '+x,goal)
@@ -119,6 +120,7 @@ export function infer(board,task){
           return ok('Eq.trans '+x+' '+y,join('=',u.left,v.right))
         case 'witness':{
           const goal=goals[0].body&&goals[0].op==='∀'?goals[0].body:goals[0]
+          if(goal.op!=='∃')return err('一个存在量词目标来确定见证的性质')
           if(!same(u,goal.dom))return err(show(goal.dom)+' 类型的见证')
           const expect=substitute(goal.body,goal.name,x)
           if(!same(expect,v))return err(show(expect)+' 的证明，收到的是 '+b.type)

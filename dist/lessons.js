@@ -12,10 +12,25 @@ export const parts = {
   witness: ['存在引入','gold','exists',['见证','证据'],'给出具体的 x : A 和 P x 的证明，得到 ∃ x : A, P x 的证明。','Exists.intro x hx']
 }
 export function component(kind,task) {
-  if(!kind.startsWith('bind'))return parts[kind]
+  if(kind==='bind'||!kind.startsWith('bind'))return parts[kind]
   const [label,tone,art,ports,info]=parts.bind
   const {term,type}=task.given[+kind.slice(4)]
   return ['抽象 '+term,tone,art,ports,info,'fun ('+term+' : '+type+') => …']
+}
+
+const family=k=>/^bind\d+$/.test(k)?'bind':k
+
+export function inventory(lessons,lesson,unlocked){
+  const known=new Set()
+  lessons.forEach((l,i)=>{
+    if(l===lesson||unlocked(i))l.unlock.forEach(k=>known.add(k))
+  })
+  return [...known].flatMap(k=>k==='bind'&&lesson.local.length?lesson.local:[k]).map(kind=>{
+    const reason=!lesson.canAdd?'本关不可添加元件':
+      kind==='bind'?'需要局部变量或局部假设':
+      !lesson.tools.includes(kind)?'本关限制使用':''
+    return {kind,reason}
+  })
 }
 
 // Each JSON file contains a complete puzzle. The manifest only decides play order.
@@ -38,15 +53,25 @@ export function compile(config){
     })
     return {given,goals,context:context||''}
   })
-  const allowed=new Set([...components.base,...components.add])
-  for(const k of components.remove)allowed.delete(k)
-  for(const part of allowed){
-    if(/^bind\d+$/.test(part)){
-      if(cases.some(t=>!t.given[+part.slice(4)]?.local))fail('抽象元件缺少对应局部变量')
-    }else if(!Object.hasOwn(parts,part)||part==='bind')fail('未定义的元件 '+part)
-  }
-  return {config,id,chapter,presentation,cases,start:initialBoard,tools:[...allowed],
-    tray:components.canAdd===false?[]:[...allowed],deletable:components.canDelete!==false,
+  const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
+  const kinds=Object.keys(parts).filter(k=>k!=='bind').concat(local)
+  // Older configurations described the quick tray as a delta.
+  const legacy=[...new Set([...(components.base||[]),...(components.add||[])])].filter(k=>!components.remove?.includes(k))
+  const recommended=components.recommended??legacy
+  const unlock=components.unlock??recommended.map(family)
+  const {only,disabled=[],canAdd=true,canDelete=true}=components
+  for(const k of [...unlock,...(only||[]),...disabled])if(!Object.hasOwn(parts,k))fail('未知元件 '+k)
+  for(const k of recommended)if(!kinds.includes(k))fail('无效的推荐元件 '+k)
+  const rules=[]
+  const names=ids=>ids.map(k=>parts[k][0]).join('、')
+  if(!canAdd||only?.length===0)rules.push('不可添加元件')
+  else if(only)rules.push('仅可使用'+names(only))
+  if(disabled.length)rules.push('禁用'+names(disabled))
+  if(!canDelete)rules.push('不可删除元件')
+  const tools=kinds.filter(k=>(!only||only.includes(family(k)))&&!disabled.includes(family(k)))
+  const restriction=rules.length?'本关'+rules.join('，')+'。':''
+  return {config,id,chapter,presentation,cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
+    tray:canAdd?recommended.filter(k=>tools.includes(k)):[],deletable:canDelete,
     name:config.title,task:config.objective,text:config.intro,formula:config.example||'',
     hints:config.hints||[],outro:config.outro}
 }

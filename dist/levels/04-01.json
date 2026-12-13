@@ -68,13 +68,10 @@
     }
   ],
   "components": {
-    "base": [],
-    "add": [
+    "unlock": [],
+    "recommended": [
       "app"
-    ],
-    "remove": [],
-    "canAdd": true,
-    "canDelete": true
+    ]
   },
   "initialBoard": {
     "nodes": [],

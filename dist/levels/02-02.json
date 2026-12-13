@@ -56,13 +56,10 @@
     }
   ],
   "components": {
-    "base": [
+    "unlock": [],
+    "recommended": [
       "bind0"
-    ],
-    "add": [],
-    "remove": [],
-    "canAdd": true,
-    "canDelete": true
+    ]
   },
   "initialBoard": {
     "nodes": [],

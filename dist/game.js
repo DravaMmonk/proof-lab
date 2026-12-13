@@ -1,5 +1,5 @@
 import {watchLayout} from './viewport.js'
-import {loadCourse,component,componentLabels,parts,findEntries} from './lessons.js'
+import {loadCourse,inventory,component,componentLabels,parts,findEntries} from './lessons.js'
 import {starter,infer,loop,validate} from './proof.js'
 import {icon,termArt,picture,partArt} from './art.js'
 import {emblem,missionScene,scenery,airship} from './scenery.js'
@@ -48,6 +48,14 @@ function toast(t){
   flashTimer=setTimeout(()=>el.textContent='',3100)
 }
 const unlocked=i=>data.open||i===0||data.done.includes(i)||data.done.includes(i-1)
+const available=()=>inventory(lessons,lesson,unlocked)
+const canPlace=k=>available().some(item=>item.kind===k&&!item.reason)
+const hasCatalog=()=>available().length>0
+const restriction=()=>lesson.restriction?'<span class="restriction">'+esc(lesson.restriction)+'</span>':''
+function unavailable(circuit){
+  const usable=new Set(available().filter(item=>!item.reason).map(item=>item.kind))
+  return circuit.nodes.find(n=>!usable.has(n.kind)&&!lesson.start.nodes.some(v=>v.id===n.id&&v.kind===n.kind))
+}
 const badge=i=>'<span class="brief-id">'+number(i)+'</span>'
 const art=emblem('detach')
 const logo='<span class="course-seal">'+art+'</span>'
@@ -66,6 +74,7 @@ function adjacentStops(offset){
     }).join('')+'</span>'
 }
 function header(){
+  const audio=audible(soundSettings.read())
   const chapter=chapters[lesson.chapterIndex]
   const start=Math.max(chapter.start,Math.min(at-3,chapter.start+chapter.count-7))
   $('header').innerHTML=btn('map','关卡地图 · '+number(at)+' '+lesson.name,null,'course-switch'+(lesson.name.length>7?' long-title':''),'aria-haspopup="dialog"',
@@ -74,15 +83,33 @@ function header(){
       const i=start+j,done=data.done.includes(i)
       return navBtn(i,i===at?'here':done?'done':'',done?icon('check'):i-chapter.start+1)
     }).join('')+adjacentStops(1)+'</nav>')+
-    '<div class="head-tools">'+btn('settings','设置','gear','headbtn')+'</div>'
+    '<div class="head-tools">'+
+    (lesson.hints.length?btn('hint','提示',null,'headbtn','',icon('hint',21,'var(--play-gold)')):'')+
+    textBtn('book','百科','book','headbtn')+textBtn('guide','操作指南','guide','headbtn')+
+    btn('sound',audio?'静音':'开启音效',audio?'sound':'mute','headbtn','data-silent')+
+    btn('settings','设置','gear','headbtn')+'</div>'
+  fitHeader()
 }
+function fitHeader(){
+  const bar=$('header'),title=bar.querySelector('.course-switch'),tools=bar.querySelector('.head-tools')
+  if(!tools||!bar.clientWidth)return
+  const extras=all('button:not([data-do=settings])',tools)
+  for(const b of extras)b.hidden=false
+  tools.classList.remove('icons-only')
+  const rightEdge=bar.querySelector('.adjacent.next')||bar.querySelector('.play-stops')
+  const boundary=Math.max(title.getBoundingClientRect().right,rightEdge?.getBoundingClientRect().right||0)+10
+  if(tools.getBoundingClientRect().left<boundary)tools.classList.add('icons-only')
+  while(extras.length&&tools.getBoundingClientRect().left<boundary)extras.pop().hidden=true
+}
+new ResizeObserver(fitHeader).observe($('header'))
+document.fonts.ready.then(fitHeader)
 function mission(){
   const diagram=lesson.presentation.diagram&&task.given[0]
   const formula=task.goals.length===1?'⊢ '+task.goals[0]:task.goals.join('、')
   const bulb=phone||!lesson.hints.length?'':btn('hint','提示',null,'hint-toggle','',icon('hint',21,'var(--play-gold)')+'<span>提示</span>')
   $('mission').className='play-mission'+(phone?closed?' shut':'':fold?' is-folded':'')
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+esc(lesson.name)+'</h1>'+bulb+'</div>'+
-    '<div class="brief-text">'+textBtn('preface','前言','scroll','preface-link')+'<p class="objective"><b>任务</b> '+esc(lesson.task)+'</p></div>'+
+    '<div class="brief-text">'+textBtn('preface','前言','scroll','preface-link')+'<p class="objective"><b>任务</b> '+esc(lesson.task)+restriction()+'</p></div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
     '<div class="formula">'+code(formula)+'</div>')+
     '</div><div class="mission-illustration">'+missionScene('detach')+'</div>'+
@@ -94,7 +121,7 @@ function alignTools(){
   $('tools').style.setProperty('--task-height',closed?'0px':$('mission').offsetHeight+10+'px')
 }
 function shelf(){
-  $('shelf').innerHTML=lesson.tray.length?'<div class="assembly-tray-scroll palette">'+lesson.tray.map(k=>{
+  $('shelf').innerHTML=hasCatalog()?'<div class="assembly-tray-scroll palette">'+lesson.tray.filter(canPlace).map(k=>{
     const d=component(k,task)
     return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"','<span class="assembly-icon">'+partArt(d)+'</span><span class="assembly-label">'+d[0]+'</span>'+(k.startsWith('bind')?'<span class="bound-name">'+esc(task.given[+k.slice(4)].term)+'</span>':''))
   }).join('')+btn('parts','全部元件','plus','catalog-slot','data-tray-slot','<span>全部元件</span>')+'</div>':''
@@ -345,7 +372,7 @@ function monitor(){
     '<code>'+esc(r.term||'?')+' <span>:</span> <b>'+esc(r.type||r.goal)+'</b></code></span>').join('')
   $('monitor').innerHTML='<div class="wb-strip '+(!open?'is-stowed':'')+'">'+(open&&!phone?'<div class="resize" role="separator" aria-label="拖动调整监视窗高度，双击恢复" tabindex="0"></div>':'')+
     head+(open?'<div class="readings">'+lines+'</div>':'')+'</div><div class="play-dock wb-rail">'+
-    (phone?textBtn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(lesson.tray.length?textBtn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
+    (phone?textBtn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(hasCatalog()?textBtn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
     textBtn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
     btn('submit',busy?'快进':won?'已通过':'提交验证',busy?'fast':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+(busy?'快进':won?'已通过':'提交验证')+'</span>')+'</div>'
   if(phone)$('monitor').querySelector('.mobile-key[data-do=monitor]').before(selection)
@@ -411,7 +438,7 @@ function pick(k){
   refresh()
 }
 function add(kind,xy){
-  if(!lesson.tray.includes(kind))return
+  if(!canPlace(kind))return
   if(board.nodes.length>=48)return toast('工作台最多放 48 个元件。')
   const id='p'+board.uid
   const next=structuredClone(board)
@@ -474,6 +501,8 @@ function viewLean(){
   dialog('Lean · 案例 '+(tab+1),'<h3>构造过程</h3><ol class="trace">'+log+'</ol><h3>由接线生成的代码</h3><pre tabindex="0">'+esc(report[tab].code)+'</pre><p class="sub">'+(report[tab].code.includes('_')?'下划线表示缺少可用的证明项。':'')+'本关使用内置的教学类型检查器。</p>'+actionBar(textBtn('copy','复制代码','copy','btn aux'),primary('close','回到工作台')),'reading')
 }
 function submit(){
+  const blocked=unavailable(board)
+  if(blocked)return toast('「'+labels.get(blocked.id)+'」尚未解锁，请先移除或解锁。')
   if(busy){finish();return}
   if(checked&&report.every(t=>t.pass)){summary();return}
   port=sel=null;foldMonitor=false;drawer='monitor';checked=false
@@ -552,17 +581,17 @@ function locked(i){
 }
 function settings(){
   const audio=soundSettings.read()
-  dialog('设置','<div class="quick-tools">'+(lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+'</div><h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
+  dialog('设置','<div class="quick-tools">'+(lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+textBtn('fullmap','完整地图','map')+'</div><h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
     btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
     '</div><h3>音效</h3><div class="volume">'+btn('sound','切换音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
     '<input aria-label="音量" id="volume" type="range" min="0" max="100" value="'+audio.volume+'"><output id="vol">'+audio.volume+'%</output></div>'+
-    '<div class="stack">'+textBtn('restoreSound','恢复并试听音效','sound','btn','data-silent')+textBtn('fullmap','完整地图','map')+textBtn('config','导出本关配置','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
+    '<div class="stack">'+textBtn('restoreSound','恢复并试听音效','sound','btn','data-silent')+'</div><div class="settings-links">'+textBtn('config','导出本关配置','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
     ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
-    ['tray','取用元件','需要推理的关卡会出现元件托盘。点元件自动放置，或拖到空位。点「＋」查看规则。再点一次选中的元件可查看详情。'],
+    ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看和放置所有已解锁元件。特殊限制会写在任务里。再点一次选中的元件可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
     ['scroll','查看前言','点任务旁的卷轴重读本关的概念、例子和拼装说明。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示还缺输入。'],
@@ -597,7 +626,7 @@ function preface(){
     }else{
       body.innerHTML=(lesson.cases.length>1?'<h3>以案例 1 为例</h3>':'')+illustration(lesson.config.introFigure)+'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
         (guide||phoneGuide?'<p class="sub">'+esc(phone&&phoneGuide||guide||phoneGuide)+'</p>':'')+
-        '<p class="intro-target"><b>任务</b>　'+esc(lesson.task)+'</p>'
+        '<p class="intro-target"><b>任务</b>　'+esc(lesson.task)+restriction()+'</p>'
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
@@ -662,15 +691,22 @@ function hint(){
     actionBar(textBtn('book','查看百科','book','btn aux'),tipCount<lesson.hints.length?primary('more','下一条提示'):primary('close','继续拼装')),'play-hints')
 }
 function catalog(){
-  dialog('全部元件','<div class="catalog">'+lesson.tray.map(k=>{
-    const d=component(k,task)
-    return '<div>'+btn('detail:'+k,d[0],null,'catalog-info','',partArt(d)+'<span><b>'+d[0]+'</b><small>'+esc(d[5])+'</small></span>')+btn('put:'+k,'放置'+d[0],'plus','btn')+'</div>'
-  }).join('')+'</div>')
+  const entries=available()
+  const list=entries.map(({kind,reason})=>{
+    const d=component(kind,task)
+    const info=partArt(d)+'<span><b>'+esc(d[0])+'</b><small>'+esc(d[5])+'</small>'+
+      (reason?'<span class="part-reason">'+esc(reason)+'</span>':'')+'</span>'
+    return '<div>'+btn('detail:'+kind,d[0],null,'catalog-info','',info)+
+      btn('put:'+kind,'放置'+d[0],'plus','btn',reason?'disabled':'')+'</div>'
+  }).join('')
+  dialog('全部元件','<p class="sub">已解锁 '+entries.length+' 个元件'+restriction()+'</p><div class="catalog">'+list+'</div>')
 }
 function detail(k,current=false){
   const d=component(k,task),v=current?report[tab].values[sel]:null
+  const reason=current?'':available().find(item=>item.kind===k)?.reason
   dialog(current?esc(labels.get(sel)):d[0],'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
-    (v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(textBtn('close','返回'),current?primary('close','知道了'):primary('put:'+k,'放置元件')),phone?'bottom-sheet':'')
+    (reason?'<p class="sub">'+esc(reason)+'</p>':'')+
+    (v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(textBtn('close','返回'),current?primary('close','知道了'):reason?'':primary('put:'+k,'放置元件')),phone?'bottom-sheet':'')
 }
 function slots(){
   dialog('我的方案','<div class="stack">'+group.saves.map((s,i)=>textBtn('slot:'+i,s.name,i===group.index?'check':'file','btn','aria-pressed="'+(i===group.index)+'"')).join('')+
@@ -727,7 +763,7 @@ function action(act,el){
     case 'fullmap':closeAll();showMap(true);break
     case 'continue':{const next=lessons.findIndex((_,i)=>!data.done.includes(i));go(next<0?at:next);break}
     case 'next':go(at+1);break
-    case "unlock":data.open=!data.open;save();header();close();showMap(true);break
+    case "unlock":data.open=!data.open;save();render(true);close();showMap(true);break
     case 'resetProgress':dialog('重置通关记录','<p>清除全部通关标记并回到第一关。所有已保存的方案会保留。</p>'+actionBar(textBtn('close','取消'),primary('resetDone','确认重置')));break
     case 'resetDone':data.done=[];data.open=false;go(0);break
     case 'settings':settings();break
@@ -796,6 +832,7 @@ function action(act,el){
         if($('transfer').value.length>80000)throw Error()
         const obj=JSON.parse($('transfer').value)
         if(obj.version!==1||obj.level!==lesson.id||!validate(obj.board,lesson))throw Error()
+        if(unavailable(obj.board)){topDialog().querySelector('.form-error').textContent='方案含有尚未解锁的元件。';return}
         const {nodes,links,pos,uid}=obj.board
         addSlot('导入方案 '+(group.saves.length+1),{nodes:nodes.map(({id,kind})=>({id,kind})),links,pos,uid})
       }catch{topDialog().querySelector('.form-error').textContent='文件无效。请使用本关导出的完整电路文本。'}

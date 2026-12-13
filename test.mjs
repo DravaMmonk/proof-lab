@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {course,findEntries,parts,componentLabels} from './dist/lessons.js'
+import {course,findEntries,parts,componentLabels,inventory,compile} from './dist/lessons.js'
 import {validate,infer} from './dist/proof.js'
 import {layoutFor} from './dist/viewport.js'
 import {picture,partArt} from './dist/art.js'
@@ -90,3 +90,31 @@ assert.deepEqual(names(repeated),['函数应用 1','取左','函数应用 2','�
 assert.deepEqual(names(repeated.slice(1)),['取左','函数应用 1','函数应用 2'])
 assert.deepEqual(names(repeated.slice(0,2)),['函数应用','取左'])
 console.log('Shared circuits passed every case. Duplicate naming and deletion passed.')
+
+const knownAt=(level,last)=>inventory(lessons,lessons[level],i=>i<=last)
+assert.deepEqual(knownAt(0,0),[])
+assert.deepEqual(knownAt(3,3),[{kind:'app',reason:''}])
+assert.deepEqual(knownAt(0,3),knownAt(3,3))
+assert(knownAt(0,6).find(e=>e.kind==='bind').reason)
+assert(knownAt(8,8).some(e=>e.kind==='bind2'&&!e.reason))
+assert.equal(knownAt(0,23).length,Object.keys(parts).length)
+for(const [i,l] of lessons.entries()){
+  const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)
+  assert(l.tray.every(k=>available.includes(k)),l.id)
+  assert.equal(l.restriction,'')
+  for(const {kind,reason} of knownAt(i,23)){
+    if(reason)continue
+    const count=componentLabels([{kind,id:'p0'}],l.cases[0]).size
+    assert.equal(count,1)
+    const b={nodes:[{kind,id:'p0'}],links:{'p0.0':'s0','p0.1':'s0'},uid:1,pos:{}}
+    if(parts[kind]?.[3].length!==2)delete b.links['p0.1']
+    assert(validate(b,l),l.id+' '+kind)
+    for(const task of l.cases)assert.doesNotThrow(()=>infer(b,task))
+  }
+}
+const limited=compile({...lessons[4].config,components:{recommended:['app','left'],only:['app','left'],disabled:['left']}})
+assert.deepEqual(limited.tools,['app'])
+assert(limited.restriction.includes('仅可使用')&&limited.restriction.includes('禁用取左'))
+assert(inventory(lessons,limited,()=>true).find(e=>e.kind==='left').reason)
+assert(!validate({nodes:[{kind:'left',id:'p0'}],links:{},uid:1,pos:{}},limited))
+console.log('Catalog progression, earlier levels, local bindings, restrictions and cross-level placement passed.')
