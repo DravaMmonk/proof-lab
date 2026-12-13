@@ -2,7 +2,7 @@ import {loadCourse,component} from './lessons.js'
 import {starter,infer,loop,validate} from './proof.js'
 import {icon,termArt,picture,partArt} from './art.js'
 import {emblem,missionScene,scenery,airship} from './scenery.js'
-import {bindSound,soundSettings,audible,toggleAudio,cue} from './sound.js'
+import {bindSound,restoreAudio,soundSettings,audible,toggleAudio,cue} from './sound.js'
 
 const $=id=>document.getElementById(id)
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s))
@@ -476,7 +476,7 @@ function settings(){
     btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
     '</div><h3>音效</h3><div class="volume">'+btn('sound','切换音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
     '<input aria-label="音量" id="volume" type="range" min="0" max="100" value="'+audio.volume+'"><output id="vol">'+audio.volume+'%</output></div>'+
-    '<div class="stack">'+textBtn('guide','操作指南','guide')+textBtn('fullmap','完整地图','map')+textBtn('config','导出本关配置','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
+    '<div class="stack">'+textBtn('restoreSound','恢复并试听音效','sound','btn','data-silent')+textBtn('guide','操作指南','guide')+textBtn('fullmap','完整地图','map')+textBtn('config','导出本关配置','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
@@ -577,6 +577,7 @@ function action(act,el){
     case 'preface':preface();break
     case 'guide':introduction();break
     case 'about':dialog('证明完毕','<div class="about">'+art+'<h3>项与类型</h3></div><p>用线路拼出证明项。游戏在浏览器内检查本课程涵盖的类型规则，支持的表达式限于关卡元件。Lean 窗口展示生成的代码，未调用完整的 Lean 内核。</p><p>工作台、场景与音效改编自 DravaMmonk 的 <a href="https://github.com/DravaMmonk/games" target="_blank" rel="noopener">games</a>。本版重新编写了关卡和类型检查逻辑。</p><a href="./LICENSE.txt" target="_blank">查看许可说明</a>');break
+    case 'restoreSound':restoreAudio();break
     case 'sound':toggleAudio();break
     case 'theme':data.theme=k;document.documentElement.dataset.theme=k;save();all('.play-themes button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
     case 'book':book();break

@@ -47,29 +47,72 @@ export function toggleAudio() {
   if (!muted) cue('connect')
 }
 let ctx, master, normal
+let tick = -1, advancedAt = 0, retry = false, watch
+function release() {
+  clearTimeout(watch)
+  watch = undefined
+  const old = ctx
+  ctx = master = normal = undefined
+  tick = last = lastError = -1
+  retry = false
+  if (!old) return
+  old.onstatechange = null
+  try {
+    if (old.state !== 'closed') old.close().catch(() => {})
+  } catch {}
+}
 function adjust() {
-  if (!master) return
+  if (!master || ctx.state === 'closed') return
   const enabled = audible(options) && !document.hidden
   master.gain.setTargetAtTime(enabled ? (options.volume / 100) ** 1.45 : 0, ctx.currentTime, 0.008)
+}
+// A context can still report running after its rendering clock stops.
+// Use wall time to detect that condition, independent of cue throttling.
+function stalled() {
+  if (ctx.currentTime !== tick) {
+    tick = ctx.currentTime
+    advancedAt = performance.now()
+  }
+  return performance.now() - advancedAt > 350
 }
 function unlock() {
   if (!audible(options) || document.hidden) return
   try {
     const Engine = window.AudioContext || window.webkitAudioContext
     if (!Engine) return
+    if (ctx && (retry || ctx.state === 'closed' || stalled())) release()
     if (!ctx) {
-      ctx = new Engine()
+      const audio = ctx = new Engine()
       master = ctx.createGain()
       master.gain.value = 0
       normal = ctx.createGain()
       normal.connect(master)
       master.connect(ctx.destination)
       adjust()
+      stalled()
+      audio.onstatechange = () => {
+        if (ctx !== audio) return
+        if (audio.state === 'interrupted' || audio.state === 'closed') retry = true
+        if (audio.state === 'running') adjust()
+      }
     }
-    if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {})
+    const audio = ctx
+    if (audio.state !== 'running') audio.resume().catch(() => {
+      if (audio === ctx && audio.state !== 'running') retry = true
+    })
+    if (!watch) watch = setTimeout(() => {
+      watch = undefined
+      if (ctx === audio && stalled()) retry = true
+    }, 450)
   } catch {
-    /* a denied audio context must not affect play */
+    release()
   }
+}
+export function restoreAudio() {
+  release()
+  if (!audible(options)) soundSettings.set({ muted: false, volume: options.volume || defaults.volume })
+  unlock()
+  cue('connect')
 }
 // Note sequence, spacing, decay and a subtle bend (a springier attack for the cartoon skin).
 const score = {
@@ -136,7 +179,7 @@ function rejection(kind, now, toy) {
 let last = -1
 export function cue(kind) {
   if (!audible(options) || typeof document === 'undefined' || document.hidden) return
-  if (!ctx && globalThis.navigator?.userActivation?.hasBeenActive) unlock()
+  if (ctx || globalThis.navigator?.userActivation?.hasBeenActive) unlock()
   if (!master) return
   try {
     const now = ctx.currentTime
@@ -154,7 +197,7 @@ export function cue(kind) {
     })
     if (kind === 'win') [262, 392, 523].forEach((f) => note(f, now + 0.37, 0.64, 1, 'sine', 0.068))
   } catch {
-    /* audio is an enhancement */
+    retry = true
   }
 }
 
@@ -180,12 +223,18 @@ export function bindSound() {
   }
   const handlers = [
     [window, 'storage', sync],
-    [document, 'visibilitychange', adjust],
+    [document, 'visibilitychange', () => { if (document.hidden) release() }],
+    [window, 'pagehide', release],
+    [window, 'pointerup', unlock],
+    [window, 'touchend', unlock],
     [window, 'pointerdown', unlock],
     [window, 'keydown', unlock],
     [document, 'click', activate],
   ]
   handlers.forEach(([node, event, fn]) => node.addEventListener(event, fn, true))
-  return () => handlers.forEach(([node, event, fn]) => node.removeEventListener(event, fn, true))
+  return () => {
+    handlers.forEach(([node, event, fn]) => node.removeEventListener(event, fn, true))
+    release()
+  }
 }
 
