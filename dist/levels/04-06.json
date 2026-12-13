@@ -57,6 +57,31 @@
     "pos": {},
     "uid": 0
   },
+  "referenceAnswer": {
+    "nodes": [
+      {
+        "kind": "refl",
+        "id": "p0"
+      },
+      {
+        "kind": "witness",
+        "id": "p1"
+      },
+      {
+        "kind": "bind0",
+        "id": "p2"
+      }
+    ],
+    "links": {
+      "p0.0": "s0",
+      "p1.0": "s0",
+      "p1.1": "p0",
+      "p2.0": "p1",
+      "t0.0": "p2"
+    },
+    "uid": 3,
+    "pos": {}
+  },
   "presentation": {
     "mode": "proof",
     "layout": "auto"

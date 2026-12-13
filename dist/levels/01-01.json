@@ -95,6 +95,16 @@
     "pos": {},
     "uid": 0
   },
+  "referenceAnswer": {
+    "nodes": [],
+    "links": {
+      "t0.0": "s1",
+      "t1.0": "s0",
+      "t2.0": "s2"
+    },
+    "uid": 0,
+    "pos": {}
+  },
   "presentation": {
     "mode": "match",
     "layout": "auto",

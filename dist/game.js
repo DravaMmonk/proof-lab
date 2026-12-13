@@ -1,3 +1,4 @@
+import {actions,targets,applyProgress} from './progress.js'
 import {watchLayout} from './viewport.js'
 import {loadCourse,inventory,component,componentLabels,parts,findEntries} from './lessons.js'
 import {starter,infer,loop,validate} from './proof.js'
@@ -26,8 +27,12 @@ try{
 }
 const {lessons,chapters,number}=course
 const key='qed.terms.v2'
-let data={at:0,done:[],sets:{},theme:'cartoon',wiresFront:true,open:false}
-try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
+let data={at:0,done:[],sets:{},theme:'cartoon',wiresFront:true,developer:false,grants:[],open:false}
+try{
+  const saved=JSON.parse(localStorage.getItem(key))||{}
+  Object.assign(data,saved)
+  if(!Object.hasOwn(saved,'developer'))data.open=false
+}catch{}
 // Store progress using the stable level ID so changing order never changes the saved puzzle.
 const locate=id=>lessons.findIndex(l=>l.id===id)
 data.done=data.done.map(locate).filter(i=>i>=0)
@@ -47,7 +52,9 @@ function toast(t){
   $('announcement').textContent=t
   flashTimer=setTimeout(()=>el.textContent='',3100)
 }
-const unlocked=i=>data.open||i===0||data.done.includes(i)||data.done.includes(i-1)
+const unlocked=i=>i===0||data.done.includes(i)||data.done.includes(i-1)||
+  (data.developer&&(data.open||data.grants.includes(lessons[i]?.id)))
+if(!unlocked(at))at=0
 const available=()=>inventory(lessons,lesson,unlocked)
 const canPlace=k=>available().some(item=>item.kind===k&&!item.reason)
 const hasCatalog=()=>available().length>0
@@ -571,8 +578,57 @@ function showMap(full=false){
   const series='<div class="series"><b>数学基础</b><span>'+progress()+' / '+lessons.length+'</span></div><progress max="'+lessons.length+'" value="'+progress()+'"></progress>'
   const d=dialog(full?'完整地图':'关卡地图',hero+(!full?textBtn('fullmap','完整地图','map','btn overview'):'')+series+
     '<div class="chapters">'+chapters.map((c,j)=>mapRows(j,full||j===lesson.chapterIndex)).join('')+'</div>'+
-    actionBar(textBtn('unlock',data.open?'恢复逐关解锁':'全部解锁',data.open?'lock':'map'),textBtn('resetProgress','重置通关记录','reset')),(full?'atlas':'drawer'))
+    actionBar(data.developer?textBtn('unlock','关卡解锁','map'):'',textBtn('resetProgress','重置通关记录','reset')),(full?'atlas':'drawer'))
   if(!full)d.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+}
+function tapEmblem(el){
+  const now=performance.now()
+  el.taps=now-el.lastTap<1500?el.taps+1:1
+  el.lastTap=now
+  if(el.taps<5)return
+  el.taps=0
+  data.developer=!data.developer
+  el.closest('.about').querySelector('[role=status]').textContent=data.developer?'开发者模式已开启':'开发者模式已关闭'
+  save()
+  if(!unlocked(at)){go(0,true);toast('开发者模式已关闭');return}
+  render(true)
+}
+function manageProgress(){
+  const chapter=lesson.chapter.title,series=lesson.config.series?.title||'数学基础'
+  const options=actions.map(([key,label])=>{
+    const count=targets(lessons,lesson,key).length
+    const scope=key==='unlockAll'?'全部系列':key.endsWith('Chapter')?chapter:series
+    return '<label><input type="radio" name="progress-action" value="'+key+'"><span>'+label+
+      '<small>'+esc(scope)+' · '+count+' 关</small></span></label>'
+  }).join('')
+  const d=dialog('关卡解锁','<div class="progress-options">'+options+'</div>'+
+    '<p class="sub">解锁只开放关卡。通关会选用每关的参考答案并记为已通过，原有方案保留。</p>'+
+    '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),textBtn('apply-progress','确认','', 'btn is-primary','disabled')),'bottom-sheet')
+  d.addEventListener('change',e=>{
+    const button=d.querySelector('[data-do=apply-progress]')
+    button.disabled=false
+    const label=e.target.value.startsWith('finish')?'确认通关':'确认解锁'
+    button.textContent=label
+    button.title=label
+    button.setAttribute('aria-label',label)
+  })
+}
+function confirmProgress(){
+  const d=topDialog(),choice=d.querySelector('input:checked')?.value
+  if(!choice)return
+  const full=!!document.querySelector('dialog.atlas[open]')
+  try{
+    const count=applyProgress(data,lessons,lesson,choice)
+    if(choice.startsWith('finish'))go(at,true)
+    else{closeAll();save();render(true)}
+    showMap(full)
+    const note=document.createElement('p')
+    note.className='progress-note'
+    note.setAttribute('role','status')
+    note.textContent=(choice.startsWith('finish')?'已填入参考答案并通关 ':'已解锁 ')+count+' 关'
+    topDialog().querySelector('section').prepend(note)
+    topDialog().querySelector('section').scrollTop=0
+  }catch(e){d.querySelector('.form-error').textContent=e.message}
 }
 function locked(i){
   const previous=i-1
@@ -583,9 +639,9 @@ function settings(){
   const audio=soundSettings.read()
   dialog('设置','<div class="quick-tools">'+(lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+textBtn('fullmap','完整地图','map')+'</div><h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
     btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
-    '</div><h3>音效</h3><div class="volume">'+btn('sound','切换音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
+    '</div><h3>音效</h3><div class="volume">'+btn('restoreSound','音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
     '<input aria-label="音量" id="volume" type="range" min="0" max="100" value="'+audio.volume+'"><output id="vol">'+audio.volume+'%</output></div>'+
-    '<div class="stack">'+textBtn('restoreSound','恢复并试听音效','sound','btn','data-silent')+'</div><div class="settings-links">'+textBtn('config','导出本关配置','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
+    '<div class="settings-links">'+textBtn('config','导出本关配置','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
@@ -720,7 +776,8 @@ function naming(dup){
 function exportConfig(){
   const src=JSON.stringify(lesson.config,null,2)+'\n'
   const filename=lesson.id+'.json'
-  dialog('导出本关配置','<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>包含题面、案例、元件规则、初始接线、提示和通关结语。个人方案与进度另行保存。</p>'+
+  dialog('导出本关配置','<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>包含题面、案例、元件规则、初始接线、参考答案、提示和通关结语。个人方案与进度另行保存。</p>'+
+    '<a class="all-configs" href="./proof-levels-v1.zip" download>下载全部关卡配置（含参考答案）</a>'+
     '<pre class="config-preview" tabindex="0">'+esc(src)+'</pre>'+
     actionBar(textBtn('copy','复制 JSON','copy'),primary('get-config','下载 '+filename,'save')),'reading')
 }
@@ -763,13 +820,15 @@ function action(act,el){
     case 'fullmap':closeAll();showMap(true);break
     case 'continue':{const next=lessons.findIndex((_,i)=>!data.done.includes(i));go(next<0?at:next);break}
     case 'next':go(at+1);break
-    case "unlock":data.open=!data.open;save();render(true);close();showMap(true);break
-    case 'resetProgress':dialog('重置通关记录','<p>清除全部通关标记并回到第一关。所有已保存的方案会保留。</p>'+actionBar(textBtn('close','取消'),primary('resetDone','确认重置')));break
-    case 'resetDone':data.done=[];data.open=false;go(0);break
+    case 'unlock':if(data.developer)manageProgress();break
+    case 'apply-progress':if(data.developer)confirmProgress();break
+    case 'emblem':tapEmblem(el);break
+    case 'resetProgress':dialog('重置通关记录','<p>清除全部通关标记和额外解锁的关卡，回到第一关。所有已保存的方案会保留。</p>'+actionBar(textBtn('close','取消'),primary('resetDone','确认重置')));break
+    case 'resetDone':data.done=[];data.grants=[];data.open=false;go(0);break
     case 'settings':settings();break
     case 'preface':preface();break
     case 'guide':introduction();break
-    case 'about':dialog('证明完毕','<div class="about">'+art+'<h3>项与类型</h3></div><p>用线路拼出证明项。游戏在浏览器内检查本课程涵盖的类型规则，支持的表达式限于关卡元件。Lean 窗口展示生成的代码，未调用完整的 Lean 内核。</p><p>工作台、场景与音效改编自 DravaMmonk 的 <a href="https://github.com/DravaMmonk/games" target="_blank" rel="noopener">games</a>。本版重新编写了关卡和类型检查逻辑。</p><a href="./LICENSE.txt" target="_blank">查看许可说明</a>');break
+    case 'about':dialog('证明完毕','<div class="about">'+btn('emblem','证明完毕图标',null,'about-icon','data-silent',art)+'<h3>项与类型</h3><span role="status">'+(data.developer?'开发者模式已开启':'')+'</span></div><p>用线路拼出证明项。游戏在浏览器内检查本课程涵盖的类型规则，支持的表达式限于关卡元件。Lean 窗口展示生成的代码，未调用完整的 Lean 内核。</p><p>工作台、场景与音效改编自 DravaMmonk 的 <a href="https://github.com/DravaMmonk/games" target="_blank" rel="noopener">games</a>。本版重新编写了关卡和类型检查逻辑。</p><a href="./LICENSE.txt" target="_blank">查看许可说明</a>');break
     case 'restoreSound':restoreAudio();break
     case 'sound':toggleAudio();break
     case 'theme':data.theme=k;document.documentElement.dataset.theme=k;save();all('.play-themes button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
@@ -960,6 +1019,8 @@ window.addEventListener('blur',stopDrag)
 document.addEventListener('click',e=>{
   if($('screen-notice').open||performance.now()<ignoreClick&&e.detail)return
   const t=e.target,el=t.closest('[data-do]'),jack=t.closest('.port'),card=t.closest('.node')
+  const emblem=topDialog()?.querySelector('.about-icon')
+  if(emblem&&el!==emblem)emblem.taps=0
   if(el){action(el.dataset.do,el);return}
   if(topDialog())return
   if(jack){pick(jack.dataset.port);return}

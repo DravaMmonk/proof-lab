@@ -70,6 +70,26 @@
     "pos": {},
     "uid": 0
   },
+  "referenceAnswer": {
+    "nodes": [
+      {
+        "kind": "symm",
+        "id": "p0"
+      },
+      {
+        "kind": "trans",
+        "id": "p1"
+      }
+    ],
+    "links": {
+      "p0.0": "s1",
+      "p1.0": "s0",
+      "p1.1": "p0",
+      "t0.0": "p1"
+    },
+    "uid": 2,
+    "pos": {}
+  },
   "presentation": {
     "mode": "proof",
     "layout": "auto"

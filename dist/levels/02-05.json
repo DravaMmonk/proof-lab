@@ -80,6 +80,32 @@
     "pos": {},
     "uid": 0
   },
+  "referenceAnswer": {
+    "nodes": [
+      {
+        "kind": "app",
+        "id": "p0"
+      },
+      {
+        "kind": "app",
+        "id": "p1"
+      },
+      {
+        "kind": "bind2",
+        "id": "p2"
+      }
+    ],
+    "links": {
+      "p0.0": "s0",
+      "p0.1": "s2",
+      "p1.0": "s1",
+      "p1.1": "p0",
+      "p2.0": "p1",
+      "t0.0": "p2"
+    },
+    "uid": 3,
+    "pos": {}
+  },
   "presentation": {
     "mode": "proof",
     "layout": "auto"

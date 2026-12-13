@@ -42,43 +42,9 @@ extra.config.series={id:2,title:'Another series'}
 assert.equal(findEntries([...lessons,extra],'').groups.length,all.groups.length+1)
 console.log('Checked 16 viewport cases, '+lessons.length+' levels, '+cases+' examples, '+pages+' introduction pages and glossary search.')
 
-// One circuit per lesson, shared across its cases. These fixtures stay outside dist.
-const circuits={
- '01-01':'s1 s0 s2',
- '01-02':'s1 s2 s0',
- '01-03':'s2 s0 s1',
- '01-04':'app s0 s1;p0',
- '01-05':'app s1 s0;app s2 p0;p1',
- '01-06':'app s0 s2;app p0 s1;p1',
- '02-01':'bind0 s0;p0',
- '02-02':'bind0 s1;p0',
- '02-03':'app s0 s2;app s1 p0;bind2 p1;p2',
- '02-04':'app s1 s0;p0',
- '02-05':'app s0 s2;app s1 p0;bind2 p1;p2',
- '02-06':'app s0 s1;app s2 s1;app p0 p1;p2',
- '03-01':'pair s1 s0;p0',
- '03-02':'left s0;right s0;p1 p0',
- '03-03':'left s0;right s0;pair p1 p0;bind0 p2;p3',
- '03-04':'inr s0;p0',
- '03-05':'right s0;inl p0;p1',
- '03-06':'right s0;left s0;app p0 p1;bind0 p2;p3',
- '04-01':'app s0 s2;p0',
- '04-02':'witness s1 s2;p0',
- '04-03':'refl s0;bind0 p0;p1',
- '04-04':'symm s2;p0',
- '04-05':'symm s1;trans s0 p0;p1',
- '04-06':'refl s0;witness s0 p0;bind0 p1;p2'
-}
+// The exported circuit must solve every case without changing the wiring.
 for(const lesson of lessons){
-  const rows=circuits[lesson.id].split(';'),goals=rows.pop().split(' ')
-  const links={}
-  const nodes=rows.map((row,i)=>{
-    const [kind,...inputs]=row.split(' '),id='p'+i
-    inputs.forEach((src,j)=>links[id+'.'+j]=src)
-    return {kind,id}
-  })
-  goals.forEach((src,i)=>links['t'+i+'.0']=src)
-  const board={nodes,links,uid:nodes.length,pos:{}}
+  const board=lesson.config.referenceAnswer
   assert(validate(board,lesson),lesson.id)
   for(const [i,task] of lesson.cases.entries()){
     assert(infer(board,task).pass,lesson.id+' case '+(i+1))
@@ -118,3 +84,39 @@ assert(limited.restriction.includes('仅可使用')&&limited.restriction.include
 assert(inventory(lessons,limited,()=>true).find(e=>e.kind==='left').reason)
 assert(!validate({nodes:[{kind:'left',id:'p0'}],links:{},uid:1,pos:{}},limited))
 console.log('Catalog progression, earlier levels, local bindings, restrictions and cross-level placement passed.')
+
+import {applyProgress,targets,actions} from './dist/progress.js'
+const current=lessons[7]
+const player=()=>({developer:true,open:false,done:[],grants:[],sets:{[current.id]:{index:0,saves:[{name:'方案 1',board:structuredClone(current.start)}]}}})
+assert.throws(()=>applyProgress({...player(),developer:false},lessons,current,'unlockAll'))
+const other=structuredClone(lessons[0])
+other.config.series={id:2,title:'另一系列'}
+other.id='05-01'
+const expanded=[...lessons,other]
+for(const [choice] of actions){
+  const state=player(),batch=targets(expanded,current,choice)
+  assert.equal(batch.length,choice.endsWith('Chapter')?6:choice==='unlockAll'?25:24)
+  applyProgress(state,expanded,current,choice)
+  applyProgress(state,expanded,current,choice)
+  assert.equal(state.open,choice==='unlockAll')
+  assert.deepEqual(state.sets[current.id].saves[0].board,current.start)
+  if(choice.startsWith('finish')){
+    assert.equal(state.done.length,batch.length)
+    assert.equal(state.sets[current.id].saves.length,2)
+    for(const l of batch){
+      const group=state.sets[l.id],answer=group.saves[group.index].board
+      assert.deepEqual(answer,l.config.referenceAnswer)
+      assert.notEqual(answer,l.config.referenceAnswer)
+      assert(l.cases.every(t=>infer(answer,t).pass))
+    }
+  }else{
+    assert.equal(state.done.length,0)
+    assert.equal(state.sets[current.id].saves.length,1)
+    if(!state.open)assert.deepEqual(state.grants,batch.map(l=>l.id))
+  }
+}
+const broken=structuredClone(lessons),state=player()
+broken.at(-1).config.referenceAnswer.links={}
+assert.throws(()=>applyProgress(state,broken,current,'finishSeries'))
+assert.deepEqual(state,player())
+console.log('All five developer actions, gating, saved answers and failure handling passed.')

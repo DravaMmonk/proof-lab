@@ -82,6 +82,20 @@
     "pos": {},
     "uid": 0
   },
+  "referenceAnswer": {
+    "nodes": [
+      {
+        "kind": "symm",
+        "id": "p0"
+      }
+    ],
+    "links": {
+      "p0.0": "s2",
+      "t0.0": "p0"
+    },
+    "uid": 1,
+    "pos": {}
+  },
   "presentation": {
     "mode": "proof",
     "layout": "auto"

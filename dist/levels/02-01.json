@@ -62,6 +62,20 @@
     "pos": {},
     "uid": 1
   },
+  "referenceAnswer": {
+    "nodes": [
+      {
+        "kind": "bind0",
+        "id": "p0"
+      }
+    ],
+    "links": {
+      "p0.0": "s0",
+      "t0.0": "p0"
+    },
+    "uid": 1,
+    "pos": {}
+  },
   "presentation": {
     "mode": "proof",
     "layout": "auto"

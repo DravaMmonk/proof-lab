@@ -635,3 +635,13 @@ textarea{height:144px;font-family:var(--mono)}
 }
 .restriction,.part-reason{display:block;font-size:.9rem;line-height:1.45;margin-top:4px;color:var(--play-link)}
 .catalog .part-reason{white-space:normal;font-weight:500}
+.about-icon{touch-action:manipulation;user-select:none;border-radius:14px}
+.about-icon svg{pointer-events:none}
+.about [role=status],.all-configs{color:var(--play-link);font-weight:650}
+.volume+.settings-links{margin-top:20px}
+.progress-options{display:grid;gap:7px}
+.progress-options label{display:flex;gap:12px;align-items:center;border:var(--thin);border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+.progress-options input{width:18px;height:18px;margin:0;accent-color:var(--play-link)}
+.progress-options small{display:block;font-size:.88rem;color:var(--muted);margin-top:4px;font-weight:500}
+.progress-options label:has(:checked),.progress-note{background:var(--play-mint);color:var(--play-link)}
+.progress-note{padding:10px;border-radius:10px;font-weight:650}

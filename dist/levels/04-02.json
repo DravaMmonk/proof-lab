@@ -81,6 +81,21 @@
     "pos": {},
     "uid": 0
   },
+  "referenceAnswer": {
+    "nodes": [
+      {
+        "kind": "witness",
+        "id": "p0"
+      }
+    ],
+    "links": {
+      "p0.0": "s1",
+      "p0.1": "s2",
+      "t0.0": "p0"
+    },
+    "uid": 1,
+    "pos": {}
+  },
   "presentation": {
     "mode": "proof",
     "layout": "auto"

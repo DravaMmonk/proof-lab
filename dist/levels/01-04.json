@@ -76,6 +76,21 @@
     "pos": {},
     "uid": 1
   },
+  "referenceAnswer": {
+    "nodes": [
+      {
+        "kind": "app",
+        "id": "p0"
+      }
+    ],
+    "links": {
+      "p0.0": "s0",
+      "p0.1": "s1",
+      "t0.0": "p0"
+    },
+    "uid": 1,
+    "pos": {}
+  },
   "presentation": {
     "mode": "proof",
     "layout": "auto"
