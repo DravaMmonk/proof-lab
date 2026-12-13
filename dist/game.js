@@ -447,9 +447,24 @@ function refresh(){
   $('selection').innerHTML=port?'<div class="choice"><span>'+esc(portName(port))+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>':
     node?'<div class="choice"><b>'+esc(labels.get(sel))+'</b>'+textBtn('inspect','详情','info','')+textBtn('move','移动','move','','aria-pressed="'+!!moveTarget+'"')+(lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>':''
 }
+// The workspace stays full-size. Measure only the overlays that sit below
+// the selected component's actions, including safe-area padding and wrapping.
+const selectionInsets=new ResizeObserver(()=>{
+  if(!lesson||$('screen-notice').open)return
+  const pane=$('selection').parentElement
+  const work=pane.getBoundingClientRect()
+  const run=$('monitor').querySelector('[data-do=submit],[data-do=summary]')
+  if(!run)return
+  const anchor=run.getBoundingClientRect()
+  let top=Math.min(work.bottom,anchor.top)
+  if(phone)for(const el of [$('shelf'),$('monitor').querySelector('.wb-strip')]){
+    const r=el.getBoundingClientRect()
+    if(r.height)top=Math.min(top,r.top)
+  }
+  pane.style.setProperty('--action-inset',Math.max(8,work.right-anchor.right)+'px')
+  pane.style.setProperty('--action-bottom',Math.ceil(work.bottom-top)+10+'px')
+})
 function monitor(){
-  // Keep the selected item's actions reachable without covering the lower ports.
-  const selection=$('selection')
   const res=report[tab],passed=report.filter(t=>t.pass).length,won=checked&&passed===report.length
   const label=busy?'快进':won?'通关小结':'提交验证'
   const open=phone?drawer==='monitor':!foldMonitor
@@ -466,8 +481,9 @@ function monitor(){
     '<div class="task-controls">'+(taskIndex?btn('prevTask','上一任务','taskBack','play-action run-go task-back'):'')+
     btn(won&&!busy?'summary':'submit',label,busy?'fast':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+label+'</span>')+
     (canAdvance()?btn('nextTask','下一任务','taskNext','play-action run-go task-skip'+(solved(data,lessons[at],lesson)?'':' dev-control')):'')+'</div></div>'
-  if(phone)$('monitor').querySelector('.mobile-key[data-do=monitor]').before(selection)
-  else $('message').before(selection)
+  const strip=$('monitor').querySelector('.wb-strip')
+  selectionInsets.disconnect()
+  for(const el of [$('shelf'),strip,$('monitor').querySelector('.task-controls'),$('board')])selectionInsets.observe(el)
 }
 let foldMonitor=false
 function render(full=false,reset=false){
@@ -499,7 +515,7 @@ function go(i,keep=false,requested){
   checked=solved(data,level,lesson)&&lesson.cases.every(t=>assess(board,t).pass)
   if(!keep){closed=fold=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':''}
   toast('');render(true,true)
-  if(!keep&&lesson.text)preface()
+  if(!keep&&lesson.text&&!data.done.includes(i))preface()
   save()
 }
 function edit(next,refit=false,chosen=null){

@@ -119,13 +119,15 @@ hr{border:0;border-bottom:var(--thin);margin:18px 0}
 .board-zoom output{width:48px;text-align:center;font-weight:650;font-size:.85rem}
 .slots-toggle{left:16px;min-height:44px;font-size:.91rem;gap:8px;padding:0 11px;font-weight:650}
 .slots-toggle span{max-width:130px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.choice{top:auto;left:50%;transform:translateX(-50%);bottom:13px;gap:10px;padding:4px 6px 4px 13px;max-width:96%;font-size:.92rem}
+#selection{position:absolute;right:var(--action-inset,16px);bottom:var(--action-bottom,12px);max-width:calc(100% - var(--action-inset,16px) - 8px);z-index:6}
+#selection:empty{display:none}
+.choice{position:static;gap:10px;padding:4px 6px 4px 13px;max-width:100%;font-size:.92rem}
 .choice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .choice button{height:42px;min-width:42px;border-radius:8px;padding:0 6px}
 .kit-board.placing{cursor:crosshair}
 .choice [data-do=remove],.bad,.form-error{color:var(--fail)}
 #message:not(:empty){position:absolute;bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;border-radius:10px;padding:10px 18px;background:var(--toolbar-bg);color:var(--toolbar-ink);z-index:6;pointer-events:none;font-weight:600;font-size:.95rem}
-#selection:not(:empty)+#message{bottom:68px}
+#selection:not(:empty)+#message:not(:empty){bottom:calc(var(--action-bottom,12px) + 60px)}
 .game .level.play-desk>.play-console{min-height:76px;padding-left:12px}
 .wb-strip{display:flex;flex-direction:column;min-width:0;justify-content:center}
 .play-desk .wb-strip:not(.is-stowed){height:clamp(92px,var(--mh,var(--mh-default,115px)),min(52dvh,100dvh - 450px))}
@@ -315,9 +317,7 @@ textarea{height:144px;font-family:var(--mono)}
  .play-phone .part-art{width:22px;height:22px}
  .play-phone .readout{margin:0;max-width:100%;font-size:.81rem;padding:2px 8px}
  .play-phone .readout:empty{display:none}
- .play-phone #selection:empty{display:none}
- .play-phone #selection{flex:1;min-width:0}
- .play-phone .choice{position:static;transform:none;gap:0;justify-content:center;padding:0 2px;pointer-events:auto;width:max-content;max-width:100%;margin:auto;min-height:44px}
+ .play-phone .choice{gap:0;justify-content:center;padding:0 2px;pointer-events:auto;width:max-content;max-width:100%;margin:auto;min-height:44px}
  .play-phone .choice .sep{margin:0}
  .play-phone .choice button{min-width:40px;height:44px}
  .play-phone .choice>b,.play-phone .choice>span{display:none}
@@ -733,10 +733,9 @@ textarea{height:144px;font-family:var(--mono)}
 }
 :root .game .play-console .task-controls .task-skip{min-width:44px;width:44px;padding:0;margin-left:-1px;border-radius:0 14px 14px 0}
 :root .game .play-console .task-controls .run-go:has(+.task-skip){border-top-right-radius:0;border-bottom-right-radius:0}
-@media(max-width:460px){
-  .play-phone .choice [data-do=inspect]{display:none}
-  .game .play-phone .wb-rail:has(#selection:not(:empty)){gap:5px;padding-inline:7px}
-  .game .play-phone .wb-rail:has(#selection:not(:empty)) :is(.mobile-key,.run-go){width:44px;min-width:44px;padding-inline:0}
+@media(max-width:360px){
+  .game .play-phone .wb-rail{gap:5px;padding-inline:7px}
+  .game .play-phone .wb-rail :is(.mobile-key,.run-go){width:44px;min-width:44px;padding-inline:0}
 }
 
 /* Size proof cards from the rendered formula, including padding and borders. */
