@@ -103,17 +103,17 @@
     "items": [
       {
         "icon": "proof",
-        "label": "P",
+        "label": "hp",
         "description": "已有证据"
       },
       {
         "icon": "app",
-        "label": "P → Q",
+        "label": "g",
         "description": "另一条规则"
       },
       {
         "icon": "proof",
-        "label": "Q",
+        "label": "g hp",
         "description": "新的证据"
       }
     ],
@@ -122,5 +122,18 @@
       "→"
     ],
     "caption": "推导出 Q 以后，原来的 P 仍然可以使用。"
-  }
+  },
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "introPages": [
+    {
+      "title": "同一个前提可以重复用",
+      "icon": "app",
+      "formula": "f : P → (Q → R)",
+      "caption": "提供 P 的证据后，还需要 Q 的证据。",
+      "body": "一份证明可以支持好几步推理。接好一条线后，再从同一个输出端接到别的输入端，第一条线会保留。只有输入端限制为一个来源。"
+    }
+  ]
 }

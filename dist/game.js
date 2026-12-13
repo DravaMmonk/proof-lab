@@ -1,4 +1,5 @@
-import {loadCourse,component,parts} from './lessons.js'
+import {watchLayout} from './viewport.js'
+import {loadCourse,component,parts,findEntries} from './lessons.js'
 import {starter,infer,loop,validate} from './proof.js'
 import {icon,termArt,picture,partArt} from './art.js'
 import {emblem,missionScene,scenery,airship} from './scenery.js'
@@ -11,6 +12,7 @@ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const btn=(action,label,glyph,cls='',attrs='',extra='')=>'<button type="button" data-do="'+action+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" class="'+cls+'" '+attrs+'>'+ (glyph?icon(glyph):'')+extra+'</button>'
 const textBtn=(act,label,glyph,cls='btn',attrs='')=>btn(act,label,glyph,cls,attrs,'<span>'+esc(label)+'</span>')
 const code=s=>'<code>'+esc(s)+'</code>'
+const onLayout=watchLayout()
 let course
 try{
   course=await loadCourse()
@@ -24,7 +26,7 @@ try{
 }
 const {lessons,chapters,number}=course
 const key='qed.terms.v2'
-let data={at:0,done:[],sets:{},theme:'cartoon',wire:0,open:false}
+let data={at:0,done:[],sets:{},theme:'cartoon',wire:0,wiresFront:true,open:false}
 try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
 // Store progress using the stable level ID so changing order never changes the saved puzzle.
 const locate=id=>lessons.findIndex(l=>l.id===id)
@@ -55,7 +57,7 @@ function header(){
   const chapter=chapters[lesson.chapterIndex]
   const start=Math.max(chapter.start,Math.min(at-3,chapter.start+chapter.count-7))
   const audio=audible(soundSettings.read())
-  $('header').innerHTML=btn('map','关卡地图',null,'course-switch','aria-haspopup="dialog"',logo+
+  $('header').innerHTML=btn('map','关卡地图',null,'course-switch'+(phone&&lesson.name.length>4?' long-title':''),'aria-haspopup="dialog"',logo+
     (phone?badge(at)+'<strong>'+esc(lesson.name)+'</strong>'+icon('down',16):'<strong>证明完毕</strong><span class="course-location">'+icon('map',18)+'关卡地图'+icon('down',14)+'</span>'))+
     (phone?'':'<nav class="play-stops" aria-label="本章关卡">'+lessons.slice(start,Math.min(chapter.start+chapter.count,start+7)).map((_,j)=>{
       const i=start+j,done=data.done.includes(i)
@@ -71,26 +73,31 @@ function mission(){
   const bulb=phone||!lesson.hints.length?'':btn('hint','提示',null,'hint-toggle','',icon('hint',21,'var(--play-gold)')+'<span>提示</span>')
   $('mission').className='play-mission'+(phone?closed?' shut':'':fold?' is-folded':'')
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+esc(lesson.name)+'</h1>'+bulb+'</div>'+
-    '<div class="brief-text">'+textBtn('preface','前言','file','preface-link')+'<p class="objective"><b>任务</b> '+esc(lesson.task)+'</p></div>'+
+    '<div class="brief-text">'+textBtn('preface','前言','scroll','preface-link')+'<p class="objective"><b>任务</b> '+esc(lesson.task)+'</p></div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
     '<div class="formula">'+code(lesson.formula)+'</div>')+
     '</div><div class="mission-illustration">'+missionScene('detach')+'</div>'+
     (phone?'':btn('fold',fold?'展开任务':'收起任务','down','mission-fold','aria-expanded="'+!fold+'"'))
 }
 function shelf(){
-  $('shelf').innerHTML=lesson.tray.length?'<div class="assembly-tray-scroll palette">'+lesson.tray.map(k=>{
+  // Several elimination and introduction rules share an icon. Keep their names together.
+  const icons=lesson.tray.map(k=>component(k,task)[2])
+  const labels=new Set(icons).size<icons.length?' needs-labels':''
+  $('shelf').innerHTML=lesson.tray.length?'<div class="assembly-tray-scroll palette'+labels+'">'+lesson.tray.map(k=>{
     const d=component(k,task)
-    return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"','<span class="assembly-icon">'+partArt(d)+'</span><span class="assembly-label">'+d[0]+'</span>')
-  }).join('')+btn('parts','全部元件','plus','catalog-slot','data-tray-slot')+'</div>':''
+    return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"','<span class="assembly-icon">'+partArt(d)+'</span><span class="assembly-label">'+d[0]+'</span>'+(k.startsWith('bind')?'<span class="bound-name">'+esc(task.given[+k.slice(4)].term)+'</span>':''))
+  }).join('')+btn('parts','全部元件','plus','catalog-slot','data-tray-slot','<span>全部元件</span>')+'</div>':''
   $('shelf').classList.toggle('open',drawer==='tray')
 }
 function tools(){
+  $('wires').classList.toggle('in-front',data.wiresFront)
   $('tools').innerHTML='<div class="board-corner">'+btn('slots','切换方案',null,'slots-toggle','',icon('slots',18)+'<span>'+esc(slot().name)+'</span>'+icon('down',15))+'</div>'+
-    '<div class="board-zoom">'+btn('clear','清空工作台','delete')+'<i class="sep"></i>'+btn('undo','撤销','undo','',undo.length?'':'disabled')+
-    btn('redo','重做','redo','',redo.length?'':'disabled')+'<i class="sep"></i>'+
-    btn('wire',['显示全部连线','隐藏输入连线','隐藏所有连线'][data.wire],data.wire?'hidden':'eye','','aria-pressed="'+!!data.wire+'"')+
+    '<div class="board-zoom">'+textBtn('clear','清空工作台','delete','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',undo.length?'':'disabled')+
+    textBtn('redo','重做','redo','',redo.length?'':'disabled')+'<i class="sep"></i>'+
+    btn('wire',['隐藏输入连线','隐藏所有连线','显示全部连线'][data.wire],data.wire?'hidden':'eye','','aria-pressed="'+!!data.wire+'"','<span>连线显隐</span>')+
+    btn('layer',data.wiresFront?'将接线移到元件下方':'将接线移到元件上方',data.wiresFront?'wireFront':'wireBack','','','<span>接线图层</span>')+
     (phone?'':'<i class="sep"></i>'+btn('minus','缩小','minus')+'<output id="zoom">'+Math.round(camera.z*100)+'%</output>'+btn('plus','放大','plus'))+
-    btn('fit',phone?'回到画布顶部':'适配画布','fit')+'</div>'
+    textBtn('fit',phone?'回到画布顶部':'适配画布','fit','')+'</div>'
 }
 function measure(){
   const w=$('board').clientWidth,h=$('board').clientHeight
@@ -100,13 +107,13 @@ function measure(){
 const mobileTop=-292
 function mobileOrigin(){
   const n=board.nodes.length
-  const room=n>1?224+Math.max(0,Math.ceil(n/2)-2)*72:n?145:96
-  const span=Math.max(room,Math.min((size.h-205)/2,235))
+  const room=n>1?224+Math.max(0,Math.ceil(n/2)-2)*72:n?125:96
+  const span=Math.max(room,Math.min((size.h-219)/2,235))
   return mobileTop+50+span
 }
 function topLimit(){
   const toolbar=$('tools').querySelector('.board-zoom')
-  const inset=toolbar.offsetTop+toolbar.offsetHeight+24
+  const inset=toolbar.getBoundingClientRect().bottom-$('board').getBoundingClientRect().top+24
   return inset-size.cy-mobileTop*camera.z
 }
 function boundY(y,height){
@@ -137,7 +144,7 @@ function position(id){
   if(n===2)return [(i?1:-1)*Math.min(136,Math.max(98,(w-465)/4)),(i?1:-1)*(w<940?76:45)]
   if(n===3){
     if(lesson.presentation.layout==='parallel')return [i===2?125:-125,i===2?0:(i?90:-90)]
-    return [[-200,-88],[0,94],[200,-60]][i]
+    return [[-186,-82],[0,84],[180,-76]][i]
   }
   return [((i%2)-.5)*230,(Math.floor(i/2)-(Math.ceil(n/2)-1)/2)*158]
 }
@@ -157,15 +164,18 @@ function setPosition(id,x,y){
 function applyView(){
   if(phone){
     camera.x=0
-    camera.y=Math.min(camera.y,topLimit())
+    const top=topLimit()
+    let bottom=mobileTop
     for(const node of all('.node',$('pieces'))){
       const id=node.dataset.id
       const [px,py]=position(id)
       const x=boundX(px,node.offsetWidth),y=boundY(py,node.offsetHeight)
       node.style.left=x+'px'
       node.style.top=y+'px'
-      if(board.pos.phone?.[id])board.pos.phone[id]=[x,y]
+      bottom=Math.max(bottom,y+node.offsetHeight/2)
     }
+    const limit=size.h-size.cy-bottom*camera.z-(lesson.tray.length?126:36)
+    camera.y=clamp(camera.y,Math.min(top,limit),top)
   }
   const {x,y,z}=camera
   $('world').style.transform='translate('+(size.cx+x)+'px,'+(size.cy+y)+'px) scale('+z+')'
@@ -183,9 +193,9 @@ function fit(reset=false){
     y1=Math.min(y1,y-node.offsetHeight/2)
     y2=Math.max(y2,y+node.offsetHeight/2)
   }
-  const z=clamp(Math.min((size.w-(phone?18:44))/(x2-x1),(size.h-(phone?100:116))/(y2-y1),reset?1:1.15),.22,2)
+  const z=clamp(Math.min((size.w-(phone?18:44))/(x2-x1),(size.h-(phone?100:112))/(y2-y1),reset?1:1.15),.22,2)
   if(phone){
-    camera.z=clamp(Math.min(z,(size.h-96)/(y2-mobileTop)),.85,1)
+    camera.z=clamp(Math.min(z,(size.h-104)/(y2-mobileTop)),.9,1)
     camera.y=topLimit()
   }else camera={x:-(x1+x2)*z/2,y:-(y1+y2)*z/2,z}
   applyView()
@@ -246,8 +256,13 @@ function point(k){
   const el=portEl(k).getBoundingClientRect(),origin=$('world').getBoundingClientRect()
   return [(el.left+el.width/2-origin.left)/camera.z,(el.top+el.height/2-origin.top)/camera.z]
 }
-function curve([x,y],[u,v]){
+function curve([x,y],[u,v],front=false){
   const dx=Math.abs(x-u)*.51,dy=Math.abs(y-v)*.51
+  // Foreground strokes meet the edge of each port, leaving its ring and dot exposed.
+  if(front){
+    if(phone){y+=10;v-=10}
+    else{x+=10;u-=10}
+  }
   return 'M'+x+' '+y+' C'+(phone?[x,y+dy,u,v-dy,u,v]:[x+dx,y,u-dx,v,u,v]).join(' ')
 }
 const tone=id=>id[0]==='s'?(+id.slice(1)%6):(+id.slice(1)+3)%6
@@ -259,7 +274,7 @@ function draw(ghost=null,hover=''){
     const active=hover===output||hover===input||port===output||port===input
     if(active){lit.add(input);lit.add(output)}
     if(data.wire===2||data.wire===1&&output.startsWith('s'))continue
-    const from=point(output),to=point(input),d=curve(from,to)
+    const from=point(output),to=point(input),d=curve(from,to,data.wiresFront)
     const fail=checked&&input.startsWith('t')&&!report[tab].results[+input[1]].pass
     const c=fail?'var(--fail)':'var(--w'+tone(output)+')'
     svg.push('<g class="wire '+(active?'lit':'')+'" style="color:'+c+'"><path class="halo" d="'+d+'"/><path class="lead" d="'+d+'"/></g>')
@@ -287,6 +302,8 @@ function refresh(){
     node?'<div class="choice"><b>'+d[0]+'</b>'+textBtn('inspect','详情','info','')+(lesson.deletable?textBtn('remove','删除','delete',''):'')+btn('cancel','取消','close')+'</div>':''
 }
 function monitor(){
+  // Keep the selected item's actions reachable without covering the lower ports.
+  const selection=$('selection')
   const res=report[tab],passed=report.filter(t=>t.pass).length,won=checked&&passed===report.length
   const open=phone?drawer==='monitor':!foldMonitor
   const head='<div class="wb-strip-head">'+btn('monitor',open?'收起监视窗':'展开监视窗','down','monitor-fold panel-toggle','aria-expanded="'+open+'"')+
@@ -297,9 +314,11 @@ function monitor(){
     '<code>'+esc(r.term||'?')+' <span>:</span> <b>'+esc(r.type||r.goal)+'</b></code></span>').join('')
   $('monitor').innerHTML='<div class="wb-strip '+(!open?'is-stowed':'')+'">'+(open&&!phone?'<div class="resize" role="separator" aria-label="拖动调整监视窗高度，双击恢复" tabindex="0"></div>':'')+
     head+(open?'<div class="readings">'+lines+'</div>':'')+'</div><div class="play-dock wb-rail">'+
-    (phone?btn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(lesson.tray.length?btn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
-    btn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
+    (phone?textBtn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(lesson.tray.length?textBtn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
+    textBtn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
     btn('submit',busy?'快进':won?'已通过':'提交验证',busy?'fast':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+(busy?'快进':won?'已通过':'提交验证')+'</span>')+'</div>'
+  if(phone)$('monitor').querySelector('.mobile-key[data-do=monitor]').before(selection)
+  else $('message').before(selection)
 }
 let foldMonitor=false
 function render(full=false,reset=false){
@@ -420,7 +439,7 @@ function viewLean(){
     }
   })
   const log=steps.map(s=>'<li class="'+(s.issue?'bad':'')+'"><span>'+s.label+'</span><code>'+esc(s.expr)+'</code></li>').join('')
-  dialog('Lean · 案例 '+(tab+1),'<h3>构造过程</h3><ol class="trace">'+log+'</ol><h3>由接线生成的代码</h3><pre tabindex="0">'+esc(report[tab].code)+'</pre><p class="sub">'+(report[tab].code.includes('_')?'下划线表示缺少可用的证明项。':'')+'本关使用内置的教学类型检查器。</p>'+actionBar(textBtn('copy','复制代码','copy'),primary('close','回到工作台')),'reading')
+  dialog('Lean · 案例 '+(tab+1),'<h3>构造过程</h3><ol class="trace">'+log+'</ol><h3>由接线生成的代码</h3><pre tabindex="0">'+esc(report[tab].code)+'</pre><p class="sub">'+(report[tab].code.includes('_')?'下划线表示缺少可用的证明项。':'')+'本关使用内置的教学类型检查器。</p>'+actionBar(textBtn('copy','复制代码','copy','btn aux'),primary('close','回到工作台')),'reading')
 }
 function submit(){
   if(busy){finish();return}
@@ -510,8 +529,10 @@ function settings(){
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
+    ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。眼睛按钮单独控制接线的显示与隐藏。'],
     ['tray','取用元件','需要推理的关卡会出现元件托盘。点元件自动放置，或拖到空位。点「＋」查看规则。选中元件可查看详情或删除。'],
-    ['fit','移动画布','拖动元件来整理布局。电脑上拖空白处平移，滚轮缩放。电脑上点四角图标适配画布，手机上点它回到顶部。手机用左下角的文档按钮切换任务，滑动画布只会上下移动视野。'],
+    ['fit','移动画布','拖动元件来整理布局。横屏拖动空白处平移，用滚轮或双指缩放，点四角图标适配画布。竖屏上下滑动空白处查看画布，点四角图标回到顶部。左下角的文档按钮可以切换任务。'],
+    ['scroll','查看前言','点任务旁的卷轴重读本关的概念、例子和拼装说明。点书本打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示还缺输入。'],
     ['flag','提交验证','点旗子检查所有案例，全部通过后解锁下一关。点灯泡可逐条查看提示。'],
     ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
@@ -529,19 +550,84 @@ function illustration(figure){
 }
 function preface(){
   const {guide,phoneGuide}=lesson.presentation
-  const note=phone&&phoneGuide||guide
-  dialog('前言 · '+esc(lesson.name),illustration(lesson.config.introFigure)+'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
-    (note?'<p class="sub">'+esc(note)+'</p>':'')+
-    '<p class="intro-target"><b>任务</b>　'+esc(lesson.task)+'</p>'+
-    actionBar(textBtn('book','百科','book'),primary('close','开始拼装')),'reading bottom-sheet')
+  const pages=lesson.config.introPages||[]
+  const d=dialog(number(at)+' '+esc(lesson.name),'','reading preface bottom-sheet')
+  const section=d.querySelector('section')
+  section.innerHTML='<div class="intro-body" tabindex="0" aria-live="polite"></div><footer class="intro-nav"></footer>'
+  const body=section.firstChild,nav=section.lastChild
+  let index=0
+  function show(i,focus=false){
+    index=clamp(i,0,pages.length)
+    const page=pages[index]
+    if(page){
+      const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
+      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+code(page.formula.replace(/([∀∃]) /g,'$1\u00a0'))+'</div><figcaption>'+esc(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
+    }else{
+      body.innerHTML=illustration(lesson.config.introFigure)+'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
+        (guide||phoneGuide?'<p class="sub">'+esc(phone&&phoneGuide||guide||phoneGuide)+'</p>':'')+
+        '<p class="intro-target"><b>任务</b>　'+esc(lesson.task)+'</p>'
+    }
+    nav.innerHTML=textBtn('book','百科','book','btn aux')+
+      (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
+      (index?textBtn('intro-back','上一页'):'')+
+      (page?primary('intro-next','下一页'):primary('close','开始拼装'))
+    body.scrollTop=0
+    if(focus)body.focus({preventScroll:true})
+  }
+  nav.addEventListener('click',e=>{
+    const action=e.target.closest('button')?.dataset.do
+    if(action==='intro-back'||action==='intro-next'){
+      e.stopPropagation()
+      show(index+(action==='intro-back'?-1:1),true)
+    }
+  })
+  d.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1),true)
+    }
+  })
+  show(0)
 }
 function book(){
-  const entries=[lesson,...lessons.filter(l=>l!==lesson)].map(l=>l.config.encyclopedia).filter(Boolean)
-  dialog('百科','<div class="gloss">'+entries.map(({title,formula,definition},i)=>'<details '+(i===0?'open':'')+'><summary>'+esc(title)+icon('down')+'</summary>'+code(formula)+'<p>'+esc(definition)+'</p></details>').join('')+'</div><p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>','reading')
+  const d=dialog('百科','<div class="book-search">'+icon('search')+
+    '<input type="search" placeholder="搜索词条、公式或释义" aria-label="搜索百科" autocomplete="off" spellcheck="false">'+
+    btn('clear-search','清空搜索','close','','hidden')+'</div>'+
+    '<div class="book-count" role="status"></div><div class="gloss" tabindex="0"></div>','reading library')
+  const input=d.querySelector('input'),clear=d.querySelector('[data-do=clear-search]')
+  const list=d.querySelector('.gloss'),status=d.querySelector('.book-count')
+  function renderGlossary(){
+    const {groups,total,searching}=findEntries(lessons,input.value)
+    clear.hidden=!input.value
+    status.textContent=searching?'找到 '+total+' 个词条':''
+    if(!total){
+      list.innerHTML='<p class="book-empty">没有匹配的词条。试试「合取」或「Eq」。</p>'
+      return
+    }
+    list.innerHTML=groups.map(series=>'<details class="book-series" open><summary>'+icon('book',20)+
+      '<span>系列 '+String(series.id).padStart(2,'0')+'</span><strong>'+esc(series.title)+'</strong>'+icon('down',17)+'</summary>'+
+      series.chapters.map(chapter=>{
+        const here=chapter.entries.includes(lesson)
+        return '<details class="book-chapter" '+(here||searching?'open':'')+'><summary><span>第 '+esc(chapter.id)+' 章</span><strong>'+
+          esc(chapter.title)+'</strong><small>'+chapter.entries.length+' 条</small>'+icon('down',17)+'</summary>'+
+          chapter.entries.map(l=>{
+            const {title,formula,definition}=l.config.encyclopedia
+            const active=lesson===l
+            return '<details class="book-entry" '+((searching?total<=4:active)?'open':'')+'><summary>'+
+              '<span>'+esc(l.number)+'</span><strong>'+esc(title)+'</strong>'+(active?'<small>本关</small>':'')+icon('down',16)+
+              '</summary>'+code(formula)+'<p>'+esc(definition)+'</p></details>'
+          }).join('')+'</details>'
+      }).join('')+'</details>').join('')+
+      '<p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>'
+    list.scrollTop=0
+    if(!searching)list.querySelector('.book-entry[open]')?.scrollIntoView({block:'nearest'})
+  }
+  input.addEventListener('input',renderGlossary)
+  clear.addEventListener('click',()=>{input.value='';renderGlossary();input.focus()})
+  renderGlossary()
 }
 function hint(){
   dialog('提示','<ol>'+lesson.hints.slice(0,tipCount).map(h=>'<li><div>'+esc(h)+'</div></li>').join('')+'</ol>'+
-    actionBar(textBtn('book','查看百科','book'),tipCount<lesson.hints.length?primary('more','下一条提示'):primary('close','继续拼装')),'play-hints')
+    actionBar(textBtn('book','查看百科','book','btn aux'),tipCount<lesson.hints.length?primary('more','下一条提示'):primary('close','继续拼装')),'play-hints')
 }
 function catalog(){
   dialog('全部元件','<div class="catalog">'+lesson.tray.map(k=>{
@@ -635,6 +721,14 @@ function action(act,el){
     case 'redo':history(false);break
     case 'fit':fit(true);break
     case 'minus':case 'plus':zoom(cmd==='minus'?.85:1/.85);break
+    case 'layer':{
+      const byKeyboard=el.matches(':focus-visible')
+      data.wiresFront=!data.wiresFront
+      tools();draw();save()
+      if(byKeyboard)$('tools').querySelector('[data-do=layer]').focus()
+      toast(data.wiresFront?'接线在元件上方':'接线在元件下方')
+      break
+    }
     case 'wire':data.wire=(data.wire+1)%3;tools();draw();save();toast(['显示全部连线','已隐藏输入连线','已隐藏所有连线'][data.wire]);break
     case 'add':add(k);break
     case 'parts':catalog();break
@@ -699,7 +793,7 @@ function stopDrag(){
   if(gesture?.moved){
     ignoreClick=performance.now()+300
     if(gesture.type==='wire')port=null
-    renderBoard()
+    if(!$('screen-notice').open)renderBoard()
   }
   gesture=null;points.clear();$('shelf').classList.remove('drop');$('floating')?.remove()
 }
@@ -780,7 +874,7 @@ document.addEventListener('pointerup',e=>{
 document.addEventListener('pointercancel',stopDrag)
 window.addEventListener('blur',stopDrag)
 document.addEventListener('click',e=>{
-  if(performance.now()<ignoreClick&&e.detail)return
+  if($('screen-notice').open||performance.now()<ignoreClick&&e.detail)return
   const t=e.target,el=t.closest('[data-do]'),jack=t.closest('.port'),card=t.closest('.node')
   if(el){action(el.dataset.do,el);return}
   if(topDialog())return
@@ -849,7 +943,7 @@ document.addEventListener('keydown',e=>{
   }
 })
 soundSettings.subscribe(()=>{
-  header()
+  if(lesson)header()
   if($('vol')){
     const s=soundSettings.read()
     $('vol').textContent=s.volume+'%'
@@ -861,11 +955,24 @@ soundSettings.subscribe(()=>{
 })
 bindSound()
 document.documentElement.dataset.theme=data.theme
-const media=matchMedia('(max-width:760px), (max-width:1024px) and (orientation:portrait)')
-phone=media.matches
-go(at)
-media.addEventListener('change',()=>{phone=media.matches;render(true,true)})
+// Do not enter a level, mark its preface as read, or measure a hidden board.
+onLayout(layout=>{
+  if($('screen-notice').open){
+    stopDrag();stopRun()
+    return
+  }
+  if(gesture)stopDrag()
+  const sameLayout=phone===(layout==='phone')
+  phone=layout==='phone'
+  if(!lesson)go(at)
+  else{
+    const previous=size
+    render(true)
+    if(!sameLayout||previous.w!==size.w||previous.h!==size.h)fit(true)
+  }
+})
 new ResizeObserver(()=>{
+  if(!lesson||$('screen-notice').open)return
   if(size.w===$('board').clientWidth&&size.h===$('board').clientHeight)return
   renderBoard();fit(true)
 }).observe($('board'))

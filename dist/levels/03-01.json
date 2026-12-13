@@ -88,12 +88,12 @@
     "items": [
       {
         "icon": "proof",
-        "label": "P",
+        "label": "hp",
         "description": "左侧证据"
       },
       {
         "icon": "proof",
-        "label": "Q",
+        "label": "hq",
         "description": "右侧证据"
       },
       {
@@ -107,5 +107,18 @@
       "→"
     ],
     "caption": "「并且」需要两份证据，左右顺序由目标决定。"
-  }
+  },
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "introPages": [
+    {
+      "title": "“并且”需要两份证据",
+      "icon": "pair",
+      "formula": "P ∧ Q",
+      "caption": "读作「P 并且 Q」。",
+      "body": "要证明「一个数既大于 0 又是偶数」，就要分别证明这两件事。把两份证明交给「合取引入」，会得到一份同时证明两件事的证据。第一份对应 ∧ 左边，第二份对应右边。"
+    }
+  ]
 }

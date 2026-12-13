@@ -72,3 +72,32 @@ export async function loadCourse(){
   const files=await read('index.json')
   return course(await Promise.all(files.map(read)))
 }
+
+// Preserve the course order and the full chapter path, including in filtered results.
+function normalise(s){
+  return s.normalize('NFKC').toLowerCase().replace(/->/g,'→').replace(/\bforall\b/g,'∀')
+    .replace(/\bexists\b(?!\.)/g,'∃').replace(/\s+/g,'')
+}
+export function findEntries(lessons,query){
+  const term=normalise(query)
+  const seriesMap=new Map()
+  let total=0
+  for(const l of lessons){
+    const entry=l.config.encyclopedia
+    if(!entry)continue
+    const series=l.config.series||{id:1,title:'数学基础'}
+    const {chapter}=l
+    const fields=[entry.title,entry.formula,entry.definition,l.name,l.number,series.title,chapter.title]
+    if(term&&!fields.some(s=>normalise(s).includes(term)))continue
+    if(!seriesMap.has(series.id))seriesMap.set(series.id,{...series,chapters:[]})
+    const group=seriesMap.get(series.id)
+    let section=group.chapters.find(c=>c.id===chapter.id)
+    if(!section){
+      section={id:chapter.id,title:chapter.title,entries:[]}
+      group.chapters.push(section)
+    }
+    section.entries.push(l)
+    total++
+  }
+  return {groups:[...seriesMap.values()],total,searching:!!term}
+}
