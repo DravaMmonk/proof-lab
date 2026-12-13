@@ -118,11 +118,13 @@ function measure(){
 const mobileTop=-292
 const maxZoom=()=>phone?1.8:2.4
 let minZoom=1
+// Size the gap by the contents between terminals, independent of screen height.
+const mobileRowGap=144
+function mobileRows(n){return n<=2?n:Math.ceil(n/2)}
 function mobileOrigin(){
-  const n=board.nodes.length
-  const room=n>1?224+Math.max(0,Math.ceil(n/2)-2)*72:n?125:96
-  const span=Math.max(room,Math.min((size.h-219)/2,235))
-  return mobileTop+50+span
+  const rows=mobileRows(board.nodes.length)
+  const gap=rows?228+(rows-1)*mobileRowGap:lesson.tray.length?144:164
+  return mobileTop+50+gap/2
 }
 function topLimit(initial=false){
   const toolbar=$('tools').querySelector('.board-zoom')
@@ -154,7 +156,7 @@ function position(id){
   if(phone){
     const cols=n>2?2:1
     const mid=n%2===1&&i===n-1
-    return [mid?0:cols===2?88*(i%2?1:-1):(i?28:-28),mobileOrigin()+(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*144]
+    return [mid?0:cols===2?88*(i%2?1:-1):(i?28:-28),mobileOrigin()+(Math.floor(i/cols)-(mobileRows(n)-1)/2)*mobileRowGap]
   }
   if(n===2)return [(i?1:-1)*Math.min(136,Math.max(98,(w-465)/4)),(i?1:-1)*(w<940?76:45)]
   if(n===3){
@@ -216,6 +218,14 @@ function fit(reset=false){
   const z=clamp(Math.min((size.w-(phone?18:44))/(x2-x1),(size.h-(phone?100:112))/(y2-y1),reset?1:1.15),.22,2)
   if(phone){
     camera.z=clamp(Math.min(z,(size.h-104)/(y2-mobileTop)),.9,1)
+    // Fit a single starter row above the tray on short screens. Opening or
+    // closing panels later never changes the player's zoom.
+    if(drawer==='tray'&&board.nodes.length===1&&!Object.keys(board.pos.phone||{}).length){
+      const trayTop=$('shelf').getBoundingClientRect().top
+      const start=$('tools').querySelector('.board-zoom').getBoundingClientRect().bottom+24
+      const available=trayTop-start-10
+      if(available>0)camera.z=Math.min(camera.z,Math.max(.8,available/(y2-mobileTop+13)))
+    }
     camera.y=topLimit(true)
   }else camera={x:-(x1+x2)*z/2,y:-(y1+y2)*z/2,z}
   minZoom=camera.z
@@ -269,10 +279,7 @@ function renderBoard(){
   measure()
   $('board').className='kit-board'+(lesson.presentation.mode!=='proof'?' intro':'')+(lesson.presentation.mode==='match'?' first':'')
   $('board').style.setProperty('--num',Math.max(task.given.length,task.goals.length))
-  $('pieces').innerHTML=terminals()+board.nodes.map(unit).join('')+
-    (!board.nodes.length&&lesson.tray.length?btn('parts','放入元件','plus','board-slot','','<span>放入元件</span>'):'')
-  const placeholder=$('pieces').querySelector('.board-slot')
-  if(phone&&placeholder)placeholder.style.top=mobileOrigin()+'px'
+  $('pieces').innerHTML=terminals()+board.nodes.map(unit).join('')
   applyView()
   refresh()
 }
