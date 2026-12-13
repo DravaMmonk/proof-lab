@@ -887,3 +887,7 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 .plan .plan-toggle[hidden]{display:none}
 .plan details{border:0}
 .plan nav button{justify-content:flex-start}
+.plan .plan-label{display:block;font-size:.88rem;color:var(--dev-fg);margin-top:12px}
+.plan-step strong{flex:1;min-width:9em}
+.plan-step strong small{margin-top:3px;color:var(--dev-fg)}
+.plan .plan-layout nav button{flex-shrink:0}

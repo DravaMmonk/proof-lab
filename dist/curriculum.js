@@ -2,13 +2,15 @@
 export const series=`数学基础|Foundations
 掌握形式化语言的基本规则，建立数学推理的基础。
 德摩根定律（De Morgan’s Laws）|经典逻辑基本原理的等价性
-类型与项|Types and Terms|类型、项与类型判断|类型宇宙|类型检查|命题即类型
-函数|Functions|函数类型|Lambda 抽象|函数应用与复合|依赖函数类型|柯里化
-命题逻辑|Propositional Logic|真与假|合取、析取、蕴含、否定|逻辑等价|引入规则与消去规则|前向推理与后向推理
-谓词逻辑|Predicate Logic|谓词|全称量词与存在量词|见证构造|量词之间的转换
-等式|Equality|自反性、对称性、传递性|等式替换|函数保等（Congruence）|定义等价（Definitional Equality）|命题等式（Propositional Equality）
-归纳类型|Inductive Types|类型构造器|数据构造器|模式匹配|递归原理|归纳原理
-经典逻辑|Classical Logic|排中律|双重否定消去|反证法|构造主义与经典逻辑的区别|公理依赖
+类型与项|Types and Terms|类型、项与类型判断|类型宇宙 Type 与 Type 1|类型检查与类型推断|命题即类型，证明即项|函数类型与函数应用
+函数与证明|Functions and Proofs|Lambda 抽象与局部变量|函数复合与柯里化|蕴含与临时假设|嵌套抽象与外层假设的复用|通过接线确定待定类型
+命题逻辑|Propositional Logic|合取与析取的引入和消去|前向推理、后向推理与元变量|必做 · 析取消去与分类讨论|必做 · 真、假与爆炸原理 False.elim|必做 · 否定的定义 ¬P ≡ P → False|必做 · 双向蕴含与逻辑等价|必做 · 构造性逆否推理 (P → Q) → (¬Q → ¬P)|挑战 · 德摩根定律 ¬(P ∨ Q) ↔ (¬P ∧ ¬Q)
+谓词与量词|Predicates and Quantifiers|谓词与依赖函数类型|全称引入、全称消去与局部作用域|存在引入与见证构造|必做 · 存在消去与局部见证的使用范围|必做 · 嵌套全称量词与同类量词交换|必做 · ¬(∃ x, P x) ↔ ∀ x, ¬P x|挑战 · 量词顺序与反例，区分 ∀ x, ∃ y 和 ∃ y, ∀ x
+等式与代换|Equality and Substitution|自反性与等式消去|等量代换与替换位置|证明对称性、传递性和函数保等（Congruence）|必做 · 区分定义等价（Definitional Equality）和命题等式（Propositional Equality）|比较按定义计算即可相同的表达式与需要提供等式证明的表达式
+定义与定理|Definitions and Theorems|自定义函数与谓词|声明参数、返回类型和数学定义|展开定义与按定义计算|证明定理并封装为可复用元件|记录定理的前提、证明和公理依赖|实例 · 定义单射并证明恒等函数是单射
+归纳类型|Inductive Types|类型构造器与数据构造器|消去规则与模式匹配|递归原理|归纳原理
+经典逻辑|Classical Logic|排中律与双重否定消去|反证法与构造性否定证明|构造主义与经典逻辑的区别|公理依赖与证明审查|挑战 · 从 ¬(P ∧ Q) 推出 ¬P ∨ ¬Q，标明所用经典原理
+基础集合与关系|Sets and Relations|集合、成员关系与集合运算|映射、单射、满射与双射|二元关系、等价关系与等价类|商类型基础与代表元选择无关性|为有理数、剩余类和序关系准备工具
 
 算术|Arithmetic
 从归纳类型出发，构建基本数字系统及其运算规则。
@@ -34,7 +36,7 @@ export const series=`数学基础|Foundations
 抽象代数|Algebra
 将具体数学对象抽象为可复用的代数结构。
 Lagrange 定理|群同态基本定理|Galois 理论基本定理|Abel–Ruffini 定理（扩展挑战）
-集合与关系|Sets and Relations|集合运算|等价关系|商集|单射、满射与双射|有限集合与基数
+集合与映射的代数应用|Sets and Maps in Algebra|复用基础集合与关系|有限集合与基数|映射的复合与逆|等价关系与商集上的运算
 群|Groups|半群与幺半群|群与阿贝尔群|子群|群同态|正规子群与商群
 环|Rings|环与交换环|整环|理想|商环|环同态
 域|Fields|域的基本性质|有限域|有序域|域同态
@@ -104,7 +106,27 @@ AI 辅助数学发现|AI-assisted Discovery|AI 生成的数学证明|非形式�
   })}
 })
 
-const stages=[[1,'德摩根定律'],[2,'√2 的无理性'],[3,'素数无穷定理'],[3,'算术基本定理'],[3,'Bertrand 猜想'],[3,'二次互反律'],[4,'Galois 理论基本定理'],[5,'微积分基本定理'],[5,'巴塞尔问题',7],[6,'代数基本定理'],[6,'留数定理'],[7,'Poisson 求和公式'],[8,'Euler 乘积公式'],[8,'Dirichlet 算术级数素数定理'],[8,'ζ 函数的函数方程'],[8,'素数定理'],[8,'von Mangoldt 显式公式'],[8,'Hardy 定理'],[9,'黎曼猜想 · 开放研究目标']]
+const stages=[
+  [1, "德摩根定律", "基础逻辑里程碑"],
+  [2, "√2 的无理性", "算术综合挑战"],
+  [3, "素数无穷定理", "首个大型 Boss"],
+  [3, "算术基本定理", "主线核心"],
+  [3, "Bertrand 猜想", "扩展挑战"],
+  [3, "二次互反律", "扩展挑战"],
+  [4, "Galois 理论基本定理", "独立分支 Boss"],
+  [5, "微积分基本定理", "主线核心"],
+  [5, "巴塞尔问题", "扩展挑战", 7],
+  [6, "代数基本定理", "综合里程碑"],
+  [6, "留数定理", "主线核心"],
+  [7, "Poisson 求和公式", "经典证明路线核心"],
+  [8, "Euler 乘积公式", "主线核心"],
+  [8, "Dirichlet 算术级数素数定理", "解析数论分支 Boss"],
+  [8, "ζ 函数的函数方程", "主线核心"],
+  [8, "素数定理", "大型主线 Boss"],
+  [8, "von Mangoldt 显式公式", "主线核心"],
+  [8, "Hardy 定理", "高级研究挑战"],
+  [9, "黎曼猜想", "最终开放研究目标"]
+]
 const extensions=[
   ['集合论','Set Theory','Cantor 定理、连续统假设独立性'],
   ['组合数学','Combinatorics','Ramsey 定理、向日葵猜想'],
@@ -124,19 +146,87 @@ const list=items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
 const research='黎曼猜想断言，黎曼 ζ 函数的所有非平凡零点都位于临界线 Re(s) = ½ 上。最终章节将依据可靠核验的研究证明调整。在此之前，它作为开放研究目标，不设预定答案，也不阻挡通关。'
 const row=(title,body)=>'<div class="plan-row"><strong>'+title+'</strong><div>'+body+'</div></div>'
 const group=(title,body)=>'<article><h3>'+title+'</h3>'+body+'</article>'
+const blocks=entries=>entries.map(([title,body])=>group(title,body)).join('')
+const language=blocks([
+  ['教学边界','先判断一项机制能否帮助玩家理解证明，再决定讲到哪一层。可以先通过接线使用，等玩家遇到需要解释的现象时再给出名称。'],
+  ['核心数学语言','正式教授 Type、Type 1、Prop、项、函数、依赖类型和局部假设。玩家需要理解每个证明项为什么具有目标类型。'],
+  ['辅助证明机制','元变量、双向类型推断、子目标和隐式参数随课程逐步显示。接线可以传递类型约束，但推断出需要什么证据并不等于已有证据。'],
+  ['自动处理','复杂宇宙约束、合一算法、类型类搜索与证明项细化（elaboration）交给系统处理。玩家可以查看生成的表达式，无需手动操作这些过程。'],
+  ['首次接触与正式讲解',[
+    ['类型推断','第 1 章通过类型匹配引入并讲解。'],
+    ['元变量','第 2 章首次出现问号。第 3 章用析取引入解释待定命题如何被接线约束。'],
+    ['反向推理','第 2 章可以先接抽象的输出。第 3 章正式讲解子目标及其证明。'],
+    ['局部作用域','第 2 章使用临时假设。第 4 章借任取对象讲清变量的有效范围。'],
+    ['依赖函数','第 4 章从全称量词出发，理解返回类型如何随输入变化。'],
+    ['隐式参数','系统在后台推断。第 6 章封装定理时讲解哪些参数可以省略。']
+  ].map(x=>row(...x)).join('')],
+  ['示例 · 待定命题','由 Q 的证据可以得到 ?P ∨ Q。接到 R ∨ Q 后，?P 被约束为 R。整个过程中不需要 R 的证明，也无需预先读取关卡目标。']
+])
+const origins=blocks([
+  ['元件来源','每个元件都要能追溯到语言规则、数学定义或可核验的证明。能从已有规则推导的定理，尽量由玩家先证明再解锁。'],
+  ['01　语言原语','函数应用、函数抽象等基本操作在对应教学中开放。'],
+  ['02　构造与消去规则','引入数学对象时给出其基本规则，例如合取引入、合取消去、等式自反性和等量代换。元件详情列出所属对象及规则。'],
+  ['03　定义','玩家构造或展开否定、整除、素数和单射等定义。记录参数、类型和定义体，允许回看展开结果。'],
+  ['04　已证定理','取左、取右、交换合取、等式对称性和传递性由证明解锁。保存证明项、前置定理和适用条件，允许查看原始拼装。'],
+  ['05　自动化工具','自动代换、化简和算术求解由玩家构建或完成对应教学后获得。保留工具使用的规则与生成结果。'],
+  ['公理单独标记','排中律、选择公理等需要显示实际来源。若某个结论由已有公理推导，展示推导链。证明详情同时列出直接和间接使用的公理。'],
+  ['封装示例 · 交换合取','证明 (P ∧ Q) → (Q ∧ P) 后，将 P、Q 抽象为参数。后续可直接输入合取证据得到交换后的结论，也可展开原证明。'],
+  ['定义示例 · 单射','对 f ∶ A → B，定义 Injective(f) ≔ ∀ x y ∶ A, f(x) = f(y) → x = y。证明恒等函数是单射时，展开定义后即可看出所需的条件句。']
+])
+const automation=group('自动化成长路线','自动化与数学知识同步积累。先封装重复证明，再让工具生成可检查的证明项。以下能力按系列规划。')+[
+  '封装已证定理，复用重复出现的证明结构。',
+  '自动计算、递归求值与简单等式化简。',
+  '整除判定、最大公约数计算与素数判定。',
+  '按结合律和交换律整理表达式，建立多项式规范化工具。',
+  '组合不等式推导与极限规则，保留每一步所需条件。',
+  '组合微分规则，化简复数与代数表达式。',
+  '在满足收敛条件时复用积分变换和求和公式。',
+  '检索和复用大规模引理，逐步建立证明搜索。',
+  '由 AI 提出候选引理与证明，再进行独立核验。'
+].map((text,i)=>group(pad(i+1)+'　'+series[i].title,text+jump(i+1,'查看系列 ›'))).join('')+
+  group('验收条件','自动化必须生成可验证的证明项，或使用经过验证的计算规则。展示未解决的子目标和公理依赖。搜索结果、数值实验和 AI 输出本身不能作为通关凭据。')
+const workshop=blocks([
+  ['00　证明工坊 · Workshop','规划中的独立自由探索区，贯穿整个游戏，不计入九个数学系列，也不作为主线前置。'],
+  ['自由拼装工作台','可使用当前档案拥有的全部知识，自行设置上下文、假设和目标，尝试不同的证明。教学关继续遵守各自的知识边界。'],
+  ['自定义定义、定理与元件','声明函数或谓词，写出定义，提出猜想。证明核验通过后，将带参数的定理封装为元件并存入本档案数学库。'],
+  ['数学库与证明依赖图','按对象、定义、定理或工具检索。沿依赖图检查前置结果和公理来源，修改定义时标出需要重新验证的证明。'],
+  ['自动化工具编辑器','将反复出现的推理编排为规则，在不同目标上试运行，检查生成的证明和剩余子目标。'],
+  ['Lean 代码查看与导出','规划支持导出上下文、声明和证明项以便独立核验。当前网站仅展示生成的表达式，关卡检查由游戏内类型检查器完成。'],
+  ['自定义关卡与证明验证','设置多段任务、测试案例与元件限制。教学关需提供可验证的参考方案。研究问题可以保持开放，不能据此授予未经证明的定理。']
+])
+const progression=blocks([
+  ['关卡角色与必做范围',[
+    ['教学关 · 必做','引入新概念或基本机制。'],
+    ['基础证明关 · 必做','建立后续必需的定理。'],
+    ['应用关 · 按需','巩固规则，重复练习可选。'],
+    ['挑战关 · 可选','组合多步推理，获得额外技巧或定理。'],
+    ['里程碑关 · 按依赖','完成重要数学成果。是否必做取决于所选路线。'],
+    ['研究关 · 可选','探索开放问题，无预设答案也能继续主线。']
+  ].map(x=>row(...x)).join('')],
+  ['按知识依赖解锁','具备所需定义、定理与工具后即可进入。章节编号只组织教学。同一关可以分段，任务只在关内切换，按顺序逐段验证。'],
+  ['挑战奖励与多解','跳过所有挑战仍须存在完整主线路径。通关挑战后，奖励可用于后续允许的关卡。仅解锁不授予奖励，后期元件和机制也不能带回早期教学关。'],
+  ['验收与参考答案','允许任何满足限制的正确证明。每段任务可有多个案例，同一套接线必须逐一通过。参考答案用于验证可解性。展开子目标的练习单独标明，不能当作完整定理。'],
+  ['示例 · 两种合法证明','从 P ∧ Q 证明 Q ∨ R，可以直接取右再左引入，也可以先交换合取、取左再左引入。第二种解法使用挑战奖励，第一种始终可用。'],
+  ['教学文案','引言介绍知识背景，任务只说明所有案例共同的目标。解题步骤放在分级提示里，结语用于总结、拓展或指向百科，没有新增内容时可省略。']
+])
+
+const topics=[['语言与教学',language],['元件来源',origins],['自动化路线',automation],['00　证明工坊',workshop]]
+const allChapters=14+topics.length
 export function pages(lessons){
   const count=series.reduce((n,s)=>n+s.chapters.length,0)
   const optional=lessons.filter(l=>l.optional).length
   const live=new Set(lessons.map(l=>(l.config.series?.id??1)+'/'+l.chapter.id))
   const overview=group('从公理到发现',`<div class="plan-lead"><b>From Axioms to Discovery</b><p>玩家从类型、逻辑规则和公理出发，用 Lean 风格的形式化语言定义数学对象、证明定理、构建自动化工具，最终进入开放研究。</p>
-    <div class="plan-stats">${jump('series',series.length+' 个系列')}${jump(14,count+' 个章节')}${jump(10,stages.length+' 个里程碑')}</div></div>`)+
+    <div class="plan-stats">${jump('series',series.length+' 个系列')}${jump(allChapters,count+' 个章节')}${jump(10,stages.length+' 个里程碑')}</div></div>`)+
     group('首条主线 · 黎曼猜想',research)+
     group('开发范围',row('当前版本',live.size+' 章 · '+(lessons.length-optional)+' 个主线关 · '+optional+' 个挑战关。上线关卡按当前配置统计，章节中的知识点为规划范围。')+
       row('建议 MVP','数学基础、算术与初等数论的基础章节。首个大型 Boss 为素数无穷定理。')+
-      row('规划状态','初稿汇总为 65 章，逐项列出 '+count+' 章。目录按明细计数。后续根据证明内核的表达能力、数学库规模、学习成本和真实证明依赖调整。'))+
+      row('规划状态','初稿汇总为 65 章，实际列出 62 章。数学基础新增两章后共 '+count+' 章。证明工坊独立于九个系列。后续根据证明内核的表达能力、数学库规模、学习成本和真实证明依赖调整。'))+
+    group('近期优先事项',list(['补齐命题逻辑、量词和等式的基础证明。','引入自定义定义与定理封装，记录元件来源。','验证每条主线路径都能跳过挑战，允许多种证明。','逐步开放自动化和证明工坊。']))+
+    group('专题规划',topics.map(([title],i)=>jump(14+i,title+'　›')).join(''))+
     group('主线系列',series.map(s=>jump(s.id,pad(s.id)+'　'+s.title+'　·　'+s.chapters.length+' 章')).join(''))
-  const milestones=group('主线里程碑','<p>按规划阶段排列。选择系列名称可跳转查看章节。</p>')+
-    stages.map(([id,title,other],i)=>'<article class="plan-step"><b>'+pad(i+1)+'</b><strong>'+title+'</strong><div>'+[id,other].filter(Boolean).map(n=>jump(n,series[n-1].title)).join('')+'</div></article>').join('')+group('开放研究',research)
+  const milestones=group('主线里程碑','<p>编号表示建议学习顺序。主线核心按当前设想标注，实际前置取决于证明路线。扩展挑战和独立分支可以跳过。点击系列名称查看章节。</p>')+
+    stages.map(([id,title,role,other],i)=>'<article class="plan-step"><b>'+pad(i+1)+'</b><strong>'+title+'<small>'+role+'</small></strong><div>'+[id,other].filter(Boolean).map(n=>jump(n,series[n-1].title)).join('')+'</div></article>').join('')+group('开放研究',research)
   const design=group('系列依赖','<p>系列和章节组织教学。实际解锁取决于用到的定义、定理和工具，允许不同领域交叉推进。</p>')+
     [ ['共同基础','数学基础支撑所有系列，算术建立在数学基础之上。'],['并行推进','初等数论、抽象代数和实分析可以交叉学习。'],['复分析','主要依赖抽象代数和实分析。'],['调和分析','主要依赖实分析，与复分析交叉。'],['解析数论','汇合初等数论、抽象代数、实分析、复分析和调和分析。'],['数学前沿','依赖解析数论及所选现代证明路线需要的高级理论。'] ].map(x=>group(...x)).join('')
   const rules=group('内容组织',[
@@ -151,15 +241,15 @@ export function pages(lessons){
       const levels=lessons.filter(l=>(l.config.series?.id??1)===s.id&&l.chapter.id===i+1)
       const badge=levels.length?'已上线 '+levels.length+' 关':'规划中'
       return '<article><details><summary><b>'+pad(i+1)+'</b><span>'+c.title+'<small>'+c.en+'</small></span><em class="'+(levels.length?'live':'')+'">'+badge+'</em></summary>'+
-        (levels.length?'<p>现有关卡 · '+levels.map(l=>l.number+' '+l.name+(l.optional?' ★':'')).join('、')+'</p>':'')+list(c.topics)+'</details></article>'
+        (levels.length?'<p>现有关卡 · '+levels.map(l=>l.number+' '+l.name+(l.optional?' ★':'')).join('、')+'</p>':'')+'<strong class="plan-label">规划知识点</strong>'+list(c.topics)+'</details></article>'
     }).join('')
     return [pad(s.id)+'　'+s.title,head+chapters+group('系列里程碑',list(s.awards))]
-  }),['主线里程碑',milestones],['系列依赖',design],['设计原则',rules],['扩展系列',group('后续扩展','以下专题独立于黎曼猜想主线，可用于后续战役。开放问题或尚未核验的证明声明只作为研究挑战。')+extensions.map(([cn,en,text])=>group(cn+' <small>'+en+'</small>',text)).join('')]]
+  }),['主线里程碑',milestones],['系列依赖',design],['设计原则',rules+progression],['扩展系列',group('后续扩展','以下专题独立于黎曼猜想主线，可用于后续战役。开放问题或尚未核验的证明声明只作为研究挑战。')+extensions.map(([cn,en,text])=>group(cn+' <small>'+en+'</small>',text)).join('')],...topics]
 }
 export function mountPlan(d,lessons){
   const root=d.querySelector('section'),book=pages(lessons)
   book.push(['全部章节',book.slice(1,10).map(([,html])=>html).join('')])
-  const order=[0,14,10,11,12,13,...series.map(s=>s.id)]
+  const order=[0,allChapters,10,11,12,...topics.map((_,i)=>14+i),13,...series.map(s=>s.id)]
   root.innerHTML='<div class="plan-bar"><select aria-label="纲要目录"><option value="" disabled hidden>全局搜索结果</option>'+order.map(i=>'<option value="'+i+'">'+book[i][0]+'</option>').join('')+'</select><input type="search" placeholder="搜索全部纲要、定理或知识点" aria-label="搜索全部纲要"><button type="button" class="plan-toggle">全部展开</button></div><div class="plan-layout"><nav aria-label="纲要目录">'+order.map(i=>(i===1?'<strong>系列目录</strong>':'')+jump(i,book[i][0])).join('')+'</nav><main tabindex="0"></main></div>'
   const main=root.querySelector('main'),search=root.querySelector('input'),select=root.querySelector('select'),toggle=root.querySelector('.plan-toggle')
   let page=0
@@ -177,7 +267,7 @@ export function mountPlan(d,lessons){
     if(!q)main.innerHTML=book[page][1]
     else{
       let n=0
-      for(const [i,[title,html]] of book.slice(0,14).entries()){
+      for(const [i,[title,html]] of book.slice(0,allChapters).entries()){
         const box=document.createElement('div')
         box.innerHTML=html
         const matches=[...box.children].filter(a=>normalize(title+' '+a.textContent).includes(q))
