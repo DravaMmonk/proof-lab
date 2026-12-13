@@ -51,6 +51,8 @@ function compileTask(config){
   for(const field of ['title','objective']){
     if(!config[field]?.trim())fail('缺少 '+field)
   }
+  const assessment=config.assessment||'proof'
+  if(!['proof','subgoals'].includes(assessment))fail('未知的任务验收方式')
   const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context})=>{
     if(inputs.length!==config.inputs.length||outputs.length!==config.outputs.length||!outputs.length)fail('案例端口数不同')
     const given=inputs.map(({id,term,type,role},i)=>{
@@ -61,7 +63,8 @@ function compileTask(config){
       if(id!=='t'+i||!type)fail('输出端口无效')
       return type
     })
-    return {given,goals,context:context||''}
+    if(assessment==='subgoals'&&goals.some(g=>!g.startsWith('∀ ')))fail('局部子目标练习需要全称目标')
+    return {given,goals,assessment,context:context||''}
   })
   const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
   const kinds=Object.keys(parts).concat(local)

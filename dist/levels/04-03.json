@@ -17,10 +17,119 @@
   },
   "tasks": [
     {
+      "taskId": "scope",
+      "intro": "当函数抽象得到一个全称类型时，它会在画布上引入一个紫色的局部变量。函数体端口显示这一层的子目标。这里的变量只在对应的函数体内有效，离开作用域后，外部只能使用整个函数。",
+      "objective": "找出所有子目标和局部声明，保留待证目标。",
+      "example": "a : A ⊢ S a",
+      "context": "",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ x : Nat, x = x"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ x : Bool, x = x"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "全称量词里绑定的名字只在量词内部有效。",
+        "把函数抽象的输出端与目标相连。局部变量和子目标出现后，就可以提交。"
+      ],
+      "outro": "量词已经限定了变量的类型。局部声明可以直接使用，等式仍待证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "a : A",
+            "description": "局部声明"
+          },
+          {
+            "icon": "prop",
+            "label": "S a",
+            "description": "局部目标"
+          },
+          {
+            "icon": "proof",
+            "label": "?h : S a",
+            "description": "待补的证明"
+          }
+        ],
+        "links": [
+          "⊢",
+          "·"
+        ],
+        "caption": "知道缺少哪份证明，是分析目标的第一步。"
+      },
+      "introHeading": "局部变量只在作用域内有效",
+      "introPages": [
+        {
+          "title": "类型判断与命题",
+          "icon": "type",
+          "formula": "A : Type    a : A",
+          "caption": "A 是一个类型，a 是这个类型的项。",
+          "body": "“a : A”读作“a 的类型是 A”。它可以是上下文里的一条声明。命题则描述一件可以证明的事。例如，S a 表示“a 具有性质 S”，而 h : S a 表示 h 是这件事的证明。"
+        },
+        {
+          "title": "“任取”从哪里来",
+          "icon": "bind",
+          "formula": "∀ a : A, S a",
+          "caption": "全称量词限定了讨论的范围。",
+          "body": "这句话谈论 A 中的每一个对象。要讨论任意一个对象，可以在推理内部暂时给它取名 a，并声明 a : A。此时既没有选定 A 中的某个具体值，也没有假设 S a 成立。"
+        },
+        {
+          "title": "怎样读一个证明状态",
+          "icon": "prop",
+          "formula": "a : A  ⊢  S a",
+          "caption": "左边是当前上下文，右边是待证目标。",
+          "body": "符号 ⊢ 左边列出可以使用的变量和假设，右边写着还缺什么。声明 a : A 只告诉我们 a 的类型。即使知道 a 的类型，也仍然需要 S a 的证明。"
+        }
+      ],
+      "assessment": "subgoals"
+    },
+    {
       "taskId": "1",
-      "intro": "算式 2 + 3 和数字 5 的写法不同，计算结果却相同。在 Lean 中，等式本身是一个命题。讨论相等时，需要区分表达式的写法和它所表示的对象。",
+      "intro": "全称命题的证明可以看成一个函数。给它任意一个符合类型的对象，它就能给出关于这个对象的证明。返回的证明类型可以随输入而变，这种函数叫作依赖函数。",
       "objective": "证明给定类型中的每个值都等于自身。",
-      "example": "不同的表达式可以表示同一个值。",
+      "example": "∀ a : A, S a",
       "context": "",
       "inputs": [],
       "outputs": [
@@ -51,10 +160,17 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "pos": {},
-        "uid": 0
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
       },
       "referenceAnswer": {
         "nodes": [
@@ -80,43 +196,42 @@
         "layout": "auto"
       },
       "hints": [
-        "将「函数抽象」的输出接到全称目标，画布就会出现这次抽象专属的局部变量。",
         "先为局部变量构造它与自身相等的证明。",
         "把局部变量交给「自反性」，再把输出接到对应的抽象元件。"
       ],
-      "outro": "一个关系如果对每个对象自身都成立，就称它具有自反性。例如 ≤ 具有自反性，而严格小于号 < 没有这个性质。",
+      "outro": "自反性与对象的具体取值无关。更一般地，对任意类型 A，都有 ∀ a : A, a = a。",
       "introFigure": {
         "items": [
           {
-            "icon": "num",
-            "label": "2 + 3",
-            "description": "表达式甲"
+            "icon": "type",
+            "label": "A",
+            "description": "输入类型"
           },
           {
             "icon": "prop",
-            "label": "=",
-            "description": "相等"
+            "label": "S a",
+            "description": "依赖于 a"
           },
           {
-            "icon": "num",
-            "label": "5",
-            "description": "表达式乙"
+            "icon": "bind",
+            "label": "∀ a : A, S a",
+            "description": "全称命题"
           }
         ],
         "links": [
-          "",
-          ""
+          "·",
+          "·"
         ],
-        "caption": "不同的表达式可以表示同一个值。"
+        "caption": "同一个函数适用于这个类型里的任意对象。"
       },
-      "introHeading": "相等与书写形式",
+      "introHeading": "从局部证明到全称证明",
       "introPages": [
         {
-          "title": "任意对象与局部作用域",
-          "icon": "bind",
-          "formula": "∀ a : A, S a",
-          "caption": "a 的含义由这一层量词限定。",
-          "body": "“任取 a”指在一段推理中给任意对象起一个临时名字。全称目标确定它所属的类型，量词内的陈述成为局部目标。每次抽象都有独立的作用域，局部对象只能在相应的函数体内使用。"
+          "title": "等式也是命题",
+          "icon": "prop",
+          "formula": "a : A  ⊢  a = a",
+          "caption": "同一个对象与自身相等，称为相等关系的自反性。",
+          "body": "即使没有指定 a 的具体值，等号两边也指向同一个对象。这个性质对任意类型都成立，和对象能否用数字表示无关。"
         }
       ]
     }

@@ -1,4 +1,4 @@
-import {validate,infer} from './proof.js'
+import {validate,assess} from './proof.js'
 
 // Keep legacy circuit keys for task 1, even when tasks are reordered.
 export const taskKey=(level,task)=>task.taskId==='1'?level.id:level.id+'@'+task.taskId
@@ -7,6 +7,16 @@ export function resumeTasks(state,lessons){
   // Earlier saves completed only the original task. Preserve access to later levels.
   state.taskDone??=state.done.map(i=>lessons[i].id)
   state.taskAt??={}
+  // A previously completed full proof already discharged the new preparatory exercise.
+  for(const i of state.done){
+    const level=lessons[i]
+    const first=level.tasks[0]
+    if(first.config.assessment==='subgoals'&&!solved(state,level,first)&&
+      level.tasks.slice(1).some(t=>solved(state,level,t))){
+      state.taskDone.push(taskKey(level,first))
+      state.taskAt[level.id]=first.taskId
+    }
+  }
   const retained=new Set(state.retained||[])
   state.done=state.done.filter(i=>{
     const l=lessons[i]
@@ -56,7 +66,7 @@ export function applyProgress(state,lessons,current,choice){
     // Validate the entire batch before writing a single save.
     for(const l of selected)for(const task of l.tasks){
       const answer=task.config.referenceAnswer
-      if(!validate(answer,task)||!task.cases.every(t=>infer(answer,t).pass))
+      if(!validate(answer,task)||!task.cases.every(t=>assess(answer,t).pass))
         throw Error(l.number+' 的参考答案未通过验证，未更改进度。')
     }
     for(const l of selected)for(const task of l.tasks){

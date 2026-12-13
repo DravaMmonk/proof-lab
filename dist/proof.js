@@ -335,3 +335,24 @@ export function infer(board,task){
   const code=results.map(r=>'example '+(context?context+' ':'')+': '+r.goal+' := '+(r.term||'_')).join('\n')
   return {values,ports,locals,results,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}
 }
+
+// An exercise may ask for a proof state only. Keep infer().pass strict even then.
+export function assess(board,task){
+  const proof=infer(board,task)
+  if(task.assessment!=='subgoals')return proof
+  const results=proof.results.map((r,i)=>{
+    const id='t'+i,src=board.links[id+'.0']
+    const local=src&&proof.locals[localId(src)]
+    const body=proof.ports[src+'.0']
+    const goal=parse(r.goal)
+    if(!local||local.owner!==src||!body||body.connected||!r.empty||
+      local.type!==show(goal.dom)||body.type!==show(substitute(goal.body,goal.name,local.name))){
+      return {goal:r.goal,id,msg:'请展开全称目标，保留待证明的函数体。'}
+    }
+    const judgment=local.name+' : '+local.type+' ⊢ '+body.type
+    return {goal:r.goal,judgment,pass:true}
+  })
+  const first=results.find(r=>!r.pass)
+  const judgments=results.map(r=>r.judgment).filter(Boolean)
+  return {...proof,results,first,judgments,pass:!first}
+}

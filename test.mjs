@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {course,findEntries,parts,componentLabels,inventory,compile} from './dist/lessons.js'
-import {validate,infer} from './dist/proof.js'
+import {validate,infer,assess} from './dist/proof.js'
 import {layoutFor} from './dist/viewport.js'
 import {picture,partArt} from './dist/art.js'
 
@@ -47,7 +47,7 @@ for(const level of lessons)for(const lesson of level.tasks){
   const board=lesson.config.referenceAnswer
   assert(validate(board,lesson),lesson.id)
   for(const [i,task] of lesson.cases.entries()){
-    assert(infer(board,task).pass,lesson.id+' case '+(i+1))
+    assert(assess(board,task).pass,lesson.id+' case '+(i+1))
   }
 }
 const repeated=['app','left','app','app'].map((kind,i)=>({id:'p'+i,kind}))
@@ -108,7 +108,7 @@ for(const [choice] of actions){
       const group=state.sets[taskKey(level,l)],answer=group.saves[group.index].board
       assert.deepEqual(answer,l.config.referenceAnswer)
       assert.notEqual(answer,l.config.referenceAnswer)
-      assert(l.cases.every(t=>infer(answer,t).pass))
+      assert(l.cases.every(t=>assess(answer,t).pass))
     }
   }else{
     assert.equal(state.done.length,0)
@@ -245,11 +245,11 @@ for(const l of lessons){
     for(const n of ref.nodes)assert(selected.includes(n.kind),l.number+' '+n.kind)
     for(const c of t.cases){
       const reordered={...ref,nodes:[...ref.nodes].reverse(),links:Object.fromEntries(Object.entries(ref.links).reverse())}
-      assert(infer(reordered,c).pass,l.number+' order')
+      assert(assess(reordered,c).pass,l.number+' order')
       for(const key of Object.keys(ref.links)){
         const partial=structuredClone(ref)
         delete partial.links[key]
-        assert(!infer(partial,c).pass,l.number+' missing '+key)
+        assert(!assess(partial,c).pass,l.number+' missing '+key)
       }
     }
   }
@@ -271,7 +271,7 @@ r=infer(trans,atNumber('4-6').cases[0])
 assert.equal(r.ports['p0.0'].type.split(' = ')[1],r.ports['p0.1'].type.split(' = ')[0])
 trans.links['p0.0']='s0'
 assert.equal(infer(trans,atNumber('4-6').cases[0]).ports['p0.1'].type,'y = z')
-const scoped=atNumber('4-4'),sc=scoped.cases[0]
+const [explore,scoped]=atNumber('4-4').tasks,sc=scoped.cases[0]
 assert.equal(sc.given.length,0)
 const openScope=puzzle(['bind','refl'],{'t0.0':'p0','p0.0':'p1'})
 r=infer(openScope,sc)
@@ -309,3 +309,21 @@ assert(!missing.pass)
 const inferred=infer(puzzle(['witness'],{'p0.0':'s1','p0.1':'s2','t1.0':'p0'}),{...existence,goals:['Nat',...existence.goals]})
 assert(inferred.results[1].pass)
 assert(!validate(leak,{...scoped,cases:[{...sc,goals:[...sc.goals,'Nat']}]}))
+for(const [i,c] of explore.cases.entries()){
+  const partial=explore.config.referenceAnswer
+  const result=assess(partial,c)
+  assert(result.pass)
+  assert.deepEqual(result.judgments,[i?'x : Bool ⊢ x = x':'x : Nat ⊢ x = x'])
+  assert(!infer(partial,c).pass)
+  assert(!assess(explore.start,c).pass)
+  assert(!assess(puzzle(['bind']),c).pass)
+  assert(!assess(puzzle(['app'],{'t0.0':'p0'}),c).pass)
+  assert(!assess(scoped.start,scoped.cases[i]).pass)
+  assert(assess(scoped.config.referenceAnswer,scoped.cases[i]).pass)
+}
+const previousProof={done:[lessons.indexOf(atNumber('4-4'))]}
+resumeTasks(previousProof,lessons)
+assert.equal(previousProof.done.length,1)
+assert(previousProof.taskDone.includes('04-03@scope'))
+assert(previousProof.taskDone.includes('04-03'))
+console.log('Subgoal exercises and full proof checks remain independent.')

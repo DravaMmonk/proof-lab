@@ -1,7 +1,7 @@
 import {restoreBoard,migrateCircuit,resetProgress,hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
 import {watchLayout} from './viewport.js'
 import {loadCourse,inventory,component,componentLabels,parts,findEntries} from './lessons.js'
-import {escapesScope,localId,starter,infer,loop,validate} from './proof.js'
+import {escapesScope,localId,starter,assess,loop,validate} from './proof.js'
 import {icon,termArt,picture,partArt} from './art.js'
 import {emblem,missionScene,scenery,airship} from './scenery.js'
 import {bindSound,restoreAudio,soundSettings,audible,toggleAudio,cue} from './sound.js'
@@ -457,7 +457,7 @@ function monitor(){
     '<b>'+icon('wave')+'监视</b><div class="tabs">'+report.map((r,i)=>textBtn('tab:'+i,'案例 '+(i+1),checked?r.pass?'check':'close':'','tab '+(checked?r.pass?'good':'bad':''),'aria-pressed="'+(tab===i)+'"')).join('')+
     '</div>'+btn('lean','查看 Lean 代码','code','code-key','','<span>Lean</span>')+
     '<div class="score">'+report.map(t=>'<i class="'+(checked?t.pass?'good':'bad':'')+'"></i>').join('')+'<strong>'+(checked?passed:'–')+'/'+report.length+'</strong></div></div>'
-  const lines=res.results.map(r=>'<span class="expression '+(checked?r.pass?'good':'bad':'')+'">'+(checked?icon(r.pass?'check':'close',16):'')+
+  const lines=res.results.map(r=>r.judgment?'<span class="expression"><code>'+esc(r.judgment)+'</code></span>':'<span class="expression '+(checked?r.pass?'good':'bad':'')+'">'+(checked?icon(r.pass?'check':'close',16):'')+
     '<code>'+esc(r.term||'?')+' <span>:</span> <b>'+esc(r.empty&&!lesson.features.backward?r.goal:r.type||r.goal)+'</b></code></span>').join('')
   $('monitor').innerHTML='<div class="wb-strip '+(!open?'is-stowed':'')+'">'+(open&&!phone?'<div class="resize" role="separator" aria-label="拖动调整监视窗高度，双击恢复" tabindex="0"></div>':'')+
     head+(open?'<div class="readings">'+lines+'</div>':'')+'</div><div class="play-dock wb-rail">'+
@@ -475,7 +475,7 @@ function render(full=false,reset=false){
   const changed=task!==lesson.cases[tab]
   task=lesson.cases[tab]
   if(changed&&!full)mission()
-  report=lesson.cases.map(t=>infer(board,t))
+  report=lesson.cases.map(t=>assess(board,t))
   $('level').className='level '+(phone?'play-phone cl-phone':'play-desk cl-level')
   if(full){header();mission()}
   shelf();tools();monitor();renderBoard()
@@ -496,7 +496,7 @@ function go(i,keep=false,requested){
   restoreBoard(slot(),lesson)
   board=slot().board
   undo=[];redo=[];checked=false;tab=0;sel=port=null;spot=null
-  checked=solved(data,level,lesson)&&lesson.cases.every(t=>infer(board,t).pass)
+  checked=solved(data,level,lesson)&&lesson.cases.every(t=>assess(board,t).pass)
   if(!keep){closed=fold=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':''}
   toast('');render(true,true)
   if(!keep&&lesson.text)preface()
@@ -566,6 +566,10 @@ function stopRun(){
 function trace(index){
   const steps=[],visited=new Set()
   const t=lesson.cases[index],r=report[index]
+  if(r.judgments)return r.results.map((result,i)=>({
+    id:board.links['t'+i+'.0']||'t'+i,label:'局部目标',
+    expr:result.judgment||result.msg,issue:!result.pass
+  }))
   function visit(id){
     if(!id||visited.has(id))return
     visited.add(id)
@@ -592,6 +596,7 @@ function viewLean(){
   // Disconnected components do not participate in validation, but can still have errors.
   board.nodes.forEach(({id})=>{
     const v=report[tab].values[id]
+    if(report[tab].judgments&&steps.some(s=>s.id===id))return
     if(v?.msg&&v.id===id&&!steps.some(s=>s.id===id)){
       steps.push({label:'未接入目标 · '+labels.get(id),expr:v.msg,issue:true})
     }
@@ -652,8 +657,9 @@ const actionBar=(...btns)=>'<div class="dialog-actions">'+btns.join('')+'</div>'
 const primary=(act,s,i='')=>textBtn(act,s,i,'btn is-primary')
 function summary(){
   const last=at===lessons.length-1,done=data.done.length===lessons.length
-  const codeBlock='<pre>'+esc(report[tab].code)+'</pre>'
-  dialog(hasNextTask()?taskLabel()+'通过':done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
+  const res=report[tab]
+  const codeBlock=res.judgments?'<pre>'+esc(res.judgments.join('\n'))+'</pre>':'<pre>'+esc(res.code)+'</pre>'
+  dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
     codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
 const progress=(start=0,n=lessons.length)=>data.done.filter(i=>i>=start&&i<start+n).length
