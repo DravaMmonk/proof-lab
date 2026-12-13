@@ -153,5 +153,9 @@
       },
       "introHeading": "前提的有效范围"
     }
-  ]
+  ],
+  "requires": [
+    "02-05"
+  ],
+  "teaches": []
 }

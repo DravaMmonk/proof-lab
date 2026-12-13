@@ -102,3 +102,34 @@ export function aboutGesture(){
     close(now){return count===5&&now>=last&&now-last<=3000}
   }
 }
+
+// Existing local boards used a fixed s0. Keep their topology and positions
+// while moving the variable under the owning abstraction.
+export function migrateCircuit(board,lesson){
+  if(!lesson.features.scope||lesson.cases[0].given.length||!Array.isArray(board?.nodes))return board
+  if(!board.nodes.some(n=>n?.kind==='bind0')&&!Object.values(board.links||{}).includes('s0'))return board
+  const b=structuredClone(board)
+  let binder=b.nodes.find(n=>n.kind==='bind0')
+  if(!binder){binder={id:'p'+b.uid++,kind:'bind'};b.nodes.push(binder)}
+  for(const n of b.nodes)if(n.kind==='bind0')n.kind='bind'
+  const local='l'+binder.id.slice(1)
+  for(const [k,v] of Object.entries(b.links))if(v==='s0')b.links[k]=local
+  for(const pos of Object.values(b.pos))if(pos.s0){pos[local]=pos.s0;delete pos.s0}
+  return b
+}
+
+export function restoreBoard(slot,lesson){
+  const b=migrateCircuit(slot.board,lesson)
+  if(validate(b,lesson)){slot.board=b;return}
+  // Keep the original for recovery when an old board used future components.
+  slot.legacyBoard??=slot.board
+  const copy=structuredClone(b)
+  if(Array.isArray(copy?.nodes)&&copy.links&&copy.pos){
+    const removed=new Set(copy.nodes.filter(n=>n&&!lesson.tools.includes(n.kind)).map(n=>n.id))
+    copy.nodes=copy.nodes.filter(n=>n&&!removed.has(n.id))
+    for(const [k,v] of Object.entries(copy.links))if(removed.has(k.split('.')[0])||removed.has(v))delete copy.links[k]
+    for(const pos of Object.values(copy.pos))for(const id of removed)delete pos[id]
+    if(validate(copy,lesson)){slot.board=copy;return}
+  }
+  slot.board=structuredClone(lesson.start)
+}

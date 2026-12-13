@@ -12,6 +12,7 @@ export const parts = {
   witness: ['存在引入','gold','exists',['见证','证据'],'给出具体的 x : A 和 P x 的证明，得到 ∃ x : A, P x 的证明。','Exists.intro x hx']
 }
 export function component(kind,task) {
+  if(kind==='bind'&&task.features?.scope)return ['函数抽象','sky','lambda',['函数体'],'给定箭头或全称类型后，生成专属的局部变量和函数体子目标。局部变量只能用于这一层抽象内部。','fun x => …']
   if(kind==='bind'||!kind.startsWith('bind'))return parts[kind]
   const [label,tone,art,ports,info]=parts.bind
   const {term,type}=task.given[+kind.slice(4)]
@@ -20,14 +21,11 @@ export function component(kind,task) {
 
 const family=k=>/^bind\d+$/.test(k)?'bind':k
 
-export function inventory(lessons,lesson,unlocked){
-  const known=new Set()
-  lessons.forEach((l,i)=>{
-    if(l===lesson||unlocked(i))l.unlock.forEach(k=>known.add(k))
-  })
-  return [...known].flatMap(k=>k==='bind'&&lesson.local.length?lesson.local:[k]).map(kind=>{
+export function inventory(lessons,lesson){
+  const known=lesson.known||lesson.unlock
+  return known.flatMap(k=>k==='bind'&&lesson.local.length?lesson.local:[k]).map(kind=>{
     const reason=!lesson.canAdd?'本关不可添加元件':
-      kind==='bind'?'需要局部变量或局部假设':
+      kind==='bind'&&!lesson.features?.scope?'需要局部变量或局部假设':
       !lesson.tools.includes(kind)?'本关限制使用':''
     return {kind,reason}
   })
@@ -66,7 +64,7 @@ function compileTask(config){
     return {given,goals,context:context||''}
   })
   const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
-  const kinds=Object.keys(parts).filter(k=>k!=='bind').concat(local)
+  const kinds=Object.keys(parts).concat(local)
   // Older configurations described the quick tray as a delta.
   const legacy=[...new Set([...(components.base||[]),...(components.add||[])])].filter(k=>!components.remove?.includes(k))
   const recommended=components.recommended??legacy
@@ -89,10 +87,26 @@ function compileTask(config){
 }
 export function course(configs){
   const lessons=configs.map(compile)
-  const chapters=[],ids=new Set()
+  const chapters=[],ids=new Set(),byId=new Map()
   for(const [i,l] of lessons.entries()){
     if(ids.has(l.id))throw Error('重复关卡 '+l.id)
     ids.add(l.id)
+    const requirements=l.config.requires??(i?[lessons[i-1].id]:[])
+    if(!Array.isArray(requirements)||requirements.some(k=>!byId.has(k)))throw Error('前置关卡缺失或顺序错误 '+l.id)
+    l.requires=requirements.map(k=>byId.get(k))
+    const deps=l.requires.map(j=>lessons[j])
+    const known=[...new Set([...deps.flatMap(d=>d.known),...l.unlock])]
+    const features=Object.assign({},...deps.map(d=>d.features))
+    for(const name of l.config.teaches||[])features[name]=true
+    for(const t of l.tasks){
+      t.features=features
+      t.known=known
+      t.tools=t.tools.filter(k=>known.includes(family(k))&&(k!=='bind'||features.scope))
+      if(t.tray.some(k=>!t.tools.includes(k)))throw Error('推荐元件尚未引入 '+l.id)
+      for(const c of t.cases)c.features=features
+    }
+    Object.assign(l,{known,features,tools:l.tasks[0].tools})
+    byId.set(l.id,i)
     if(chapters.at(-1)?.id!==l.chapter.id)chapters.push({...l.chapter,start:i,count:0})
     l.chapterIndex=chapters.length-1
     const chapter=chapters.at(-1)

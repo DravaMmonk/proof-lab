@@ -143,5 +143,9 @@
       },
       "introHeading": "关系有方向吗"
     }
-  ]
+  ],
+  "requires": [
+    "04-03"
+  ],
+  "teaches": []
 }

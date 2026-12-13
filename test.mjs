@@ -60,10 +60,10 @@ console.log('Shared circuits passed every case. Duplicate naming and deletion pa
 const knownAt=(level,last)=>inventory(lessons,lessons[level],i=>i<=last)
 assert.deepEqual(knownAt(0,0),[])
 assert.deepEqual(knownAt(3,3),[{kind:'app',reason:''}])
-assert.deepEqual(knownAt(0,3),knownAt(3,3))
-assert(knownAt(0,6).find(e=>e.kind==='bind').reason)
+assert.deepEqual(knownAt(0,3),[])
+assert(knownAt(9,24).find(e=>e.kind==='bind').reason)
 assert(knownAt(8,8).some(e=>e.kind==='bind2'&&!e.reason))
-assert.equal(knownAt(0,23).length,Object.keys(parts).length)
+assert.equal(knownAt(24,24).length,Object.keys(parts).length)
 for(const [i,l] of lessons.entries()){
   const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)
   assert(l.tray.every(k=>available.includes(k)),l.id)
@@ -74,6 +74,7 @@ for(const [i,l] of lessons.entries()){
     assert.equal(count,1)
     const b={nodes:[{kind,id:'p0'}],links:{'p0.0':'s0','p0.1':'s0'},uid:1,pos:{}}
     if(parts[kind]?.[3].length!==2)delete b.links['p0.1']
+    if(!l.cases[0].given.length)b.links={}
     assert(validate(b,l),l.id+' '+kind)
     for(const task of l.cases)assert.doesNotThrow(()=>infer(b,task))
   }
@@ -95,7 +96,7 @@ other.id='05-01'
 const expanded=[...lessons,other]
 for(const [choice] of actions){
   const state=player(),batch=targets(expanded,current,choice)
-  assert.equal(batch.length,choice.endsWith('Chapter')?6:choice==='unlockAll'?25:24)
+  assert.equal(batch.length,choice.endsWith('Chapter')?6:choice==='unlockAll'?26:25)
   applyProgress(state,expanded,current,choice)
   applyProgress(state,expanded,current,choice)
   assert.equal(state.open,choice==='unlockAll')
@@ -146,7 +147,7 @@ const [right,left]=level.tasks
 const wiring=structuredClone(right.config.referenceAnswer)
 const q=right.cases[0]
 delete wiring.links['t0.0']
-assert.equal(infer(wiring,q).values.p0.type,'?P ∨ Q')
+assert.equal(infer(wiring,q).values.p0.type,'?P₁ ∨ Q')
 wiring.links['t0.0']='p0'
 assert.equal(infer(wiring,q).values.p0.type,'P ∨ Q')
 assert.equal(infer(wiring,{...q,goals:['False ∨ Q']}).values.p0.type,'False ∨ Q')
@@ -162,12 +163,12 @@ wiring.links={'p1.0':'s0','p0.0':'s0','p2.0':'p0','p2.1':'p1','t0.0':'p2'}
 const compound=infer(wiring,{...q,goals:['(P ∨ Q) ∧ (R ∨ Q)']})
 assert(compound.pass)
 assert.equal(compound.values.p2.type,'(P ∨ Q) ∧ (R ∨ Q)')
-assert.equal(infer(wiring,{...q,goals:['(P ∨ Q) ∧ (R ∨ B)']}).values.p0.type,'?P ∨ Q')
+assert.equal(infer(wiring,{...q,goals:['(P ∨ Q) ∧ (R ∨ B)']}).values.p0.type,'?P₁ ∨ Q')
 const app=structuredClone(left.config.referenceAnswer)
 delete app.links['t0.0']
 assert.equal(infer(app,left.cases[0]).values.p0.type,'P ∨ Q')
 delete app.links['p1.1']
-assert.equal(infer(app,left.cases[0]).values.p0.type,'P ∨ ?Q')
+assert.equal(infer(app,left.cases[0]).values.p0.type,'P ∨ ?P₂')
 const old={done:[idx]}
 resumeTasks(old,lessons)
 assert.deepEqual(old.done,[])
@@ -221,3 +222,90 @@ for(const choice of ['unlockChapter','unlockSeries','unlockAll']){
   }
 }
 console.log('Optional conclusions and unlock-only preservation before and after reset passed.')
+
+import {escapesScope} from './dist/proof.js'
+import {migrateCircuit,restoreBoard} from './dist/progress.js'
+const atNumber=n=>lessons.find(l=>l.number===n)
+const puzzle=(kinds,links={})=>({nodes:kinds.map((kind,i)=>({id:'p'+i,kind})),uid:kinds.length,links,pos:{}})
+assert.deepEqual(atNumber('3-3').features,{})
+assert.deepEqual(atNumber('3-4').features,{metas:true})
+assert.deepEqual(atNumber('4-3').features,{metas:true,backward:true})
+assert.deepEqual(atNumber('4-4').features,{metas:true,backward:true,scope:true})
+assert(!validate(puzzle(['pair']),atNumber('1-4')))
+assert(!validate(puzzle(['bind']),atNumber('2-1')))
+assert(!validate(puzzle(['refl']),atNumber('4-3')))
+assert(!validate(puzzle(['trans']),atNumber('4-5')))
+assert.throws(()=>course([{...lessons[0].config,requires:['no-such-level']}]))
+const branch=course([lessons[0].config,{...atNumber('1-4').config,requires:['01-01']},{...atNumber('3-1').config,requires:['01-01']}])
+assert.deepEqual(branch.lessons[2].known,['pair'])
+for(const l of lessons){
+  for(const t of l.tasks){
+    const ref=t.config.referenceAnswer
+    const selected=inventory(lessons,t,()=>true).filter(x=>!x.reason).map(x=>x.kind)
+    for(const n of ref.nodes)assert(selected.includes(n.kind),l.number+' '+n.kind)
+    for(const c of t.cases){
+      const reordered={...ref,nodes:[...ref.nodes].reverse(),links:Object.fromEntries(Object.entries(ref.links).reverse())}
+      assert(infer(reordered,c).pass,l.number+' order')
+      for(const key of Object.keys(ref.links)){
+        const partial=structuredClone(ref)
+        delete partial.links[key]
+        assert(!infer(partial,c).pass,l.number+' missing '+key)
+      }
+    }
+  }
+}
+const back=atNumber('4-3')
+const deep=puzzle(['pair','pair'],{'t0.0':'p0','p0.1':'p1'})
+let r=infer(deep,back.tasks[1].cases[0])
+assert(!r.pass)
+assert.deepEqual(Object.values(r.ports).map(p=>p.type),['P','Q ∧ R','Q','R'])
+assert.equal(infer(deep,back.tasks[1].cases[1]).ports['p1.1'].type,'C')
+delete deep.links['t0.0']
+assert(infer(deep,back.tasks[1].cases[0]).ports['p1.1'].type.startsWith('?'))
+const backwardApp=puzzle(['app'],{'t0.0':'p0','p0.1':'s1'})
+r=infer(backwardApp,atNumber('1-4').cases[0])
+assert.equal(r.ports['p0.0'].type,'A → B')
+assert(!r.pass)
+const trans=puzzle(['trans'],{'t0.0':'p0'})
+r=infer(trans,atNumber('4-6').cases[0])
+assert.equal(r.ports['p0.0'].type.split(' = ')[1],r.ports['p0.1'].type.split(' = ')[0])
+trans.links['p0.0']='s0'
+assert.equal(infer(trans,atNumber('4-6').cases[0]).ports['p0.1'].type,'y = z')
+const scoped=atNumber('4-4'),sc=scoped.cases[0]
+assert.equal(sc.given.length,0)
+const openScope=puzzle(['bind','refl'],{'t0.0':'p0','p0.0':'p1'})
+r=infer(openScope,sc)
+assert.equal(r.locals.l0.type,'Nat')
+assert.equal(r.ports['p0.0'].type,'x = x')
+assert.equal(r.ports['p1.0'].type,'Nat')
+assert(!r.pass)
+openScope.links['p1.0']='l0'
+assert(!escapesScope(openScope))
+assert(infer(openScope,sc).pass)
+const leak=structuredClone(openScope)
+leak.links['t1.0']='l0'
+assert(escapesScope(leak))
+assert(!infer(leak,{...sc,goals:[...sc.goals,'Nat']}).pass)
+const nested=puzzle(['bind','bind'],{'t0.0':'p0','p0.0':'p1','p1.0':'l0'})
+assert(infer(nested,{...sc,goals:['Nat → Bool → Nat']}).pass)
+nested.links['p1.0']='l1'
+assert(!infer(nested,{...sc,goals:['Nat → Bool → Nat']}).pass)
+const oldBoard=puzzle(['refl','bind0'],{'t0.0':'p1','p1.0':'p0','p0.0':'s0'})
+const upgraded=migrateCircuit(oldBoard,scoped)
+assert(validate(upgraded,scoped)&&infer(upgraded,sc).pass)
+const legacy={board:puzzle(['app','trans'],{'p0.0':'s0','p0.1':'s1','t0.0':'p0'})}
+restoreBoard(legacy,atNumber('1-4'))
+assert.equal(legacy.board.nodes.length,1)
+assert.equal(legacy.legacyBoard.nodes.length,2)
+console.log('Dependency isolation, missing proofs, reverse inference, nesting, scope escape and legacy circuits passed.')
+const uni=atNumber('4-1').cases[0]
+const instance=infer(puzzle(['app'],{'p0.0':'s0','t0.0':'p0'}),uni)
+assert.equal(instance.ports['p0.1'].name,'n')
+assert(!instance.pass)
+const existence=atNumber('4-2').cases[0]
+const missing=infer(puzzle(['witness'],{'p0.1':'s2','t0.0':'p0'}),existence)
+assert.equal(missing.ports['p0.0'].name,'n')
+assert(!missing.pass)
+const inferred=infer(puzzle(['witness'],{'p0.0':'s1','p0.1':'s2','t1.0':'p0'}),{...existence,goals:['Nat',...existence.goals]})
+assert(inferred.results[1].pass)
+assert(!validate(leak,{...scoped,cases:[{...sc,goals:[...sc.goals,'Nat']}]}))

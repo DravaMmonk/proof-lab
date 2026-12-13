@@ -124,5 +124,9 @@
       },
       "introHeading": "条件的强弱"
     }
-  ]
+  ],
+  "requires": [
+    "03-04"
+  ],
+  "teaches": []
 }

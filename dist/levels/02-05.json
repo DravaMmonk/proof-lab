@@ -153,5 +153,9 @@
       },
       "introHeading": "条件句描述的范围"
     }
-  ]
+  ],
+  "requires": [
+    "02-04"
+  ],
+  "teaches": []
 }

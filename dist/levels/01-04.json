@@ -138,5 +138,9 @@
       },
       "introHeading": "箭头描述什么"
     }
-  ]
+  ],
+  "requires": [
+    "01-03"
+  ],
+  "teaches": []
 }

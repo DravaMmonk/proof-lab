@@ -1,7 +1,7 @@
-import {resetProgress,hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
+import {restoreBoard,migrateCircuit,resetProgress,hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
 import {watchLayout} from './viewport.js'
 import {loadCourse,inventory,component,componentLabels,parts,findEntries} from './lessons.js'
-import {starter,infer,loop,validate} from './proof.js'
+import {escapesScope,localId,starter,infer,loop,validate} from './proof.js'
 import {icon,termArt,picture,partArt} from './art.js'
 import {emblem,missionScene,scenery,airship} from './scenery.js'
 import {bindSound,restoreAudio,soundSettings,audible,toggleAudio,cue} from './sound.js'
@@ -57,10 +57,10 @@ function toast(t){
   $('announcement').textContent=t
   flashTimer=setTimeout(()=>el.textContent='',3100)
 }
-const unlocked=i=>i===0||data.retained.includes(lessons[i]?.id)||data.done.includes(i)||data.done.includes(i-1)||
-  (lessons[i]&&hasGrant(data,lessons[i]))
+const unlocked=i=>!!lessons[i]&&(data.retained.includes(lessons[i].id)||data.done.includes(i)||
+  lessons[i].requires.every(j=>data.done.includes(j))||hasGrant(data,lessons[i]))
 if(!unlocked(at))at=0
-const available=()=>inventory(lessons,lesson,unlocked)
+const available=()=>inventory(lessons,lesson)
 const canPlace=k=>available().some(item=>item.kind===k&&!item.reason)
 const hasCatalog=()=>available().length>0
 const restriction=()=>lesson.restriction?'<span class="restriction">'+esc(lesson.restriction)+'</span>':''
@@ -180,12 +180,13 @@ function boundY(y,height){
 }
 // Keep automatically paired cards apart when a formula expands.
 const rowOffsets=new Map()
+let layoutNodes=[],localEntries=[]
 function spaceRows(){
   if(board.nodes.length<(phone?3:4))return
   const placed=board.pos[phone?'phone':'desk']||{}
   const pairs=[]
   for(let i=0;i+1<board.nodes.length;i+=2){
-    const a=board.nodes[i].id,b=board.nodes[i+1].id
+    const a=layoutNodes[i].id,b=layoutNodes[i+1].id
     if(placed[a]||placed[b])continue
     const left=$('node-'+a),right=$('node-'+b)
     pairs.push({a,b,left,right,w:left.offsetWidth,v:right.offsetWidth})
@@ -220,7 +221,7 @@ function spaceTerminals(){
     const {id}=el.dataset
     if(board.pos.desk?.[id])continue
     const [x]=position(id),margin=el.offsetWidth/2+46
-    const target=id.startsWith('s')?Math.min(x,left-margin):Math.max(x,right+margin)
+    const target=/^[sl]/.test(id)?Math.min(x,left-margin):Math.max(x,right+margin)
     rowOffsets.set(id,target)
     el.style.left=target+'px'
   }
@@ -228,10 +229,11 @@ function spaceTerminals(){
 function position(id){
   const stored=board.pos[phone?'phone':'desk']?.[id]
   if(stored)return stored
-  const src=id[0]==='s',end=id[0]==='t'
+  const src=/^[sl]/.test(id),end=id[0]==='t'
   const {w,h}=size
   if(src||end){
-    const n=(src?task.given:task.goals).length,i=+id.slice(1),f=i-(n-1)/2
+    const n=src?task.given.length+localEntries.length:task.goals.length
+    const i=id.startsWith('l')?task.given.length+localEntries.findIndex(([k])=>k===id):+id.slice(1),f=i-(n-1)/2
     if(phone){
       const first=mobileTop+50
       return [f*Math.min(170,(w-12)/n),end?2*mobileOrigin()-first:first]
@@ -240,7 +242,7 @@ function position(id){
     const span=lesson.presentation.mode!=='proof'?Math.min(370,(w-260)*.43):Math.min(430,(w-245)*.46)
     return [rowOffsets.get(id)??(end?1:-1)*Math.max(room,span),f*Math.max(115,Math.min(158,(h-115)/Math.max(2.5,n)))]
   }
-  const i=board.nodes.findIndex(n=>n.id===id),n=board.nodes.length
+  const i=layoutNodes.findIndex(n=>n.id===id),n=layoutNodes.length
   if(n===1)return [0,phone?mobileOrigin():0]
   if(phone){
     const cols=n>2?2:1
@@ -355,26 +357,42 @@ function terminals(){
 let labels
 function unit(node){
   const {id,kind}=node,d=component(kind,task),v=report[tab].values[id],bad=v.msg&&!v.empty
+  const reverse=lesson.features.backward
   const name=labels.get(id)
-  const preview=bad?'×':v.type||'?'
+  const preview=bad?'×':!reverse&&(v.empty||(!lesson.features.metas&&v.type?.includes('?')))?'?':v.type||'?'
+  const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
   const wide=preview.length>7
   return tile(id,gateFace(d,name,id,preview,bad,v.msg?'':v.term+' : '+v.type),
-    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+(wide?' long':'')+(d[3].length===2?' dual':''))
+    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+(reverse?' dynamic':'')+(wide||reverse?' long':'')+(d[3].length===2?' dual':''))
 }
 function gateFace(d,name,id,preview,bad=false,title=''){
   const portAt=(j,s)=>id?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
     '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
+  function premise(s,j){
+    if(!id||!lesson.features.backward)return '<span>'+esc(s)+portAt(j,s)+'</span>'
+    const p=report[tab].ports[id+'.'+j]
+    const text=p.filled?p.type:p.name+' : '+p.type
+    return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+esc(text)+'">'+esc(text)+'</b>'+portAt(j,text)+'</span>'
+  }
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
-    '<span class="labels">'+d[3].map((s,j)=>'<span>'+esc(s)+portAt(j,s)+'</span>').join('')+'</span>'+
+    '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
     '<span class="readout '+(bad?'bad':'')+'" title="'+esc(title)+'">'+esc(preview.length>39?preview.slice(0,36)+'…':preview||'?')+'</span>'+portAt(0)
 }
 function renderBoard(){
   labels=componentLabels(board.nodes,task)
+  layoutNodes=board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
+  localEntries=Object.entries(report[tab].locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(board.links).includes(key))
+  for(const [,l] of localEntries)labels.set(l.owner,'抽象 '+l.name)
   measure()
   $('board').className='kit-board'+(lesson.presentation.mode!=='proof'?' intro':'')+(lesson.presentation.mode==='match'?' first':'')
-  $('board').style.setProperty('--num',Math.max(task.given.length,task.goals.length))
+  $('board').style.setProperty('--num',Math.max(task.given.length+localEntries.length,task.goals.length))
   rowOffsets.clear()
-  $('pieces').innerHTML=terminals()+board.nodes.map(unit).join('')
+  const localCards=localEntries.map(([id,l])=>{
+    const desc=l.name+' : '+l.type
+    return tile(id,'<span class="io-badge">局部 · '+esc(l.name)+'</span><div class="terminal-text">'+esc(desc)+'</div>'+
+      socket(id,'局部变量 '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
+  }).join('')
+  $('pieces').innerHTML=terminals()+localCards+board.nodes.map(unit).join('')
   spaceRows()
   spaceTerminals()
   applyView()
@@ -441,7 +459,7 @@ function monitor(){
     '</div>'+btn('lean','查看 Lean 代码','code','code-key','','<span>Lean</span>')+
     '<div class="score">'+report.map(t=>'<i class="'+(checked?t.pass?'good':'bad':'')+'"></i>').join('')+'<strong>'+(checked?passed:'–')+'/'+report.length+'</strong></div></div>'
   const lines=res.results.map(r=>'<span class="expression '+(checked?r.pass?'good':'bad':'')+'">'+(checked?icon(r.pass?'check':'close',16):'')+
-    '<code>'+esc(r.term||'?')+' <span>:</span> <b>'+esc(r.type||r.goal)+'</b></code></span>').join('')
+    '<code>'+esc(r.term||'?')+' <span>:</span> <b>'+esc(r.empty&&!lesson.features.backward?r.goal:r.type||r.goal)+'</b></code></span>').join('')
   $('monitor').innerHTML='<div class="wb-strip '+(!open?'is-stowed':'')+'">'+(open&&!phone?'<div class="resize" role="separator" aria-label="拖动调整监视窗高度，双击恢复" tabindex="0"></div>':'')+
     head+(open?'<div class="readings">'+lines+'</div>':'')+'</div><div class="play-dock wb-rail">'+
     (phone?textBtn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(hasCatalog()?textBtn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
@@ -476,7 +494,7 @@ function go(i,keep=false,requested){
   lesson={...level,...level.tasks[taskIndex]}
   data.taskAt[level.id]=lesson.taskId
   group=data.sets[taskKey(level,lesson)]??={index:0,saves:[newSlot()]}
-  if(!validate(slot().board,lesson))group.saves[group.index]=newSlot()
+  restoreBoard(slot(),lesson)
   board=slot().board
   undo=[];redo=[];checked=false;tab=0;sel=port=null;spot=null
   checked=solved(data,level,lesson)&&lesson.cases.every(t=>infer(board,t).pass)
@@ -514,6 +532,10 @@ function pick(k){
     const input=isIn(k)?k:port,src=isIn(k)?port:k
     if(loop(board.links,src,nodeOf(input))){blockedWire=true;cue('blocked');return}
     const next=structuredClone(board);next.links[input]=src
+    if(lesson.features.scope&&escapesScope(next)){
+      blockedWire='局部变量只能用于所属抽象的函数体。'
+      cue('blocked');return
+    }
     edit(next);cue('connect')
   }
   refresh()
@@ -537,8 +559,8 @@ function remove(id){
   if(!lesson.deletable)return toast('本关元件不可删除。')
   const next=structuredClone(board)
   next.nodes=next.nodes.filter(n=>n.id!==id)
-  for(const [k,v] of Object.entries(board.links))if(nodeOf(k)===id||v===id)delete next.links[k]
-  Object.values(next.pos).forEach(l=>delete l[id]);edit(next,true)
+  for(const [k,v] of Object.entries(board.links))if(nodeOf(k)===id||v===id||v===localId(id))delete next.links[k]
+  Object.values(next.pos).forEach(l=>{delete l[id];delete l[localId(id)]});edit(next,true)
 }
 function stopRun(){
   clearTimeout(busy);busy=null
@@ -554,7 +576,7 @@ function trace(index){
     const j=board.nodes.findIndex(n=>n.id===id)
     const val=r.values[id]
     if(!val)return
-    let label=t.given[+id.slice(1)]?.local?'局部假设':'已知'
+    let label=id.startsWith('l')||t.given[+id.slice(1)]?.local?'局部假设':'已知'
     if(j>=0){
       const def=component(board.nodes[j].kind,t)
       label=labels.get(id)
@@ -570,7 +592,7 @@ function trace(index){
 }
 function viewLean(){
   const steps=trace(tab)
-  if(blockedWire)steps.unshift({label:'接线',expr:'不能把输出接回它自己的输入。',issue:true})
+  if(blockedWire)steps.unshift({label:'接线',expr:typeof blockedWire==='string'?blockedWire:'不能把输出接回它自己的输入。',issue:true})
   // Disconnected components do not participate in validation, but can still have errors.
   board.nodes.forEach(({id})=>{
     const v=report[tab].values[id]
@@ -736,7 +758,7 @@ function confirmProgress(){
   }catch(e){d.querySelector('.form-error').textContent=e.message}
 }
 function locked(i){
-  const previous=i-1
+  const previous=lessons[i].requires.find(j=>!data.done.includes(j))??i-1
   dialog('关卡尚未解锁','<p>进入「'+esc(lessons[i].name)+'」之前，先通过 '+number(previous)+'「'+esc(lessons[previous].name)+'」。</p>'+
     actionBar(textBtn('close','返回'),primary('continue','继续挑战')))
 }
@@ -752,10 +774,12 @@ function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
     ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
-    ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看和放置所有已解锁元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。长按画布上的元件也可查看详情。'],
+    ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。长按画布上的元件也可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
     ['scroll','查看前言','点任务旁的卷轴重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
-    ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。单独的问号表示缺少输入，?P 等元变量表示接线后才能确定的命题。'],
+    ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示缺少输入。'+(lesson.features.metas?'带名字的问号表示尚待确定的内容。':'')],
+    ...(lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会显示待补的项及其类型。继续连接其他元件，子目标会随接线更新。']]:[]),
+    ...(lesson.features.scope?[['tray','局部作用域','函数抽象接到函数类型后会生成紫色局部变量。它只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
     ['flag','提交验证','点旗子检查所有案例，全部通过后，点 ＞ 进入下一任务，点 ＜ 回到上一任务。完成本关全部任务后解锁下一关。'],
     ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
     ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
@@ -931,8 +955,12 @@ function browsePart(el,k){
 }
 function detail(k){
   const d=component(k,task),v=report[tab].values[sel]
+  const premises=lesson.features.backward?d[3].map((_,i)=>{
+    const p=report[tab].ports[sel+'.'+i]
+    return '<p>'+(p.filled?'已有':'待满足')+' '+code(p.name+' : '+p.type)+'</p>'
+  }).join(''):''
   dialog(esc(labels.get(sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
-    (v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),phone?'bottom-sheet':'')
+    premises+(v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),phone?'bottom-sheet':'')
 }
 function slots(){
   dialog('我的方案','<div class="stack">'+group.saves.map((s,i)=>textBtn('slot:'+i,s.name,i===group.index?'check':'file','btn','aria-pressed="'+(i===group.index)+'"')).join('')+
@@ -1066,6 +1094,7 @@ function action(act,el){
       try{
         if($('transfer').value.length>80000)throw Error()
         const obj=JSON.parse($('transfer').value)
+        obj.board=migrateCircuit(obj.board,lesson)
         if(obj.version!==1||obj.level!==lesson.id||(obj.taskId??'1')!==lesson.taskId||!validate(obj.board,lesson))throw Error()
         if(unavailable(obj.board)){topDialog().querySelector('.form-error').textContent='方案含有尚未解锁的元件。';return}
         const {nodes,links,pos,uid}=obj.board

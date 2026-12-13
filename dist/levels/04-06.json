@@ -22,14 +22,7 @@
       "objective": "证明对每个值，都存在一个同类型的值与它相等。",
       "example": "同一句话里的“每位”和“一本”可以有不同的作用范围。",
       "context": "",
-      "inputs": [
-        {
-          "id": "s0",
-          "term": "x",
-          "type": "Nat",
-          "role": "local"
-        }
-      ],
+      "inputs": [],
       "outputs": [
         {
           "id": "t0",
@@ -39,14 +32,7 @@
       "additionalCases": [
         {
           "context": "",
-          "inputs": [
-            {
-              "id": "s0",
-              "term": "a",
-              "type": "Bool",
-              "role": "local"
-            }
-          ],
+          "inputs": [],
           "outputs": [
             {
               "id": "t0",
@@ -60,7 +46,7 @@
         "recommended": [
           "refl",
           "witness",
-          "bind0"
+          "bind"
         ]
       },
       "initialBoard": {
@@ -80,13 +66,13 @@
             "id": "p1"
           },
           {
-            "kind": "bind0",
+            "kind": "bind",
             "id": "p2"
           }
         ],
         "links": {
-          "p0.0": "s0",
-          "p1.0": "s0",
+          "p0.0": "l2",
+          "p1.0": "l2",
           "p1.1": "p0",
           "p2.0": "p1",
           "t0.0": "p2"
@@ -99,6 +85,7 @@
         "layout": "auto"
       },
       "hints": [
+        "将「函数抽象」的输出接到全称目标，画布就会出现这次抽象专属的局部变量。",
         "选取输入值本身作为见证时，需要证明什么等式？",
         "把局部变量同时接到「自反性」和「存在引入」的见证口。自反性输出接证据口，再抽象存在证明。"
       ],
@@ -138,5 +125,9 @@
         }
       ]
     }
-  ]
+  ],
+  "requires": [
+    "04-05"
+  ],
+  "teaches": []
 }

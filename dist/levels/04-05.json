@@ -137,5 +137,9 @@
       },
       "introHeading": "关系能传递多远"
     }
-  ]
+  ],
+  "requires": [
+    "04-04"
+  ],
+  "teaches": []
 }

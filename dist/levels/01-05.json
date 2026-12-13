@@ -147,5 +147,9 @@
       },
       "introHeading": "同一个值的两种身份"
     }
-  ]
+  ],
+  "requires": [
+    "01-04"
+  ],
+  "teaches": []
 }

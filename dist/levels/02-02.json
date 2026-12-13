@@ -128,5 +128,9 @@
       },
       "introHeading": "输入会影响结果吗"
     }
-  ]
+  ],
+  "requires": [
+    "02-01"
+  ],
+  "teaches": []
 }

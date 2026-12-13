@@ -181,9 +181,7 @@
         }
       ],
       "components": {
-        "unlock": [
-          "app"
-        ],
+        "unlock": [],
         "recommended": [
           "inl",
           "inr",
@@ -252,5 +250,11 @@
       },
       "introHeading": "类型信息从哪里来"
     }
+  ],
+  "requires": [
+    "03-03"
+  ],
+  "teaches": [
+    "metas"
   ]
 }

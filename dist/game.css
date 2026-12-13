@@ -759,3 +759,15 @@ textarea{height:144px;font-family:var(--mono)}
   max-width:min(calc((100vw - 24px) / var(--num) - 8px),300px)
 }
 .game .play-phone .kit-board:not(.intro) .node[data-goals="1"]{--num:1}
+
+/* A premise keeps its full type in the accessible port name and detail sheet. */
+.kit-board .premise b{font:650 .82rem/1.3 var(--mono);letter-spacing:-.02em;word-spacing:-.2em;overflow-wrap:anywhere}
+.kit-board .premise.open b{color:var(--play-link)}
+.kit-board .premise.filled b{color:var(--play-ink)}
+.game .play-phone .kit-board .dynamic .labels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+.game .play-phone .kit-board .dynamic .premise{justify-content:center;padding:0 3px;text-align:center;min-width:0}
+.play-phone .kit-board .dynamic .premise b{font-size:.76rem}
+.game .play-desk .kit-board .dynamic .premise{padding-inline:22px 9px}
+.game .kit-board .scope-owner .node-head,.game .kit-board .scope-local .terminal-text{color:var(--dev-fg)}
+.game .kit-board .scope-owner .node-head{background:var(--dev-bg);padding:2px 8px;border-radius:8px}
+.game .kit-board .scope-body:not(.selected):not(.error){outline:2px dashed var(--dev-edge);outline-offset:3px}

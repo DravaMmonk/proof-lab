@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "等式自反性",
     "formula": "Eq.refl x : x = x",
-    "definition": "自反性指每个元素都与自身具有给定关系。等式的自反性由 Eq.refl 给出。在 Lean 中，定义相等的两端也可通过自反性证明相等。"
+    "definition": "自反性指每个元素都与自身具有给定关系。等式的自反性由 Eq.refl 给出。在 Lean 中，定义相等的两端也可通过自反性证明相等。 全称引入允许在局部上下文中任取一个对象。函数体可以使用它，整个抽象对外只提供完成的函数。"
   },
   "tasks": [
     {
@@ -22,14 +22,7 @@
       "objective": "证明给定类型中的每个值都等于自身。",
       "example": "不同的表达式可以表示同一个值。",
       "context": "",
-      "inputs": [
-        {
-          "id": "s0",
-          "term": "x",
-          "type": "Nat",
-          "role": "local"
-        }
-      ],
+      "inputs": [],
       "outputs": [
         {
           "id": "t0",
@@ -39,14 +32,7 @@
       "additionalCases": [
         {
           "context": "",
-          "inputs": [
-            {
-              "id": "s0",
-              "term": "b",
-              "type": "Bool",
-              "role": "local"
-            }
-          ],
+          "inputs": [],
           "outputs": [
             {
               "id": "t0",
@@ -61,7 +47,7 @@
         ],
         "recommended": [
           "refl",
-          "bind0"
+          "bind"
         ]
       },
       "initialBoard": {
@@ -77,12 +63,12 @@
             "id": "p0"
           },
           {
-            "kind": "bind0",
+            "kind": "bind",
             "id": "p1"
           }
         ],
         "links": {
-          "p0.0": "s0",
+          "p0.0": "l1",
           "p1.0": "p0",
           "t0.0": "p1"
         },
@@ -94,6 +80,7 @@
         "layout": "auto"
       },
       "hints": [
+        "将「函数抽象」的输出接到全称目标，画布就会出现这次抽象专属的局部变量。",
         "先为局部变量构造它与自身相等的证明。",
         "把局部变量交给「自反性」，再把输出接到对应的抽象元件。"
       ],
@@ -122,7 +109,22 @@
         ],
         "caption": "不同的表达式可以表示同一个值。"
       },
-      "introHeading": "相等与书写形式"
+      "introHeading": "相等与书写形式",
+      "introPages": [
+        {
+          "title": "任意对象与局部作用域",
+          "icon": "bind",
+          "formula": "∀ a : A, S a",
+          "caption": "a 的含义由这一层量词限定。",
+          "body": "“任取 a”指在一段推理中给任意对象起一个临时名字。全称目标确定它所属的类型，量词内的陈述成为局部目标。每次抽象都有独立的作用域，局部对象只能在相应的函数体内使用。"
+        }
+      ]
     }
+  ],
+  "requires": [
+    "04-03-reverse"
+  ],
+  "teaches": [
+    "scope"
   ]
 }
