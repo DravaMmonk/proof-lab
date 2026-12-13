@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "6 是正偶数，3 和 0 却都不符合这个描述。3 缺少偶数这一性质，0 则不大于零。逻辑里用 `∧` 表示这种同时成立的关系，称为合取。",
+      "intro": "“门已打开，并且灯已亮起”包含两个判断。即使我们确信其中一个判断，另一个也可能不成立。逻辑中用 ∧ 表示两者同时成立。",
       "objective": "证明两个命题同时成立。",
-      "example": "正偶数同时满足这两个条件。",
+      "example": "门和灯各有自己的状态。",
       "context": "(P Q : Prop)",
       "inputs": [
         {
@@ -109,27 +109,37 @@
         "items": [
           {
             "icon": "prop",
-            "label": "大于零",
-            "description": "性质甲"
+            "label": "P",
+            "description": "门已打开"
           },
           {
             "icon": "prop",
-            "label": "∧",
-            "description": "并且"
-          },
-          {
-            "icon": "prop",
-            "label": "是偶数",
-            "description": "性质乙"
+            "label": "Q",
+            "description": "灯已亮起"
           }
         ],
         "links": [
-          "",
           ""
         ],
-        "caption": "正偶数同时满足这两个条件。"
+        "caption": "两个判断可以分别核实。"
       },
-      "introHeading": "“并且”的含义"
+      "introHeading": "“并且”的含义",
+      "introPages": [
+        {
+          "title": "什么是归纳类型",
+          "icon": "type",
+          "formula": "true : Bool    false : Bool",
+          "caption": "布尔值有两种基本构造方式。",
+          "body": "定义归纳类型时，要列出它的构造器。比如 Bool 有两个不需要参数的构造器 true 和 false。构造器也可以接收参数，参数的类型规定了构造一个值需要哪些材料。"
+        },
+        {
+          "title": "命题也可以这样定义",
+          "icon": "pair",
+          "formula": "And.intro : P → Q → P ∧ Q",
+          "caption": "构造器的结果类型就是它所定义的命题。",
+          "body": "要了解一份证明包含什么，可以先看这个命题有哪些构造器。合取只有一个构造器，它同时保存两份证据。"
+        }
+      ]
     }
   ],
   "requires": [

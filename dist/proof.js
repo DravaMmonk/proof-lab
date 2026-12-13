@@ -28,15 +28,15 @@ function parse(s){
   }
   // The course also uses unary predicates P x. Keep the argument structural
   // so a known P n can constrain the missing argument of a universal proof.
-  const pred=s.match(/^([A-Z]\w*) ([a-z]\w*[₀-₉]*)$/)
+  const pred=s.match(/^([A-Za-z]\w*) ([a-z]\w*[₀-₉]*)$/)
   if(pred)return {op:'pred',name:pred[1],left:parse(pred[1]),right:parse(pred[2])}
   return {op:'atom',text:s}
 }
-const prec={pred:5,meta:5,'→':1,'∨':2,'∧':3,'=':4,atom:5,'∀':0,'∃':0}
+const prec={pred:5,meta:6,'→':1,'∨':2,'∧':3,'=':4,atom:6,'∀':0,'∃':0}
 function show(t,p=0,limit={left:1600}){
   if(--limit.left<0)return '…'
   if(t.link)return show(t.link,p,limit)
-  if(t.op==='pred')return t.name+' '+show(t.right,5,limit)
+  if(t.op==='pred')return show(t.left,5,limit)+' '+show(t.right,6,limit)
   const n=prec[t.op]
   const s=t.text??(t.body?t.op+' '+t.name+' : '+show(t.dom,0,limit)+', '+show(t.body,0,limit):show(t.left,n+1,limit)+' '+t.op+' '+show(t.right,n,limit))
   return n<p?'('+s+')':s
@@ -173,6 +173,24 @@ export function infer(board,task){
     const set=(out,...args)=>{d.out=out;args.forEach((ty,i)=>inputs[i].ty=ty)}
     const [p,q]=['pair','left','right','inl','inr'].includes(kind)?[prop(),prop()]:[]
     switch(kind){
+      case 'split':{
+        const a=prop(),b=prop(),r=prop()
+        set(r,join('∧',a,b),join('→',a,join('→',b,r)));break
+      }
+      case 'andSwap':{
+        const a=prop(),b=prop()
+        set(join('∧',b,a),join('∧',a,b));break
+      }
+      case 'subst':{
+        set(prop(),join('=',item(),item()),prop())
+        break
+      }
+      case 'congr':{
+        const x=item(),y=item(),f=inputs[0].item=fresh('f')
+        const apply=v=>join('pred',f,v)
+        set(join('=',apply(x),apply(y)),join('→',type(),type()),join('=',x,y))
+        break
+      }
       case 'pair':set(join('∧',p,q),p,q);break
       case 'left':case 'right':set(kind==='left'?p:q,join('∧',p,q));break
       case 'inl':case 'inr':set(join('∨',p,q),kind==='inl'?p:q);break
@@ -255,14 +273,61 @@ export function infer(board,task){
       resolve(pending.splice(Math.max(0,i),1)[0],true)
     }
   }
-  const constructors={pair:'And.intro',left:'And.left',right:'And.right',inl:'Or.inl',inr:'Or.inr',refl:'Eq.refl',symm:'Eq.symm',trans:'Eq.trans',witness:'Exists.intro'}
+  // Infer a single motive from the actual changes. Only corresponding subterms
+  // can vary, always in the direction of the supplied equality. Do not cross binders.
+  function transport(d){
+    const [eq,proof]=d.inputs,rel=deref(eq.ty)
+    const from=show(rel.left),to=show(rel.right)
+    if(from.includes('?')||to.includes('?'))return
+    if(deref(d.out).op==='meta'&&!show(proof.ty).includes('?')&&deref(rel.left).op==='atom')
+      constrain(d.out,substitute(proof.ty,from,rel.right),d.id)
+    if(!links[proof.key]&&!show(d.out).includes('?')&&deref(rel.right).op==='atom')
+      constrain(proof.ty,substitute(d.out,to,rel.left),d.id)
+    if([proof.ty,d.out].some(t=>show(t).includes('?')))return
+    let name='w'
+    while(occurs(proof.ty,name)||occurs(d.out,name)||names.has(name))name+='1'
+    let changed=false
+    function motive(a,b){
+      a=deref(a);b=deref(b)
+      if(show(a)===show(b))return a
+      if(show(a)===from&&show(b)===to){changed=true;return parse(name)}
+      if(a.op!==b.op||a.body||a.text)return null
+      const l=motive(a.left,b.left),r=motive(a.right,b.right)
+      return l&&r?join(a.op,l,r):null
+    }
+    const m=motive(proof.ty,d.out)
+    if(!m||!changed)errors[d.id]=bad('只有沿已知等式方向替换的部分可以改变。',d.id)
+    else d.motive='fun '+name+' _ => '+show(m)
+  }
+  const constructors={congr:'congrArg',pair:'And.intro',left:'And.left',right:'And.right',inl:'Or.inl',inr:'Or.inr',refl:'Eq.refl',symm:'Eq.symm',trans:'Eq.trans',witness:'Exists.intro'}
+  // Terms in equality endpoints must respect the function domain even when
+  // their declarations live in the implicit context rather than on the canvas.
+  const env=new Map()
+  for(const [,ids,ty] of contextText.matchAll(/\(([^():]+) : ([^()]+)\)/g))
+    for(const id of ids.split(' '))env.set(id,parse(ty))
+  for(const v of Object.values(values))env.set(v.term,v.ty)
+  function termType(t){
+    t=deref(t)
+    if(t.op==='atom')return env.get(t.text)
+    if(t.op==='pred'){
+      const f=termType(t.left)
+      if(f&&deref(f).op==='→')return deref(f).right
+    }
+  }
+  for(const d of defs.values())if(d.kind==='congr'){
+    const [f,h]=d.inputs
+    for(const side of [h.ty.left,h.ty.right]){
+      const ty=termType(side)
+      if(ty)constrain(f.ty.left,ty,d.id)
+    }
+    const inferred=termType(f.item)
+    if(inferred)constrain(f.ty,inferred,d.id)
+  }
   // When equality fixes the object, its declaration fixes the input type too.
   for(const d of defs.values())if(d.kind==='refl'){
     const input=d.inputs[0],expected=deref(input.item)
-    if(expected.op==='atom'){
-      const declaration=Object.values(values).find(v=>v.term===expected.text)
-      if(declaration)constrain(input.ty,declaration.ty,d.id)
-    }
+    const ty=termType(expected)
+    if(ty)constrain(input.ty,ty,d.id)
   }
   const active=new Set()
   function read(id){
@@ -276,17 +341,24 @@ export function infer(board,task){
     if(d.local)scope.delete(d.local)
     const [a,b]=args
     let issue=args.find(a=>a?.msg&&!a.empty)||errors[id]||args.find(a=>a?.msg)
+    if(kind==='subst'&&args.includes(null)&&!issue){transport(d);issue=errors[id]}
     if(!issue&&args.includes(null))issue=bad(component(kind,task)[0]+'还有未满足的输入。',id,true)
     if(!issue){
       const x=paren(a.term),y=b&&paren(b.term)
-      if(kind==='app'){
+      if(kind==='subst'){
+        transport(d)
+        if(!d.motive)errors[id]??=bad('还需要确定等式两端和替换后的目标。',id,true)
+        v.term='Eq.rec (motive := '+(d.motive||'_')+') '+y+' '+x
+      }else if(kind==='split')v.term='And.rec '+y+' '+x
+      else if(kind==='andSwap')v.term='And.intro (And.right '+x+') (And.left '+x+')'
+      else if(kind==='app'){
         if(d.universal)constrain(out,substitute(d.universal.body,d.universal.name,y),id)
         v.term=(a.term.startsWith('fun ')?x:a.term)+' '+y
       }else if(d.local){
         const l=values[d.local]
         v.term='fun ('+l.term+' : '+show(l.ty)+') => '+a.term
       }else{
-        if(kind==='refl')constrain(inputs[0].item,parse(x),id)
+        if(kind==='refl'||kind==='congr')constrain(inputs[0].item,parse(x),id)
         if(d.existential){
           const g=d.existential
           constrain(substitute(g.body,g.name,x),b.ty,id)

@@ -6,10 +6,10 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 4,
-    "title": "量词与等式"
+    "id": 5,
+    "title": "从等式到定理"
   },
-  "title": "等式的传递",
+  "title": "方向不同的等式",
   "encyclopedia": {
     "title": "等式传递性",
     "formula": "Eq.trans h k : x = z",
@@ -68,9 +68,7 @@
         }
       ],
       "components": {
-        "unlock": [
-          "trans"
-        ],
+        "unlock": [],
         "recommended": [
           "symm",
           "trans"
@@ -139,7 +137,7 @@
     }
   ],
   "requires": [
-    "04-04"
+    "05-trans"
   ],
   "teaches": []
 }

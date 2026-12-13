@@ -6,10 +6,10 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 4,
-    "title": "量词与等式"
+    "id": 5,
+    "title": "从等式到定理"
   },
-  "title": "反转等式",
+  "title": "复用对称性",
   "encyclopedia": {
     "title": "等式对称性",
     "formula": "Eq.symm h : y = x",
@@ -80,9 +80,7 @@
         }
       ],
       "components": {
-        "unlock": [
-          "symm"
-        ],
+        "unlock": [],
         "recommended": [
           "refl",
           "symm"
@@ -145,7 +143,7 @@
     }
   ],
   "requires": [
-    "04-03"
+    "05-symm"
   ],
   "teaches": []
 }

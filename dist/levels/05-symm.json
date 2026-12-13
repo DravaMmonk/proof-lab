@@ -1,0 +1,152 @@
+{
+  "version": 2,
+  "id": "05-symm",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "从等式到定理"
+  },
+  "title": "证明对称性",
+  "encyclopedia": {
+    "title": "相等的对称性",
+    "formula": "x = y → y = x",
+    "definition": "关系的对称性是指关系在交换两个参数后仍成立。相等的对称性可以由自反性和等式消去推导。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "命题族中的常量可以和参数碰巧取同一个值。例如，“某人是小林的同学”中，小林这个名字固定不变，变化的是句首的人。",
+      "objective": "证明等式交换两端后仍成立。",
+      "example": "两个位置写着相同的名字，也可以只改变其中一处。",
+      "context": "(A : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "x",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "y",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "h",
+          "type": "x = y",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "y = x"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "a",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "b",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "h",
+              "type": "a = b",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "b = a"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "refl",
+            "id": "p0"
+          },
+          {
+            "kind": "subst",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s2",
+          "p1.1": "p0",
+          "t0.0": "p1"
+        },
+        "pos": {},
+        "uid": 2
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "考虑命题族 t = x，右边的 x 固定。",
+        "先构造 x = x，再沿 h 把左边的 x 换成 y。"
+      ],
+      "outro": "一个关系具有自反性，并不保证它具有对称性。这里还用到了相等所特有的代换能力。",
+      "introHeading": "同一符号的两次出现",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "R t a",
+            "description": "第二项固定"
+          },
+          {
+            "icon": "prop",
+            "label": "R a a",
+            "description": "取 t 为 a"
+          }
+        ],
+        "links": [
+          ""
+        ],
+        "caption": "两个位置写着相同的名字，也可以只改变其中一处。"
+      }
+    }
+  ],
+  "teaches": [],
+  "proves": [
+    "symm"
+  ],
+  "requires": [
+    "05-subst"
+  ]
+}

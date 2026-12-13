@@ -63,7 +63,7 @@ assert.deepEqual(knownAt(3,3),[{kind:'app',reason:''}])
 assert.deepEqual(knownAt(0,3),[])
 assert(knownAt(9,24).find(e=>e.kind==='bind').reason)
 assert(knownAt(8,8).some(e=>e.kind==='bind2'&&!e.reason))
-assert.equal(knownAt(24,24).length,Object.keys(parts).length)
+assert.equal(knownAt(lessons.length-1,lessons.length-1).length,Object.keys(parts).length)
 for(const [i,l] of lessons.entries()){
   const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)
   assert(l.tray.every(k=>available.includes(k)),l.id)
@@ -96,7 +96,7 @@ other.id='05-01'
 const expanded=[...lessons,other]
 for(const [choice] of actions){
   const state=player(),batch=targets(expanded,current,choice)
-  assert.equal(batch.length,choice.endsWith('Chapter')?6:choice==='unlockAll'?26:25)
+  assert.equal(batch.length,choice.endsWith('Chapter')?6:choice==='unlockAll'?expanded.length:lessons.length)
   applyProgress(state,expanded,current,choice)
   applyProgress(state,expanded,current,choice)
   assert.equal(state.open,choice==='unlockAll')
@@ -228,7 +228,7 @@ import {migrateCircuit,restoreBoard} from './dist/progress.js'
 const atNumber=n=>lessons.find(l=>l.number===n)
 const puzzle=(kinds,links={})=>({nodes:kinds.map((kind,i)=>({id:'p'+i,kind})),uid:kinds.length,links,pos:{}})
 assert.deepEqual(atNumber('3-3').features,{})
-assert.deepEqual(atNumber('3-4').features,{metas:true})
+assert.deepEqual(atNumber('3-6').features,{metas:true})
 assert.deepEqual(atNumber('4-3').features,{metas:true,backward:true})
 assert.deepEqual(atNumber('4-4').features,{metas:true,backward:true,scope:true})
 assert(!validate(puzzle(['pair']),atNumber('1-4')))
@@ -267,10 +267,10 @@ r=infer(backwardApp,atNumber('1-4').cases[0])
 assert.equal(r.ports['p0.0'].type,'A → B')
 assert(!r.pass)
 const trans=puzzle(['trans'],{'t0.0':'p0'})
-r=infer(trans,atNumber('4-6').cases[0])
+r=infer(trans,atNumber('5-5').cases[0])
 assert.equal(r.ports['p0.0'].type.split(' = ')[1],r.ports['p0.1'].type.split(' = ')[0])
 trans.links['p0.0']='s0'
-assert.equal(infer(trans,atNumber('4-6').cases[0]).ports['p0.1'].type,'y = z')
+assert.equal(infer(trans,atNumber('5-5').cases[0]).ports['p0.1'].type,'y = z')
 const [explore,scoped]=atNumber('4-4').tasks,sc=scoped.cases[0]
 assert.equal(sc.given.length,0)
 const openScope=puzzle(['bind','refl'],{'t0.0':'p0','p0.0':'p1'})
@@ -327,3 +327,51 @@ assert.equal(previousProof.done.length,1)
 assert(previousProof.taskDone.includes('04-03@scope'))
 assert(previousProof.taskDone.includes('04-03'))
 console.log('Subgoal exercises and full proof checks remain independent.')
+
+import {canEnter} from './dist/progress.js'
+import {derived} from './dist/lessons.js'
+const pathState=player()
+pathState.developer=false
+resumeTasks(pathState,lessons)
+const library=new Set()
+for(const [i,l] of lessons.entries()){
+  assert(canEnter(pathState,lessons,i))
+  for(const t of l.tasks){
+    assert.deepEqual(new Set(t.tools.filter(k=>derived.includes(k))),library,l.number)
+    for(const k of l.rewards)assert(!validate(puzzle([k]),t))
+    if(lessons[i+1])assert(!canEnter(pathState,lessons,i+1))
+    recordTask(pathState,l,i,t,t.config.referenceAnswer)
+  }
+  l.rewards.forEach(k=>library.add(k))
+}
+assert.deepEqual(library,new Set(derived))
+assert(!atNumber('4-4').tasks[0].known.includes('refl'))
+assert(!atNumber('4-4').tasks[0].tools.includes('refl'))
+const oldSave=structuredClone(pathState)
+oldSave.done=oldSave.done.filter(i=>lessons[i].id!=='03-project')
+assert(!canEnter(oldSave,lessons,lessons.length-1))
+assert(canEnter(oldSave,lessons,lessons.indexOf(atNumber('3-3'))))
+assert.throws(()=>course([{...lessons[0].config,tasks:[{...lessons[0].config.tasks[0],components:{unlock:['symm']}}]}]))
+const targetCase=n=>atNumber(n).cases[0],reference=n=>atNumber(n).tasks[0].config.referenceAnswer
+for(const [num,invalid] of [['5-1','S y'],['5-2','y = z'],['5-4','z = x'],['5-6','g x = f y'],['5-7','f z = f x']]){
+  const c=targetCase(num)
+  assert(!infer(reference(num),{...c,goals:[invalid]}).pass,num)
+}
+const before=structuredClone(reference('5-2'))
+delete before.links['p1.1']
+assert.equal(infer(before,targetCase('5-2')).ports['p1.1'].type,'x = x')
+assert(!infer(puzzle(['subst'],{'p0.0':'s1','p0.1':'s0','t0.0':'p0'}),targetCase('5-1')).pass)
+const direct=structuredClone(reference('3-3'))
+direct.links['t0.0']='s1'
+assert(!infer(direct,targetCase('3-3')).pass)
+assert(infer(puzzle(['andSwap'],{'p0.0':'s0','t0.0':'p0'}),{...targetCase('3-4'),goals:['Q ∧ P']}).pass)
+assert.equal(Object.keys(pathState.proofs).length,derived.length)
+resetProgress(pathState,lessons)
+assert.deepEqual(pathState.proofs,{})
+console.log('Proof rewards, prior saves, rule provenance, projection scope and substitution direction passed.')
+const primitive=structuredClone(reference('5-1'))
+delete primitive.links['t0.0']
+assert.equal(infer(primitive,targetCase('5-1')).values.p0.type,'P y')
+const wrongDomain=structuredClone(targetCase('5-7'))
+wrongDomain.given[0].type='Bool → B'
+assert(!infer(reference('5-7'),wrongDomain).pass)

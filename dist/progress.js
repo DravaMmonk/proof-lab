@@ -27,13 +27,23 @@ export function resumeTasks(state,lessons){
   })
   state.retained=[...retained]
 }
-export function recordTask(state,level,index,task){
+export function recordTask(state,level,index,task,board){
   const key=taskKey(level,task)
   state.taskDone??=[]
+  if(board&&level.rewards.length){
+    state.proofs??={}
+    state.proofs[key]=structuredClone(board)
+  }
   if(!state.taskDone.includes(key))state.taskDone.push(key)
   if(!state.done.includes(index)&&level.tasks.every(t=>solved(state,level,t)))state.done.push(index)
 }
 export const hasGrant=(state,level)=>state.developer&&(state.open||state.grants.includes(level.id))
+// Stable IDs preserve old completions. Newly inserted prerequisites must still
+// be discharged before an old save can use the corresponding theorem.
+export function canEnter(state,lessons,i){
+  const l=lessons[i]
+  return !!l&&(hasGrant(state,l)||l.ancestors.every(j=>state.done.includes(j)))
+}
 export function taskStatus(state,level,index,available){
   if(solved(state,level,level.tasks[index]))return 'done'
   return available&&(hasGrant(state,level)||level.tasks.slice(0,index).every(t=>solved(state,level,t)))?'ready':'locked'
@@ -79,7 +89,7 @@ export function applyProgress(state,lessons,current,choice){
         while(group.saves.some(s=>s.name===name))name='参考答案 '+index++
         group.index=group.saves.push({name,reference:true,board:structuredClone(answer)})-1
       }else group.index=existing
-      recordTask(state,l,lessons.indexOf(l),task)
+      recordTask(state,l,lessons.indexOf(l),task,answer)
     }
   }
   return selected.length
@@ -87,7 +97,7 @@ export function applyProgress(state,lessons,current,choice){
 
 // Completed reference slots are retained, but a fresh run opens a personal board.
 export function resetProgress(state,lessons){
-  Object.assign(state,{done:[],taskDone:[],taskAt:{},retained:[],grants:[],open:false})
+  Object.assign(state,{done:[],taskDone:[],taskAt:{},proofs:{},retained:[],grants:[],open:false})
   for(const level of lessons)for(const task of level.tasks){
     const group=state.sets[taskKey(level,task)]
     if(!group?.saves[group.index]?.reference)continue

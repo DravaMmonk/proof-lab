@@ -12,6 +12,8 @@
   "02-05.json",
   "02-06.json",
   "03-01.json",
+  "03-elim.json",
+  "03-project.json",
   "03-02.json",
   "03-03.json",
   "03-04.json",
@@ -21,7 +23,12 @@
   "04-02.json",
   "04-03-reverse.json",
   "04-03.json",
+  "04-06.json",
+  "05-subst.json",
+  "05-symm.json",
   "04-04.json",
+  "05-trans.json",
   "04-05.json",
-  "04-06.json"
+  "05-congr.json",
+  "05-chain.json"
 ]

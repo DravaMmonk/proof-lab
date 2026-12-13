@@ -1,0 +1,165 @@
+{
+  "version": 2,
+  "id": "05-congr",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "从等式到定理"
+  },
+  "title": "证明函数保等",
+  "encyclopedia": {
+    "title": "函数保等性",
+    "formula": "x = y → f x = f y",
+    "definition": "同一函数把相等的输入映到相等的输出。反方向需要额外条件，例如函数为单射。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "一本书可以有不同的称呼。统计一本书有多少页时，页数只取决于书本身。函数也具有这样的性质，即使输入和输出属于完全不同的类型。",
+      "objective": "证明函数在相等输入上的输出相等。",
+      "example": "一个值可以有多种表达方式。",
+      "context": "(A B : Type) (y : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "A → B",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "x",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "h",
+          "type": "x = y",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "f x = f y"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Type) (b : A)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "g",
+              "type": "A → B",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "a",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "h",
+              "type": "a = b",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "g a = g b"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "refl",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          },
+          {
+            "kind": "refl",
+            "id": "p1"
+          },
+          {
+            "kind": "subst",
+            "id": "p2"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "p1.0": "p0",
+          "p2.0": "s2",
+          "p2.1": "p1",
+          "t0.0": "p2"
+        },
+        "pos": {},
+        "uid": 3
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "函数应用的结果也能交给自反性。",
+        "从 f x = f x 出发，只替换右边函数的参数。"
+      ],
+      "outro": "相同的输出未必来自相同的输入。常值函数把所有输入都映射到同一个值。",
+      "introHeading": "函数的输入与输出",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "A",
+            "description": "输入类型"
+          },
+          {
+            "icon": "app",
+            "label": "f : A → B",
+            "description": "函数"
+          },
+          {
+            "icon": "type",
+            "label": "B",
+            "description": "输出类型"
+          }
+        ],
+        "links": [
+          "",
+          ""
+        ],
+        "caption": "一个值可以有多种表达方式。"
+      }
+    }
+  ],
+  "teaches": [],
+  "proves": [
+    "congr"
+  ],
+  "requires": [
+    "04-05"
+  ]
+}

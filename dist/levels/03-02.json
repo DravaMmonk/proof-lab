@@ -11,7 +11,7 @@
   },
   "title": "分开证据",
   "encyclopedia": {
-    "title": "合取消去",
+    "title": "投影的复用",
     "formula": "And.left h : P　　And.right h : Q",
     "definition": "合取有两条投影规则。给定 h : P ∧ Q，左投影得到 P 的证明，右投影得到 Q 的证明。投影不消耗原假设。"
   },
@@ -64,10 +64,7 @@
         }
       ],
       "components": {
-        "unlock": [
-          "left",
-          "right"
-        ],
+        "unlock": [],
         "recommended": [
           "left",
           "right"
@@ -136,7 +133,7 @@
     }
   ],
   "requires": [
-    "03-01"
+    "03-project"
   ],
   "teaches": []
 }

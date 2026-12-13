@@ -1,0 +1,140 @@
+{
+  "version": 2,
+  "id": "03-elim",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "逻辑构造"
+  },
+  "title": "打开合取",
+  "encyclopedia": {
+    "title": "合取消去",
+    "formula": "And.rec k h : R",
+    "definition": "合取的消去规则允许用一条同时接收两个分量的规则处理合取。这里仅讨论结论不依赖具体证明项的情形。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "归纳类型的消去规则说明，拿到一个构造好的值以后，可以怎样使用其中的材料。合取只有一种构造方式，因此只需说明同时拿到两份证据时，结论为何成立。",
+      "objective": "证明目标命题成立。",
+      "example": "引入规定如何构造，消去规定如何使用。",
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "P ∧ Q",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "P → Q → R",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "R"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B C : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "A ∧ B",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "k",
+              "type": "A → B → C",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "C"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "split"
+        ],
+        "recommended": [
+          "split",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "split",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "pos": {},
+        "uid": 1
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "观察哪条规则可以同时接收两份证据。",
+        "合取消去的左端接合取，右端接处理规则。"
+      ],
+      "outro": "合取消去允许结论 R 是任意命题，包括原先的 P 或 Q。",
+      "introHeading": "怎样使用构造出的值",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "P ∧ Q",
+            "description": "整体"
+          },
+          {
+            "icon": "split",
+            "label": "P → Q → R",
+            "description": "处理规则"
+          },
+          {
+            "icon": "proof",
+            "label": "R",
+            "description": "结论"
+          }
+        ],
+        "links": [
+          "",
+          ""
+        ],
+        "caption": "引入规定如何构造，消去规定如何使用。"
+      }
+    }
+  ],
+  "teaches": [],
+  "requires": [
+    "03-01"
+  ]
+}

@@ -1,4 +1,10 @@
+// A derived part can enter the catalog only through a predecessor's proof.
+export const derived=['left','right','andSwap','symm','trans','congr']
 export const parts = {
+  split: ['合取消去','lilac','split',['合取','处理规则'],'给定 P ∧ Q 的证据和一条 P → Q → R 的规则，拆开这份合取并把两份证据交给规则，得到 R。','And.rec k h'],
+  andSwap: ['交换合取','mint','swap',['合取'],'将 P ∧ Q 的证明转换成 Q ∧ P 的证明。','And.intro h.right h.left'],
+  subst: ['等式消去','gold','subst',['等式','原证明'],'给定 h : x = y，可以把关于 x 的证明迁移到 y。目标决定变化的位置，同一对象在别处可以保持不变。','x = y → P x → P y'],
+  congr: ['函数保等','berry','congr',['函数','等式'],'把同一个函数作用到等式两端。函数不必可逆。','congrArg f h'],
   app: ['函数应用','sand','apply',['函数','参数'],'把 f : A → B 和 a : A 接进来，输出 f a : B。函数本身也是一个项。','f a'],
   bind: ['函数抽象','sky','lambda',['函数体'],'用指定的局部变量构造函数。把结果接入函数体，输出的函数就不再依赖这个局部变量。','fun x => t'],
   pair: ['合取引入','mint','join',['左证据','右证据'],'分别证明 P 和 Q，就能组成 P ∧ Q 的证明。顺序会影响类型。','And.intro hp hq'],
@@ -6,7 +12,7 @@ export const parts = {
   right: ['取右','lilac','right',['合取'],'从 P ∧ Q 的证明里取出 Q 的证明。','And.right h'],
   inl: ['左引入','gold','left',['左证据'],'用 P 的证明构造 P ∨ Q 的证明。先留出 ?Q，接线后由接收端推断右侧命题。','Or.inl hp'],
   inr: ['右引入','berry','right',['右证据'],'用 Q 的证明构造 P ∨ Q 的证明。先留出 ?P，接线后由接收端推断左侧命题。','Or.inr hq'],
-  refl: ['自反性','lilac','eq',['项'],'同一个项与它自身相等。给出 x，得到 x = x 的证明。','Eq.refl x'],
+  refl: ['自反性','lilac','eq',['项'],'这是等式定义中唯一的构造器。给出 x，得到 x = x 的证明。','Eq.refl x'],
   symm: ['对称性','sky','swap',['等式'],'把 x = y 的证明反转为 y = x 的证明。','Eq.symm h'],
   trans: ['传递性','mint','chain',['第一式','第二式'],'第一式的右端要与第二式的左端一致。由 x = y 和 y = z 得到 x = z。','Eq.trans h₁ h₂'],
   witness: ['存在引入','gold','exists',['见证','证据'],'给出具体的 x : A 和 P x 的证明，得到 ∃ x : A, P x 的证明。','Exists.intro x hx']
@@ -98,13 +104,20 @@ export function course(configs){
     if(!Array.isArray(requirements)||requirements.some(k=>!byId.has(k)))throw Error('前置关卡缺失或顺序错误 '+l.id)
     l.requires=requirements.map(k=>byId.get(k))
     const deps=l.requires.map(j=>lessons[j])
-    const known=[...new Set([...deps.flatMap(d=>d.known),...l.unlock])]
+    l.ancestors=[...new Set(deps.flatMap(d=>[...d.ancestors,byId.get(d.id)]))]
+    const inherited=[...new Set(deps.flatMap(d=>[...d.known,...d.rewards]))]
+    l.rewards=l.config.proves||[]
+    if(l.unlock.some(k=>derived.includes(k))||l.rewards.some(k=>!derived.includes(k)||inherited.includes(k))||
+      (l.rewards.length&&l.tasks.some(t=>t.config.assessment==='subgoals')))throw Error('定理来源无效 '+l.id)
+    const known=[...new Set([...inherited,...l.unlock])]
     const features=Object.assign({},...deps.map(d=>d.features))
     for(const name of l.config.teaches||[])features[name]=true
+    const introduced=new Set(inherited)
     for(const t of l.tasks){
+      for(const k of t.unlock)introduced.add(k)
       t.features=features
-      t.known=known
-      t.tools=t.tools.filter(k=>known.includes(family(k))&&(k!=='bind'||features.scope))
+      t.known=[...introduced]
+      t.tools=t.tools.filter(k=>introduced.has(family(k))&&(k!=='bind'||features.scope))
       if(t.tray.some(k=>!t.tools.includes(k)))throw Error('推荐元件尚未引入 '+l.id)
       for(const c of t.cases)c.features=features
     }

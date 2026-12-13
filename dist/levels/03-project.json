@@ -1,0 +1,290 @@
+{
+  "version": 2,
+  "id": "03-project",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "逻辑构造"
+  },
+  "title": "推导合取投影",
+  "encyclopedia": {
+    "title": "合取投影的构造",
+    "formula": "P ∧ Q → P    P ∧ Q → Q",
+    "definition": "投影只保留合取的一个分量。可以将返回某一个参数的二元函数交给合取消去规则，从而定义这两个投影。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "一个收下两份材料的函数，返回值可能只依赖其中一份。紫色的 u 和 v 是暂时的假设，各自只在相应抽象的函数体内有效。",
+      "objective": "证明合取的左侧命题。",
+      "example": "最外层函数返回的仍是一个函数。",
+      "context": "(P Q : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "P ∧ Q",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "u",
+          "type": "P",
+          "role": "local"
+        },
+        {
+          "id": "s2",
+          "term": "v",
+          "type": "Q",
+          "role": "local"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "A ∧ B",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "u",
+              "type": "A",
+              "role": "local"
+            },
+            {
+              "id": "s2",
+              "term": "v",
+              "type": "B",
+              "role": "local"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "A"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind1",
+          "bind2",
+          "split"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "bind2",
+            "id": "p0"
+          },
+          {
+            "kind": "bind1",
+            "id": "p1"
+          },
+          {
+            "kind": "split",
+            "id": "p2"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "p0",
+          "p2.0": "s0",
+          "p2.1": "p1",
+          "t0.0": "p2"
+        },
+        "pos": {},
+        "uid": 3
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "需要一条依次接收 u、v 的规则，返回 u。",
+        "把 u 接入抽象 v，再接入抽象 u。用所得函数和 h 做合取消去。"
+      ],
+      "outro": "投影可以由更一般的消去规则构造。只要返回值类型允许，函数就可以忽略某个参数。",
+      "introHeading": "函数可以忽略参数",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "A → B → C",
+            "description": "二元函数"
+          },
+          {
+            "icon": "bind",
+            "label": "A → (B → C)",
+            "description": "右结合"
+          }
+        ],
+        "links": [
+          ""
+        ],
+        "caption": "最外层函数返回的仍是一个函数。"
+      }
+    },
+    {
+      "taskId": "right",
+      "intro": "一对证据有先后次序。即使两份证据恰好具有相同的类型，它们在构造器中仍然占据不同的位置。",
+      "objective": "证明合取的右侧命题。",
+      "example": "最外层函数返回的仍是一个函数。",
+      "context": "(P Q : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "P ∧ Q",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "u",
+          "type": "P",
+          "role": "local"
+        },
+        {
+          "id": "s2",
+          "term": "v",
+          "type": "Q",
+          "role": "local"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "A ∧ B",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "u",
+              "type": "A",
+              "role": "local"
+            },
+            {
+              "id": "s2",
+              "term": "v",
+              "type": "B",
+              "role": "local"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "B"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind1",
+          "bind2",
+          "split"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "bind2",
+            "id": "p0"
+          },
+          {
+            "kind": "bind1",
+            "id": "p1"
+          },
+          {
+            "kind": "split",
+            "id": "p2"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "p0",
+          "p2.0": "s0",
+          "p2.1": "p1",
+          "t0.0": "p2"
+        },
+        "pos": {},
+        "uid": 3
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "这次处理规则需要返回第二个参数。",
+        "把 v 接入抽象 v，再接入抽象 u。将这个函数交给合取消去。"
+      ],
+      "outro": "投影可以反复使用，同一份合取证据能同时支持多个结论。",
+      "introHeading": "两个位置的区别",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "A → B → C",
+            "description": "二元函数"
+          },
+          {
+            "icon": "bind",
+            "label": "A → (B → C)",
+            "description": "右结合"
+          }
+        ],
+        "links": [
+          ""
+        ],
+        "caption": "最外层函数返回的仍是一个函数。"
+      }
+    }
+  ],
+  "teaches": [],
+  "proves": [
+    "left",
+    "right"
+  ],
+  "requires": [
+    "03-elim"
+  ]
+}

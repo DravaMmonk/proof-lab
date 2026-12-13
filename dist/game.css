@@ -776,3 +776,15 @@ textarea{height:144px;font-family:var(--mono)}
 .game .kit-board .scope-owner .node-head,.game .kit-board .scope-local .terminal-text{color:var(--dev-fg)}
 .game .kit-board .scope-owner .node-head{background:var(--dev-bg);padding:2px 8px;border-radius:8px}
 .game .kit-board .scope-body:not(.selected):not(.error){outline:2px dashed var(--dev-edge);outline-offset:3px}
+
+/* Proof lineage stays inside the component sheet. */
+.earned,.origin{color:var(--play-link);font-size:.88rem;font-weight:700;margin-top:10px}
+.earned{background:var(--play-mint);border-radius:12px;text-align:center;padding:10px}
+details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.origin summary{cursor:pointer;display:list-item;line-height:1.55}
+.origin[open]>summary{margin-bottom:10px}
+.origin ol{margin:5px 0 10px;padding-left:1.5rem;font-weight:400;color:var(--play-ink)}
+.origin li{padding:3px 0}
+.origin code,.picker .origin code{display:inline;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
+.dependency{border-left:2px solid currentColor;padding-left:9px;margin-top:12px;color:var(--play-ink)}
+.dependency .origin{margin-top:2px}

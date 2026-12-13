@@ -1,4 +1,4 @@
-import {restoreBoard,migrateCircuit,resetProgress,hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
+import {canEnter,restoreBoard,migrateCircuit,resetProgress,hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
 import {watchLayout} from './viewport.js'
 import {loadCourse,inventory,component,componentLabels,parts,findEntries} from './lessons.js'
 import {escapesScope,localId,starter,assess,loop,validate} from './proof.js'
@@ -57,9 +57,9 @@ function toast(t){
   $('announcement').textContent=t
   flashTimer=setTimeout(()=>el.textContent='',3100)
 }
-const unlocked=i=>!!lessons[i]&&(data.retained.includes(lessons[i].id)||data.done.includes(i)||
-  lessons[i].requires.every(j=>data.done.includes(j))||hasGrant(data,lessons[i]))
-if(!unlocked(at))at=0
+const unlocked=i=>canEnter(data,lessons,i)
+const nextOpen=()=>Math.max(0,lessons.findIndex((_,i)=>unlocked(i)&&!data.done.includes(i)))
+if(!unlocked(at))at=nextOpen()
 const available=()=>inventory(lessons,lesson)
 const canPlace=k=>available().some(item=>item.kind===k&&!item.reason)
 const hasCatalog=()=>available().length>0
@@ -634,7 +634,7 @@ function finish(){
     $('announcement').textContent='验证未通过，可打开 Lean 代码查看详情。'
     cue('miss')
   }else{
-    recordTask(data,lessons[at],at,lesson)
+    recordTask(data,lessons[at],at,lesson,board)
     save();render(true);cue('win');summary()
   }
 }
@@ -658,9 +658,12 @@ const primary=(act,s,i='')=>textBtn(act,s,i,'btn is-primary')
 function summary(){
   const last=at===lessons.length-1,done=data.done.length===lessons.length
   const res=report[tab]
+  const earned=lessons[at].rewards
+  const prize=earned.length&&!hasNextTask()&&data.done.includes(at)?
+    '<div class="earned">后续关卡可用 · '+earned.map(k=>esc(parts[k][0])).join('、')+'</div>':''
   const codeBlock=res.judgments?'<pre>'+esc(res.judgments.join('\n'))+'</pre>':'<pre>'+esc(res.code)+'</pre>'
   dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
-    codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
+    prize+codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
 const progress=(start=0,n=lessons.length)=>data.done.filter(i=>i>=start&&i<start+n).length
 function taskMarks(l,i){
@@ -718,7 +721,7 @@ function showAbout(){
   d.addEventListener('close',()=>{
     if(!sequence.close(closedAt??performance.now()))return
     setDeveloper(!data.developer)
-    if(!unlocked(at))go(0)
+    if(!unlocked(at))go(nextOpen())
     else if(taskStatus(data,lessons[at],taskIndex,true)==='locked')go(at,false,0)
   },{once:true})
 }
@@ -760,7 +763,7 @@ function confirmProgress(){
   }catch(e){d.querySelector('.form-error').textContent=e.message}
 }
 function locked(i){
-  const previous=lessons[i].requires.find(j=>!data.done.includes(j))??i-1
+  const previous=lessons[i].ancestors.find(j=>!data.done.includes(j))??i-1
   dialog('关卡尚未解锁','<p>进入「'+esc(lessons[i].name)+'」之前，先通过 '+number(previous)+'「'+esc(lessons[previous].name)+'」。</p>'+
     actionBar(textBtn('close','返回'),primary('continue','继续挑战')))
 }
@@ -914,6 +917,37 @@ function drawCatalog(d,compact){
   d.querySelector('.picker-tip').innerHTML='点击放置，长按查看详情。'+restriction()
   if(d.currentKind)inspectPart(d,d.currentKind)
 }
+function origin(kind,limit=at){
+  const k=kind.replace(/^bind\d+$/,'bind')
+  const i=lessons.findIndex((l,j)=>j<=limit&&(l.rewards.includes(k)||l.unlock.includes(k)))
+  if(i<0)return ''
+  const level=lessons[i],derived=level.rewards.includes(k)
+  const category=derived?'已证定理':['bind','app'].includes(k)?'语言规则':['split','subst'].includes(k)?'消去规则':'构造器'
+  const source=level.number+' '+esc(level.name)
+  if(!derived)return '<div class="origin">'+category+' · '+source+'</div>'
+  if(!data.done.includes(i))return '<div class="origin">开发者预览 · 待证明于 '+source+'</div>'
+  const t=level.tasks[level.rewards.indexOf(k)]||level.tasks[0]
+  const key=taskKey(level,t)
+  const saved=data.proofs?.[key]||data.sets[key]?.saves.find(s=>validate(s.board,t)&&t.cases.every(c=>assess(s.board,c).pass))?.board
+  const b=saved&&validate(saved,t)&&t.cases.every(c=>assess(saved,c).pass)?saved:t.config.referenceAnswer
+  const c=t.cases[0],result=assess(b,c),names=componentLabels(b.nodes,c)
+  const steps=[],used=new Set(),visited=new Set()
+  function follow(id){
+    if(!id||visited.has(id))return
+    visited.add(id)
+    const n=b.nodes.find(x=>x.id===id)
+    if(!n)return
+    const inputs=component(n.kind,c)[3].map((_,a)=>b.links[id+'.'+a])
+    inputs.forEach(follow)
+    const label=x=>esc(names.get(x)||result.values[x]?.term||'')
+    steps.push('<li>'+inputs.map(label).join('、')+' → <b>'+label(id)+'</b> · '+code(result.values[id].type)+'</li>')
+    used.add(n.kind.replace(/^bind\d+$/,'bind'))
+  }
+  c.goals.forEach((_,j)=>follow(b.links['t'+j+'.0']))
+  return '<details class="origin"><summary>'+category+' · '+source+'</summary>'+
+    '<small>'+(b===saved?'通关线路':'参考线路')+'</small><ol>'+steps.join('')+'</ol>'+code(result.code)+
+    [...used].map(u=>'<div class="dependency"><strong>'+esc(parts[u][0])+'</strong>'+origin(u,i-1)+'</div>').join('')+'</details>'
+}
 function inspectPart(d,k){
   const def=component(k,task),reason=available().find(x=>x.kind===k)?.reason
   d.currentKind=k
@@ -921,7 +955,8 @@ function inspectPart(d,k){
   panel.hidden=false
   panel.innerHTML='<header>'+partArt(def)+'<h2>'+esc(def[0])+'</h2>'+btn('close','关闭详情','close','dialog-back')+
     '</header><div class="part-copy">'+code(def[5])+'<p>'+esc(def[4])+'</p>'+
-    (reason?'<p class="part-reason">'+esc(reason)+'</p>':'')+'</div>'
+    origin(k)+(reason?'<p class="part-reason">'+esc(reason)+'</p>':'')+'</div>'
+  panel.scrollTop=0
   const tip=d.querySelector('.picker-tip')
   if(tip)tip.innerHTML='点击其他元件切换详情。'+restriction()
   for(const el of all('[data-choice]',d))el.setAttribute('aria-pressed',String(el.dataset.choice===k))
@@ -962,7 +997,7 @@ function detail(k){
     return '<p>'+(p.filled?'已有':'待满足')+' '+code(p.name+' : '+p.type)+'</p>'
   }).join(''):''
   dialog(esc(labels.get(sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
-    premises+(v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(phone?' bottom-sheet':''))
+    origin(k)+premises+(v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(phone?' bottom-sheet':''))
 }
 function slots(){
   dialog('我的方案','<div class="stack">'+group.saves.map((s,i)=>textBtn('slot:'+i,s.name,i===group.index?'check':'file','btn','aria-pressed="'+(i===group.index)+'"')).join('')+
