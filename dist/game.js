@@ -445,7 +445,7 @@ function refresh(){
   if(!node||moveTarget!==sel)moveTarget=null
   $('board').classList.toggle('placing',!!moveTarget)
   $('selection').innerHTML=port?'<div class="choice"><span>'+esc(portName(port))+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>':
-    node?'<div class="choice"><b>'+esc(labels.get(sel))+'</b>'+textBtn('inspect','详情','info','')+textBtn('move','移动','move','','aria-pressed="'+!!moveTarget+'"')+(lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>':''
+    node?'<div class="choice inspect-choice">'+textBtn('inspect','详情','info','')+'</div><div class="choice"><b>'+esc(labels.get(sel))+'</b>'+textBtn('move','移动','move','','aria-pressed="'+!!moveTarget+'"')+(lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>':''
 }
 // The workspace stays full-size. Measure only the overlays that sit below
 // the selected component's actions, including safe-area padding and wrapping.
@@ -453,7 +453,7 @@ const selectionInsets=new ResizeObserver(()=>{
   if(!lesson||$('screen-notice').open)return
   const pane=$('selection').parentElement
   const work=pane.getBoundingClientRect()
-  const run=$('monitor').querySelector('[data-do=submit],[data-do=summary]')
+  const run=$('monitor').querySelector('.task-controls')
   if(!run)return
   const anchor=run.getBoundingClientRect()
   let top=Math.min(work.bottom,anchor.top)
