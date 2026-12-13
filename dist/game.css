@@ -891,3 +891,70 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 .plan-step strong{flex:1;min-width:9em}
 .plan-step strong small{margin-top:3px;color:var(--dev-fg)}
 .plan .plan-layout nav button{flex-shrink:0}
+
+/* Design handbook */
+.plan-layout nav strong{letter-spacing:.08em;color:var(--dev-fg)}
+.plan-layout nav strong:first-child{margin-top:0}
+.plan-layout nav strong:not(:first-child){padding-top:14px;border-top:var(--thin)}
+.plan .plan-layout nav button{font-size:.94rem;padding:9px 10px;min-height:40px}
+.plan .plan-layout main:focus{outline:none}
+.plan .plan-layout main:focus-visible{outline:2px solid var(--play-link);outline-offset:-3px}
+.plan .gd{padding-block:22px;line-height:1.85}
+.plan .gd p{font-size:1rem;color:inherit;font-weight:400;line-height:1.8}
+.plan .gd h3{line-height:1.5;text-wrap:balance;margin-bottom:10px}
+.plan .gd-heading>small,.plan .gd-cover>small{font-weight:700;font-size:.84rem;letter-spacing:.055em;color:var(--dev-fg);margin:0 0 6px}
+.plan .gd-heading h3,.plan .gd-cover h3{font-size:clamp(1.25rem,2vw,1.58rem);line-height:1.4}
+.plan article.gd-cover{padding:22px 24px;border-radius:16px;background:var(--play-mint);border:0}
+.plan .gd-cover>small,.plan .gd-cover h3{color:var(--play-link)}
+.plan .gd-cover h3{font-size:1.65rem}
+.plan .gd-cover p:first-of-type{font-weight:700}
+.plan .gd-cover p+p{margin-top:8px;font-size:.95rem}
+.plan .gd-steps{margin:10px 0 0;padding:0;list-style:none;counter-reset:handbook}
+.plan .gd-steps li{counter-increment:handbook;position:relative;padding:0 0 16px 43px}
+.plan .gd-steps li:last-child{padding-bottom:0}
+.plan .gd-steps li:before{content:counter(handbook,decimal-leading-zero);position:absolute;left:0;top:0;display:grid;place-items:center;width:32px;height:28px;border-radius:8px;background:var(--dev-bg);color:var(--dev-fg);font:700 .85rem var(--mono)}
+.plan .gd-steps li>b{display:block;color:var(--play-link)}
+.plan .gd-steps+p{margin-top:14px}
+.plan .gd-note{margin-top:14px;padding:10px 14px;border-left:3px solid var(--dev-edge);background:color-mix(in srgb,var(--dev-bg) 55%,var(--play-panel));border-radius:0 10px 10px 0;font-size:.96rem}
+.plan .gd-note>b{color:var(--dev-fg);display:block}
+.plan .gd-priority h3{display:flex;align-items:baseline;gap:10px}
+.plan .gd-priority h3 span{flex:none;padding:4px 9px;font:700 1rem var(--mono);border-radius:6px;background:var(--dev-bg);color:var(--dev-fg)}
+.plan .gd-priority:first-of-type h3 span,.plan .gd-heading+.gd-priority h3 span{background:var(--play-gold);color:var(--play-on-gold)}
+.plan .gd-field{padding:12px 0;border-bottom:var(--thin)}
+.plan .gd-field:last-child{border:none;padding-bottom:0}
+.plan .gd-field code{font-size:.85rem;color:var(--dev-fg)}
+.plan .gd-formula{font-family:var(--mono);font-size:.95rem;line-height:1.95;color:var(--play-link);font-weight:650;background:var(--play-mint);padding:12px 15px;margin:12px 0;border-radius:10px}
+.plan .gd-figure{margin:16px auto;padding:14px 16px;border-radius:16px;border:var(--thin);text-align:center;background:color-mix(in srgb,var(--play-mint) 30%,var(--play-panel))}
+.gd-figure [role=group]{display:flex;max-width:310px;margin:auto;background:var(--play-panel);border:var(--thin);border-radius:12px;padding:3px}
+.plan .gd-figure button{flex:1;text-align:center;min-height:40px}
+.plan .gd-figure button[aria-pressed=true]{color:var(--play-panel);background:var(--play-link)}
+.gd-preview svg{width:100%;max-width:310px;margin:12px auto 6px;font-size:14px;font-family:var(--mono)}
+.gd-preview text{text-anchor:middle;fill:var(--play-ink);font-weight:650}
+.gd-used rect{fill:var(--play-mint);stroke:var(--play-link);stroke-width:1.8}
+.gd-free rect{fill:var(--play-panel);stroke:var(--muted);stroke-dasharray:4 4}
+.gd-preview path{stroke:var(--play-link);fill:none;stroke-width:3;stroke-linecap:round}
+.gd-equation{font:600 .93rem/1.7 var(--mono);overflow-wrap:normal}
+.gd-equation b{color:var(--dev-fg);background:var(--dev-bg);padding:1px 3px;border-radius:4px}
+.plan .gd-preview p{margin:8px auto 0;max-width:29em;font-size:.92rem;text-align:left}
+.plan .gd-checks label{display:flex;gap:12px;padding:10px 0;align-items:flex-start;cursor:pointer;font-weight:400;line-height:1.65;min-height:44px}
+.plan .gd-checks input[type=checkbox]{width:20px;height:20px;flex:none;margin:3px 0 0;padding:0;accent-color:var(--play-link);cursor:pointer}
+.plan .gd-checks input:checked+span{color:var(--play-link)}
+.plan .gd-verdict output{display:block}
+.plan .gd-verdict button{background:var(--dev-bg);color:var(--dev-fg);width:auto}
+.plan section article.gd>button{margin-top:8px;padding:8px 0;display:flex;justify-content:space-between;gap:8px}
+.plan section article.gd>button span{font-size:1.4rem;line-height:1}
+.plan section article.gd>button:hover{padding-inline:8px}
+.plan .gd-footer{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.plan .gd-footer button:last-child{background:var(--play-mint)}
+.plan .gd summary{min-height:42px}
+@media(max-width:740px){
+  :root dialog.play-dialog.plan{width:min(100vw,600px);max-height:96dvh}
+  .plan>div{height:94dvh}
+  .plan .gd{padding-block:17px}
+  .plan article.gd-cover{padding:14px 16px}
+  .plan .gd-figure{padding:10px}
+  .plan .gd-steps li{padding-left:38px}
+  .plan .gd-formula{padding:10px;font-size:.9rem}
+  .plan .gd-footer button{font-size:.9rem;padding:9px 6px}
+  .plan-bar select{font-size:16px}
+}

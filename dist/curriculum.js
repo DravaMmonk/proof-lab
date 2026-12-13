@@ -1,3 +1,4 @@
+import {guidePages,guideKeys,projection,syncReview} from './design-guide.js'
 // Series header, goal, milestones, then bilingual chapters and their topics.
 export const series=`数学基础|Foundations
 掌握形式化语言的基本规则，建立数学推理的基础。
@@ -211,7 +212,15 @@ const progression=blocks([
 ])
 
 const topics=[['语言与教学',language],['元件来源',origins],['自动化路线',automation],['00　证明工坊',workshop]]
-const allChapters=14+topics.length
+const guideStart=14+topics.length
+const allChapters=guideStart+guideKeys.length
+export function directory(){
+  return [
+    ['设计指南',guideKeys.map((_,i)=>guideStart+i)],
+    ['课程规划',[0,allChapters,10,11,12,...topics.map((_,i)=>14+i),13]],
+    ['数学系列',series.map(s=>s.id)]
+  ]
+}
 export function pages(lessons){
   const count=series.reduce((n,s)=>n+s.chapters.length,0)
   const optional=lessons.filter(l=>l.optional).length
@@ -222,7 +231,7 @@ export function pages(lessons){
     group('开发范围',row('当前版本',live.size+' 章 · '+(lessons.length-optional)+' 个主线关 · '+optional+' 个挑战关。上线关卡按当前配置统计，章节中的知识点为规划范围。')+
       row('建议 MVP','数学基础、算术与初等数论的基础章节。首个大型 Boss 为素数无穷定理。')+
       row('规划状态','初稿汇总为 65 章，实际列出 62 章。数学基础新增两章后共 '+count+' 章。证明工坊独立于九个系列。后续根据证明内核的表达能力、数学库规模、学习成本和真实证明依赖调整。'))+
-    group('近期优先事项',list(['补齐命题逻辑、量词和等式的基础证明。','引入自定义定义与定理封装，记录元件来源。','验证每条主线路径都能跳过挑战，允许多种证明。','逐步开放自动化和证明工坊。']))+
+    group('近期开发顺序',list(['先验证现有证明判定、存档与两条通关路径，修复影响公平的问题。','用无讲解试玩复查前五章，打磨关键谜题与提示，合并重复操作。','补齐命题逻辑、量词和等式的基础证明，安排跨章复用。','引入自定义定义与定理封装，记录来源，逐步开放自动化和证明工坊。']))+
     group('专题规划',topics.map(([title],i)=>jump(14+i,title+'　›')).join(''))+
     group('主线系列',series.map(s=>jump(s.id,pad(s.id)+'　'+s.title+'　·　'+s.chapters.length+' 章')).join(''))
   const milestones=group('主线里程碑','<p>编号表示建议学习顺序。主线核心按当前设想标注，实际前置取决于证明路线。扩展挑战和独立分支可以跳过。点击系列名称查看章节。</p>')+
@@ -235,7 +244,7 @@ export function pages(lessons){
     group('关卡类型',[
     ['定义 · Definition','定义数学对象。'],['证明 · Proof','完成形式化证明。'],['构造 · Construction','构造满足指定性质的数学对象。'],['反例 · Counterexample','寻找反例并证伪命题。'],['编程 · Programming','编写算法并证明其性质。'],['自动化 · Automation','构建 tactic、证明生成器或自动求解器。'],['综合挑战 · Boss','综合运用此前知识解决重大数学问题。']].map(x=>row(...x)).join(''))+
     group('成长与复用','玩家的成长体现在数学知识、抽象能力与证明自动化能力的积累。已证明的定理、构造的对象和编写的工具将进入数学库，在后续系列和章节中复用。挑战奖励可提供其他解法，主线始终保留无需这些奖励的通关路径。')
-  return [['总览',overview],...series.map(s=>{
+  return [['课程总览',overview],...series.map(s=>{
     const head=group(pad(s.id)+'　'+s.title+' <small>'+s.en+'</small>',s.goal+(s.id===9?'<p>'+research+'</p>':''))
     const chapters=s.chapters.map((c,i)=>{
       const levels=lessons.filter(l=>(l.config.series?.id??1)===s.id&&l.chapter.id===i+1)
@@ -244,30 +253,50 @@ export function pages(lessons){
         (levels.length?'<p>现有关卡 · '+levels.map(l=>l.number+' '+l.name+(l.optional?' ★':'')).join('、')+'</p>':'')+'<strong class="plan-label">规划知识点</strong>'+list(c.topics)+'</details></article>'
     }).join('')
     return [pad(s.id)+'　'+s.title,head+chapters+group('系列里程碑',list(s.awards))]
-  }),['主线里程碑',milestones],['系列依赖',design],['设计原则',rules+progression],['扩展系列',group('后续扩展','以下专题独立于黎曼猜想主线，可用于后续战役。开放问题或尚未核验的证明声明只作为研究挑战。')+extensions.map(([cn,en,text])=>group(cn+' <small>'+en+'</small>',text)).join('')],...topics]
+  }),['主线里程碑',milestones],['系列依赖',design],['关卡与课程结构',rules+progression],['扩展系列',group('后续扩展','以下专题独立于黎曼猜想主线，可用于后续战役。开放问题或尚未核验的证明声明只作为研究挑战。')+extensions.map(([cn,en,text])=>group(cn+' <small>'+en+'</small>',text)).join('')],...topics,...guidePages(lessons)]
 }
 export function mountPlan(d,lessons){
   const root=d.querySelector('section'),book=pages(lessons)
   book.push(['全部章节',book.slice(1,10).map(([,html])=>html).join('')])
-  const order=[0,allChapters,10,11,12,...topics.map((_,i)=>14+i),13,...series.map(s=>s.id)]
-  root.innerHTML='<div class="plan-bar"><select aria-label="纲要目录"><option value="" disabled hidden>全局搜索结果</option>'+order.map(i=>'<option value="'+i+'">'+book[i][0]+'</option>').join('')+'</select><input type="search" placeholder="搜索全部纲要、定理或知识点" aria-label="搜索全部纲要"><button type="button" class="plan-toggle">全部展开</button></div><div class="plan-layout"><nav aria-label="纲要目录">'+order.map(i=>(i===1?'<strong>系列目录</strong>':'')+jump(i,book[i][0])).join('')+'</nav><main tabindex="0"></main></div>'
+  const groups=directory()
+  const options=groups.map(([name,ids])=>'<optgroup label="'+name+'">'+ids.map(i=>'<option value="'+i+'">'+book[i][0]+'</option>').join('')+'</optgroup>').join('')
+  const nav=groups.map(([name,ids])=>'<strong>'+name+'</strong>'+ids.map(i=>jump(i,book[i][0])).join('')).join('')
+  root.innerHTML='<div class="plan-bar"><select aria-label="纲要目录"><option value="" disabled hidden>全局搜索结果</option>'+options+'</select><input type="search" placeholder="搜索设计指南、章节或定理" aria-label="搜索全部纲要"><button type="button" class="plan-toggle">全部展开</button></div><div class="plan-layout"><nav aria-label="纲要目录">'+nav+'</nav><main aria-label="纲要正文" tabindex="0"></main></div>'
   const main=root.querySelector('main'),search=root.querySelector('input'),select=root.querySelector('select'),toggle=root.querySelector('.plan-toggle')
-  let page=0
+  const marked=new Set()
+  const scroll=new Map(),opened=new Map()
+  let page=guideStart,filtering=false
   const normalize=s=>s.normalize('NFKD').replace(/[\s\p{M}]/gu,'').toLowerCase().replaceAll('zeta','ζ')
   function update(){
     const details=[...main.querySelectorAll('details')]
     toggle.hidden=!details.length
     toggle.textContent=details.every(x=>x.open)?'全部折叠':'全部展开'
   }
+  function remember(){
+    if(filtering)return
+    scroll.set(page,main.scrollTop)
+    opened.set(page,[...main.querySelectorAll('details')].map(x=>x.open))
+  }
   function render(){
     const q=normalize(search.value)
+    filtering=!!q
     select.value=q?'':page
     root.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',!q&&+b.dataset.page===page))
     main.replaceChildren()
-    if(!q)main.innerHTML=book[page][1]
-    else{
+    if(!q){
+      main.innerHTML=book[page][1]
+      main.querySelectorAll('details').forEach((x,i)=>x.open=!!opened.get(page)?.[i])
+      if(page>=guideStart&&page<allChapters){
+        const next=page+1<allChapters?page+1:0
+        main.insertAdjacentHTML('beforeend','<footer class="gd-footer">'+jump(guideStart,'回到宣言')+jump(next,'下一篇　'+book[next][0]+' ›')+'</footer>')
+      }
+      const active=root.querySelector('nav [aria-pressed=true]')
+      if(active?.offsetWidth)active.scrollIntoView({block:'nearest'})
+    }else{
       let n=0
-      for(const [i,[title,html]] of book.slice(0,allChapters).entries()){
+      for(const i of groups.flatMap(([,ids])=>ids)){
+        if(i===allChapters)continue
+        const [title,html]=book[i]
         const box=document.createElement('div')
         box.innerHTML=html
         const matches=[...box.children].filter(a=>normalize(title+' '+a.textContent).includes(q))
@@ -282,23 +311,45 @@ export function mountPlan(d,lessons){
       status.textContent=n?'找到 '+n+' 条相关内容':'没有匹配内容，请尝试其他关键词。'
       main.prepend(status)
     }
-    main.scrollTop=0
+    syncReview(main,marked)
     update()
+    main.scrollTop=q?0:scroll.get(page)??0
   }
-  function goto(i){
+  function goto(i,fromStart=false){
+    if(!book[i])return
+    remember()
+    if(page===i||filtering||fromStart)scroll.delete(i)
     page=i
     search.value=''
     render()
+    main.focus({preventScroll:true})
   }
   root.addEventListener('click',e=>{
-    const b=e.target.closest('[data-page]')
-    if(b?.dataset.page==='series'){
+    const b=e.target.closest('button')
+    if(!b)return
+    if(b.dataset.page==='series'){
       if(search.value)goto(0)
       main.lastElementChild.scrollIntoView({block:'start'})
-    }else if(b)goto(+b.dataset.page)
+    }else if(b.dataset.page)goto(+b.dataset.page,!!b.closest('.gd-footer'))
+    else if(b.dataset.guide)goto(guideStart+guideKeys.indexOf(b.dataset.guide),true)
+    else if(b.dataset.result){
+      const diagram=b.closest('.gd-figure')
+      diagram.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el===b))
+      diagram.querySelector('.gd-preview').innerHTML=projection(b.dataset.result==='Q')
+    }else if(b.hasAttribute('data-review-reset')){
+      marked.clear()
+      syncReview(main,marked)
+    }
+  })
+  root.addEventListener('change',e=>{
+    const key=e.target.dataset.check
+    if(!key)return
+    if(e.target.checked)marked.add(key)
+    else marked.delete(key)
+    syncReview(main,marked)
   })
   select.onchange=()=>goto(+select.value)
-  search.oninput=render
+  search.oninput=()=>{remember();render()}
   toggle.onclick=()=>{
     const expand=!!main.querySelector('details:not([open])')
     main.querySelectorAll('details').forEach(x=>x.open=expand)
