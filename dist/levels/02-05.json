@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "02-05",
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "蕴含的传递",
+  "intro": "要证明「若 P 则 R」，可以先假设 P 成立。推出 R 后，抽象掉这个假设。",
+  "objective": "从两个蕴含式构造 P → R 的证明。",
+  "example": "fun hp => g (f hp)",
+  "context": "(P Q R : Prop)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "f",
+      "type": "P → Q",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "g",
+      "type": "Q → R",
+      "role": "given"
+    },
+    {
+      "id": "s2",
+      "term": "hp",
+      "type": "P",
+      "role": "local"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "P → R"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "(A B C : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "A → B",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "g",
+          "type": "B → C",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "ha",
+          "type": "A",
+          "role": "local"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "A → C"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "app"
+    ],
+    "add": [
+      "bind2"
+    ],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "蕴含"
+  },
+  "hints": [
+    "局部 hp 是暂时可以使用的 P 的证明。",
+    "把 hp 交给 f，再把 f hp 交给 g。用「抽象 hp」把 R 的证明变成 P → R 的证明。"
+  ],
+  "outro": "先暂时假设前提，再推出结论，最后抽象掉假设。这条线路证明了蕴含的传递性。"
+}

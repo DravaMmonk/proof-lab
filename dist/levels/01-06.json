@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "01-06",
+  "chapter": {
+    "id": 1,
+    "title": "项与类型"
+  },
+  "title": "还差一个参数",
+  "intro": "箭头向右结合。`A → B → C` 表示 A → (B → C)。传入第一个参数后，得到的仍是函数。",
+  "objective": "分两次应用 f，构造 C 类型的项。",
+  "example": "f a : B → C",
+  "context": "(A B C : Type)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "f",
+      "type": "A → B → C",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "b",
+      "type": "B",
+      "role": "given"
+    },
+    {
+      "id": "s2",
+      "term": "a",
+      "type": "A",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "C"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "k",
+          "type": "Bool → Nat → String",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "n",
+          "type": "Nat",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "b",
+          "type": "Bool",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "String"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "app"
+    ],
+    "add": [],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "函数应用"
+  },
+  "hints": [
+    "f a 应该接到下一个元件的「函数」端口。",
+    "用第一次应用算出 f a，再将它作用于 b，得到 f a b。"
+  ],
+  "outro": "传入第一个参数后，得到的还是一个函数。连续应用让一个函数可以分次接收多个参数。"
+}

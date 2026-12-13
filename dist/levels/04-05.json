@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "id": "04-05",
+  "chapter": {
+    "id": 4,
+    "title": "量词与等式"
+  },
+  "title": "对齐中间项",
+  "intro": "传递性要求两个等式首尾相接。若第二个等式方向相反，先调整它的方向。",
+  "objective": "调整等式的方向，把 x 和 z 连起来。",
+  "example": "Eq.trans h₁ h₂",
+  "context": "(x y z : Nat)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "h",
+      "type": "x = y",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "k",
+      "type": "z = y",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "x = z"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "(a b c : Bool)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a = b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "c = b",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a = c"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "refl",
+      "symm"
+    ],
+    "add": [
+      "trans"
+    ],
+    "remove": [
+      "refl"
+    ],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "等式"
+  },
+  "hints": [
+    "h 以 y 结束，下一条等式必须以 y 开始。",
+    "用「对称性」把 k 变成 y = z 的证明。将 h 和反转的结果依次交给「传递性」。"
+  ],
+  "outro": "调整等式的方向后，中间项恰好相同。传递性把两段证据合成了首尾两项相等的证明。"
+}

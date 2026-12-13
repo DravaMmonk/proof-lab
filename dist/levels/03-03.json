@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "03-03",
+  "chapter": {
+    "id": 3,
+    "title": "逻辑构造"
+  },
+  "title": "交换合取",
+  "intro": "先使用局部假设 h，再把交换顺序后的证据重新组合。最后别忘了引入蕴含。",
+  "objective": "证明 P ∧ Q 可以推出 Q ∧ P。",
+  "example": "(P ∧ Q) → (Q ∧ P)",
+  "context": "(P Q : Prop)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "h",
+      "type": "P ∧ Q",
+      "role": "local"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "P ∧ Q → Q ∧ P"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "(A B : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "A ∧ B",
+          "role": "local"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "A ∧ B → B ∧ A"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "left",
+      "right"
+    ],
+    "add": [
+      "pair",
+      "bind0"
+    ],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "合取与析取"
+  },
+  "hints": [
+    "把问题分成拆开、交换、合并和抽象四步。",
+    "取右作为新的左证据，取左作为新的右证据。合取引入后，接到「抽象 h」。"
+  ],
+  "outro": "你先拆开合取，再交换两份证据并重新组合。最后一次抽象让这个构造适用于任意给定的合取证明。"
+}

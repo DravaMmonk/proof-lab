@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "01-04",
+  "chapter": {
+    "id": 1,
+    "title": "项与类型"
+  },
+  "title": "第一次应用",
+  "intro": "`f : A → B` 接受一个 A，返回一个 B。把 f 作用在 a 上，Lean 写成 `f a`。",
+  "objective": "给函数 f 找到合适的参数，得到一个 B。",
+  "example": "f a : B",
+  "context": "(A B : Type)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "f",
+      "type": "A → B",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "a",
+      "type": "A",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "B"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "g",
+          "type": "Nat → Bool",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "n",
+          "type": "Nat",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Bool"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [],
+    "add": [
+      "app"
+    ],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [
+      {
+        "id": "p0",
+        "kind": "app"
+      }
+    ],
+    "links": {
+      "p0.0": "s0"
+    },
+    "pos": {},
+    "uid": 1
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "函数应用"
+  },
+  "hints": [
+    "函数已经接好。第二个端口需要的类型，写在箭头的左边。",
+    "把 a 接到「参数」，再将函数应用的输出接到目标。"
+  ],
+  "outro": "函数应用把一个函数和它需要的参数组合成新项。箭头右侧给出了结果的类型。"
+}

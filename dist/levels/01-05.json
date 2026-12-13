@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "01-05",
+  "chapter": {
+    "id": 1,
+    "title": "项与类型"
+  },
+  "title": "接力应用",
+  "intro": "中间结果也是项，可以继续接到另一个元件的参数口。括号让 `f a` 作为整体传给 g。",
+  "objective": "从 a 出发，连续应用两个函数得到 C。",
+  "example": "g (f a) : C",
+  "context": "(A B C : Type)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "a",
+      "type": "A",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "f",
+      "type": "A → B",
+      "role": "given"
+    },
+    {
+      "id": "s2",
+      "term": "g",
+      "type": "B → C",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "C"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "x",
+          "type": "Nat",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "f",
+          "type": "Nat → Bool",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "g",
+          "type": "Bool → String",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "String"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "app"
+    ],
+    "add": [],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "函数应用"
+  },
+  "hints": [
+    "目标是 C。倒过来看，只有 g 的返回类型是 C。",
+    "放两个「函数应用」。先接 f 和 a，再把结果当作 g 的参数，最后接目标。"
+  ],
+  "outro": "中间结果 f a 的类型正是 g 的输入类型。只要接口对得上，就能把两个应用串起来。"
+}

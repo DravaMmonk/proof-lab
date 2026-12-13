@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "id": "04-03",
+  "chapter": {
+    "id": 4,
+    "title": "量词与等式"
+  },
+  "title": "等于自己",
+  "intro": "`Eq.refl x` 证明 x = x。对局部 x 做抽象时，结论里仍然有 x，就得到了一个全称命题。",
+  "objective": "为任意自然数构造它等于自己的证明。",
+  "example": "∀ x : Nat, x = x",
+  "context": "",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "x",
+      "type": "Nat",
+      "role": "local"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "∀ x : Nat, x = x"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "b",
+          "type": "Bool",
+          "role": "local"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ b : Bool, b = b"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "witness"
+    ],
+    "add": [
+      "refl",
+      "bind0"
+    ],
+    "remove": [
+      "witness"
+    ],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "等式"
+  },
+  "hints": [
+    "先只考虑给定的 x，再把证明推广到所有 x。",
+    "把局部 x 交给「自反性」，再接入「抽象 x」。"
+  ],
+  "outro": "自反性对任意项都成立。抽象让结论中的变量也被绑定，形成了全称命题。"
+}

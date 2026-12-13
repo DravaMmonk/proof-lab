@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "03-05",
+  "chapter": {
+    "id": 3,
+    "title": "逻辑构造"
+  },
+  "title": "从合取到析取",
+  "intro": "合取提供两份证据，析取只需要其中一份。先决定可以证明哪个命题，再选引入规则。",
+  "objective": "只利用合取中需要的那一侧，证明 Q ∨ R。",
+  "example": "Q ∨ R",
+  "context": "(P Q R : Prop)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "h",
+      "type": "P ∧ Q",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "Q ∨ R"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "(A B C : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "A ∧ B",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "B ∨ C"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "inl",
+      "inr"
+    ],
+    "add": [
+      "left",
+      "right"
+    ],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "合取与析取"
+  },
+  "hints": [
+    "已知 P ∧ Q 与目标 Q ∨ R 共用一个命题 Q。",
+    "「取右」从 h 得到 Q 的证明，再使用「左引入」得到 Q ∨ R。"
+  ],
+  "outro": "取右选的是已有合取中的位置，左引入选的是新析取中的位置。同一份证据可以换一个位置继续使用。"
+}

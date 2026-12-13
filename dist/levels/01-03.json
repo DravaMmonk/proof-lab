@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "id": "01-03",
+  "chapter": {
+    "id": 1,
+    "title": "项与类型"
+  },
+  "title": "命题与证据",
+  "intro": "`P : Prop` 表示 P 是命题。若有 `h : P`，h 就是 P 的一份证明。小写 true 的类型是 Bool。",
+  "objective": "把命题、它的证明和布尔值分别接到目标。",
+  "example": "h : P",
+  "context": "",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "P",
+      "type": "Prop",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "true",
+      "type": "Bool",
+      "role": "constant"
+    },
+    {
+      "id": "s2",
+      "term": "h",
+      "type": "P",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "P"
+    },
+    {
+      "id": "t1",
+      "type": "Prop"
+    },
+    {
+      "id": "t2",
+      "type": "Bool"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Q",
+          "type": "Prop",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "false",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "k",
+          "type": "Q",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q"
+        },
+        {
+          "id": "t1",
+          "type": "Prop"
+        },
+        {
+          "id": "t2",
+          "type": "Bool"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [],
+    "add": [],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "judgment",
+    "layout": "auto",
+    "glossary": "命题与证明"
+  },
+  "hints": [
+    "读冒号右边。命题属于 Prop，命题的证明则以这个命题为类型。",
+    "h 接 P，P 接 Prop，true 接 Bool。第二个案例换了命题名，接线仍要成立。"
+  ],
+  "outro": "命题描述要证明的内容，证明提供证据。h : P 和 P : Prop 回答的是两个不同的问题。"
+}

@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": "04-02",
+  "chapter": {
+    "id": 4,
+    "title": "量词与等式"
+  },
+  "title": "给出见证",
+  "intro": "要证明 `∃ x : Nat, P x`，先拿出一个自然数，再证明它满足 P。第二个端口的类型取决于第一个。",
+  "objective": "用一个具体的项及其证据证明存在性。",
+  "example": "Exists.intro n hn",
+  "context": "(P : Nat → Prop)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "m",
+      "type": "Nat",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "n",
+      "type": "Nat",
+      "role": "given"
+    },
+    {
+      "id": "s2",
+      "term": "hn",
+      "type": "P n",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "∃ x : Nat, P x"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "(P : Bool → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "Bool",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "b",
+          "type": "Bool",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "hb",
+          "type": "P b",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Bool, P x"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "app"
+    ],
+    "add": [
+      "witness"
+    ],
+    "remove": [
+      "app"
+    ],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "存在量词"
+  },
+  "hints": [
+    "已有证据 hn 说的是 n，单有另一个自然数 m 不够。",
+    "把 n 接到见证，hn 接到证据。它们必须指向同一个项。"
+  ],
+  "outro": "存在性的证明同时给出见证和证据。你选了哪个见证，就要证明条件对它成立。"
+}

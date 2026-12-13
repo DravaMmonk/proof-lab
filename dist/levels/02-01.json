@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "id": "02-01",
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "恒等函数",
+  "intro": "`fun x => t` 表示接收 x，返回 t。标有「局部」的项只在对应的函数体中有效。",
+  "objective": "用局部变量 x 构造一个原样返回输入的函数。",
+  "example": "fun x => x",
+  "context": "(A : Type)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "x",
+      "type": "A",
+      "role": "local"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "A → A"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "n",
+          "type": "Nat",
+          "role": "local"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat → Nat"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [],
+    "add": [
+      "bind0"
+    ],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [
+      {
+        "id": "p0",
+        "kind": "bind0"
+      }
+    ],
+    "links": {},
+    "pos": {},
+    "uid": 1
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "函数抽象"
+  },
+  "hints": [
+    "直接交出 x 只是一个 A。要得到 A → A，需要把它包进函数。",
+    "把局部 x 接入「抽象 x」的函数体，再把抽象的输出接到目标。"
+  ],
+  "outro": "恒等函数原样返回输入。抽象把局部变量变成了函数参数，整个函数不再需要外部提供这个变量。"
+}

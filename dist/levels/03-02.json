@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "id": "03-02",
+  "chapter": {
+    "id": 3,
+    "title": "逻辑构造"
+  },
+  "title": "分开证据",
+  "intro": "`And.left` 取左侧的证明，`And.right` 取右侧的证明。同一个合取可以拆两次。",
+  "objective": "从一个合取证明中分别取出 Q 和 P。",
+  "example": "And.left h : P",
+  "context": "(P Q : Prop)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "h",
+      "type": "P ∧ Q",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "Q"
+    },
+    {
+      "id": "t1",
+      "type": "P"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "(A B : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "A ∧ B",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "B"
+        },
+        {
+          "id": "t1",
+          "type": "A"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "pair"
+    ],
+    "add": [
+      "left",
+      "right"
+    ],
+    "remove": [
+      "pair"
+    ],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "合取与析取"
+  },
+  "hints": [
+    "目标的顺序与合取中的顺序相反。",
+    "把 h 同时交给「取左」和「取右」。右侧结果接 Q，左侧结果接 P。"
+  ],
+  "outro": "从同一份合取证明出发，取左和取右分别恢复了两份独立的证据。"
+}

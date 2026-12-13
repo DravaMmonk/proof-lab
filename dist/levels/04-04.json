@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "04-04",
+  "chapter": {
+    "id": 4,
+    "title": "量词与等式"
+  },
+  "title": "反转等式",
+  "intro": "等式的方向可以通过对称性反转。只有两端相同时，才可以直接用自反性。",
+  "objective": "从 x = y 推出 y = x。",
+  "example": "Eq.symm h : y = x",
+  "context": "",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "x",
+      "type": "Nat",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "y",
+      "type": "Nat",
+      "role": "given"
+    },
+    {
+      "id": "s2",
+      "term": "h",
+      "type": "x = y",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "y = x"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "Bool",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "b",
+          "type": "Bool",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "h",
+          "type": "a = b",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "b = a"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "refl",
+      "bind0"
+    ],
+    "add": [
+      "symm"
+    ],
+    "remove": [
+      "bind0"
+    ],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "等式"
+  },
+  "hints": [
+    "x 与 y 是不同的名字，不能只凭名字使用 Eq.refl。",
+    "把等式证明 h 交给「对称性」，再接到目标。"
+  ],
+  "outro": "对称性交换等式的左右两端。你改变了证明可以使用的方向。"
+}

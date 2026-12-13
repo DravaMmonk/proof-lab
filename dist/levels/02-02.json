@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "id": "02-02",
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "常值函数",
+  "intro": "函数可以忽略参数。即使函数体没有用到 x，抽象后仍需要一个 A 作为输入。",
+  "objective": "构造一个接收 A、始终返回 b 的函数。",
+  "example": "fun x => b",
+  "context": "(A B : Type)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "x",
+      "type": "A",
+      "role": "local"
+    },
+    {
+      "id": "s1",
+      "term": "b",
+      "type": "B",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "A → B"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "n",
+          "type": "Nat",
+          "role": "local"
+        },
+        {
+          "id": "s1",
+          "term": "s",
+          "type": "String",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat → String"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "bind0"
+    ],
+    "add": [],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "函数抽象"
+  },
+  "hints": [
+    "这里 b 是已知项，不依赖局部变量 x。",
+    "放置「抽象 x」，把 b 接入函数体，输出接到目标。x 可以不接线。"
+  ],
+  "outro": "常值函数可以忽略输入。函数的类型要求它接受某个参数，函数体可以不使用这个参数。"
+}

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "04-01",
+  "chapter": {
+    "id": 4,
+    "title": "量词与等式"
+  },
+  "title": "任取一个",
+  "intro": "`∀ x : Nat, P x` 是依赖函数类型。把参数 n 传入 h，结果类型中的 x 会随之替换为 n。",
+  "objective": "把对所有 x 成立的证明用在给定的 n 上。",
+  "example": "h n : P n",
+  "context": "(P : Nat → Prop)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "h",
+      "type": "∀ x : Nat, P x",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "m",
+      "type": "Nat",
+      "role": "given"
+    },
+    {
+      "id": "s2",
+      "term": "n",
+      "type": "Nat",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "P n"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "(P : Bool → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "∀ x : Bool, P x",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "a",
+          "type": "Bool",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "b",
+          "type": "Bool",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P b"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [],
+    "add": [
+      "app"
+    ],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "全称量词"
+  },
+  "hints": [
+    "h 在每个自然数上都给出证明。目标中出现了哪个自然数？",
+    "把 h 接到「函数」，n 接到「参数」。选 m 会得到 P m，无法交给 P n。"
+  ],
+  "outro": "全称命题的证明可以用于任意合适的参数。实参不同，得到的命题也可能不同。"
+}

@@ -1,0 +1,819 @@
+import {loadCourse,component} from './lessons.js'
+import {starter,infer,loop,validate} from './proof.js'
+import {icon,termArt,picture,partArt} from './art.js'
+import {emblem,missionScene,scenery,airship} from './scenery.js'
+import {bindSound,soundSettings,audible,toggleAudio,cue} from './sound.js'
+
+const $=id=>document.getElementById(id)
+const all=(s,root=document)=>Array.from(root.querySelectorAll(s))
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
+const btn=(action,label,glyph,cls='',attrs='',extra='')=>'<button type="button" data-do="'+action+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" class="'+cls+'" '+attrs+'>'+ (glyph?icon(glyph):'')+extra+'</button>'
+const textBtn=(act,label,glyph,cls='btn',attrs='')=>btn(act,label,glyph,cls,attrs,'<span>'+esc(label)+'</span>')
+const code=s=>'<code>'+esc(s)+'</code>'
+let course
+try{
+  course=await loadCourse()
+  for(const lesson of course.lessons){
+    if(!validate(lesson.start,lesson))throw Error('开局接线无效 · '+lesson.id)
+  }
+}catch(e){
+  $('game').innerHTML='<div class="load-error"><p>关卡加载失败</p><p>'+esc(e.message)+'</p><button class="btn">重试</button></div>'
+  $('game').querySelector('button').onclick=()=>location.reload()
+  throw e
+}
+const {lessons,chapters,number}=course
+const key='qed.terms.v2'
+let data={at:0,done:[],sets:{},theme:'cartoon',wire:0,open:false}
+try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
+// Store progress using the stable level ID so changing order never changes the saved puzzle.
+const locate=id=>lessons.findIndex(l=>l.id===id)
+data.done=data.done.map(locate).filter(i=>i>=0)
+let at=Math.max(0,locate(data.at)),lesson,group,board,tab,task,checked,report,sel,port,undo,redo
+let phone,closed=false,fold=false,pin=false,drawer='',camera={x:0,y:0,z:1},size,gesture,flashTimer,busy,tipCount=1,spot=null
+let storeFailed=false
+const slot=()=>group.saves[group.index]
+function save(){
+  if(group&&board)slot().board=board
+  data.at=lesson.id
+  try{localStorage.setItem(key,JSON.stringify({...data,done:data.done.map(i=>lessons[i].id)}))}catch{if(!storeFailed)toast('浏览器无法保存进度，请导出本关方案。');storeFailed=true}
+}
+function toast(t){
+  clearTimeout(flashTimer)
+  const el=$('message')
+  el.textContent=t
+  $('announcement').textContent=t
+  flashTimer=setTimeout(()=>el.textContent='',3100)
+}
+const unlocked=i=>data.open||i===0||data.done.includes(i)||data.done.includes(i-1)
+const badge=i=>'<span class="brief-id">'+number(i)+'</span>'
+const art=emblem('detach')
+const logo='<span class="course-seal">'+art+'</span>'
+const navBtn=(i,style,content)=>btn('level:'+i,number(i)+' '+lessons[i].name,null,style,
+  (i===at?'aria-current="step" ':'')+(unlocked(i)?'':'aria-disabled="true" data-blocked'),content)
+function header(){
+  const chapter=chapters[lesson.chapterIndex]
+  const start=Math.max(chapter.start,Math.min(at-3,chapter.start+chapter.count-7))
+  const audio=audible(soundSettings.read())
+  $('header').innerHTML=btn('map','关卡地图',null,'course-switch','aria-haspopup="dialog"',logo+
+    (phone?badge(at)+'<strong>'+esc(lesson.name)+'</strong>'+icon('down',16):'<strong>证明完毕</strong><span class="course-location">'+icon('map',18)+'关卡地图'+icon('down',14)+'</span>'))+
+    (phone?'':'<nav class="play-stops" aria-label="本章关卡">'+lessons.slice(start,Math.min(chapter.start+chapter.count,start+7)).map((_,j)=>{
+      const i=start+j,done=data.done.includes(i)
+      return navBtn(i,i===at?'here':done?'done':'',done?icon('check'):i-chapter.start+1)
+    }).join('')+'</nav>')+
+    '<div class="head-tools">'+textBtn('guide','操作指南','guide','headbtn guide')+
+    textBtn('book','百科','book','headbtn')+'<i class="sep"></i>'+
+    btn('sound',audio?'静音':'开启音效',audio?'sound':'mute','headbtn audio','data-silent')+
+    btn('settings','设置','gear','headbtn')+'</div>'
+}
+function mission(){
+  const {diagram,guide,phoneGuide}=lesson.presentation
+  const intro=esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')
+  const bulb=!lesson.hints.length?'':btn('hint','提示',null,'hint-toggle','',icon('hint',21,'var(--play-gold)')+'<span>提示</span>')
+  $('mission').className='play-mission'+(phone?closed?' shut':'':fold?' is-folded':'')
+  $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+esc(lesson.name)+'</h1>'+bulb+'</div>'+
+    '<div class="brief-text"><p class="objective">'+esc(lesson.task)+'</p><p>'+intro+'</p>'+(phone&&phoneGuide?'<p class="phone-tip">'+esc(phoneGuide)+'</p>':'')+'</div>'+
+    (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
+    '<div class="formula">'+code(lesson.formula)+'</div>')+
+    (guide?'<div class="how"><b>'+icon('wire',19)+'接线方法</b><p>'+esc(guide)+'</p></div>':'')+
+    '</div><div class="mission-illustration">'+missionScene('detach')+'</div>'+
+    (phone?'<div class="mobile-fold">'+btn('pin',pin?'取消固定':'固定题面','pin','','aria-pressed="'+pin+'"')+btn('fold',closed?'展开题面':'收起题面',closed?'down':'up')+'</div>':btn('fold',fold?'展开任务':'收起任务','down','mission-fold','aria-expanded="'+!fold+'"'))
+}
+function shelf(){
+  $('shelf').innerHTML=lesson.tray.length?'<div class="assembly-tray-scroll palette">'+lesson.tray.map(k=>{
+    const d=component(k,task)
+    return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"','<span class="assembly-icon">'+partArt(d)+'</span><span class="assembly-label">'+d[0]+'</span>')
+  }).join('')+btn('parts','全部元件','plus','catalog-slot','data-tray-slot')+'</div>':''
+  $('shelf').classList.toggle('open',drawer==='tray')
+}
+function tools(){
+  $('tools').innerHTML='<div class="board-corner">'+btn('slots','切换方案',null,'slots-toggle','',icon('slots',18)+'<span>'+esc(slot().name)+'</span>'+icon('down',15))+'</div>'+
+    '<div class="board-zoom">'+btn('clear','清空工作台','delete')+'<i class="sep"></i>'+btn('undo','撤销','undo','',undo.length?'':'disabled')+
+    btn('redo','重做','redo','',redo.length?'':'disabled')+'<i class="sep"></i>'+
+    btn('wire',['显示全部连线','隐藏输入连线','隐藏所有连线'][data.wire],data.wire?'hidden':'eye','','aria-pressed="'+!!data.wire+'"')+
+    (phone?'':'<i class="sep"></i>'+btn('minus','缩小','minus')+'<output id="zoom">'+Math.round(camera.z*100)+'%</output>'+btn('plus','放大','plus'))+
+    btn('fit','适配画布','fit')+'</div>'
+}
+function measure(){
+  const w=$('board').clientWidth,h=$('board').clientHeight
+  size={w,h,cx:w/2,cy:h/2+(phone?15:18)}
+}
+function position(id){
+  const stored=board.pos[phone?'phone':'desk']?.[id]
+  if(stored)return stored
+  const src=id[0]==='s',end=id[0]==='t'
+  const {w,h}=size
+  if(src||end){
+    const n=(src?task.given:task.goals).length,i=+id.slice(1),f=i-(n-1)/2
+    if(phone){
+      const room=board.nodes.length>1?224:board.nodes.length?145:96
+      return [f*Math.min(170,(w-12)/n),(end?1:-1)*Math.max(room,Math.min((h-190)/2,235))]
+    }
+    const room=board.nodes.length===3?418:board.nodes.length>1?354:board.nodes.length?254:170
+    const span=lesson.presentation.mode!=='proof'?Math.min(370,(w-260)*.43):Math.min(430,(w-245)*.46)
+    return [(end?1:-1)*Math.max(room,span),f*Math.max(115,Math.min(158,(h-115)/Math.max(2.5,n)))]
+  }
+  const i=board.nodes.findIndex(n=>n.id===id),n=board.nodes.length
+  if(n===1)return [0,0]
+  if(phone){
+    const cols=n>2?2:1
+    const mid=n%2===1&&i===n-1
+    return [mid?0:cols===2?88*(i%2?1:-1):(i?28:-28),(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*144]
+  }
+  if(n===2)return [(i?1:-1)*Math.min(136,Math.max(98,(w-465)/4)),(i?1:-1)*(w<940?76:45)]
+  if(n===3){
+    if(lesson.presentation.layout==='parallel')return [i===2?125:-125,i===2?0:(i?90:-90)]
+    return [[-200,-88],[0,94],[200,-60]][i]
+  }
+  return [((i%2)-.5)*230,(Math.floor(i/2)-(Math.ceil(n/2)-1)/2)*158]
+}
+function setPosition(id,x,y){
+  const pos=board.pos[phone?'phone':'desk']??={}
+  pos[id]=[Math.round(clamp(x,-4800,4800)),Math.round(clamp(y,-4800,4800))]
+}
+function applyView(){
+  const {x,y,z}=camera
+  $('world').style.transform='translate('+(size.cx+x)+'px,'+(size.cy+y)+'px) scale('+z+')'
+  $('board').style.backgroundSize=23*z+'px '+23*z+'px'
+  $('board').style.backgroundPosition=x+'px '+y+'px'
+  if($('zoom'))$('zoom').textContent=Math.round(z*100)+'%'
+}
+function fit(reset=false){
+  const nodes=all('.node',$('pieces'))
+  let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity
+  for(const node of nodes){
+    const [x,y]=position(node.dataset.id)
+    x1=Math.min(x1,x-node.offsetWidth/2)
+    x2=Math.max(x2,x+node.offsetWidth/2)
+    y1=Math.min(y1,y-node.offsetHeight/2)
+    y2=Math.max(y2,y+node.offsetHeight/2)
+  }
+  const z=clamp(Math.min((size.w-(phone?18:44))/(x2-x1),(size.h-(phone?100:116))/(y2-y1),reset?1:1.15),.22,2)
+  camera={x:-(x1+x2)*z/2,y:-(y1+y2)*z/2,z}
+  applyView()
+}
+const isIn=k=>k.includes('.')
+const nodeOf=k=>k.split('.')[0]
+const portEl=k=>$('port-'+k)
+const portName=k=>portEl(k)?.getAttribute('aria-label')
+function socket(k,title,i=0,n=1){
+  const input=isIn(k)
+  const pos=(i+.5)/n*100
+  return '<button class="port '+(input?'in':'out')+'" aria-label="'+esc(title)+'" data-port="'+k+'" id="port-'+k+'" style="--offset:'+pos+'%" title="'+esc(title)+'"></button>'
+}
+function tile(id,html,attr='',cls=''){
+  const [x,y]=position(id)
+  return '<div class="node '+cls+'" id="node-'+id+'" data-id="'+id+'" tabindex="0" style="left:'+x+'px;top:'+y+'px" '+attr+'>'+html+'</div>'
+}
+const chinese={Nat:'自然数',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
+function terminals(){
+  const intro=lesson.presentation.mode!=='proof',match=lesson.presentation.mode==='match'
+  return task.given.map(({term,type,local},i)=>{
+    const id='s'+i,tag=local?'局部':intro?'项':'已知'
+    const desc=term+' : '+type
+    return tile(id,'<span class="io-badge">'+tag+'</span>'+
+      (intro?termArt(term,type):'')+'<div class="terminal-text">'+
+      ('<b>'+esc(term)+'</b>'+(match?'':'<span> : '+esc(type)+'</span>'))+'</div>'+
+      socket(id,tag+' '+term+' 的输出端口'),'data-io="in" aria-label="'+esc(match?term:desc)+'"','is-source'+(local?' local':''))
+  }).join('')+task.goals.map((g,i)=>{
+    const id='t'+i,tag=intro?'类型':'目标',r=report[tab].results[i]
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+esc(g)+'</b>'+
+      (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
+      socket(id+'.0',tag+' '+g+' 的输入端口')+(checked?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
+      'data-io="out" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(checked?(r.pass?' pass':' fail'):''))
+  }).join('')
+}
+function unit(node,i){
+  const {id,kind}=node,d=component(kind,task),v=report[tab].values[id],bad=v.msg&&!v.empty
+  const preview=v.type|| (bad?'类型不匹配':'')
+  const wide=preview.length>9
+  return tile(id,'<div class="node-head"><span class="index">'+(i+1)+'</span>'+partArt(d)+'<b>'+d[0]+'</b></div>'+
+    '<div class="labels">'+d[3].map((s,j)=>'<span>'+s+socket(id+'.'+j,d[0]+' '+(i+1)+' · '+s+'输入',j,d[3].length)+'</span>').join('')+'</div>'+
+    '<span class="readout '+(bad?'bad':'')+'" title="'+esc(v.msg||v.term+' : '+v.type)+'">'+esc(preview.length>39?preview.slice(0,36)+'…':preview||'?')+'</span>'+
+    socket(id,d[0]+' '+(i+1)+' 的输出端口'),'data-assembly-part="gate" aria-label="'+d[0]+' '+(i+1)+'"','is-part'+(wide?' long':'')+(d[3].length===2?' dual':''))
+}
+function renderBoard(){
+  measure()
+  $('board').className='kit-board'+(lesson.presentation.mode!=='proof'?' intro':'')+(lesson.presentation.mode==='match'?' first':'')
+  $('board').style.setProperty('--num',Math.max(task.given.length,task.goals.length))
+  $('pieces').innerHTML=terminals()+board.nodes.map(unit).join('')+
+    (!board.nodes.length&&lesson.tray.length?btn('parts','放入元件','plus','board-slot','','<span>放入元件</span>'):'')
+  applyView()
+  refresh()
+}
+function point(k){
+  const el=portEl(k).getBoundingClientRect(),origin=$('world').getBoundingClientRect()
+  return [(el.left+el.width/2-origin.left)/camera.z,(el.top+el.height/2-origin.top)/camera.z]
+}
+function curve([x,y],[u,v]){
+  const dx=Math.abs(x-u)*.51,dy=Math.abs(y-v)*.51
+  return 'M'+x+' '+y+' C'+(phone?[x,y+dy,u,v-dy,u,v]:[x+dx,y,u-dx,v,u,v]).join(' ')
+}
+const tone=id=>id[0]==='s'?(+id.slice(1)%6):(+id.slice(1)+3)%6
+function draw(ghost=null,hover=''){
+  const svg=[]
+  const lit=new Set()
+  const pairs=Object.entries(board.links)
+  for(const [input,output] of pairs){
+    const active=hover===output||hover===input||port===output||port===input
+    if(active){lit.add(input);lit.add(output)}
+    if(data.wire===2||data.wire===1&&output.startsWith('s'))continue
+    const from=point(output),to=point(input),d=curve(from,to)
+    const fail=checked&&input.startsWith('t')&&!report[tab].results[+input[1]].pass
+    const c=fail?'var(--fail)':'var(--w'+tone(output)+')'
+    svg.push('<g class="wire '+(active?'lit':'')+'" style="color:'+c+'"><path class="halo" d="'+d+'"/><path class="lead" d="'+d+'"/></g>')
+  }
+  if(ghost&&port)svg.push('<path class="ghost" d="'+curve(...(isIn(port)?[ghost,point(port)]:[point(port),ghost]))+'"/>')
+  $('wires').innerHTML=svg.join('')
+  for(const el of all('.port')){
+    const k=el.dataset.port,src=isIn(k)?board.links[k]:k
+    el.style.setProperty('--wire','var(--w'+(src?tone(src):0)+')')
+    el.classList.toggle('connected',isIn(k)?!!src:pairs.some(([,s])=>s===k))
+    el.classList.toggle('armed',k===port)
+    el.classList.toggle('possible',!!port&&isIn(k)!==isIn(port)&&nodeOf(k)!==nodeOf(port))
+    el.classList.toggle('lit',lit.has(k))
+    el.setAttribute('aria-pressed',String(k===port))
+  }
+}
+function refresh(){
+  if(port&&!portEl(port))port=null
+  if(sel&&!$('node-'+sel))sel=null
+  for(const n of all('.node'))n.classList.toggle('selected',n.dataset.id===sel)
+  draw()
+  const node=board.nodes.find(n=>n.id===sel)
+  const d=node&&component(node.kind,task)
+  $('selection').innerHTML=port?'<div class="choice"><span>'+esc(portName(port))+'</span>'+textBtn('ports','选择另一端','wire','')+btn('cancel','取消','close')+'</div>':
+    node?'<div class="choice"><b>'+d[0]+'</b>'+textBtn('inspect','详情','info','')+(lesson.deletable?textBtn('remove','删除','delete',''):'')+btn('cancel','取消','close')+'</div>':''
+}
+function monitor(){
+  const res=report[tab],passed=report.filter(t=>t.pass).length,won=checked&&passed===report.length
+  const open=phone?drawer==='monitor':!foldMonitor
+  const head='<div class="wb-strip-head">'+btn('monitor',open?'收起监视窗':'展开监视窗','down','monitor-fold panel-toggle','aria-expanded="'+open+'"')+
+    '<b>'+icon('wave')+'监视</b><div class="tabs">'+report.map((r,i)=>textBtn('tab:'+i,'案例 '+(i+1),checked?r.pass?'check':'close':'','tab '+(checked?r.pass?'good':'bad':''),'aria-pressed="'+(tab===i)+'"')).join('')+
+    '</div>'+btn('lean','查看 Lean 代码','code','code-key','','<span>Lean</span>')+
+    '<div class="score">'+report.map(t=>'<i class="'+(checked?t.pass?'good':'bad':'')+'"></i>').join('')+'<strong>'+(checked?passed:'–')+'/'+report.length+'</strong></div></div>'
+  const lines=res.results.map(r=>'<span class="expression '+(checked?r.pass?'good':'bad':'')+'">'+(checked?icon(r.pass?'check':'close',16):'')+
+    '<code>'+esc(r.term||'?')+' <span>:</span> <b>'+esc(r.type||r.goal)+'</b></code></span>').join('')
+  const msg=res.first&&(!res.first.empty||checked)?'<p class="issue">'+icon('info',17)+esc(res.first.msg)+'</p>':''
+  $('monitor').innerHTML='<div class="wb-strip '+(!open?'is-stowed':'')+'">'+(open&&!phone?'<div class="resize" role="separator" aria-label="拖动调整监视窗高度，双击恢复" tabindex="0"></div>':'')+
+    head+(open?'<div class="readings">'+lines+msg+'</div>':'')+'</div><div class="play-dock wb-rail">'+
+    (phone?(lesson.tray.length?btn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
+    btn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
+    btn('submit',busy?'快进':won?'已通过':'提交验证',busy?'fast':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+(busy?'快进':won?'已通过':'提交验证')+'</span>')+'</div>'
+}
+let foldMonitor=false
+function render(full=false,reset=false){
+  task=lesson.cases[tab]
+  report=lesson.cases.map(t=>infer(board,t))
+  $('level').className='level '+(phone?'play-phone cl-phone':'play-desk cl-level')
+  if(full){header();mission()}
+  shelf();tools();monitor();renderBoard()
+  if(reset)fit(true)
+}
+function newSlot(){return {name:'方案 1',board:starter(lesson)}}
+function go(i,keep=false){
+  if(!unlocked(i))return locked(i)
+  closeAll();stopRun()
+  at=i;lesson=lessons[i]
+  group=data.sets[lesson.id]??={index:0,saves:[newSlot()]}
+  if(!validate(slot().board,lesson))group.saves[group.index]=newSlot()
+  board=slot().board
+  undo=[];redo=[];checked=false;tab=0;sel=port=null;spot=null
+  if(!keep){closed=fold=pin=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':''}
+  toast('');render(true,true);save()
+}
+function edit(next,refit=false,chosen=null){
+  undo.push(board)
+  if(undo.length>100)undo.shift()
+  redo=[];board=next;sel=chosen;port=null;checked=false;stopRun();toast('');save();render(false,refit)
+}
+function history(back){
+  const from=back?undo:redo
+  if(!from.length)return
+  ;(back?redo:undo).push(board)
+  board=from.pop()
+  port=sel=null;checked=false;stopRun();toast('');cue('undo');save();render(false,true)
+}
+function pick(k){
+  sel=null
+  if(busy){stopRun();monitor()}
+  if(port===k)port=null
+  else if(!port&&board.links[k]){
+    const next=structuredClone(board)
+    delete next.links[k];edit(next);cue('undo')
+  }else if(!port||isIn(port)===isIn(k)){
+    port=k;cue('tap')
+    $('announcement').textContent='已选中'+portName(k)+'，请选择另一端。'
+  }else{
+    const input=isIn(k)?k:port,src=isIn(k)?port:k
+    if(loop(board.links,src,nodeOf(input))){cue('blocked');toast('不能把输出接回它自己的输入。');return}
+    const next=structuredClone(board);next.links[input]=src
+    edit(next);cue('connect')
+    const error=input.startsWith('t')?report[tab].results[+input[1]]:report[tab].values[nodeOf(input)]
+    if(error?.msg&&!error.empty)toast(error.msg)
+    if(data.wire!==0)toast('当前有连线已隐藏，可用眼睛图标切换。')
+  }
+  refresh()
+}
+function add(kind,xy){
+  if(!lesson.tray.includes(kind))return
+  if(board.nodes.length>=48)return toast('工作台最多放 48 个元件。')
+  const id='p'+board.uid
+  const next=structuredClone(board)
+  next.uid++;next.nodes.push({kind,id})
+  const manual=!!xy||!!spot
+  if(manual){
+    const positions=next.pos[phone?'phone':'desk']??={}
+    positions[id]=(xy||spot).map(n=>Math.round(clamp(n,-4800,4800)))
+  }
+  spot=null
+  edit(next,!manual,manual?id:null)
+  cue('place')
+}
+function remove(id){
+  if(!lesson.deletable)return toast('本关元件不可删除。')
+  const next=structuredClone(board)
+  next.nodes=next.nodes.filter(n=>n.id!==id)
+  for(const [k,v] of Object.entries(board.links))if(nodeOf(k)===id||v===id)delete next.links[k]
+  Object.values(next.pos).forEach(l=>delete l[id]);edit(next,true)
+}
+function stopRun(){
+  clearTimeout(busy);busy=null
+  all('.tracing').forEach(el=>el.classList.remove('tracing'))
+}
+// Walk only the submitted circuit, in dependency order. No stored solutions are needed.
+function trace(index){
+  const steps=[],visited=new Set()
+  const t=lesson.cases[index],r=report[index]
+  function visit(id){
+    if(!id||visited.has(id))return
+    visited.add(id)
+    const j=board.nodes.findIndex(n=>n.id===id)
+    const val=r.values[id]
+    if(!val)return
+    let label=t.given[+id.slice(1)]?.local?'局部假设':'已知'
+    if(j>=0){
+      const def=component(board.nodes[j].kind,t)
+      label=(j+1)+' · '+def[0]
+      def[3].forEach((_,i)=>visit(board.links[id+'.'+i]))
+    }
+    if(!val.msg||val.id===id)steps.push({id,label,expr:val.msg||val.term+' : '+val.type,issue:!!val.msg})
+  }
+  r.results.forEach((result,i)=>{
+    visit(board.links['t'+i+'.0'])
+    if(result.msg&&!steps.some(s=>s.expr===result.msg))steps.push({id:'t'+i,label:'目标',expr:result.msg,issue:true})
+  })
+  return steps
+}
+function viewLean(){
+  const steps=trace(tab)
+  const log=steps.map(s=>'<li class="'+(s.issue?'bad':'')+'"><span>'+s.label+'</span><code>'+esc(s.expr)+'</code></li>').join('')
+  dialog('Lean · 案例 '+(tab+1),'<h3>构造过程</h3><ol class="trace">'+log+'</ol><h3>由接线生成的代码</h3><pre tabindex="0">'+esc(report[tab].code)+'</pre><p class="sub">'+(report[tab].code.includes('_')?'下划线表示缺少可用的证明项。':'')+'本关使用内置的教学类型检查器。</p>'+actionBar(textBtn('copy','复制代码','copy'),primary('close','回到工作台')),'reading')
+}
+function submit(){
+  if(busy){finish();return}
+  if(checked&&report.every(t=>t.pass)){summary();return}
+  port=sel=null;foldMonitor=false;drawer='monitor';checked=false
+  const steps=trace(tab)
+  let step=0
+  function advance(){
+    all('.tracing').forEach(el=>el.classList.remove('tracing'))
+    const item=steps[step++]
+    if(!item){finish();return}
+    $('node-'+item.id)?.classList.add('tracing')
+    const panel=document.querySelector('.readings')
+    if(panel)panel.innerHTML='<span class="trace-now">'+icon('wave',17)+esc(item.label)+'</span>'+code(item.expr)
+    busy=setTimeout(advance,clamp(1350/steps.length,85,225))
+  }
+  busy=setTimeout(advance,50);monitor();shelf();refresh()
+}
+function finish(){
+  stopRun()
+  checked=true
+  const first=report[tab].pass?report.findIndex(r=>!r.pass):tab
+  if(first!==-1){
+    tab=first;render()
+    const err=report[first].first
+    $('node-'+err.id)?.classList.add('error')
+    $('announcement').textContent=err.msg
+    cue('miss')
+  }else{
+    if(!data.done.includes(at))data.done.push(at)
+    save();render(true);cue('win');summary()
+  }
+}
+
+function dialog(title,content,cls=''){
+  const d=document.createElement('dialog')
+  d.className='play-dialog '+cls
+  d.setAttribute('aria-label',title)
+  d.innerHTML='<div><header><h2>'+title+'</h2>'+btn('close','关闭','close','dialog-back')+'</header><section>'+content+'</section></div>'
+  document.body.append(d)
+  d.addEventListener('click',e=>{if(e.target===d)d.close()})
+  d.addEventListener('close',()=>d.remove())
+  d.showModal()
+  return d
+}
+const topDialog=()=>all('dialog[open]').at(-1)
+const close=()=>topDialog()?.close()
+function closeAll(){all('dialog[open]').reverse().forEach(d=>d.close())}
+const actionBar=(...btns)=>'<div class="dialog-actions">'+btns.join('')+'</div>'
+const primary=(act,s,i='')=>textBtn(act,s,i,'btn is-primary')
+function summary(){
+  const last=at===lessons.length-1,done=data.done.length===lessons.length
+  const codeBlock='<pre>'+esc(report[tab].code)+'</pre>'
+  dialog(done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>'+esc(lesson.outro)+'</p><div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
+    codeBlock+actionBar(textBtn('close','留在本关'),primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success')
+}
+const progress=(start=0,n=lessons.length)=>data.done.filter(i=>i>=start&&i<start+n).length
+function mapRows(j,expanded){
+  const {start,count,title}=chapters[j]
+  return '<details class="chapter" '+(expanded?'open':'')+'><summary><span class="ordinal">'+(j+1)+'</span><strong>'+esc(title)+'</strong><span>'+progress(start,count)+' / '+count+'</span>'+icon('down',17)+'</summary><div class="maplist">'+
+    lessons.slice(start,start+count).map((l,k)=>{
+      const i=start+k
+      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+esc(l.name)+'</span>'+(data.done.includes(i)?icon('check',19):!unlocked(i)?icon('lock',16):i===at?'<small>当前</small>':''))
+    }).join('')+'</div></details>'
+}
+function showMap(full=false){
+  const hero=full?'<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>数学基础 · Lean 风格形式化证明</p>'+primary('continue','继续游玩','flag')+'</div></div>':''
+  const series='<div class="series"><b>数学基础</b><span>'+progress()+' / '+lessons.length+'</span></div><progress max="'+lessons.length+'" value="'+progress()+'"></progress>'
+  const d=dialog(full?'完整地图':'关卡地图',hero+(!full?textBtn('fullmap','完整地图','map','btn overview'):'')+series+
+    '<div class="chapters">'+chapters.map((c,j)=>mapRows(j,full||j===lesson.chapterIndex)).join('')+'</div>'+
+    actionBar(textBtn('unlock',data.open?'恢复逐关解锁':'全部解锁',data.open?'lock':'map'),textBtn('resetProgress','重置通关记录','reset')),(full?'atlas':'drawer'))
+  if(!full)d.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+}
+function locked(i){
+  const previous=i-1
+  dialog('关卡尚未解锁','<p>进入「'+esc(lessons[i].name)+'」之前，先通过 '+number(previous)+'「'+esc(lessons[previous].name)+'」。</p>'+
+    actionBar(textBtn('close','返回'),primary('continue','继续挑战')))
+}
+function settings(){
+  const audio=soundSettings.read()
+  dialog('设置','<h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
+    btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
+    '</div><h3>音效</h3><div class="volume">'+btn('sound','切换音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
+    '<input aria-label="音量" id="volume" type="range" min="0" max="100" value="'+audio.volume+'"><output id="vol">'+audio.volume+'%</output></div>'+
+    '<div class="stack">'+textBtn('guide','操作指南','guide')+textBtn('fullmap','完整地图','map')+textBtn('config','导出本关配置','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
+}
+function introduction(){
+  dialog('操作指南','<div class="guide-list">'+[
+    ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
+    ['tray','取用元件','需要推理的关卡会出现元件托盘。点元件自动放置，或拖到空位。点「＋」查看规则。选中元件可查看详情或删除。'],
+    ['fit','移动画布','拖动元件来整理布局。拖空白处平移，滚轮或双指缩放。点四角图标让所有元件回到视野中。手机可收起题面或托盘。'],
+    ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示还缺输入。'],
+    ['flag','提交验证','点旗子检查所有案例，全部通过后解锁下一关。点灯泡可逐条查看提示。'],
+    ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
+    ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
+  ].map(([i,h,s])=>'<article>'+icon(i,23)+'<div><b>'+h+'</b><p>'+s+'</p></div></article>').join('')+'</div>','reading')
+}
+const glossary=[
+ ['项与类型','a : A','项是可以写出来的表达式，例如数字、函数或证明。类型说明它是什么，以及它能用在哪里。2 的类型是 Nat，true 的类型是 Bool。'],
+ ['类型宇宙','Nat : Type','类型本身也可以当作项。Nat、Bool、String 都有类型 Type。Type 又有类型 Type 1，再往上还有 Type 2。'],
+ ['命题与证明','P : Prop　　h : P','Prop 是命题所在的宇宙。知道 P 是命题，还需要构造一个类型为 P 的项 h，才算证明了 P。布尔值 true 和命题 True 不同。'],
+ ['函数应用','f : A → B　　a : A','将 a 交给 f 得到 f a : B。应用从左到右结合，f a b 就是 (f a) b。类型箭头向右结合，A → B → C 就是 A → (B → C)。'],
+ ['函数抽象','fun (x : A) => x','在函数体里可以用局部变量 x。这个例子不改变输入，类型是 A → A。把它应用到 a 时，函数体里的 x 就由 a 代替。'],
+ ['蕴含','P → Q','用 P 的任意证明构造出 Q 的证明，就得到了蕴含式的证明。这和构造函数使用同一条规则。'],
+ ['合取与析取','P ∧ Q　　P ∨ Q','合取需要左右两份证明，析取给出其中一份并标明方向即可。只知道 P ∨ Q 时，不能直接取出 P。'],
+ ['全称量词','∀ x : A, P x','这是依赖函数类型。将证明 h 应用到 a : A 时，h a 的类型是 P a。要证明全称命题，可以对任意 x 给出 P x 的证明。'],
+ ['存在量词','∃ x : A, P x','选一个满足条件的具体项 a，再提供 P a 的证明 ha。Exists.intro a ha 把见证与证据放在一起。'],
+ ['等式','x = y','等式本身是命题。自反性证明 x = x，对称性让你交换等式左右端，传递性把中间项相同的两条等式接起来。']
+]
+function book(){
+  dialog('百科','<div class="gloss">'+glossary.map(([t,x,b],i)=>'<details '+(t===lesson.presentation.glossary?'open':'')+'><summary>'+t+icon('down')+'</summary>'+code(x)+'<p>'+b+'</p></details>').join('')+'</div><p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>','reading')
+}
+function hint(){
+  dialog('提示','<ol>'+lesson.hints.slice(0,tipCount).map(h=>'<li><div>'+esc(h)+'</div></li>').join('')+'</ol>'+
+    actionBar(textBtn('book','查看百科','book'),tipCount<lesson.hints.length?primary('more','下一条提示'):primary('close','继续拼装')),'play-hints')
+}
+function catalog(){
+  dialog('全部元件','<div class="catalog">'+lesson.tray.map(k=>{
+    const d=component(k,task)
+    return '<div>'+btn('detail:'+k,d[0],null,'catalog-info','',partArt(d)+'<span><b>'+d[0]+'</b><small>'+esc(d[5])+'</small></span>')+btn('put:'+k,'放置'+d[0],'plus','btn')+'</div>'
+  }).join('')+'</div>')
+}
+function detail(k,current=false){
+  const d=component(k,task),v=current?report[tab].values[sel]:null
+  dialog(d[0],'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
+    (v?'<pre>'+esc(v.msg||v.term+' : '+v.type)+'</pre>':'')+actionBar(textBtn('close','返回'),current?primary('close','知道了'):primary('put:'+k,'放置元件')))
+}
+function slots(){
+  dialog('我的方案','<div class="stack">'+group.saves.map((s,i)=>textBtn('slot:'+i,s.name,i===group.index?'check':'file','btn','aria-pressed="'+(i===group.index)+'"')).join('')+
+    '</div>'+actionBar(textBtn('rename','重命名'),primary('duplicate','另存为','copy'))+
+    '<hr>'+actionBar(textBtn('import','导入电路','file'),textBtn('export','导出电路','save'))+'<p class="sub">方案按关卡保存，另存为会复制当前接线。</p><hr>'+textBtn('config','导出本关配置','file'))
+}
+function naming(dup){
+  const d=dialog(dup?'另存为':'重命名','<label>方案名称<input id="name" maxlength="20" value="'+esc(dup?'方案 '+(group.saves.length+1):slot().name)+'"></label><p class="form-error"></p>'+actionBar(textBtn('close','取消'),primary(dup?'savecopy':'savename','保存')))
+  d.querySelector('input').select()
+}
+function exportConfig(){
+  const src=JSON.stringify(lesson.config,null,2)+'\n'
+  const filename=lesson.id+'.json'
+  dialog('导出本关配置','<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>包含题面、案例、元件规则、初始接线、提示和通关结语。个人方案与进度另行保存。</p>'+
+    '<pre class="config-preview" tabindex="0">'+esc(src)+'</pre>'+
+    actionBar(textBtn('copy','复制 JSON','copy'),primary('get-config','下载 '+filename,'save')),'reading')
+}
+function downloadJSON(contents,filename){
+  const u=URL.createObjectURL(new Blob([contents],{type:'application/json;charset=utf-8'}))
+  const a=document.createElement('a')
+  a.href=u;a.download=filename;document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(u),5000)
+}
+function transfer(out){
+  dialog(out?'导出电路':'导入电路','<p>'+(out?'可复制接线文本，或下载为 JSON 文件。':'粘贴或选取本关的接线文件。导入后将新建方案。')+'</p>'+
+    (out?'':'<input type="file" id="upload" accept=".json,application/json">')+
+    '<textarea id="transfer" spellcheck="false" aria-label="电路文本" '+(out?'readonly':'')+'>'+(out?esc(JSON.stringify({version:1,level:lesson.id,board})): '')+'</textarea><p class="form-error"></p>'+
+    actionBar(...(out?[textBtn('copy','复制','copy'),primary('download','下载文件')]:[textBtn('close','取消'),primary('load','导入')])))
+}
+function addSlot(name,b){
+  group.index=group.saves.push({name,board:b})-1
+  go(at,true)
+}
+async function copyText(){
+  const el=topDialog().querySelector('pre,textarea'),v=el.value||el.textContent
+  try{await navigator.clipboard.writeText(v)}
+  catch{
+    const area=document.createElement('textarea')
+    area.value=v;topDialog().append(area);area.select()
+    const ok=document.execCommand('copy')
+    area.remove()
+    if(!ok){el.focus();el.select?.();return}
+  }
+  topDialog()?.querySelector('[data-do="copy"] span')?.replaceChildren('已复制')
+}
+function action(act,el){
+  const [cmd,k]=act.split(':'),i=+k
+  if(busy&&cmd!=='submit'){stopRun();monitor()}
+  switch(cmd){
+    case 'close':close();break
+    case 'map':showMap();break
+    case 'level':go(i);break
+    case 'fullmap':closeAll();showMap(true);break
+    case 'continue':{const next=lessons.findIndex((_,i)=>!data.done.includes(i));go(next<0?at:next);break}
+    case 'next':go(at+1);break
+    case "unlock":data.open=!data.open;save();header();close();showMap(true);break
+    case 'resetProgress':dialog('重置通关记录','<p>清除全部通关标记并回到第一关。所有已保存的方案会保留。</p>'+actionBar(textBtn('close','取消'),primary('resetDone','确认重置')));break
+    case 'resetDone':data.done=[];data.open=false;go(0);break
+    case 'settings':settings();break
+    case 'guide':introduction();break
+    case 'about':dialog('证明完毕','<div class="about">'+art+'<h3>项与类型</h3></div><p>用线路拼出证明项。游戏在浏览器内检查本课程涵盖的类型规则，支持的表达式限于关卡元件。Lean 窗口展示生成的代码，未调用完整的 Lean 内核。</p><p>工作台、场景与音效改编自 DravaMmonk 的 <a href="https://github.com/DravaMmonk/games" target="_blank" rel="noopener">games</a>。本版重新编写了关卡和类型检查逻辑。</p><a href="./LICENSE.txt" target="_blank">查看许可说明</a>');break
+    case 'sound':toggleAudio();break
+    case 'theme':data.theme=k;document.documentElement.dataset.theme=k;save();all('.play-themes button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
+    case 'book':book();break
+    case 'hint':hint();break
+    case 'more':close();tipCount++;hint();break
+    case 'tray':drawer=drawer==='tray'?'':'tray';shelf();monitor();break
+    case 'fold':if(phone)closed=!closed;else fold=!fold;mission();break
+    case 'pin':pin=!pin;mission();break
+    case 'monitor':if(phone)drawer=drawer==='monitor'?'':'monitor';else foldMonitor=!foldMonitor;shelf();monitor();break
+    case 'tab':tab=i;render();break
+    case 'lean':viewLean();break
+    case 'copy':copyText();break
+    case 'submit':submit();break
+    case 'clear':dialog('清空工作台？','<p>移除本方案中的'+(lesson.deletable?'元件和':'')+'连线，清空后仍可撤销。</p>'+actionBar(textBtn('close','取消'),textBtn('restart','恢复开局'),primary('empty','清空')));break
+    case 'empty':close();edit(lesson.deletable?{nodes:[],links:{},uid:0,pos:{}}:{...structuredClone(board),links:{}},true);break
+    case 'restart':close();edit(starter(lesson),true);break
+    case 'undo':history(true);break
+    case 'redo':history(false);break
+    case 'fit':fit(true);break
+    case 'minus':case 'plus':zoom(cmd==='minus'?.85:1/.85);break
+    case 'wire':data.wire=(data.wire+1)%3;tools();draw();save();toast(['显示全部连线','已隐藏输入连线','已隐藏所有连线'][data.wire]);break
+    case 'add':add(k);break
+    case 'parts':catalog();break
+    case 'put':closeAll();add(k);break
+    case 'detail':detail(k);break
+    case 'inspect':detail(board.nodes.find(n=>n.id===sel).kind,true);break
+    case 'cancel':port=sel=null;refresh();break
+    case 'remove':remove(sel);break
+    case 'ports':{
+      const list=all('.port').filter(e=>isIn(port)!==isIn(e.dataset.port)&&nodeOf(port)!==nodeOf(e.dataset.port))
+      dialog('选择另一端','<div class="stack">'+list.map(e=>textBtn('join:'+e.dataset.port,e.getAttribute('aria-label'),'wire')).join('')+'</div>');break}
+    case 'join':close();pick(k);break
+    case 'slots':slots();break
+    case 'slot':group.index=i;go(at,true);break
+    case 'duplicate':case 'rename':naming(cmd==='duplicate');break
+    case 'savecopy':case 'savename':{
+      const name=$('name').value.trim()
+      if(!name||group.saves.some((s,i)=>s.name===name&&(cmd==='savecopy'||i!==group.index)))return topDialog().querySelector('.form-error').textContent='请填写未使用的名称。'
+      if(cmd==='savecopy')addSlot(name,structuredClone(board))
+      else{slot().name=name;save();closeAll();tools()}
+      break}
+    case 'export':case 'import':transfer(cmd==='export');break
+    case 'config':exportConfig();break
+    case 'get-config':downloadJSON(JSON.stringify(lesson.config,null,2)+'\n',lesson.id+'.json');break
+    case 'download':downloadJSON($('transfer').value,'QED-'+number(at)+'.json');break
+    case 'load':{
+      try{
+        if($('transfer').value.length>80000)throw Error()
+        const obj=JSON.parse($('transfer').value)
+        if(obj.version!==1||obj.level!==lesson.id||!validate(obj.board,lesson))throw Error()
+        const {nodes,links,pos,uid}=obj.board
+        addSlot('导入方案 '+(group.saves.length+1),{nodes:nodes.map(({id,kind})=>({id,kind})),links,pos,uid})
+      }catch{topDialog().querySelector('.form-error').textContent='文件无效。请使用本关导出的完整电路文本。'}
+      break}
+  }
+}
+
+const localXY=(x,y)=>{
+  const r=$('board').getBoundingClientRect()
+  return [(x-r.left-size.cx-camera.x)/camera.z,(y-r.top-size.cy-camera.y)/camera.z]
+}
+function zoom(factor,dx=0,dy=0){
+  const z=clamp(camera.z*factor,.3,2.4)
+  camera.x=dx+(camera.x-dx)*z/camera.z
+  camera.y=dy+(camera.y-dy)*z/camera.z
+  camera.z=z
+  applyView()
+}
+function near(x,y){
+  let best=phone?37:26,target
+  for(const el of all('.port')){
+    if(isIn(el.dataset.port)===isIn(port))continue
+    const r=el.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)
+    if(d<best){best=d;target=el.dataset.port}
+  }
+  return target
+}
+const points=new Map()
+const pinchDistance=()=>Math.hypot(...Array.from(points.values())[0].map((v,i)=>v-Array.from(points.values())[1][i]))
+let ignoreClick=0
+function stopDrag(){
+  if(gesture?.moved){
+    ignoreClick=performance.now()+300
+    if(gesture.type==='wire')port=null
+    renderBoard()
+  }
+  gesture=null;points.clear();$('shelf').classList.remove('drop');$('floating')?.remove()
+}
+document.addEventListener('pointerdown',e=>{
+  ignoreClick=0
+  if(topDialog()||e.button>0)return
+  const t=e.target,card=t.closest('.node'),jack=t.closest('.port'),tray=t.closest('[data-piece]'),inside=t.closest('#board')
+  const type=jack?'wire':tray?'add':card?'move':t.closest('.resize')?'resize':inside&&!t.closest('button')?'pan':null
+  if(!type)return
+  const x=e.clientX,y=e.clientY
+  points.set(e.pointerId,[x,y])
+  if(points.size===2){
+    gesture={type:'pinch',z:camera.z,distance:pinchDistance(),moved:true};port=null;renderBoard();return
+  }
+  if(points.size>2)return
+  const id=card?.dataset.id
+  gesture={type,x,y,id,camera:{...camera},loc:id?position(id):null,jack:jack?.dataset.port,
+    kind:tray?.dataset.piece,h:$('monitor').clientHeight,pointer:e.pointerId,target:t.closest('button,.node')||t}
+})
+document.addEventListener('pointermove',e=>{
+  if(!gesture||!points.has(e.pointerId))return
+  const g=gesture,x=e.clientX,y=e.clientY,dx=x-g.x,dy=y-g.y
+  points.set(e.pointerId,[x,y])
+  if(g.type==='pinch'){
+    if(points.size===2)zoom(g.z*pinchDistance()/g.distance/camera.z)
+    return
+  }
+  if(g.pointer!==e.pointerId||(!g.moved&&Math.hypot(dx,dy)<6))return
+  if(!g.moved){
+    g.moved=true
+    try{g.target.setPointerCapture(e.pointerId)}catch{}
+    if(g.type==='wire'){port=g.jack;sel=null;refresh()}
+    else if(g.type==='add'){
+      const f=g.target.cloneNode(true)
+      f.id='floating';f.style.pointerEvents='none';$('game').append(f)
+    }
+  }
+  if(g.type==='pan'){
+    camera.x=g.camera.x+dx;camera.y=g.camera.y+dy;applyView()
+  }else if(g.type==='resize'){
+    $('monitor').style.setProperty('--mh',clamp(g.h-dy,92,innerHeight*.52)+'px')
+  }else if(g.type==='move'){
+    const n=$('node-'+g.id)
+    n.style.left=g.loc[0]+dx/camera.z+'px';n.style.top=g.loc[1]+dy/camera.z+'px'
+    n.classList.add('moving')
+    if(g.id.startsWith('p'))$('shelf').classList.toggle('drop',!!document.elementFromPoint(x,y)?.closest('#shelf'))
+    draw()
+  }else if(g.type==='add'){
+    $('floating').style.cssText='pointer-events:none;left:'+x+'px;top:'+y+'px'
+  }else if(g.type==='wire'){
+    const k=near(x,y)
+    draw(k?point(k):localXY(x,y),k)
+  }
+})
+document.addEventListener('pointerup',e=>{
+  const g=gesture
+  if(!g||!points.has(e.pointerId))return
+  if(g.type==='pinch'){stopDrag();return}
+  points.delete(e.pointerId);gesture=null
+  if(!g.moved)return
+  ignoreClick=performance.now()+300
+  const x=e.clientX,y=e.clientY,over=document.elementFromPoint(x,y)
+  $('floating')?.remove();$('shelf').classList.remove('drop')
+  if(g.type==='move'){
+    if(g.id.startsWith('p')&&over?.closest('#shelf'))return remove(g.id)
+    const old=board
+    board=structuredClone(old)
+    setPosition(g.id,g.loc[0]+(x-g.x)/camera.z,g.loc[1]+(y-g.y)/camera.z)
+    const next=board;board=old;edit(next)
+  }else if(g.type==='wire'){
+    const k=near(x,y)
+    if(k)pick(k)
+    else{port=null;refresh()}
+  }else if(g.type==='add'&&over?.closest('.stage-pane'))add(g.kind,localXY(x,y))
+  else if(phone&&!pin&&g.type==='pan'&&Math.abs(y-g.y)>68&&Math.abs(x-g.x)<45&&closed===(y>g.y)){
+    closed=!closed;mission()
+  }
+})
+document.addEventListener('pointercancel',stopDrag)
+window.addEventListener('blur',stopDrag)
+document.addEventListener('click',e=>{
+  if(performance.now()<ignoreClick&&e.detail)return
+  const t=e.target,el=t.closest('[data-do]'),jack=t.closest('.port'),card=t.closest('.node')
+  if(el){action(el.dataset.do,el);return}
+  if(topDialog())return
+  if(jack){pick(jack.dataset.port);return}
+  if(card){
+    const id=card.dataset.id
+    if(!id.startsWith('p')){pick(id+(id[0]==='t'?'.0':''));return}
+    port=null;sel=sel===id?null:id;refresh()
+  }else if(t.closest('#board')){
+    if(phone&&sel){
+      const id=sel,old=board
+      board=structuredClone(old);setPosition(id,...localXY(e.clientX,e.clientY));const next=board;board=old;edit(next)
+    }else{port=sel=null;refresh()}
+  }
+})
+$('board').addEventListener('wheel',e=>{
+  e.preventDefault()
+  const r=$('board').getBoundingClientRect()
+  zoom(Math.exp(-clamp(e.deltaY,-180,180)*.0016),e.clientX-r.left-size.cx,e.clientY-r.top-size.cy)
+},{passive:false})
+$('board').addEventListener('pointerover',e=>{if(!gesture&&e.target.classList.contains('port'))draw(null,e.target.dataset.port)})
+$('board').addEventListener('pointerout',e=>{if(!gesture&&e.target.classList.contains('port'))draw()})
+$('board').addEventListener('focusin',e=>{if(e.target.dataset.port)draw(null,e.target.dataset.port)})
+$('board').addEventListener('focusout',()=>{if(!gesture)draw()})
+$('monitor').addEventListener('dblclick',e=>{if(e.target.closest('.resize'))$('monitor').style.removeProperty('--mh')})
+document.addEventListener('input',e=>{
+  if(e.target.id==='volume')soundSettings.set({volume:+e.target.value,muted:false})
+})
+document.addEventListener('change',async e=>{
+  if(e.target.id==='upload'){
+    const f=e.target.files[0]
+    if(!f)return
+    if(f.size>80000)return topDialog().querySelector('.form-error').textContent='文件过大。'
+    const value=await f.text()
+    if($('transfer'))$('transfer').value=value
+  }
+  if(e.target.id==='volume')cue('connect')
+})
+document.addEventListener('keydown',e=>{
+  if(topDialog()){
+    if(e.target.id==='name'&&e.key==='Enter')topDialog().querySelector('.is-primary').click()
+    return
+  }
+  const mod=e.ctrlKey||e.metaKey
+  if(e.key==='Escape'){stopDrag();port=sel=null;refresh();return}
+  if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();history(!e.shiftKey);return}
+  if(mod&&e.key==='Enter'){e.preventDefault();submit();return}
+  if(sel&&['Backspace','Delete'].includes(e.key)){e.preventDefault();remove(sel);return}
+  const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]},id=e.target.dataset.id
+  if(e.target.classList.contains('resize')&&moves[e.key]){
+    e.preventDefault();$('monitor').style.setProperty('--mh',clamp($('monitor').clientHeight-30*moves[e.key][1],92,innerHeight*.52)+'px')
+  }
+  if(e.target.closest('.play-stops')&&moves[e.key]){
+    const buttons=all('.play-stops button')
+    buttons[clamp(buttons.indexOf(e.target)+moves[e.key].reduce((a,b)=>a+b),0,buttons.length-1)].focus()
+  }
+  if(id){
+    if(['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
+    else if(moves[e.key]){
+      e.preventDefault()
+      const old=board,xy=position(id).map((v,i)=>v+moves[e.key][i]*(e.shiftKey?30:10))
+      board=structuredClone(old);setPosition(id,...xy);const next=board;board=old;edit(next)
+      $('node-'+id).focus({preventScroll:true})
+    }
+  }
+})
+let touchY
+$('header').addEventListener('touchstart',e=>touchY=e.touches[0].clientY,{passive:true})
+$('header').addEventListener('touchend',e=>{
+  if(phone&&!pin&&Math.abs(e.changedTouches[0].clientY-touchY)>30){
+    closed=e.changedTouches[0].clientY<touchY;mission()
+  }
+},{passive:true})
+soundSettings.subscribe(()=>{
+  header()
+  if($('vol')){
+    const s=soundSettings.read()
+    $('vol').textContent=s.volume+'%'
+    $('volume').value=s.volume
+    topDialog()?.querySelector('.volume-btn')?.replaceChildren()
+    const b=document.querySelector('.volume-btn')
+    if(b)b.innerHTML=icon(audible(s)?'sound':'mute')
+  }
+})
+bindSound()
+document.documentElement.dataset.theme=data.theme
+const media=matchMedia('(max-width:760px), (max-width:1024px) and (orientation:portrait)')
+phone=media.matches
+go(at)
+media.addEventListener('change',()=>{phone=media.matches;render(true,true)})
+new ResizeObserver(()=>{
+  if(size.w===$('board').clientWidth&&size.h===$('board').clientHeight)return
+  renderBoard();fit(true)
+}).observe($('board'))

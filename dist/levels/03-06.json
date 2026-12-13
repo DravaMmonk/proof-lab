@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "03-06",
+  "chapter": {
+    "id": 3,
+    "title": "逻辑构造"
+  },
+  "title": "拆开再应用",
+  "intro": "合取的分量也可以是蕴含式。为了使用它，先取出函数，再取出参数。",
+  "objective": "从局部假设里的函数和参数构造 Q，再封闭假设。",
+  "example": "(P ∧ (P → Q)) → Q",
+  "context": "(P Q : Prop)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "h",
+      "type": "P ∧ (P → Q)",
+      "role": "local"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "P ∧ (P → Q) → Q"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "(A B : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "A ∧ (A → B)",
+          "role": "local"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "A ∧ (A → B) → B"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "left",
+      "right",
+      "inl",
+      "inr"
+    ],
+    "add": [
+      "app",
+      "bind0"
+    ],
+    "remove": [
+      "inl",
+      "inr"
+    ],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "合取与析取"
+  },
+  "hints": [
+    "把 h 拆开后，右侧接受的输入恰好在左侧。",
+    "取右接函数，取左接参数。将应用结果接入「抽象 h」后输出。"
+  ],
+  "outro": "合取中的一个分量可以是函数，另一个分量可以是参数。拆开它们，就能直接应用并得到结论。"
+}

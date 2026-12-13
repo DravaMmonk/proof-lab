@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "02-03",
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "复合函数",
+  "intro": "先在局部变量 x 上算出结果，再对整个结果做抽象。局部变量不能直接离开它的作用域。",
+  "objective": "把两个函数组合成一个从 A 到 C 的函数。",
+  "example": "fun x => g (f x)",
+  "context": "(A B C : Type)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "f",
+      "type": "A → B",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "g",
+      "type": "B → C",
+      "role": "given"
+    },
+    {
+      "id": "s2",
+      "term": "x",
+      "type": "A",
+      "role": "local"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "A → C"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "Nat → Bool",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "g",
+          "type": "Bool → String",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "n",
+          "type": "Nat",
+          "role": "local"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat → String"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "bind0"
+    ],
+    "add": [
+      "app",
+      "bind2"
+    ],
+    "remove": [
+      "bind0"
+    ],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "函数抽象"
+  },
+  "hints": [
+    "先假设有 x : A，用两次应用得到 C。",
+    "把 x 传给 f，将 f x 传给 g，然后把 g (f x) 接入「抽象 x」。"
+  ],
+  "outro": "把两次应用包在一次抽象里，就得到了复合函数。它可以接收任意一个符合要求的输入。"
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "id": "01-02",
+  "chapter": {
+    "id": 1,
+    "title": "项与类型"
+  },
+  "title": "类型的类型",
+  "intro": "`Nat` 和 `Bool` 都属于 Type。Type 也有自己的类型，写作 `Type 1`。这里的 1 是宇宙层级。",
+  "objective": "分清自然数、自然数类型和它们所在的宇宙。",
+  "example": "Type : Type 1",
+  "context": "",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "Type",
+      "type": "Type 1",
+      "role": "constant"
+    },
+    {
+      "id": "s1",
+      "term": "Nat",
+      "type": "Type",
+      "role": "constant"
+    },
+    {
+      "id": "s2",
+      "term": "0",
+      "type": "Nat",
+      "role": "constant"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "Type"
+    },
+    {
+      "id": "t1",
+      "type": "Nat"
+    },
+    {
+      "id": "t2",
+      "type": "Type 1"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Type",
+          "type": "Type 1",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "Bool",
+          "type": "Type",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "false",
+          "type": "Bool",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Type"
+        },
+        {
+          "id": "t1",
+          "type": "Bool"
+        },
+        {
+          "id": "t2",
+          "type": "Type 1"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [],
+    "add": [],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "judgment",
+    "layout": "auto",
+    "glossary": "类型宇宙"
+  },
+  "hints": [
+    "从一个具体的数开始，依次看它的类型，再看这个类型的类型。",
+    "Type 接 Type 1，Nat 接 Type，0 接 Nat。"
+  ],
+  "outro": "沿着 0、Nat、Type、Type 1 逐层向上，每一步都在问前一项的类型是什么。"
+}

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "id": "02-04",
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "肯定前件",
+  "intro": "当 P、Q 都是命题时，`P → Q` 表示蕴含。它的证明是一个把 P 的证据变成 Q 的证据的函数。",
+  "objective": "用 P 的证明和蕴含式证明 Q。",
+  "example": "h hp : Q",
+  "context": "(P Q : Prop)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "hp",
+      "type": "P",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "h",
+      "type": "P → Q",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "Q"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "(A B : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "ha",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "A → B",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "B"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [
+      "app",
+      "bind2"
+    ],
+    "add": [],
+    "remove": [
+      "bind2"
+    ],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "蕴含"
+  },
+  "hints": [
+    "证明蕴含式的 h 可以像函数 f 一样使用。",
+    "把 h 接到「函数」，hp 接到「参数」，把得到的证明送到 Q。"
+  ],
+  "outro": "蕴含式的证明也可以应用。只要给它前提的证明，就能得到结论的证明。"
+}

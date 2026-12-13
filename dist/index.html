@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="cartoon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+  <meta name="theme-color" content="#fff9e9">
+  <title>证明完毕 · 项与类型</title>
+  <meta name="description" content="用接线拼出 Lean 风格的证明。从项和类型出发，挑战函数、命题、量词与等式。">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="workbench.css">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div id="game" class="game is-playing">
+  <header class="kit-bar game-bar play-header" id="header"></header>
+  <main id="level" class="level cl-level">
+    <aside class="play-mission" id="mission"></aside>
+    <div class="play-shelf wb-toolbar" id="shelf"></div>
+    <section class="stage-pane" aria-label="拼装工作台">
+      <div id="board" class="kit-board" data-canvas>
+        <div id="world" class="board-layer">
+          <svg id="wires" class="board-wires" aria-hidden="true"></svg>
+          <div id="pieces"></div>
+        </div>
+      </div>
+      <div id="tools"></div>
+      <div id="selection"></div>
+      <div id="message" role="status"></div>
+    </section>
+    <section id="monitor" class="play-console" aria-label="监视和验证"></section>
+  </main>
+</div>
+<div id="announcement" class="sr-only" aria-live="polite"></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

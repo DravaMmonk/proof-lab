@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "id": "03-01",
+  "chapter": {
+    "id": 3,
+    "title": "逻辑构造"
+  },
+  "title": "同时成立",
+  "intro": "`∧` 表示「并且」。构造合取时，左右两侧各需要一份证明。",
+  "objective": "把两个独立的证明合成 P ∧ Q 的证明。",
+  "example": "And.intro hp hq",
+  "context": "(P Q : Prop)",
+  "inputs": [
+    {
+      "id": "s0",
+      "term": "hq",
+      "type": "Q",
+      "role": "given"
+    },
+    {
+      "id": "s1",
+      "term": "hp",
+      "type": "P",
+      "role": "given"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "t0",
+      "type": "P ∧ Q"
+    }
+  ],
+  "additionalCases": [
+    {
+      "context": "(A B : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "hb",
+          "type": "B",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "ha",
+          "type": "A",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "A ∧ B"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "base": [],
+    "add": [
+      "pair"
+    ],
+    "remove": [],
+    "canAdd": true,
+    "canDelete": true
+  },
+  "initialBoard": {
+    "nodes": [],
+    "links": {},
+    "pos": {},
+    "uid": 0
+  },
+  "presentation": {
+    "mode": "proof",
+    "layout": "auto",
+    "glossary": "合取与析取"
+  },
+  "hints": [
+    "检查两个端口的顺序。P ∧ Q 和 Q ∧ P 的写法不同。",
+    "把 hp 接到左证据，hq 接到右证据，再把输出送到目标。"
+  ],
+  "outro": "合取的证明保存两份证据，左边和右边的证据必须按目标的顺序排列。"
+}
