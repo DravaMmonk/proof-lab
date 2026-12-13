@@ -863,3 +863,43 @@ new ResizeObserver(()=>{
   if(size.w===$('board').clientWidth&&size.h===$('board').clientHeight)return
   renderBoard();fit(true)
 }).observe($('board'))
+
+// Only check a small same-origin manifest. A failed check never interrupts play.
+function watchRelease(){
+  const current=document.documentElement.dataset.release
+  let checking=false,skipped='',pending='',lastCheck=-Infinity
+  const banner=document.createElement('aside')
+  banner.className='update-notice'
+  banner.setAttribute('role','status')
+  banner.hidden=true
+  banner.innerHTML='<strong>有新版本</strong><button type="button">稍后</button><button type="button" class="btn is-primary">立即刷新</button>'
+  document.body.append(banner)
+  const [later,reload]=banner.querySelectorAll('button')
+  later.onclick=()=>{skipped=pending;banner.hidden=true}
+  reload.onclick=()=>{
+    // Edits are saved as they happen. Avoid overwriting a newer save from another tab.
+    if(storeFailed&&!window.confirm('进度未能保存，刷新可能丢失当前方案。仍要刷新吗？'))return
+    location.reload()
+  }
+  async function check(){
+    if(document.hidden||checking||performance.now()-lastCheck<5000)return
+    checking=true
+    lastCheck=performance.now()
+    const controller=new AbortController()
+    const timeout=setTimeout(()=>controller.abort(),10000)
+    try{
+      const res=await fetch(new URL('./release.json',import.meta.url),{cache:'no-store',signal:controller.signal})
+      if(!res.ok)return
+      const {release}=await res.json()
+      if(typeof release!=='string'||!/^[0-9a-f]{20}$/.test(release))return
+      pending=release
+      banner.hidden=release===current||release===skipped
+    }catch{}finally{clearTimeout(timeout);checking=false}
+  }
+  setInterval(check,60000)
+  document.addEventListener('visibilitychange',check)
+  window.addEventListener('pageshow',check)
+  window.addEventListener('online',check)
+  check()
+}
+watchRelease()

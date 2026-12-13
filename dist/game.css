@@ -450,3 +450,7 @@ textarea{height:144px;font-family:var(--mono)}
  .preface-figure>div>div{min-height:88px}
  .preface-figure :is(.picture,.part-art){width:33px;height:33px}
 }
+.update-notice:not([hidden]){display:flex;align-items:center;gap:14px;position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1000;background:var(--play-panel);padding:6px 8px 6px 16px;border:var(--play-step) solid var(--play-outline);box-shadow:var(--play-shadow);border-radius:15px;white-space:nowrap;font-size:.94rem}
+.update-notice button{min-height:38px;font-weight:650}
+.update-notice button:first-of-type{padding-inline:4px;color:var(--play-link)}
+@media(max-width:360px){.update-notice:not([hidden]){gap:8px;padding-left:11px}}
