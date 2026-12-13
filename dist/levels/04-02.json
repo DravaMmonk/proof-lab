@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "你有两个候选自然数，但只有一份关于特定数的证明。要说明至少有一个数满足 P，请把一个候选值和确实属于它的证据配成一对。",
+      "intro": "符号 `∃` 读作“存在”。“书架上有一本字典”只承诺至少有一本，至于书架上是否还有其他字典，这句话没有说明。满足条件的具体对象叫作见证。",
       "objective": "证明至少有一个对象满足给定性质。",
-      "example": "Exists.intro n hn",
+      "example": "“存在偶数”允许有许多个例子。",
       "context": "(P : Nat → Prop)",
       "inputs": [
         {
@@ -116,40 +116,32 @@
         "查看已有证明针对的是哪个候选对象。",
         "把该对象接到「存在引入」的见证口，把关于它的证明接到证据口。"
       ],
-      "outro": "存在性的证明同时给出见证和证据。你选了哪个见证，就要证明条件对它成立。",
+      "outro": "如果还要说明满足条件的对象恰好只有一个，就需要证明唯一性。数学里常用 ∃! 表示“存在且唯一”。",
       "introFigure": {
         "items": [
           {
             "icon": "num",
-            "label": "n",
-            "description": "见证"
+            "label": "4",
+            "description": "偶数"
           },
           {
-            "icon": "proof",
-            "label": "P n",
-            "description": "对应证据"
+            "icon": "num",
+            "label": "6",
+            "description": "偶数"
           },
           {
-            "icon": "witness",
-            "label": "∃ x, P x",
-            "description": "存在命题"
+            "icon": "num",
+            "label": "8",
+            "description": "偶数"
           }
         ],
         "links": [
-          "+",
-          "→"
+          "·",
+          "·"
         ],
-        "caption": "见证和证据必须指向同一个对象。"
+        "caption": "“存在偶数”允许有许多个例子。"
       },
-      "introPages": [
-        {
-          "title": "怎样证明“存在”？",
-          "icon": "witness",
-          "formula": "∃ x : Nat, P x",
-          "caption": "至少有一个自然数 x 满足 P。",
-          "body": "例如，要证明存在一个偶数，可以选出 4，并说明 4 等于 2 加 2。选出的 4 叫见证。证明 6 是偶数虽然也正确，却不能用作 4 的证据。"
-        }
-      ]
+      "introHeading": "“有一个”意味着几个"
     }
   ]
 }

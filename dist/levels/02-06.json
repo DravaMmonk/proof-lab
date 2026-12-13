@@ -9,7 +9,7 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "一份证据，两次使用",
+  "title": "共享的前提",
   "encyclopedia": {
     "title": "收缩规则",
     "formula": "(P → P → R) → P → R",
@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "f 要求 P 和 Q 两份证据，手上却只有 hp。另一条规则 g 可以补足其中一份。一个输出端能分出多条线，请让 hp 在两条推理路径中都发挥作用。",
-      "objective": "复用同一份前提证据，证明目标命题。",
-      "example": "f hp (g hp)",
+      "intro": "几何证明里，一旦已知某个图形是正方形，它在整段论证中都保持这个身份。普通逻辑把前提视为在当前范围内持续有效的信息。",
+      "objective": "证明目标命题。",
+      "example": "同一个事实可以支持不同的结论。",
       "context": "(P Q R : Prop)",
       "inputs": [
         {
@@ -126,40 +126,32 @@
         "一条规则需要两份证据，另一条能补齐其中一份。",
         "将前提证据分别交给两条规则，再把所得的函数应用于另一条分支得到的证据。"
       ],
-      "outro": "同一个证明项可以重复使用。两条分支共享前提，最终在最后一次应用中汇合。",
+      "outro": "普通逻辑允许重复使用一个前提，这与百科中的「收缩规则」有关。线性逻辑还会追踪前提的使用次数，适合描述会被消耗的资源。",
       "introFigure": {
         "items": [
           {
-            "icon": "proof",
-            "label": "hp",
-            "description": "已有证据"
+            "icon": "prop",
+            "label": "是正方形",
+            "description": "已知事实"
           },
           {
-            "icon": "app",
-            "label": "g",
-            "description": "另一条规则"
+            "icon": "prop",
+            "label": "四边相等",
+            "description": "性质之一"
           },
           {
-            "icon": "proof",
-            "label": "g hp",
-            "description": "新的证据"
+            "icon": "prop",
+            "label": "四角相等",
+            "description": "性质之二"
           }
         ],
         "links": [
-          "→",
-          "→"
+          "·",
+          "·"
         ],
-        "caption": "推导出 Q 以后，原来的 P 仍然可以使用。"
+        "caption": "同一个事实可以支持不同的结论。"
       },
-      "introPages": [
-        {
-          "title": "同一个前提可以重复用",
-          "icon": "app",
-          "formula": "f : P → (Q → R)",
-          "caption": "提供 P 的证据后，还需要 Q 的证据。",
-          "body": "一份证明可以支持好几步推理。接好一条线后，再从同一个输出端接到别的输入端，第一条线会保留。只有输入端限制为一个来源。"
-        }
-      ]
+      "introHeading": "前提的有效范围"
     }
   ]
 }

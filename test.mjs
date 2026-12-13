@@ -191,3 +191,33 @@ for(const choice of ['unlockChapter','unlockSeries','unlockAll']){
   s.developer=false
   assert.equal(taskStatus(s,level,1,true),'locked')
 }
+
+import {resetProgress} from './dist/progress.js'
+const optional=structuredClone(level.config)
+delete optional.tasks[0].outro
+assert.equal(compile(optional).tasks[0].outro,'')
+for(const choice of ['unlockChapter','unlockSeries','unlockAll']){
+  const state=player()
+  resumeTasks(state,lessons)
+  state.sets[level.id]={saves:[{name:'草稿',board:structuredClone(right.start)},{name:'我的拼装',board:structuredClone(wiring)}],index:1}
+  const before=structuredClone(state.sets)
+  applyProgress(state,lessons,level,choice)
+  assert.deepEqual(state.sets,before)
+  assert.deepEqual(state.taskDone,[])
+  applyProgress(state,lessons,level,'finishChapter')
+  for(const t of level.tasks){
+    const g=state.sets[taskKey(level,t)]
+    assert(g.saves[g.index].reference)
+  }
+  resetProgress(state,lessons)
+  assert.equal(state.sets[level.id].index,1)
+  const clean=structuredClone(state.sets)
+  applyProgress(state,lessons,level,choice)
+  assert.deepEqual(state.sets,clean)
+  for(const t of level.tasks){
+    const g=state.sets[taskKey(level,t)]
+    assert(!g.saves[g.index].reference)
+    assert(g.saves.some(s=>s.reference))
+  }
+}
+console.log('Optional conclusions and unlock-only preservation before and after reset passed.')

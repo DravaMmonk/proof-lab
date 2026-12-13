@@ -50,7 +50,7 @@ function compileTask(config){
   const {id,chapter,components,initialBoard,presentation}=config
   const fail=msg=>{throw Error(id+' · '+msg)}
   if(!/^[\w-]+$/.test(id)||!chapter?.title)fail('无效的关卡标识')
-  for(const field of ['title','objective','outro']){
+  for(const field of ['title','objective']){
     if(!config[field]?.trim())fail('缺少 '+field)
   }
   const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context})=>{
@@ -85,7 +85,7 @@ function compileTask(config){
   return {config,id,chapter,presentation,cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
     tray:canAdd?recommended.filter(k=>tools.includes(k)):[],deletable:canDelete,
     name:config.title,task:config.objective,text:config.intro||'',formula:config.example||'',
-    hints:config.hints||[],outro:config.outro}
+    hints:config.hints||[],outro:config.outro?.trim()||''}
 }
 export function course(configs){
   const lessons=configs.map(compile)

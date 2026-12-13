@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "「函数应用」有两个输入口。函数口已经接好了 f，参数口要接一个 A 类型的项。元件会显示结果类型，把它与目标对照，再接好输出。",
-      "objective": "将函数应用于给定的参数，得到目标类型的项。",
-      "example": "f a : B",
+      "intro": "“猫”和“小猫”都是字符串，长度却不同。函数的类型 `String → Nat` 说明它接受字符串、返回自然数。仅凭这个类型，还看不出它究竟在统计字数、行数，还是别的东西。",
+      "objective": "构造一个具有目标类型的项。",
+      "example": "字符串的长度总是自然数。",
       "context": "(A B : Type)",
       "inputs": [
         {
@@ -111,40 +111,32 @@
         "函数已经接好。箭头左侧表示参数需要具备的类型。",
         "把给定的值接到「参数」，再将应用结果接到目标。"
       ],
-      "outro": "函数应用把一个函数和它需要的参数组合成新项。箭头右侧给出了结果的类型。",
+      "outro": "Lean 用空格表示函数应用。length s 表示函数在 s 处的值，length 单独出现时仍然是一个函数。",
       "introFigure": {
         "items": [
           {
-            "icon": "num",
-            "label": "a",
-            "description": "输入"
+            "icon": "type",
+            "label": "String",
+            "description": "输入类型"
           },
           {
-            "icon": "app",
-            "label": "f",
-            "description": "函数"
+            "icon": "prop",
+            "label": "length",
+            "description": "函数名"
           },
           {
             "icon": "type",
-            "label": "f a",
-            "description": "结果"
+            "label": "Nat",
+            "description": "输出类型"
           }
         ],
         "links": [
           "→",
           "→"
         ],
-        "caption": "把 a 交给 f，结果的类型由箭头右端决定。"
+        "caption": "字符串的长度总是自然数。"
       },
-      "introPages": [
-        {
-          "title": "读懂函数的箭头",
-          "icon": "app",
-          "formula": "f : A → B       a : A",
-          "caption": "把 a 交给 f，得到 f a : B。",
-          "body": "A 和 B 是两种类型的名字。箭头左边规定函数接受什么，右边说明它返回什么。比如判断奇偶的函数可以接收一个自然数，返回一个真假值。Lean 用空格表示把参数交给函数。"
-        }
-      ]
+      "introHeading": "箭头描述什么"
     }
   ]
 }

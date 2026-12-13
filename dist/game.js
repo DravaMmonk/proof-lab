@@ -1,4 +1,4 @@
-import {hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
+import {resetProgress,hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
 import {watchLayout} from './viewport.js'
 import {loadCourse,inventory,component,componentLabels,parts,findEntries} from './lessons.js'
 import {starter,infer,loop,validate} from './proof.js'
@@ -585,7 +585,7 @@ const primary=(act,s,i='')=>textBtn(act,s,i,'btn is-primary')
 function summary(){
   const last=at===lessons.length-1,done=data.done.length===lessons.length
   const codeBlock='<pre>'+esc(report[tab].code)+'</pre>'
-  dialog(hasNextTask()?taskLabel()+'通过':done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>'+esc(lesson.outro)+'</p><div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
+  dialog(hasNextTask()?taskLabel()+'通过':done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
     codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
 const progress=(start=0,n=lessons.length)=>data.done.filter(i=>i>=start&&i<start+n).length
@@ -657,7 +657,7 @@ function manageProgress(){
       '<small>'+esc(scope)+' · '+count+' 关 · '+n+' 个任务</small></span></label>'
   }).join('')
   const d=dialog('关卡解锁','<div class="progress-options">'+options+'</div>'+
-    '<p class="sub">解锁会开放所选关卡的全部任务。通关会为每段任务填入参考答案并标记通过，原有方案保留。</p>'+
+    '<p class="sub">解锁仅开放全部所选任务，当前方案保持不变。通关会逐任务填入参考答案并标记通过，原有方案保留。</p>'+
     '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),textBtn('apply-progress','确认','code','btn dev-control','disabled')),'bottom-sheet')
   d.addEventListener('change',e=>{
     const button=d.querySelector('[data-do=apply-progress]')
@@ -704,7 +704,7 @@ function introduction(){
     ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
     ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看和放置所有已解锁元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。长按画布上的元件也可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
-    ['scroll','查看前言','点任务旁的卷轴重读本关的概念、例子和拼装说明。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
+    ['scroll','查看前言','点任务旁的卷轴重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。单独的问号表示缺少输入，?P 等元变量表示接线后才能确定的命题。'],
     ['flag','提交验证','点旗子检查所有案例，全部通过后，点 ＞ 进入下一任务，点 ＜ 回到上一任务。完成本关全部任务后解锁下一关。'],
     ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
@@ -721,7 +721,6 @@ function illustration(figure){
   return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(figure.caption)+'</figcaption></figure>'
 }
 function preface(){
-  const {guide,phoneGuide}=lesson.presentation
   const pages=lesson.config.introPages||[]
   const d=dialog(number(at)+' '+esc(lesson.name)+(lessons[at].tasks.length>1?' · '+taskLabel():''),'','reading preface bottom-sheet')
   const section=d.querySelector('section')
@@ -735,9 +734,9 @@ function preface(){
       const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
       body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+code(page.formula.replace(/([∀∃]) /g,'$1\u00a0'))+'</div><figcaption>'+esc(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
     }else{
-      body.innerHTML=(lesson.cases.length>1?'<h3>以案例 1 为例</h3>':'')+illustration(lesson.config.introFigure)+'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
-        (guide||phoneGuide?'<p class="sub">'+esc(phone&&phoneGuide||guide||phoneGuide)+'</p>':'')+
-        '<p class="intro-target"><b>'+taskLabel()+'</b>　'+esc(lesson.task)+restriction()+'</p>'
+      const heading=lesson.config.introHeading
+      body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
+        illustration(lesson.config.introFigure)+'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
@@ -916,6 +915,7 @@ function transfer(out){
     actionBar(...(out?[textBtn('copy','复制','copy'),primary('download','下载文件')]:[textBtn('close','取消'),primary('load','导入')])))
 }
 function addSlot(name,b){
+  delete group.returnIndex
   group.index=group.saves.push({name,board:b})-1
   go(at,true)
 }
@@ -947,8 +947,8 @@ function action(act,el){
     case 'unlock':if(data.developer)manageProgress();break
     case 'apply-progress':if(data.developer)confirmProgress();break
     case 'emblem':break
-    case 'resetProgress':dialog('重置通关记录','<p>清除全部通关标记和额外解锁的关卡，回到第一关。所有已保存的方案会保留。</p>'+actionBar(textBtn('close','取消'),primary('resetDone','确认重置')));break
-    case 'resetDone':data.done=[];data.taskDone=[];data.taskAt={};data.retained=[];data.grants=[];data.open=false;go(0);break
+    case 'resetProgress':dialog('重置通关记录','<p>清除全部通关标记和额外解锁的关卡，回到第一关。所有方案都会保留。正在查看参考答案的任务会切回个人方案或开局。</p>'+actionBar(textBtn('close','取消'),primary('resetDone','确认重置')));break
+    case 'resetDone':resetProgress(data,lessons);go(0);break
     case 'settings':settings();break
     case 'preface':preface();break
     case 'guide':introduction();break
@@ -1000,7 +1000,7 @@ function action(act,el){
       dialog('选择另一端','<div class="stack">'+list.map(e=>textBtn('join:'+e.dataset.port,e.getAttribute('aria-label'),'wire')).join('')+'</div>');break}
     case 'join':close();pick(k);break
     case 'slots':slots();break
-    case 'slot':group.index=i;go(at,true);break
+    case 'slot':group.index=i;delete group.returnIndex;go(at,true);break
     case 'duplicate':case 'rename':naming(cmd==='duplicate');break
     case 'savecopy':case 'savename':{
       const name=$('name').value.trim()

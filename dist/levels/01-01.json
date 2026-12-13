@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "画布上已经连好了 2 和 Nat。照着这条线，给 true 和 Nat 各找一个类型。连好后，点旗子验证。两个案例共用这套接线，换了具体的值也要成立。",
-      "objective": "把每个项接到它的类型。",
-      "example": "2 : Nat",
+      "intro": "数字可以参与加法，布尔值可以表示开关状态。一个项能参与哪些运算，取决于它的类型。像 String 这样的类型名本身也是项，所以也有自己的类型。",
+      "objective": "为每个项匹配它的类型。",
+      "example": "数字、真假值和类型名都可以是项。",
       "context": "",
       "inputs": [
         {
@@ -123,53 +123,46 @@
         "diagram": {
           "term": "2",
           "type": "Nat"
-        },
-        "guide": "依次点击两个圆形端口，或从一个端口拖到另一个端口。",
-        "phoneGuide": "依次点两个圆形端口就能接线。"
+        }
       },
       "hints": [
+        "依次点两个圆形端口，或从一个端口拖到另一个端口。所有案例共用一套接线。",
         "先看已经接好的例子，再区分布尔值和类型本身。",
         "把布尔值接到 Bool，把表示类型的项接到 Type。"
       ],
-      "outro": "你连出了三条类型判断。数字和布尔值是项，Nat 这样的类型本身也能出现在冒号左边。",
+      "outro": "不同的项可以有相同的类型。知道一个项属于 Nat，只能确定它是自然数，无法确定它究竟是几。",
       "introFigure": {
         "items": [
           {
             "icon": "num",
-            "label": "2",
+            "label": "8",
             "description": "自然数"
           },
           {
-            "icon": "type",
-            "label": "Nat",
-            "description": "类型"
+            "icon": "bool",
+            "label": "true",
+            "description": "布尔值"
           },
           {
             "icon": "type",
-            "label": "Type",
-            "description": "类型宇宙"
+            "label": "String",
+            "description": "字符串类型"
           }
         ],
         "links": [
-          ":",
-          ":"
+          "·",
+          "·"
         ],
-        "caption": "沿着冒号读，左边的项具有右边的类型。"
+        "caption": "数字、真假值和类型名都可以是项。"
       },
+      "introHeading": "冒号两边各是什么",
       "introPages": [
         {
-          "title": "冒号怎么读？",
+          "title": "项与类型",
           "icon": "num",
-          "formula": "7 : Nat",
-          "caption": "7 是一个自然数。",
-          "body": "在这里，数字、真假值这样的表达式叫作「项」。每个项都有类型，写在冒号右边。Nat 是自然数的类型，Bool 是真假值的类型。"
-        },
-        {
-          "title": "类型也能放在冒号左边",
-          "icon": "type",
-          "formula": "Nat : Type",
-          "caption": "Nat 本身也有类型。",
-          "body": "把 7 换成 2，它们仍然都属于 Nat。再看 Nat 自己，它是一个类型，可以把它归到 Type 这一层。接线时，每次只找紧挨着的下一层。"
+          "formula": "9 : Nat",
+          "caption": "读作“9 的类型是自然数”。",
+          "body": "数字 9、布尔值 false 和字符串“你好”都是项。每个项都有类型。Nat 表示自然数类型，Bool 表示布尔类型，String 表示字符串类型。"
         }
       ]
     }

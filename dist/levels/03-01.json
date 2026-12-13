@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "你分别拿到了 Q 和 P 的证明。目标只有一个入口，要求同时证明两件事。把两份证据组合起来，留意目标中左右命题的次序。",
-      "objective": "按目标中的顺序，把两份证明合成一份合取证明。",
-      "example": "And.intro hp hq",
+      "intro": "6 是正偶数，3 和 0 却都不符合这个描述。3 缺少偶数这一性质，0 则不大于零。逻辑里用 `∧` 表示这种同时成立的关系，称为合取。",
+      "objective": "证明两个命题同时成立。",
+      "example": "正偶数同时满足这两个条件。",
       "context": "(P Q : Prop)",
       "inputs": [
         {
@@ -104,40 +104,32 @@
         "已知证明的排列顺序与目标中的命题顺序不同。",
         "用「合取引入」，按目标中 ∧ 两侧的命题分别接入左、右证据。"
       ],
-      "outro": "合取的证明保存两份证据，左边和右边的证据必须按目标的顺序排列。",
+      "outro": "合取允许两边是同一个命题。P ∧ P 和 P 逻辑等价，但它们的证明具有不同的类型。",
       "introFigure": {
         "items": [
           {
-            "icon": "proof",
-            "label": "hp",
-            "description": "左侧证据"
+            "icon": "prop",
+            "label": "大于零",
+            "description": "性质甲"
           },
           {
-            "icon": "proof",
-            "label": "hq",
-            "description": "右侧证据"
+            "icon": "prop",
+            "label": "∧",
+            "description": "并且"
           },
           {
-            "icon": "pair",
-            "label": "P ∧ Q",
-            "description": "合取"
+            "icon": "prop",
+            "label": "是偶数",
+            "description": "性质乙"
           }
         ],
         "links": [
-          "+",
-          "→"
+          "",
+          ""
         ],
-        "caption": "「并且」需要两份证据，左右顺序由目标决定。"
+        "caption": "正偶数同时满足这两个条件。"
       },
-      "introPages": [
-        {
-          "title": "“并且”需要两份证据",
-          "icon": "pair",
-          "formula": "P ∧ Q",
-          "caption": "读作「P 并且 Q」。",
-          "body": "要证明「一个数既大于 0 又是偶数」，就要分别证明这两件事。把两份证明交给「合取引入」，会得到一份同时证明两件事的证据。第一份对应 ∧ 左边，第二份对应右边。"
-        }
-      ]
+      "introHeading": "“并且”的含义"
     }
   ]
 }

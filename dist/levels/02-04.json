@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "hp 证明了 P，h 则说明只要 P 成立就能推出 Q。把这条推理看作一次函数应用，找出哪个输入提供规则，哪个输入满足规则的前提。",
-      "objective": "用给定的蕴含和前提的证明，证明结论。",
-      "example": "h hp : Q",
+      "intro": "“如果一个图形是正方形，那么它是矩形”表达了一条有条件的规律。用 `P → Q` 表示时，P 叫前件，Q 叫后件。单看这条规律，还不知道眼前的图形是什么。",
+      "objective": "证明目标命题。",
+      "example": "正方形一定是矩形。",
       "context": "(P Q : Prop)",
       "inputs": [
         {
@@ -102,38 +102,39 @@
         "蕴含的证明可以当作函数，接收前提的证明。",
         "把蕴含的证明接到函数口，前提的证明接到参数口，再输出到目标。"
       ],
-      "outro": "蕴含式的证明也可以应用。只要给它前提的证明，就能得到结论的证明。",
+      "outro": "从 P → Q 和 P 推出 Q，叫作肯定前件。反过来，仅凭某个图形是矩形，无法断定它是正方形。",
       "introFigure": {
         "items": [
           {
-            "icon": "proof",
-            "label": "hp",
-            "description": "前提证据"
+            "icon": "prop",
+            "label": "是正方形",
+            "description": "条件"
           },
           {
-            "icon": "app",
-            "label": "P → Q",
-            "description": "推理规则"
+            "icon": "prop",
+            "label": "→",
+            "description": "蕴含"
           },
           {
-            "icon": "proof",
-            "label": "Q",
-            "description": "待证命题"
+            "icon": "prop",
+            "label": "是矩形",
+            "description": "结论"
           }
         ],
         "links": [
-          "→",
-          "→"
+          "",
+          ""
         ],
-        "caption": "P 的证据可以作为规则的参数。"
+        "caption": "正方形一定是矩形。"
       },
+      "introHeading": "逻辑里的箭头",
       "introPages": [
         {
-          "title": "箭头也能表示“如果……那么……”",
-          "icon": "proof",
-          "formula": "h : P → Q       hp : P",
-          "caption": "h 接受 P 的证据，返回 Q 的证据。",
-          "body": "把 P 理解成「是正方形」，Q 理解成「是长方形」。知道正方形一定是长方形，再知道某个图形是正方形，就可以推出它是长方形。这条推理规则叫肯定前件。"
+          "title": "同一符号，两种读法",
+          "icon": "prop",
+          "formula": "A → B",
+          "caption": "箭头连接的对象决定了它的读法。",
+          "body": "当 A 和 B 是数据类型时，箭头表示函数类型。当它们是命题时，箭头表示逻辑上的“如果……那么……”。"
         }
       ]
     }

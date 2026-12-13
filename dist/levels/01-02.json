@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "从 0 开始，逐层读出它的类型、它的类型所属的宇宙，以及这个宇宙所在的更高一层。画布上的卡片顺序已打乱，按冒号右侧的类型来配对。",
-      "objective": "为给定的值、类型和类型宇宙各找出对应的类型。",
-      "example": "Type : Type 1",
+      "intro": "“猫是一种动物”和“动物是一个分类”说的是两个层次。Lean 也区分层次。像 String 这样的类型属于 `Type`，而 Type 自己属于更高的宇宙。写在 Type 后面的数字表示层级。",
+      "objective": "确定每个表达式的类型。",
+      "example": "相邻两张卡片各表示一条类型判断。",
       "context": "",
       "inputs": [
         {
@@ -123,40 +123,32 @@
         "从具体的值开始，依次考虑它的类型和这个类型所在的宇宙。",
         "把值接到对应的类型，把该类型接到 Type，再把 Type 接到 Type 1。"
       ],
-      "outro": "从值到它的类型，再到 Type 和 Type 1，每一步都在问前一项的类型是什么。",
+      "outro": "Type 是 Type 0 的简写。对任意自然数 u，Type u 都属于 Type (u + 1)。百科「类型宇宙」介绍了这样分层的原因。",
       "introFigure": {
         "items": [
           {
-            "icon": "num",
-            "label": "0",
-            "description": "数值"
-          },
-          {
             "icon": "type",
-            "label": "Nat",
-            "description": "数的类型"
+            "label": "String",
+            "description": "字符串类型"
           },
           {
             "icon": "type",
             "label": "Type",
-            "description": "宇宙"
+            "description": "类型宇宙"
+          },
+          {
+            "icon": "type",
+            "label": "Type 1",
+            "description": "更高一层"
           }
         ],
         "links": [
           ":",
           ":"
         ],
-        "caption": "每向右走一步，就问一次「它的类型是什么？」"
+        "caption": "相邻两张卡片各表示一条类型判断。"
       },
-      "introPages": [
-        {
-          "title": "类型也分层",
-          "icon": "type",
-          "formula": "Bool : Type     Type : Type 1",
-          "caption": "Type 也有自己的类型。",
-          "body": "可以把 Type 看成容纳 Nat、Bool 这类类型的一层。Type 也要有类型，所以再往上还有 Type 1。这里的 1 表示层级。读每张输入卡时，先看它冒号右边写了什么。"
-        }
-      ]
+      "introHeading": "类型也有层次"
     }
   ]
 }

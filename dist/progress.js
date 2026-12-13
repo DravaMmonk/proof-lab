@@ -47,6 +47,11 @@ export function targets(lessons,current,choice){
 export function applyProgress(state,lessons,current,choice){
   if(!state.developer)throw Error('开发者模式未开启。')
   const selected=targets(lessons,current,choice)
+  if(choice.startsWith('unlock')){
+    if(choice==='unlockAll')state.open=true
+    else state.grants=[...new Set([...state.grants,...selected.map(l=>l.id)])]
+    return selected.length
+  }
   if(choice.startsWith('finish')){
     // Validate the entire batch before writing a single save.
     for(const l of selected)for(const task of l.tasks){
@@ -57,6 +62,7 @@ export function applyProgress(state,lessons,current,choice){
     for(const l of selected)for(const task of l.tasks){
       const group=state.sets[taskKey(l,task)]??={saves:[],index:0}
       const answer=task.config.referenceAnswer
+      if(group.saves[group.index]&&!group.saves[group.index].reference)group.returnIndex=group.index
       const existing=group.saves.findIndex(s=>s.reference&&JSON.stringify(s.board)===JSON.stringify(answer))
       if(existing<0){
         let name='参考答案',index=2
@@ -65,9 +71,26 @@ export function applyProgress(state,lessons,current,choice){
       }else group.index=existing
       recordTask(state,l,lessons.indexOf(l),task)
     }
-  }else if(choice==='unlockAll')state.open=true
-  else state.grants=[...new Set([...state.grants,...selected.map(l=>l.id)])]
+  }
   return selected.length
+}
+
+// Completed reference slots are retained, but a fresh run opens a personal board.
+export function resetProgress(state,lessons){
+  Object.assign(state,{done:[],taskDone:[],taskAt:{},retained:[],grants:[],open:false})
+  for(const level of lessons)for(const task of level.tasks){
+    const group=state.sets[taskKey(level,task)]
+    if(!group?.saves[group.index]?.reference)continue
+    const saved=group.saves[group.returnIndex]
+    let index=saved&&!saved.reference?group.returnIndex:group.saves.findIndex(s=>!s.reference)
+    if(index<0){
+      let n=1
+      while(group.saves.some(s=>s.name==='方案 '+n))n++
+      index=group.saves.push({name:'方案 '+n,board:structuredClone(task.start)})-1
+    }
+    group.index=index
+    delete group.returnIndex
+  }
 }
 
 // Each About window owns one gesture. Extra taps invalidate the current run.
