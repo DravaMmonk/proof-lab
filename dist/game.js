@@ -31,7 +31,7 @@ const locate=id=>lessons.findIndex(l=>l.id===id)
 data.done=data.done.map(locate).filter(i=>i>=0)
 let at=Math.max(0,locate(data.at)),lesson,group,board,tab,task,checked,report,sel,port,undo,redo
 let phone,closed=false,fold=false,drawer='',camera={x:0,y:0,z:1},size,gesture,flashTimer,busy,tipCount=1,spot=null
-let storeFailed=false
+let storeFailed=false,blockedWire=false
 const slot=()=>group.saves[group.index]
 function save(){
   if(group&&board)slot().board=board
@@ -224,11 +224,11 @@ function terminals(){
 }
 function unit(node,i){
   const {id,kind}=node,d=component(kind,task),v=report[tab].values[id],bad=v.msg&&!v.empty
-  const preview=v.type|| (bad?'类型不匹配':'')
+  const preview=bad?'×':v.type||'?'
   const wide=preview.length>9
   return tile(id,'<div class="node-head"><span class="index">'+(i+1)+'</span>'+partArt(d)+'<b>'+d[0]+'</b></div>'+
     '<div class="labels">'+d[3].map((s,j)=>'<span>'+s+socket(id+'.'+j,d[0]+' '+(i+1)+' · '+s+'输入',j,d[3].length)+'</span>').join('')+'</div>'+
-    '<span class="readout '+(bad?'bad':'')+'" title="'+esc(v.msg||v.term+' : '+v.type)+'">'+esc(preview.length>39?preview.slice(0,36)+'…':preview||'?')+'</span>'+
+    '<span class="readout '+(bad?'bad':'')+'" title="'+esc(v.msg?'':v.term+' : '+v.type)+'">'+esc(preview.length>39?preview.slice(0,36)+'…':preview||'?')+'</span>'+
     socket(id,d[0]+' '+(i+1)+' 的输出端口'),'data-assembly-part="gate" aria-label="'+d[0]+' '+(i+1)+'"','is-part'+(wide?' long':'')+(d[3].length===2?' dual':''))
 }
 function renderBoard(){
@@ -295,15 +295,15 @@ function monitor(){
     '<div class="score">'+report.map(t=>'<i class="'+(checked?t.pass?'good':'bad':'')+'"></i>').join('')+'<strong>'+(checked?passed:'–')+'/'+report.length+'</strong></div></div>'
   const lines=res.results.map(r=>'<span class="expression '+(checked?r.pass?'good':'bad':'')+'">'+(checked?icon(r.pass?'check':'close',16):'')+
     '<code>'+esc(r.term||'?')+' <span>:</span> <b>'+esc(r.type||r.goal)+'</b></code></span>').join('')
-  const msg=res.first&&(!res.first.empty||checked)?'<p class="issue">'+icon('info',17)+esc(res.first.msg)+'</p>':''
   $('monitor').innerHTML='<div class="wb-strip '+(!open?'is-stowed':'')+'">'+(open&&!phone?'<div class="resize" role="separator" aria-label="拖动调整监视窗高度，双击恢复" tabindex="0"></div>':'')+
-    head+(open?'<div class="readings">'+lines+msg+'</div>':'')+'</div><div class="play-dock wb-rail">'+
+    head+(open?'<div class="readings">'+lines+'</div>':'')+'</div><div class="play-dock wb-rail">'+
     (phone?btn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(lesson.tray.length?btn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
     btn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
     btn('submit',busy?'快进':won?'已通过':'提交验证',busy?'fast':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+(busy?'快进':won?'已通过':'提交验证')+'</span>')+'</div>'
 }
 let foldMonitor=false
 function render(full=false,reset=false){
+  blockedWire=false
   task=lesson.cases[tab]
   report=lesson.cases.map(t=>infer(board,t))
   $('level').className='level '+(phone?'play-phone cl-phone':'play-desk cl-level')
@@ -352,11 +352,9 @@ function pick(k){
     $('announcement').textContent='已选中'+portName(k)+'，请选择另一端。'
   }else{
     const input=isIn(k)?k:port,src=isIn(k)?port:k
-    if(loop(board.links,src,nodeOf(input))){cue('blocked');toast('不能把输出接回它自己的输入。');return}
+    if(loop(board.links,src,nodeOf(input))){blockedWire=true;cue('blocked');return}
     const next=structuredClone(board);next.links[input]=src
     edit(next);cue('connect')
-    const error=input.startsWith('t')?report[tab].results[+input[1]]:report[tab].values[nodeOf(input)]
-    if(error?.msg&&!error.empty)toast(error.msg)
     if(data.wire!==0)toast('当前有连线已隐藏，可用眼睛图标切换。')
   }
   refresh()
@@ -413,6 +411,14 @@ function trace(index){
 }
 function viewLean(){
   const steps=trace(tab)
+  if(blockedWire)steps.unshift({label:'接线',expr:'不能把输出接回它自己的输入。',issue:true})
+  // Disconnected components do not participate in validation, but can still have errors.
+  board.nodes.forEach(({id,kind},i)=>{
+    const v=report[tab].values[id]
+    if(v?.msg&&v.id===id&&!steps.some(s=>s.id===id)){
+      steps.push({label:'未接入目标 · '+(i+1)+' · '+component(kind,task)[0],expr:v.msg,issue:true})
+    }
+  })
   const log=steps.map(s=>'<li class="'+(s.issue?'bad':'')+'"><span>'+s.label+'</span><code>'+esc(s.expr)+'</code></li>').join('')
   dialog('Lean · 案例 '+(tab+1),'<h3>构造过程</h3><ol class="trace">'+log+'</ol><h3>由接线生成的代码</h3><pre tabindex="0">'+esc(report[tab].code)+'</pre><p class="sub">'+(report[tab].code.includes('_')?'下划线表示缺少可用的证明项。':'')+'本关使用内置的教学类型检查器。</p>'+actionBar(textBtn('copy','复制代码','copy'),primary('close','回到工作台')),'reading')
 }
@@ -428,7 +434,7 @@ function submit(){
     if(!item){finish();return}
     $('node-'+item.id)?.classList.add('tracing')
     const panel=document.querySelector('.readings')
-    if(panel)panel.innerHTML='<span class="trace-now">'+icon('wave',17)+esc(item.label)+'</span>'+code(item.expr)
+    if(panel)panel.innerHTML='<span class="trace-now">'+icon('wave',17)+esc(item.label)+'</span>'+(item.issue?icon('close',18):code(item.expr))
     busy=setTimeout(advance,clamp(1350/steps.length,85,225))
   }
   busy=setTimeout(advance,50);monitor();shelf();refresh()
@@ -441,7 +447,7 @@ function finish(){
     tab=first;render()
     const err=report[first].first
     $('node-'+err.id)?.classList.add('error')
-    $('announcement').textContent=err.msg
+    $('announcement').textContent='验证未通过，可打开 Lean 代码查看详情。'
     cue('miss')
   }else{
     if(!data.done.includes(at))data.done.push(at)
@@ -546,7 +552,7 @@ function catalog(){
 function detail(k,current=false){
   const d=component(k,task),v=current?report[tab].values[sel]:null
   dialog(d[0],'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
-    (v?'<pre>'+esc(v.msg||v.term+' : '+v.type)+'</pre>':'')+actionBar(textBtn('close','返回'),current?primary('close','知道了'):primary('put:'+k,'放置元件')))
+    (v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(textBtn('close','返回'),current?primary('close','知道了'):primary('put:'+k,'放置元件')))
 }
 function slots(){
   dialog('我的方案','<div class="stack">'+group.saves.map((s,i)=>textBtn('slot:'+i,s.name,i===group.index?'check':'file','btn','aria-pressed="'+(i===group.index)+'"')).join('')+
