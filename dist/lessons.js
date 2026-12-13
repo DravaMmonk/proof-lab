@@ -101,3 +101,17 @@ export function findEntries(lessons,query){
   }
   return {groups:[...seriesMap.values()],total,searching:!!term}
 }
+
+// Labels are derived from placement order and never stored in a circuit.
+export function componentLabels(nodes,task){
+  const groups=new Map(),labels=new Map()
+  for(const {kind,id} of nodes){
+    const name=component(kind,task)[0]
+    if(!groups.has(name))groups.set(name,[])
+    groups.get(name).push(id)
+  }
+  for(const [name,ids] of groups){
+    ids.forEach((id,i)=>labels.set(id,ids.length===1?name:name+' '+(i+1)))
+  }
+  return labels
+}

@@ -1,5 +1,5 @@
 import {watchLayout} from './viewport.js'
-import {loadCourse,component,parts,findEntries} from './lessons.js'
+import {loadCourse,component,componentLabels,parts,findEntries} from './lessons.js'
 import {starter,infer,loop,validate} from './proof.js'
 import {icon,termArt,picture,partArt} from './art.js'
 import {emblem,missionScene,scenery,airship} from './scenery.js'
@@ -69,13 +69,14 @@ function header(){
     btn('settings','设置','gear','headbtn')+'</div>'
 }
 function mission(){
-  const {diagram}=lesson.presentation
+  const diagram=lesson.presentation.diagram&&task.given[0]
+  const formula=task.goals.length===1?'⊢ '+task.goals[0]:task.goals.join('、')
   const bulb=phone||!lesson.hints.length?'':btn('hint','提示',null,'hint-toggle','',icon('hint',21,'var(--play-gold)')+'<span>提示</span>')
   $('mission').className='play-mission'+(phone?drawer==='mission'?'':' shut':fold?' is-folded':'')
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+esc(lesson.name)+'</h1>'+bulb+'</div>'+
     '<div class="brief-text">'+textBtn('preface','前言','scroll','preface-link')+'<p class="objective"><b>任务</b> '+esc(lesson.task)+'</p></div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
-    '<div class="formula">'+code(lesson.formula)+'</div>')+
+    '<div class="formula">'+code(formula)+'</div>')+
     '</div><div class="mission-illustration">'+missionScene('detach')+'</div>'+
     (phone?'':btn('fold',fold?'展开任务':'收起任务','down','mission-fold','aria-expanded="'+!fold+'"'))
 }
@@ -237,16 +238,19 @@ function terminals(){
       'data-io="out" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(checked?(r.pass?' pass':' fail'):''))
   }).join('')
 }
+let labels
 function unit(node){
   const {id,kind}=node,d=component(kind,task),v=report[tab].values[id],bad=v.msg&&!v.empty
+  const name=labels.get(id)
   const preview=bad?'×':v.type||'?'
   const wide=preview.length>9
-  return tile(id,'<div class="node-head">'+partArt(d)+'<b>'+d[0]+'</b></div>'+
-    '<div class="labels">'+d[3].map((s,j)=>'<span>'+s+socket(id+'.'+j,d[0]+' · '+s+'输入',j,d[3].length)+'</span>').join('')+'</div>'+
+  return tile(id,'<div class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></div>'+
+    '<div class="labels">'+d[3].map((s,j)=>'<span>'+s+socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length)+'</span>').join('')+'</div>'+
     '<span class="readout '+(bad?'bad':'')+'" title="'+esc(v.msg?'':v.term+' : '+v.type)+'">'+esc(preview.length>39?preview.slice(0,36)+'…':preview||'?')+'</span>'+
-    socket(id,d[0]+' 的输出端口'),'data-assembly-part="gate" aria-label="'+d[0]+'"','is-part'+(wide?' long':'')+(d[3].length===2?' dual':''))
+    socket(id,name+' 的输出端口'),'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+(wide?' long':'')+(d[3].length===2?' dual':''))
 }
 function renderBoard(){
+  labels=componentLabels(board.nodes,task)
   measure()
   $('board').className='kit-board'+(lesson.presentation.mode!=='proof'?' intro':'')+(lesson.presentation.mode==='match'?' first':'')
   $('board').style.setProperty('--num',Math.max(task.given.length,task.goals.length))
@@ -301,9 +305,8 @@ function refresh(){
   for(const n of all('.node'))n.classList.toggle('selected',n.dataset.id===sel)
   draw()
   const node=board.nodes.find(n=>n.id===sel)
-  const d=node&&component(node.kind,task)
   $('selection').innerHTML=port?'<div class="choice"><span>'+esc(portName(port))+'</span>'+textBtn('ports','选择另一端','wire','')+btn('cancel','取消','close')+'</div>':
-    node?'<div class="choice"><b>'+d[0]+'</b>'+textBtn('inspect','详情','info','')+(lesson.deletable?textBtn('remove','删除','delete',''):'')+btn('cancel','取消','close')+'</div>':''
+    node?'<div class="choice"><b>'+esc(labels.get(sel))+'</b>'+textBtn('inspect','详情','info','')+(lesson.deletable?textBtn('remove','删除','delete',''):'')+btn('cancel','取消','close')+'</div>':''
 }
 function monitor(){
   // Keep the selected item's actions reachable without covering the lower ports.
@@ -329,7 +332,9 @@ function monitor(){
 let foldMonitor=false
 function render(full=false,reset=false){
   blockedWire=false
+  const changed=task!==lesson.cases[tab]
   task=lesson.cases[tab]
+  if(changed&&!full)mission()
   report=lesson.cases.map(t=>infer(board,t))
   $('level').className='level '+(phone?'play-phone cl-phone':'play-desk cl-level')
   if(full){header();mission()}
@@ -422,7 +427,7 @@ function trace(index){
     let label=t.given[+id.slice(1)]?.local?'局部假设':'已知'
     if(j>=0){
       const def=component(board.nodes[j].kind,t)
-      label=def[0]
+      label=labels.get(id)
       def[3].forEach((_,i)=>visit(board.links[id+'.'+i]))
     }
     if(!val.msg||val.id===id)steps.push({id,label,expr:val.msg||val.term+' : '+val.type,issue:!!val.msg})
@@ -437,10 +442,10 @@ function viewLean(){
   const steps=trace(tab)
   if(blockedWire)steps.unshift({label:'接线',expr:'不能把输出接回它自己的输入。',issue:true})
   // Disconnected components do not participate in validation, but can still have errors.
-  board.nodes.forEach(({id,kind})=>{
+  board.nodes.forEach(({id})=>{
     const v=report[tab].values[id]
     if(v?.msg&&v.id===id&&!steps.some(s=>s.id===id)){
-      steps.push({label:'未接入目标 · '+component(kind,task)[0],expr:v.msg,issue:true})
+      steps.push({label:'未接入目标 · '+labels.get(id),expr:v.msg,issue:true})
     }
   })
   const log=steps.map(s=>'<li class="'+(s.issue?'bad':'')+'"><span>'+s.label+'</span><code>'+esc(s.expr)+'</code></li>').join('')
@@ -568,7 +573,7 @@ function preface(){
       const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
       body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+code(page.formula.replace(/([∀∃]) /g,'$1\u00a0'))+'</div><figcaption>'+esc(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
     }else{
-      body.innerHTML=illustration(lesson.config.introFigure)+'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
+      body.innerHTML=(lesson.cases.length>1?'<h3>以案例 1 为例</h3>':'')+illustration(lesson.config.introFigure)+'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
         (guide||phoneGuide?'<p class="sub">'+esc(phone&&phoneGuide||guide||phoneGuide)+'</p>':'')+
         '<p class="intro-target"><b>任务</b>　'+esc(lesson.task)+'</p>'
     }
@@ -642,7 +647,7 @@ function catalog(){
 }
 function detail(k,current=false){
   const d=component(k,task),v=current?report[tab].values[sel]:null
-  dialog(d[0],'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
+  dialog(current?esc(labels.get(sel)):d[0],'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
     (v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(textBtn('close','返回'),current?primary('close','知道了'):primary('put:'+k,'放置元件')))
 }
 function slots(){

@@ -7,7 +7,7 @@
   },
   "title": "类型的类型",
   "intro": "从 0 开始，逐层读出它的类型、它的类型所属的宇宙，以及这个宇宙所在的更高一层。画布上的卡片顺序已打乱，按冒号右侧的类型来配对。",
-  "objective": "匹配 0、Nat 和 Type 的类型。",
+  "objective": "为给定的值、类型和类型宇宙各找出对应的类型。",
   "example": "Type : Type 1",
   "context": "",
   "inputs": [
@@ -101,10 +101,10 @@
     "layout": "auto"
   },
   "hints": [
-    "从一个具体的数开始，依次看它的类型，再看这个类型的类型。",
-    "Type 接 Type 1，Nat 接 Type，0 接 Nat。"
+    "从具体的值开始，依次考虑它的类型和这个类型所在的宇宙。",
+    "把值接到对应的类型，把该类型接到 Type，再把 Type 接到 Type 1。"
   ],
-  "outro": "沿着 0、Nat、Type、Type 1 逐层向上，每一步都在问前一项的类型是什么。",
+  "outro": "从值到它的类型，再到 Type 和 Type 1，每一步都在问前一项的类型是什么。",
   "encyclopedia": {
     "title": "类型宇宙",
     "formula": "Nat : Type　　Type : Type 1",

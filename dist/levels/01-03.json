@@ -7,7 +7,7 @@
   },
   "title": "命题与证据",
   "intro": "分别观察命题 P、证明 h 和布尔值 true。给每一项找到冒号右边的类型，再接到对应的目标。",
-  "objective": "为 P、h 和 true 匹配类型。",
+  "objective": "分别为命题、证明和布尔值匹配类型。",
   "example": "h : P",
   "context": "",
   "inputs": [
@@ -101,8 +101,8 @@
     "layout": "auto"
   },
   "hints": [
-    "读冒号右边。命题属于 Prop，命题的证明则以这个命题为类型。",
-    "h 接 P，P 接 Prop，true 接 Bool。第二个案例换了命题名，接线仍要成立。"
+    "命题属于 Prop，证明则以它所证明的命题为类型。",
+    "证明接到对应命题，命题接到 Prop，布尔值接到 Bool。"
   ],
   "outro": "命题描述要证明的内容，证明提供证据。h : P 和 P : Prop 回答的是两个不同的问题。",
   "encyclopedia": {
