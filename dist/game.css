@@ -163,9 +163,9 @@ dialog .sub{font-size:.9rem;margin-top:16px;color:var(--muted)}
 :root dialog.reading{width:min(94vw,620px)}
 .btn{font-size:.95rem;font-weight:650;min-height:42px;border-radius:11px;padding:6px 13px;border:1.4px solid var(--play-outline);gap:7px;background:var(--play-paper)}
 .btn svg{width:18px}
-.btn:hover,.btn[aria-pressed=true],.maprow:hover,.chapter summary:hover,.gloss summary:hover,.catalog-info:hover{background:var(--play-mint)}
+.btn:hover,.btn[aria-pressed=true],.maprow:hover,.chapter summary:hover,.gloss summary:hover{background:var(--play-mint)}
 .dialog-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:20px}
-.volume,.form-part,.series,.catalog>div{display:flex;gap:10px;align-items:center}
+.volume,.form-part,.series{display:flex;gap:10px;align-items:center}
 .volume>input{flex:1;min-width:0;accent-color:var(--play-link)}
 .volume-btn{width:36px;height:36px}
 .volume output{font-size:.95rem;min-width:46px;text-align:right}
@@ -173,10 +173,7 @@ dialog .sub{font-size:.9rem;margin-top:16px;color:var(--muted)}
 .volume+.stack{margin-top:20px}
 .stack .btn{justify-content:flex-start;min-width:0;overflow-wrap:anywhere}
 .form-part{margin-bottom:14px;font-weight:700}
-.catalog>div{padding:7px 0;justify-content:space-between}
-.catalog-info{flex:1;text-align:left;justify-content:start;gap:12px;padding:7px 12px;border-radius:10px}
-.catalog-info small{display:block;font:500 .92rem/1.5 var(--mono);color:var(--muted)}
-.catalog .part-art,.form-part svg{width:36px;height:36px}
+.form-part svg{width:36px;height:36px}
 .guide-list article{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:var(--thin)}
 .guide-list article:last-child{border:none}
 .guide-list svg{color:var(--play-link)}
@@ -499,8 +496,8 @@ textarea{height:144px;font-family:var(--mono)}
 :root dialog.drawer>div>header{padding-top:calc(10px + env(safe-area-inset-top))}
 :root dialog.drawer>div>section{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 :root dialog.play-dialog{overflow-wrap:anywhere}
-.play-dialog :is(.form-part,.catalog-info,.catalog-info span){min-width:0}
-.play-dialog :is(.catalog-info small,.form-part code){overflow-wrap:anywhere}
+.play-dialog :is(.form-part){min-width:0}
+.play-dialog :is(.form-part code){overflow-wrap:anywhere}
 .play-dialog .stack .btn{white-space:normal}
 .play-dialog :is(.preface-figure>div,.preface-figure>div>div){min-width:0}
 .play-dialog .preface-figure>div{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
@@ -634,7 +631,6 @@ textarea{height:144px;font-family:var(--mono)}
  .game .play-stops .ghost:is(:hover,:focus-visible){opacity:1;mask-image:none}
 }
 .restriction,.part-reason{display:block;font-size:.9rem;line-height:1.45;margin-top:4px;color:var(--play-link)}
-.catalog .part-reason{white-space:normal;font-weight:500}
 .about-icon{touch-action:manipulation;user-select:none;border-radius:14px}
 .about-icon svg{pointer-events:none}
 .about [role=status],.all-configs{color:var(--play-link);font-weight:650}
@@ -645,3 +641,72 @@ textarea{height:144px;font-family:var(--mono)}
 .progress-options small{display:block;font-size:.88rem;color:var(--muted);margin-top:4px;font-weight:500}
 .progress-options label:has(:checked),.progress-note{background:var(--play-mint);color:var(--play-link)}
 .progress-note{padding:10px;border-radius:10px;font-weight:650}
+
+/* Native text selection competes with wiring and long presses on mobile. */
+:is(.node,[data-piece],[data-choice],#floating),
+:is(.node,[data-piece],[data-choice],#floating) *{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none
+}
+:root dialog.picker{
+  width:min(690px,calc(100vw - 24px));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible
+}
+:root dialog.picker[open]{display:flex;flex-direction:column;gap:12px}
+.picker .picker-main,.picker .part-sheet{
+  background:var(--play-panel);color:var(--play-ink);border:var(--edge);border-radius:18px;
+  box-shadow:var(--play-shadow);min-height:0;overflow:hidden
+}
+.picker .picker-main{display:flex;flex-direction:column}
+:root dialog.picker:not(.tray-browser):has(.part-sheet[hidden]){max-height:min(79dvh,100dvh - 90px)}
+.picker.tray-browser .palette{scrollbar-width:none}
+.picker.tray-browser .palette::-webkit-scrollbar{display:none}
+.picker .picker-main>header,.picker .part-sheet>header{flex:none;gap:10px;padding:7px 10px 7px 16px}
+.picker header h2{flex:1}
+.picker .view-mode{font-size:.92rem;font-weight:700;gap:6px;padding:0 10px;min-height:40px;border-radius:10px;background:var(--play-panel);border:var(--thin)}
+.picker .picker-tip{padding:10px 16px 0;margin:0;font-size:.92rem;color:var(--muted)}
+.picker .part-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));align-items:start;gap:26px 14px;
+  padding:20px 16px 26px;overflow:auto;overscroll-behavior:contain;min-height:0;flex:0 1 auto
+}
+.picker .sample{display:grid;justify-items:center;gap:12px;min-width:0}
+.picker .sample small{font-size:.85rem;line-height:1.3;text-align:center;color:var(--muted)}
+.game .picker .sample .node{position:relative;inset:auto;transform:none;touch-action:pan-y;cursor:pointer;white-space:normal}
+.picker .sample .port{display:grid;place-items:center;pointer-events:none;touch-action:auto}
+.picker .sample .node>*{pointer-events:none}
+.picker .part-grid.assembly-tray-scroll{grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:16px 10px;padding:18px 14px 22px}
+.game .picker .part-grid.assembly-tray-scroll button.tray-item{touch-action:pan-y;min-width:0;width:100%;padding-inline:5px}
+.game .picker [data-choice][aria-pressed=true]{outline:3px solid var(--play-key-top);outline-offset:3px}
+.picker .part-sheet{flex:none;max-height:min(36dvh,300px);overflow:auto;overscroll-behavior:contain}
+.picker .part-sheet header .part-art{width:28px;height:28px}
+.picker .part-copy{padding:14px 18px 18px;line-height:1.5}
+.picker .part-copy code{display:block;color:var(--play-link);font-weight:700;white-space:pre-wrap}
+.picker .part-copy p{margin:8px 0 0}
+.picker.tray-browser .picker-main{padding:6px 9px}
+.picker.tray-browser .palette{padding:6px 6px 10px}
+.game .picker.tray-browser .palette button{flex:none;cursor:pointer}
+.level:has(.tray-browser[open]) #shelf{visibility:hidden}
+@media(max-width:1132px){
+ :root dialog.picker.tray-browser{inset:auto 0 calc(12px + env(safe-area-inset-bottom));margin-inline:auto}
+ .picker .part-grid{grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:34px 12px;padding:21px 10px 26px}
+ .picker .part-grid.assembly-tray-scroll{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+ .picker .sample small{margin-top:5px}
+ .picker .part-sheet>header,.picker .picker-main>header{gap:6px;padding:5px 6px 5px 12px}
+ .picker .part-copy{padding:11px 14px 15px}
+}
+
+:root{--dev-fg:#602799;--dev-bg:#f1e8ff;--dev-edge:#8754bf}
+:root[data-theme=night]{--dev-fg:#ecd9ff;--dev-bg:#37234f;--dev-edge:#bc8bf1}
+:root .play-dialog .dev-control,[data-developer] .volume-btn,[data-developer] .about-icon,
+.progress-options label{
+  color:var(--dev-fg);background:var(--dev-bg);border:1.5px dashed var(--dev-edge);
+  border-radius:11px;box-shadow:0 2px 0 var(--dev-edge)
+}
+:root .play-dialog .dev-control:hover,.progress-options label:has(:checked){
+  background:var(--dev-fg);color:var(--dev-bg);border-style:solid
+}
+.progress-options label:has(:checked) small{color:inherit}
+.progress-options input{accent-color:var(--dev-edge)}
+.all-configs{display:inline-flex;align-items:center;text-decoration:none;margin-top:12px}
+.settings-links button:only-child{grid-column:1/-1}
+[data-developer] .about-icon{padding:5px 10px}
+[data-developer] .about [role=status]{color:var(--dev-fg)}

@@ -127,10 +127,13 @@ function alignTools(){
   if(!phone)return
   $('tools').style.setProperty('--task-height',closed?'0px':$('mission').offsetHeight+10+'px')
 }
+function trayFace(def){
+  return '<span class="assembly-icon">'+partArt(def)+'</span><span class="assembly-label">'+esc(def[0])+'</span>'
+}
 function shelf(){
   $('shelf').innerHTML=hasCatalog()?'<div class="assembly-tray-scroll palette">'+lesson.tray.filter(canPlace).map(k=>{
     const d=component(k,task)
-    return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"','<span class="assembly-icon">'+partArt(d)+'</span><span class="assembly-label">'+d[0]+'</span>'+(k.startsWith('bind')?'<span class="bound-name">'+esc(task.given[+k.slice(4)].term)+'</span>':''))
+    return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"',trayFace(d))
   }).join('')+btn('parts','全部元件','plus','catalog-slot','data-tray-slot','<span>全部元件</span>')+'</div>':''
   $('shelf').classList.toggle('open',drawer==='tray')
 }
@@ -303,10 +306,15 @@ function unit(node){
   const name=labels.get(id)
   const preview=bad?'×':v.type||'?'
   const wide=preview.length>9
-  return tile(id,'<div class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></div>'+
-    '<div class="labels">'+d[3].map((s,j)=>'<span>'+s+socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length)+'</span>').join('')+'</div>'+
-    '<span class="readout '+(bad?'bad':'')+'" title="'+esc(v.msg?'':v.term+' : '+v.type)+'">'+esc(preview.length>39?preview.slice(0,36)+'…':preview||'?')+'</span>'+
-    socket(id,name+' 的输出端口'),'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+(wide?' long':'')+(d[3].length===2?' dual':''))
+  return tile(id,gateFace(d,name,id,preview,bad,v.msg?'':v.term+' : '+v.type),
+    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+(wide?' long':'')+(d[3].length===2?' dual':''))
+}
+function gateFace(d,name,id,preview,bad=false,title=''){
+  const portAt=(j,s)=>id?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
+    '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
+  return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
+    '<span class="labels">'+d[3].map((s,j)=>'<span>'+esc(s)+portAt(j,s)+'</span>').join('')+'</span>'+
+    '<span class="readout '+(bad?'bad':'')+'" title="'+esc(title)+'">'+esc(preview.length>39?preview.slice(0,36)+'…':preview||'?')+'</span>'+portAt(0)
 }
 function renderBoard(){
   labels=componentLabels(board.nodes,task)
@@ -345,7 +353,7 @@ function draw(ghost=null,hover=''){
   }
   if(ghost&&port)svg.push('<path class="ghost" d="'+curve(...(isIn(port)?[ghost,point(port)]:[point(port),ghost]))+'"/>')
   $('wires').innerHTML=svg.join('')
-  for(const el of all('.port')){
+  for(const el of all('.port',$('pieces'))){
     const k=el.dataset.port,src=isIn(k)?board.links[k]:k
     el.style.setProperty('--wire','var(--w'+(src?tone(src):0)+')')
     el.classList.toggle('connected',isIn(k)?!!src:pairs.some(([,s])=>s===k))
@@ -358,7 +366,7 @@ function draw(ghost=null,hover=''){
 function refresh(){
   if(port&&!portEl(port))port=null
   if(sel&&!$('node-'+sel))sel=null
-  for(const n of all('.node'))n.classList.toggle('selected',n.dataset.id===sel)
+  for(const n of all('.node',$('pieces')))n.classList.toggle('selected',n.dataset.id===sel)
   draw()
   const node=board.nodes.find(n=>n.id===sel)
   if(!node||moveTarget!==sel)moveTarget=null
@@ -578,9 +586,20 @@ function showMap(full=false){
   const series='<div class="series"><b>数学基础</b><span>'+progress()+' / '+lessons.length+'</span></div><progress max="'+lessons.length+'" value="'+progress()+'"></progress>'
   const d=dialog(full?'完整地图':'关卡地图',hero+(!full?textBtn('fullmap','完整地图','map','btn overview'):'')+series+
     '<div class="chapters">'+chapters.map((c,j)=>mapRows(j,full||j===lesson.chapterIndex)).join('')+'</div>'+
-    actionBar(data.developer?textBtn('unlock','关卡解锁','map'):'',textBtn('resetProgress','重置通关记录','reset')),(full?'atlas':'drawer'))
+    actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('resetProgress','重置通关记录','reset')),(full?'atlas':'drawer'))
   if(!full)d.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
 }
+function configButton(){
+  return data.developer?textBtn('config','导出本关配置','code','btn dev-control'):''
+}
+function syncDeveloper(){
+  document.documentElement.toggleAttribute('data-developer',data.developer)
+  for(const links of all('.settings-links')){
+    links.querySelector('[data-do=config]')?.remove()
+    if(data.developer)links.insertAdjacentHTML('afterbegin',configButton())
+  }
+}
+syncDeveloper()
 function tapEmblem(el){
   const now=performance.now()
   el.taps=now-el.lastTap<1500?el.taps+1:1
@@ -588,6 +607,7 @@ function tapEmblem(el){
   if(el.taps<5)return
   el.taps=0
   data.developer=!data.developer
+  syncDeveloper()
   el.closest('.about').querySelector('[role=status]').textContent=data.developer?'开发者模式已开启':'开发者模式已关闭'
   save()
   if(!unlocked(at)){go(0,true);toast('开发者模式已关闭');return}
@@ -603,12 +623,12 @@ function manageProgress(){
   }).join('')
   const d=dialog('关卡解锁','<div class="progress-options">'+options+'</div>'+
     '<p class="sub">解锁只开放关卡。通关会选用每关的参考答案并记为已通过，原有方案保留。</p>'+
-    '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),textBtn('apply-progress','确认','', 'btn is-primary','disabled')),'bottom-sheet')
+    '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),textBtn('apply-progress','确认','code','btn dev-control','disabled')),'bottom-sheet')
   d.addEventListener('change',e=>{
     const button=d.querySelector('[data-do=apply-progress]')
     button.disabled=false
     const label=e.target.value.startsWith('finish')?'确认通关':'确认解锁'
-    button.textContent=label
+    button.querySelector('span').textContent=label
     button.title=label
     button.setAttribute('aria-label',label)
   })
@@ -641,13 +661,13 @@ function settings(){
     btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
     '</div><h3>音效</h3><div class="volume">'+btn('restoreSound','音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
     '<input aria-label="音量" id="volume" type="range" min="0" max="100" value="'+audio.volume+'"><output id="vol">'+audio.volume+'%</output></div>'+
-    '<div class="settings-links">'+textBtn('config','导出本关配置','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
+    '<div class="settings-links">'+configButton()+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
     ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
-    ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看和放置所有已解锁元件。特殊限制会写在任务里。再点一次选中的元件可查看详情。'],
+    ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看和放置所有已解锁元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。再次点选画布上已选中的元件也可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
     ['scroll','查看前言','点任务旁的卷轴重读本关的概念、例子和拼装说明。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示还缺输入。'],
@@ -746,40 +766,107 @@ function hint(){
   dialog('提示','<ol>'+lesson.hints.slice(0,tipCount).map(h=>'<li><div>'+esc(h)+'</div></li>').join('')+'</ol>'+
     actionBar(textBtn('book','查看百科','book','btn aux'),tipCount<lesson.hints.length?primary('more','下一条提示'):primary('close','继续拼装')),'play-hints')
 }
-function catalog(){
-  const entries=available()
-  const list=entries.map(({kind,reason})=>{
-    const d=component(kind,task)
-    const info=partArt(d)+'<span><b>'+esc(d[0])+'</b><small>'+esc(d[5])+'</small>'+
-      (reason?'<span class="part-reason">'+esc(reason)+'</span>':'')+'</span>'
-    return '<div>'+btn('detail:'+kind,d[0],null,'catalog-info','',info)+
-      btn('put:'+kind,'放置'+d[0],'plus','btn',reason?'disabled':'')+'</div>'
-  }).join('')
-  dialog('全部元件','<p class="sub">已解锁 '+entries.length+' 个元件'+restriction()+'</p><div class="catalog">'+list+'</div>')
+function partPicker(tray=false){
+  const d=document.createElement('dialog')
+  d.className='play-dialog picker'+(tray?' tray-browser':'')
+  d.setAttribute('aria-label',tray?'元件托盘详情':'全部元件')
+  d.innerHTML='<div class="picker-main wb-toolbar"></div><div class="part-sheet" hidden aria-live="polite"></div>'
+  d.addEventListener('click',e=>{
+    if(e.target===d&&performance.now()>=ignoreClick)d.close()
+  })
+  d.addEventListener('close',()=>d.remove(),{once:true})
+  $('level').append(d)
+  return d
 }
-function detail(k,current=false){
-  const d=component(k,task),v=current?report[tab].values[sel]:null
-  const reason=current?'':available().find(item=>item.kind===k)?.reason
-  dialog(current?esc(labels.get(sel)):d[0],'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
-    (reason?'<p class="sub">'+esc(reason)+'</p>':'')+
-    (v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(textBtn('close','返回'),current?primary('close','知道了'):reason?'':primary('put:'+k,'放置元件')),phone?'bottom-sheet':'')
+function catalog(compact=false){
+  const d=partPicker()
+  d.querySelector('.picker-main').innerHTML='<header><h2>全部元件</h2>'+
+    btn('view-mode','切换显示方式',null,'view-mode')+btn('close','关闭','close','dialog-back')+'</header>'+
+    '<p class="picker-tip"></p><div class="part-grid"></div>'
+  drawCatalog(d,compact)
+  d.showModal()
+}
+function drawCatalog(d,compact){
+  const grid=d.querySelector('.part-grid'),toggle=d.querySelector('.view-mode')
+  d.classList.toggle('compact',compact)
+  const label=compact?'画布视图':'简略视图'
+  toggle.innerHTML=icon(compact?'grid':'tray',18)+label
+  toggle.title=label
+  toggle.setAttribute('aria-label',label)
+  grid.classList.toggle('assembly-tray-scroll',compact)
+  grid.innerHTML=available().map(({kind,reason})=>{
+    const def=component(kind,task)
+    const content=compact?trayFace(def):gateFace(def,def[0],null,'?')
+    const item=btn('browse:'+kind,def[0],null,compact?'tray-item':'node is-part',
+      'data-choice="'+kind+'" data-assembly-part="'+(compact?'tray':'gate')+'"'+(reason?' aria-description="'+esc(reason)+'"':''),content)
+    return '<div class="sample">'+item+(reason?'<small>'+esc(reason)+'</small>':'')+'</div>'
+  }).join('')
+  d.querySelector('.picker-tip').innerHTML='点击放置，长按查看详情。'+restriction()
+  if(d.currentKind)inspectPart(d,d.currentKind)
+}
+function inspectPart(d,k){
+  const def=component(k,task),reason=available().find(x=>x.kind===k)?.reason
+  d.currentKind=k
+  const panel=d.querySelector('.part-sheet')
+  panel.hidden=false
+  panel.innerHTML='<header>'+partArt(def)+'<h2>'+esc(def[0])+'</h2>'+btn('close','关闭详情','close','dialog-back')+
+    '</header><div class="part-copy">'+code(def[5])+'<p>'+esc(def[4])+'</p>'+
+    (reason?'<p class="part-reason">'+esc(reason)+'</p>':'')+'</div>'
+  const tip=d.querySelector('.picker-tip')
+  if(tip)tip.innerHTML='点击其他元件切换详情。'+restriction()
+  for(const el of all('[data-choice]',d))el.setAttribute('aria-pressed',String(el.dataset.choice===k))
+  if(d.open)revealPart(d)
+}
+function revealPart(d){
+  const item=d.querySelector('[aria-pressed=true][data-choice]')
+  if(!item)return
+  const view=d.querySelector('.part-grid,.palette'),box=view.getBoundingClientRect(),rect=item.getBoundingClientRect()
+  if(rect.top<box.top+14)view.scrollTop+=rect.top-box.top-16
+  else if(rect.bottom>box.bottom-14)view.scrollTop+=rect.bottom-box.bottom+16
+  if(rect.left<box.left+4)view.scrollLeft+=rect.left-box.left-6
+  else if(rect.right>box.right-4)view.scrollLeft+=rect.right-box.right+6
+}
+function inspectTray(k){
+  const d=partPicker(true)
+  const source=$('shelf').querySelector('.palette'),row=source.cloneNode(true)
+  for(const el of all('[data-piece]',row)){
+    el.dataset.choice=el.dataset.piece
+    el.dataset.do='browse:'+el.dataset.piece
+    delete el.dataset.piece
+  }
+  d.querySelector('.picker-main').append(row)
+  inspectPart(d,k)
+  d.showModal()
+  row.scrollLeft=source.scrollLeft
+  revealPart(d)
+}
+function browsePart(el,k){
+  const d=el.closest('.picker')
+  if(d.currentKind||!canPlace(k))inspectPart(d,k)
+  else{d.close();add(k)}
+}
+function detail(k){
+  const d=component(k,task),v=report[tab].values[sel]
+  dialog(esc(labels.get(sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+d[4]+'</p>'+
+    (v&&!v.msg?'<pre>'+esc(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),phone?'bottom-sheet':'')
 }
 function slots(){
   dialog('我的方案','<div class="stack">'+group.saves.map((s,i)=>textBtn('slot:'+i,s.name,i===group.index?'check':'file','btn','aria-pressed="'+(i===group.index)+'"')).join('')+
     '</div>'+actionBar(textBtn('rename','重命名'),primary('duplicate','另存为','copy'))+
-    '<hr>'+actionBar(textBtn('import','导入电路','file'),textBtn('export','导出电路','save'))+'<p class="sub">方案按关卡保存，另存为会复制当前接线。</p><hr>'+textBtn('config','导出本关配置','file'))
+    '<hr>'+actionBar(textBtn('import','导入电路','file'),textBtn('export','导出电路','save'))+'<p class="sub">方案按关卡保存，另存为会复制当前接线。</p>'+(data.developer?'<hr>'+configButton():''))
 }
 function naming(dup){
   const d=dialog(dup?'另存为':'重命名','<label>方案名称<input id="name" maxlength="20" value="'+esc(dup?'方案 '+(group.saves.length+1):slot().name)+'"></label><p class="form-error"></p>'+actionBar(textBtn('close','取消'),primary(dup?'savecopy':'savename','保存')))
   d.querySelector('input').select()
 }
 function exportConfig(){
+  if(!data.developer)return
   const src=JSON.stringify(lesson.config,null,2)+'\n'
   const filename=lesson.id+'.json'
   dialog('导出本关配置','<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>包含题面、案例、元件规则、初始接线、参考答案、提示和通关结语。个人方案与进度另行保存。</p>'+
-    '<a class="all-configs" href="./proof-levels-v1.zip" download>下载全部关卡配置（含参考答案）</a>'+
+    '<a class="all-configs btn dev-control" href="./proof-levels-v1.zip" download>'+icon('code',17)+'下载全部关卡配置（含参考答案）</a>'+
     '<pre class="config-preview" tabindex="0">'+esc(src)+'</pre>'+
-    actionBar(textBtn('copy','复制 JSON','copy'),primary('get-config','下载 '+filename,'save')),'reading')
+    actionBar(textBtn('copy','复制 JSON','copy','btn dev-control'),textBtn('get-config','下载 '+filename,'save','btn dev-control')),'reading')
 }
 function downloadJSON(contents,filename){
   const u=URL.createObjectURL(new Blob([contents],{type:'application/json;charset=utf-8'}))
@@ -860,10 +947,10 @@ function action(act,el){
       break
     }
     case 'add':add(k);break
-    case 'parts':catalog();break
-    case 'put':closeAll();add(k);break
-    case 'detail':detail(k);break
-    case 'inspect':moveTarget=null;refresh();detail(board.nodes.find(n=>n.id===sel).kind,true);break
+    case 'parts':if(el.closest('.picker'))close();catalog();break
+    case 'view-mode':{const d=el.closest('.picker');drawCatalog(d,!d.classList.contains('compact'));break}
+    case 'browse':browsePart(el,k);break
+    case 'inspect':moveTarget=null;refresh();detail(board.nodes.find(n=>n.id===sel).kind);break
     case 'move':
       moveTarget=moveTarget?null:sel
       refresh()
@@ -872,7 +959,7 @@ function action(act,el){
       break
     case 'remove':remove(sel);break
     case 'ports':{
-      const list=all('.port').filter(e=>isIn(port)!==isIn(e.dataset.port)&&nodeOf(port)!==nodeOf(e.dataset.port))
+      const list=all('.port',$('pieces')).filter(e=>isIn(port)!==isIn(e.dataset.port)&&nodeOf(port)!==nodeOf(e.dataset.port))
       dialog('选择另一端','<div class="stack">'+list.map(e=>textBtn('join:'+e.dataset.port,e.getAttribute('aria-label'),'wire')).join('')+'</div>');break}
     case 'join':close();pick(k);break
     case 'slots':slots();break
@@ -886,7 +973,7 @@ function action(act,el){
       break}
     case 'export':case 'import':transfer(cmd==='export');break
     case 'config':exportConfig();break
-    case 'get-config':downloadJSON(JSON.stringify(lesson.config,null,2)+'\n',lesson.id+'.json');break
+    case 'get-config':if(data.developer)downloadJSON(JSON.stringify(lesson.config,null,2)+'\n',lesson.id+'.json');break
     case 'download':downloadJSON($('transfer').value,'QED-'+number(at)+'.json');break
     case 'load':{
       try{
@@ -915,7 +1002,7 @@ function zoom(factor,dx=0,dy=0){
 }
 function near(x,y){
   let best=phone?37:26,target
-  for(const el of all('.port')){
+  for(const el of all('.port',$('pieces'))){
     if(isIn(el.dataset.port)===isIn(port))continue
     const r=el.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)
     if(d<best){best=d;target=el.dataset.port}
@@ -927,8 +1014,50 @@ function pinchState(){
   const [[x,y],[u,v]]=points.values(),r=$('board').getBoundingClientRect()
   return {distance:Math.max(1,Math.hypot(x-u,y-v)),cx:(x+u)/2-r.left-size.cx,cy:(y+v)/2-r.top-size.cy}
 }
+// Waiting for a hold never captures the pointer, so a normal drag or scroll can win.
+let hold
+function clearHold(){
+  clearTimeout(hold?.timer)
+  hold=null
+}
+const partSelector='.node,[data-piece],[data-choice],#floating'
+for(const event of ['contextmenu','selectstart','dragstart']){
+  document.addEventListener(event,e=>{
+    if(e.target.closest?.(partSelector))e.preventDefault()
+  },true)
+}
+function openHeld(el){
+  const picker=el.closest('.picker')
+  if(picker)inspectPart(picker,el.dataset.choice)
+  else inspectTray(el.dataset.piece)
+}
+document.addEventListener('pointerdown',e=>{
+  clearHold()
+  const el=e.target.closest('[data-piece],[data-choice]')
+  if(!el||!e.isPrimary||e.button!==0||points.size)return
+  hold={pointer:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+    clearHold()
+    if(!el.isConnected||gesture?.moved||(topDialog()&&topDialog()!==el.closest('dialog')))return
+    stopDrag()
+    ignoreClick=Infinity
+    openHeld(el)
+  },460)}
+},true)
+document.addEventListener('pointermove',e=>{
+  if(hold&&hold.pointer===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>=6)clearHold()
+},true)
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,clearHold,true)
+document.addEventListener('keydown',e=>{
+  const el=e.target.closest('[data-piece],[data-choice]')
+  if(el&&e.shiftKey&&e.key==='Enter'){
+    e.preventDefault()
+    if(!e.repeat)openHeld(el)
+  }
+})
+
 let ignoreClick=0
 function stopDrag(){
+  clearHold()
   if(gesture?.moved){
     ignoreClick=performance.now()+300
     if(gesture.type==='wire')port=null
