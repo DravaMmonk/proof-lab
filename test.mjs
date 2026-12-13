@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {course,findEntries,parts,componentLabels,inventory,compile} from './dist/lessons.js'
+import {playableTask,course,findEntries,parts,componentLabels,inventory,compile} from './dist/lessons.js'
 import {validate,infer,assess} from './dist/proof.js'
 import {layoutFor} from './dist/viewport.js'
 import {picture,partArt} from './dist/art.js'
@@ -63,7 +63,7 @@ assert.deepEqual(knownAt(3,3),[{kind:'app',reason:''}])
 assert.deepEqual(knownAt(0,3),[])
 assert.equal(knownAt(9,24).find(e=>e.kind==='bind').reason,'')
 assert(knownAt(8,8).some(e=>e.kind==='bind'&&!e.reason))
-assert.equal(knownAt(lessons.length-1,lessons.length-1).length,Object.keys(parts).length)
+assert.equal(inventory(lessons,playableTask(lessons.at(-1),lessons.map((_,i)=>i))).length,Object.keys(parts).length)
 for(const [i,l] of lessons.entries()){
   const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)
   assert(l.tray.every(k=>available.includes(k)),l.id)
@@ -96,7 +96,7 @@ other.id='05-01'
 const expanded=[...lessons,other]
 for(const [choice] of actions){
   const state=player(),batch=targets(expanded,current,choice)
-  assert.equal(batch.length,choice.endsWith('Chapter')?6:choice==='unlockAll'?expanded.length:lessons.length)
+  assert.equal(batch.length,choice.endsWith('Chapter')?7:choice==='unlockAll'?expanded.length:lessons.length)
   applyProgress(state,expanded,current,choice)
   applyProgress(state,expanded,current,choice)
   assert.equal(state.open,choice==='unlockAll')
@@ -230,15 +230,15 @@ const puzzle=(kinds,links={})=>({nodes:kinds.map((kind,i)=>({id:'p'+i,kind})),ui
 assert.deepEqual(atNumber('1-6').features,{})
 const early={abstraction:true,named:true}
 assert.deepEqual(atNumber('2-1').features,early)
-assert.deepEqual(atNumber('3-3').features,early)
-assert.deepEqual(atNumber('3-6').features,{...early,metas:true})
-assert.deepEqual(atNumber('4-3').features,{...early,metas:true,backward:true})
-assert.deepEqual(atNumber('4-4').features,{...early,metas:true,backward:true,scope:true})
+assert.deepEqual(atNumber('3-2').features,early)
+assert.deepEqual(atNumber('3-7').features,{...early,backward:true,metas:true})
+assert.deepEqual(atNumber('3-3').features,{...early,backward:true})
+assert.deepEqual(atNumber('4-3').features,{...early,metas:true,backward:true,scope:true})
 assert(!validate(puzzle(['pair']),atNumber('1-4')))
 assert(validate(puzzle(['bind']),atNumber('2-1')))
 assert(!validate(puzzle(['bind0']),atNumber('2-1')))
-assert(!validate(puzzle(['refl']),atNumber('4-3')))
-assert(!validate(puzzle(['trans']),atNumber('4-5')))
+assert(!validate(puzzle(['refl']),atNumber('3-3')))
+assert(!validate(puzzle(['trans']),atNumber('4-4')))
 assert.throws(()=>course([{...lessons[0].config,requires:['no-such-level']}]))
 const branch=course([lessons[0].config,{...atNumber('1-4').config,requires:['01-01']},{...atNumber('3-1').config,requires:['01-01']}])
 assert.deepEqual(branch.lessons[2].known,['pair'])
@@ -258,7 +258,7 @@ for(const l of lessons){
     }
   }
 }
-const back=atNumber('4-3')
+const back=atNumber('3-3')
 const deep=puzzle(['pair','pair'],{'t0.0':'p0','p0.1':'p1'})
 let r=infer(deep,back.tasks[1].cases[0])
 assert(!r.pass)
@@ -275,7 +275,7 @@ r=infer(trans,atNumber('5-5').cases[0])
 assert.equal(r.ports['p0.0'].type.split(' = ')[1],r.ports['p0.1'].type.split(' = ')[0])
 trans.links['p0.0']='s0'
 assert.equal(infer(trans,atNumber('5-5').cases[0]).ports['p0.1'].type,'y = z')
-const [explore,scoped]=atNumber('4-4').tasks,sc=scoped.cases[0]
+const [explore,scoped]=atNumber('4-3').tasks,sc=scoped.cases[0]
 assert.equal(sc.given.length,0)
 const openScope=puzzle(['bind','refl'],{'t0.0':'p0','p0.0':'p1'})
 r=infer(openScope,sc)
@@ -325,7 +325,7 @@ for(const [i,c] of explore.cases.entries()){
   assert(!assess(scoped.start,scoped.cases[i]).pass)
   assert(assess(scoped.config.referenceAnswer,scoped.cases[i]).pass)
 }
-const previousProof={done:[lessons.indexOf(atNumber('4-4'))]}
+const previousProof={done:[lessons.indexOf(atNumber('4-3'))]}
 resumeTasks(previousProof,lessons)
 assert.equal(previousProof.done.length,1)
 assert(previousProof.taskDone.includes('04-03@scope'))
@@ -341,20 +341,20 @@ const library=new Set()
 for(const [i,l] of lessons.entries()){
   assert(canEnter(pathState,lessons,i))
   for(const t of l.tasks){
-    assert.deepEqual(new Set(t.tools.filter(k=>derived.includes(k))),library,l.number)
+    assert.deepEqual(new Set(playableTask(t,pathState.done).tools.filter(k=>derived.includes(k))),library,l.number)
     for(const k of l.rewards)assert(!validate(puzzle([k]),t))
-    if(lessons[i+1])assert(!canEnter(pathState,lessons,i+1))
+    if(lessons[i+1]?.requires.includes(i))assert(!canEnter(pathState,lessons,i+1))
     recordTask(pathState,l,i,t,t.config.referenceAnswer)
   }
   l.rewards.forEach(k=>library.add(k))
 }
 assert.deepEqual(library,new Set(derived))
-assert(!atNumber('4-4').tasks[0].known.includes('refl'))
-assert(!atNumber('4-4').tasks[0].tools.includes('refl'))
+assert(!atNumber('4-3').tasks[0].known.includes('refl'))
+assert(!atNumber('4-3').tasks[0].tools.includes('refl'))
 const oldSave=structuredClone(pathState)
 oldSave.done=oldSave.done.filter(i=>lessons[i].id!=='03-project')
 assert(!canEnter(oldSave,lessons,lessons.length-1))
-assert(canEnter(oldSave,lessons,lessons.indexOf(atNumber('3-3'))))
+assert(canEnter(oldSave,lessons,lessons.indexOf(atNumber('3-4'))))
 assert.throws(()=>course([{...lessons[0].config,tasks:[{...lessons[0].config.tasks[0],components:{unlock:['symm']}}]}]))
 const targetCase=n=>atNumber(n).cases[0],reference=n=>atNumber(n).tasks[0].config.referenceAnswer
 for(const [num,invalid] of [['5-1','S y'],['5-2','y = z'],['5-4','z = x'],['5-6','g x = f y'],['5-7','f z = f x']]){
@@ -365,10 +365,10 @@ const before=structuredClone(reference('5-2'))
 delete before.links['p1.1']
 assert.equal(infer(before,targetCase('5-2')).ports['p1.1'].type,'x = x')
 assert(!infer(puzzle(['subst'],{'p0.0':'s1','p0.1':'s0','t0.0':'p0'}),targetCase('5-1')).pass)
-const direct=structuredClone(reference('3-3'))
+const direct=structuredClone(reference('3-4'))
 direct.links['t0.0']='l1'
-assert(!infer(direct,targetCase('3-3')).pass)
-assert(infer(puzzle(['andSwap'],{'p0.0':'s0','t0.0':'p0'}),{...targetCase('3-4'),goals:['Q ∧ P']}).pass)
+assert(!infer(direct,targetCase('3-4')).pass)
+assert(infer(puzzle(['andSwap'],{'p0.0':'s0','t0.0':'p0'}),{...targetCase('3-5'),goals:['Q ∧ P']}).pass)
 assert.equal(Object.keys(pathState.proofs).length,derived.length)
 resetProgress(pathState,lessons)
 assert.deepEqual(pathState.proofs,{})
@@ -400,16 +400,16 @@ assert.deepEqual(migratedConstant.pos.phone,{l0:[17,0],s0:[26,2]})
 assert.deepEqual(migrateCircuit(migratedConstant,atNumber('2-2')),migratedConstant)
 assert(atNumber('2-2').cases.every(c=>infer(migratedConstant,c).pass))
 const oldProjection=puzzle(['bind2','bind1','split'],{'p0.0':'s1','p1.0':'p0','p2.0':'s0','p2.1':'p1','t0.0':'p2'})
-assert.deepEqual(migrateCircuit(oldProjection,atNumber('3-3')),reference('3-3'))
+assert.deepEqual(migrateCircuit(oldProjection,atNumber('3-4')),reference('3-4'))
 console.log('Early abstraction, typed locals, constant inputs and nested projections passed.')
 
 assert.equal(targetCase('1-2').goals[2],'Type 1')
 assert.equal(infer(reference('2-1'),targetCase('2-1')).locals.l0.role,'parameter')
 assert.equal(infer(reference('2-5'),targetCase('2-5')).locals.l2.role,'assumption')
 assert.equal(infer(reference('2-5'),targetCase('2-5')).locals.l2.name,'h')
-assert.equal(infer(reference('2-4'),targetCase('2-4')).values.p0.rule,'应用条件')
+assert.equal(infer(reference('2-3'),targetCase('2-3')).values.p0.rule,'应用条件')
 assert.equal(infer(reference('4-1'),targetCase('4-1')).values.p0.rule,'代入特例')
-assert.equal(infer(reference('4-4'),targetCase('4-4')).locals.l0.role,'arbitrary')
+assert.equal(infer(reference('4-3'),targetCase('4-3')).locals.l0.role,'arbitrary')
 for(const [num,correct] of [['5-2',0],['5-6',1]]){
   const level=atNumber(num),ref=reference(num)
   for(const c of level.cases){
@@ -431,3 +431,80 @@ for(const positions of [[],[1,1],[-1],['0'],0]){
   assert(!validate(b,atNumber('5-2')))
 }
 console.log('Contextual reasoning labels, Type 1 and explicit substitution sites passed.')
+
+import {nextMain} from './dist/progress.js'
+const mainPlayer={...player(),developer:false,taskDone:[]}
+const challenges=lessons.filter(l=>l.optional)
+assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','04-06','05-chain'])
+const swap=lessons.indexOf(atNumber('3-6'))
+const route=atNumber('3-8')
+const alternate=puzzle(['andSwap','left','inl'],{'p0.0':'s0','p1.0':'p0','p2.0':'p1','t0.0':'p2'})
+const granted=player()
+applyProgress(granted,lessons,current,'unlockAll')
+assert(!validate(alternate,playableTask(route,granted.done)))
+const bonusKinds=challenges.flatMap(l=>l.rewards)
+let previous=-1
+for(const [i,l] of lessons.entries()){
+  if(l.optional)continue
+  assert.equal(nextMain(mainPlayer,lessons,previous),i)
+  for(const t of l.tasks){
+    const active=playableTask(t,mainPlayer.done)
+    assert(!active.tools.some(k=>bonusKinds.includes(k)))
+    assert(validate(t.config.referenceAnswer,active))
+    assert(t.cases.every(c=>assess(t.config.referenceAnswer,c).pass))
+    recordTask(mainPlayer,l,i,t,t.config.referenceAnswer)
+  }
+  if(l.id==='03-02'){
+    assert(canEnter(mainPlayer,lessons,swap))
+    assert(canEnter(mainPlayer,lessons,lessons.indexOf(atNumber('3-9'))))
+    assert.equal(nextMain(mainPlayer,lessons,swap),lessons.indexOf(atNumber('3-7')))
+  }
+  previous=i
+}
+assert.equal(mainPlayer.done.length,28)
+assert.equal(nextMain(mainPlayer,lessons),-1)
+assert(!validate(alternate,playableTask(route,mainPlayer.done)))
+const reward=lessons[swap]
+recordTask(mainPlayer,reward,swap,reward.tasks[0],reward.tasks[0].config.referenceAnswer)
+assert(!playableTask(reward,mainPlayer.done).tools.includes('andSwap'))
+assert(!playableTask(atNumber('3-5'),mainPlayer.done).tools.includes('andSwap'))
+const active=playableTask(route,mainPlayer.done)
+assert(inventory(lessons,active).some(e=>e.kind==='andSwap'&&!e.reason))
+for(const b of [alternate,route.tasks[0].config.referenceAnswer]){
+  assert(validate(b,active))
+  assert(active.cases.every(c=>assess(b,c).pass))
+}
+const invalidCourse=lessons.map(l=>l.config)
+invalidCourse[swap+1]={...invalidCourse[swap+1],requires:[reward.id]}
+assert.throws(()=>course(invalidCourse),/主线不能依赖挑战关/)
+console.log('28 main levels cleared without challenges. Both proofs passed all 3-8 cases. Grant and reward boundaries passed.')
+
+import {readArchive,loadPlayer,writePlayer,archiveKey} from './dist/profiles.js'
+const memory=new Map()
+const storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
+const legacyPlayer={...granted,theme:'night',at:route.id,done:[reward.id],taskDone:[reward.id],taskAt:{[route.id]:'1'},proofs:{[reward.id]:reward.tasks[0].config.referenceAnswer}}
+legacyPlayer.sets[route.id]={index:0,saves:[{name:'另一种解法',board:alternate}]}
+memory.set('qed.terms.v2',JSON.stringify(legacyPlayer))
+const beforeMigration=loadPlayer(readArchive(storage))
+assert.throws(()=>writePlayer({...storage,setItem(){throw Error('quota')}},1,beforeMigration))
+assert(memory.has('qed.terms.v2'))
+let profiles=writePlayer(storage,1,beforeMigration,['create',null,'第二轮'])
+assert(!memory.has('qed.terms.v2')&&memory.has(archiveKey))
+const newPlayer=loadPlayer(readArchive(storage))
+assert.equal(profiles.active,2)
+assert(newPlayer.developer&&newPlayer.theme==='night'&&!newPlayer.open)
+assert.deepEqual(newPlayer.done,[])
+assert.deepEqual(newPlayer.sets,{})
+assert(!newPlayer.proofs&&!newPlayer.taskAt&&!newPlayer.taskDone)
+newPlayer.sets[route.id]={index:0,saves:[{name:'独立方案',board:route.start}]}
+assert.throws(()=>writePlayer(storage,2,newPlayer,['rename',2,'档案 1']))
+assert.throws(()=>writePlayer(storage,2,newPlayer,['delete',2]))
+profiles=writePlayer(storage,2,newPlayer,['rename',2,'重玩'])
+assert.equal(profiles.profiles[1].name,'重玩')
+profiles=writePlayer(storage,2,newPlayer,['switch',1])
+assert.deepEqual(loadPlayer(profiles),beforeMigration)
+assert.deepEqual(loadPlayer(profiles,2),newPlayer)
+profiles=writePlayer(storage,1,beforeMigration,['delete',2])
+assert.throws(()=>writePlayer(storage,2,newPlayer))
+assert.deepEqual(loadPlayer(readArchive(storage)),beforeMigration)
+console.log('Profile migration, failed saves, independent boards, preferences, switching, rename and deletion passed.')

@@ -1,0 +1,122 @@
+{
+  "version": 2,
+  "id": "02-nested",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "两层假设",
+  "encyclopedia": {
+    "title": "嵌套抽象",
+    "formula": "P → (Q → R)",
+    "definition": "箭头向右结合。在两层假设下证明 R 时，可以使用外层的假设，也可以使用内层的假设。一个证明不必用到所有假设。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "一条规则接收第一个条件后，结果仍然可以是一条规则。P → Q → R 读作 P → (Q → R)。在内层讨论 Q 时，外层已经接受的 P 依然有效。",
+      "objective": "证明给出的两层条件句。",
+      "example": "P → Q → R 与 P → (Q → R) 表示同一个命题。",
+      "context": "(P Q : Prop)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P → Q → P"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "A → B → A"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "t0.0": "p0"
+        },
+        "pos": {},
+        "uid": 1
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "bind",
+            "id": "p0"
+          },
+          {
+            "kind": "bind",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "t0.0": "p0",
+          "p0.0": "p1",
+          "p1.0": "l0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "观察外层的函数体，它的目标仍是一条条件句。",
+        "把第二个抽象的输出接到第一个抽象的函数体，再把外层假设接到内层的函数体。"
+      ],
+      "outro": "一条已成立的结论，在增加额外假设后依然成立。逻辑中称这种性质为弱化。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "P",
+            "description": "外层假设"
+          },
+          {
+            "icon": "bind",
+            "label": "Q",
+            "description": "内层假设"
+          },
+          {
+            "icon": "type",
+            "label": "R",
+            "description": "内层结论"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "P → Q → R 与 P → (Q → R) 表示同一个命题。"
+      },
+      "introHeading": "嵌套抽象"
+    }
+  ],
+  "requires": [
+    "02-05"
+  ],
+  "teaches": []
+}

@@ -129,5 +129,6 @@
   "requires": [
     "04-03"
   ],
-  "teaches": []
+  "teaches": [],
+  "optional": true
 }

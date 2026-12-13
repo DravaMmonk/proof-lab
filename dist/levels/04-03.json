@@ -237,7 +237,7 @@
     }
   ],
   "requires": [
-    "04-03-reverse"
+    "04-02"
   ],
   "teaches": [
     "scope"

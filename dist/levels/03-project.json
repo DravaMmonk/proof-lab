@@ -259,6 +259,7 @@
     "right"
   ],
   "requires": [
-    "03-elim"
+    "03-elim",
+    "04-03-reverse"
   ]
 }

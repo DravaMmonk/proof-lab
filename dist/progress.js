@@ -48,6 +48,11 @@ export function canEnter(state,lessons,i){
   const l=lessons[i]
   return !!l&&(hasGrant(state,l)||l.ancestors.every(j=>state.done.includes(j)))
 }
+export function nextMain(state,lessons,after=-1){
+  const ready=(l,i)=>!l.optional&&!state.done.includes(i)&&canEnter(state,lessons,i)
+  const next=lessons.findIndex((l,i)=>i>after&&ready(l,i))
+  return next<0?lessons.findIndex(ready):next
+}
 export function taskStatus(state,level,index,available){
   if(solved(state,level,level.tasks[index]))return 'done'
   return available&&(hasGrant(state,level)||level.tasks.slice(0,index).every(t=>solved(state,level,t)))?'ready':'locked'

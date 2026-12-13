@@ -1,6 +1,7 @@
-import {canEnter,restoreBoard,migrateCircuit,resetProgress,hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
+import {readArchive,loadPlayer,writePlayer} from './profiles.js'
+import {nextMain,canEnter,restoreBoard,migrateCircuit,hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
 import {watchLayout} from './viewport.js'
-import {loadCourse,inventory,component,componentLabels,parts,findEntries} from './lessons.js'
+import {playableTask,loadCourse,inventory,component,componentLabels,parts,findEntries} from './lessons.js'
 import {escapesScope,localId,starter,assess,loop,validate} from './proof.js'
 import {icon,termArt,picture,partArt} from './art.js'
 import {emblem,missionScene,scenery,airship} from './scenery.js'
@@ -26,17 +27,15 @@ try{
   throw e
 }
 const {lessons,chapters,number}=course
-const key='qed.terms.v2'
-let data={at:0,done:[],sets:{},theme:'cartoon',wiresFront:true,developer:false,grants:[],open:false}
-try{
-  const saved=JSON.parse(localStorage.getItem(key))||{}
-  Object.assign(data,saved)
-  if(!Object.hasOwn(saved,'developer'))data.open=false
-}catch{}
-// Store progress using the stable level ID so changing order never changes the saved puzzle.
+let archive
+try{archive=readArchive(localStorage)}catch{archive=readArchive({getItem:()=>null})}
+let profileId=archive.active,data=loadPlayer(archive)
 const locate=id=>lessons.findIndex(l=>l.id===id)
-data.done=data.done.map(locate).filter(i=>i>=0)
-resumeTasks(data,lessons)
+function resumePlayer(){
+  data.done=data.done.map(locate).filter(i=>i>=0)
+  resumeTasks(data,lessons)
+}
+resumePlayer()
 let taskIndex=0
 const taskLabel=()=>lessons[at].tasks.length>1?'任务'+(taskIndex+1):'任务'
 const canAdvance=()=>hasNextTask()&&taskStatus(data,lessons[at],taskIndex+1,true)!=='locked'
@@ -45,10 +44,14 @@ let at=Math.max(0,locate(data.at)),lesson,group,board,tab,task,checked,report,se
 let phone,closed=false,moveTarget=null,fold=false,drawer='',camera={x:0,y:0,z:1},size,gesture,flashTimer,busy,tipCount=1,spot=null
 let storeFailed=false,blockedWire=false
 const slot=()=>group.saves[group.index]
-function save(){
+function persist(operation){
   if(group&&board)slot().board=board
   data.at=lesson.id
-  try{localStorage.setItem(key,JSON.stringify({...data,done:data.done.map(i=>lessons[i].id)}))}catch{if(!storeFailed)toast('浏览器无法保存进度，请导出本关方案。');storeFailed=true}
+  archive=writePlayer(localStorage,profileId,{...data,done:data.done.map(i=>lessons[i].id)},operation)
+  storeFailed=false
+}
+function save(){
+  try{persist()}catch{if(!storeFailed)toast('浏览器无法保存进度，请导出本关方案。');storeFailed=true}
 }
 function toast(t){
   clearTimeout(flashTimer)
@@ -58,7 +61,7 @@ function toast(t){
   flashTimer=setTimeout(()=>el.textContent='',3100)
 }
 const unlocked=i=>canEnter(data,lessons,i)
-const nextOpen=()=>Math.max(0,lessons.findIndex((_,i)=>unlocked(i)&&!data.done.includes(i)))
+const nextOpen=()=>Math.max(0,nextMain(data,lessons))
 if(!unlocked(at))at=nextOpen()
 const available=()=>inventory(lessons,lesson)
 const canPlace=k=>available().some(item=>item.kind===k&&!item.reason)
@@ -68,10 +71,10 @@ function unavailable(circuit){
   const usable=new Set(available().filter(item=>!item.reason).map(item=>item.kind))
   return circuit.nodes.find(n=>!usable.has(n.kind)&&!lesson.start.nodes.some(v=>v.id===n.id&&v.kind===n.kind))
 }
-const badge=i=>'<span class="brief-id">'+number(i)+'</span>'
+const badge=i=>'<span class="brief-id'+(lessons[i].optional?' challenge">★ ':'">')+number(i)+'</span>'
 const art=emblem('detach')
 const logo='<span class="course-seal">'+art+'</span>'
-const navBtn=(i,style,content)=>btn('level:'+i,number(i)+' '+lessons[i].name,null,style,
+const navBtn=(i,style,content)=>btn('level:'+i,(lessons[i].optional?'可选挑战 · ':'')+number(i)+' '+lessons[i].name,null,style+(lessons[i].optional?' challenge':''),
   (i===at?'aria-current="step" ':'')+(unlocked(i)?'':'aria-disabled="true" data-blocked'),content)
 function adjacentStops(offset){
   const chapter=chapters[lesson.chapterIndex+offset]
@@ -514,7 +517,7 @@ function go(i,keep=false,requested){
   const index=requested??remembered
   taskIndex=level.tasks[index]&&taskStatus(data,level,index,true)!=='locked'?index:0
   at=i
-  lesson={...level,...level.tasks[taskIndex]}
+  lesson={...level,...playableTask(level.tasks[taskIndex],data.done)}
   data.taskAt[level.id]=lesson.taskId
   group=data.sets[taskKey(level,lesson)]??={index:0,saves:[newSlot()]}
   restoreBoard(slot(),lesson)
@@ -675,12 +678,12 @@ function dialog(title,content,cls=''){
   return d
 }
 const topDialog=()=>all('dialog[open]').at(-1)
-const close=()=>topDialog()?.close()
-function closeAll(){all('dialog[open]').reverse().forEach(d=>d.close())}
+const close=()=>{const d=topDialog();if(d&&!d.matches('.update-notice'))d.close()}
+function closeAll(){all('dialog[open]:not(.update-notice)').reverse().forEach(d=>d.close())}
 const actionBar=(...btns)=>'<div class="dialog-actions">'+btns.join('')+'</div>'
 const primary=(act,s,i='')=>textBtn(act,s,i,'btn is-primary')
 function summary(){
-  const last=at===lessons.length-1,done=data.done.length===lessons.length
+  const next=nextMain(data,lessons,at),done=data.done.length===lessons.length
   const res=report[tab]
   const earned=lessons[at].rewards
   const prize=earned.length&&!hasNextTask()&&data.done.includes(at)?
@@ -689,10 +692,17 @@ function summary(){
   const codeBlock=res.judgments?'<pre>'+esc(res.judgments.join('\n'))+'</pre>':
     '<ol class="trace math-steps">'+steps.map(s=>'<li><span>'+esc(s.label)+'</span>'+code(s.expr)+'</li>').join('')+'</ol>'+
     '<details class="origin"><summary>查看 Lean 表达式</summary><pre>'+esc(res.code)+'</pre></details>'
-  dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
-    prize+codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
+  dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?'全部通关':lesson.optional?'挑战通过':next<0?'主线通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
+    prize+codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(next<0?'fullmap':'next',next<0?'完整地图':lesson.optional||next<at?'继续主线':lessons[next].chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
-const progress=(start=0,n=lessons.length)=>data.done.filter(i=>i>=start&&i<start+n).length
+function progress(start=0,n=lessons.length){
+  const slice=lessons.slice(start,start+n)
+  const required=slice.filter(l=>!l.optional).length,extra=n-required
+  const won=data.done.filter(i=>i>=start&&i<start+n)
+  const stars=won.filter(i=>lessons[i].optional).length,main=won.length-stars
+  const mark=main===required?(stars===extra?' ✦':' ✓'):''
+  return '<span class="route-count">主线 '+main+'/'+required+(extra?'　★ '+stars+'/'+extra:'')+mark+'</span>'
+}
 function taskMarks(l,i){
   const labels={locked:'未解锁',ready:'已解锁',done:'已通过'}
   return '<span class="task-marks">'+l.tasks.map((t,j)=>{
@@ -702,7 +712,7 @@ function taskMarks(l,i){
 }
 function mapRows(j,expanded){
   const {start,count,title}=chapters[j]
-  return '<details class="chapter" '+(expanded?'open':'')+'><summary><span class="ordinal">'+(j+1)+'</span><strong>'+esc(title)+'</strong><span>'+progress(start,count)+' / '+count+'</span>'+icon('down',17)+'</summary><div class="maplist">'+
+  return '<details class="chapter" '+(expanded?'open':'')+'><summary><span class="ordinal">'+(j+1)+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
     lessons.slice(start,start+count).map((l,k)=>{
       const i=start+k
       return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+esc(l.name)+'</span>'+taskMarks(l,i))
@@ -710,10 +720,10 @@ function mapRows(j,expanded){
 }
 function showMap(full=false){
   const hero=full?'<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>数学基础 · Lean 风格形式化证明</p>'+primary('continue','继续游玩','flag')+'</div></div>':''
-  const series='<div class="series"><b>数学基础</b><span>'+progress()+' / '+lessons.length+'</span></div><progress max="'+lessons.length+'" value="'+progress()+'"></progress>'
+  const series='<div class="series"><b>数学基础</b>'+progress()+'</div><progress max="'+lessons.filter(l=>!l.optional).length+'" value="'+data.done.filter(i=>!lessons[i].optional).length+'"></progress><p class="route-key">★ 挑战关可跳过，通关后可在后续关卡使用奖励元件。<br>✓ 主线通关　✦ 全部通关</p>'
   const d=dialog(full?'完整地图':'关卡地图',hero+(!full?textBtn('fullmap','完整地图','map','btn overview'):'')+series+
     '<div class="chapters">'+chapters.map((c,j)=>mapRows(j,full||j===lesson.chapterIndex)).join('')+'</div>'+
-    actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('resetProgress','重置通关记录','reset')),(full?'atlas':'drawer'))
+    actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')),(full?'atlas':'drawer'))
   if(!full)d.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
 }
 function configButton(){
@@ -751,6 +761,49 @@ function showAbout(){
     if(!unlocked(at))go(nextOpen())
     else if(taskStatus(data,lessons[at],taskIndex,true)==='locked')go(at,false,0)
   },{once:true})
+}
+function manageProfiles(){
+  save()
+  const rows=archive.profiles.map(({id,name,play})=>{
+    const current=id===profileId
+    const done=new Set(play.done||[])
+    const wins=lessons.filter(l=>done.has(l.id))
+    const stars=wins.filter(l=>l.optional).length
+    const last=lessons[locate(play.at)]||lessons[0]
+    return '<article class="profile-row'+(current?' current':'')+'"><h3>'+esc(name)+(current?' <small>当前档案</small>':'')+'</h3>'+
+      '<p>主线 '+(wins.length-stars)+'　★ '+stars+'　·　'+last.number+' '+esc(last.name)+'</p><div>'+
+      (current?'':textBtn('switchProfile:'+id,'切换','flag'))+textBtn('renameProfile:'+id,'重命名')+
+      (current?'':textBtn('deleteProfile:'+id,'删除','','btn danger'))+'</div></article>'
+  }).join('')
+  dialog('游玩档案','<p>每个档案单独保存通关进度、元件和拼装方案。新档案从第一关开始。</p>'+
+    actionBar(primary('newProfile','新建档案','plus'))+'<p class="form-error" role="alert"></p><div class="stack">'+rows+'</div>','bottom-sheet')
+}
+function editProfile(id){
+  const entry=archive.profiles.find(p=>p.id===id)
+  let n=archive.serial+1
+  while(archive.profiles.some(p=>p.name==='档案 '+n))n++
+  const d=dialog(entry?'重命名档案':'新建档案','<label>档案名称<input id="name" maxlength="20" value="'+esc(entry?.name??'档案 '+n)+'"></label>'+
+    '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),primary(entry?'saveProfile:'+id:'createProfile',entry?'保存':'创建并开始')),'bottom-sheet')
+  d.querySelector('input').select()
+}
+function updateProfile(action,id,name){
+  try{
+    persist([action,id,name])
+  }catch(e){
+    topDialog().querySelector('.form-error').textContent=e.name==='Error'?e.message:'无法保存档案，请检查浏览器存储空间。'
+    return
+  }
+  if(action==='create'||action==='switch'){
+    profileId=archive.active
+    data=loadPlayer(archive)
+    resumePlayer()
+    document.documentElement.dataset.theme=data.theme
+    syncDeveloper()
+    const index=locate(data.at)
+    go(unlocked(index)?index:nextOpen())
+  }else{
+    close();close();manageProfiles()
+  }
 }
 function manageProgress(){
   const chapter=lesson.chapter.title,series=lesson.config.series?.title||'数学基础'
@@ -800,7 +853,7 @@ function settings(){
     btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
     '</div><h3>音效</h3><div class="volume">'+btn('restoreSound','音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
     '<input aria-label="音量" id="volume" type="range" min="0" max="100" value="'+audio.volume+'"><output id="vol">'+audio.volume+'%</output></div>'+
-    '<div class="settings-links">'+configButton()+textBtn('about','关于证明完毕','info')+'</div><p class="sub">关卡进度和方案自动保存在此浏览器。</p>')
+    '<div class="settings-links">'+configButton()+textBtn('profiles','游玩档案','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">当前档案 · '+esc(archive.profiles.find(p=>p.id===profileId).name)+'，自动保存在此浏览器。</p>')
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
@@ -955,7 +1008,7 @@ function origin(kind,limit=at){
   const source=level.number+' '+esc(level.name)
   if(!derived)return '<div class="origin">'+category+' · '+source+'</div>'
   if(!data.done.includes(i))return '<div class="origin">开发者预览 · 待证明于 '+source+'</div>'
-  const t=level.tasks[level.rewards.indexOf(k)]||level.tasks[0]
+  const t=playableTask(level.tasks[level.rewards.indexOf(k)]||level.tasks[0],data.done)
   const key=taskKey(level,t)
   const saved=data.proofs?.[key]||data.sets[key]?.saves.find(s=>validate(s.board,t)&&t.cases.every(c=>assess(s.board,c).pass))?.board
   const b=saved&&validate(saved,t)&&t.cases.every(c=>assess(saved,c).pass)?saved:t.config.referenceAnswer
@@ -1120,15 +1173,25 @@ function action(act,el){
     case 'map':showMap();break
     case 'level':go(i);break
     case 'fullmap':closeAll();showMap(true);break
-    case 'continue':{const next=lessons.findIndex((_,i)=>!data.done.includes(i));go(next<0?at:next);break}
-    case 'next':go(at+1);break
+    case 'continue':{const next=nextMain(data,lessons);go(next<0?at:next);break}
+    case 'next':go(nextMain(data,lessons,at));break
     case 'prevTask':if(taskIndex)go(at,false,taskIndex-1);break
     case 'nextTask':if(canAdvance())go(at,false,taskIndex+1);break
     case 'unlock':if(data.developer)manageProgress();break
     case 'apply-progress':if(data.developer)confirmProgress();break
     case 'emblem':break
-    case 'resetProgress':dialog('重置通关记录','<p>清除全部通关标记和额外解锁的关卡，回到第一关。所有方案都会保留。正在查看参考答案的任务会切回个人方案或开局。</p>'+actionBar(textBtn('close','取消'),primary('resetDone','确认重置')));break
-    case 'resetDone':resetProgress(data,lessons);go(0);break
+    case 'profiles':manageProfiles();break
+    case 'newProfile':editProfile();break
+    case 'renameProfile':editProfile(i);break
+    case 'switchProfile':updateProfile('switch',i);break
+    case 'saveProfile':updateProfile('rename',i,topDialog().querySelector('input').value);break
+    case 'createProfile':updateProfile('create',null,topDialog().querySelector('input').value);break
+    case 'deleteProfile':{
+      const entry=archive.profiles.find(p=>p.id===i)
+      if(entry&&i!==profileId)dialog('删除档案？','<p>「'+esc(entry.name)+'」的进度和全部拼装方案将永久删除，无法恢复。</p><p class="form-error" role="alert"></p>'+
+        actionBar(textBtn('close','取消'),textBtn('removeProfile:'+i,'确认删除','','btn danger')),'bottom-sheet')
+      break}
+    case 'removeProfile':updateProfile('delete',i);break
     case 'settings':settings();break
     case 'preface':preface();break
     case 'guide':introduction();break
@@ -1484,21 +1547,22 @@ new ResizeObserver(()=>{
 function watchRelease(){
   const current=document.documentElement.dataset.release
   let checking=false,skipped='',pending='',lastCheck=-Infinity
-  const banner=document.createElement('aside')
-  banner.className='update-notice'
-  banner.setAttribute('role','status')
-  banner.hidden=true
-  banner.innerHTML='<strong>有新版本</strong><button type="button">稍后</button><button type="button" class="btn is-primary">立即刷新</button>'
-  document.body.append(banner)
+  const banner=document.createElement('dialog')
+  banner.className='play-dialog update-notice bottom-sheet'
+  banner.setAttribute('aria-labelledby','update-title')
+  banner.setAttribute('closedby','none')
+  banner.innerHTML='<div><header><h2 id="update-title">有新版本</h2></header><section><p>刷新后即可使用最新版本。</p><div class="dialog-actions"><button type="button" class="btn">忽略</button><button type="button" class="btn is-primary">刷新</button></div></section></div>'
+  banner.addEventListener('cancel',e=>e.preventDefault())
+  banner.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}})
   const [later,reload]=banner.querySelectorAll('button')
-  later.onclick=()=>{skipped=pending;banner.hidden=true}
+  later.onclick=()=>{skipped=pending;banner.close()}
   reload.onclick=()=>{
     // Edits are saved as they happen. Avoid overwriting a newer save from another tab.
     if(storeFailed&&!window.confirm('进度未能保存，刷新可能丢失当前方案。仍要刷新吗？'))return
     location.reload()
   }
   async function check(){
-    if(document.hidden||checking||performance.now()-lastCheck<5000)return
+    if(document.hidden||checking||banner.open||performance.now()-lastCheck<5000)return
     checking=true
     lastCheck=performance.now()
     const controller=new AbortController()
@@ -1508,8 +1572,10 @@ function watchRelease(){
       if(!res.ok)return
       const {release}=await res.json()
       if(typeof release!=='string'||!/^[0-9a-f]{20}$/.test(release))return
+      if(release===current||release===skipped||busy||gesture||$('screen-notice').open)return
       pending=release
-      banner.hidden=release===current||release===skipped
+      document.body.append(banner)
+      banner.showModal()
     }catch{}finally{clearTimeout(timeout);checking=false}
   }
   setInterval(check,60000)

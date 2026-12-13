@@ -95,7 +95,14 @@ function compileTask(config){
     name:config.title,task:config.objective,text:config.intro||'',formula:config.example||'',
     hints:config.hints||[],outro:config.outro?.trim()||''}
 }
+// Reference answers and recommended trays use only the guaranteed toolkit.
+export function playableTask(task,done){
+  const earned=task.bonuses.filter(b=>done.includes(b.index))
+  return {...task,known:[...task.known,...earned.map(b=>b.kind)],
+    tools:[...task.tools,...earned.filter(b=>b.allowed).map(b=>b.kind)]}
+}
 export function course(configs){
+  const bonuses=[]
   const lessons=configs.map(compile)
   const chapters=[],ids=new Set(),byId=new Map()
   for(const [i,l] of lessons.entries()){
@@ -105,6 +112,8 @@ export function course(configs){
     if(!Array.isArray(requirements)||requirements.some(k=>!byId.has(k)))throw Error('前置关卡缺失或顺序错误 '+l.id)
     l.requires=requirements.map(k=>byId.get(k))
     const deps=l.requires.map(j=>lessons[j])
+    l.optional=l.config.optional===true
+    if(!l.optional&&deps.some(d=>d.optional))throw Error('主线不能依赖挑战关 '+l.id)
     l.ancestors=[...new Set(deps.flatMap(d=>[...d.ancestors,byId.get(d.id)]))]
     const inherited=[...new Set(deps.flatMap(d=>[...d.known,...d.rewards]))]
     l.rewards=l.config.proves||[]
@@ -118,11 +127,13 @@ export function course(configs){
       for(const k of t.unlock)introduced.add(k)
       t.features=features
       t.known=[...introduced]
+      t.bonuses=bonuses.filter(b=>!introduced.has(b.kind)).map(b=>({...b,allowed:t.tools.includes(b.kind)}))
       t.tools=t.tools.filter(k=>introduced.has(family(k))&&(k!=='bind'||features.abstraction))
       if(t.tray.some(k=>!t.tools.includes(k)))throw Error('推荐元件尚未引入 '+l.id)
       for(const c of t.cases)c.features=features
     }
-    Object.assign(l,{known,features,tools:l.tasks[0].tools})
+    if(l.optional)for(const kind of l.rewards)bonuses.push({kind,index:i})
+    Object.assign(l,{known,features,tools:l.tasks[0].tools,bonuses:l.tasks[0].bonuses})
     byId.set(l.id,i)
     if(chapters.at(-1)?.id!==l.chapter.id)chapters.push({...l.chapter,start:i,count:0})
     l.chapterIndex=chapters.length-1

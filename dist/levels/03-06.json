@@ -123,7 +123,8 @@
     }
   ],
   "requires": [
-    "03-05"
+    "03-02"
   ],
-  "teaches": []
+  "teaches": [],
+  "optional": true
 }

@@ -128,5 +128,6 @@
   "teaches": [],
   "proves": [
     "andSwap"
-  ]
+  ],
+  "optional": true
 }

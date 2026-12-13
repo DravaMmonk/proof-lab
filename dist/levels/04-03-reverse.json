@@ -6,8 +6,8 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 4,
-    "title": "量词与证明目标"
+    "id": 3,
+    "title": "合取与析取"
   },
   "title": "从目标出发",
   "encyclopedia": {
@@ -278,7 +278,7 @@
     }
   ],
   "requires": [
-    "04-02"
+    "03-01"
   ],
   "teaches": [
     "backward"
