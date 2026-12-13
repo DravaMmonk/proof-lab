@@ -6,8 +6,8 @@
     "title": "逻辑构造"
   },
   "title": "至少一侧",
-  "intro": "`∨` 表示「或者」。证明其中一侧就足够了。用左引入或右引入指出自己证明的是哪一侧。",
-  "objective": "从 Q 的证明构造 P ∨ Q。",
+  "intro": "这次目标中的符号是「或」。你只有 Q 的证明，也足以完成目标。请选用能标明这份证据属于哪一侧的引入元件。",
+  "objective": "由 hq 证明 P ∨ Q。",
   "example": "Or.inr hq : P ∨ Q",
   "context": "(P Q : Prop)",
   "inputs": [
@@ -71,12 +71,16 @@
   },
   "presentation": {
     "mode": "proof",
-    "layout": "auto",
-    "glossary": "合取与析取"
+    "layout": "auto"
   },
   "hints": [
     "看看已有证据在目标的哪一边。",
     "用「右引入」接收 hq，另一侧命题 P 由目标给出。"
   ],
-  "outro": "只要证明析取的一侧，就能构造整个析取的证明。引入规则记录了你选择的是哪一侧。"
+  "outro": "只要证明析取的一侧，就能构造整个析取的证明。引入规则记录了你选择的是哪一侧。",
+  "encyclopedia": {
+    "title": "析取引入",
+    "formula": "Or.inl hp : P ∨ Q　　Or.inr hq : P ∨ Q",
+    "definition": "析取 P ∨ Q 表示至少一个分支成立。左引入从 P 的证明构造析取，右引入从 Q 的证明构造析取。两种规则均不要求另一分支为假。"
+  }
 }

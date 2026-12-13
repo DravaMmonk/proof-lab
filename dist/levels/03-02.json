@@ -6,8 +6,8 @@
     "title": "逻辑构造"
   },
   "title": "分开证据",
-  "intro": "`And.left` 取左侧的证明，`And.right` 取右侧的证明。同一个合取可以拆两次。",
-  "objective": "从一个合取证明中分别取出 Q 和 P。",
+  "intro": "已知 h 同时证明了 P 和 Q，画布上却有两个独立的目标。让同一个 h 分别进入两条支路，各取出目标要求的那一份证据。",
+  "objective": "分别给出 Q 和 P 的证明。",
   "example": "And.left h : P",
   "context": "(P Q : Prop)",
   "inputs": [
@@ -73,12 +73,16 @@
   },
   "presentation": {
     "mode": "proof",
-    "layout": "auto",
-    "glossary": "合取与析取"
+    "layout": "auto"
   },
   "hints": [
     "目标的顺序与合取中的顺序相反。",
     "把 h 同时交给「取左」和「取右」。右侧结果接 Q，左侧结果接 P。"
   ],
-  "outro": "从同一份合取证明出发，取左和取右分别恢复了两份独立的证据。"
+  "outro": "从同一份合取证明出发，取左和取右分别恢复了两份独立的证据。",
+  "encyclopedia": {
+    "title": "合取消去",
+    "formula": "And.left h : P　　And.right h : Q",
+    "definition": "合取有两条投影规则。给定 h : P ∧ Q，左投影得到 P 的证明，右投影得到 Q 的证明。投影不消耗原假设。"
+  }
 }

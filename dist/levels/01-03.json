@@ -6,8 +6,8 @@
     "title": "项与类型"
   },
   "title": "命题与证据",
-  "intro": "`P : Prop` 表示 P 是命题。若有 `h : P`，h 就是 P 的一份证明。小写 true 的类型是 Bool。",
-  "objective": "把命题、它的证明和布尔值分别接到目标。",
+  "intro": "这里同时出现了一个命题 P、一份证明 h 和一个布尔值 true。请把它们分别接到合适的类型口。特别留意，陈述一件事和给出它的证据，处在不同的层次。",
+  "objective": "为 P、h 和 true 匹配类型。",
   "example": "h : P",
   "context": "",
   "inputs": [
@@ -98,12 +98,16 @@
   },
   "presentation": {
     "mode": "judgment",
-    "layout": "auto",
-    "glossary": "命题与证明"
+    "layout": "auto"
   },
   "hints": [
     "读冒号右边。命题属于 Prop，命题的证明则以这个命题为类型。",
     "h 接 P，P 接 Prop，true 接 Bool。第二个案例换了命题名，接线仍要成立。"
   ],
-  "outro": "命题描述要证明的内容，证明提供证据。h : P 和 P : Prop 回答的是两个不同的问题。"
+  "outro": "命题描述要证明的内容，证明提供证据。h : P 和 P : Prop 回答的是两个不同的问题。",
+  "encyclopedia": {
+    "title": "命题与证明",
+    "formula": "P : Prop　　h : P",
+    "definition": "在 Lean 中，Prop 是命题所在的宇宙。命题 P 的证明是类型为 P 的项。布尔常量 true 具有类型 Bool，命题 True 则具有类型 Prop。"
+  }
 }

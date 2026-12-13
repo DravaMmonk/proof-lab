@@ -67,15 +67,13 @@ function header(){
     btn('settings','设置','gear','headbtn')+'</div>'
 }
 function mission(){
-  const {diagram,guide,phoneGuide}=lesson.presentation
-  const intro=esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')
+  const {diagram}=lesson.presentation
   const bulb=phone||!lesson.hints.length?'':btn('hint','提示',null,'hint-toggle','',icon('hint',21,'var(--play-gold)')+'<span>提示</span>')
   $('mission').className='play-mission'+(phone?closed?' shut':'':fold?' is-folded':'')
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+esc(lesson.name)+'</h1>'+bulb+'</div>'+
-    '<div class="brief-text"><p class="objective">'+esc(lesson.task)+'</p><p>'+intro+'</p>'+(phone&&phoneGuide?'<p class="phone-tip">'+esc(phoneGuide)+'</p>':'')+'</div>'+
+    '<div class="brief-text">'+textBtn('preface','前言','file','preface-link')+'<p class="objective"><b>任务</b> '+esc(lesson.task)+'</p></div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
     '<div class="formula">'+code(lesson.formula)+'</div>')+
-    (guide?'<div class="how"><b>'+icon('wire',19)+'接线方法</b><p>'+esc(guide)+'</p></div>':'')+
     '</div><div class="mission-illustration">'+missionScene('detach')+'</div>'+
     (phone?'':btn('fold',fold?'展开任务':'收起任务','down','mission-fold','aria-expanded="'+!fold+'"'))
 }
@@ -300,7 +298,12 @@ function go(i,keep=false){
   board=slot().board
   undo=[];redo=[];checked=false;tab=0;sel=port=null;spot=null
   if(!keep){closed=fold=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':''}
-  toast('');render(true,true);save()
+  toast('');render(true,true)
+  if(!keep && !group.readIntro){
+    preface()
+    group.readIntro=true
+  }
+  save()
 }
 function edit(next,refit=false,chosen=null){
   undo.push(board)
@@ -486,20 +489,17 @@ function introduction(){
     ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
   ].map(([i,h,s])=>'<article>'+icon(i,23)+'<div><b>'+h+'</b><p>'+s+'</p></div></article>').join('')+'</div>','reading')
 }
-const glossary=[
- ['项与类型','a : A','项是可以写出来的表达式，例如数字、函数或证明。类型说明它是什么，以及它能用在哪里。2 的类型是 Nat，true 的类型是 Bool。'],
- ['类型宇宙','Nat : Type','类型本身也可以当作项。Nat、Bool、String 都有类型 Type。Type 又有类型 Type 1，再往上还有 Type 2。'],
- ['命题与证明','P : Prop　　h : P','Prop 是命题所在的宇宙。知道 P 是命题，还需要构造一个类型为 P 的项 h，才算证明了 P。布尔值 true 和命题 True 不同。'],
- ['函数应用','f : A → B　　a : A','将 a 交给 f 得到 f a : B。应用从左到右结合，f a b 就是 (f a) b。类型箭头向右结合，A → B → C 就是 A → (B → C)。'],
- ['函数抽象','fun (x : A) => x','在函数体里可以用局部变量 x。这个例子不改变输入，类型是 A → A。把它应用到 a 时，函数体里的 x 就由 a 代替。'],
- ['蕴含','P → Q','用 P 的任意证明构造出 Q 的证明，就得到了蕴含式的证明。这和构造函数使用同一条规则。'],
- ['合取与析取','P ∧ Q　　P ∨ Q','合取需要左右两份证明，析取给出其中一份并标明方向即可。只知道 P ∨ Q 时，不能直接取出 P。'],
- ['全称量词','∀ x : A, P x','这是依赖函数类型。将证明 h 应用到 a : A 时，h a 的类型是 P a。要证明全称命题，可以对任意 x 给出 P x 的证明。'],
- ['存在量词','∃ x : A, P x','选一个满足条件的具体项 a，再提供 P a 的证明 ha。Exists.intro a ha 把见证与证据放在一起。'],
- ['等式','x = y','等式本身是命题。自反性证明 x = x，对称性让你交换等式左右端，传递性把中间项相同的两条等式接起来。']
-]
+function preface(){
+  const {guide,phoneGuide}=lesson.presentation
+  const note=phone&&phoneGuide||guide
+  dialog('前言 · '+esc(lesson.name),'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
+    (note?'<p class="sub">'+esc(note)+'</p>':'')+
+    '<p class="intro-target"><b>任务</b>　'+esc(lesson.task)+'</p>'+
+    actionBar(textBtn('book','百科','book'),primary('close','开始拼装')),'reading')
+}
 function book(){
-  dialog('百科','<div class="gloss">'+glossary.map(([t,x,b],i)=>'<details '+(t===lesson.presentation.glossary?'open':'')+'><summary>'+t+icon('down')+'</summary>'+code(x)+'<p>'+b+'</p></details>').join('')+'</div><p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>','reading')
+  const entries=[lesson,...lessons.filter(l=>l!==lesson)].map(l=>l.config.encyclopedia).filter(Boolean)
+  dialog('百科','<div class="gloss">'+entries.map(({title,formula,definition},i)=>'<details '+(i===0?'open':'')+'><summary>'+esc(title)+icon('down')+'</summary>'+code(formula)+'<p>'+esc(definition)+'</p></details>').join('')+'</div><p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>','reading')
 }
 function hint(){
   dialog('提示','<ol>'+lesson.hints.slice(0,tipCount).map(h=>'<li><div>'+esc(h)+'</div></li>').join('')+'</ol>'+
@@ -574,6 +574,7 @@ function action(act,el){
     case 'resetProgress':dialog('重置通关记录','<p>清除全部通关标记并回到第一关。所有已保存的方案会保留。</p>'+actionBar(textBtn('close','取消'),primary('resetDone','确认重置')));break
     case 'resetDone':data.done=[];data.open=false;go(0);break
     case 'settings':settings();break
+    case 'preface':preface();break
     case 'guide':introduction();break
     case 'about':dialog('证明完毕','<div class="about">'+art+'<h3>项与类型</h3></div><p>用线路拼出证明项。游戏在浏览器内检查本课程涵盖的类型规则，支持的表达式限于关卡元件。Lean 窗口展示生成的代码，未调用完整的 Lean 内核。</p><p>工作台、场景与音效改编自 DravaMmonk 的 <a href="https://github.com/DravaMmonk/games" target="_blank" rel="noopener">games</a>。本版重新编写了关卡和类型检查逻辑。</p><a href="./LICENSE.txt" target="_blank">查看许可说明</a>');break
     case 'sound':toggleAudio();break

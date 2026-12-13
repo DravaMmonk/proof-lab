@@ -6,8 +6,8 @@
     "title": "量词与等式"
   },
   "title": "等于自己",
-  "intro": "`Eq.refl x` 证明 x = x。对局部 x 做抽象时，结论里仍然有 x，就得到了一个全称命题。",
-  "objective": "为任意自然数构造它等于自己的证明。",
+  "intro": "局部变量 x 代表任意自然数。先给出这个 x 与自身相等的证据，再把它变成一份适用于所有自然数的证明。",
+  "objective": "证明每个自然数都等于自身。",
   "example": "∀ x : Nat, x = x",
   "context": "",
   "inputs": [
@@ -65,12 +65,16 @@
   },
   "presentation": {
     "mode": "proof",
-    "layout": "auto",
-    "glossary": "等式"
+    "layout": "auto"
   },
   "hints": [
     "先只考虑给定的 x，再把证明推广到所有 x。",
     "把局部 x 交给「自反性」，再接入「抽象 x」。"
   ],
-  "outro": "自反性对任意项都成立。抽象让结论中的变量也被绑定，形成了全称命题。"
+  "outro": "自反性对任意项都成立。抽象让结论中的变量也被绑定，形成了全称命题。",
+  "encyclopedia": {
+    "title": "等式自反性",
+    "formula": "Eq.refl x : x = x",
+    "definition": "自反性指每个元素都与自身具有给定关系。等式的自反性由 Eq.refl 给出。在 Lean 中，定义相等的两端也可通过自反性证明相等。"
+  }
 }

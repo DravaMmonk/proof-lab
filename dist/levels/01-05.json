@@ -6,8 +6,8 @@
     "title": "项与类型"
   },
   "title": "接力应用",
-  "intro": "中间结果也是项，可以继续接到另一个元件的参数口。括号让 `f a` 作为整体传给 g。",
-  "objective": "从 a 出发，连续应用两个函数得到 C。",
+  "intro": "手里的 a 不能直接交给 g，因为 g 需要 B 类型的参数。请让 f 和 g 接力，使前一次应用的结果成为后一次应用的输入。",
+  "objective": "从 a 构造 C 类型的项。",
   "example": "g (f a) : C",
   "context": "(A B C : Type)",
   "inputs": [
@@ -84,12 +84,16 @@
   },
   "presentation": {
     "mode": "proof",
-    "layout": "auto",
-    "glossary": "函数应用"
+    "layout": "auto"
   },
   "hints": [
     "目标是 C。倒过来看，只有 g 的返回类型是 C。",
     "放两个「函数应用」。先接 f 和 a，再把结果当作 g 的参数，最后接目标。"
   ],
-  "outro": "中间结果 f a 的类型正是 g 的输入类型。只要接口对得上，就能把两个应用串起来。"
+  "outro": "中间结果 f a 的类型正是 g 的输入类型。只要接口对得上，就能把两个应用串起来。",
+  "encyclopedia": {
+    "title": "嵌套应用",
+    "formula": "g (f a) : C",
+    "definition": "若 f : A → B、g : B → C 且 a : A，则 f a : B，因而 g (f a) : C。函数应用按左结合解析，括号指定内部表达式作为一个完整参数。"
+  }
 }

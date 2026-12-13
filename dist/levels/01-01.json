@@ -6,8 +6,8 @@
     "title": "项与类型"
   },
   "title": "项与类型",
-  "intro": "在 Lean 里，每个项都有类型。写作 `a : A`，读作「项 a 的类型是 A」。",
-  "objective": "把每个项接到它所属的类型。",
+  "intro": "画布上有数字 2、布尔值 true 和自然数类型 Nat。第一条线已经把 2 接到了 Nat，读作「2 的类型是 Nat」。照着这条例子，给剩下两个项各找一个类型。注意，Nat 自己也有类型。",
+  "objective": "把每个项接到它的类型。",
   "example": "2 : Nat",
   "context": "",
   "inputs": [
@@ -101,7 +101,6 @@
   "presentation": {
     "mode": "match",
     "layout": "auto",
-    "glossary": "项与类型",
     "diagram": {
       "term": "2",
       "type": "Nat"
@@ -113,5 +112,10 @@
     "已经接好了一条例子。2 是自然数，所以它的类型是 Nat。true 表示一个布尔值。",
     "把 true 接到 Bool。Nat 本身也是一个项，它的类型是 Type。"
   ],
-  "outro": "你连出了三条类型判断。数字和布尔值是项，Nat 这样的类型本身也能出现在冒号左边。"
+  "outro": "你连出了三条类型判断。数字和布尔值是项，Nat 这样的类型本身也能出现在冒号左边。",
+  "encyclopedia": {
+    "title": "项与类型",
+    "formula": "a : A",
+    "definition": "项是类型理论中的表达式。类型判断 a : A 表示在给定上下文中，项 a 具有类型 A。常量、函数和证明都可以作为项。"
+  }
 }

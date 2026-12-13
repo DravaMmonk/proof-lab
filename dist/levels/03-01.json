@@ -6,8 +6,8 @@
     "title": "逻辑构造"
   },
   "title": "同时成立",
-  "intro": "`∧` 表示「并且」。构造合取时，左右两侧各需要一份证明。",
-  "objective": "把两个独立的证明合成 P ∧ Q 的证明。",
+  "intro": "你分别拿到了 Q 和 P 的证明。目标只有一个入口，要求同时证明两件事。把两份证据组合起来，留意目标中左右命题的次序。",
+  "objective": "证明 P ∧ Q。",
   "example": "And.intro hp hq",
   "context": "(P Q : Prop)",
   "inputs": [
@@ -72,12 +72,16 @@
   },
   "presentation": {
     "mode": "proof",
-    "layout": "auto",
-    "glossary": "合取与析取"
+    "layout": "auto"
   },
   "hints": [
     "检查两个端口的顺序。P ∧ Q 和 Q ∧ P 的写法不同。",
     "把 hp 接到左证据，hq 接到右证据，再把输出送到目标。"
   ],
-  "outro": "合取的证明保存两份证据，左边和右边的证据必须按目标的顺序排列。"
+  "outro": "合取的证明保存两份证据，左边和右边的证据必须按目标的顺序排列。",
+  "encyclopedia": {
+    "title": "合取引入",
+    "formula": "And.intro hp hq : P ∧ Q",
+    "definition": "合取 P ∧ Q 表示两个命题同时成立。其引入规则从 hp : P 与 hq : Q 构造 P ∧ Q 的证明，两个参数的位置分别对应左、右分量。"
+  }
 }

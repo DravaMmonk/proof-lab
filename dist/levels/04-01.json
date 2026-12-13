@@ -6,8 +6,8 @@
     "title": "量词与等式"
   },
   "title": "任取一个",
-  "intro": "`∀ x : Nat, P x` 是依赖函数类型。把参数 n 传入 h，结果类型中的 x 会随之替换为 n。",
-  "objective": "把对所有 x 成立的证明用在给定的 n 上。",
+  "intro": "h 保证每个自然数都满足性质 P。画布上有 m 和 n 两个自然数，目标只关心其中一个。请让这条普遍结论产生目标指定的那份证明。",
+  "objective": "由 h 证明 P n。",
   "example": "h n : P n",
   "context": "(P : Nat → Prop)",
   "inputs": [
@@ -84,12 +84,16 @@
   },
   "presentation": {
     "mode": "proof",
-    "layout": "auto",
-    "glossary": "全称量词"
+    "layout": "auto"
   },
   "hints": [
     "h 在每个自然数上都给出证明。目标中出现了哪个自然数？",
     "把 h 接到「函数」，n 接到「参数」。选 m 会得到 P m，无法交给 P n。"
   ],
-  "outro": "全称命题的证明可以用于任意合适的参数。实参不同，得到的命题也可能不同。"
+  "outro": "全称命题的证明可以用于任意合适的参数。实参不同，得到的命题也可能不同。",
+  "encyclopedia": {
+    "title": "全称量词",
+    "formula": "h : ∀ x : A, P x",
+    "definition": "全称命题表示定义域中每个元素都满足给定谓词。其证明具有依赖函数类型。对 a : A 进行实例化得到 h a : P a，结果类型取决于实参。"
+  }
 }

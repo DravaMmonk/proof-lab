@@ -6,8 +6,8 @@
     "title": "项与类型"
   },
   "title": "类型的类型",
-  "intro": "`Nat` 和 `Bool` 都属于 Type。Type 也有自己的类型，写作 `Type 1`。这里的 1 是宇宙层级。",
-  "objective": "分清自然数、自然数类型和它们所在的宇宙。",
+  "intro": "上一关里，Nat 既能作为数字的类型，又能作为一个项。现在 Type 也出现在输入里。请沿着「这个项属于什么类型」的关系，把这三层各自接到上一层。",
+  "objective": "匹配 0、Nat 和 Type 的类型。",
   "example": "Type : Type 1",
   "context": "",
   "inputs": [
@@ -98,12 +98,16 @@
   },
   "presentation": {
     "mode": "judgment",
-    "layout": "auto",
-    "glossary": "类型宇宙"
+    "layout": "auto"
   },
   "hints": [
     "从一个具体的数开始，依次看它的类型，再看这个类型的类型。",
     "Type 接 Type 1，Nat 接 Type，0 接 Nat。"
   ],
-  "outro": "沿着 0、Nat、Type、Type 1 逐层向上，每一步都在问前一项的类型是什么。"
+  "outro": "沿着 0、Nat、Type、Type 1 逐层向上，每一步都在问前一项的类型是什么。",
+  "encyclopedia": {
+    "title": "类型宇宙",
+    "formula": "Nat : Type　　Type : Type 1",
+    "definition": "宇宙是以类型为元素的类型。Lean 中 Type 是 Type 0 的简写，Type u 的类型是 Type (u + 1)。分层使同一个宇宙不必以自身为元素。"
+  }
 }

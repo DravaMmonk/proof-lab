@@ -6,8 +6,8 @@
     "title": "量词与等式"
   },
   "title": "对齐中间项",
-  "intro": "传递性要求两个等式首尾相接。若第二个等式方向相反，先调整它的方向。",
-  "objective": "调整等式的方向，把 x 和 z 连起来。",
+  "intro": "两条等式都以 y 结尾。请先调整方向，让一条等式的终点成为另一条的起点，再把这两段合成一份从 x 到 z 的等式证明。",
+  "objective": "由 x = y 和 z = y 证明 x = z。",
   "example": "Eq.trans h₁ h₂",
   "context": "(x y z : Nat)",
   "inputs": [
@@ -77,12 +77,16 @@
   },
   "presentation": {
     "mode": "proof",
-    "layout": "auto",
-    "glossary": "等式"
+    "layout": "auto"
   },
   "hints": [
     "h 以 y 结束，下一条等式必须以 y 开始。",
     "用「对称性」把 k 变成 y = z 的证明。将 h 和反转的结果依次交给「传递性」。"
   ],
-  "outro": "调整等式的方向后，中间项恰好相同。传递性把两段证据合成了首尾两项相等的证明。"
+  "outro": "调整等式的方向后，中间项恰好相同。传递性把两段证据合成了首尾两项相等的证明。",
+  "encyclopedia": {
+    "title": "等式传递性",
+    "formula": "Eq.trans h k : x = z",
+    "definition": "若 h : x = y 且 k : y = z，则传递性给出 x = z。两条等式共享的中间项必须在类型检查时能够匹配。"
+  }
 }

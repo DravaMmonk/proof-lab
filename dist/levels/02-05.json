@@ -6,8 +6,8 @@
     "title": "函数与证明"
   },
   "title": "蕴含的传递",
-  "intro": "要证明「若 P 则 R」，可以先假设 P 成立。推出 R 后，抽象掉这个假设。",
-  "objective": "从两个蕴含式构造 P → R 的证明。",
+  "intro": "两条规则分别从 P 推出 Q、从 Q 推出 R。局部假设 hp 暂时提供了 P 的证据。请把这两步推理合成一条规则，让它能接受任意一份 P 的证明。",
+  "objective": "证明 P → R。",
   "example": "fun hp => g (f hp)",
   "context": "(P Q R : Prop)",
   "inputs": [
@@ -86,12 +86,16 @@
   },
   "presentation": {
     "mode": "proof",
-    "layout": "auto",
-    "glossary": "蕴含"
+    "layout": "auto"
   },
   "hints": [
     "局部 hp 是暂时可以使用的 P 的证明。",
     "把 hp 交给 f，再把 f hp 交给 g。用「抽象 hp」把 R 的证明变成 P → R 的证明。"
   ],
-  "outro": "先暂时假设前提，再推出结论，最后抽象掉假设。这条线路证明了蕴含的传递性。"
+  "outro": "先暂时假设前提，再推出结论，最后抽象掉假设。这条线路证明了蕴含的传递性。",
+  "encyclopedia": {
+    "title": "蕴含的传递性",
+    "formula": "(P → Q) → (Q → R) → (P → R)",
+    "definition": "蕴含关系具有传递性。若 f 证明 P → Q，g 证明 Q → R，则 fun hp => g (f hp) 证明 P → R。这是函数复合在命题上的实例。"
+  }
 }

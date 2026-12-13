@@ -6,8 +6,8 @@
     "title": "函数与证明"
   },
   "title": "复合函数",
-  "intro": "先在局部变量 x 上算出结果，再对整个结果做抽象。局部变量不能直接离开它的作用域。",
-  "objective": "把两个函数组合成一个从 A 到 C 的函数。",
+  "intro": "这次没有现成的 a，只有代表任意输入的 x。先描述 x 如何经过两个函数变成 C 类型的结果，再将这段计算封装成可重复使用的函数。",
+  "objective": "将 f 和 g 复合为 A → C。",
   "example": "fun x => g (f x)",
   "context": "(A B C : Type)",
   "inputs": [
@@ -89,12 +89,16 @@
   },
   "presentation": {
     "mode": "proof",
-    "layout": "auto",
-    "glossary": "函数抽象"
+    "layout": "auto"
   },
   "hints": [
     "先假设有 x : A，用两次应用得到 C。",
     "把 x 传给 f，将 f x 传给 g，然后把 g (f x) 接入「抽象 x」。"
   ],
-  "outro": "把两次应用包在一次抽象里，就得到了复合函数。它可以接收任意一个符合要求的输入。"
+  "outro": "把两次应用包在一次抽象里，就得到了复合函数。它可以接收任意一个符合要求的输入。",
+  "encyclopedia": {
+    "title": "函数复合",
+    "formula": "g ∘ f = fun x => g (f x)",
+    "definition": "给定 f : A → B 与 g : B → C，复合函数 g ∘ f 的定义域为 A，陪域为 C。复合的顺序由中间类型 B 决定。"
+  }
 }

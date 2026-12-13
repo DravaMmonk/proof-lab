@@ -6,8 +6,8 @@
     "title": "量词与等式"
   },
   "title": "反转等式",
-  "intro": "等式的方向可以通过对称性反转。只有两端相同时，才可以直接用自反性。",
-  "objective": "从 x = y 推出 y = x。",
+  "intro": "已知 h 的两端与目标使用相同的对象，但次序颠倒了。你需要变换的是这份等式证明，无需给 x 和 y 指定具体数值。",
+  "objective": "由 x = y 证明 y = x。",
   "example": "Eq.symm h : y = x",
   "context": "",
   "inputs": [
@@ -89,12 +89,16 @@
   },
   "presentation": {
     "mode": "proof",
-    "layout": "auto",
-    "glossary": "等式"
+    "layout": "auto"
   },
   "hints": [
     "x 与 y 是不同的名字，不能只凭名字使用 Eq.refl。",
     "把等式证明 h 交给「对称性」，再接到目标。"
   ],
-  "outro": "对称性交换等式的左右两端。你改变了证明可以使用的方向。"
+  "outro": "对称性交换等式的左右两端。你改变了证明可以使用的方向。",
+  "encyclopedia": {
+    "title": "等式对称性",
+    "formula": "Eq.symm h : y = x",
+    "definition": "若 h : x = y，则对称性给出 y = x 的证明。对称性允许交换关系的两个参数，是等价关系的性质之一。"
+  }
 }
