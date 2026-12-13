@@ -109,5 +109,29 @@
     "title": "命题与证明",
     "formula": "P : Prop　　h : P",
     "definition": "在 Lean 中，Prop 是命题所在的宇宙。命题 P 的证明是类型为 P 的项。布尔常量 true 具有类型 Bool，命题 True 则具有类型 Prop。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "proof",
+        "label": "h",
+        "description": "证明"
+      },
+      {
+        "icon": "prop",
+        "label": "P",
+        "description": "命题"
+      },
+      {
+        "icon": "type",
+        "label": "Prop",
+        "description": "命题宇宙"
+      }
+    ],
+    "links": [
+      ":",
+      ":"
+    ],
+    "caption": "h 是 P 的证据，P 本身也是一个项。"
   }
 }

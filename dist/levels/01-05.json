@@ -95,5 +95,29 @@
     "title": "嵌套应用",
     "formula": "g (f a) : C",
     "definition": "若 f : A → B、g : B → C 且 a : A，则 f a : B，因而 g (f a) : C。函数应用按左结合解析，括号指定内部表达式作为一个完整参数。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "num",
+        "label": "a",
+        "description": "起点"
+      },
+      {
+        "icon": "app",
+        "label": "f a",
+        "description": "中间项"
+      },
+      {
+        "icon": "app",
+        "label": "g (f a)",
+        "description": "结果"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "一次运算的结果可以成为下一次运算的参数。"
   }
 }

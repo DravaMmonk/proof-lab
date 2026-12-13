@@ -406,12 +406,8 @@ textarea{height:144px;font-family:var(--mono)}
 .play-phone .play-mission.shut{display:none}
 .play-phone .brief-head{display:none}
 .play-phone .brief-text{padding-right:0}
-.play-phone .task-key{width:auto;padding:0 11px;font-weight:700;font-size:.94rem}
-.play-phone .task-key[aria-expanded=true]{background:var(--play-mint);color:var(--play-link)}
-.play-phone .task-key svg{width:19px}
 .game:has(.play-phone) .headbtn.hint-toggle{box-shadow:none;margin:0}
 @media(max-width:390px){.game:has(.play-phone) .headbtn.guide{display:none}}
-@media(max-width:330px){.play-phone .task-key{padding:0 6px}}
 .brief-text{display:flow-root}
 .preface-link{float:right;display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--play-link);padding:4px 6px;margin-left:7px;border-radius:7px}
 .preface-link:hover,.intro-target{background:var(--play-mint)}
@@ -422,3 +418,31 @@ textarea{height:144px;font-family:var(--mono)}
 .gloss code{white-space:normal;overflow-wrap:anywhere}
 .play-phone #tools{position:absolute;inset:0 0 auto;height:0;z-index:6;pointer-events:none}
 .play-phone #tools :is(.slots-toggle,.board-zoom){pointer-events:auto}
+.preface-figure{margin:0 0 16px}
+.preface-figure>div{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:5px;background:radial-gradient(circle,#72898738 1px,transparent 1.3px) 0 0/17px 17px,var(--play-canvas);border:var(--thin);border-radius:16px;padding:16px 12px 19px}
+.preface-figure>div>div{display:grid;justify-items:center;align-content:center;min-height:105px;padding:6px 0;color:#233f4d;background:#fff4ce;border:2px solid #29434e;border-radius:12px;box-shadow:0 3px #29434e}
+.preface-figure>div>div:nth-child(3){background:#eae3ff}
+.preface-figure>div>div:last-child{background:#cff2e7}
+.preface-figure :is(.picture,.part-art){width:40px;height:40px}
+.preface-figure strong{font:700 clamp(.8rem,3.6vw,1.05rem)/1.6 var(--mono)}
+.preface-figure small{font-size:.8rem;font-weight:600}
+.preface-figure em{font:700 1.2rem var(--mono);color:var(--play-link)}
+.preface-figure figcaption{margin:10px 0 0;text-align:center;font-size:.9rem;color:var(--play-link);font-weight:650}
+@media(orientation:portrait) and (max-width:1024px){
+ :root dialog.play-dialog.preface-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,620px);max-height:91dvh;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+ .preface-sheet>div>section{padding:15px 16px 20px}
+ .preface-sheet .dialog-actions{justify-content:space-between;margin-top:16px}
+ .preface-sheet .intro-target{margin-top:14px}
+}
+@media(orientation:portrait) and (max-width:1024px) and (prefers-reduced-motion:no-preference){
+ :root dialog.preface-sheet[open]{animation:sheet-up .24s ease-out}
+ :root dialog.preface-sheet[open]>div{animation:none}
+}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(max-width:360px){
+ .preface-figure>div{gap:3px;padding:12px 5px 15px}
+ .preface-figure strong{font-size:.72rem}
+ .preface-figure small{font-size:.73rem}
+ .preface-figure>div>div{min-height:88px}
+ .preface-figure :is(.picture,.part-art){width:33px;height:33px}
+}

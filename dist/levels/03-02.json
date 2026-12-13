@@ -84,5 +84,29 @@
     "title": "合取消去",
     "formula": "And.left h : P　　And.right h : Q",
     "definition": "合取有两条投影规则。给定 h : P ∧ Q，左投影得到 P 的证明，右投影得到 Q 的证明。投影不消耗原假设。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "left",
+        "label": "P",
+        "description": "左分量"
+      },
+      {
+        "icon": "pair",
+        "label": "P ∧ Q",
+        "description": "合取"
+      },
+      {
+        "icon": "right",
+        "label": "Q",
+        "description": "右分量"
+      }
+    ],
+    "links": [
+      "←",
+      "→"
+    ],
+    "caption": "同一份合取证明可以分别投影到两侧。"
   }
 }

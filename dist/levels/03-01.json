@@ -83,5 +83,29 @@
     "title": "合取引入",
     "formula": "And.intro hp hq : P ∧ Q",
     "definition": "合取 P ∧ Q 表示两个命题同时成立。其引入规则从 hp : P 与 hq : Q 构造 P ∧ Q 的证明，两个参数的位置分别对应左、右分量。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "proof",
+        "label": "P",
+        "description": "左侧证据"
+      },
+      {
+        "icon": "proof",
+        "label": "Q",
+        "description": "右侧证据"
+      },
+      {
+        "icon": "pair",
+        "label": "P ∧ Q",
+        "description": "合取"
+      }
+    ],
+    "links": [
+      "+",
+      "→"
+    ],
+    "caption": "「并且」需要两份证据，左右顺序由目标决定。"
   }
 }

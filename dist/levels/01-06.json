@@ -95,5 +95,29 @@
     "title": "柯里化",
     "formula": "A → B → C ≡ A → (B → C)",
     "definition": "柯里化把接受一对参数的函数表示为逐次接受单个参数的函数。函数类型的箭头向右结合，应用向左结合，因此 f a b 表示 (f a) b。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "app",
+        "label": "f",
+        "description": "两个参数"
+      },
+      {
+        "icon": "app",
+        "label": "f a",
+        "description": "还差一个"
+      },
+      {
+        "icon": "type",
+        "label": "f a b",
+        "description": "结果"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "传入 a 以后，手里仍然是一个函数。"
   }
 }

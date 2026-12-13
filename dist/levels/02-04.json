@@ -86,5 +86,29 @@
     "title": "肯定前件",
     "formula": "hp : P　　h : P → Q　　h hp : Q",
     "definition": "肯定前件是从 P 和 P → Q 推出 Q 的推理规则，也称蕴含消去。在命题即类型的解释下，它对应函数应用。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "proof",
+        "label": "hp",
+        "description": "前提证据"
+      },
+      {
+        "icon": "app",
+        "label": "P → Q",
+        "description": "推理规则"
+      },
+      {
+        "icon": "proof",
+        "label": "Q",
+        "description": "待证命题"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "P 的证据可以作为规则的参数。"
   }
 }

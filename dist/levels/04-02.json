@@ -99,5 +99,29 @@
     "title": "存在量词",
     "formula": "Exists.intro a ha : ∃ x : A, P x",
     "definition": "存在命题断言某个元素满足给定谓词。存在引入规则需要见证 a : A 和证明 ha : P a。证据的类型依赖于所选见证。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "num",
+        "label": "n",
+        "description": "见证"
+      },
+      {
+        "icon": "proof",
+        "label": "P n",
+        "description": "对应证据"
+      },
+      {
+        "icon": "witness",
+        "label": "∃ x, P x",
+        "description": "存在命题"
+      }
+    ],
+    "links": [
+      "+",
+      "→"
+    ],
+    "caption": "见证和证据必须指向同一个对象。"
   }
 }

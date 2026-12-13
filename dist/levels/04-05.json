@@ -88,5 +88,29 @@
     "title": "等式传递性",
     "formula": "Eq.trans h k : x = z",
     "definition": "若 h : x = y 且 k : y = z，则传递性给出 x = z。两条等式共享的中间项必须在类型检查时能够匹配。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "prop",
+        "label": "x = y",
+        "description": "第一段"
+      },
+      {
+        "icon": "prop",
+        "label": "y = z",
+        "description": "第二段"
+      },
+      {
+        "icon": "trans",
+        "label": "x = z",
+        "description": "合并结果"
+      }
+    ],
+    "links": [
+      "+",
+      "→"
+    ],
+    "caption": "上图展示可以直接衔接的方向。对照题目中的第二条等式。"
   }
 }

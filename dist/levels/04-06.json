@@ -79,5 +79,29 @@
     "title": "量词次序",
     "formula": "∀ x : A, ∃ y : B, R x y",
     "definition": "全称量词在外时，存在见证可以依赖于全称变量。交换次序后，∃ y : B, ∀ x : A, R x y 要求同一个见证适用于所有 x。两者一般不等价。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "num",
+        "label": "x",
+        "description": "任意输入"
+      },
+      {
+        "icon": "num",
+        "label": "y",
+        "description": "选择见证"
+      },
+      {
+        "icon": "proof",
+        "label": "x = y",
+        "description": "需要的证据"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "先给定 x，再为这个 x 选择合适的 y。"
   }
 }

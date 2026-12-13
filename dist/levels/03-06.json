@@ -80,5 +80,29 @@
     "title": "蕴含引入",
     "formula": "fun (h : P) => t",
     "definition": "若在假设 h : P 下可推出 t : Q，则解除该假设后可推出 P → Q。对应的证明项是函数抽象，原来的假设成为函数的绑定参数。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "proof",
+        "label": "P",
+        "description": "前提"
+      },
+      {
+        "icon": "app",
+        "label": "P → Q",
+        "description": "规则"
+      },
+      {
+        "icon": "proof",
+        "label": "Q",
+        "description": "结论"
+      }
+    ],
+    "links": [
+      "+",
+      "→"
+    ],
+    "caption": "前提和规则可以来自同一份合取证明。"
   }
 }

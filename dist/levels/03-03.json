@@ -75,5 +75,29 @@
     "title": "合取交换律",
     "formula": "(P ∧ Q) ↔ (Q ∧ P)",
     "definition": "合取的两个分量可以交换而保持逻辑等价。双向蕴含的两个方向分别由投影和重新配对构造。逻辑等价不要求两个表达式在语法上相同。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "pair",
+        "label": "P ∧ Q",
+        "description": "输入"
+      },
+      {
+        "icon": "symm",
+        "label": "交换",
+        "description": "左右分量"
+      },
+      {
+        "icon": "pair",
+        "label": "Q ∧ P",
+        "description": "输出"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "要交换的是合取中两份证据的位置。"
   }
 }

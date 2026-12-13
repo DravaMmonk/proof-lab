@@ -76,5 +76,29 @@
     "title": "等式自反性",
     "formula": "Eq.refl x : x = x",
     "definition": "自反性指每个元素都与自身具有给定关系。等式的自反性由 Eq.refl 给出。在 Lean 中，定义相等的两端也可通过自反性证明相等。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "num",
+        "label": "x",
+        "description": "任意对象"
+      },
+      {
+        "icon": "refl",
+        "label": "自反性",
+        "description": "等式规则"
+      },
+      {
+        "icon": "proof",
+        "label": "x = x",
+        "description": "结论"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "不需要知道 x 的具体数值。"
   }
 }

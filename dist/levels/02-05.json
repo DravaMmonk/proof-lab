@@ -97,5 +97,29 @@
     "title": "蕴含的传递性",
     "formula": "(P → Q) → (Q → R) → (P → R)",
     "definition": "蕴含关系具有传递性。若 f 证明 P → Q，g 证明 Q → R，则 fun hp => g (f hp) 证明 P → R。这是函数复合在命题上的实例。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "prop",
+        "label": "P",
+        "description": "假设"
+      },
+      {
+        "icon": "prop",
+        "label": "Q",
+        "description": "中间结论"
+      },
+      {
+        "icon": "prop",
+        "label": "R",
+        "description": "结论"
+      }
+    ],
+    "links": [
+      "f",
+      "g"
+    ],
+    "caption": "把两次推理合在一起，就得到从 P 到 R 的规则。"
   }
 }

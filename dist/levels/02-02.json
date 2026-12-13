@@ -83,5 +83,29 @@
     "title": "常值函数",
     "formula": "fun (_ : A) => b",
     "definition": "若 b : B，则映射每个 x : A 到 b 的函数称为常值函数。绑定变量可以不在函数体中出现。下划线表示无需引用该参数。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "num",
+        "label": "x",
+        "description": "任意输入"
+      },
+      {
+        "icon": "bind",
+        "label": "fun _ => b",
+        "description": "常值函数"
+      },
+      {
+        "icon": "type",
+        "label": "b",
+        "description": "固定输出"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "输入可以改变，输出始终是同一个 b。"
   }
 }

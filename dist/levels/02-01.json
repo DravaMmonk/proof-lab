@@ -76,5 +76,29 @@
     "title": "函数抽象",
     "formula": "fun (x : A) => x",
     "definition": "函数抽象在函数体中绑定变量。若在假设 x : A 下有 t : B 且 B 不依赖 x，则 fun x => t 具有类型 A → B。函数体为 x 时得到恒等函数。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "num",
+        "label": "x",
+        "description": "任意输入"
+      },
+      {
+        "icon": "bind",
+        "label": "id",
+        "description": "恒等函数"
+      },
+      {
+        "icon": "num",
+        "label": "x",
+        "description": "原样返回"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "无论传入哪个值，输出都与输入相同。"
   }
 }

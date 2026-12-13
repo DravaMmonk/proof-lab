@@ -100,5 +100,29 @@
     "title": "函数复合",
     "formula": "g ∘ f = fun x => g (f x)",
     "definition": "给定 f : A → B 与 g : B → C，复合函数 g ∘ f 的定义域为 A，陪域为 C。复合的顺序由中间类型 B 决定。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "type",
+        "label": "A",
+        "description": "输入类型"
+      },
+      {
+        "icon": "app",
+        "label": "B",
+        "description": "中间类型"
+      },
+      {
+        "icon": "type",
+        "label": "C",
+        "description": "输出类型"
+      }
+    ],
+    "links": [
+      "f",
+      "g"
+    ],
+    "caption": "两个函数的接口在 B 处衔接。"
   }
 }

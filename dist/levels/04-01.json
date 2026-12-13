@@ -95,5 +95,29 @@
     "title": "全称量词",
     "formula": "h : ∀ x : A, P x",
     "definition": "全称命题表示定义域中每个元素都满足给定谓词。其证明具有依赖函数类型。对 a : A 进行实例化得到 h a : P a，结果类型取决于实参。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "prop",
+        "label": "∀ x, P x",
+        "description": "普遍结论"
+      },
+      {
+        "icon": "num",
+        "label": "n",
+        "description": "具体对象"
+      },
+      {
+        "icon": "proof",
+        "label": "P n",
+        "description": "实例"
+      }
+    ],
+    "links": [
+      "+",
+      "→"
+    ],
+    "caption": "把全称命题中的变量换成指定对象。"
   }
 }

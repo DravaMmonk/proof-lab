@@ -75,5 +75,29 @@
     "title": "引入与消去",
     "formula": "P ∧ Q → Q ∨ R",
     "definition": "自然演绎中的引入规则说明如何构造某个逻辑联结词的证明，消去规则说明如何使用已有证明。一个推导可以连续使用不同联结词的规则。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "pair",
+        "label": "P ∧ Q",
+        "description": "已知"
+      },
+      {
+        "icon": "proof",
+        "label": "Q",
+        "description": "共同部分"
+      },
+      {
+        "icon": "prop",
+        "label": "Q ∨ R",
+        "description": "目标"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "找到已知条件与目标中共有的命题。"
   }
 }

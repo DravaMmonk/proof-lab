@@ -109,5 +109,29 @@
     "title": "类型宇宙",
     "formula": "Nat : Type　　Type : Type 1",
     "definition": "宇宙是以类型为元素的类型。Lean 中 Type 是 Type 0 的简写，Type u 的类型是 Type (u + 1)。分层使同一个宇宙不必以自身为元素。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "num",
+        "label": "0",
+        "description": "数值"
+      },
+      {
+        "icon": "type",
+        "label": "Nat",
+        "description": "数的类型"
+      },
+      {
+        "icon": "type",
+        "label": "Type",
+        "description": "宇宙"
+      }
+    ],
+    "links": [
+      ":",
+      ":"
+    ],
+    "caption": "每向右走一步，就问一次「它的类型是什么？」"
   }
 }

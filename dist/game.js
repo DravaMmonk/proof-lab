@@ -1,4 +1,4 @@
-import {loadCourse,component} from './lessons.js'
+import {loadCourse,component,parts} from './lessons.js'
 import {starter,infer,loop,validate} from './proof.js'
 import {icon,termArt,picture,partArt} from './art.js'
 import {emblem,missionScene,scenery,airship} from './scenery.js'
@@ -298,7 +298,7 @@ function monitor(){
   const msg=res.first&&(!res.first.empty||checked)?'<p class="issue">'+icon('info',17)+esc(res.first.msg)+'</p>':''
   $('monitor').innerHTML='<div class="wb-strip '+(!open?'is-stowed':'')+'">'+(open&&!phone?'<div class="resize" role="separator" aria-label="拖动调整监视窗高度，双击恢复" tabindex="0"></div>':'')+
     head+(open?'<div class="readings">'+lines+msg+'</div>':'')+'</div><div class="play-dock wb-rail">'+
-    (phone?btn('fold',closed?'展开任务':'收起任务','file','mobile-key task-key','aria-controls="mission" aria-expanded="'+!closed+'"','<span>任务</span>')+(lesson.tray.length?btn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
+    (phone?btn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(lesson.tray.length?btn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
     btn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
     btn('submit',busy?'快进':won?'已通过':'提交验证',busy?'fast':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+(busy?'快进':won?'已通过':'提交验证')+'</span>')+'</div>'
 }
@@ -505,20 +505,29 @@ function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
     ['tray','取用元件','需要推理的关卡会出现元件托盘。点元件自动放置，或拖到空位。点「＋」查看规则。选中元件可查看详情或删除。'],
-    ['fit','移动画布','拖动元件来整理布局。电脑上拖空白处平移，滚轮缩放。点四角图标让所有元件回到视野中。手机用左下角的「任务」切换题面，滑动画布只会上下移动视野。'],
+    ['fit','移动画布','拖动元件来整理布局。电脑上拖空白处平移，滚轮缩放。电脑上点四角图标适配画布，手机上点它回到顶部。手机用左下角的文档按钮切换任务，滑动画布只会上下移动视野。'],
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示还缺输入。'],
     ['flag','提交验证','点旗子检查所有案例，全部通过后解锁下一关。点灯泡可逐条查看提示。'],
     ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
     ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
   ].map(([i,h,s])=>'<article>'+icon(i,23)+'<div><b>'+h+'</b><p>'+s+'</p></div></article>').join('')+'</div>','reading')
 }
+function illustration(figure){
+  if(!figure)return ''
+  const tiles=figure.items.map(({icon:key,label,description},i)=>{
+    const art=Object.hasOwn(parts,key)?partArt(parts[key]):picture(key)
+    const link=i?'<em>'+esc(figure.links[i-1])+'</em>':''
+    return link+'<div>'+art+'<strong>'+esc(label)+'</strong><small>'+esc(description)+'</small></div>'
+  })
+  return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(figure.caption)+'</figcaption></figure>'
+}
 function preface(){
   const {guide,phoneGuide}=lesson.presentation
   const note=phone&&phoneGuide||guide
-  dialog('前言 · '+esc(lesson.name),'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
+  dialog('前言 · '+esc(lesson.name),illustration(lesson.config.introFigure)+'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
     (note?'<p class="sub">'+esc(note)+'</p>':'')+
     '<p class="intro-target"><b>任务</b>　'+esc(lesson.task)+'</p>'+
-    actionBar(textBtn('book','百科','book'),primary('close','开始拼装')),'reading')
+    actionBar(textBtn('book','百科','book'),primary('close','开始拼装')),'reading preface-sheet')
 }
 function book(){
   const entries=[lesson,...lessons.filter(l=>l!==lesson)].map(l=>l.config.encyclopedia).filter(Boolean)

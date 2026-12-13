@@ -82,5 +82,29 @@
     "title": "析取引入",
     "formula": "Or.inl hp : P ∨ Q　　Or.inr hq : P ∨ Q",
     "definition": "析取 P ∨ Q 表示至少一个分支成立。左引入从 P 的证明构造析取，右引入从 Q 的证明构造析取。两种规则均不要求另一分支为假。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "proof",
+        "label": "Q",
+        "description": "已有证据"
+      },
+      {
+        "icon": "inr",
+        "label": "右侧",
+        "description": "分支"
+      },
+      {
+        "icon": "prop",
+        "label": "P ∨ Q",
+        "description": "析取"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "析取只需要一侧的证据，还要标明它来自哪一侧。"
   }
 }

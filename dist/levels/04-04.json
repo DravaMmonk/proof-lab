@@ -100,5 +100,29 @@
     "title": "等式对称性",
     "formula": "Eq.symm h : y = x",
     "definition": "若 h : x = y，则对称性给出 y = x 的证明。对称性允许交换关系的两个参数，是等价关系的性质之一。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "prop",
+        "label": "x = y",
+        "description": "已知"
+      },
+      {
+        "icon": "symm",
+        "label": "对称性",
+        "description": "交换两端"
+      },
+      {
+        "icon": "prop",
+        "label": "y = x",
+        "description": "目标"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "改变等式的方向，两个对象保持不变。"
   }
 }

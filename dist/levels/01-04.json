@@ -90,5 +90,29 @@
     "title": "函数应用",
     "formula": "f : A → B　　a : A　　f a : B",
     "definition": "函数应用是将函数作用于参数的运算。对于非依赖函数，参数类型须与定义域匹配，结果属于陪域。Lean 用空格表示应用。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "num",
+        "label": "a",
+        "description": "输入"
+      },
+      {
+        "icon": "app",
+        "label": "f",
+        "description": "函数"
+      },
+      {
+        "icon": "type",
+        "label": "f a",
+        "description": "结果"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "把 a 交给 f，结果的类型由箭头右端决定。"
   }
 }

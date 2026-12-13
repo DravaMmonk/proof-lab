@@ -117,5 +117,29 @@
     "title": "项与类型",
     "formula": "a : A",
     "definition": "项是类型理论中的表达式。类型判断 a : A 表示在给定上下文中，项 a 具有类型 A。常量、函数和证明都可以作为项。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "num",
+        "label": "2",
+        "description": "自然数"
+      },
+      {
+        "icon": "type",
+        "label": "Nat",
+        "description": "类型"
+      },
+      {
+        "icon": "type",
+        "label": "Type",
+        "description": "类型宇宙"
+      }
+    ],
+    "links": [
+      ":",
+      ":"
+    ],
+    "caption": "沿着冒号读，左边的项具有右边的类型。"
   }
 }

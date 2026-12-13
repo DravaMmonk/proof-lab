@@ -98,5 +98,29 @@
     "title": "收缩规则",
     "formula": "(P → P → R) → P → R",
     "definition": "收缩规则允许将对同一命题的多次假设合并成一次。在通常的直觉主义逻辑中，同一假设可以被多次引用，对应于同一个变量在项中多次出现。"
+  },
+  "introFigure": {
+    "items": [
+      {
+        "icon": "proof",
+        "label": "P",
+        "description": "已有证据"
+      },
+      {
+        "icon": "app",
+        "label": "P → Q",
+        "description": "另一条规则"
+      },
+      {
+        "icon": "proof",
+        "label": "Q",
+        "description": "新的证据"
+      }
+    ],
+    "links": [
+      "→",
+      "→"
+    ],
+    "caption": "推导出 Q 以后，原来的 P 仍然可以使用。"
   }
 }
