@@ -1,0 +1,166 @@
+{
+  "version": 2,
+  "id": "09-final",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 9,
+    "title": "基础集合与关系"
+  },
+  "title": "只看等价类",
+  "encyclopedia": {
+    "title": "复合映射的良定义",
+    "formula": "R x y → k (f x) = k (f y)",
+    "definition": "有时我们希望忽略个体的差别，只研究它所在的类。后续的计算能否一直尊重这个约定？ 从任取对象、临时假设到函数保等，你已经能证明一条规则适用于整类对象。下一系列将从零和后继出发，构建数与运算。"
+  },
+  "tasks": [
+    {
+      "context": "(A B : Type) (R : A → A → Prop) (f : A → B) (C : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "k",
+          "type": "B → C",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "h",
+          "type": "∀ x : A, ∀ y : A, R x y → f x = f y",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ x : A, ∀ y : A, R x y → k (f x) = k (f y)"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D E : Type) (W : D → D → Prop) (fn : D → E) (F : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "k",
+              "type": "E → F",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "h",
+              "type": "∀ u : D, ∀ v : D, W u v → fn u = fn v",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ u : D, ∀ v : D, W u v → k (fn u) = k (fn v)"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "congr",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          }
+        ],
+        "uid": 1,
+        "pos": {},
+        "links": {
+          "t0.0": "p0"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "congr"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s0",
+          "p6.0": "s1",
+          "p6.1": "l0",
+          "p5.0": "p6",
+          "p5.1": "l1",
+          "p4.0": "p5",
+          "p4.1": "l2",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "证明任意更换相关代表都不会改变复合映射的值。",
+      "hints": [
+        "先比较标签，再考虑作用在标签上的函数。",
+        "任取两个对象并假设它们相关。对已知规则依次应用这三个输入，再使用函数保等。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "复合映射的良定义",
+      "intro": "有时我们希望忽略个体的差别，只研究它所在的类。后续的计算能否一直尊重这个约定？",
+      "example": "R x y → k (f x) = k (f y)",
+      "outro": "从任取对象、临时假设到函数保等，你已经能证明一条规则适用于整类对象。下一系列将从零和后继出发，构建数与运算。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "复合映射的良定义",
+            "description": "基础集合与关系"
+          }
+        ],
+        "links": [],
+        "caption": "R x y → k (f x) = k (f y)"
+      }
+    }
+  ],
+  "requires": [
+    "09-quot"
+  ],
+  "teaches": []
+}

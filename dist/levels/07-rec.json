@@ -1,0 +1,127 @@
+{
+  "version": 2,
+  "id": "07-rec",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "归纳类型"
+  },
+  "title": "从零开始",
+  "encyclopedia": {
+    "title": "自然数递归",
+    "formula": "r 0 = z　·　r (n+1) = s n (r n)",
+    "definition": "自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。 递归在这里由更小的前驱支撑。构造函数时无须列出无限个值。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "step",
+          "type": "Nat → A → A",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat → A"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "d",
+              "type": "D",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "step",
+              "type": "Nat → D → D",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat → D"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "recur"
+        ],
+        "recommended": [
+          "recur"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "recur"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "构造符合给定初值与递推规则的函数。",
+      "hints": [
+        "初值和递推规则的类型不同。",
+        "把初值与递推规则交给自然数递归。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "自然数递归",
+      "intro": "自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。",
+      "example": "r 0 = z　·　r (n+1) = s n (r n)",
+      "outro": "递归在这里由更小的前驱支撑。构造函数时无须列出无限个值。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "自然数递归",
+            "description": "归纳类型"
+          }
+        ],
+        "links": [],
+        "caption": "r 0 = z　·　r (n+1) = s n (r n)"
+      },
+      "behavior": "rec"
+    }
+  ],
+  "requires": [
+    "07-select"
+  ],
+  "teaches": []
+}

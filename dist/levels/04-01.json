@@ -7,7 +7,7 @@
   },
   "chapter": {
     "id": 4,
-    "title": "量词与证明目标"
+    "title": "谓词与量词"
   },
   "title": "从一般到个别",
   "encyclopedia": {
@@ -152,7 +152,7 @@
     }
   ],
   "requires": [
-    "03-05"
+    "03-iff"
   ],
   "teaches": []
 }

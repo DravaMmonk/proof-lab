@@ -1,0 +1,258 @@
+{
+  "version": 2,
+  "id": "09-quot",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 9,
+    "title": "基础集合与关系"
+  },
+  "title": "换一个代表",
+  "encyclopedia": {
+    "title": "商类型与良定义",
+    "formula": "R x y → f x = f y",
+    "definition": "商类型把相关对象视为同一个类。给类指定一个值时，随手挑选哪个代表都必须得到同样的答案。画布用 R x y 表示两者相关。 相容性证明说明可以忽略代表的差别。Quot.lift 把原来的函数和相容性证明合成商类型上的函数。"
+  },
+  "tasks": [
+    {
+      "context": "(A B : Type) (R : A → A → Prop) (f : A → B)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "∀ x : A, ∀ y : A, R x y → f y = f x",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ x : A, ∀ y : A, R x y → f x = f y"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D E : Type) (W : D → D → Prop) (fn : D → E)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "∀ u : D, ∀ v : D, W u v → fn v = fn u",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ u : D, ∀ v : D, W u v → fn u = fn v"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          }
+        ],
+        "uid": 2,
+        "pos": {},
+        "links": {
+          "p0.0": "p1",
+          "t0.0": "p0"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p6.0": "s0",
+          "p6.1": "l0",
+          "p5.0": "p6",
+          "p5.1": "l1",
+          "p4.0": "p5",
+          "p4.1": "l2",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "证明相关的任意两个代表具有相同的标签。",
+      "hints": [
+        "已知的等式方向与所需方向相反。",
+        "依次代入两个对象和关系证据，再把等式反向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "商类型与良定义",
+      "intro": "商类型把相关对象视为同一个类。给类指定一个值时，随手挑选哪个代表都必须得到同样的答案。画布用 R x y 表示两者相关。",
+      "example": "R x y → f x = f y",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "商类型与良定义",
+            "description": "基础集合与关系"
+          }
+        ],
+        "links": [],
+        "caption": "R x y → f x = f y"
+      }
+    },
+    {
+      "context": "(A B : Type) (R : A → A → Prop) (f : A → B)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Quot.lift f",
+          "type": "(∀ x : A, ∀ y : A, R x y → f x = f y) → Quot R → B",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "ok",
+          "type": "∀ x : A, ∀ y : A, R x y → f x = f y",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Quot R → B"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D E : Type) (W : D → D → Prop) (fn : D → E)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Quot.lift fn",
+              "type": "(∀ u : D, ∀ v : D, W u v → fn u = fn v) → Quot W → E",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "ok",
+              "type": "∀ u : D, ∀ v : D, W u v → fn u = fn v",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Quot W → E"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "将给定映射提升为商类型上的函数。",
+      "hints": [
+        "整份相容性证明也是一个项。",
+        "用函数应用把相容性证明交给提升规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "商类型与良定义",
+      "intro": "",
+      "example": "R x y → f x = f y",
+      "outro": "相容性证明说明可以忽略代表的差别。Quot.lift 把原来的函数和相容性证明合成商类型上的函数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "商类型与良定义",
+            "description": "基础集合与关系"
+          }
+        ],
+        "links": [],
+        "caption": "R x y → f x = f y"
+      }
+    }
+  ],
+  "requires": [
+    "09-relation"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,121 @@
+{
+  "version": 2,
+  "id": "09-meet",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 9,
+    "title": "基础集合与关系"
+  },
+  "title": "共同的成员",
+  "encyclopedia": {
+    "title": "交集与并集",
+    "formula": "(S ∩ T) x ≡ S x ∧ T x",
+    "definition": "把逻辑运算逐点用于成员条件，就得到了集合运算。属于并集表示至少满足一个条件。 把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type) (S T : A → Prop)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ x : A, S x ∧ T x → S x ∨ T x"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type) (L M : D → Prop)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ u : D, L u ∧ M u → L u ∨ M u"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "inl",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          }
+        ],
+        "uid": 1,
+        "pos": {},
+        "links": {
+          "t0.0": "p0"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "inl"
+          },
+          {
+            "id": "p3",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p3.0": "l1",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明交集包含于并集。",
+      "hints": [
+        "任取对象以后，只剩关于两个命题的推理。",
+        "从合取中任选一侧，再引入析取。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "交集与并集",
+      "intro": "把逻辑运算逐点用于成员条件，就得到了集合运算。属于并集表示至少满足一个条件。",
+      "example": "(S ∩ T) x ≡ S x ∧ T x",
+      "outro": "把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "交集与并集",
+            "description": "基础集合与关系"
+          }
+        ],
+        "links": [],
+        "caption": "(S ∩ T) x ≡ S x ∧ T x"
+      }
+    }
+  ],
+  "requires": [
+    "09-member"
+  ],
+  "teaches": []
+}

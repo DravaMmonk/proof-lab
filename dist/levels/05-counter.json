@@ -1,0 +1,202 @@
+{
+  "version": 2,
+  "id": "05-counter",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "等式与代换"
+  },
+  "title": "同一个见证",
+  "encyclopedia": {
+    "title": "混合量词的反例",
+    "formula": "¬∃ y ∶ Bool, ∀ x ∶ Bool, x = y",
+    "definition": "布尔类型有两个不同的值。Bool.noConfusion 在这里表示 true 与 false 不相等。 每个值都可以选择自己作为见证。但如果要求所有值共用同一个见证，就会得到矛盾。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "true",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "false",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "Bool.noConfusion",
+          "type": "true = false → False",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∃ y : Bool, ∀ x : Bool, x = y) → False"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "true",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "false",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "Bool.noConfusion",
+              "type": "true = false → False",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "(∃ v : Bool, ∀ u : Bool, u = v) → False"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "unpack",
+          "app",
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          }
+        ],
+        "uid": 3,
+        "pos": {},
+        "links": {
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "trans"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "symm"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p4.0": "s2",
+          "p6.0": "l3",
+          "p6.1": "s0",
+          "p5.0": "p6",
+          "p8.0": "l3",
+          "p8.1": "s1",
+          "p7.0": "p8",
+          "p5.1": "p7",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "证明没有一个布尔值等于所有布尔值。",
+      "hints": [
+        "true 和 false 不可能相等。",
+        "消去存在假设。对局部全称证据分别代入两个布尔值，把等式串成矛盾。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "混合量词的反例",
+      "intro": "布尔类型有两个不同的值。Bool.noConfusion 在这里表示 true 与 false 不相等。",
+      "example": "¬∃ y ∶ Bool, ∀ x ∶ Bool, x = y",
+      "outro": "每个值都可以选择自己作为见证。但如果要求所有值共用同一个见证，就会得到矛盾。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "混合量词的反例",
+            "description": "等式与代换"
+          }
+        ],
+        "links": [],
+        "caption": "¬∃ y ∶ Bool, ∀ x ∶ Bool, x = y"
+      }
+    }
+  ],
+  "requires": [
+    "05-def"
+  ],
+  "teaches": [],
+  "optional": true
+}

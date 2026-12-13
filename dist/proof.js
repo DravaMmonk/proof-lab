@@ -15,6 +15,7 @@ const strip=s=>{
 }
 function parse(s){
   s=strip(s)
+  if(/^id [a-z]\w*$/.test(s))return parse(s.slice(3))
   if(/^[∀∃]/.test(s)){
     const [,op,name,dom,body]=s.match(/^([∀∃]) (\S+) : (.*?), (.+)$/)
     return {op,name,dom:parse(dom),body:parse(body)}
@@ -28,6 +29,10 @@ function parse(s){
   }
   // The course also uses unary predicates P x. Keep the argument structural
   // so a known P n can constrain the missing argument of a universal proof.
+  const binary=s.match(/^([A-Za-z]\w*) ([a-z]\w*) ([a-z]\w*)$/)
+  if(binary)return {op:'pred',left:parse(binary[1]+' '+binary[2]),right:parse(binary[3])}
+  const nested=s.match(/^([A-Za-z]\w*) (\(.+\))$/)
+  if(nested)return {op:'pred',name:nested[1],left:parse(nested[1]),right:parse(nested[2])}
   const pred=s.match(/^([A-Za-z]\w*) ([a-z]\w*[₀-₉]*)$/)
   if(pred)return {op:'pred',name:pred[1],left:parse(pred[1]),right:parse(pred[2])}
   return {op:'atom',text:s}
@@ -134,6 +139,48 @@ export function escapesScope({links,nodes}){
   }
   return Object.entries(links).some(([k,v])=>k.startsWith('t')&&[...free(v)].length)
 }
+// Compare definitions by normalization on fresh symbolic inputs. For Nat.rec,
+// check both constructor equations with an arbitrary previous result.
+function satisfies(board,task,root){
+  const byId=new Map(board.nodes.map(n=>[n.id,n]))
+  let fuel=4096
+  const symbol=(f,x)=>[f,x]
+  function run(id,env){
+    if(--fuel<0)throw Error()
+    if(id.startsWith('l'))return env[id]
+    if(id.startsWith('s')){
+      const v=task.given[+id.slice(1)]
+      if(task.behavior==='both')return v.term==='And'?p=>q=>['and',p,q]:x=>symbol(id,x)
+      if(v.type==='Bool')return v.term==='true'
+      if(v.type.startsWith('Nat →'))return n=>x=>['step',n,x]
+      return v.type.includes('→')?x=>symbol('f',x):'base'
+    }
+    const input=i=>run(board.links[id+'.'+i],env)
+    switch(byId.get(id).kind){
+      case 'bind':return x=>run(board.links[id+'.0'],{...env,[localId(id)]:x})
+      case 'app':return input(0)(input(1))
+      case 'twice':return x=>input(0)(input(0)(x))
+      case 'choose':return x=>input(x?1:0)
+      case 'recur':return n=>n===0?input(0):input(1)('k')('previous')
+      default:throw Error()
+    }
+  }
+  try{
+    const f=run(root,{})
+    const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+    if(task.behavior==='both'){
+      const result=f('x')
+      return same(result,['and',['s0','x'],['s1','x']])||same(result,['and',['s1','x'],['s0','x']])
+    }
+    if(task.behavior==='flip')return f(false)===true&&f(true)===false
+    if(['rec','iterate'].includes(task.behavior))
+      return f(0)==='base'&&same(f('successor'),task.behavior==='rec'?['step','k','previous']:['f','previous'])
+    let expected='x'
+    for(let i=0;i<(task.behavior==='twice'?2:4);i++)expected=symbol('f',expected)
+    return same(f('x'),expected)
+  }catch{return false}
+}
+
 export function infer(board,task){
   const values={},ports={},locals={},counts={},defs=new Map(),errors={},pending=[]
   const links=board.links, goals=task.goals.map(parse)
@@ -177,6 +224,33 @@ export function infer(board,task){
     const set=(out,...args)=>{d.out=out;args.forEach((ty,i)=>inputs[i].ty=ty)}
     const [p,q]=['pair','left','right','inl','inr'].includes(kind)?[prop(),prop()]:[]
     switch(kind){
+      case 'either':{
+        const a=prop(),b=prop(),r=prop()
+        set(join('→',join('∨',a,b),r),join('→',a,r),join('→',b,r));break
+      }
+      case 'absurd':set(prop(),parse('False'));break
+      case 'contra':{
+        const a=prop(),b=prop(),no=x=>join('→',x,parse('False'))
+        set(no(a),join('→',a,b),no(b));break
+      }
+      case 'em':case 'dne':{
+        const a=prop(),no=x=>join('→',x,parse('False'))
+        if(kind==='em')set(join('∨',a,no(a)))
+        else set(a,no(no(a)))
+        break
+      }
+      case 'twice':{
+        const a=type(),f=join('→',a,a)
+        set(f,f);break
+      }
+      case 'choose':{
+        const a=type()
+        set(join('→',parse('Bool'),a),a,a);break
+      }
+      case 'recur':{
+        const a=type(),n=parse('Nat')
+        set(join('→',n,a),a,join('→',n,join('→',a,a)));break
+      }
       case 'split':{
         const a=prop(),b=prop(),r=prop()
         set(r,join('∧',a,b),join('→',a,join('→',b,r)));break
@@ -239,6 +313,23 @@ export function infer(board,task){
       }else{
         if(f.op==='meta'&&!fallback)return false
         constrain(join('→',b.ty,out),f,id)
+      }
+    }else if(kind==='unpack'){
+      const e=deref(a.ty)
+      if(e.op==='meta'&&!fallback)return false
+      if(e.op!=='∃')errors[id]=bad('需要存在命题的证明。',id,e.op==='meta')
+      else{
+        constrain(out,prop(),id)
+        constrain(b.ty,{...e,op:'∀',body:join('→',e.body,out)},id)
+      }
+    }else if(kind==='induction'){
+      if(t.op==='meta'&&!fallback)return false
+      if(t.op!=='∀'||show(t.dom)!=='Nat'||t.body.op!=='pred'||show(t.body.right)!==t.name)
+        errors[id]=bad('需要形如 ∀ n : Nat, P n 的目标。',id,t.op==='meta')
+      else{
+        const f=show(t.body.left)
+        constrain(a.ty,parse(f+' 0'),id)
+        constrain(b.ty,parse('∀ '+t.name+' : Nat, '+f+' '+t.name+' → '+f+' (Nat.succ '+t.name+')'),id)
       }
     }else if(kind==='witness'){
       if(t.op==='meta'&&!fallback)return false
@@ -390,12 +481,22 @@ export function infer(board,task){
     if(kind==='subst'&&args.includes(null)&&!issue){transport(d);issue=errors[id]}
     if(!issue&&args.includes(null))issue=bad(component(kind,task)[0]+'还有未满足的输入。',id,true)
     if(!issue){
-      const x=paren(a.term),y=b&&paren(b.term)
+      const x=a&&paren(a.term),y=b&&paren(b.term)
       if(kind==='subst'){
         transport(d)
         if(!d.motive)errors[id]??=bad('还需要确定等式两端和替换后的目标。',id,true)
         v.term='Eq.rec (motive := '+(d.motive||'_')+') '+y+' '+x
-      }else if(kind==='split')v.term='And.rec '+y+' '+x
+      }else if(kind==='either')v.term='(fun z₀ => Or.elim z₀ '+x+' '+y+')'
+      else if(kind==='unpack')v.term='Exists.elim '+x+' '+y
+      else if(kind==='absurd')v.term='False.elim '+x
+      else if(kind==='contra')v.term='(fun z₀ => '+y+' ('+x+' z₀))'
+      else if(kind==='twice')v.term='(fun z₀ => '+x+' ('+x+' z₀))'
+      else if(kind==='choose')v.term='Bool.rec (motive := fun _ => '+show(a.ty)+') '+x+' '+y
+      else if(kind==='recur')v.term='Nat.rec (motive := fun _ => '+show(a.ty)+') '+x+' '+y
+      else if(kind==='induction')v.term='Nat.rec (motive := '+show(deref(out).body.left)+') '+x+' '+y
+      else if(kind==='em')v.term='Classical.em ('+show(deref(out).left)+')'
+      else if(kind==='dne')v.term='Classical.byContradiction '+x
+      else if(kind==='split')v.term='And.rec '+y+' '+x
       else if(kind==='andSwap')v.term='And.intro (And.right '+x+') (And.left '+x+')'
       else if(kind==='app'){
         if(d.universal)constrain(out,substitute(d.universal.body,d.universal.name,y),id)
@@ -448,6 +549,7 @@ export function infer(board,task){
     if(a.scope.size)return {goal,...a,...bad('局部变量 '+[...a.scope].map(k=>values[k].term).join('、')+' 超出了作用域。',id)}
     if(errors[id])return {goal,...a,...errors[id]}
     if(unresolved(src))return {goal,...a,...bad('证明中仍有无法确定的类型。',id,true)}
+    if(task.behavior&&!satisfies(board,task,src))return {goal,...a,...bad('类型正确，但函数的计算结果不符合任务要求。',id)}
     return {goal,...a,pass:true}
   })
   const context=[task.context,...task.given.filter(v=>!v.local&&!v.constant).map(v=>'('+v.term+' : '+v.type+')')].filter(Boolean).join(' ')

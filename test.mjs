@@ -67,12 +67,13 @@ assert.equal(inventory(lessons,playableTask(lessons.at(-1),lessons.map((_,i)=>i)
 for(const [i,l] of lessons.entries()){
   const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)
   assert(l.tray.every(k=>available.includes(k)),l.id)
-  assert.equal(l.restriction,'')
+  if(l.id!=='08-equivalence')assert.equal(l.restriction,'')
   for(const {kind,reason} of knownAt(i,23)){
     if(reason)continue
     const count=componentLabels([{kind,id:'p0'}],l.cases[0]).size
     assert.equal(count,1)
     const b={nodes:[{kind,id:'p0'}],links:{'p0.0':'s0','p0.1':'s0'},uid:1,pos:{}}
+    if(!parts[kind][3].length)b.links={}
     if(parts[kind]?.[3].length!==2)delete b.links['p0.1']
     if(!l.cases[0].given.length)b.links={}
     assert(validate(b,l),l.id+' '+kind)
@@ -341,7 +342,7 @@ const library=new Set()
 for(const [i,l] of lessons.entries()){
   assert(canEnter(pathState,lessons,i))
   for(const t of l.tasks){
-    assert.deepEqual(new Set(playableTask(t,pathState.done).tools.filter(k=>derived.includes(k))),library,l.number)
+    assert.deepEqual(new Set(playableTask(t,pathState.done).tools.filter(k=>derived.includes(k))),new Set([...library].filter(k=>!t.config.components.disabled?.includes(k))),l.number)
     for(const k of l.rewards)assert(!validate(puzzle([k]),t))
     if(lessons[i+1]?.requires.includes(i))assert(!canEnter(pathState,lessons,i+1))
     recordTask(pathState,l,i,t,t.config.referenceAnswer)
@@ -435,7 +436,7 @@ console.log('Contextual reasoning labels, Type 1 and explicit substitution sites
 import {nextMain} from './dist/progress.js'
 const mainPlayer={...player(),developer:false,taskDone:[]}
 const challenges=lessons.filter(l=>l.optional)
-assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','04-06','05-chain'])
+assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','04-06','04-dependent','05-chain','05-counter','06-embed','07-invariant','08-equivalence','08-morgan','09-chain'])
 const swap=lessons.indexOf(atNumber('3-6'))
 const route=atNumber('3-8')
 const alternate=puzzle(['andSwap','left','inl'],{'p0.0':'s0','p1.0':'p0','p2.0':'p1','t0.0':'p2'})
@@ -461,7 +462,7 @@ for(const [i,l] of lessons.entries()){
   }
   previous=i
 }
-assert.equal(mainPlayer.done.length,28)
+assert.equal(mainPlayer.done.length,lessons.length-challenges.length)
 assert.equal(nextMain(mainPlayer,lessons),-1)
 assert(!validate(alternate,playableTask(route,mainPlayer.done)))
 const reward=lessons[swap]
@@ -477,7 +478,7 @@ for(const b of [alternate,route.tasks[0].config.referenceAnswer]){
 const invalidCourse=lessons.map(l=>l.config)
 invalidCourse[swap+1]={...invalidCourse[swap+1],requires:[reward.id]}
 assert.throws(()=>course(invalidCourse),/主线不能依赖挑战关/)
-console.log('28 main levels cleared without challenges. Both proofs passed all 3-8 cases. Grant and reward boundaries passed.')
+console.log('All main levels cleared without challenges. Both proofs passed all 3-8 cases. Grant and reward boundaries passed.')
 
 import {readArchive,loadPlayer,writePlayer,archiveKey} from './dist/profiles.js'
 const memory=new Map()
@@ -516,7 +517,7 @@ assert(syllabus.every(s=>s.chapters.every(c=>c.en&&c.title&&c.topics.length>=3))
 assert.equal(sections.length,26)
 assert.equal(sections[10][1].match(/class="plan-step"/g).length,19)
 assert.equal(sections[13][1].match(/<small>/g).length,11)
-assert.equal(sections[1][1].match(/class="live"/g).length,5)
+assert.equal(sections[1][1].match(/class="live"/g).length,9)
 assert(sections[0][1].includes('64 个章节'))
 assert(sections[9][1].includes('开放研究目标'))
 assert(lessons.every(l=>sections[1][1].includes(l.number+' '+l.name)))
@@ -554,3 +555,29 @@ checkedItems.delete('P0-2')
 syncReview(reviewRoot,checkedItems)
 assert(reviewOutput.textContent.includes('P0'))
 console.log('Design guide, navigation, example, checklist and review priorities passed.')
+
+const foundationsTask=id=>lessons.find(l=>l.id===id).tasks[0]
+for(const [id,b] of [
+  ['06-twice',puzzle([],{'t0.0':'s0'})],
+  ['06-four',puzzle(['twice'],{'p0.0':'s0','t0.0':'p0'})],
+  ['06-define',puzzle([],{'t0.0':'s0'})],
+  ['07-select',puzzle(['bind'],{'p0.0':'l0','t0.0':'p0'})],
+  ['07-rec',puzzle(['bind'],{'p0.0':'s0','t0.0':'p0'})],
+  ['07-iterate',puzzle(['bind'],{'p0.0':'s0','t0.0':'p0'})]
+]){
+ const t=foundationsTask(id)
+ assert(validate(b,t))
+ for(const c of t.cases){
+   assert(assess(b,{...c,behavior:null}).pass,id)
+   assert(!assess(b,c).pass,id)
+ }
+}
+const fourth=puzzle(['bind','app','app','app','app'],{'t0.0':'p0','p0.0':'p4','p1.0':'s0','p2.0':'s0','p3.0':'s0','p4.0':'s0','p1.1':'l0','p2.1':'p1','p3.1':'p2','p4.1':'p3'})
+assert(foundationsTask('06-four').cases.every(c=>assess(fourth,c).pass))
+assert(!foundationsTask('08-equivalence').tools.includes('em'))
+assert(!foundationsTask('08-equivalence').tools.includes('dne'))
+for(const l of lessons)for(const t of l.tasks){
+ if(l.chapter.id<8)assert(!t.tools.includes('em')&&!t.tools.includes('dne'))
+ if(t.config.assessment!=='subgoals')assert(t.cases.some(c=>!assess(t.start,c).pass),l.id)
+}
+console.log('Behavior checks, alternative iteration, classical boundaries and starter states passed.')

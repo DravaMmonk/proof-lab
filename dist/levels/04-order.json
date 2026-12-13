@@ -1,0 +1,136 @@
+{
+  "version": 2,
+  "id": "04-order",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "谓词与量词"
+  },
+  "title": "任意两次",
+  "encyclopedia": {
+    "title": "嵌套全称量词",
+    "formula": "∀ x, ∀ y, P x",
+    "definition": "讨论任意两件物品时，可以先选第一件，也可以先选第二件。变量出现在哪个位置，决定命题谈论谁。 同类全称量词可以交换次序。存在与全称混合时，见证是否依赖先前的选择至关重要。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type) (P : A → Prop) (R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "∀ x : A, ∀ y : A, P x",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ y : A, ∀ x : A, P x"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type) (U : D → Prop) (W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "∀ u : D, ∀ v : D, U u",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ v : D, ∀ u : D, U u"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          }
+        ],
+        "uid": 1,
+        "pos": {},
+        "links": {
+          "t0.0": "p0"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s0",
+          "p3.1": "l1",
+          "p2.0": "p3",
+          "p2.1": "l0",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "交换两个全称量词的次序。",
+      "hints": [
+        "比较目标中谓词使用的是哪一层对象。",
+        "在两层抽象内，先代入内层对象，再代入外层对象。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "嵌套全称量词",
+      "intro": "讨论任意两件物品时，可以先选第一件，也可以先选第二件。变量出现在哪个位置，决定命题谈论谁。",
+      "example": "∀ x, ∀ y, P x",
+      "outro": "同类全称量词可以交换次序。存在与全称混合时，见证是否依赖先前的选择至关重要。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "嵌套全称量词",
+            "description": "谓词与量词"
+          }
+        ],
+        "links": [],
+        "caption": "∀ x, ∀ y, P x"
+      }
+    }
+  ],
+  "requires": [
+    "04-open"
+  ],
+  "teaches": []
+}

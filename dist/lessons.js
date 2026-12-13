@@ -1,6 +1,16 @@
 // A derived part can enter the catalog only through a predecessor's proof.
-export const derived=['left','right','andSwap','symm','trans','congr']
+export const derived=['twice','contra','dne','left','right','andSwap','symm','trans','congr']
 export const parts = {
+  either:['分类讨论','lilac','split',['左分支','右分支'],'两种情况都能得到同一结论时，输出一条接收析取证据的规则。再用函数应用传入证据。','fun h => Or.elim h f g'],
+  absurd:['假消去','berry','apply',['矛盾'],'False 没有构造器。一旦真的得到 False，就能推出任意命题。','False.elim h'],
+  contra:['逆否推理','mint','swap',['条件句','否定结论'],'已知 P → Q 和 Q → False，得到 P → False。','fun p => nq (f p)'],
+  unpack:['存在消去','sky','exists',['存在证明','处理规则'],'处理规则对任意见证及其证据都要成立，结论不能依赖该局部见证。','Exists.elim h f'],
+  twice:['作用两次','gold','chain',['自映射'],'输入自身类型不变的函数，得到连续作用两次的函数。','fun x => f (f x)'],
+  choose:['布尔分支','mint','split',['假值分支','真值分支'],'按 false 和 true 的顺序给出两个结果，构造布尔函数。','Bool.rec f t'],
+  recur:['自然数递归','gold','chain',['初值','递推规则'],'由初值和接收前驱、前一结果的规则构造函数。','Nat.rec z step'],
+  induction:['自然数归纳','lilac','chain',['基础情形','归纳步骤'],'证明关于 0 的命题，并从任意前驱的证据推出后继情形。本系列使用一元谓词。','Nat.rec base step'],
+  em:['排中律','berry','split',[],'经典原则。给定命题的类型约束后，提供该命题或其否定的证明。','Classical.em _'],
+  dne:['双否消去','berry','swap',['双重否定'],'经典定理。由无法否定 P 得到 P，依赖排中律。','Classical.byContradiction h'],
   split: ['合取消去','lilac','split',['合取','处理规则'],'一份合取证据同时包含两项条件。凡是需要这两项条件的规则，都能使用这份证据。','And.rec k h'],
   andSwap: ['交换合取','mint','swap',['合取'],'将 P ∧ Q 的证明转换成 Q ∧ P 的证明。','And.intro h.right h.left'],
   subst: ['等量代换','gold','subst',['等式','原证明'],'由 x = y 和关于 x 的已知事实，可以得到关于 y 的事实。同一项出现多次时，可选择替换位置。形式上这叫等式消去。','x = y → P x → P y'],
@@ -71,7 +81,7 @@ function compileTask(config){
       return type
     })
     if(assessment==='subgoals'&&goals.some(g=>!g.startsWith('∀ ')))fail('局部子目标练习需要全称目标')
-    return {given,goals,assessment,context:context||''}
+    return {given,goals,assessment,behavior:config.behavior,context:context||''}
   })
   const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
   const kinds=Object.keys(parts).concat(local)

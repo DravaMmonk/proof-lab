@@ -1,0 +1,126 @@
+{
+  "version": 2,
+  "id": "07-induct",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "归纳类型"
+  },
+  "title": "无限多份证据",
+  "encyclopedia": {
+    "title": "归纳原理",
+    "formula": "P 0 → (∀ n, P n → P (n+1)) → ∀ n, P n",
+    "definition": "递归逐步构造数据，归纳逐步构造证据。证据所对应的命题会随着自然数改变。 归纳步骤只能使用前驱处的归纳假设。没有基础情形，递推关系可能永远没有起点。"
+  },
+  "tasks": [
+    {
+      "context": "(P : Nat → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "step",
+          "type": "∀ n : Nat, P n → P (Nat.succ n)",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "base",
+          "type": "P 0",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ n : Nat, P n"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U : Nat → Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "step",
+              "type": "∀ m : Nat, U m → U (Nat.succ m)",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "base",
+              "type": "U 0",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ m : Nat, U m"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "induction"
+        ],
+        "recommended": [
+          "induction"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "induction"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明所有自然数都满足给定谓词。",
+      "hints": [
+        "留意零和后继各需要什么。",
+        "基础情形在左，归纳步骤在右。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "归纳原理",
+      "intro": "递归逐步构造数据，归纳逐步构造证据。证据所对应的命题会随着自然数改变。",
+      "example": "P 0 → (∀ n, P n → P (n+1)) → ∀ n, P n",
+      "outro": "归纳步骤只能使用前驱处的归纳假设。没有基础情形，递推关系可能永远没有起点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "归纳原理",
+            "description": "归纳类型"
+          }
+        ],
+        "links": [],
+        "caption": "P 0 → (∀ n, P n → P (n+1)) → ∀ n, P n"
+      }
+    }
+  ],
+  "requires": [
+    "07-iterate"
+  ],
+  "teaches": []
+}

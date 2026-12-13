@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "id": "04-dependent",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "谓词与量词"
+  },
+  "title": "各有其证",
+  "encyclopedia": {
+    "title": "量词顺序",
+    "formula": "∀ x, ∃ y, x = y",
+    "definition": "每个人都有自己的生日，不代表有一天是所有人的生日。 在 Bool 中，每个值都与自身相等，却没有一个值同时等于 true 和 false。这给出了交换混合量词失败的反例。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ x : A, ∃ y : A, x = y"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ u : D, ∃ v : D, u = v"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "witness",
+          "refl"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "witness"
+          },
+          {
+            "id": "p2",
+            "kind": "refl"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p2.0": "l0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "为每个对象证明存在与它相等的对象。",
+      "hints": [
+        "这里的见证可以随对象而变。",
+        "同一局部输入既能作见证，也能构造自反等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "量词顺序",
+      "intro": "每个人都有自己的生日，不代表有一天是所有人的生日。",
+      "example": "∀ x, ∃ y, x = y",
+      "outro": "在 Bool 中，每个值都与自身相等，却没有一个值同时等于 true 和 false。这给出了交换混合量词失败的反例。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "量词顺序",
+            "description": "谓词与量词"
+          }
+        ],
+        "links": [],
+        "caption": "∀ x, ∃ y, x = y"
+      }
+    }
+  ],
+  "requires": [
+    "04-none"
+  ],
+  "teaches": [],
+  "optional": true
+}

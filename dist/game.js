@@ -166,10 +166,12 @@ let minZoom=1
 // Size the gap by the contents between terminals, independent of screen height.
 const mobileRowGap=144
 function mobileRows(n){return n<=2?n:Math.ceil(n/2)}
+const inputRows=()=>Math.max(1,Math.ceil((task.given.length+localEntries.length)/3))
+const inputSpace=()=>phone?(inputRows()-1)*134:0
 function mobileOrigin(){
   const rows=mobileRows(board.nodes.length)
   const gap=rows?228+(rows-1)*mobileRowGap:lesson.tray.length?144:164
-  return mobileTop+50+gap/2
+  return mobileTop+50+inputSpace()+gap/2
 }
 function topLimit(initial=false){
   const toolbar=$('tools').querySelector('.board-zoom')
@@ -239,7 +241,11 @@ function position(id){
     const i=id.startsWith('l')?task.given.length+localEntries.findIndex(([k])=>k===id):+id.slice(1),f=i-(n-1)/2
     if(phone){
       const first=mobileTop+50
-      return [f*Math.min(170,(w-12)/n),end?2*mobileOrigin()-first:first]
+      if(src&&n>3){
+        const cols=Math.ceil(n/inputRows()),row=Math.floor(i/cols),count=Math.min(cols,n-row*cols)
+        return [(i%cols-(count-1)/2)*Math.min(170,(w-12)/count),first+row*134]
+      }
+      return [f*Math.min(170,(w-12)/n),end?2*mobileOrigin()-first-inputSpace():first]
     }
     const room=board.nodes.length===3?418:board.nodes.length>1?354:board.nodes.length?254:170
     const span=lesson.presentation.mode!=='proof'?Math.min(370,(w-260)*.43):Math.min(430,(w-245)*.46)
@@ -396,7 +402,7 @@ function renderBoard(){
   for(const [name,ids] of grouped)ids.forEach((id,i)=>labels.set(id,ids.length>1?name+' '+(i+1):name))
   measure()
   $('board').className='kit-board'+(lesson.presentation.mode!=='proof'?' intro':'')+(lesson.presentation.mode==='match'?' first':'')
-  $('board').style.setProperty('--num',Math.max(task.given.length+localEntries.length,task.goals.length))
+  $('board').style.setProperty('--num',Math.max(phone?Math.ceil((task.given.length+localEntries.length)/inputRows()):task.given.length+localEntries.length,task.goals.length))
   rowOffsets.clear()
   const localCards=localEntries.map(([id,l])=>{
     const desc=l.name+' : '+l.type,tag=localTag(l)
@@ -692,7 +698,7 @@ function summary(){
   const codeBlock=res.judgments?'<pre>'+esc(res.judgments.join('\n'))+'</pre>':
     '<ol class="trace math-steps">'+steps.map(s=>'<li><span>'+esc(s.label)+'</span>'+code(s.expr)+'</li>').join('')+'</ol>'+
     '<details class="origin"><summary>查看 Lean 表达式</summary><pre>'+esc(res.code)+'</pre></details>'
-  dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?'全部通关':lesson.optional?'挑战通过':next<0?'主线通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
+  dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?'数学基础 · 全部通关':lesson.optional?'挑战通过':next<0?'数学基础 · 主线通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
     prize+codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(next<0?'fullmap':'next',next<0?'完整地图':lesson.optional||next<at?'继续主线':lessons[next].chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
 function progress(start=0,n=lessons.length){
@@ -1015,7 +1021,7 @@ function origin(kind,limit=at){
   const i=lessons.findIndex((l,j)=>j<=limit&&(l.rewards.includes(k)||l.unlock.includes(k)))
   if(i<0)return ''
   const level=lessons[i],derived=level.rewards.includes(k)
-  const category=derived?'已证定理':['bind','app'].includes(k)?'语言规则':['split','subst'].includes(k)?'消去规则':'构造器'
+  const category=k==='em'?'经典原则':k==='dne'?'已证定理 · 依赖排中律':derived?'已证定理':['bind','app'].includes(k)?'语言规则':['split','subst','either','unpack','absurd','choose','recur','induction'].includes(k)?'消去规则':'构造器'
   const source=level.number+' '+esc(level.name)
   if(!derived)return '<div class="origin">'+category+' · '+source+'</div>'
   if(!data.done.includes(i))return '<div class="origin">开发者预览 · 待证明于 '+source+'</div>'
