@@ -28,15 +28,44 @@ function parse(s){
   }
   return {op:'atom',text:s}
 }
-const prec={'→':1,'∨':2,'∧':3,'=':4,atom:5,'∀':0,'∃':0}
+const prec={meta:5,'→':1,'∨':2,'∧':3,'=':4,atom:5,'∀':0,'∃':0}
 function show(t,p=0){
+  if(t.link)return show(t.link,p)
   const n=prec[t.op]
   const s=t.text??(t.body?t.op+' '+t.name+' : '+show(t.dom)+', '+show(t.body):show(t.left,n+1)+' '+t.op+' '+show(t.right,n))
   return n<p?'('+s+')':s
 }
-const same=(a,b)=>show(a)===show(b)
+// Metavariables belong to a single inference pass. Share each one across fan-out.
+function unify(a,b,isProp){
+  const changes=[]
+  function contains(t,m){
+    if(t.link)return contains(t.link,m)
+    if(t.text)return t===m
+    return contains(t.dom||t.left,m)||contains(t.body||t.right,m)
+  }
+  function match(x,y){
+    if(x===y)return true
+    if(x.link)return match(x.link,y)
+    if(y.link)return match(x,y.link)
+    if(x.op==='meta'){
+      if(!isProp(y)||contains(y,x))return false
+      changes.push(x)
+      x.link=y
+      return true
+    }
+    if(y.op==='meta')return match(y,x)
+    if(x.op!==y.op)return false
+    if(x.text)return x.text===y.text
+    if(x.body)return x.name===y.name&&match(x.dom,y.dom)&&match(x.body,y.body)
+    return match(x.left,y.left)&&match(x.right,y.right)
+  }
+  if(match(a,b))return true
+  for(const m of changes)delete m.link
+  return false
+}
 const occurs=(t,x)=>show(t).split(/[^\p{L}\p{N}_]/u).includes(x)
 function substitute(t,x,value){
+  if(t.op==='meta')return t
   if(t.text)return {...t,text:t.text.split(' ').map(k=>k===x?value:k).join(' ')}
   if(t.body)return {...t,dom:substitute(t.dom,x,value),body:t.name===x?t.body:substitute(t.body,x,value)}
   return {...t,left:substitute(t.left,x,value),right:substitute(t.right,x,value)}
@@ -71,7 +100,12 @@ export function loop(links,src,to,ignoreFirst=false,seen=new Set()){
   return [0,1].some(i=>loop(links,links[src+'.'+i],to,false,seen))
 }
 export function infer(board,task){
-  const values={},working=new Set()
+  const values={},working=new Set(),counts={P:0,Q:0}
+  const same=(x,y)=>unify(x,y,isProp)
+  function fresh(name){
+    const i=++counts[name]
+    return {op:'meta',text:'?'+name+(i===1?'':i)}
+  }
   const source=task.given.map(({term,type,local},i)=>values['s'+i]={term,type,ty:parse(type),scope:new Set(local?[term]:[])})
   const goals=task.goals.map(parse)
   const bad=(msg,id,empty=false)=>({msg,id,empty})
@@ -104,11 +138,9 @@ export function infer(board,task){
           if(u.op!=='∧')return err('合取证明，收到的是 '+a.type)
           return ok('And.'+kind+' '+x,u[kind])
         case 'inl':case 'inr':{
-          const goal=goals[0]
-          if(goal.op!=='∨')return err('一个析取目标来确定另一侧命题')
-          const expect=kind==='inl'?goal.left:goal.right
-          if(!same(u,expect))return err(show(expect)+' 的证明，收到的是 '+a.type)
-          return ok('Or.'+kind+' '+x,goal)
+          if(!isProp(u))return err('一份命题的证明')
+          const ty=kind==='inl'?join('∨',u,fresh('Q')):join('∨',fresh('P'),u)
+          return ok('Or.'+kind+' '+x,ty)
         }
         case 'refl':return ok('Eq.refl '+x,join('=',parse(x),parse(x)))
         case 'symm':
@@ -140,6 +172,7 @@ export function infer(board,task){
     return values[id]
   }
   function isProp(t){
+    if(t.link)return isProp(t.link)
     if(t.op==='→')return isProp(t.left)&&isProp(t.right)
     return t.op!=='atom'||!['Nat','Bool','String','Prop','Type','Type 1'].includes(t.text)
   }
@@ -152,6 +185,10 @@ export function infer(board,task){
     if(!same(a.ty,g))return {goal,...a,...bad(a.term+' 的类型是 '+a.type+'，目标需要 '+goal+'。',id)}
     return {goal,...a,pass:true}
   })
+  // Later consumers can refine the displayed type of earlier nodes.
+  for(const value of [...Object.values(values),...results]){
+    if(value.ty)value.type=show(value.ty)
+  }
   const context=[task.context,...task.given.filter(v=>!v.local&&!v.constant).map(v=>'('+v.term+' : '+v.type+')')].filter(Boolean).join(' ')
   const code=results.map(r=>'example '+(context?context+' ':'')+': '+r.goal+' := '+(r.term||'_')).join('\n')
   return {values,results,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}

@@ -1,132 +1,137 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "03-02",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 3,
     "title": "逻辑构造"
   },
   "title": "分开证据",
-  "intro": "如果 h 证明了 P ∧ Q，就可以用「取左」得到 P 的证据，用「取右」得到 Q 的证据。这叫合取消去。一个输出端可以接两条线。请按两个目标各自要求的类型分配结果。",
-  "objective": "从合取证明中分别取出两个命题的证明。",
-  "example": "And.left h : P",
-  "context": "(P Q : Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "合取消去",
+    "formula": "And.left h : P　　And.right h : Q",
+    "definition": "合取有两条投影规则。给定 h : P ∧ Q，左投影得到 P 的证明，右投影得到 Q 的证明。投影不消耗原假设。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "h",
-      "type": "P ∧ Q",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "Q"
-    },
-    {
-      "id": "t1",
-      "type": "P"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(A B : Prop)",
+      "taskId": "1",
+      "intro": "如果 h 证明了 P ∧ Q，就可以用「取左」得到 P 的证据，用「取右」得到 Q 的证据。这叫合取消去。一个输出端可以接两条线。请按两个目标各自要求的类型分配结果。",
+      "objective": "从合取证明中分别取出两个命题的证明。",
+      "example": "And.left h : P",
+      "context": "(P Q : Prop)",
       "inputs": [
         {
           "id": "s0",
           "term": "h",
-          "type": "A ∧ B",
+          "type": "P ∧ Q",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "B"
+          "type": "Q"
         },
         {
           "id": "t1",
-          "type": "A"
+          "type": "P"
         }
-      ]
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "A ∧ B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "B"
+            },
+            {
+              "id": "t1",
+              "type": "A"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "left",
+          "right"
+        ],
+        "recommended": [
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "left",
+            "id": "p0"
+          },
+          {
+            "kind": "right",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s0",
+          "t0.0": "p1",
+          "t1.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "两个目标的顺序与合取中的顺序相反。",
+        "把合取证明同时交给「取左」和「取右」。右侧结果接第一个目标，左侧结果接第二个目标。"
+      ],
+      "outro": "从同一份合取证明出发，取左和取右分别恢复了两份独立的证据。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "left",
+            "label": "P",
+            "description": "左分量"
+          },
+          {
+            "icon": "pair",
+            "label": "P ∧ Q",
+            "description": "合取"
+          },
+          {
+            "icon": "right",
+            "label": "Q",
+            "description": "右分量"
+          }
+        ],
+        "links": [
+          "←",
+          "→"
+        ],
+        "caption": "同一份合取证明可以分别投影到两侧。"
+      }
     }
-  ],
-  "components": {
-    "unlock": [
-      "left",
-      "right"
-    ],
-    "recommended": [
-      "left",
-      "right"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "left",
-        "id": "p0"
-      },
-      {
-        "kind": "right",
-        "id": "p1"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "p1.0": "s0",
-      "t0.0": "p1",
-      "t1.0": "p0"
-    },
-    "uid": 2,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "两个目标的顺序与合取中的顺序相反。",
-    "把合取证明同时交给「取左」和「取右」。右侧结果接第一个目标，左侧结果接第二个目标。"
-  ],
-  "outro": "从同一份合取证明出发，取左和取右分别恢复了两份独立的证据。",
-  "encyclopedia": {
-    "title": "合取消去",
-    "formula": "And.left h : P　　And.right h : Q",
-    "definition": "合取有两条投影规则。给定 h : P ∧ Q，左投影得到 P 的证明，右投影得到 Q 的证明。投影不消耗原假设。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "left",
-        "label": "P",
-        "description": "左分量"
-      },
-      {
-        "icon": "pair",
-        "label": "P ∧ Q",
-        "description": "合取"
-      },
-      {
-        "icon": "right",
-        "label": "Q",
-        "description": "右分量"
-      }
-    ],
-    "links": [
-      "←",
-      "→"
-    ],
-    "caption": "同一份合取证明可以分别投影到两侧。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  }
+  ]
 }

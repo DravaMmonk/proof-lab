@@ -1,68 +1,43 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "01-01",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 1,
     "title": "项与类型"
   },
   "title": "项与类型",
-  "intro": "画布上已经连好了 2 和 Nat。照着这条线，给 true 和 Nat 各找一个类型。连好后，点旗子验证。两个案例共用这套接线，换了具体的值也要成立。",
-  "objective": "把每个项接到它的类型。",
-  "example": "2 : Nat",
-  "context": "",
-  "inputs": [
+  "encyclopedia": {
+    "title": "项与类型",
+    "formula": "a : A",
+    "definition": "项是类型理论中的表达式。类型判断 a : A 表示在给定上下文中，项 a 具有类型 A。常量、函数和证明都可以作为项。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "2",
-      "type": "Nat",
-      "role": "constant"
-    },
-    {
-      "id": "s1",
-      "term": "true",
-      "type": "Bool",
-      "role": "constant"
-    },
-    {
-      "id": "s2",
-      "term": "Nat",
-      "type": "Type",
-      "role": "constant"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "Bool"
-    },
-    {
-      "id": "t1",
-      "type": "Nat"
-    },
-    {
-      "id": "t2",
-      "type": "Type"
-    }
-  ],
-  "additionalCases": [
-    {
+      "taskId": "1",
+      "intro": "画布上已经连好了 2 和 Nat。照着这条线，给 true 和 Nat 各找一个类型。连好后，点旗子验证。两个案例共用这套接线，换了具体的值也要成立。",
+      "objective": "把每个项接到它的类型。",
+      "example": "2 : Nat",
       "context": "",
       "inputs": [
         {
           "id": "s0",
-          "term": "7",
+          "term": "2",
           "type": "Nat",
           "role": "constant"
         },
         {
           "id": "s1",
-          "term": "false",
+          "term": "true",
           "type": "Bool",
           "role": "constant"
         },
         {
           "id": "s2",
-          "term": "Bool",
+          "term": "Nat",
           "type": "Type",
           "role": "constant"
         }
@@ -80,93 +55,123 @@
           "id": "t2",
           "type": "Type"
         }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "7",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "false",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "Bool",
+              "type": "Type",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Bool"
+            },
+            {
+              "id": "t1",
+              "type": "Nat"
+            },
+            {
+              "id": "t2",
+              "type": "Type"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": []
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {
+          "t1.0": "s0"
+        },
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [],
+        "links": {
+          "t0.0": "s1",
+          "t1.0": "s0",
+          "t2.0": "s2"
+        },
+        "uid": 0,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "match",
+        "layout": "auto",
+        "diagram": {
+          "term": "2",
+          "type": "Nat"
+        },
+        "guide": "依次点击两个圆形端口，或从一个端口拖到另一个端口。",
+        "phoneGuide": "依次点两个圆形端口就能接线。"
+      },
+      "hints": [
+        "先看已经接好的例子，再区分布尔值和类型本身。",
+        "把布尔值接到 Bool，把表示类型的项接到 Type。"
+      ],
+      "outro": "你连出了三条类型判断。数字和布尔值是项，Nat 这样的类型本身也能出现在冒号左边。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "2",
+            "description": "自然数"
+          },
+          {
+            "icon": "type",
+            "label": "Nat",
+            "description": "类型"
+          },
+          {
+            "icon": "type",
+            "label": "Type",
+            "description": "类型宇宙"
+          }
+        ],
+        "links": [
+          ":",
+          ":"
+        ],
+        "caption": "沿着冒号读，左边的项具有右边的类型。"
+      },
+      "introPages": [
+        {
+          "title": "冒号怎么读？",
+          "icon": "num",
+          "formula": "7 : Nat",
+          "caption": "7 是一个自然数。",
+          "body": "在这里，数字、真假值这样的表达式叫作「项」。每个项都有类型，写在冒号右边。Nat 是自然数的类型，Bool 是真假值的类型。"
+        },
+        {
+          "title": "类型也能放在冒号左边",
+          "icon": "type",
+          "formula": "Nat : Type",
+          "caption": "Nat 本身也有类型。",
+          "body": "把 7 换成 2，它们仍然都属于 Nat。再看 Nat 自己，它是一个类型，可以把它归到 Type 这一层。接线时，每次只找紧挨着的下一层。"
+        }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": []
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {
-      "t1.0": "s0"
-    },
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [],
-    "links": {
-      "t0.0": "s1",
-      "t1.0": "s0",
-      "t2.0": "s2"
-    },
-    "uid": 0,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "match",
-    "layout": "auto",
-    "diagram": {
-      "term": "2",
-      "type": "Nat"
-    },
-    "guide": "依次点击两个圆形端口，或从一个端口拖到另一个端口。",
-    "phoneGuide": "依次点两个圆形端口就能接线。"
-  },
-  "hints": [
-    "先看已经接好的例子，再区分布尔值和类型本身。",
-    "把布尔值接到 Bool，把表示类型的项接到 Type。"
-  ],
-  "outro": "你连出了三条类型判断。数字和布尔值是项，Nat 这样的类型本身也能出现在冒号左边。",
-  "encyclopedia": {
-    "title": "项与类型",
-    "formula": "a : A",
-    "definition": "项是类型理论中的表达式。类型判断 a : A 表示在给定上下文中，项 a 具有类型 A。常量、函数和证明都可以作为项。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "num",
-        "label": "2",
-        "description": "自然数"
-      },
-      {
-        "icon": "type",
-        "label": "Nat",
-        "description": "类型"
-      },
-      {
-        "icon": "type",
-        "label": "Type",
-        "description": "类型宇宙"
-      }
-    ],
-    "links": [
-      ":",
-      ":"
-    ],
-    "caption": "沿着冒号读，左边的项具有右边的类型。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "冒号怎么读？",
-      "icon": "num",
-      "formula": "7 : Nat",
-      "caption": "7 是一个自然数。",
-      "body": "在这里，数字、真假值这样的表达式叫作「项」。每个项都有类型，写在冒号右边。Nat 是自然数的类型，Bool 是真假值的类型。"
-    },
-    {
-      "title": "类型也能放在冒号左边",
-      "icon": "type",
-      "formula": "Nat : Type",
-      "caption": "Nat 本身也有类型。",
-      "body": "把 7 换成 2，它们仍然都属于 Nat。再看 Nat 自己，它是一个类型，可以把它归到 Type 这一层。接线时，每次只找紧挨着的下一层。"
     }
   ]
 }

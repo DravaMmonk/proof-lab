@@ -1,126 +1,131 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "02-02",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 2,
     "title": "函数与证明"
   },
   "title": "常值函数",
-  "intro": "函数体可以完全不用输入。比如始终返回 7 的函数，无论收到什么都会给出 7。本关要求接收 A 类型的 x，始终返回固定的 b。即使函数体没有引用 x，仍然要用抽象来声明输入。",
-  "objective": "构造一个始终返回给定固定值的函数。",
-  "example": "fun x => b",
-  "context": "(A B : Type)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "常值函数",
+    "formula": "fun (_ : A) => b",
+    "definition": "若 b : B，则映射每个 x : A 到 b 的函数称为常值函数。绑定变量可以不在函数体中出现。下划线表示无需引用该参数。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "x",
-      "type": "A",
-      "role": "local"
-    },
-    {
-      "id": "s1",
-      "term": "b",
-      "type": "B",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "A → B"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "",
+      "taskId": "1",
+      "intro": "函数体可以完全不用输入。比如始终返回 7 的函数，无论收到什么都会给出 7。本关要求接收 A 类型的 x，始终返回固定的 b。即使函数体没有引用 x，仍然要用抽象来声明输入。",
+      "objective": "构造一个始终返回给定固定值的函数。",
+      "example": "fun x => b",
+      "context": "(A B : Type)",
       "inputs": [
         {
           "id": "s0",
-          "term": "n",
-          "type": "Nat",
+          "term": "x",
+          "type": "A",
           "role": "local"
         },
         {
           "id": "s1",
-          "term": "s",
-          "type": "String",
+          "term": "b",
+          "type": "B",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Nat → String"
+          "type": "A → B"
         }
-      ]
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "n",
+              "type": "Nat",
+              "role": "local"
+            },
+            {
+              "id": "s1",
+              "term": "s",
+              "type": "String",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat → String"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind0"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "bind0",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "给定的固定值不依赖局部变量。",
+        "把固定值接入抽象元件的函数体，局部变量可以不接线。"
+      ],
+      "outro": "常值函数可以忽略输入。函数的类型要求它接受某个参数，函数体可以不使用这个参数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "x",
+            "description": "任意输入"
+          },
+          {
+            "icon": "bind",
+            "label": "fun _ => b",
+            "description": "常值函数"
+          },
+          {
+            "icon": "type",
+            "label": "b",
+            "description": "固定输出"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "输入可以改变，输出始终是同一个 b。"
+      }
     }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "bind0"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "bind0",
-        "id": "p0"
-      }
-    ],
-    "links": {
-      "p0.0": "s1",
-      "t0.0": "p0"
-    },
-    "uid": 1,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "给定的固定值不依赖局部变量。",
-    "把固定值接入抽象元件的函数体，局部变量可以不接线。"
-  ],
-  "outro": "常值函数可以忽略输入。函数的类型要求它接受某个参数，函数体可以不使用这个参数。",
-  "encyclopedia": {
-    "title": "常值函数",
-    "formula": "fun (_ : A) => b",
-    "definition": "若 b : B，则映射每个 x : A 到 b 的函数称为常值函数。绑定变量可以不在函数体中出现。下划线表示无需引用该参数。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "num",
-        "label": "x",
-        "description": "任意输入"
-      },
-      {
-        "icon": "bind",
-        "label": "fun _ => b",
-        "description": "常值函数"
-      },
-      {
-        "icon": "type",
-        "label": "b",
-        "description": "固定输出"
-      }
-    ],
-    "links": [
-      "→",
-      "→"
-    ],
-    "caption": "输入可以改变，输出始终是同一个 b。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  }
+  ]
 }

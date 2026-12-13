@@ -1,51 +1,26 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "01-02",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 1,
     "title": "项与类型"
   },
   "title": "类型的类型",
-  "intro": "从 0 开始，逐层读出它的类型、它的类型所属的宇宙，以及这个宇宙所在的更高一层。画布上的卡片顺序已打乱，按冒号右侧的类型来配对。",
-  "objective": "为给定的值、类型和类型宇宙各找出对应的类型。",
-  "example": "Type : Type 1",
-  "context": "",
-  "inputs": [
+  "encyclopedia": {
+    "title": "类型宇宙",
+    "formula": "Nat : Type　　Type : Type 1",
+    "definition": "宇宙是以类型为元素的类型。Lean 中 Type 是 Type 0 的简写，Type u 的类型是 Type (u + 1)。分层使同一个宇宙不必以自身为元素。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "Type",
-      "type": "Type 1",
-      "role": "constant"
-    },
-    {
-      "id": "s1",
-      "term": "Nat",
-      "type": "Type",
-      "role": "constant"
-    },
-    {
-      "id": "s2",
-      "term": "0",
-      "type": "Nat",
-      "role": "constant"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "Type"
-    },
-    {
-      "id": "t1",
-      "type": "Nat"
-    },
-    {
-      "id": "t2",
-      "type": "Type 1"
-    }
-  ],
-  "additionalCases": [
-    {
+      "taskId": "1",
+      "intro": "从 0 开始，逐层读出它的类型、它的类型所属的宇宙，以及这个宇宙所在的更高一层。画布上的卡片顺序已打乱，按冒号右侧的类型来配对。",
+      "objective": "为给定的值、类型和类型宇宙各找出对应的类型。",
+      "example": "Type : Type 1",
       "context": "",
       "inputs": [
         {
@@ -56,14 +31,14 @@
         },
         {
           "id": "s1",
-          "term": "Bool",
+          "term": "Nat",
           "type": "Type",
           "role": "constant"
         },
         {
           "id": "s2",
-          "term": "false",
-          "type": "Bool",
+          "term": "0",
+          "type": "Nat",
           "role": "constant"
         }
       ],
@@ -74,84 +49,114 @@
         },
         {
           "id": "t1",
-          "type": "Bool"
+          "type": "Nat"
         },
         {
           "id": "t2",
           "type": "Type 1"
         }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Type",
+              "type": "Type 1",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "Bool",
+              "type": "Type",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "false",
+              "type": "Bool",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Type"
+            },
+            {
+              "id": "t1",
+              "type": "Bool"
+            },
+            {
+              "id": "t2",
+              "type": "Type 1"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": []
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [],
+        "links": {
+          "t0.0": "s1",
+          "t1.0": "s2",
+          "t2.0": "s0"
+        },
+        "uid": 0,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "judgment",
+        "layout": "auto"
+      },
+      "hints": [
+        "从具体的值开始，依次考虑它的类型和这个类型所在的宇宙。",
+        "把值接到对应的类型，把该类型接到 Type，再把 Type 接到 Type 1。"
+      ],
+      "outro": "从值到它的类型，再到 Type 和 Type 1，每一步都在问前一项的类型是什么。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "0",
+            "description": "数值"
+          },
+          {
+            "icon": "type",
+            "label": "Nat",
+            "description": "数的类型"
+          },
+          {
+            "icon": "type",
+            "label": "Type",
+            "description": "宇宙"
+          }
+        ],
+        "links": [
+          ":",
+          ":"
+        ],
+        "caption": "每向右走一步，就问一次「它的类型是什么？」"
+      },
+      "introPages": [
+        {
+          "title": "类型也分层",
+          "icon": "type",
+          "formula": "Bool : Type     Type : Type 1",
+          "caption": "Type 也有自己的类型。",
+          "body": "可以把 Type 看成容纳 Nat、Bool 这类类型的一层。Type 也要有类型，所以再往上还有 Type 1。这里的 1 表示层级。读每张输入卡时，先看它冒号右边写了什么。"
+        }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": []
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [],
-    "links": {
-      "t0.0": "s1",
-      "t1.0": "s2",
-      "t2.0": "s0"
-    },
-    "uid": 0,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "judgment",
-    "layout": "auto"
-  },
-  "hints": [
-    "从具体的值开始，依次考虑它的类型和这个类型所在的宇宙。",
-    "把值接到对应的类型，把该类型接到 Type，再把 Type 接到 Type 1。"
-  ],
-  "outro": "从值到它的类型，再到 Type 和 Type 1，每一步都在问前一项的类型是什么。",
-  "encyclopedia": {
-    "title": "类型宇宙",
-    "formula": "Nat : Type　　Type : Type 1",
-    "definition": "宇宙是以类型为元素的类型。Lean 中 Type 是 Type 0 的简写，Type u 的类型是 Type (u + 1)。分层使同一个宇宙不必以自身为元素。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "num",
-        "label": "0",
-        "description": "数值"
-      },
-      {
-        "icon": "type",
-        "label": "Nat",
-        "description": "数的类型"
-      },
-      {
-        "icon": "type",
-        "label": "Type",
-        "description": "宇宙"
-      }
-    ],
-    "links": [
-      ":",
-      ":"
-    ],
-    "caption": "每向右走一步，就问一次「它的类型是什么？」"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "类型也分层",
-      "icon": "type",
-      "formula": "Bool : Type     Type : Type 1",
-      "caption": "Type 也有自己的类型。",
-      "body": "可以把 Type 看成容纳 Nat、Bool 这类类型的一层。Type 也要有类型，所以再往上还有 Type 1。这里的 1 表示层级。读每张输入卡时，先看它冒号右边写了什么。"
     }
   ]
 }

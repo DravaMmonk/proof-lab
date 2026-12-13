@@ -1,144 +1,149 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "04-05",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 4,
     "title": "量词与等式"
   },
   "title": "对齐中间项",
-  "intro": "两条等式都以 y 结尾。请先调整方向，让一条等式的终点成为另一条的起点，再把这两段合成一份从 x 到 z 的等式证明。",
-  "objective": "证明与同一对象相等的两个对象彼此相等。",
-  "example": "Eq.trans h₁ h₂",
-  "context": "(x y z : Nat)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "等式传递性",
+    "formula": "Eq.trans h k : x = z",
+    "definition": "若 h : x = y 且 k : y = z，则传递性给出 x = z。两条等式共享的中间项必须在类型检查时能够匹配。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "h",
-      "type": "x = y",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "k",
-      "type": "z = y",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "x = z"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(a b c : Bool)",
+      "taskId": "1",
+      "intro": "两条等式都以 y 结尾。请先调整方向，让一条等式的终点成为另一条的起点，再把这两段合成一份从 x 到 z 的等式证明。",
+      "objective": "证明与同一对象相等的两个对象彼此相等。",
+      "example": "Eq.trans h₁ h₂",
+      "context": "(x y z : Nat)",
       "inputs": [
         {
           "id": "s0",
           "term": "h",
-          "type": "a = b",
+          "type": "x = y",
           "role": "given"
         },
         {
           "id": "s1",
           "term": "k",
-          "type": "c = b",
+          "type": "z = y",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "a = c"
+          "type": "x = z"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(a b c : Bool)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "a = b",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "k",
+              "type": "c = b",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "a = c"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "trans"
+        ],
+        "recommended": [
+          "symm",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "symm",
+            "id": "p0"
+          },
+          {
+            "kind": "trans",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s0",
+          "p1.1": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "两条等式的右端相同。要使用传递性，第一条的右端应当等于第二条的左端。",
+        "用「对称性」反转第二条等式，再将第一条等式和反转后的等式依次交给「传递性」。"
+      ],
+      "outro": "调整等式的方向后，中间项恰好相同。传递性把两段证据合成了首尾两项相等的证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "x = y",
+            "description": "第一段"
+          },
+          {
+            "icon": "prop",
+            "label": "y = z",
+            "description": "第二段"
+          },
+          {
+            "icon": "trans",
+            "label": "x = z",
+            "description": "合并结果"
+          }
+        ],
+        "links": [
+          "+",
+          "→"
+        ],
+        "caption": "上图展示可以直接衔接的方向。对照题目中的第二条等式。"
+      },
+      "introPages": [
+        {
+          "title": "看清两条等式的方向",
+          "icon": "trans",
+          "formula": "a = b     b = c",
+          "caption": "前一条的右端与后一条的左端必须匹配。",
+          "body": "如果两条等式的中间对象都在右边，先对其中一条使用对称性。接着使用传递性，就能得到 a = c 的证明。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [
-      "trans"
-    ],
-    "recommended": [
-      "symm",
-      "trans"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "symm",
-        "id": "p0"
-      },
-      {
-        "kind": "trans",
-        "id": "p1"
-      }
-    ],
-    "links": {
-      "p0.0": "s1",
-      "p1.0": "s0",
-      "p1.1": "p0",
-      "t0.0": "p1"
-    },
-    "uid": 2,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "两条等式的右端相同。要使用传递性，第一条的右端应当等于第二条的左端。",
-    "用「对称性」反转第二条等式，再将第一条等式和反转后的等式依次交给「传递性」。"
-  ],
-  "outro": "调整等式的方向后，中间项恰好相同。传递性把两段证据合成了首尾两项相等的证明。",
-  "encyclopedia": {
-    "title": "等式传递性",
-    "formula": "Eq.trans h k : x = z",
-    "definition": "若 h : x = y 且 k : y = z，则传递性给出 x = z。两条等式共享的中间项必须在类型检查时能够匹配。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "prop",
-        "label": "x = y",
-        "description": "第一段"
-      },
-      {
-        "icon": "prop",
-        "label": "y = z",
-        "description": "第二段"
-      },
-      {
-        "icon": "trans",
-        "label": "x = z",
-        "description": "合并结果"
-      }
-    ],
-    "links": [
-      "+",
-      "→"
-    ],
-    "caption": "上图展示可以直接衔接的方向。对照题目中的第二条等式。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "看清两条等式的方向",
-      "icon": "trans",
-      "formula": "a = b     b = c",
-      "caption": "前一条的右端与后一条的左端必须匹配。",
-      "body": "如果两条等式的中间对象都在右边，先对其中一条使用对称性。接着使用传递性，就能得到 a = c 的证明。"
     }
   ]
 }

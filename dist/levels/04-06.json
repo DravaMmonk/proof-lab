@@ -1,143 +1,148 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "04-06",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 4,
     "title": "量词与等式"
   },
   "title": "从任意到存在",
-  "intro": "画布上的局部变量 x 可以重复使用。先想好怎样选 y，使目标中的等式成立。再依次检查见证、等式证据和最外层的全称量词是否齐全。",
-  "objective": "证明对每个值，都存在一个同类型的值与它相等。",
-  "example": "∀ x : Nat, ∃ y : Nat, x = y",
-  "context": "",
-  "inputs": [
+  "encyclopedia": {
+    "title": "量词次序",
+    "formula": "∀ x : A, ∃ y : B, R x y",
+    "definition": "全称量词在外时，存在见证可以依赖于全称变量。交换次序后，∃ y : B, ∀ x : A, R x y 要求同一个见证适用于所有 x。两者一般不等价。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "x",
-      "type": "Nat",
-      "role": "local"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "∀ x : Nat, ∃ y : Nat, x = y"
-    }
-  ],
-  "additionalCases": [
-    {
+      "taskId": "1",
+      "intro": "画布上的局部变量 x 可以重复使用。先想好怎样选 y，使目标中的等式成立。再依次检查见证、等式证据和最外层的全称量词是否齐全。",
+      "objective": "证明对每个值，都存在一个同类型的值与它相等。",
+      "example": "∀ x : Nat, ∃ y : Nat, x = y",
       "context": "",
       "inputs": [
         {
           "id": "s0",
-          "term": "a",
-          "type": "Bool",
+          "term": "x",
+          "type": "Nat",
           "role": "local"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "∀ a : Bool, ∃ b : Bool, a = b"
+          "type": "∀ x : Nat, ∃ y : Nat, x = y"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "a",
+              "type": "Bool",
+              "role": "local"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ a : Bool, ∃ b : Bool, a = b"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl",
+          "witness",
+          "bind0"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "refl",
+            "id": "p0"
+          },
+          {
+            "kind": "witness",
+            "id": "p1"
+          },
+          {
+            "kind": "bind0",
+            "id": "p2"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s0",
+          "p1.1": "p0",
+          "p2.0": "p1",
+          "t0.0": "p2"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "选取输入值本身作为见证时，需要证明什么等式？",
+        "把局部变量同时接到「自反性」和「存在引入」的见证口。自反性输出接证据口，再抽象存在证明。"
+      ],
+      "outro": "你为每个输入选取它自身作为见证，用自反性给出证据，再用抽象封闭局部变量。整条线路现在是一份带有嵌套量词的证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "x",
+            "description": "任意输入"
+          },
+          {
+            "icon": "num",
+            "label": "y",
+            "description": "选择见证"
+          },
+          {
+            "icon": "proof",
+            "label": "x = y",
+            "description": "需要的证据"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "先给定 x，再为这个 x 选择合适的 y。"
+      },
+      "introPages": [
+        {
+          "title": "先读外层量词",
+          "icon": "witness",
+          "formula": "∀ x : Nat, ∃ y : Nat, x = y",
+          "caption": "每给出一个 x，就要为这个 x 找到一个 y。",
+          "body": "例如，当 x 是 3 时，可以选 3。换成 5 时，可以改选 5。量词的先后次序允许你根据输入来决定见证。"
+        },
+        {
+          "title": "从里向外构造证明",
+          "icon": "bind",
+          "formula": "∃ y : Nat, x = y",
+          "caption": "固定当前的 x，先完成这一步。",
+          "body": "存在引入需要一个见证和一份等式证明。若两边恰好相同，可以用自反性。最后再抽象局部变量 x，这样得到的证明就适用于任意输入。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "refl",
-      "witness",
-      "bind0"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "refl",
-        "id": "p0"
-      },
-      {
-        "kind": "witness",
-        "id": "p1"
-      },
-      {
-        "kind": "bind0",
-        "id": "p2"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "p1.0": "s0",
-      "p1.1": "p0",
-      "p2.0": "p1",
-      "t0.0": "p2"
-    },
-    "uid": 3,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "选取输入值本身作为见证时，需要证明什么等式？",
-    "把局部变量同时接到「自反性」和「存在引入」的见证口。自反性输出接证据口，再抽象存在证明。"
-  ],
-  "outro": "你为每个输入选取它自身作为见证，用自反性给出证据，再用抽象封闭局部变量。整条线路现在是一份带有嵌套量词的证明。",
-  "encyclopedia": {
-    "title": "量词次序",
-    "formula": "∀ x : A, ∃ y : B, R x y",
-    "definition": "全称量词在外时，存在见证可以依赖于全称变量。交换次序后，∃ y : B, ∀ x : A, R x y 要求同一个见证适用于所有 x。两者一般不等价。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "num",
-        "label": "x",
-        "description": "任意输入"
-      },
-      {
-        "icon": "num",
-        "label": "y",
-        "description": "选择见证"
-      },
-      {
-        "icon": "proof",
-        "label": "x = y",
-        "description": "需要的证据"
-      }
-    ],
-    "links": [
-      "→",
-      "→"
-    ],
-    "caption": "先给定 x，再为这个 x 选择合适的 y。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "先读外层量词",
-      "icon": "witness",
-      "formula": "∀ x : Nat, ∃ y : Nat, x = y",
-      "caption": "每给出一个 x，就要为这个 x 找到一个 y。",
-      "body": "例如，当 x 是 3 时，可以选 3。换成 5 时，可以改选 5。量词的先后次序允许你根据输入来决定见证。"
-    },
-    {
-      "title": "从里向外构造证明",
-      "icon": "bind",
-      "formula": "∃ y : Nat, x = y",
-      "caption": "固定当前的 x，先完成这一步。",
-      "body": "存在引入需要一个见证和一份等式证明。若两边恰好相同，可以用自反性。最后再抽象局部变量 x，这样得到的证明就适用于任意输入。"
     }
   ]
 }

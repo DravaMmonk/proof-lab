@@ -15,7 +15,7 @@ for(const [width,height,layout,short] of [
 const read=f=>JSON.parse(readFileSync(new URL('./dist/levels/'+f,import.meta.url)))
 const {lessons,chapters}=course(read('index.json').map(read))
 let pages=0,cases=0
-for(const lesson of lessons){
+for(const level of lessons)for(const lesson of level.tasks){
   assert(validate(lesson.start,lesson),lesson.id)
   for(const task of lesson.cases){
     assert.equal(infer(lesson.start,task).results.length,task.goals.length)
@@ -43,7 +43,7 @@ assert.equal(findEntries([...lessons,extra],'').groups.length,all.groups.length+
 console.log('Checked 16 viewport cases, '+lessons.length+' levels, '+cases+' examples, '+pages+' introduction pages and glossary search.')
 
 // The exported circuit must solve every case without changing the wiring.
-for(const lesson of lessons){
+for(const level of lessons)for(const lesson of level.tasks){
   const board=lesson.config.referenceAnswer
   assert(validate(board,lesson),lesson.id)
   for(const [i,task] of lesson.cases.entries()){
@@ -78,14 +78,14 @@ for(const [i,l] of lessons.entries()){
     for(const task of l.cases)assert.doesNotThrow(()=>infer(b,task))
   }
 }
-const limited=compile({...lessons[4].config,components:{recommended:['app','left'],only:['app','left'],disabled:['left']}})
+const limited=compile({...lessons[4].tasks[0].config,version:1,components:{recommended:['app','left'],only:['app','left'],disabled:['left']}})
 assert.deepEqual(limited.tools,['app'])
 assert(limited.restriction.includes('仅可使用')&&limited.restriction.includes('禁用取左'))
 assert(inventory(lessons,limited,()=>true).find(e=>e.kind==='left').reason)
 assert(!validate({nodes:[{kind:'left',id:'p0'}],links:{},uid:1,pos:{}},limited))
 console.log('Catalog progression, earlier levels, local bindings, restrictions and cross-level placement passed.')
 
-import {applyProgress,targets,actions} from './dist/progress.js'
+import {taskKey,taskStatus,resumeTasks,recordTask,applyProgress,targets,actions} from './dist/progress.js'
 const current=lessons[7]
 const player=()=>({developer:true,open:false,done:[],grants:[],sets:{[current.id]:{index:0,saves:[{name:'方案 1',board:structuredClone(current.start)}]}}})
 assert.throws(()=>applyProgress({...player(),developer:false},lessons,current,'unlockAll'))
@@ -103,8 +103,8 @@ for(const [choice] of actions){
   if(choice.startsWith('finish')){
     assert.equal(state.done.length,batch.length)
     assert.equal(state.sets[current.id].saves.length,2)
-    for(const l of batch){
-      const group=state.sets[l.id],answer=group.saves[group.index].board
+    for(const level of batch)for(const l of level.tasks){
+      const group=state.sets[taskKey(level,l)],answer=group.saves[group.index].board
       assert.deepEqual(answer,l.config.referenceAnswer)
       assert.notEqual(answer,l.config.referenceAnswer)
       assert(l.cases.every(t=>infer(answer,t).pass))
@@ -116,7 +116,7 @@ for(const [choice] of actions){
   }
 }
 const broken=structuredClone(lessons),state=player()
-broken.at(-1).config.referenceAnswer.links={}
+broken.find(l=>l.id==="03-04").tasks[1].config.referenceAnswer.links={}
 assert.throws(()=>applyProgress(state,broken,current,'finishSeries'))
 assert.deepEqual(state,player())
 console.log('All five developer actions, gating, saved answers and failure handling passed.')
@@ -140,3 +140,54 @@ const paused=aboutGesture()
 for(const time of [0,100,200,1800,1900])paused.tap(time)
 assert(!paused.close(2000))
 console.log('About gesture count, timeout boundary and interrupted runs passed.')
+
+const level=lessons.find(l=>l.id==='03-04'),idx=lessons.indexOf(level)
+const [right,left]=level.tasks
+const wiring=structuredClone(right.config.referenceAnswer)
+const q=right.cases[0]
+delete wiring.links['t0.0']
+assert.equal(infer(wiring,q).values.p0.type,'?P ∨ Q')
+wiring.links['t0.0']='p0'
+assert.equal(infer(wiring,q).values.p0.type,'P ∨ Q')
+assert.equal(infer(wiring,{...q,goals:['False ∨ Q']}).values.p0.type,'False ∨ Q')
+assert(!infer(wiring,{...q,goals:['P ∨ R']}).pass)
+wiring.links['t1.0']='p0'
+assert(!infer(wiring,{...q,goals:['P ∨ Q','R ∨ Q']}).pass)
+assert(infer(wiring,{...q,goals:['P ∨ Q','P ∨ Q']}).pass)
+wiring.nodes.push({kind:'inr',id:'p1'})
+Object.assign(wiring.links,{'p1.0':'s0','t1.0':'p1'})
+assert(infer(wiring,{...q,goals:['P ∨ Q','R ∨ Q']}).pass)
+wiring.nodes.push({kind:'pair',id:'p2'})
+wiring.links={'p1.0':'s0','p0.0':'s0','p2.0':'p0','p2.1':'p1','t0.0':'p2'}
+const compound=infer(wiring,{...q,goals:['(P ∨ Q) ∧ (R ∨ Q)']})
+assert(compound.pass)
+assert.equal(compound.values.p2.type,'(P ∨ Q) ∧ (R ∨ Q)')
+assert.equal(infer(wiring,{...q,goals:['(P ∨ Q) ∧ (R ∨ B)']}).values.p0.type,'?P ∨ Q')
+const app=structuredClone(left.config.referenceAnswer)
+delete app.links['t0.0']
+assert.equal(infer(app,left.cases[0]).values.p0.type,'P ∨ Q')
+delete app.links['p1.1']
+assert.equal(infer(app,left.cases[0]).values.p0.type,'P ∨ ?Q')
+const old={done:[idx]}
+resumeTasks(old,lessons)
+assert.deepEqual(old.done,[])
+assert(old.retained.includes(lessons[idx+1].id))
+assert.equal(taskStatus(old,level,0,true),'done')
+assert.equal(taskStatus(old,level,1,true),'ready')
+const fresh={done:[]}
+resumeTasks(fresh,lessons)
+assert.equal(taskStatus(fresh,level,1,true),'locked')
+recordTask(fresh,level,idx,right)
+assert.deepEqual(fresh.done,[])
+recordTask(fresh,level,idx,left)
+assert.deepEqual(fresh.done,[idx])
+console.log('Metavariable inference, rollback, fan-out, task progress and save migration passed.')
+for(const choice of ['unlockChapter','unlockSeries','unlockAll']){
+  const s=player()
+  resumeTasks(s,lessons)
+  applyProgress(s,lessons,level,choice)
+  assert.equal(taskStatus(s,level,1,true),'ready')
+  assert.equal(s.taskDone.length,0)
+  s.developer=false
+  assert.equal(taskStatus(s,level,1,true),'locked')
+}

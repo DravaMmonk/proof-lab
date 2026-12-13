@@ -1,122 +1,127 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "03-05",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 3,
     "title": "逻辑构造"
   },
   "title": "从合取到析取",
-  "intro": "从已有的合取证明中取出一侧，叫作「消去」。用一侧的证据构造析取证明，叫作「引入」。找出已知条件与目标共有的命题，看看它在两边的位置是否相同。",
-  "objective": "用已知合取中的一个命题证明目标析取。",
-  "example": "Q ∨ R",
-  "context": "(P Q R : Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "引入与消去",
+    "formula": "P ∧ Q → Q ∨ R",
+    "definition": "自然演绎中的引入规则说明如何构造某个逻辑联结词的证明，消去规则说明如何使用已有证明。一个推导可以连续使用不同联结词的规则。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "h",
-      "type": "P ∧ Q",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "Q ∨ R"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(A B C : Prop)",
+      "taskId": "1",
+      "intro": "从已有的合取证明中取出一侧，叫作「消去」。用一侧的证据构造析取证明，叫作「引入」。找出已知条件与目标共有的命题，看看它在两边的位置是否相同。",
+      "objective": "用已知合取中的一个命题证明目标析取。",
+      "example": "Q ∨ R",
+      "context": "(P Q R : Prop)",
       "inputs": [
         {
           "id": "s0",
           "term": "h",
-          "type": "A ∧ B",
+          "type": "P ∧ Q",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "B ∨ C"
+          "type": "Q ∨ R"
         }
-      ]
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B C : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "A ∧ B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "B ∨ C"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "inl",
+          "inr",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "right",
+            "id": "p0"
+          },
+          {
+            "kind": "inl",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "找出同时出现在已知合取和目标析取中的命题。",
+        "用「取右」得到共有命题的证明，再用「左引入」构造析取。"
+      ],
+      "outro": "取右选的是已有合取中的位置，左引入选的是新析取中的位置。同一份证据可以换一个位置继续使用。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "P ∧ Q",
+            "description": "已知"
+          },
+          {
+            "icon": "proof",
+            "label": "Q",
+            "description": "共同部分"
+          },
+          {
+            "icon": "prop",
+            "label": "Q ∨ R",
+            "description": "目标"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "找到已知条件与目标中共有的命题。"
+      }
     }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "inl",
-      "inr",
-      "left",
-      "right"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "right",
-        "id": "p0"
-      },
-      {
-        "kind": "inl",
-        "id": "p1"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "p1.0": "p0",
-      "t0.0": "p1"
-    },
-    "uid": 2,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "找出同时出现在已知合取和目标析取中的命题。",
-    "用「取右」得到共有命题的证明，再用「左引入」构造析取。"
-  ],
-  "outro": "取右选的是已有合取中的位置，左引入选的是新析取中的位置。同一份证据可以换一个位置继续使用。",
-  "encyclopedia": {
-    "title": "引入与消去",
-    "formula": "P ∧ Q → Q ∨ R",
-    "definition": "自然演绎中的引入规则说明如何构造某个逻辑联结词的证明，消去规则说明如何使用已有证明。一个推导可以连续使用不同联结词的规则。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "pair",
-        "label": "P ∧ Q",
-        "description": "已知"
-      },
-      {
-        "icon": "proof",
-        "label": "Q",
-        "description": "共同部分"
-      },
-      {
-        "icon": "prop",
-        "label": "Q ∨ R",
-        "description": "目标"
-      }
-    ],
-    "links": [
-      "→",
-      "→"
-    ],
-    "caption": "找到已知条件与目标中共有的命题。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  }
+  ]
 }

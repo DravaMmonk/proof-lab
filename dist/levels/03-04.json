@@ -1,127 +1,254 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "03-04",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 3,
     "title": "逻辑构造"
   },
   "title": "至少一侧",
-  "intro": "这次目标中的符号是「或」。你只有 Q 的证明，也足以完成目标。请选用能标明这份证据属于哪一侧的引入元件。",
-  "objective": "用右侧命题的证明构造目标析取的证明。",
-  "example": "Or.inr hq : P ∨ Q",
-  "context": "(P Q : Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "析取引入",
+    "formula": "Or.inl hp : P ∨ Q　　Or.inr hq : P ∨ Q",
+    "definition": "析取 P ∨ Q 表示至少一个分支成立。左引入从 P 的证明构造析取，右引入从 Q 的证明构造析取。两种规则均不要求另一分支为假。 尚未确定的命题用元变量表示，如 ?P。接线时，系统将输出类型与接收端要求的类型逐项匹配，确定元变量的取值。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "hq",
-      "type": "Q",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "P ∨ Q"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(A B : Prop)",
+      "taskId": "1",
+      "intro": "把 hq 接到「右引入」，先别连接目标。你会看到 `?P ∨ Q`。这里的 `?P` 叫作元变量，表示左边要填哪个命题还没确定。接到目标 P ∨ Q 后，比较两侧就能确定 ?P = P。整个过程只用到了 Q 的证明。",
+      "objective": "用右侧命题的证明构造目标析取的证明。",
+      "example": "Or.inr hq : ?P ∨ Q",
+      "context": "(P Q : Prop)",
       "inputs": [
         {
           "id": "s0",
-          "term": "hb",
-          "type": "B",
+          "term": "hq",
+          "type": "Q",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "A ∨ B"
+          "type": "P ∨ Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "hb",
+              "type": "B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "A ∨ B"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "inl",
+          "inr"
+        ],
+        "recommended": [
+          "inl",
+          "inr"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "inr",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "用右引入标明你证明了右边。",
+        "观察元件上的问号，再把输出接到目标，看左侧变成哪个命题。"
+      ],
+      "outro": "接线让 ?P 有了具体含义。案例 1 填入 P，案例 2 填入 A。两次都不需要提供左侧的证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "proof",
+            "label": "Q",
+            "description": "已有证据"
+          },
+          {
+            "icon": "inr",
+            "label": "?P ∨ Q",
+            "description": "左侧待定"
+          },
+          {
+            "icon": "prop",
+            "label": "P ∨ Q",
+            "description": "析取"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "问号占着一个命题的位置，接收端可以确定它。"
+      },
+      "introPages": [
+        {
+          "title": "“或”至少要有一边成立",
+          "icon": "inr",
+          "formula": "P ∨ Q",
+          "caption": "可以两边都成立，也可以只成立一边。",
+          "body": "证明「今天是周六或周日」时，知道今天是周日就够了。左引入、右引入分别对应 ∨ 两侧的位置。选择哪一个取决于手里的证据能证明哪一侧。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [
-      "inl",
-      "inr"
-    ],
-    "recommended": [
-      "inl",
-      "inr"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "inr",
-        "id": "p0"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "t0.0": "p0"
     },
-    "uid": 1,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "确认已有证据对应 ∨ 的哪一侧。",
-    "把给定的证明接到「右引入」，左侧命题由目标确定。"
-  ],
-  "outro": "只要证明析取的一侧，就能构造整个析取的证明。引入规则记录了你选择的是哪一侧。",
-  "encyclopedia": {
-    "title": "析取引入",
-    "formula": "Or.inl hp : P ∨ Q　　Or.inr hq : P ∨ Q",
-    "definition": "析取 P ∨ Q 表示至少一个分支成立。左引入从 P 的证明构造析取，右引入从 Q 的证明构造析取。两种规则均不要求另一分支为假。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "proof",
-        "label": "Q",
-        "description": "已有证据"
-      },
-      {
-        "icon": "inr",
-        "label": "右侧",
-        "description": "分支"
-      },
-      {
-        "icon": "prop",
-        "label": "P ∨ Q",
-        "description": "析取"
-      }
-    ],
-    "links": [
-      "→",
-      "→"
-    ],
-    "caption": "析取只需要一侧的证据，还要标明它来自哪一侧。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
     {
-      "title": "“或”至少要有一边成立",
-      "icon": "inr",
-      "formula": "P ∨ Q",
-      "caption": "可以两边都成立，也可以只成立一边。",
-      "body": "证明「今天是周六或周日」时，知道今天是周日就够了。左引入、右引入分别对应 ∨ 两侧的位置。选择哪一个取决于手里的证据能证明哪一侧。"
+      "taskId": "2",
+      "intro": "这次目标只写着 R。把 hp 接到「左引入」，得到 `P ∨ ?Q`。函数 f 接受 P ∨ Q，所以把这份证明接到「函数应用」的参数端，接好 f，即使还没连到 R，也能确定 ?Q = Q。",
+      "objective": "用左引入构造函数所需的析取证明，再应用函数得到目标。",
+      "example": "f (Or.inl hp) : R",
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "hp",
+          "type": "P",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "f",
+          "type": "(P ∨ Q) → R",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "R"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B C : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "ha",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "f",
+              "type": "(A ∨ B) → C",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "C"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "app"
+        ],
+        "recommended": [
+          "inl",
+          "inr",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "先看函数箭头左边需要什么。",
+        "把左引入的输出接到函数应用的参数端，函数接到函数端。",
+        "把函数应用的结果接到目标。"
+      ],
+      "outro": "函数的参数类型也能确定元变量。即使最终目标里没有 ∨，中间步骤也能用析取引入。",
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "inl",
+            "id": "p0"
+          },
+          {
+            "kind": "app",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s1",
+          "p1.1": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "introFigure": {
+        "items": [
+          {
+            "icon": "inl",
+            "label": "P ∨ ?Q",
+            "description": "左引入"
+          },
+          {
+            "icon": "app",
+            "label": "P ∨ Q",
+            "description": "函数所需"
+          },
+          {
+            "icon": "proof",
+            "label": "R",
+            "description": "函数结果"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "先看函数需要什么，再看它能给出什么。"
+      }
     }
   ]
 }

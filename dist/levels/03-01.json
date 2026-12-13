@@ -1,138 +1,143 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "03-01",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 3,
     "title": "逻辑构造"
   },
   "title": "同时成立",
-  "intro": "你分别拿到了 Q 和 P 的证明。目标只有一个入口，要求同时证明两件事。把两份证据组合起来，留意目标中左右命题的次序。",
-  "objective": "按目标中的顺序，把两份证明合成一份合取证明。",
-  "example": "And.intro hp hq",
-  "context": "(P Q : Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "合取引入",
+    "formula": "And.intro hp hq : P ∧ Q",
+    "definition": "合取 P ∧ Q 表示两个命题同时成立。其引入规则从 hp : P 与 hq : Q 构造 P ∧ Q 的证明，两个参数的位置分别对应左、右分量。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "hq",
-      "type": "Q",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "hp",
-      "type": "P",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "P ∧ Q"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(A B : Prop)",
+      "taskId": "1",
+      "intro": "你分别拿到了 Q 和 P 的证明。目标只有一个入口，要求同时证明两件事。把两份证据组合起来，留意目标中左右命题的次序。",
+      "objective": "按目标中的顺序，把两份证明合成一份合取证明。",
+      "example": "And.intro hp hq",
+      "context": "(P Q : Prop)",
       "inputs": [
         {
           "id": "s0",
-          "term": "hb",
-          "type": "B",
+          "term": "hq",
+          "type": "Q",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "ha",
-          "type": "A",
+          "term": "hp",
+          "type": "P",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "A ∧ B"
+          "type": "P ∧ Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "hb",
+              "type": "B",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "ha",
+              "type": "A",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "A ∧ B"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "pair"
+        ],
+        "recommended": [
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "pair",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "已知证明的排列顺序与目标中的命题顺序不同。",
+        "用「合取引入」，按目标中 ∧ 两侧的命题分别接入左、右证据。"
+      ],
+      "outro": "合取的证明保存两份证据，左边和右边的证据必须按目标的顺序排列。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "proof",
+            "label": "hp",
+            "description": "左侧证据"
+          },
+          {
+            "icon": "proof",
+            "label": "hq",
+            "description": "右侧证据"
+          },
+          {
+            "icon": "pair",
+            "label": "P ∧ Q",
+            "description": "合取"
+          }
+        ],
+        "links": [
+          "+",
+          "→"
+        ],
+        "caption": "「并且」需要两份证据，左右顺序由目标决定。"
+      },
+      "introPages": [
+        {
+          "title": "“并且”需要两份证据",
+          "icon": "pair",
+          "formula": "P ∧ Q",
+          "caption": "读作「P 并且 Q」。",
+          "body": "要证明「一个数既大于 0 又是偶数」，就要分别证明这两件事。把两份证明交给「合取引入」，会得到一份同时证明两件事的证据。第一份对应 ∧ 左边，第二份对应右边。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [
-      "pair"
-    ],
-    "recommended": [
-      "pair"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "pair",
-        "id": "p0"
-      }
-    ],
-    "links": {
-      "p0.0": "s1",
-      "p0.1": "s0",
-      "t0.0": "p0"
-    },
-    "uid": 1,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "已知证明的排列顺序与目标中的命题顺序不同。",
-    "用「合取引入」，按目标中 ∧ 两侧的命题分别接入左、右证据。"
-  ],
-  "outro": "合取的证明保存两份证据，左边和右边的证据必须按目标的顺序排列。",
-  "encyclopedia": {
-    "title": "合取引入",
-    "formula": "And.intro hp hq : P ∧ Q",
-    "definition": "合取 P ∧ Q 表示两个命题同时成立。其引入规则从 hp : P 与 hq : Q 构造 P ∧ Q 的证明，两个参数的位置分别对应左、右分量。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "proof",
-        "label": "hp",
-        "description": "左侧证据"
-      },
-      {
-        "icon": "proof",
-        "label": "hq",
-        "description": "右侧证据"
-      },
-      {
-        "icon": "pair",
-        "label": "P ∧ Q",
-        "description": "合取"
-      }
-    ],
-    "links": [
-      "+",
-      "→"
-    ],
-    "caption": "「并且」需要两份证据，左右顺序由目标决定。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "“并且”需要两份证据",
-      "icon": "pair",
-      "formula": "P ∧ Q",
-      "caption": "读作「P 并且 Q」。",
-      "body": "要证明「一个数既大于 0 又是偶数」，就要分别证明这两件事。把两份证明交给「合取引入」，会得到一份同时证明两件事的证据。第一份对应 ∧ 左边，第二份对应右边。"
     }
   ]
 }

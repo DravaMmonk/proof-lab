@@ -1,148 +1,153 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "04-01",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 4,
     "title": "量词与等式"
   },
   "title": "任取一个",
-  "intro": "h 保证每个自然数都满足性质 P。画布上有 m 和 n 两个自然数，目标只关心其中一个。请让这条普遍结论产生目标指定的那份证明。",
-  "objective": "用全称命题证明目标指定的对象满足给定性质。",
-  "example": "h n : P n",
-  "context": "(P : Nat → Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "全称量词",
+    "formula": "h : ∀ x : A, P x",
+    "definition": "全称命题表示定义域中每个元素都满足给定谓词。其证明具有依赖函数类型。对 a : A 进行实例化得到 h a : P a，结果类型取决于实参。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "h",
-      "type": "∀ x : Nat, P x",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "m",
-      "type": "Nat",
-      "role": "given"
-    },
-    {
-      "id": "s2",
-      "term": "n",
-      "type": "Nat",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "P n"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(P : Bool → Prop)",
+      "taskId": "1",
+      "intro": "h 保证每个自然数都满足性质 P。画布上有 m 和 n 两个自然数，目标只关心其中一个。请让这条普遍结论产生目标指定的那份证明。",
+      "objective": "用全称命题证明目标指定的对象满足给定性质。",
+      "example": "h n : P n",
+      "context": "(P : Nat → Prop)",
       "inputs": [
         {
           "id": "s0",
           "term": "h",
-          "type": "∀ x : Bool, P x",
+          "type": "∀ x : Nat, P x",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "a",
-          "type": "Bool",
+          "term": "m",
+          "type": "Nat",
           "role": "given"
         },
         {
           "id": "s2",
-          "term": "b",
-          "type": "Bool",
+          "term": "n",
+          "type": "Nat",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "P b"
+          "type": "P n"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(P : Bool → Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "∀ x : Bool, P x",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "a",
+              "type": "Bool",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "b",
+              "type": "Bool",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "P b"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "两个候选对象的类型相同，注意目标中出现的是哪一个。",
+        "把全称命题的证明接到函数口，目标中出现的对象接到参数口。"
+      ],
+      "outro": "全称命题的证明可以用于任意合适的参数。实参不同，得到的命题也可能不同。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "∀ x, P x",
+            "description": "普遍结论"
+          },
+          {
+            "icon": "num",
+            "label": "n",
+            "description": "具体对象"
+          },
+          {
+            "icon": "proof",
+            "label": "P n",
+            "description": "实例"
+          }
+        ],
+        "links": [
+          "+",
+          "→"
+        ],
+        "caption": "把全称命题中的变量换成指定对象。"
+      },
+      "introPages": [
+        {
+          "title": "从“每个”到“这一个”",
+          "icon": "app",
+          "formula": "h : ∀ x : Nat, P x",
+          "caption": "每个自然数 x 都满足性质 P。",
+          "body": "P x 表示关于 x 的一个命题，比如「x 等于它自己」。把一个具体的自然数 a 交给 h，结果 h a 就是 P a 的证明。这个操作叫全称实例化。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "app"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "app",
-        "id": "p0"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "p0.1": "s2",
-      "t0.0": "p0"
-    },
-    "uid": 1,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "两个候选对象的类型相同，注意目标中出现的是哪一个。",
-    "把全称命题的证明接到函数口，目标中出现的对象接到参数口。"
-  ],
-  "outro": "全称命题的证明可以用于任意合适的参数。实参不同，得到的命题也可能不同。",
-  "encyclopedia": {
-    "title": "全称量词",
-    "formula": "h : ∀ x : A, P x",
-    "definition": "全称命题表示定义域中每个元素都满足给定谓词。其证明具有依赖函数类型。对 a : A 进行实例化得到 h a : P a，结果类型取决于实参。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "prop",
-        "label": "∀ x, P x",
-        "description": "普遍结论"
-      },
-      {
-        "icon": "num",
-        "label": "n",
-        "description": "具体对象"
-      },
-      {
-        "icon": "proof",
-        "label": "P n",
-        "description": "实例"
-      }
-    ],
-    "links": [
-      "+",
-      "→"
-    ],
-    "caption": "把全称命题中的变量换成指定对象。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "从“每个”到“这一个”",
-      "icon": "app",
-      "formula": "h : ∀ x : Nat, P x",
-      "caption": "每个自然数 x 都满足性质 P。",
-      "body": "P x 表示关于 x 的一个命题，比如「x 等于它自己」。把一个具体的自然数 a 交给 h，结果 h a 就是 P a 的证明。这个操作叫全称实例化。"
     }
   ]
 }

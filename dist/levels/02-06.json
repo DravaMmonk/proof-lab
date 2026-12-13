@@ -1,160 +1,165 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "02-06",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 2,
     "title": "函数与证明"
   },
   "title": "一份证据，两次使用",
-  "intro": "f 要求 P 和 Q 两份证据，手上却只有 hp。另一条规则 g 可以补足其中一份。一个输出端能分出多条线，请让 hp 在两条推理路径中都发挥作用。",
-  "objective": "复用同一份前提证据，证明目标命题。",
-  "example": "f hp (g hp)",
-  "context": "(P Q R : Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "收缩规则",
+    "formula": "(P → P → R) → P → R",
+    "definition": "收缩规则允许将对同一命题的多次假设合并成一次。在通常的直觉主义逻辑中，同一假设可以被多次引用，对应于同一个变量在项中多次出现。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "f",
-      "type": "P → Q → R",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "hp",
-      "type": "P",
-      "role": "given"
-    },
-    {
-      "id": "s2",
-      "term": "g",
-      "type": "P → Q",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "R"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(A B C : Prop)",
+      "taskId": "1",
+      "intro": "f 要求 P 和 Q 两份证据，手上却只有 hp。另一条规则 g 可以补足其中一份。一个输出端能分出多条线，请让 hp 在两条推理路径中都发挥作用。",
+      "objective": "复用同一份前提证据，证明目标命题。",
+      "example": "f hp (g hp)",
+      "context": "(P Q R : Prop)",
       "inputs": [
         {
           "id": "s0",
-          "term": "k",
-          "type": "A → B → C",
+          "term": "f",
+          "type": "P → Q → R",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "ha",
-          "type": "A",
+          "term": "hp",
+          "type": "P",
           "role": "given"
         },
         {
           "id": "s2",
-          "term": "j",
-          "type": "A → B",
+          "term": "g",
+          "type": "P → Q",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "C"
+          "type": "R"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B C : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "k",
+              "type": "A → B → C",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "ha",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "j",
+              "type": "A → B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "C"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          },
+          {
+            "kind": "app",
+            "id": "p1"
+          },
+          {
+            "kind": "app",
+            "id": "p2"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "p1.0": "s2",
+          "p1.1": "s1",
+          "p2.0": "p0",
+          "p2.1": "p1",
+          "t0.0": "p2"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "parallel"
+      },
+      "hints": [
+        "一条规则需要两份证据，另一条能补齐其中一份。",
+        "将前提证据分别交给两条规则，再把所得的函数应用于另一条分支得到的证据。"
+      ],
+      "outro": "同一个证明项可以重复使用。两条分支共享前提，最终在最后一次应用中汇合。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "proof",
+            "label": "hp",
+            "description": "已有证据"
+          },
+          {
+            "icon": "app",
+            "label": "g",
+            "description": "另一条规则"
+          },
+          {
+            "icon": "proof",
+            "label": "g hp",
+            "description": "新的证据"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "推导出 Q 以后，原来的 P 仍然可以使用。"
+      },
+      "introPages": [
+        {
+          "title": "同一个前提可以重复用",
+          "icon": "app",
+          "formula": "f : P → (Q → R)",
+          "caption": "提供 P 的证据后，还需要 Q 的证据。",
+          "body": "一份证明可以支持好几步推理。接好一条线后，再从同一个输出端接到别的输入端，第一条线会保留。只有输入端限制为一个来源。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "app"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "app",
-        "id": "p0"
-      },
-      {
-        "kind": "app",
-        "id": "p1"
-      },
-      {
-        "kind": "app",
-        "id": "p2"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "p0.1": "s1",
-      "p1.0": "s2",
-      "p1.1": "s1",
-      "p2.0": "p0",
-      "p2.1": "p1",
-      "t0.0": "p2"
-    },
-    "uid": 3,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "parallel"
-  },
-  "hints": [
-    "一条规则需要两份证据，另一条能补齐其中一份。",
-    "将前提证据分别交给两条规则，再把所得的函数应用于另一条分支得到的证据。"
-  ],
-  "outro": "同一个证明项可以重复使用。两条分支共享前提，最终在最后一次应用中汇合。",
-  "encyclopedia": {
-    "title": "收缩规则",
-    "formula": "(P → P → R) → P → R",
-    "definition": "收缩规则允许将对同一命题的多次假设合并成一次。在通常的直觉主义逻辑中，同一假设可以被多次引用，对应于同一个变量在项中多次出现。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "proof",
-        "label": "hp",
-        "description": "已有证据"
-      },
-      {
-        "icon": "app",
-        "label": "g",
-        "description": "另一条规则"
-      },
-      {
-        "icon": "proof",
-        "label": "g hp",
-        "description": "新的证据"
-      }
-    ],
-    "links": [
-      "→",
-      "→"
-    ],
-    "caption": "推导出 Q 以后，原来的 P 仍然可以使用。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "同一个前提可以重复用",
-      "icon": "app",
-      "formula": "f : P → (Q → R)",
-      "caption": "提供 P 的证据后，还需要 Q 的证据。",
-      "body": "一份证明可以支持好几步推理。接好一条线后，再从同一个输出端接到别的输入端，第一条线会保留。只有输入端限制为一个来源。"
     }
   ]
 }

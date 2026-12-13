@@ -1,4 +1,4 @@
-import {actions,targets,applyProgress,aboutGesture} from './progress.js'
+import {hasGrant,resumeTasks,taskKey,taskStatus,recordTask,solved,actions,targets,applyProgress,aboutGesture} from './progress.js'
 import {watchLayout} from './viewport.js'
 import {loadCourse,inventory,component,componentLabels,parts,findEntries} from './lessons.js'
 import {starter,infer,loop,validate} from './proof.js'
@@ -17,7 +17,7 @@ const onLayout=watchLayout()
 let course
 try{
   course=await loadCourse()
-  for(const lesson of course.lessons){
+  for(const level of course.lessons)for(const lesson of level.tasks){
     if(!validate(lesson.start,lesson))throw Error('开局接线无效 · '+lesson.id)
   }
 }catch(e){
@@ -36,6 +36,11 @@ try{
 // Store progress using the stable level ID so changing order never changes the saved puzzle.
 const locate=id=>lessons.findIndex(l=>l.id===id)
 data.done=data.done.map(locate).filter(i=>i>=0)
+resumeTasks(data,lessons)
+let taskIndex=0
+const taskLabel=()=>lessons[at].tasks.length>1?'任务'+(taskIndex+1):'任务'
+const canAdvance=()=>hasNextTask()&&taskStatus(data,lessons[at],taskIndex+1,true)!=='locked'
+const hasNextTask=()=>taskIndex+1<lessons[at].tasks.length
 let at=Math.max(0,locate(data.at)),lesson,group,board,tab,task,checked,report,sel,port,undo,redo
 let phone,closed=false,moveTarget=null,fold=false,drawer='',camera={x:0,y:0,z:1},size,gesture,flashTimer,busy,tipCount=1,spot=null
 let storeFailed=false,blockedWire=false
@@ -52,8 +57,8 @@ function toast(t){
   $('announcement').textContent=t
   flashTimer=setTimeout(()=>el.textContent='',3100)
 }
-const unlocked=i=>i===0||data.done.includes(i)||data.done.includes(i-1)||
-  (data.developer&&(data.open||data.grants.includes(lessons[i]?.id)))
+const unlocked=i=>i===0||data.retained.includes(lessons[i]?.id)||data.done.includes(i)||data.done.includes(i-1)||
+  (lessons[i]&&hasGrant(data,lessons[i]))
 if(!unlocked(at))at=0
 const available=()=>inventory(lessons,lesson,unlocked)
 const canPlace=k=>available().some(item=>item.kind===k&&!item.reason)
@@ -115,8 +120,8 @@ function mission(){
   const formula=task.goals.length===1?'⊢ '+task.goals[0]:task.goals.join('、')
   const bulb=phone||!lesson.hints.length?'':btn('hint','提示',null,'hint-toggle','',icon('hint',21,'var(--play-gold)')+'<span>提示</span>')
   $('mission').className='play-mission'+(phone?closed?' shut':'':fold?' is-folded':'')
-  $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+esc(lesson.name)+'</h1>'+bulb+'</div>'+
-    '<div class="brief-text">'+textBtn('preface','前言','scroll','preface-link')+'<p class="objective"><b>任务</b> '+esc(lesson.task)+restriction()+'</p></div>'+
+  $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+(lessons[at].tasks.length>1?taskLabel():esc(lesson.name))+'</h1>'+bulb+'</div>'+
+    '<div class="brief-text">'+ (lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'<p class="objective">'+(phone||lessons[at].tasks.length===1?'<b>'+taskLabel()+'</b> ':'')+esc(lesson.task)+restriction()+'</p></div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
     '<div class="formula">'+code(formula)+'</div>')+
     '</div><div class="mission-illustration">'+missionScene('detach')+'</div>'+
@@ -378,6 +383,8 @@ function monitor(){
   // Keep the selected item's actions reachable without covering the lower ports.
   const selection=$('selection')
   const res=report[tab],passed=report.filter(t=>t.pass).length,won=checked&&passed===report.length
+  const advance=won&&hasNextTask()&&!busy
+  const label=busy?'快进':advance?'下一任务':won?'已通过':'提交验证'
   const open=phone?drawer==='monitor':!foldMonitor
   const head='<div class="wb-strip-head">'+(phone?'':btn('monitor',open?'收起监视窗':'展开监视窗','down','monitor-fold panel-toggle','aria-expanded="'+open+'"'))+
     '<b>'+icon('wave')+'监视</b><div class="tabs">'+report.map((r,i)=>textBtn('tab:'+i,'案例 '+(i+1),checked?r.pass?'check':'close':'','tab '+(checked?r.pass?'good':'bad':''),'aria-pressed="'+(tab===i)+'"')).join('')+
@@ -389,7 +396,9 @@ function monitor(){
     head+(open?'<div class="readings">'+lines+'</div>':'')+'</div><div class="play-dock wb-rail">'+
     (phone?textBtn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(hasCatalog()?textBtn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
     textBtn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
-    btn('submit',busy?'快进':won?'已通过':'提交验证',busy?'fast':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+(busy?'快进':won?'已通过':'提交验证')+'</span>')+'</div>'
+    '<div class="task-controls">'+(taskIndex?btn('prevTask','上一任务','taskBack','play-action run-go task-back'):'')+
+    btn(advance?'nextTask':'submit',label,busy?'fast':advance?'taskNext':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+label+'</span>')+
+    (!advance&&canAdvance()?btn('nextTask','下一任务','taskNext','play-action run-go task-skip'+(solved(data,lessons[at],lesson)?'':' dev-control')):'')+'</div></div>'
   if(phone)$('monitor').querySelector('.mobile-key[data-do=monitor]').before(selection)
   else $('message').before(selection)
 }
@@ -406,17 +415,24 @@ function render(full=false,reset=false){
   if(reset)fit(true)
 }
 function newSlot(){return {name:'方案 1',board:starter(lesson)}}
-function go(i,keep=false){
+function go(i,keep=false,requested){
   if(!unlocked(i))return locked(i)
   closeAll();stopRun()
-  at=i;lesson=lessons[i]
-  group=data.sets[lesson.id]??={index:0,saves:[newSlot()]}
+  const level=lessons[i]
+  const remembered=level.tasks.findIndex(t=>t.taskId===data.taskAt[level.id])
+  const index=requested??remembered
+  taskIndex=level.tasks[index]&&taskStatus(data,level,index,true)!=='locked'?index:0
+  at=i
+  lesson={...level,...level.tasks[taskIndex]}
+  data.taskAt[level.id]=lesson.taskId
+  group=data.sets[taskKey(level,lesson)]??={index:0,saves:[newSlot()]}
   if(!validate(slot().board,lesson))group.saves[group.index]=newSlot()
   board=slot().board
   undo=[];redo=[];checked=false;tab=0;sel=port=null;spot=null
+  checked=solved(data,level,lesson)&&lesson.cases.every(t=>infer(board,t).pass)
   if(!keep){closed=fold=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':''}
   toast('');render(true,true)
-  if(!keep && !group.readIntro){
+  if(lesson.text&&!keep&&!group.readIntro){
     preface()
     group.readIntro=true
   }
@@ -545,7 +561,7 @@ function finish(){
     $('announcement').textContent='验证未通过，可打开 Lean 代码查看详情。'
     cue('miss')
   }else{
-    if(!data.done.includes(at))data.done.push(at)
+    recordTask(data,lessons[at],at,lesson)
     save();render(true);cue('win');summary()
   }
 }
@@ -569,16 +585,23 @@ const primary=(act,s,i='')=>textBtn(act,s,i,'btn is-primary')
 function summary(){
   const last=at===lessons.length-1,done=data.done.length===lessons.length
   const codeBlock='<pre>'+esc(report[tab].code)+'</pre>'
-  dialog(done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>'+esc(lesson.outro)+'</p><div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
-    codeBlock+actionBar(textBtn('close','留在本关'),primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
+  dialog(hasNextTask()?taskLabel()+'通过':done?'全章通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>'+esc(lesson.outro)+'</p><div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
+    codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(last||done?'fullmap':'next',last||done?'完整地图':lessons[at+1]?.chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
 const progress=(start=0,n=lessons.length)=>data.done.filter(i=>i>=start&&i<start+n).length
+function taskMarks(l,i){
+  const labels={locked:'未解锁',ready:'已解锁',done:'已通过'}
+  return '<span class="task-marks">'+l.tasks.map((t,j)=>{
+    const status=taskStatus(data,l,j,unlocked(i))
+    return '<i class="'+status+'" title="任务'+(j+1)+' '+labels[status]+'">'+(status==='locked'?icon('lock',16):status==='done'?icon('check',14):'')+'</i>'
+  }).join('')+'</span>'
+}
 function mapRows(j,expanded){
   const {start,count,title}=chapters[j]
   return '<details class="chapter" '+(expanded?'open':'')+'><summary><span class="ordinal">'+(j+1)+'</span><strong>'+esc(title)+'</strong><span>'+progress(start,count)+' / '+count+'</span>'+icon('down',17)+'</summary><div class="maplist">'+
     lessons.slice(start,start+count).map((l,k)=>{
       const i=start+k
-      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+esc(l.name)+'</span>'+(data.done.includes(i)?icon('check',19):!unlocked(i)?icon('lock',16):i===at?'<small>当前</small>':''))
+      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+esc(l.name)+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
 }
 function showMap(full=false){
@@ -622,18 +645,19 @@ function showAbout(){
     if(!sequence.close(closedAt??performance.now()))return
     setDeveloper(!data.developer)
     if(!unlocked(at))go(0,true)
+    else if(taskStatus(data,lessons[at],taskIndex,true)==='locked')go(at,true,0)
   },{once:true})
 }
 function manageProgress(){
   const chapter=lesson.chapter.title,series=lesson.config.series?.title||'数学基础'
   const options=actions.map(([key,label])=>{
-    const count=targets(lessons,lesson,key).length
+    const batch=targets(lessons,lesson,key),count=batch.length,n=batch.reduce((sum,l)=>sum+l.tasks.length,0)
     const scope=key==='unlockAll'?'全部系列':key.endsWith('Chapter')?chapter:series
     return '<label><input type="radio" name="progress-action" value="'+key+'"><span>'+label+
-      '<small>'+esc(scope)+' · '+count+' 关</small></span></label>'
+      '<small>'+esc(scope)+' · '+count+' 关 · '+n+' 个任务</small></span></label>'
   }).join('')
   const d=dialog('关卡解锁','<div class="progress-options">'+options+'</div>'+
-    '<p class="sub">解锁只开放关卡。通关会选用每关的参考答案并记为已通过，原有方案保留。</p>'+
+    '<p class="sub">解锁会开放所选关卡的全部任务。通关会为每段任务填入参考答案并标记通过，原有方案保留。</p>'+
     '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),textBtn('apply-progress','确认','code','btn dev-control','disabled')),'bottom-sheet')
   d.addEventListener('change',e=>{
     const button=d.querySelector('[data-do=apply-progress]')
@@ -678,11 +702,11 @@ function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
     ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
-    ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看和放置所有已解锁元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。再次点选画布上已选中的元件也可查看详情。'],
+    ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看和放置所有已解锁元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。长按画布上的元件也可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
     ['scroll','查看前言','点任务旁的卷轴重读本关的概念、例子和拼装说明。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
-    ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示还缺输入。'],
-    ['flag','提交验证','点旗子检查所有案例，全部通过后解锁下一关。在设置中可逐条查看提示。'],
+    ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。单独的问号表示缺少输入，?P 等元变量表示接线后才能确定的命题。'],
+    ['flag','提交验证','点旗子检查所有案例，全部通过后，点 ＞ 进入下一任务，点 ＜ 回到上一任务。完成本关全部任务后解锁下一关。'],
     ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
     ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
   ].map(([i,h,s])=>'<article>'+icon(i,23)+'<div><b>'+h+'</b><p>'+s+'</p></div></article>').join('')+'</div>','reading')
@@ -699,7 +723,7 @@ function illustration(figure){
 function preface(){
   const {guide,phoneGuide}=lesson.presentation
   const pages=lesson.config.introPages||[]
-  const d=dialog(number(at)+' '+esc(lesson.name),'','reading preface bottom-sheet')
+  const d=dialog(number(at)+' '+esc(lesson.name)+(lessons[at].tasks.length>1?' · '+taskLabel():''),'','reading preface bottom-sheet')
   const section=d.querySelector('section')
   section.innerHTML='<div class="intro-body" tabindex="0" aria-live="polite"></div><footer class="intro-nav"></footer>'
   const body=section.firstChild,nav=section.lastChild
@@ -713,7 +737,7 @@ function preface(){
     }else{
       body.innerHTML=(lesson.cases.length>1?'<h3>以案例 1 为例</h3>':'')+illustration(lesson.config.introFigure)+'<p>'+esc(lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+
         (guide||phoneGuide?'<p class="sub">'+esc(phone&&phoneGuide||guide||phoneGuide)+'</p>':'')+
-        '<p class="intro-target"><b>任务</b>　'+esc(lesson.task)+restriction()+'</p>'
+        '<p class="intro-target"><b>'+taskLabel()+'</b>　'+esc(lesson.task)+restriction()+'</p>'
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
@@ -759,7 +783,7 @@ function book(){
           esc(chapter.title)+'</strong><small>'+chapter.entries.length+' 条</small>'+icon('down',17)+'</summary>'+
           chapter.entries.map(l=>{
             const {title,formula,definition}=l.config.encyclopedia
-            const active=lesson===l
+            const active=lesson.id===l.id
             return '<details class="book-entry" '+((searching?total<=4:active)?'open':'')+'><summary>'+
               '<span>'+esc(l.number)+'</span><strong>'+esc(title)+'</strong>'+(active?'<small>本关</small>':'')+icon('down',16)+
               '</summary>'+code(formula)+'<p>'+esc(definition)+'</p></details>'
@@ -864,7 +888,7 @@ function detail(k){
 function slots(){
   dialog('我的方案','<div class="stack">'+group.saves.map((s,i)=>textBtn('slot:'+i,s.name,i===group.index?'check':'file','btn','aria-pressed="'+(i===group.index)+'"')).join('')+
     '</div>'+actionBar(textBtn('rename','重命名'),primary('duplicate','另存为','copy'))+
-    '<hr>'+actionBar(textBtn('import','导入电路','file'),textBtn('export','导出电路','save'))+'<p class="sub">方案按关卡保存，另存为会复制当前接线。</p>'+(data.developer?'<hr>'+configButton():''))
+    '<hr>'+actionBar(textBtn('import','导入电路','file'),textBtn('export','导出电路','save'))+'<p class="sub">方案按关卡和任务分别保存，另存为会复制当前接线。</p>'+(data.developer?'<hr>'+configButton():''))
 }
 function naming(dup){
   const d=dialog(dup?'另存为':'重命名','<label>方案名称<input id="name" maxlength="20" value="'+esc(dup?'方案 '+(group.saves.length+1):slot().name)+'"></label><p class="form-error"></p>'+actionBar(textBtn('close','取消'),primary(dup?'savecopy':'savename','保存')))
@@ -872,10 +896,10 @@ function naming(dup){
 }
 function exportConfig(){
   if(!data.developer)return
-  const src=JSON.stringify(lesson.config,null,2)+'\n'
+  const src=JSON.stringify(lessons[at].config,null,2)+'\n'
   const filename=lesson.id+'.json'
-  dialog('导出本关配置','<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>包含题面、案例、元件规则、初始接线、参考答案、提示和通关结语。个人方案与进度另行保存。</p>'+
-    '<a class="all-configs btn dev-control" href="./proof-levels-v1.zip" download>'+icon('code',17)+'下载全部关卡配置（含参考答案）</a>'+
+  dialog('导出本关配置','<h3>'+number(at)+'　'+esc(lesson.name)+'</h3><p>包含本关全部任务的题面、案例、元件规则、初始接线、参考答案、提示和通关结语。个人方案与进度另行保存。</p>'+
+    '<a class="all-configs btn dev-control" href="./proof-levels-v2.zip" download>'+icon('code',17)+'下载全部关卡配置（含参考答案）</a>'+
     '<pre class="config-preview" tabindex="0">'+esc(src)+'</pre>'+
     actionBar(textBtn('copy','复制 JSON','copy','btn dev-control'),textBtn('get-config','下载 '+filename,'save','btn dev-control')),'reading')
 }
@@ -886,9 +910,9 @@ function downloadJSON(contents,filename){
   setTimeout(()=>URL.revokeObjectURL(u),5000)
 }
 function transfer(out){
-  dialog(out?'导出电路':'导入电路','<p>'+(out?'可复制接线文本，或下载为 JSON 文件。':'粘贴或选取本关的接线文件。导入后将新建方案。')+'</p>'+
+  dialog(out?'导出电路':'导入电路','<p>'+(out?'可复制接线文本，或下载为 JSON 文件。':'粘贴或选取当前任务的接线文件。导入后将新建方案。')+'</p>'+
     (out?'':'<input type="file" id="upload" accept=".json,application/json">')+
-    '<textarea id="transfer" spellcheck="false" aria-label="电路文本" '+(out?'readonly':'')+'>'+(out?esc(JSON.stringify({version:1,level:lesson.id,board})): '')+'</textarea><p class="form-error"></p>'+
+    '<textarea id="transfer" spellcheck="false" aria-label="电路文本" '+(out?'readonly':'')+'>'+(out?esc(JSON.stringify({version:1,level:lesson.id,taskId:lesson.taskId,board})): '')+'</textarea><p class="form-error"></p>'+
     actionBar(...(out?[textBtn('copy','复制','copy'),primary('download','下载文件')]:[textBtn('close','取消'),primary('load','导入')])))
 }
 function addSlot(name,b){
@@ -918,11 +942,13 @@ function action(act,el){
     case 'fullmap':closeAll();showMap(true);break
     case 'continue':{const next=lessons.findIndex((_,i)=>!data.done.includes(i));go(next<0?at:next);break}
     case 'next':go(at+1);break
+    case 'prevTask':if(taskIndex)go(at,false,taskIndex-1);break
+    case 'nextTask':if(canAdvance())go(at,false,taskIndex+1);break
     case 'unlock':if(data.developer)manageProgress();break
     case 'apply-progress':if(data.developer)confirmProgress();break
     case 'emblem':break
     case 'resetProgress':dialog('重置通关记录','<p>清除全部通关标记和额外解锁的关卡，回到第一关。所有已保存的方案会保留。</p>'+actionBar(textBtn('close','取消'),primary('resetDone','确认重置')));break
-    case 'resetDone':data.done=[];data.grants=[];data.open=false;go(0);break
+    case 'resetDone':data.done=[];data.taskDone=[];data.taskAt={};data.retained=[];data.grants=[];data.open=false;go(0);break
     case 'settings':settings();break
     case 'preface':preface();break
     case 'guide':introduction();break
@@ -984,13 +1010,13 @@ function action(act,el){
       break}
     case 'export':case 'import':transfer(cmd==='export');break
     case 'config':exportConfig();break
-    case 'get-config':if(data.developer)downloadJSON(JSON.stringify(lesson.config,null,2)+'\n',lesson.id+'.json');break
+    case 'get-config':if(data.developer)downloadJSON(JSON.stringify(lessons[at].config,null,2)+'\n',lesson.id+'.json');break
     case 'download':downloadJSON($('transfer').value,'QED-'+number(at)+'.json');break
     case 'load':{
       try{
         if($('transfer').value.length>80000)throw Error()
         const obj=JSON.parse($('transfer').value)
-        if(obj.version!==1||obj.level!==lesson.id||!validate(obj.board,lesson))throw Error()
+        if(obj.version!==1||obj.level!==lesson.id||(obj.taskId??'1')!==lesson.taskId||!validate(obj.board,lesson))throw Error()
         if(unavailable(obj.board)){topDialog().querySelector('.form-error').textContent='方案含有尚未解锁的元件。';return}
         const {nodes,links,pos,uid}=obj.board
         addSlot('导入方案 '+(group.saves.length+1),{nodes:nodes.map(({id,kind})=>({id,kind})),links,pos,uid})
@@ -1031,20 +1057,27 @@ function clearHold(){
   clearTimeout(hold?.timer)
   hold=null
 }
-const partSelector='.node,[data-piece],[data-choice],#floating'
+const holdSelector='#board .node.is-part,[data-piece],[data-choice]'
+const partSelector='.node,[data-piece],[data-choice],#floating,h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,.wb-strip-head b,[role=heading]'
 for(const event of ['contextmenu','selectstart','dragstart']){
   document.addEventListener(event,e=>{
     if(e.target.closest?.(partSelector))e.preventDefault()
   },true)
 }
 function openHeld(el){
+  if(el.matches('#board .node.is-part')){
+    sel=el.dataset.id
+    port=null
+    action('inspect',el)
+    return
+  }
   const picker=el.closest('.picker')
   if(picker)inspectPart(picker,el.dataset.choice)
   else inspectTray(el.dataset.piece)
 }
 document.addEventListener('pointerdown',e=>{
   clearHold()
-  const el=e.target.closest('[data-piece],[data-choice]')
+  const el=e.target.closest('.port')?null:e.target.closest(holdSelector)
   if(!el||!e.isPrimary||e.button!==0||points.size)return
   hold={pointer:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
     clearHold()
@@ -1059,8 +1092,9 @@ document.addEventListener('pointermove',e=>{
 },true)
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,clearHold,true)
 document.addEventListener('keydown',e=>{
-  const el=e.target.closest('[data-piece],[data-choice]')
+  const el=e.target.closest('.port')?null:e.target.closest(holdSelector)
   if(el&&e.shiftKey&&e.key==='Enter'){
+    e.stopImmediatePropagation()
     e.preventDefault()
     if(!e.repeat)openHeld(el)
   }
@@ -1165,7 +1199,7 @@ document.addEventListener('click',e=>{
   if(card){
     const id=card.dataset.id
     if(!id.startsWith('p')){pick(id+(id[0]==='t'?'.0':''));return}
-    if(sel===id){action('inspect',card);return}
+    if(sel===id)return
     port=null;sel=id;refresh()
   }else if(t.closest('#board')){
     if(sel&&moveTarget===sel){

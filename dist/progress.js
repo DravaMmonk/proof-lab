@@ -1,5 +1,34 @@
 import {validate,infer} from './proof.js'
 
+// Keep legacy circuit keys for task 1, even when tasks are reordered.
+export const taskKey=(level,task)=>task.taskId==='1'?level.id:level.id+'@'+task.taskId
+export const solved=(state,level,task)=>state.taskDone.includes(taskKey(level,task))
+export function resumeTasks(state,lessons){
+  // Earlier saves completed only the original task. Preserve access to later levels.
+  state.taskDone??=state.done.map(i=>lessons[i].id)
+  state.taskAt??={}
+  const retained=new Set(state.retained||[])
+  state.done=state.done.filter(i=>{
+    const l=lessons[i]
+    if(l.tasks.every(t=>solved(state,l,t)))return true
+    retained.add(l.id)
+    if(lessons[i+1])retained.add(lessons[i+1].id)
+    return false
+  })
+  state.retained=[...retained]
+}
+export function recordTask(state,level,index,task){
+  const key=taskKey(level,task)
+  state.taskDone??=[]
+  if(!state.taskDone.includes(key))state.taskDone.push(key)
+  if(!state.done.includes(index)&&level.tasks.every(t=>solved(state,level,t)))state.done.push(index)
+}
+export const hasGrant=(state,level)=>state.developer&&(state.open||state.grants.includes(level.id))
+export function taskStatus(state,level,index,available){
+  if(solved(state,level,level.tasks[index]))return 'done'
+  return available&&(hasGrant(state,level)||level.tasks.slice(0,index).every(t=>solved(state,level,t)))?'ready':'locked'
+}
+
 export const actions=[
   ['unlockChapter','解锁本章所有关卡'],
   ['finishChapter','通关本章'],
@@ -20,24 +49,22 @@ export function applyProgress(state,lessons,current,choice){
   const selected=targets(lessons,current,choice)
   if(choice.startsWith('finish')){
     // Validate the entire batch before writing a single save.
-    for(const l of selected){
-      const answer=l.config.referenceAnswer
-      if(!validate(answer,l)||!l.cases.every(t=>infer(answer,t).pass))
+    for(const l of selected)for(const task of l.tasks){
+      const answer=task.config.referenceAnswer
+      if(!validate(answer,task)||!task.cases.every(t=>infer(answer,t).pass))
         throw Error(l.number+' 的参考答案未通过验证，未更改进度。')
     }
-    const done=new Set(state.done)
-    for(const l of selected){
-      const group=state.sets[l.id]??={saves:[],index:0}
-      const answer=l.config.referenceAnswer
+    for(const l of selected)for(const task of l.tasks){
+      const group=state.sets[taskKey(l,task)]??={saves:[],index:0}
+      const answer=task.config.referenceAnswer
       const existing=group.saves.findIndex(s=>s.reference&&JSON.stringify(s.board)===JSON.stringify(answer))
       if(existing<0){
         let name='参考答案',index=2
         while(group.saves.some(s=>s.name===name))name='参考答案 '+index++
         group.index=group.saves.push({name,reference:true,board:structuredClone(answer)})-1
       }else group.index=existing
-      done.add(lessons.indexOf(l))
+      recordTask(state,l,lessons.indexOf(l),task)
     }
-    state.done=[...done]
   }else if(choice==='unlockAll')state.open=true
   else state.grants=[...new Set([...state.grants,...selected.map(l=>l.id)])]
   return selected.length

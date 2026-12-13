@@ -1,160 +1,165 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "02-03",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 2,
     "title": "函数与证明"
   },
   "title": "复合函数",
-  "intro": "先让任意输入 x 经过 f 和 g 得到 C 类型的项。再看看目标的最外层箭头，想想哪个元件能把这段计算变成 A → C 的函数。",
-  "objective": "把两个函数复合成一个从输入类型到目标类型的函数。",
-  "example": "fun x => g (f x)",
-  "context": "(A B C : Type)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "函数复合",
+    "formula": "g ∘ f = fun x => g (f x)",
+    "definition": "给定 f : A → B 与 g : B → C，复合函数 g ∘ f 的定义域为 A，陪域为 C。复合的顺序由中间类型 B 决定。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "f",
-      "type": "A → B",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "g",
-      "type": "B → C",
-      "role": "given"
-    },
-    {
-      "id": "s2",
-      "term": "x",
-      "type": "A",
-      "role": "local"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "A → C"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "",
+      "taskId": "1",
+      "intro": "先让任意输入 x 经过 f 和 g 得到 C 类型的项。再看看目标的最外层箭头，想想哪个元件能把这段计算变成 A → C 的函数。",
+      "objective": "把两个函数复合成一个从输入类型到目标类型的函数。",
+      "example": "fun x => g (f x)",
+      "context": "(A B C : Type)",
       "inputs": [
         {
           "id": "s0",
           "term": "f",
-          "type": "Nat → Bool",
+          "type": "A → B",
           "role": "given"
         },
         {
           "id": "s1",
           "term": "g",
-          "type": "Bool → String",
+          "type": "B → C",
           "role": "given"
         },
         {
           "id": "s2",
-          "term": "n",
-          "type": "Nat",
+          "term": "x",
+          "type": "A",
           "role": "local"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Nat → String"
+          "type": "A → C"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "f",
+              "type": "Nat → Bool",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "g",
+              "type": "Bool → String",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "n",
+              "type": "Nat",
+              "role": "local"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat → String"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind2"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          },
+          {
+            "kind": "app",
+            "id": "p1"
+          },
+          {
+            "kind": "bind2",
+            "id": "p2"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s2",
+          "p1.0": "s1",
+          "p1.1": "p0",
+          "p2.0": "p1",
+          "t0.0": "p2"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "先用局部变量作为输入，检查第一个函数的结果能否交给第二个函数。",
+        "串联两次「函数应用」，再把最终结果接到抽象元件的函数体。"
+      ],
+      "outro": "把两次应用包在一次抽象里，就得到了复合函数。它可以接收任意一个符合要求的输入。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "A",
+            "description": "输入类型"
+          },
+          {
+            "icon": "app",
+            "label": "B",
+            "description": "中间类型"
+          },
+          {
+            "icon": "type",
+            "label": "C",
+            "description": "输出类型"
+          }
+        ],
+        "links": [
+          "f",
+          "g"
+        ],
+        "caption": "两个函数的接口在 B 处衔接。"
+      },
+      "introPages": [
+        {
+          "title": "区分函数和函数值",
+          "icon": "app",
+          "formula": "f : A → B       g : B → C",
+          "caption": "复合需要中间的类型 B 对得上。",
+          "body": "给定 x : A 时，可以算出一个 C 类型的结果。要让这套做法适用于每一个输入，还要把用到 x 的计算放进函数体，最后把 x 绑定起来。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "app",
-      "bind2"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "app",
-        "id": "p0"
-      },
-      {
-        "kind": "app",
-        "id": "p1"
-      },
-      {
-        "kind": "bind2",
-        "id": "p2"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "p0.1": "s2",
-      "p1.0": "s1",
-      "p1.1": "p0",
-      "p2.0": "p1",
-      "t0.0": "p2"
-    },
-    "uid": 3,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "先用局部变量作为输入，检查第一个函数的结果能否交给第二个函数。",
-    "串联两次「函数应用」，再把最终结果接到抽象元件的函数体。"
-  ],
-  "outro": "把两次应用包在一次抽象里，就得到了复合函数。它可以接收任意一个符合要求的输入。",
-  "encyclopedia": {
-    "title": "函数复合",
-    "formula": "g ∘ f = fun x => g (f x)",
-    "definition": "给定 f : A → B 与 g : B → C，复合函数 g ∘ f 的定义域为 A，陪域为 C。复合的顺序由中间类型 B 决定。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "type",
-        "label": "A",
-        "description": "输入类型"
-      },
-      {
-        "icon": "app",
-        "label": "B",
-        "description": "中间类型"
-      },
-      {
-        "icon": "type",
-        "label": "C",
-        "description": "输出类型"
-      }
-    ],
-    "links": [
-      "f",
-      "g"
-    ],
-    "caption": "两个函数的接口在 B 处衔接。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "区分函数和函数值",
-      "icon": "app",
-      "formula": "f : A → B       g : B → C",
-      "caption": "复合需要中间的类型 B 对得上。",
-      "body": "给定 x : A 时，可以算出一个 C 类型的结果。要让这套做法适用于每一个输入，还要把用到 x 的计算放进函数体，最后把 x 绑定起来。"
     }
   ]
 }

@@ -1,154 +1,159 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "01-06",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 1,
     "title": "项与类型"
   },
   "title": "还差一个参数",
-  "intro": "依次放入两个「函数应用」元件。第一次传入 a 之后，看看输出类型还需要什么。第二次接线时，注意区分函数口与参数口。",
-  "objective": "按函数要求的顺序传入两个参数，得到目标类型的项。",
-  "example": "f a : B → C",
-  "context": "(A B C : Type)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "柯里化",
+    "formula": "A → B → C ≡ A → (B → C)",
+    "definition": "柯里化把接受一对参数的函数表示为逐次接受单个参数的函数。函数类型的箭头向右结合，应用向左结合，因此 f a b 表示 (f a) b。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "f",
-      "type": "A → B → C",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "b",
-      "type": "B",
-      "role": "given"
-    },
-    {
-      "id": "s2",
-      "term": "a",
-      "type": "A",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "C"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "",
+      "taskId": "1",
+      "intro": "依次放入两个「函数应用」元件。第一次传入 a 之后，看看输出类型还需要什么。第二次接线时，注意区分函数口与参数口。",
+      "objective": "按函数要求的顺序传入两个参数，得到目标类型的项。",
+      "example": "f a : B → C",
+      "context": "(A B C : Type)",
       "inputs": [
         {
           "id": "s0",
-          "term": "k",
-          "type": "Bool → Nat → String",
+          "term": "f",
+          "type": "A → B → C",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "n",
-          "type": "Nat",
+          "term": "b",
+          "type": "B",
           "role": "given"
         },
         {
           "id": "s2",
-          "term": "b",
-          "type": "Bool",
+          "term": "a",
+          "type": "A",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "String"
+          "type": "C"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "k",
+              "type": "Bool → Nat → String",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "n",
+              "type": "Nat",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "b",
+              "type": "Bool",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "String"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          },
+          {
+            "kind": "app",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s2",
+          "p1.0": "p0",
+          "p1.1": "s1",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "看最左边的箭头，先找出与它左侧类型一致的参数。",
+        "把第一次应用的输出接到第二个「函数应用」的函数口，再接入剩下的参数。"
+      ],
+      "outro": "传入第一个参数后，得到的还是一个函数。连续应用让一个函数可以分次接收多个参数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "f",
+            "description": "两个参数"
+          },
+          {
+            "icon": "app",
+            "label": "f a",
+            "description": "还差一个"
+          },
+          {
+            "icon": "type",
+            "label": "f a b",
+            "description": "结果"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "传入 a 以后，手里仍然是一个函数。"
+      },
+      "introPages": [
+        {
+          "title": "先读最外层的箭头",
+          "icon": "app",
+          "formula": "A → B → C  ≡  A → (B → C)",
+          "caption": "第一个输入是 A，第一次输出是 B → C。",
+          "body": "函数也可以作为返回值。比如一个加法函数先收到 2，就能返回「给下一个数加 2」这个函数。等第二个参数传来，才得到最终的数。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "app"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "app",
-        "id": "p0"
-      },
-      {
-        "kind": "app",
-        "id": "p1"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "p0.1": "s2",
-      "p1.0": "p0",
-      "p1.1": "s1",
-      "t0.0": "p1"
-    },
-    "uid": 2,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "看最左边的箭头，先找出与它左侧类型一致的参数。",
-    "把第一次应用的输出接到第二个「函数应用」的函数口，再接入剩下的参数。"
-  ],
-  "outro": "传入第一个参数后，得到的还是一个函数。连续应用让一个函数可以分次接收多个参数。",
-  "encyclopedia": {
-    "title": "柯里化",
-    "formula": "A → B → C ≡ A → (B → C)",
-    "definition": "柯里化把接受一对参数的函数表示为逐次接受单个参数的函数。函数类型的箭头向右结合，应用向左结合，因此 f a b 表示 (f a) b。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "app",
-        "label": "f",
-        "description": "两个参数"
-      },
-      {
-        "icon": "app",
-        "label": "f a",
-        "description": "还差一个"
-      },
-      {
-        "icon": "type",
-        "label": "f a b",
-        "description": "结果"
-      }
-    ],
-    "links": [
-      "→",
-      "→"
-    ],
-    "caption": "传入 a 以后，手里仍然是一个函数。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "先读最外层的箭头",
-      "icon": "app",
-      "formula": "A → B → C  ≡  A → (B → C)",
-      "caption": "第一个输入是 A，第一次输出是 B → C。",
-      "body": "函数也可以作为返回值。比如一个加法函数先收到 2，就能返回「给下一个数加 2」这个函数。等第二个参数传来，才得到最终的数。"
     }
   ]
 }

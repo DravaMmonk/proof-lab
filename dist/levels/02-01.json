@@ -1,137 +1,142 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "02-01",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 2,
     "title": "函数与证明"
   },
   "title": "恒等函数",
-  "intro": "局部变量 x 表示任意传入的 A。要让输出总是等于这次的输入，先决定函数体应该返回什么，再把「抽象 x」的输出交给目标。",
-  "objective": "构造一个原样返回输入的函数。",
-  "example": "fun x => x",
-  "context": "(A : Type)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "函数抽象",
+    "formula": "fun (x : A) => x",
+    "definition": "函数抽象在函数体中绑定变量。若在假设 x : A 下有 t : B 且 B 不依赖 x，则 fun x => t 具有类型 A → B。函数体为 x 时得到恒等函数。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "x",
-      "type": "A",
-      "role": "local"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "A → A"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "",
+      "taskId": "1",
+      "intro": "局部变量 x 表示任意传入的 A。要让输出总是等于这次的输入，先决定函数体应该返回什么，再把「抽象 x」的输出交给目标。",
+      "objective": "构造一个原样返回输入的函数。",
+      "example": "fun x => x",
+      "context": "(A : Type)",
       "inputs": [
         {
           "id": "s0",
-          "term": "n",
-          "type": "Nat",
+          "term": "x",
+          "type": "A",
           "role": "local"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Nat → Nat"
+          "type": "A → A"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "n",
+              "type": "Nat",
+              "role": "local"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat → Nat"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "bind"
+        ],
+        "recommended": [
+          "bind0"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind0"
+          }
+        ],
+        "links": {},
+        "pos": {},
+        "uid": 1
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "bind0",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "直接输出局部变量只能得到一个值。目标要求的是函数。",
+        "把局部变量接到对应抽象元件的函数体，再把抽象的输出接到目标。"
+      ],
+      "outro": "恒等函数原样返回输入。抽象把局部变量变成了函数参数，整个函数不再需要外部提供这个变量。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "x",
+            "description": "任意输入"
+          },
+          {
+            "icon": "bind",
+            "label": "id",
+            "description": "恒等函数"
+          },
+          {
+            "icon": "num",
+            "label": "x",
+            "description": "原样返回"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "无论传入哪个值，输出都与输入相同。"
+      },
+      "introPages": [
+        {
+          "title": "怎样交出一个函数？",
+          "icon": "bind",
+          "formula": "fun (x : A) => t",
+          "caption": "接收一个 A 类型的 x，返回 t。",
+          "body": "先把未来的输入取名为 x。你可以在表达式 t 中使用它，t 就叫函数体。写在 fun 和 => 之间的部分说明输入的名字与类型。"
+        },
+        {
+          "title": "局部变量的作用范围",
+          "icon": "bind",
+          "formula": "fun (n : Nat) => n",
+          "caption": "输入 3 就返回 3，输入 7 就返回 7。",
+          "body": "标着「局部」的变量代表一次调用传来的输入。把函数体接到对应的「抽象」元件，元件会把这个变量绑定为参数。这样才能把整段计算作为函数交出去。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [
-      "bind"
-    ],
-    "recommended": [
-      "bind0"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [
-      {
-        "id": "p0",
-        "kind": "bind0"
-      }
-    ],
-    "links": {},
-    "pos": {},
-    "uid": 1
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "bind0",
-        "id": "p0"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "t0.0": "p0"
-    },
-    "uid": 1,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "直接输出局部变量只能得到一个值。目标要求的是函数。",
-    "把局部变量接到对应抽象元件的函数体，再把抽象的输出接到目标。"
-  ],
-  "outro": "恒等函数原样返回输入。抽象把局部变量变成了函数参数，整个函数不再需要外部提供这个变量。",
-  "encyclopedia": {
-    "title": "函数抽象",
-    "formula": "fun (x : A) => x",
-    "definition": "函数抽象在函数体中绑定变量。若在假设 x : A 下有 t : B 且 B 不依赖 x，则 fun x => t 具有类型 A → B。函数体为 x 时得到恒等函数。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "num",
-        "label": "x",
-        "description": "任意输入"
-      },
-      {
-        "icon": "bind",
-        "label": "id",
-        "description": "恒等函数"
-      },
-      {
-        "icon": "num",
-        "label": "x",
-        "description": "原样返回"
-      }
-    ],
-    "links": [
-      "→",
-      "→"
-    ],
-    "caption": "无论传入哪个值，输出都与输入相同。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "怎样交出一个函数？",
-      "icon": "bind",
-      "formula": "fun (x : A) => t",
-      "caption": "接收一个 A 类型的 x，返回 t。",
-      "body": "先把未来的输入取名为 x。你可以在表达式 t 中使用它，t 就叫函数体。写在 fun 和 => 之间的部分说明输入的名字与类型。"
-    },
-    {
-      "title": "局部变量的作用范围",
-      "icon": "bind",
-      "formula": "fun (n : Nat) => n",
-      "caption": "输入 3 就返回 3，输入 7 就返回 7。",
-      "body": "标着「局部」的变量代表一次调用传来的输入。把函数体接到对应的「抽象」元件，元件会把这个变量绑定为参数。这样才能把整段计算作为函数交出去。"
     }
   ]
 }

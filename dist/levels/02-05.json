@@ -1,160 +1,165 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "02-05",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 2,
     "title": "函数与证明"
   },
   "title": "蕴含的传递",
-  "intro": "两条规则分别从 P 推出 Q、从 Q 推出 R。局部假设 hp 暂时提供了 P 的证据。请把这两步推理合成一条规则，让它能接受任意一份 P 的证明。",
-  "objective": "证明从第一条规则的前提可以推出第二条规则的结论。",
-  "example": "fun hp => g (f hp)",
-  "context": "(P Q R : Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "蕴含的传递性",
+    "formula": "(P → Q) → (Q → R) → (P → R)",
+    "definition": "蕴含关系具有传递性。若 f 证明 P → Q，g 证明 Q → R，则 fun hp => g (f hp) 证明 P → R。这是函数复合在命题上的实例。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "f",
-      "type": "P → Q",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "g",
-      "type": "Q → R",
-      "role": "given"
-    },
-    {
-      "id": "s2",
-      "term": "hp",
-      "type": "P",
-      "role": "local"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "P → R"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(A B C : Prop)",
+      "taskId": "1",
+      "intro": "两条规则分别从 P 推出 Q、从 Q 推出 R。局部假设 hp 暂时提供了 P 的证据。请把这两步推理合成一条规则，让它能接受任意一份 P 的证明。",
+      "objective": "证明从第一条规则的前提可以推出第二条规则的结论。",
+      "example": "fun hp => g (f hp)",
+      "context": "(P Q R : Prop)",
       "inputs": [
         {
           "id": "s0",
           "term": "f",
-          "type": "A → B",
+          "type": "P → Q",
           "role": "given"
         },
         {
           "id": "s1",
           "term": "g",
-          "type": "B → C",
+          "type": "Q → R",
           "role": "given"
         },
         {
           "id": "s2",
-          "term": "ha",
-          "type": "A",
+          "term": "hp",
+          "type": "P",
           "role": "local"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "A → C"
+          "type": "P → R"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B C : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "f",
+              "type": "A → B",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "g",
+              "type": "B → C",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "ha",
+              "type": "A",
+              "role": "local"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "A → C"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind2"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          },
+          {
+            "kind": "app",
+            "id": "p1"
+          },
+          {
+            "kind": "bind2",
+            "id": "p2"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s2",
+          "p1.0": "s1",
+          "p1.1": "p0",
+          "p2.0": "p1",
+          "t0.0": "p2"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "第一条规则的结论正好是第二条规则的前提。",
+        "从局部假设出发，依次应用两条规则，再用抽象元件把整段推理变成蕴含的证明。"
+      ],
+      "outro": "先暂时假设前提，再推出结论，最后抽象掉假设。这条线路证明了蕴含的传递性。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "P",
+            "description": "假设"
+          },
+          {
+            "icon": "prop",
+            "label": "Q",
+            "description": "中间结论"
+          },
+          {
+            "icon": "prop",
+            "label": "R",
+            "description": "结论"
+          }
+        ],
+        "links": [
+          "f",
+          "g"
+        ],
+        "caption": "把两次推理合在一起，就得到从 P 到 R 的规则。"
+      },
+      "introPages": [
+        {
+          "title": "证明一条规则",
+          "icon": "bind",
+          "formula": "P → R",
+          "caption": "给你任意一份 P 的证明，你都能交出 R 的证明。",
+          "body": "构造蕴含证明时，可以暂时假设 P 成立，用局部变量 hp 代表它的证明。推出 R 后，再用「抽象 hp」把这段推理变成可以接受任意 P 证据的函数。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "app",
-      "bind2"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "app",
-        "id": "p0"
-      },
-      {
-        "kind": "app",
-        "id": "p1"
-      },
-      {
-        "kind": "bind2",
-        "id": "p2"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "p0.1": "s2",
-      "p1.0": "s1",
-      "p1.1": "p0",
-      "p2.0": "p1",
-      "t0.0": "p2"
-    },
-    "uid": 3,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "第一条规则的结论正好是第二条规则的前提。",
-    "从局部假设出发，依次应用两条规则，再用抽象元件把整段推理变成蕴含的证明。"
-  ],
-  "outro": "先暂时假设前提，再推出结论，最后抽象掉假设。这条线路证明了蕴含的传递性。",
-  "encyclopedia": {
-    "title": "蕴含的传递性",
-    "formula": "(P → Q) → (Q → R) → (P → R)",
-    "definition": "蕴含关系具有传递性。若 f 证明 P → Q，g 证明 Q → R，则 fun hp => g (f hp) 证明 P → R。这是函数复合在命题上的实例。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "prop",
-        "label": "P",
-        "description": "假设"
-      },
-      {
-        "icon": "prop",
-        "label": "Q",
-        "description": "中间结论"
-      },
-      {
-        "icon": "prop",
-        "label": "R",
-        "description": "结论"
-      }
-    ],
-    "links": [
-      "f",
-      "g"
-    ],
-    "caption": "把两次推理合在一起，就得到从 P 到 R 的规则。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "证明一条规则",
-      "icon": "bind",
-      "formula": "P → R",
-      "caption": "给你任意一份 P 的证明，你都能交出 R 的证明。",
-      "body": "构造蕴含证明时，可以暂时假设 P 成立，用局部变量 hp 代表它的证明。推出 R 后，再用「抽象 hp」把这段推理变成可以接受任意 P 证据的函数。"
     }
   ]
 }

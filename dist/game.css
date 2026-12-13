@@ -696,7 +696,7 @@ textarea{height:144px;font-family:var(--mono)}
 
 :root{--dev-fg:#602799;--dev-bg:#f1e8ff;--dev-edge:#8754bf}
 :root[data-theme=night]{--dev-fg:#ecd9ff;--dev-bg:#37234f;--dev-edge:#bc8bf1}
-:root .play-dialog .dev-control,[data-developer] .volume-btn,
+:root .game .play-dock .task-controls .dev-control,:root .play-dialog .dev-control,[data-developer] .volume-btn,
 .progress-options label{
   color:var(--dev-fg);background:var(--dev-bg);border:1.5px dashed var(--dev-edge);
   border-radius:11px;box-shadow:0 2px 0 var(--dev-edge)
@@ -708,3 +708,29 @@ textarea{height:144px;font-family:var(--mono)}
 .progress-options input{accent-color:var(--dev-edge)}
 .all-configs{display:inline-flex;align-items:center;text-decoration:none;margin-top:12px}
 .settings-links button:only-child{grid-column:1/-1}
+
+/* The map shows progress only. Task navigation stays on the workbench. */
+.maprow .task-marks{display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}
+.task-marks i{width:19px;height:19px;display:grid;place-items:center;border-radius:50%}
+.task-marks .ready{border:2px dashed currentColor;background:transparent}
+.task-marks .done{background:#168452;color:white}
+.task-marks .done svg{stroke-width:3}
+.task-controls{display:flex;align-items:stretch;flex:none}
+.game .play-desk .play-console .task-controls{margin-left:auto}
+.game .play-console .task-controls .task-back{min-width:46px;width:46px;padding:0;border-radius:14px 0 0 14px;background:var(--play-panel);color:var(--play-ink)}
+.game .play-console .task-controls .task-back+.run-go{border-radius:0 14px 14px 0;margin-left:-1px}
+.game .play-phone .task-controls:has(.task-back) .run-go{padding-inline:8px}
+@media(max-width:760px){
+  .game .play-phone .task-controls:has(.task-back) span{display:none}
+}
+:is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,.wb-strip-head b,[role=heading],button),
+:is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.maprow,[role=heading],button) *{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+:root .game .play-console .task-controls .task-skip{min-width:44px;width:44px;padding:0;margin-left:-1px;border-radius:0 14px 14px 0}
+:root .game .play-console .task-controls .run-go:has(+.task-skip){border-top-right-radius:0;border-bottom-right-radius:0}
+@media(max-width:460px){
+  .play-phone .choice [data-do=inspect]{display:none}
+  .game .play-phone .wb-rail:has(#selection:not(:empty)){gap:5px;padding-inline:7px}
+  .game .play-phone .wb-rail:has(#selection:not(:empty)) :is(.mobile-key,.run-go){width:44px;min-width:44px;padding-inline:0}
+}

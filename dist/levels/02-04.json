@@ -1,136 +1,141 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "02-04",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 2,
     "title": "函数与证明"
   },
   "title": "肯定前件",
-  "intro": "hp 证明了 P，h 则说明只要 P 成立就能推出 Q。把这条推理看作一次函数应用，找出哪个输入提供规则，哪个输入满足规则的前提。",
-  "objective": "用给定的蕴含和前提的证明，证明结论。",
-  "example": "h hp : Q",
-  "context": "(P Q : Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "肯定前件",
+    "formula": "hp : P　　h : P → Q　　h hp : Q",
+    "definition": "肯定前件是从 P 和 P → Q 推出 Q 的推理规则，也称蕴含消去。在命题即类型的解释下，它对应函数应用。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "hp",
-      "type": "P",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "h",
-      "type": "P → Q",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "Q"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(A B : Prop)",
+      "taskId": "1",
+      "intro": "hp 证明了 P，h 则说明只要 P 成立就能推出 Q。把这条推理看作一次函数应用，找出哪个输入提供规则，哪个输入满足规则的前提。",
+      "objective": "用给定的蕴含和前提的证明，证明结论。",
+      "example": "h hp : Q",
+      "context": "(P Q : Prop)",
       "inputs": [
         {
           "id": "s0",
-          "term": "ha",
-          "type": "A",
+          "term": "hp",
+          "type": "P",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "k",
-          "type": "A → B",
+          "term": "h",
+          "type": "P → Q",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "B"
+          "type": "Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "ha",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "k",
+              "type": "A → B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "B"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "蕴含的证明可以当作函数，接收前提的证明。",
+        "把蕴含的证明接到函数口，前提的证明接到参数口，再输出到目标。"
+      ],
+      "outro": "蕴含式的证明也可以应用。只要给它前提的证明，就能得到结论的证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "proof",
+            "label": "hp",
+            "description": "前提证据"
+          },
+          {
+            "icon": "app",
+            "label": "P → Q",
+            "description": "推理规则"
+          },
+          {
+            "icon": "proof",
+            "label": "Q",
+            "description": "待证命题"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "P 的证据可以作为规则的参数。"
+      },
+      "introPages": [
+        {
+          "title": "箭头也能表示“如果……那么……”",
+          "icon": "proof",
+          "formula": "h : P → Q       hp : P",
+          "caption": "h 接受 P 的证据，返回 Q 的证据。",
+          "body": "把 P 理解成「是正方形」，Q 理解成「是长方形」。知道正方形一定是长方形，再知道某个图形是正方形，就可以推出它是长方形。这条推理规则叫肯定前件。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "app"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "app",
-        "id": "p0"
-      }
-    ],
-    "links": {
-      "p0.0": "s1",
-      "p0.1": "s0",
-      "t0.0": "p0"
-    },
-    "uid": 1,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "蕴含的证明可以当作函数，接收前提的证明。",
-    "把蕴含的证明接到函数口，前提的证明接到参数口，再输出到目标。"
-  ],
-  "outro": "蕴含式的证明也可以应用。只要给它前提的证明，就能得到结论的证明。",
-  "encyclopedia": {
-    "title": "肯定前件",
-    "formula": "hp : P　　h : P → Q　　h hp : Q",
-    "definition": "肯定前件是从 P 和 P → Q 推出 Q 的推理规则，也称蕴含消去。在命题即类型的解释下，它对应函数应用。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "proof",
-        "label": "hp",
-        "description": "前提证据"
-      },
-      {
-        "icon": "app",
-        "label": "P → Q",
-        "description": "推理规则"
-      },
-      {
-        "icon": "proof",
-        "label": "Q",
-        "description": "待证命题"
-      }
-    ],
-    "links": [
-      "→",
-      "→"
-    ],
-    "caption": "P 的证据可以作为规则的参数。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "箭头也能表示“如果……那么……”",
-      "icon": "proof",
-      "formula": "h : P → Q       hp : P",
-      "caption": "h 接受 P 的证据，返回 Q 的证据。",
-      "body": "把 P 理解成「是正方形」，Q 理解成「是长方形」。知道正方形一定是长方形，再知道某个图形是正方形，就可以推出它是长方形。这条推理规则叫肯定前件。"
     }
   ]
 }

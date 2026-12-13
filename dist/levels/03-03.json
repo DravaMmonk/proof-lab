@@ -1,142 +1,147 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "03-03",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 3,
     "title": "逻辑构造"
   },
   "title": "交换合取",
-  "intro": "假设有人交给你一份 P ∧ Q 的证明。请构造一个转换函数，接收这样的证明并返回一份顺序相反的合取证明。局部 h 代表收到的证据。",
-  "objective": "证明交换合取的左右两项后，合取仍然成立。",
-  "example": "(P ∧ Q) → (Q ∧ P)",
-  "context": "(P Q : Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "合取交换律",
+    "formula": "(P ∧ Q) ↔ (Q ∧ P)",
+    "definition": "合取的两个分量可以交换而保持逻辑等价。双向蕴含的两个方向分别由投影和重新配对构造。逻辑等价不要求两个表达式在语法上相同。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "h",
-      "type": "P ∧ Q",
-      "role": "local"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "P ∧ Q → Q ∧ P"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(A B : Prop)",
+      "taskId": "1",
+      "intro": "假设有人交给你一份 P ∧ Q 的证明。请构造一个转换函数，接收这样的证明并返回一份顺序相反的合取证明。局部 h 代表收到的证据。",
+      "objective": "证明交换合取的左右两项后，合取仍然成立。",
+      "example": "(P ∧ Q) → (Q ∧ P)",
+      "context": "(P Q : Prop)",
       "inputs": [
         {
           "id": "s0",
           "term": "h",
-          "type": "A ∧ B",
+          "type": "P ∧ Q",
           "role": "local"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "A ∧ B → B ∧ A"
+          "type": "P ∧ Q → Q ∧ P"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "A ∧ B",
+              "role": "local"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "A ∧ B → B ∧ A"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "left",
+          "right",
+          "pair",
+          "bind0"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "left",
+            "id": "p0"
+          },
+          {
+            "kind": "right",
+            "id": "p1"
+          },
+          {
+            "kind": "pair",
+            "id": "p2"
+          },
+          {
+            "kind": "bind0",
+            "id": "p3"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s0",
+          "p2.0": "p1",
+          "p2.1": "p0",
+          "p3.0": "p2",
+          "t0.0": "p3"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "先拆开合取，再按相反顺序合并。",
+        "将「取右」的输出作为左证据，将「取左」的输出作为右证据。把合取引入的结果接入抽象元件。"
+      ],
+      "outro": "你先拆开合取，再交换两份证据并重新组合。最后一次抽象让这个构造适用于任意给定的合取证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "P ∧ Q",
+            "description": "输入"
+          },
+          {
+            "icon": "symm",
+            "label": "交换",
+            "description": "左右分量"
+          },
+          {
+            "icon": "pair",
+            "label": "Q ∧ P",
+            "description": "输出"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "要交换的是合取中两份证据的位置。"
+      },
+      "introPages": [
+        {
+          "title": "找出函数的输入与输出",
+          "icon": "pair",
+          "formula": "(P ∧ Q) → (Q ∧ P)",
+          "caption": "最外层的箭头把目标分成两部分。",
+          "body": "给定左边的证明 h，先用取左、取右分别得到两个分量。重新组成右边所需的证据后，还要把 h 绑定为参数，才能得到对任意输入都有效的规则。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "left",
-      "right",
-      "pair",
-      "bind0"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "left",
-        "id": "p0"
-      },
-      {
-        "kind": "right",
-        "id": "p1"
-      },
-      {
-        "kind": "pair",
-        "id": "p2"
-      },
-      {
-        "kind": "bind0",
-        "id": "p3"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "p1.0": "s0",
-      "p2.0": "p1",
-      "p2.1": "p0",
-      "p3.0": "p2",
-      "t0.0": "p3"
-    },
-    "uid": 4,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "先拆开合取，再按相反顺序合并。",
-    "将「取右」的输出作为左证据，将「取左」的输出作为右证据。把合取引入的结果接入抽象元件。"
-  ],
-  "outro": "你先拆开合取，再交换两份证据并重新组合。最后一次抽象让这个构造适用于任意给定的合取证明。",
-  "encyclopedia": {
-    "title": "合取交换律",
-    "formula": "(P ∧ Q) ↔ (Q ∧ P)",
-    "definition": "合取的两个分量可以交换而保持逻辑等价。双向蕴含的两个方向分别由投影和重新配对构造。逻辑等价不要求两个表达式在语法上相同。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "pair",
-        "label": "P ∧ Q",
-        "description": "输入"
-      },
-      {
-        "icon": "symm",
-        "label": "交换",
-        "description": "左右分量"
-      },
-      {
-        "icon": "pair",
-        "label": "Q ∧ P",
-        "description": "输出"
-      }
-    ],
-    "links": [
-      "→",
-      "→"
-    ],
-    "caption": "要交换的是合取中两份证据的位置。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "找出函数的输入与输出",
-      "icon": "pair",
-      "formula": "(P ∧ Q) → (Q ∧ P)",
-      "caption": "最外层的箭头把目标分成两部分。",
-      "body": "给定左边的证明 h，先用取左、取右分别得到两个分量。重新组成右边所需的证据后，还要把 h 绑定为参数，才能得到对任意输入都有效的规则。"
     }
   ]
 }

@@ -1,141 +1,146 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "04-04",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 4,
     "title": "量词与等式"
   },
   "title": "反转等式",
-  "intro": "等式的对称性允许交换两端。比如有了 2 + 1 = 3 的证明，就能推出 3 = 2 + 1。对称性元件接收的是整份等式证明。本关中，x 和 y 代表对象，h 则是关于它们的证明。",
-  "objective": "由已知等式证明交换两端后的等式。",
-  "example": "Eq.symm h : y = x",
-  "context": "",
-  "inputs": [
+  "encyclopedia": {
+    "title": "等式对称性",
+    "formula": "Eq.symm h : y = x",
+    "definition": "若 h : x = y，则对称性给出 y = x 的证明。对称性允许交换关系的两个参数，是等价关系的性质之一。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "x",
-      "type": "Nat",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "y",
-      "type": "Nat",
-      "role": "given"
-    },
-    {
-      "id": "s2",
-      "term": "h",
-      "type": "x = y",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "y = x"
-    }
-  ],
-  "additionalCases": [
-    {
+      "taskId": "1",
+      "intro": "等式的对称性允许交换两端。比如有了 2 + 1 = 3 的证明，就能推出 3 = 2 + 1。对称性元件接收的是整份等式证明。本关中，x 和 y 代表对象，h 则是关于它们的证明。",
+      "objective": "由已知等式证明交换两端后的等式。",
+      "example": "Eq.symm h : y = x",
       "context": "",
       "inputs": [
         {
           "id": "s0",
-          "term": "a",
-          "type": "Bool",
+          "term": "x",
+          "type": "Nat",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "b",
-          "type": "Bool",
+          "term": "y",
+          "type": "Nat",
           "role": "given"
         },
         {
           "id": "s2",
           "term": "h",
-          "type": "a = b",
+          "type": "x = y",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "b = a"
+          "type": "y = x"
         }
-      ]
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "a",
+              "type": "Bool",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "b",
+              "type": "Bool",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "h",
+              "type": "a = b",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "b = a"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "symm"
+        ],
+        "recommended": [
+          "refl",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "symm",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "目标等式的两端与已知等式的两端顺序相反。",
+        "把已知的等式证明交给「对称性」，再接到目标。"
+      ],
+      "outro": "对称性交换等式的左右两端。你改变了证明可以使用的方向。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "x = y",
+            "description": "已知"
+          },
+          {
+            "icon": "symm",
+            "label": "对称性",
+            "description": "交换两端"
+          },
+          {
+            "icon": "prop",
+            "label": "y = x",
+            "description": "目标"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "改变等式的方向，两个对象保持不变。"
+      }
     }
-  ],
-  "components": {
-    "unlock": [
-      "symm"
-    ],
-    "recommended": [
-      "refl",
-      "symm"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "symm",
-        "id": "p0"
-      }
-    ],
-    "links": {
-      "p0.0": "s2",
-      "t0.0": "p0"
-    },
-    "uid": 1,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "目标等式的两端与已知等式的两端顺序相反。",
-    "把已知的等式证明交给「对称性」，再接到目标。"
-  ],
-  "outro": "对称性交换等式的左右两端。你改变了证明可以使用的方向。",
-  "encyclopedia": {
-    "title": "等式对称性",
-    "formula": "Eq.symm h : y = x",
-    "definition": "若 h : x = y，则对称性给出 y = x 的证明。对称性允许交换关系的两个参数，是等价关系的性质之一。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "prop",
-        "label": "x = y",
-        "description": "已知"
-      },
-      {
-        "icon": "symm",
-        "label": "对称性",
-        "description": "交换两端"
-      },
-      {
-        "icon": "prop",
-        "label": "y = x",
-        "description": "目标"
-      }
-    ],
-    "links": [
-      "→",
-      "→"
-    ],
-    "caption": "改变等式的方向，两个对象保持不变。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  }
+  ]
 }

@@ -1,76 +1,51 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "01-03",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 1,
     "title": "项与类型"
   },
   "title": "命题与证据",
-  "intro": "分别观察命题 P、证明 h 和布尔值 true。给每一项找到冒号右边的类型，再接到对应的目标。",
-  "objective": "分别为命题、证明和布尔值匹配类型。",
-  "example": "h : P",
-  "context": "",
-  "inputs": [
+  "encyclopedia": {
+    "title": "命题与证明",
+    "formula": "P : Prop　　h : P",
+    "definition": "在 Lean 中，Prop 是命题所在的宇宙。命题 P 的证明是类型为 P 的项。布尔常量 true 具有类型 Bool，命题 True 则具有类型 Prop。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "P",
-      "type": "Prop",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "true",
-      "type": "Bool",
-      "role": "constant"
-    },
-    {
-      "id": "s2",
-      "term": "h",
-      "type": "P",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "P"
-    },
-    {
-      "id": "t1",
-      "type": "Prop"
-    },
-    {
-      "id": "t2",
-      "type": "Bool"
-    }
-  ],
-  "additionalCases": [
-    {
+      "taskId": "1",
+      "intro": "分别观察命题 P、证明 h 和布尔值 true。给每一项找到冒号右边的类型，再接到对应的目标。",
+      "objective": "分别为命题、证明和布尔值匹配类型。",
+      "example": "h : P",
       "context": "",
       "inputs": [
         {
           "id": "s0",
-          "term": "Q",
+          "term": "P",
           "type": "Prop",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "false",
+          "term": "true",
           "type": "Bool",
           "role": "constant"
         },
         {
           "id": "s2",
-          "term": "k",
-          "type": "Q",
+          "term": "h",
+          "type": "P",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Q"
+          "type": "P"
         },
         {
           "id": "t1",
@@ -80,85 +55,115 @@
           "id": "t2",
           "type": "Bool"
         }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Q",
+              "type": "Prop",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "false",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "k",
+              "type": "Q",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Q"
+            },
+            {
+              "id": "t1",
+              "type": "Prop"
+            },
+            {
+              "id": "t2",
+              "type": "Bool"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": []
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [],
+        "links": {
+          "t0.0": "s2",
+          "t1.0": "s0",
+          "t2.0": "s1"
+        },
+        "uid": 0,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "judgment",
+        "layout": "auto"
+      },
+      "hints": [
+        "命题属于 Prop，证明则以它所证明的命题为类型。",
+        "证明接到对应命题，命题接到 Prop，布尔值接到 Bool。"
+      ],
+      "outro": "命题描述要证明的内容，证明提供证据。h : P 和 P : Prop 回答的是两个不同的问题。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "proof",
+            "label": "h",
+            "description": "证明"
+          },
+          {
+            "icon": "prop",
+            "label": "P",
+            "description": "命题"
+          },
+          {
+            "icon": "type",
+            "label": "Prop",
+            "description": "命题宇宙"
+          }
+        ],
+        "links": [
+          ":",
+          ":"
+        ],
+        "caption": "h 是 P 的证据，P 本身也是一个项。"
+      },
+      "introPages": [
+        {
+          "title": "陈述和证明有什么区别？",
+          "icon": "prop",
+          "formula": "P : Prop       h : P",
+          "caption": "P 是要证明的事，h 是它的证据。",
+          "body": "例如，把「2 等于 2」记作 P。它是一句可以证明的陈述，叫作命题，属于 Prop。给出一份证明 h 时，我们就写 h : P。"
+        },
+        {
+          "title": "真假值用在哪里？",
+          "icon": "bool",
+          "formula": "true : Bool     false : Bool",
+          "caption": "Bool 有两个值，分别表示真和假。",
+          "body": "程序判断一个数是否为偶数时，可以返回 true。数学上说「这个数是偶数」则提出了一个命题。要证明这个命题，需要能说明它成立的证据。"
+        }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": []
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [],
-    "links": {
-      "t0.0": "s2",
-      "t1.0": "s0",
-      "t2.0": "s1"
-    },
-    "uid": 0,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "judgment",
-    "layout": "auto"
-  },
-  "hints": [
-    "命题属于 Prop，证明则以它所证明的命题为类型。",
-    "证明接到对应命题，命题接到 Prop，布尔值接到 Bool。"
-  ],
-  "outro": "命题描述要证明的内容，证明提供证据。h : P 和 P : Prop 回答的是两个不同的问题。",
-  "encyclopedia": {
-    "title": "命题与证明",
-    "formula": "P : Prop　　h : P",
-    "definition": "在 Lean 中，Prop 是命题所在的宇宙。命题 P 的证明是类型为 P 的项。布尔常量 true 具有类型 Bool，命题 True 则具有类型 Prop。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "proof",
-        "label": "h",
-        "description": "证明"
-      },
-      {
-        "icon": "prop",
-        "label": "P",
-        "description": "命题"
-      },
-      {
-        "icon": "type",
-        "label": "Prop",
-        "description": "命题宇宙"
-      }
-    ],
-    "links": [
-      ":",
-      ":"
-    ],
-    "caption": "h 是 P 的证据，P 本身也是一个项。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "陈述和证明有什么区别？",
-      "icon": "prop",
-      "formula": "P : Prop       h : P",
-      "caption": "P 是要证明的事，h 是它的证据。",
-      "body": "例如，把「2 等于 2」记作 P。它是一句可以证明的陈述，叫作命题，属于 Prop。给出一份证明 h 时，我们就写 h : P。"
-    },
-    {
-      "title": "真假值用在哪里？",
-      "icon": "bool",
-      "formula": "true : Bool     false : Bool",
-      "caption": "Bool 有两个值，分别表示真和假。",
-      "body": "程序判断一个数是否为偶数时，可以返回 true。数学上说「这个数是偶数」则提出了一个命题。要证明这个命题，需要能说明它成立的证据。"
     }
   ]
 }

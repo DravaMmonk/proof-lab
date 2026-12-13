@@ -4,8 +4,8 @@ export const parts = {
   pair: ['合取引入','mint','join',['左证据','右证据'],'分别证明 P 和 Q，就能组成 P ∧ Q 的证明。顺序会影响类型。','And.intro hp hq'],
   left: ['取左','sky','left',['合取'],'从 P ∧ Q 的证明里取出 P 的证明。','And.left h'],
   right: ['取右','lilac','right',['合取'],'从 P ∧ Q 的证明里取出 Q 的证明。','And.right h'],
-  inl: ['左引入','gold','left',['左证据'],'用 P 的证明构造 P ∨ Q 的证明。另一侧命题由目标给出。','Or.inl hp'],
-  inr: ['右引入','berry','right',['右证据'],'用 Q 的证明构造 P ∨ Q 的证明。另一侧命题由目标给出。','Or.inr hq'],
+  inl: ['左引入','gold','left',['左证据'],'用 P 的证明构造 P ∨ Q 的证明。先留出 ?Q，接线后由接收端推断右侧命题。','Or.inl hp'],
+  inr: ['右引入','berry','right',['右证据'],'用 Q 的证明构造 P ∨ Q 的证明。先留出 ?P，接线后由接收端推断左侧命题。','Or.inr hq'],
   refl: ['自反性','lilac','eq',['项'],'同一个项与它自身相等。给出 x，得到 x = x 的证明。','Eq.refl x'],
   symm: ['对称性','sky','swap',['等式'],'把 x = y 的证明反转为 y = x 的证明。','Eq.symm h'],
   trans: ['传递性','mint','chain',['第一式','第二式'],'第一式的右端要与第二式的左端一致。由 x = y 和 y = z 得到 x = z。','Eq.trans h₁ h₂'],
@@ -35,10 +35,22 @@ export function inventory(lessons,lesson,unlocked){
 
 // Each JSON file contains a complete puzzle. The manifest only decides play order.
 export function compile(config){
+  const {tasks:defs,version,...common}=config
+  const entries=version===1?[{taskId:'1'}]:defs
+  if(![1,2].includes(version)||!Array.isArray(entries)||!entries.length)throw Error('无效的任务配置 '+common.id)
+  const seen=new Set()
+  const tasks=entries.map(def=>{
+    if(!/^[a-zA-Z0-9_-]+$/.test(def.taskId||'')||seen.has(def.taskId))throw Error('无效或重复的任务编号 '+common.id)
+    seen.add(def.taskId)
+    return {...compileTask({...def,...common}),taskId:def.taskId}
+  })
+  return {...tasks[0],config,tasks,unlock:[...new Set(tasks.flatMap(t=>t.unlock))]}
+}
+function compileTask(config){
   const {id,chapter,components,initialBoard,presentation}=config
   const fail=msg=>{throw Error(id+' · '+msg)}
-  if(config.version!==1||!/^[\w-]+$/.test(id)||!chapter?.title)fail('无效的关卡标识')
-  for(const field of ['title','intro','objective','outro']){
+  if(!/^[\w-]+$/.test(id)||!chapter?.title)fail('无效的关卡标识')
+  for(const field of ['title','objective','outro']){
     if(!config[field]?.trim())fail('缺少 '+field)
   }
   const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context})=>{
@@ -72,7 +84,7 @@ export function compile(config){
   const restriction=rules.length?'本关'+rules.join('，')+'。':''
   return {config,id,chapter,presentation,cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
     tray:canAdd?recommended.filter(k=>tools.includes(k)):[],deletable:canDelete,
-    name:config.title,task:config.objective,text:config.intro,formula:config.example||'',
+    name:config.title,task:config.objective,text:config.intro||'',formula:config.example||'',
     hints:config.hints||[],outro:config.outro}
 }
 export function course(configs){

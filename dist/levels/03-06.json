@@ -1,142 +1,147 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "03-06",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 3,
     "title": "逻辑构造"
   },
   "title": "拆开再应用",
-  "intro": "局部假设 h 把一份证据和一条推理规则装在一起。请把它们分别取出，用规则处理证据，再把整段推理封装成目标要求的函数。",
-  "objective": "证明只要前提和推理规则同时成立，结论就成立。",
-  "example": "(P ∧ (P → Q)) → Q",
-  "context": "(P Q : Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "蕴含引入",
+    "formula": "fun (h : P) => t",
+    "definition": "若在假设 h : P 下可推出 t : Q，则解除该假设后可推出 P → Q。对应的证明项是函数抽象，原来的假设成为函数的绑定参数。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "h",
-      "type": "P ∧ (P → Q)",
-      "role": "local"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "P ∧ (P → Q) → Q"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(A B : Prop)",
+      "taskId": "1",
+      "intro": "局部假设 h 把一份证据和一条推理规则装在一起。请把它们分别取出，用规则处理证据，再把整段推理封装成目标要求的函数。",
+      "objective": "证明只要前提和推理规则同时成立，结论就成立。",
+      "example": "(P ∧ (P → Q)) → Q",
+      "context": "(P Q : Prop)",
       "inputs": [
         {
           "id": "s0",
           "term": "h",
-          "type": "A ∧ (A → B)",
+          "type": "P ∧ (P → Q)",
           "role": "local"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "A ∧ (A → B) → B"
+          "type": "P ∧ (P → Q) → Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "A ∧ (A → B)",
+              "role": "local"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "A ∧ (A → B) → B"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "left",
+          "right",
+          "app",
+          "bind0"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "right",
+            "id": "p0"
+          },
+          {
+            "kind": "left",
+            "id": "p1"
+          },
+          {
+            "kind": "app",
+            "id": "p2"
+          },
+          {
+            "kind": "bind0",
+            "id": "p3"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s0",
+          "p2.0": "p0",
+          "p2.1": "p1",
+          "p3.0": "p2",
+          "t0.0": "p3"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "合取右侧的规则恰好需要左侧的证据。",
+        "将「取右」的输出接到函数口，「取左」的输出接到参数口，再抽象应用结果。"
+      ],
+      "outro": "合取中的一个分量可以是函数，另一个分量可以是参数。拆开它们，就能直接应用并得到结论。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "proof",
+            "label": "P",
+            "description": "前提"
+          },
+          {
+            "icon": "app",
+            "label": "P → Q",
+            "description": "规则"
+          },
+          {
+            "icon": "proof",
+            "label": "Q",
+            "description": "结论"
+          }
+        ],
+        "links": [
+          "+",
+          "→"
+        ],
+        "caption": "前提和规则可以来自同一份合取证明。"
+      },
+      "introPages": [
+        {
+          "title": "合取也能装进一条规则",
+          "icon": "pair",
+          "formula": "(P ∧ (P → Q)) → Q",
+          "caption": "外侧箭头表示本关要构造的函数。",
+          "body": "括号里的 P → Q 可以像其他命题一样，成为合取的一部分。取出这一部分会得到一个函数。它需要的输入恰好是另一部分提供的证据。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [],
-    "recommended": [
-      "left",
-      "right",
-      "app",
-      "bind0"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "right",
-        "id": "p0"
-      },
-      {
-        "kind": "left",
-        "id": "p1"
-      },
-      {
-        "kind": "app",
-        "id": "p2"
-      },
-      {
-        "kind": "bind0",
-        "id": "p3"
-      }
-    ],
-    "links": {
-      "p0.0": "s0",
-      "p1.0": "s0",
-      "p2.0": "p0",
-      "p2.1": "p1",
-      "p3.0": "p2",
-      "t0.0": "p3"
-    },
-    "uid": 4,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "合取右侧的规则恰好需要左侧的证据。",
-    "将「取右」的输出接到函数口，「取左」的输出接到参数口，再抽象应用结果。"
-  ],
-  "outro": "合取中的一个分量可以是函数，另一个分量可以是参数。拆开它们，就能直接应用并得到结论。",
-  "encyclopedia": {
-    "title": "蕴含引入",
-    "formula": "fun (h : P) => t",
-    "definition": "若在假设 h : P 下可推出 t : Q，则解除该假设后可推出 P → Q。对应的证明项是函数抽象，原来的假设成为函数的绑定参数。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "proof",
-        "label": "P",
-        "description": "前提"
-      },
-      {
-        "icon": "app",
-        "label": "P → Q",
-        "description": "规则"
-      },
-      {
-        "icon": "proof",
-        "label": "Q",
-        "description": "结论"
-      }
-    ],
-    "links": [
-      "+",
-      "→"
-    ],
-    "caption": "前提和规则可以来自同一份合取证明。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "合取也能装进一条规则",
-      "icon": "pair",
-      "formula": "(P ∧ (P → Q)) → Q",
-      "caption": "外侧箭头表示本关要构造的函数。",
-      "body": "括号里的 P → Q 可以像其他命题一样，成为合取的一部分。取出这一部分会得到一个函数。它需要的输入恰好是另一部分提供的证据。"
     }
   ]
 }

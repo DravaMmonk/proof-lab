@@ -1,150 +1,155 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "04-02",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
   "chapter": {
     "id": 4,
     "title": "量词与等式"
   },
   "title": "给出见证",
-  "intro": "你有两个候选自然数，但只有一份关于特定数的证明。要说明至少有一个数满足 P，请把一个候选值和确实属于它的证据配成一对。",
-  "objective": "证明至少有一个对象满足给定性质。",
-  "example": "Exists.intro n hn",
-  "context": "(P : Nat → Prop)",
-  "inputs": [
+  "encyclopedia": {
+    "title": "存在量词",
+    "formula": "Exists.intro a ha : ∃ x : A, P x",
+    "definition": "存在命题断言某个元素满足给定谓词。存在引入规则需要见证 a : A 和证明 ha : P a。证据的类型依赖于所选见证。"
+  },
+  "tasks": [
     {
-      "id": "s0",
-      "term": "m",
-      "type": "Nat",
-      "role": "given"
-    },
-    {
-      "id": "s1",
-      "term": "n",
-      "type": "Nat",
-      "role": "given"
-    },
-    {
-      "id": "s2",
-      "term": "hn",
-      "type": "P n",
-      "role": "given"
-    }
-  ],
-  "outputs": [
-    {
-      "id": "t0",
-      "type": "∃ x : Nat, P x"
-    }
-  ],
-  "additionalCases": [
-    {
-      "context": "(P : Bool → Prop)",
+      "taskId": "1",
+      "intro": "你有两个候选自然数，但只有一份关于特定数的证明。要说明至少有一个数满足 P，请把一个候选值和确实属于它的证据配成一对。",
+      "objective": "证明至少有一个对象满足给定性质。",
+      "example": "Exists.intro n hn",
+      "context": "(P : Nat → Prop)",
       "inputs": [
         {
           "id": "s0",
-          "term": "a",
-          "type": "Bool",
+          "term": "m",
+          "type": "Nat",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "b",
-          "type": "Bool",
+          "term": "n",
+          "type": "Nat",
           "role": "given"
         },
         {
           "id": "s2",
-          "term": "hb",
-          "type": "P b",
+          "term": "hn",
+          "type": "P n",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "∃ x : Bool, P x"
+          "type": "∃ x : Nat, P x"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(P : Bool → Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "a",
+              "type": "Bool",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "b",
+              "type": "Bool",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "hb",
+              "type": "P b",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∃ x : Bool, P x"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "witness"
+        ],
+        "recommended": [
+          "witness"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "witness",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "查看已有证明针对的是哪个候选对象。",
+        "把该对象接到「存在引入」的见证口，把关于它的证明接到证据口。"
+      ],
+      "outro": "存在性的证明同时给出见证和证据。你选了哪个见证，就要证明条件对它成立。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "n",
+            "description": "见证"
+          },
+          {
+            "icon": "proof",
+            "label": "P n",
+            "description": "对应证据"
+          },
+          {
+            "icon": "witness",
+            "label": "∃ x, P x",
+            "description": "存在命题"
+          }
+        ],
+        "links": [
+          "+",
+          "→"
+        ],
+        "caption": "见证和证据必须指向同一个对象。"
+      },
+      "introPages": [
+        {
+          "title": "怎样证明“存在”？",
+          "icon": "witness",
+          "formula": "∃ x : Nat, P x",
+          "caption": "至少有一个自然数 x 满足 P。",
+          "body": "例如，要证明存在一个偶数，可以选出 4，并说明 4 等于 2 加 2。选出的 4 叫见证。证明 6 是偶数虽然也正确，却不能用作 4 的证据。"
         }
       ]
-    }
-  ],
-  "components": {
-    "unlock": [
-      "witness"
-    ],
-    "recommended": [
-      "witness"
-    ]
-  },
-  "initialBoard": {
-    "nodes": [],
-    "links": {},
-    "pos": {},
-    "uid": 0
-  },
-  "referenceAnswer": {
-    "nodes": [
-      {
-        "kind": "witness",
-        "id": "p0"
-      }
-    ],
-    "links": {
-      "p0.0": "s1",
-      "p0.1": "s2",
-      "t0.0": "p0"
-    },
-    "uid": 1,
-    "pos": {}
-  },
-  "presentation": {
-    "mode": "proof",
-    "layout": "auto"
-  },
-  "hints": [
-    "查看已有证明针对的是哪个候选对象。",
-    "把该对象接到「存在引入」的见证口，把关于它的证明接到证据口。"
-  ],
-  "outro": "存在性的证明同时给出见证和证据。你选了哪个见证，就要证明条件对它成立。",
-  "encyclopedia": {
-    "title": "存在量词",
-    "formula": "Exists.intro a ha : ∃ x : A, P x",
-    "definition": "存在命题断言某个元素满足给定谓词。存在引入规则需要见证 a : A 和证明 ha : P a。证据的类型依赖于所选见证。"
-  },
-  "introFigure": {
-    "items": [
-      {
-        "icon": "num",
-        "label": "n",
-        "description": "见证"
-      },
-      {
-        "icon": "proof",
-        "label": "P n",
-        "description": "对应证据"
-      },
-      {
-        "icon": "witness",
-        "label": "∃ x, P x",
-        "description": "存在命题"
-      }
-    ],
-    "links": [
-      "+",
-      "→"
-    ],
-    "caption": "见证和证据必须指向同一个对象。"
-  },
-  "series": {
-    "id": 1,
-    "title": "数学基础"
-  },
-  "introPages": [
-    {
-      "title": "怎样证明“存在”？",
-      "icon": "witness",
-      "formula": "∃ x : Nat, P x",
-      "caption": "至少有一个自然数 x 满足 P。",
-      "body": "例如，要证明存在一个偶数，可以选出 4，并说明 4 等于 2 加 2。选出的 4 叫见证。证明 6 是偶数虽然也正确，却不能用作 4 的证据。"
     }
   ]
 }
