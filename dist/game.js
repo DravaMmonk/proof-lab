@@ -130,7 +130,7 @@ function shelf(){
 function tools(){
   $('wires').classList.toggle('in-front',data.wiresFront)
   $('tools').innerHTML='<div class="board-corner">'+btn('slots','切换方案',null,'slots-toggle','',icon('slots',18)+'<span>'+esc(slot().name)+'</span>'+icon('down',15))+'</div>'+
-    '<div class="board-zoom">'+textBtn('clear','清空工作台','delete','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',undo.length?'':'disabled')+
+    '<div class="board-zoom">'+textBtn('confirm-restart','恢复开局','reset','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',undo.length?'':'disabled')+
     textBtn('redo','重做','redo','',redo.length?'':'disabled')+'<i class="sep"></i>'+
     btn('layer',data.wiresFront?'将接线移到元件下方':'将接线移到元件上方',data.wiresFront?'wireFront':'wireBack','','','<span>接线图层</span>')+
     '<i class="sep"></i>'+btn('minus','缩小','minus')+
@@ -783,8 +783,10 @@ function action(act,el){
     case 'lean':viewLean();break
     case 'copy':copyText();break
     case 'submit':submit();break
-    case 'clear':dialog('清空工作台？','<p>移除本方案中的'+(lesson.deletable?'元件和':'')+'连线，清空后仍可撤销。</p>'+actionBar(textBtn('close','取消'),textBtn('restart','恢复开局'),primary('empty','清空')));break
-    case 'empty':close();edit(lesson.deletable?{nodes:[],links:{},uid:0,pos:{}}:{...structuredClone(board),links:{}},true);break
+    case 'confirm-restart':
+      dialog('恢复开局？','<p>当前方案的元件、位置和连线将恢复到本关的初始状态。恢复后可以撤销。</p>'+
+        actionBar(textBtn('close','取消'),primary('restart','恢复开局')))
+      break
     case 'restart':close();edit(starter(lesson),true);break
     case 'undo':history(true);break
     case 'redo':history(false);break
