@@ -17,7 +17,7 @@
   },
   "tasks": [
     {
-      "context": "(a b : Int)",
+      "context": "(a b c : Int)",
       "inputs": [
         {
           "id": "s0",
@@ -32,20 +32,27 @@
           "type": "-a * b = -(a * b)",
           "role": "constant",
           "label": "负号移出"
+        },
+        {
+          "id": "s2",
+          "term": "h",
+          "type": "c = -b",
+          "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "-a * b = a * -b"
+          "type": "-a * b = a * c"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "symm",
           "trans",
-          "symm"
+          "subst"
         ]
       },
       "initialBoard": {
@@ -58,26 +65,37 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "trans"
+            "kind": "subst"
           },
           {
             "id": "p1",
             "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
           }
         ],
         "links": {
-          "p0.0": "s1",
-          "p1.0": "s0",
-          "p0.1": "p1",
+          "p1.0": "s2",
+          "p0.0": "p1",
+          "p2.0": "s1",
+          "p3.0": "s0",
+          "p2.1": "p3",
+          "p0.1": "p2",
           "t0.0": "p0"
         },
-        "uid": 2,
+        "uid": 4,
         "pos": {}
       },
-      "objective": "证明负号可以从左因子移到右因子。",
+      "objective": "证明左因子取反与右因子换成其相反数得到相同的积。",
       "hints": [
-        "哪一种写法能同时连接两个端点？",
-        "两条等式拥有相同的右端。"
+        "两个乘积中的负号可以放在同一个位置吗？",
+        "把 c 读成它表示的那个数，再比较两边。"
       ],
       "presentation": {
         "mode": "proof",
@@ -86,18 +104,18 @@
       "taskId": "1",
       "introHeading": "有符号乘法",
       "intro": "负号可以附在因子上，也可以附在整个乘积上。",
-      "example": "-a * b = a * -b",
+      "example": "-a * b = a * c",
       "outro": "同一乘积的两个表达式，即使负号位置不同，也可能表示相同的数。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "有符号乘法",
-            "description": "整数"
+            "label": "3 × (−2)",
+            "description": "有符号乘法"
           }
         ],
         "links": [],
-        "caption": "-a * b = a * -b"
+        "caption": "连续三天，每天支出两元。"
       }
     }
   ],

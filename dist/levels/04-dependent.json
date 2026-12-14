@@ -12,44 +12,42 @@
   "title": "各有其证",
   "encyclopedia": {
     "title": "量词顺序",
-    "formula": "∀ x, ∃ y, x = y",
+    "formula": "∀ x : A, ∃ y : A, x = y ∧ P y",
     "definition": "每个人都有自己的生日，不代表有一天是所有人的生日。 在 Bool 中，每个值都与自身相等，却没有一个值同时等于 true 和 false。这给出了交换混合量词失败的反例。"
   },
   "tasks": [
     {
-      "context": "(A : Type)",
-      "inputs": [],
+      "context": "(A : Type) (P : A → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "allP",
+          "type": "∀ z : A, P z",
+          "role": "given"
+        }
+      ],
       "outputs": [
         {
           "id": "t0",
-          "type": "∀ x : A, ∃ y : A, x = y"
+          "type": "∀ x : A, ∃ y : A, x = y ∧ P y"
         }
       ],
-      "additionalCases": [
-        {
-          "context": "(D : Type)",
-          "inputs": [],
-          "outputs": [
-            {
-              "id": "t0",
-              "type": "∀ u : D, ∃ v : D, u = v"
-            }
-          ]
-        }
-      ],
+      "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
           "bind",
           "witness",
-          "refl"
+          "pair",
+          "refl",
+          "app"
         ]
       },
       "initialBoard": {
         "nodes": [],
+        "links": {},
         "uid": 0,
-        "pos": {},
-        "links": {}
+        "pos": {}
       },
       "referenceAnswer": {
         "nodes": [
@@ -63,23 +61,35 @@
           },
           {
             "id": "p2",
+            "kind": "pair"
+          },
+          {
+            "id": "p3",
             "kind": "refl"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
           }
         ],
         "links": {
           "p1.0": "l0",
-          "p2.0": "l0",
+          "p3.0": "l0",
+          "p2.0": "p3",
+          "p4.0": "s0",
+          "p4.1": "l0",
+          "p2.1": "p4",
           "p1.1": "p2",
           "p0.0": "p1",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 5,
         "pos": {}
       },
-      "objective": "为每个对象证明存在与它相等的对象。",
+      "objective": "证明每个对象都等于某个满足 P 的对象。",
       "hints": [
-        "这里的见证可以随对象而变。",
-        "同一局部输入既能作见证，也能构造自反等式。"
+        "读一遍见证必须满足的两项条件。",
+        "等式约束了见证的选择。已知性质对哪些对象成立？"
       ],
       "presentation": {
         "mode": "proof",
@@ -88,7 +98,7 @@
       "taskId": "1",
       "introHeading": "量词顺序",
       "intro": "每个人都有自己的生日，不代表有一天是所有人的生日。",
-      "example": "∀ x, ∃ y, x = y",
+      "example": "∀ x : A, ∃ y : A, x = y ∧ P y",
       "outro": "在 Bool 中，每个值都与自身相等，却没有一个值同时等于 true 和 false。这给出了交换混合量词失败的反例。",
       "introFigure": {
         "items": [
@@ -99,7 +109,7 @@
           }
         ],
         "links": [],
-        "caption": "∀ x, ∃ y, x = y"
+        "caption": "∀ x : A, ∃ y : A, x = y ∧ P y"
       }
     }
   ],

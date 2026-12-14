@@ -35,6 +35,7 @@ function behavior(ir,name,ctx){
     case 'bits':law(1,'Q.BitSpec '+name,'Q.bitsOK q_s2_6_half_1_0_0');break
     case 'addNat':
       law(1,'∀ n : Nat, '+fn+' n = '+a+' + n','fun n => by induction n with\n  | zero => rfl\n  | succ n ih => exact congrArg Nat.succ ih');break
+    case 'branches':law(1,fn+' false = '+a);law(2,fn+' true = '+f);break
     case 'flip':law(1,fn+' true = false');law(2,fn+' false = true');break
     case 'rec':case 'iterate':
       law(1,fn+' 0 = '+a)

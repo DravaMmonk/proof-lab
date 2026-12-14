@@ -102,6 +102,7 @@ theorem shrink (rule : EvenRule) (n : Nat) (h : Root n) : Smaller n := by
     have pos := Nat.mul_pos kp kp
     omega
   exact ⟨k,lt,n,kp,e⟩
+theorem reduceAt (n : Nat) (h : Root n) (rule : EvenRule) : Smaller n := shrink rule n h
 theorem conflict (P : Nat → Prop) (least : Least P) (d : Falls P) : False := by
   obtain ⟨n,pn,h⟩ := least
   obtain ⟨m,l,pm⟩ := d n pn

@@ -85,12 +85,12 @@
         "items": [
           {
             "icon": "type",
-            "label": "零与后继",
-            "description": "自然数"
+            "label": "0, 1, 2, 3, …",
+            "description": "零与后继"
           }
         ],
         "links": [],
-        "caption": "Nat.succ n = Nat.succ n"
+        "caption": "每个数都有下一格。"
       }
     },
     {
@@ -101,18 +101,31 @@
           "term": "n",
           "type": "Nat",
           "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "m",
+          "type": "Nat",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "e",
+          "type": "n = m",
+          "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Nat.succ (Nat.succ n) = Nat.succ (Nat.succ n)"
+          "type": "Nat.succ n = Nat.succ m"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "subst",
           "refl",
           "succ"
         ]
@@ -127,11 +140,14 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "refl"
+            "kind": "subst",
+            "positions": [
+              1
+            ]
           },
           {
             "id": "p1",
-            "kind": "succ"
+            "kind": "refl"
           },
           {
             "id": "p2",
@@ -139,18 +155,19 @@
           }
         ],
         "links": {
+          "p0.0": "s2",
           "p2.0": "s0",
           "p1.0": "p2",
-          "p0.0": "p1",
+          "p0.1": "p1",
           "t0.0": "p0"
         },
         "uid": 3,
         "pos": {}
       },
-      "objective": "证明二次后继的自反性。",
+      "objective": "证明相等的自然数有相等的后继。",
       "hints": [
-        "括号中也是自然数。",
-        "同一个构造器可以多次出现。"
+        "两个后继的构造方式相同。",
+        "先考虑两个输入相同时的等式。"
       ],
       "presentation": {
         "mode": "proof",
@@ -159,7 +176,7 @@
       "taskId": "2",
       "introHeading": "零与后继",
       "intro": "",
-      "example": "Nat.succ (Nat.succ n) = Nat.succ (Nat.succ n)",
+      "example": "Nat.succ n = Nat.succ m",
       "outro": "构造器决定数据的形状。任何有限次取后继都不会回到零。",
       "introFigure": {
         "items": [
@@ -170,7 +187,7 @@
           }
         ],
         "links": [],
-        "caption": "Nat.succ (Nat.succ n) = Nat.succ (Nat.succ n)"
+        "caption": "Nat.succ n = Nat.succ m"
       }
     }
   ],

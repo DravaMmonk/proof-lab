@@ -733,3 +733,45 @@ for(const [number,mode] of [['1-2','judgment'],['1-3','match']]){
   }
 }
 console.log('Type annotations and independent matching cases passed.')
+
+import {flowLayout} from './dist/flow.js'
+{
+  const bool=foundationsTask('07-bool')
+  for(const c of bool.cases){
+    for(const input of ['s0','s1']){
+      const fixed=puzzle(['bind'],{'p0.0':input,'t0.0':'p0'})
+      assert(!assess(fixed,c).pass)
+    }
+    assert(!assess(puzzle(['choose'],{'p0.0':'s1','p0.1':'s0','t0.0':'p0'}),c).pass)
+  }
+  for(const l of lessons.filter(l=>l.tasks[0].config.preparation)){
+    const i=lessons.indexOf(l)
+    const old={done:[i],taskDone:l.tasks.slice(1).map(t=>taskKey(l,t))}
+    resumeTasks(old,lessons)
+    assert(old.done.includes(i))
+    assert(old.taskDone.includes(l.id+'@warmup'))
+    assert.equal(taskStatus({...player(),developer:false,taskDone:[]},l,1,true),'locked')
+  }
+  let checks=0
+  for(const l of lessons)for(const t of l.tasks)for(const c of t.cases){
+    const ref=t.config.referenceAnswer,proof=assess(ref,c)
+    for(const [phone,width] of [[true,390],[true,744],[false,1280]]){
+      const ids=[...Object.keys(proof.values),...c.goals.map((_,i)=>'t'+i)]
+      const cards=ids.map((id,i)=>({id,w:phone?140+i%3*33:235,h:90+i%4*24}))
+      const pos=flowLayout(cards,ref.links,phone,width,-292)
+      assert(pos,l.id)
+      for(const a of cards){
+        const [x,y]=pos[a.id]
+        if(phone)assert(Math.abs(x)+a.w/2<width/2)
+        for(const b of cards)if(a!==b){
+          const [u,v]=pos[b.id]
+          assert(Math.abs(x-u)>=(a.w+b.w)/2||Math.abs(y-v)>=(a.h+b.h)/2,l.id)
+        }
+      }
+      for(const [to,src] of Object.entries(ref.links))assert(pos[src][+phone]<pos[to.split('.')[0]][+phone])
+      assert(validate({...ref,pos:{[phone?'phone':'desk']:pos}},t))
+      checks++
+    }
+  }
+  console.log('Boolean branches, older saves and '+checks+' measured-card layout simulations passed.')
+}

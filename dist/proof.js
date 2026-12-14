@@ -165,6 +165,7 @@ function satisfies(task,root){
         throw Error()
       }
       if(task.behavior==='both')return v.term==='And'?p=>q=>['and',p,q]:x=>symbol(id,x)
+      if(task.behavior==='branches')return id
       if(v.type==='Bool')return v.term==='true'
       if(v.type.startsWith('Nat →'))return n=>x=>['step',n,x]
       return v.type.includes('→')?x=>symbol('f',x):'base'
@@ -189,6 +190,7 @@ function satisfies(task,root){
     }
     if(task.behavior==='bits')return f(0)===0&&same(f('positive'),['succ','halfResult'])
     if(task.behavior==='addNat')return f(0)==='base'&&same(f('successor'),['succ','previous'])
+    if(task.behavior==='branches')return f(false)==='s0'&&f(true)==='s1'
     if(task.behavior==='flip')return f(false)===true&&f(true)===false
     if(['rec','iterate'].includes(task.behavior))
       return f(0)==='base'&&same(f('successor'),task.behavior==='rec'?['step','k','previous']:['f','previous'])

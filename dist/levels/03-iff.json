@@ -17,6 +17,76 @@
   },
   "tasks": [
     {
+      "context": "(P : Prop)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P → P ∧ P"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p1.1": "l0",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明一个条件成立时，它与自身的合取也成立。",
+      "hints": [
+        "两个位置需要的条件有什么不同？",
+        "同一份证据可以使用多次。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "warmup",
+      "preparation": true,
+      "intro": "两种入场标准等价，意味着任何符合其中一种的人也符合另一种。这里用两条方向相反的规则表示等价。",
+      "introHeading": "逻辑等价",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "逻辑等价",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "证明一个条件成立时，它与自身的合取也成立。"
+      },
+      "example": "P → P ∧ P",
+      "outro": "合取的两个位置各需要一份证据，但两份证据可以来自同一个假设。"
+    },
+    {
       "context": "(P Q R : Prop)",
       "inputs": [],
       "outputs": [
@@ -96,8 +166,8 @@
       },
       "objective": "证明重复同一条件不改变真假。",
       "hints": [
-        "两个方向各自有自己的假设。",
-        "一边取出一份证据，另一边重复使用同一份证据。"
+        "两个方向的起点分别是什么？",
+        "一个方向允许忽略重复的证据，另一个方向允许重复使用证据。"
       ],
       "presentation": {
         "mode": "proof",
@@ -105,7 +175,7 @@
       },
       "taskId": "1",
       "introHeading": "逻辑等价",
-      "intro": "两种入场标准等价，意味着任何符合其中一种的人也符合另一种。这里用两条方向相反的规则表示等价。",
+      "intro": "",
       "example": "P ↔ Q ≡ (P → Q) ∧ (Q → P)",
       "outro": "等价允许在两个方向传递证明。单向蕴含通常无法反转。",
       "introFigure": {

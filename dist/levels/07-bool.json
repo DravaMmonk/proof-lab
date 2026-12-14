@@ -44,13 +44,13 @@
           "inputs": [
             {
               "id": "s0",
-              "term": "d",
+              "term": "a",
               "type": "D",
               "role": "given"
             },
             {
               "id": "s1",
-              "term": "e",
+              "term": "b",
               "type": "D",
               "role": "given"
             }
@@ -92,10 +92,10 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "构造一个布尔输入的函数。",
+      "objective": "构造布尔函数。输入 false 时返回 a，输入 true 时返回 b。",
       "hints": [
-        "两个分支需要相同的结果类型。",
-        "将两个给定值用作布尔分支。还有别的合法构造。"
+        "想象一张只有两行的表。",
+        "即使两个结果的类型相同，也要看清每一行对应的输入。"
       ],
       "presentation": {
         "mode": "proof",
@@ -116,7 +116,8 @@
         ],
         "links": [],
         "caption": "Bool ≔ false | true"
-      }
+      },
+      "behavior": "branches"
     }
   ],
   "requires": [

@@ -118,12 +118,12 @@
         "items": [
           {
             "icon": "type",
-            "label": "加法交换律",
-            "description": "算术运算"
+            "label": "3 + 5　·　5 + 3",
+            "description": "加法交换律"
           }
         ],
         "links": [],
-        "caption": "a + Nat.succ b = Nat.succ b + a"
+        "caption": "两组物品可以从不同的一边数起。"
       }
     }
   ],

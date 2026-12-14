@@ -1,3 +1,4 @@
+import {flowLayout} from './flow.js'
 import {entries,insertSketch,obligations} from './notebook.js'
 import {proofPackage} from './proof-package.js'
 import {readArchive,loadPlayer,writePlayer} from './profiles.js'
@@ -126,7 +127,9 @@ function mission(){
   const bulb=phone||!lesson.hints.length?'':btn('hint','提示',null,'hint-toggle','',icon('hint',21,'var(--play-gold)')+'<span>提示</span>')
   $('mission').className='play-mission'+(phone?closed?' shut':'':fold?' is-folded':'')
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+(lessons[at].tasks.length>1?taskLabel():esc(lesson.name))+'</h1>'+bulb+'</div>'+
-    '<div class="brief-text">'+ (lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'<p class="objective">'+(phone||lessons[at].tasks.length===1?'<b>'+taskLabel()+'</b> ':'')+esc(lesson.task)+restriction()+'</p></div>'+
+    '<div class="brief-text">'+(phone?'<b class="task-tag">'+taskLabel()+'</b>':'')+
+    '<p class="objective">'+(!phone&&lessons[at].tasks.length===1?'<b>'+taskLabel()+'</b> ':'')+esc(lesson.task)+restriction()+'</p>'+
+    (lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
     '<div class="formula">'+code(formula)+'</div>')+
     '</div><div class="mission-illustration">'+missionScene('detach')+'</div>'+
@@ -152,7 +155,7 @@ function tools(){
   $('tools').innerHTML='<div class="board-corner">'+btn('slots','切换方案',null,'slots-toggle','',icon('slots',18)+'<span>'+esc(slot().name)+'</span>'+icon('down',15))+'</div>'+
     '<div class="board-zoom">'+textBtn('confirm-restart','恢复开局','reset','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',undo.length?'':'disabled')+
     textBtn('redo','重做','redo','',redo.length?'':'disabled')+'<i class="sep"></i>'+
-    btn('layer',data.wiresFront?'将接线移到元件下方':'将接线移到元件上方',data.wiresFront?'wireFront':'wireBack','','','<span>接线图层</span>')+
+    (board.nodes.length>1?btn('arrange','整理画布','arrange','arrange'):'')+btn('layer',data.wiresFront?'将接线移到元件下方':'将接线移到元件上方',data.wiresFront?'wireFront':'wireBack','','','<span>接线图层</span>')+
     '<i class="sep"></i>'+btn('minus','缩小','minus')+
     (phone?'':'<output id="zoom">'+Math.round(camera.z*100)+'%</output>')+btn('plus','放大','plus')+
     textBtn('fit',phone?'恢复最小比例并回到顶部':'适配画布','fit','')+'</div>'
@@ -307,6 +310,17 @@ function applyView(){
   $('tools').querySelector('[data-do="plus"]').disabled=z>=maxZoom()
   if($('zoom'))$('zoom').textContent=Math.round(z*100)+'%'
 }
+function arrange(){
+  const cards=all('.node',$('pieces')).map(el=>({id:el.dataset.id,w:el.offsetWidth,h:el.offsetHeight}))
+  const pos=flowLayout(cards,board.links,phone,size.w,mobileTop)
+  if(!pos)return toast('画布太长，已保留当前布局。')
+  const next=structuredClone(board)
+  next.pos[phone?'phone':'desk']=pos
+  const wasChecked=checked
+  edit(next,true)
+  if(wasChecked){checked=true;renderBoard();monitor()}
+  toast('已按接线整理，可撤销。')
+}
 function fit(reset=false){
   const nodes=all('.node',$('pieces'))
   let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity
@@ -395,7 +409,7 @@ function gateFace(d,name,id,preview,bad=false,title=''){
   }
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
-    '<span class="readout '+(bad?'bad':'')+'" title="'+esc(title)+'">'+(id?portFormula(preview.length>39?preview.slice(0,36).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview||'?'):esc(preview||'?'))+'</span>'+portAt(0)
+    '<span class="readout '+(bad?'bad':'')+'" title="'+esc(title)+'">'+(id?portFormula(preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview||'?'):esc(preview||'?'))+'</span>'+portAt(0)
 }
 const localTag=l=>({parameter:'局部输入',assumption:'局部假设',arbitrary:'任取对象'})[l.role]
 function renderBoard(){
@@ -444,7 +458,7 @@ function draw(ghost=null,hover=''){
   const lit=new Set()
   const pairs=Object.entries(board.links)
   for(const [input,output] of pairs){
-    const active=hover===output||hover===input||port===output||port===input
+    const active=(!port&&sel&&(sel===output||sel===nodeOf(input)))||hover===output||hover===input||port===output||port===input
     if(active){lit.add(input);lit.add(output)}
     const from=point(output),to=point(input),d=curve(from,to,data.wiresFront)
     const fail=checked&&input.startsWith('t')&&!report[tab].results[+input[1]].pass
@@ -452,6 +466,7 @@ function draw(ghost=null,hover=''){
     svg.push('<g class="wire '+(active?'lit':'')+'" style="color:'+c+'"><path class="halo" d="'+d+'"/><path class="lead" d="'+d+'"/></g>')
   }
   if(ghost&&port)svg.push('<path class="ghost" d="'+curve(...(isIn(port)?[ghost,point(port)]:[point(port),ghost]))+'"/>')
+  $('wires').classList.toggle('focus-wires',lit.size>0)
   $('wires').innerHTML=svg.join('')
   for(const el of all('.port',$('pieces'))){
     const k=el.dataset.port,src=isIn(k)?board.links[k]:k
@@ -556,8 +571,9 @@ function history(back){
   const from=back?undo:redo
   if(!from.length)return
   ;(back?redo:undo).push(board)
+  const previous=board
   board=from.pop()
-  port=sel=null;checked=false;stopRun();toast('');cue('undo');save();render(false,true)
+  port=sel=null;checked=checked&&JSON.stringify(previous.links)===JSON.stringify(board.links)&&JSON.stringify(previous.nodes)===JSON.stringify(board.nodes);stopRun();toast('');cue('undo');save();render(false,true)
 }
 function pick(k){
   sel=null
@@ -948,6 +964,7 @@ function settings(){
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
+    ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
     ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
     ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。长按画布上的元件也可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
@@ -1337,6 +1354,7 @@ function action(act,el){
     case 'restart':close();edit(starter(lesson),true);break
     case 'undo':history(true);break
     case 'redo':history(false);break
+    case 'arrange':arrange();break
     case 'fit':fit(true);break
     case 'minus':case 'plus':zoom(cmd==='minus'?.85:1/.85);break
     case 'layer':{

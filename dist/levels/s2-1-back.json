@@ -86,12 +86,12 @@
         "items": [
           {
             "icon": "type",
-            "label": "前驱与后继",
-            "description": "自然数"
+            "label": "Nat.pred 0 = 0",
+            "description": "前驱与后继"
           }
         ],
         "links": [],
-        "caption": "n = Nat.pred (Nat.succ n)"
+        "caption": "在自然数中，向左走到零就停下。"
       }
     },
     {
@@ -102,20 +102,39 @@
           "term": "n",
           "type": "Nat",
           "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "m",
+          "type": "Nat",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "e",
+          "type": "m = Nat.succ n",
+          "role": "given"
+        },
+        {
+          "id": "s3",
+          "term": "Nat.pred_succ n",
+          "type": "Nat.pred (Nat.succ n) = n",
+          "role": "constant",
+          "label": "前驱计算"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Nat.pred n = Nat.pred n"
+          "type": "Nat.pred m = n"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "refl",
-          "predNat"
+          "subst",
+          "symm"
         ]
       },
       "initialBoard": {
@@ -128,25 +147,26 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "refl"
+            "kind": "subst"
           },
           {
             "id": "p1",
-            "kind": "predNat"
+            "kind": "symm"
           }
         ],
         "links": {
-          "p1.0": "s0",
+          "p1.0": "s2",
           "p0.0": "p1",
+          "p0.1": "s3",
           "t0.0": "p0"
         },
         "uid": 2,
         "pos": {}
       },
-      "objective": "证明前驱与自身相等。",
+      "objective": "证明 m 的前驱是 n。",
       "hints": [
-        "留意最外层符号。",
-        "前驱也是一个项。"
+        "m 是谁的后继？",
+        "比较已知计算式和目标，找出需要换名的部分。"
       ],
       "presentation": {
         "mode": "proof",
@@ -155,7 +175,7 @@
       "taskId": "2",
       "introHeading": "前驱与后继",
       "intro": "",
-      "example": "Nat.pred n = Nat.pred n",
+      "example": "Nat.pred m = n",
       "outro": "前驱是后继的左逆。交换复合的顺序，在零处就会出错。",
       "introFigure": {
         "items": [
@@ -166,7 +186,7 @@
           }
         ],
         "links": [],
-        "caption": "Nat.pred n = Nat.pred n"
+        "caption": "Nat.pred m = n"
       }
     }
   ],

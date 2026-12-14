@@ -78,12 +78,12 @@
         "items": [
           {
             "icon": "type",
-            "label": "整数的构造",
-            "description": "整数"
+            "label": "−2, −1, 0, 1, 2",
+            "description": "整数的构造"
           }
         ],
         "links": [],
-        "caption": "-Int.ofNat (Nat.succ n) = Int.negSucc n"
+        "caption": "零把数轴分成正负两侧。"
       }
     },
     {
@@ -172,8 +172,8 @@
       },
       "objective": "证明相反数相等的两个整数相等。",
       "hints": [
-        "取两次相反数会怎样？",
-        "在原来的等式两端再取一次相反数。"
+        "相反数还能再取一次相反数。",
+        "相反数的相反数与原数是什么关系？"
       ],
       "presentation": {
         "mode": "proof",

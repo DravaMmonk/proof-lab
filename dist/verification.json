@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, x86_64-unknown-linux-gnu, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "f6b622136476c8dde062e29430166bd0f250f4f8778ea752fa0feaeb61d9cf3b",
-  "sourceSHA256": "113cadd92dbf4b178a7da4c7b75c734a4183412d534dd053dbca159d56393864",
-  "referencesSHA256": "3097b2319ede33330f998f89e5bde6a4745253dc65cbd59bcee7cb0e0918a0ac",
+  "inputsSHA256": "f41fcd0bf75b134b3dadf5d8aa7c21793f805f51a66ea152607e872658aabf33",
+  "sourceSHA256": "5911c5cc96fb96978cf6aac00d007ba30f7274143e27aa9f88757687c6ad15b2",
+  "referencesSHA256": "d68bcef0b55d1e4ccb6f4d8bd0b62e9683849d23566b6ec943204ba6a14b9fc8",
   "levels": 121,
-  "tasks": 148,
-  "cases": 234,
+  "tasks": 153,
+  "cases": 238,
   "subgoals": 2,
-  "declarations": 267,
+  "declarations": 275,
   "rows": [
     {
       "level": "01-01",
@@ -583,6 +583,15 @@
     },
     {
       "level": "03-iff",
+      "task": "warmup",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_03_iff_warmup_0_0"
+      ]
+    },
+    {
+      "level": "03-iff",
       "task": "1",
       "case": 1,
       "kind": "proof",
@@ -840,15 +849,6 @@
       "kind": "proof",
       "checks": [
         "q_04_dependent_1_0_0"
-      ]
-    },
-    {
-      "level": "04-dependent",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_04_dependent_1_1_0"
       ]
     },
     {
@@ -1223,7 +1223,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_07_bool_1_0_0"
+        "q_07_bool_1_0_0",
+        "q_07_bool_1_0_0_law1",
+        "q_07_bool_1_0_0_law2"
       ]
     },
     {
@@ -1232,7 +1234,9 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_07_bool_1_1_0"
+        "q_07_bool_1_1_0",
+        "q_07_bool_1_1_0_law1",
+        "q_07_bool_1_1_0_law2"
       ]
     },
     {
@@ -1526,6 +1530,15 @@
     },
     {
       "level": "09-quot",
+      "task": "warmup",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_09_quot_warmup_0_0"
+      ]
+    },
+    {
+      "level": "09-quot",
       "task": "1",
       "case": 1,
       "kind": "proof",
@@ -1657,6 +1670,15 @@
       "kind": "proof",
       "checks": [
         "q_s2_1_recur_1_0_0"
+      ]
+    },
+    {
+      "level": "s2-1-all",
+      "task": "warmup",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s2_1_all_warmup_0_0"
       ]
     },
     {
@@ -1875,6 +1897,15 @@
       "kind": "proof",
       "checks": [
         "q_s2_3_strict_1_0_0"
+      ]
+    },
+    {
+      "level": "s2-3-min",
+      "task": "warmup",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s2_3_min_warmup_0_0"
       ]
     },
     {
@@ -2114,6 +2145,15 @@
     },
     {
       "level": "s2-6-shrink",
+      "task": "warmup",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s2_6_shrink_warmup_0_0"
+      ]
+    },
+    {
+      "level": "s2-6-shrink",
       "task": "1",
       "case": 1,
       "kind": "proof",
@@ -2226,6 +2266,7 @@
     "q_03_neg_1_1_0": [],
     "q_03_contra_1_0_0": [],
     "q_03_contra_1_1_0": [],
+    "q_03_iff_warmup_0_0": [],
     "q_03_iff_1_0_0": [],
     "q_03_iff_1_1_0": [],
     "q_03_morgan_1_0_0": [],
@@ -2255,7 +2296,6 @@
     "q_04_none_2_0_0": [],
     "q_04_none_2_1_0": [],
     "q_04_dependent_1_0_0": [],
-    "q_04_dependent_1_1_0": [],
     "q_04_carry_1_0_0": [],
     "q_04_carry_1_1_0": [],
     "q_05_subst_1_0_0": [],
@@ -2303,7 +2343,11 @@
     "q_07_option_1_0_0": [],
     "q_07_option_1_1_0": [],
     "q_07_bool_1_0_0": [],
+    "q_07_bool_1_0_0_law1": [],
+    "q_07_bool_1_0_0_law2": [],
     "q_07_bool_1_1_0": [],
+    "q_07_bool_1_1_0_law1": [],
+    "q_07_bool_1_1_0_law2": [],
     "q_07_select_1_0_0": [],
     "q_07_select_1_0_0_law1": [],
     "q_07_select_1_0_0_law2": [],
@@ -2377,6 +2421,7 @@
     "q_09_relation_2_1_0": [],
     "q_09_relation_3_0_0": [],
     "q_09_relation_3_1_0": [],
+    "q_09_quot_warmup_0_0": [],
     "q_09_quot_1_0_0": [],
     "q_09_quot_1_1_0": [],
     "q_09_quot_2_0_0": [],
@@ -2394,6 +2439,7 @@
     ],
     "q_s2_1_inj_1_0_0": [],
     "q_s2_1_recur_1_0_0": [],
+    "q_s2_1_all_warmup_0_0": [],
     "q_s2_1_all_1_0_0": [],
     "q_s2_1_gap_1_0_0": [],
     "q_s2_2_count_1_0_0": [],
@@ -2430,6 +2476,7 @@
     "q_s2_3_order_1_0_0": [],
     "q_s2_3_move_1_0_0": [],
     "q_s2_3_strict_1_0_0": [],
+    "q_s2_3_min_warmup_0_0": [],
     "q_s2_3_min_1_0_0": [
       "propext",
       "Classical.choice",
@@ -2526,6 +2573,7 @@
       "propext",
       "Quot.sound"
     ],
+    "q_s2_6_shrink_warmup_0_0": [],
     "q_s2_6_shrink_1_0_0": [
       "propext",
       "Quot.sound"

@@ -173,6 +173,8 @@ for key,tools in {
  d=read(key)
  for task in d['tasks']:task['components']['recommended']=tools.split()
  save(key,d)
+from pacing import polish
+polish(read,save,t,circuit)
 save('index',[k+'.json' for k in ids])
 with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
  for name in ['index']+ids:

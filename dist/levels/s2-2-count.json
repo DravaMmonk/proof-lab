@@ -96,12 +96,12 @@
         "items": [
           {
             "icon": "type",
-            "label": "递归定义加法",
-            "description": "算术运算"
+            "label": "3 + 0 = 3",
+            "description": "递归定义加法"
           }
         ],
         "links": [],
-        "caption": "Nat → Nat"
+        "caption": "从三出发，还没有走动。"
       }
     }
   ],

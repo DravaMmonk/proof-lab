@@ -105,12 +105,12 @@
         "items": [
           {
             "icon": "type",
-            "label": "截断减法",
-            "description": "算术运算"
+            "label": "2 − 5 = 0",
+            "description": "截断减法"
           }
         ],
         "links": [],
-        "caption": "a - b = b - b"
+        "caption": "自然数减法在零处截断。"
       }
     },
     {

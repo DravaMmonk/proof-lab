@@ -79,12 +79,12 @@
         "items": [
           {
             "icon": "type",
-            "label": "强归纳法",
-            "description": "高级归纳"
+            "label": "P 0, P 1, …, P (n − 1)",
+            "description": "强归纳法"
           }
         ],
         "links": [],
-        "caption": "∀ n : Nat, P n"
+        "caption": "当 n 大于零时，可以使用它之前的所有情形。"
       }
     },
     {

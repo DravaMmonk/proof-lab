@@ -293,7 +293,7 @@ textarea{height:144px;font-family:var(--mono)}
  .play-phone .tab,.play-phone .code-key{min-width:40px}
  .play-phone .preface-link{min-height:40px}
  .play-phone .play-shelf .palette{min-width:0}
- .play-phone .preface-link+.objective{line-height:1.6}
+
  .play-phone .wb-rail{padding:8px 12px calc(12px + env(safe-area-inset-bottom));gap:9px}
  .mobile-key,.play-phone .run-go{width:50px;min-height:46px;border:var(--edge);background:var(--play-panel);box-shadow:var(--play-shadow);border-radius:14px}
  .play-phone .run-go{margin-left:0;width:58px}
@@ -397,12 +397,18 @@ textarea{height:144px;font-family:var(--mono)}
 .load-error{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px}
 .play-phone .play-mission.shut{visibility:hidden;pointer-events:none}
 .game:has(.play-phone) .headbtn.hint-toggle{box-shadow:none;margin:0}
-.brief-text{display:flow-root}
-.preface-link{float:right;display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--play-link);padding:4px 6px;margin-left:7px;border-radius:7px}
+.brief-text{display:flex;align-items:center;gap:10px}
+.play-mission .brief-text .objective{min-width:0;flex:1;margin:0;padding:0;text-wrap:balance}
+.play-phone .play-mission .brief-text{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);--side:44px;gap:8px}
+.play-phone .brief-text .task-tag{font:750 1rem/1.35 var(--play-font);color:var(--play-link);white-space:nowrap;text-align:center}
+.play-phone .play-mission .brief-text .objective{text-align:center;overflow-wrap:anywhere;line-height:1.5}
+@media(min-width:680px){.play-phone .play-mission .brief-text:has(.preface-link){--side:88px}}
+.play-phone .brief-text .preface-link{justify-self:end}
+.preface-link{flex:none;display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--play-link);padding:4px 6px;border-radius:7px}
 .preface-link:hover,.intro-target{background:var(--play-mint)}
 .preface-link svg{width:17px;height:17px}
 .brief-text .objective b,.intro-target b{font-family:inherit;color:var(--play-link);margin-right:4px}
-.play-phone .brief-text .objective{padding-top:5px}
+
 .intro-target{border-radius:10px;padding:12px 14px}
 .gloss code{white-space:normal;overflow-wrap:anywhere}
 .preface-figure{margin:0 0 16px}
@@ -1002,9 +1008,18 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 
 .play-mission .preface-link{
   padding:8px 13px;min-height:44px;justify-content:center;gap:6px;
-  margin:0 0 5px 10px;background:var(--play-mint);border-radius:12px
+  margin:0;background:var(--play-mint);border-radius:12px
 }
 .play-mission .preface-link:hover{box-shadow:inset 0 0 0 1px var(--play-link)}
 @media(max-width:679px){
   .play-phone .play-mission .preface-link{padding:12px;min-width:44px}
+}
+
+/* Keep every branch visible while following a selected component. */
+.board-wires.focus-wires .wire:not(.lit){opacity:.36}
+.board-wires.focus-wires .lit .halo{stroke:var(--play-panel);stroke-width:11}
+.board-wires.focus-wires .lit .lead{stroke-width:6}
+.board-zoom .arrange svg{width:20px;height:20px}
+@media(max-width:440px){
+ .game .play-phone #tools:has(.arrange) .slots-toggle span{max-width:15vw}
 }

@@ -89,8 +89,8 @@
       },
       "objective": "证明两块面积之和等于原面积。",
       "hints": [
-        "观察求和的次序。",
-        "找到以 a * (b + c) 为中间项的路线。"
+        "想象把一块矩形切成两块。",
+        "整块矩形的方向和两小块的先后顺序可以分别考虑。"
       ],
       "presentation": {
         "mode": "proof",
@@ -105,12 +105,12 @@
         "items": [
           {
             "icon": "type",
-            "label": "分配律",
-            "description": "算术运算"
+            "label": "3 × (4 + 2)",
+            "description": "分配律"
           }
         ],
         "links": [],
-        "caption": "a * c + a * b = (b + c) * a"
+        "caption": "同一块地可以分成两块。"
       }
     }
   ],

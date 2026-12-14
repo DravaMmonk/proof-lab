@@ -15,10 +15,10 @@ export function resumeTasks(state,lessons){
   for(const i of state.done){
     const level=lessons[i]
     const first=level.tasks[0]
-    if(first.config.assessment==='subgoals'&&!solved(state,level,first)&&
+    if((first.config.assessment==='subgoals'||first.config.preparation)&&!solved(state,level,first)&&
       level.tasks.slice(1).some(t=>solved(state,level,t))){
       state.taskDone.push(taskKey(level,first))
-      state.taskAt[level.id]=first.taskId
+      if(!first.config.preparation)state.taskAt[level.id]=first.taskId
     }
   }
   const retained=new Set(state.retained||[])
@@ -168,6 +168,12 @@ export function migrateCircuit(board,lesson){
 
 // Upgrade only untouched developer examples that still contain retired inputs.
 const retiredExamples={
+  's2-6-shrink@1':{"nodes":[{"id":"p0","kind":"app"}],"links":{"p0.0":"s1","p0.1":"s0","t0.0":"p0"},"uid":1,"pos":{}},
+  's2-4-times@1':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"symm"}],"links":{"p0.0":"s1","p1.0":"s0","p0.1":"p1","t0.0":"p0"},"uid":2,"pos":{}},
+  's2-4-difference@2':{"nodes":[{"id":"p0","kind":"symm"},{"id":"p1","kind":"trans"}],"links":{"p1.0":"s0","p1.1":"s1","p0.0":"p1","t0.0":"p0"},"uid":2,"pos":{}},
+  's2-1-back@2':{"nodes":[{"id":"p0","kind":"refl"},{"id":"p1","kind":"predNat"}],"links":{"p1.0":"s0","p0.0":"p1","t0.0":"p0"},"uid":2,"pos":{}},
+  's2-1-step@2':{"nodes":[{"id":"p0","kind":"refl"},{"id":"p1","kind":"succ"},{"id":"p2","kind":"succ"}],"links":{"p2.0":"s0","p1.0":"p2","p0.0":"p1","t0.0":"p0"},"uid":3,"pos":{}},
+  '04-dependent@1':{"nodes":[{"id":"p0","kind":"bind"},{"id":"p1","kind":"witness"},{"id":"p2","kind":"refl"}],"links":{"p1.0":"l0","p2.0":"l0","p1.1":"p2","p0.0":"p1","t0.0":"p0"},"uid":3,"pos":{}},
   '01-03@1':{nodes:[],links:{'t0.0':'s2'},uid:0,pos:{}},
   's2-2-assoc@1':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"app"}],"links":{"p0.0":"s0","p1.0":"s2","p1.1":"s1","p0.1":"p1","t0.0":"p0"},"uid":2,"pos":{}},
   's2-2-pow@2':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"trans"}],"links":{"p0.0":"s0","p1.0":"s1","p1.1":"s2","p0.1":"p1","t0.0":"p0"},"uid":2,"pos":{}},
