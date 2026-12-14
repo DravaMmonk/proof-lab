@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, x86_64-unknown-linux-gnu, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "f4e026847b9f8327ec8d35644ab9888460c2bf689b572e2487aa5b6abb8e7cd4",
-  "sourceSHA256": "703d2dfdc7151f3435ae532f492fc79c6fb0d30b1ca9d2cf0462dcba19f164cd",
-  "referencesSHA256": "52ec8e2bd860cac597c979504ed080d541aa23792479d32bd61c702ff25a511b",
-  "levels": 115,
-  "tasks": 140,
-  "cases": 221,
+  "inputsSHA256": "61010d84ac2ce844a8a76eddcdb59f9cfcdef62117d420d776a7166924391dea",
+  "sourceSHA256": "113cadd92dbf4b178a7da4c7b75c734a4183412d534dd053dbca159d56393864",
+  "referencesSHA256": "3097b2319ede33330f998f89e5bde6a4745253dc65cbd59bcee7cb0e0918a0ac",
+  "levels": 121,
+  "tasks": 148,
+  "cases": 234,
   "subgoals": 2,
-  "declarations": 253,
+  "declarations": 267,
   "rows": [
     {
       "level": "01-01",
@@ -636,6 +636,42 @@
       ]
     },
     {
+      "level": "03-mirror",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_03_mirror_1_0_0"
+      ]
+    },
+    {
+      "level": "03-mirror",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_03_mirror_1_1_0"
+      ]
+    },
+    {
+      "level": "03-mirror",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_03_mirror_2_0_0"
+      ]
+    },
+    {
+      "level": "03-mirror",
+      "task": "2",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_03_mirror_2_1_0"
+      ]
+    },
+    {
       "level": "04-01",
       "task": "1",
       "case": 1,
@@ -816,6 +852,24 @@
       ]
     },
     {
+      "level": "04-carry",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_04_carry_1_0_0"
+      ]
+    },
+    {
+      "level": "04-carry",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_04_carry_1_1_0"
+      ]
+    },
+    {
       "level": "05-subst",
       "task": "1",
       "case": 1,
@@ -993,6 +1047,42 @@
       "kind": "proof",
       "checks": [
         "q_05_counter_1_1_0"
+      ]
+    },
+    {
+      "level": "05-places",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_05_places_1_0_0"
+      ]
+    },
+    {
+      "level": "05-places",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_05_places_1_1_0"
+      ]
+    },
+    {
+      "level": "05-places",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_05_places_2_0_0"
+      ]
+    },
+    {
+      "level": "05-places",
+      "task": "2",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_05_places_2_1_0"
       ]
     },
     {
@@ -1634,6 +1724,15 @@
       ]
     },
     {
+      "level": "s2-2-addEq",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s2_2_addEq_1_0_0"
+      ]
+    },
+    {
       "level": "s2-2-cancel",
       "task": "1",
       "case": 1,
@@ -1670,6 +1769,15 @@
       ]
     },
     {
+      "level": "s2-2-mulEq",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s2_2_mulEq_1_0_0"
+      ]
+    },
+    {
       "level": "s2-2-dist",
       "task": "1",
       "case": 1,
@@ -1694,6 +1802,16 @@
       "kind": "proof",
       "checks": [
         "q_s2_2_pow_2_0_0"
+      ]
+    },
+    {
+      "level": "s2-2-frame",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s2_2_frame_1_0_0",
+        "q_s2_2_frame_1_0_alt_0"
       ]
     },
     {
@@ -2114,6 +2232,10 @@
     "q_03_morgan_1_1_0": [],
     "q_03_morgan_2_0_0": [],
     "q_03_morgan_2_1_0": [],
+    "q_03_mirror_1_0_0": [],
+    "q_03_mirror_1_1_0": [],
+    "q_03_mirror_2_0_0": [],
+    "q_03_mirror_2_1_0": [],
     "q_04_01_1_0_0": [],
     "q_04_01_1_1_0": [],
     "q_04_02_1_0_0": [],
@@ -2134,6 +2256,8 @@
     "q_04_none_2_1_0": [],
     "q_04_dependent_1_0_0": [],
     "q_04_dependent_1_1_0": [],
+    "q_04_carry_1_0_0": [],
+    "q_04_carry_1_1_0": [],
     "q_05_subst_1_0_0": [],
     "q_05_subst_1_1_0": [],
     "q_05_symm_1_0_0": [],
@@ -2154,6 +2278,10 @@
     "q_05_def_2_1_0": [],
     "q_05_counter_1_0_0": [],
     "q_05_counter_1_1_0": [],
+    "q_05_places_1_0_0": [],
+    "q_05_places_1_1_0": [],
+    "q_05_places_2_0_0": [],
+    "q_05_places_2_1_0": [],
     "q_06_twice_1_0_0": [],
     "q_06_twice_1_0_0_law1": [],
     "q_06_twice_1_1_0": [],
@@ -2274,6 +2402,7 @@
     "q_s2_2_comm_1_0_0": [],
     "q_s2_2_total_1_0_0": [],
     "q_s2_2_assoc_1_0_0": [],
+    "q_s2_2_addEq_1_0_0": [],
     "q_s2_2_cancel_1_0_0": [
       "propext"
     ],
@@ -2284,11 +2413,14 @@
       "propext"
     ],
     "q_s2_2_product_1_0_0": [],
+    "q_s2_2_mulEq_1_0_0": [],
     "q_s2_2_dist_1_0_0": [],
     "q_s2_2_pow_1_0_0": [],
     "q_s2_2_pow_2_0_0": [
       "propext"
     ],
+    "q_s2_2_frame_1_0_0": [],
+    "q_s2_2_frame_1_0_alt_0": [],
     "q_s2_2_div_1_0_0": [
       "propext"
     ],

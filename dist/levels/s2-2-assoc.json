@@ -32,13 +32,6 @@
           "type": "b + c = c + b",
           "role": "constant",
           "label": "交换律"
-        },
-        {
-          "id": "s2",
-          "term": "Q.addFront a b c",
-          "type": "b + c = c + b → a + (b + c) = a + (c + b)",
-          "role": "constant",
-          "label": "两端加 a"
         }
       ],
       "outputs": [
@@ -51,8 +44,9 @@
       "components": {
         "unlock": [],
         "recommended": [
-          "trans",
-          "app"
+          "subst",
+          "symm",
+          "trans"
         ]
       },
       "initialBoard": {
@@ -65,27 +59,21 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "trans"
-          },
-          {
-            "id": "p1",
-            "kind": "app"
+            "kind": "subst"
           }
         ],
         "links": {
-          "p0.0": "s0",
-          "p1.0": "s2",
-          "p1.1": "s1",
-          "p0.1": "p1",
+          "p0.0": "s1",
+          "p0.1": "s0",
           "t0.0": "p0"
         },
-        "uid": 2,
+        "uid": 1,
         "pos": {}
       },
       "objective": "证明保留首段时后两段可互换。",
       "hints": [
-        "把共同前缀看成一个函数。",
-        "对两段和的等式应用函数保等。"
+        "把括号当成一段路，看看两条路程等式在哪里相遇。",
+        "只有结合律右端含有连续的 b + c，可以在这里代换。"
       ],
       "presentation": {
         "mode": "proof",

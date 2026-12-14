@@ -57,7 +57,14 @@ L('2-comm','谁先出发','加法交换律','两段路程调换顺序，总长�
 L('2-total','从一步到全部','交换律的归纳证明','Q.Step a 是上一关得到的归纳步骤，适用于任意第二个加数。Q.sumInd 表示对这个加数做自然数归纳。','刚刚证明的交换律可以当作后续关卡的规则。归纳假设只在归纳步骤内有效。',
  t('(a : Nat)',[('q_s2_2_add_1_0_0 a','0 + a = a + 0','已证零的情形'),('q_s2_2_comm_1_0_0 a','Q.Step a','已证归纳步骤'),('Q.sumInd a','a + 0 = 0 + a → Q.Step a → ∀ b : Nat, a + b = b + a','加法归纳')],'∀ b : Nat, a + b = b + a',call(2,sym(0),1),'证明交换律对任意第二个加数成立。','归纳起点与归纳步骤的方向需要一致。','比对零的情形中两个加数的位置。'))
 L('2-assoc','三站路程','加法结合律','括号决定先合并哪两段。结合律只改变分组，交换律才改变顺序。','合用两条规律，可以在保留公共前缀的同时重排后面的项。',
- t(M,[('Nat.add_assoc a b c','a + b + c = a + (b + c)','结合律'),('q_s2_2_total_1_0_0 b c','b + c = c + b','交换律'),('Q.addFront a b c','b + c = c + b → a + (b + c) = a + (c + b)','两端加 a')],'a + b + c = a + (c + b)',tr(0,a(2,1)),'证明保留首段时后两段可互换。','把共同前缀看成一个函数。','对两段和的等式应用函数保等。'))
+ t(M,[('Nat.add_assoc a b c','a + b + c = a + (b + c)','结合律'),('q_s2_2_total_1_0_0 b c','b + c = c + b','交换律')],'a + b + c = a + (c + b)',('subst',1,0),'证明保留首段时后两段可互换。','把括号当成一段路，看看两条路程等式在哪里相遇。','只有结合律右端含有连续的 b + c，可以在这里代换。'))
+def equalityTool(op,kind,word,tip):
+ q=t('(A : Type) ['+('Add' if op=='+' else 'Mul')+' A] (a b c d : A)',[('h','a = b'),('k','c = d'),('a '+op+' c','A','起始'+word)],'a '+op+' c = b '+op+' d',('subst',1,('subst',0,r(2))),'证明对应的两项分别相等时，'+word+'也相等。','起点和终点之间，可以只变动一个位置。',tip)
+ q['referenceAnswer']['nodes'][1]['positions']=[1]
+ q['hints'].insert(1,'从一个两端相同的等式出发，保留左边。代换元件可以选择替换位置。')
+ L('2-'+kind,'不变的'+word,word+'的保等性','A 代表一种允许用 '+op+' 运算的类型。即使不知道运算的具体算法，等式仍然约束着结果。','证明只涉及相等的输入，无须交换律或结合律。因而这条结论也适用于整数和有理数。',q,opt=True)
+ d=read('s2-2-'+kind);d['proves']=[kind];save(d['id'],d)
+equalityTool('+','addEq','和','在起始和的自反等式里只改右边的 a，再替换同一侧的 c。')
 L('2-cancel','相同的前缀','加法消去律','如果同一笔收入加到两个账户后余额相等，原余额也应相等。','加法可消去。乘法需要额外留意公共乘数是否为零。',
  t(M,[('h','b + a = a + c'),('q_s2_2_total_1_0_0 a b','a + b = b + a','交换律'),('Nat.add_left_cancel','a + b = a + c → b = c','左消去')],'c = b',sym(a(2,tr(1,0))),'证明两个余额相等。','公共项出现在不同位置。','先得到 a + b = a + c。'))
 L('2-sub','不会低于零','截断减法','自然数中，三减五的结果约定为零。失去的差额解释了为什么加减不能总是互相撤销。','把自然数扩展到整数后，减法才能处处成为加法的逆运算。',
@@ -65,11 +72,14 @@ L('2-sub','不会低于零','截断减法','自然数中，三减五的结果约
  t(N,[('Nat.add_sub_cancel b a','b + a - a = b','撤销加法'),('Nat.add_sub_cancel a b','a + b - b = a','撤销加法'),('e','a = b')],'b + a - a = a + b - b',tr(0,tr(sym(2),sym(1))),'证明两次操作得到同一余额。','这次没有发生截断。','先分别恢复两个起点。'))
 L('2-product','把矩形转过来','乘法与单位元','每行放一个点的矩形，旋转后只剩一行。','单位元保持原值，零元把所有输入送到零。',
  t('(a : Nat)',[('Nat.mul_comm 1 a','1 * a = a * 1','乘法交换律'),('Nat.mul_one a','a * 1 = a','右单位元')],'a = 1 * a',sym(tr(0,1)),'证明左乘一保持原值。','比较两个方向的单位元。','把已知的右乘一放在等式链末端。'))
+equalityTool('*','mulEq','积','先保留一边的原积，再改变另一边的两个因子。')
 L('2-dist','切开的矩形','分配律','一个矩形分成两块，面积既可整体计算，也可分别计算再求和。','递归式 a × (b + 1) 是分配律在一条窄边上的特例。',
  t(M,[('Nat.mul_comm (b+c) a','(b + c) * a = a * (b + c)','旋转矩形'),('Nat.mul_add a b c','a * (b + c) = a * b + a * c','切分'),('Nat.add_comm (a*b) (a*c)','a * b + a * c = a * c + a * b','交换两块')],'a * c + a * b = (b + c) * a',sym(tr(0,tr(1,2))),'证明两块面积之和等于原面积。','观察求和的次序。','找到以 a * (b + c) 为中间项的路线。'))
 L('2-pow','再乘一次','乘方','指数记录同一因子重复出现的次数。零次乘积取乘法单位元。','结合律允许把最后两次乘法合并成一次乘平方。',
  t(N,[('Nat.pow_succ a b','a ^ Nat.succ b = a ^ b * a','乘方递推'),('Nat.mul_comm (a^b) a','a ^ b * a = a * a ^ b','乘法交换律')],'a * a ^ b = a ^ Nat.succ b',sym(tr(0,1)),'证明新因子放在最前面也能得到下一次幂。','新因子出现在哪一端？','关注乘法的两个方向。'),
- t(N,[('Nat.pow_succ a (b+1)','a ^ (b + 1 + 1) = a ^ (b + 1) * a','再乘一次'),('Q.powPair a b','a ^ (b + 1) * a = a ^ b * a * a','展开内层'),('Nat.mul_assoc (a^b) a a','a ^ b * a * a = a ^ b * (a * a)','乘法结合律')],'a ^ (b + 1 + 1) = a ^ b * (a * a)',tr(0,tr(1,2)),'证明连续两步等于乘上一个平方。','保留最后的两个因子。','观察哪个中间式还没有调整括号。'))
+ t(N,[('Nat.pow_succ a (b+1)','a ^ (b + 1 + 1) = a ^ (b + 1) * a','幂的递推'),('Nat.pow_succ a b','a ^ (b + 1) = a ^ b * a','幂的递推'),('Nat.mul_assoc (a^b) a a','a ^ b * a * a = a ^ b * (a * a)','乘法结合律')],'a ^ (b + 1 + 1) = a ^ b * (a * a)',tr(('subst',1,0),2),'证明连续两步等于乘上一个平方。','哪一个幂还能再展开一次？','找出第一条等式右端可以替换的部分，再比较乘法的分组。'))
+L('2-frame','同一张图纸','复合表达式与等量代换','一块矩形的长和宽都由两段拼成。两份图纸采用不同的标注，边长却可以逐段比较。','可以在面积表达式里逐个替换，也可以分别证明长宽相等，再合并结论。',
+ t('(a b c d x y : Nat)',[('h','a = x'),('k','y = d'),('(a + b) * (c + d)','Nat','原面积'),('b','Nat','b'),('c','Nat','c')],'(a + b) * (c + d) = (x + b) * (c + y)',('subst',sym(1),('subst',0,r(2))),'证明两张图纸的面积相同。','宽度上的标注从哪一端读起？','从原面积的自反等式出发。只改右侧的两个标注。'),opt=True)
 L('2-div','零的陷阱','乘法消去的前提','乘以零会抹去全部信息。非零自然数则保留输入之间的区别。','怎样的运算可以被撤销，取决于它是否把不同输入合并了。',
  t(M,[('h','0 < a ∧ a * c = a * b'),('Nat.mul_left_cancel','0 < a → a * b = a * c → b = c','左乘消去')],'b = c',call(1,left(0),sym(right(0))),'证明两个因子相等。','前提包含两种证据。','比较乘积等式的方向。'),opt=True)
 L('3-chain','不超过','序的传递性','队伍里的位置可以两两比较。甲不在乙后面，乙不在丙后面，这些局部关系决定了更远的比较。','传递性允许跳过中间项，但相邻证据的方向和交点必须吻合。',
@@ -115,7 +125,7 @@ L('5-dense','中间还有数','有理数的稠密性','两个不同的有理数�
  t(Q,[('h','a < b'),('Q.ratMoveR a b','a < b → a + b < b + b','右侧平移'),('Q.high a b','a + b < b + b → mid a b < b','比较右端')],'mid a b < b',a(2,a(1,0)),'证明中点严格小于右端点。','比较两边的两倍。','找出都含 b 的两个和。'),
  t(Q,[('h','a < b'),('mid a b','Rat','中点'),('q_s2_5_dense_1_0_0 a b','a < b → a < mid a b','已证左界'),('q_s2_5_dense_2_0_0 a b','a < b → mid a b < b','已证右界')],'∃ x : Rat, a < x ∧ x < b',('witness',1,pair(a(2,0),a(3,0))),'证明两端之间存在一个有理数。','存在证据需要对象及它满足的全部条件。','两条边界必须讨论同一个对象。'))
 L('5-unique','只有一个逆元','逆元唯一性','如果两个候选数都能撤销乘以 a 的效果，它们之间还有差别吗？','这个结论只用到了乘法的结合律和单位元，在更一般的代数系统里同样成立。',
- t('(a b c : Rat)',[('h','b * a = 1'),('k','a * c = 1'),('Q.first b a c','a * c = 1 → b = b * (a * c)','插入右单位元'),('Q.last b a c','b * a = 1 → b * a * c = c','消去左单位元'),('Rat.mul_assoc b a c','b * a * c = b * (a * c)','结合律')],'b = c',tr(a(2,1),tr(sym(4),a(3,0))),'证明左逆元和右逆元相同。','让 b、a、c 同时出现。','比较两种括号位置。'),opt=True)
+ t('(a b c : Rat)',[('h','b * a = 1'),('k','a * c = 1'),('Rat.mul_one b','b * 1 = b','右单位元'),('Rat.one_mul c','1 * c = c','左单位元'),('Rat.mul_assoc b a c','b * a * c = b * (a * c)','结合律')],'b = c',tr(sym(2),tr(sym(('subst',1,('subst',0,4))),3)),'证明左逆元和右逆元相同。','哪一条等式里同时出现了 b 和 c？','比较两种括号中的乘积，分别找出值为一的部分。'),opt=True)
 L('6-strong','整段过去','强归纳法','普通归纳给出前一项的证据。强归纳在第 n 步允许使用所有 m < n 的证据，零处这份条件没有实例。','归纳假设覆盖的范围扩大了，严格小于的要求仍然排除了循环论证。',
  t('(P : Nat → Prop)',[('step','∀ n : Nat, (∀ m : Nat, m < n → P m) → P n')],'∀ n : Nat, P n',('strong',0),'证明性质 P 对所有自然数成立。','归纳步骤能看到几项过去的证据？','这个步骤接收全部较小情形。','strong'),
  t('(P : Nat → Prop) (m n : Nat)',[('hist','∀ j : Nat, j < n → P j'),('m','Nat','较小索引'),('h','m < n')],'P m',call(0,1,2),'从已知范围内取得指定情形的证据。','选择一个索引之后，还有什么条件？','把索引和严格不等式分开交给历史规则。'))
@@ -141,6 +151,28 @@ save('s2-6-fix',bits)
 # The integers and order can be explored independently after arithmetic.
 for k,reqs in [('4-sign',['2-pow']),('6-strong',['3-min']),('6-parity',['5-dense','6-fix'])]:
  d=read('s2-'+k);d['requires']=['s2-'+v for v in reqs];save('s2-'+k,d)
+d=read('s2-2-frame')
+d['tasks'][0]['referenceAnswer']['nodes'][2]['positions']=[1]
+d['tasks'][0]['alternativeAnswer']=circuit(('mulEq',('addEq',0,r(3)),('addEq',r(4),sym(1))))
+save(d['id'],d)
+# Trays suggest a family of tools rather than spelling out the proof in execution order.
+for key,tools in {
+ '03-mirror':'bind app either inl inr',
+ '04-carry':'app bind witness unpack',
+ '05-places':'refl subst symm pair',
+ 's2-2-assoc':'subst symm trans',
+ 's2-2-addEq':'refl subst trans symm',
+ 's2-2-mulEq':'refl subst trans symm',
+ 's2-2-pow':'trans subst symm',
+ 's2-2-frame':'subst refl symm trans',
+ 's2-5-unique':'symm trans subst refl',
+ 's2-6-shrink':'bind app witness',
+ 's2-6-min':'bind app absurd witness',
+ 's2-6-sqrt':'bind app witness unpack'
+}.items():
+ d=read(key)
+ for task in d['tasks']:task['components']['recommended']=tools.split()
+ save(key,d)
 save('index',[k+'.json' for k in ids])
 with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
  for name in ['index']+ids:

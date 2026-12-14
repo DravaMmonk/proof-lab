@@ -1,6 +1,8 @@
 // A derived part can enter the catalog only through a predecessor's proof.
-export const derived=['twice','contra','dne','left','right','andSwap','symm','trans','congr']
+export const derived=['addEq','mulEq','twice','contra','dne','left','right','andSwap','symm','trans','congr']
 export const parts = {
+  addEq:['加法保等','mint','join',['左等式','右等式'],'由 a = b 和 c = d 得到 a + c = b + d。加数的位置保持不变。','a = b → c = d → a + c = b + d'],
+  mulEq:['乘法保等','gold','join',['左等式','右等式'],'由 a = b 和 c = d 得到 a * c = b * d。两端各有一个因子来自第一条等式。','a = b → c = d → a * c = b * d'],
   succ:['后继','mint','apply',['自然数'],'自然数 n 的下一个数是 Nat.succ n。','Nat.succ n'],
   predNat:['前驱','gold','apply',['自然数'],'零的前驱仍取零。对后继取前驱就会回到原数。','Nat.pred n'],
   leChain:['不等式传递','sky','chain',['前段','后段'],'把 a ≤ b 和 b ≤ c 接成 a ≤ c。用于自然数。','Nat.le_trans h k'],

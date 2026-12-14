@@ -31,9 +31,13 @@ export function resumeTasks(state,lessons){
   })
   state.retained=[...retained]
 }
-export function recordTask(state,level,index,task,board){
+export function recordTask(state,level,index,task,board,personalName){
   const key=taskKey(level,task)
   state.taskDone??=[]
+  if(board&&personalName&&task.config.assessment!=='subgoals'){
+    state.notebook??={}
+    state.notebook[key]={name:personalName,board:structuredClone({...board,pos:{}})}
+  }
   if(board&&level.rewards.length){
     state.proofs??={}
     state.proofs[key]=structuredClone(board)
@@ -106,7 +110,7 @@ export function applyProgress(state,lessons,current,choice){
 
 // Completed reference slots are retained, but a fresh run opens a personal board.
 export function resetProgress(state,lessons){
-  Object.assign(state,{done:[],taskDone:[],taskAt:{},proofs:{},retained:[],grants:[],open:false})
+  Object.assign(state,{done:[],taskDone:[],taskAt:{},proofs:{},notebook:{},retained:[],grants:[],open:false})
   for(const level of lessons)for(const task of level.tasks){
     const group=state.sets[taskKey(level,task)]
     if(!group?.saves[group.index]?.reference)continue
@@ -162,7 +166,18 @@ export function migrateCircuit(board,lesson){
   return b
 }
 
+// Upgrade only untouched developer examples that still contain retired inputs.
+const retiredExamples={
+  's2-2-assoc@1':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"app"}],"links":{"p0.0":"s0","p1.0":"s2","p1.1":"s1","p0.1":"p1","t0.0":"p0"},"uid":2,"pos":{}},
+  's2-2-pow@2':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"trans"}],"links":{"p0.0":"s0","p1.0":"s1","p1.1":"s2","p0.1":"p1","t0.0":"p0"},"uid":2,"pos":{}},
+  's2-5-unique@1':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"app"},{"id":"p2","kind":"trans"},{"id":"p3","kind":"symm"},{"id":"p4","kind":"app"}],"links":{"p1.0":"s2","p1.1":"s1","p0.0":"p1","p3.0":"s4","p2.0":"p3","p4.0":"s3","p4.1":"s0","p2.1":"p4","p0.1":"p2","t0.0":"p0"},"uid":5,"pos":{}}
+}
 export function restoreBoard(slot,lesson){
+  const old=retiredExamples[lesson.id+'@'+lesson.taskId]
+  if(slot.reference&&old&&JSON.stringify(slot.board)===JSON.stringify(old)){
+    slot.legacyBoard??=slot.board
+    slot.board=structuredClone(lesson.config.referenceAnswer)
+  }
   const b=migrateCircuit(slot.board,lesson)
   if(validate(b,lesson)){slot.board=b;return}
   // Keep the original for recovery when an old board used future components.

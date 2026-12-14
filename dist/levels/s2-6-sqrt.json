@@ -52,7 +52,9 @@
         "unlock": [],
         "recommended": [
           "bind",
-          "app"
+          "app",
+          "witness",
+          "unpack"
         ]
       },
       "initialBoard": {
@@ -156,7 +158,8 @@
         "recommended": [
           "bind",
           "app",
-          "witness"
+          "witness",
+          "unpack"
         ]
       },
       "initialBoard": {

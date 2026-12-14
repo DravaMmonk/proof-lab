@@ -52,7 +52,9 @@
         "unlock": [],
         "recommended": [
           "bind",
-          "app"
+          "app",
+          "absurd",
+          "witness"
         ]
       },
       "initialBoard": {

@@ -1,0 +1,129 @@
+{
+  "version": 2,
+  "id": "s2-2-mulEq",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "不变的积",
+  "encyclopedia": {
+    "title": "积的保等性",
+    "formula": "a * c = b * d",
+    "definition": "A 代表一种允许用 * 运算的类型。即使不知道运算的具体算法，等式仍然约束着结果。 证明只涉及相等的输入，无须交换律或结合律。因而这条结论也适用于整数和有理数。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type) [Mul A] (a b c d : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a = b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "c = d",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "a * c",
+          "type": "A",
+          "role": "constant",
+          "label": "起始积"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a * c = b * d"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl",
+          "subst",
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "subst",
+            "positions": [
+              1
+            ]
+          },
+          {
+            "id": "p2",
+            "kind": "refl"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s0",
+          "p2.0": "s2",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明对应的两项分别相等时，积也相等。",
+      "hints": [
+        "起点和终点之间，可以只变动一个位置。",
+        "从一个两端相同的等式出发，保留左边。代换元件可以选择替换位置。",
+        "先保留一边的原积，再改变另一边的两个因子。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "积的保等性",
+      "intro": "A 代表一种允许用 * 运算的类型。即使不知道运算的具体算法，等式仍然约束着结果。",
+      "example": "a * c = b * d",
+      "outro": "证明只涉及相等的输入，无须交换律或结合律。因而这条结论也适用于整数和有理数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "积的保等性",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "a * c = b * d"
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-product"
+  ],
+  "teaches": [],
+  "optional": true,
+  "proves": [
+    "mulEq"
+  ]
+}

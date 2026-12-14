@@ -31,6 +31,19 @@ function parse(s){
       if(!depth&&s[i]===op)return {op,left:parse(s.slice(0,i).trim()),right:parse(s.slice(i+1).trim())}
     }
   }
+  // Split sums and products at the last top-level operator (left associative).
+  // Only spaced binary notation is used by the course. A leading minus is unary.
+  for(const ops of ['+-','*/%','^']){
+    let depth=0,cut=-1
+    for(let i=0;i<s.length;i++){
+      depth+=+(s[i]==='(')-+(s[i]===')')
+      if(!depth&&ops.includes(s[i])&&s[i-1]===' '&&s[i+1]===' '){
+        cut=i
+        if(ops==='^')break
+      }
+    }
+    if(cut>=0)return join(s[cut],parse(s.slice(0,cut).trim()),parse(s.slice(cut+1).trim()))
+  }
   // The course also uses unary predicates P x. Keep the argument structural
   // so a known P n can constrain the missing argument of a universal proof.
   const binary=s.match(/^([A-Za-z]\w*) ([a-z]\w*) ([a-z]\w*)$/)
@@ -237,6 +250,11 @@ export function checkGraph(task){
     const [p,q]=['pair','left','right','inl','inr'].includes(kind)?[prop(),prop()]:[]
     switch(kind){
       case 'succ':case 'predNat':set(parse('Nat'),parse('Nat'));break
+      case 'addEq':case 'mulEq':{
+        const op=kind==='addEq'?'+':'*',x=item(),y=item(),u=item(),v=item()
+        set(join('=',join(op,x,u),join(op,y,v)),join('=',x,y),join('=',u,v))
+        break
+      }
       case 'leChain':case 'leAnti':{
         const x=item(),y=item(),z=item()
         if(kind==='leChain')set(join('≤',x,z),join('≤',x,y),join('≤',y,z))
@@ -472,10 +490,21 @@ export function checkGraph(task){
   function termType(t){
     t=deref(t)
     if(t.op==='atom')return env.get(t.text)
+    if(['+','-','*','/','%','^'].includes(t.op))return termType(t.left)||termType(t.right)
     if(t.op==='pred'){
       const f=termType(t.left)
       if(f&&deref(f).op==='→')return deref(f).right
     }
+  }
+  for(const d of defs.values())if(['addEq','mulEq'].includes(d.kind)){
+    const domain=type()
+    for(const input of d.inputs)for(const side of [input.ty.left,input.ty.right]){
+      const ty=termType(side)
+      if(ty)constrain(domain,ty,d.id)
+    }
+    const settled=deref(domain)
+    if(settled.op!=='meta'&&!['Nat','Int','Rat'].includes(show(settled)))
+      errors[d.id]=bad('需要同一数系中的两条等式。',d.id)
   }
   for(const d of defs.values())if(['leChain','leAnti'].includes(d.kind)){
     for(const p of d.inputs)for(const side of [p.ty.left,p.ty.right]){

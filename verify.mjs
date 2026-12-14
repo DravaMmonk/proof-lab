@@ -5,6 +5,11 @@ import {join} from 'node:path'
 import {execFileSync,spawnSync} from 'node:child_process'
 import {digest,inputsHash} from './verification-inputs.mjs'
 const inputs=inputsHash()
+import {assess,validate} from './dist/proof.js'
+import {course,playableTask} from './dist/lessons.js'
+const load=file=>JSON.parse(read('dist/levels/'+file))
+const {lessons}=course(load('index.json').map(load))
+const available=lessons.map((_,i)=>i)
 import {preview} from './dist/lean-preview.js'
 const lean=process.env.LEAN||'lean', pin=read('lean-toolchain','utf8').trim().split(':v')[1]
 const version=execFileSync(lean,['--version'],{encoding:'utf8'}).trim()
@@ -58,6 +63,16 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
     }else if(!term||!ir.verification.local)throw Error(key)
     add(name,ctx+' : '+g.statement+' := '+term)
     if(ir.behavior)behavior(ir,name,ctx)
+  }
+  const base=lessons.find(l=>l.id===t.level).tasks.find(l=>l.taskId===t.task)
+  const alt=base.config.alternativeAnswer
+  if(alt){
+    const opened=playableTask(base,available)
+    if(!validate(alt,opened))throw Error('Invalid alternative '+key)
+    const answer=assess(alt,base.cases[index])
+    if(!answer.pass)throw Error('Failed alternative '+key+' '+answer.first.msg)
+    const printed=preview(answer.ir)
+    ir.goals.forEach((g,i)=>add(key+'_alt_'+i,ctx+' : '+g.statement+' := '+printed.terms[answer.ir.goals[i].root]))
   }
   rows.push({level:t.level,task:t.task,case:index+1,kind:ir.assessment,checks:checks.slice(first)})
 }

@@ -33,17 +33,17 @@
         },
         {
           "id": "s2",
-          "term": "Q.first b a c",
-          "type": "a * c = 1 → b = b * (a * c)",
+          "term": "Rat.mul_one b",
+          "type": "b * 1 = b",
           "role": "constant",
-          "label": "插入右单位元"
+          "label": "右单位元"
         },
         {
           "id": "s3",
-          "term": "Q.last b a c",
-          "type": "b * a = 1 → b * a * c = c",
+          "term": "Rat.one_mul c",
+          "type": "1 * c = c",
           "role": "constant",
-          "label": "消去左单位元"
+          "label": "左单位元"
         },
         {
           "id": "s4",
@@ -63,9 +63,10 @@
       "components": {
         "unlock": [],
         "recommended": [
+          "symm",
           "trans",
-          "app",
-          "symm"
+          "subst",
+          "refl"
         ]
       },
       "initialBoard": {
@@ -82,7 +83,7 @@
           },
           {
             "id": "p1",
-            "kind": "app"
+            "kind": "symm"
           },
           {
             "id": "p2",
@@ -94,28 +95,33 @@
           },
           {
             "id": "p4",
-            "kind": "app"
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
           }
         ],
         "links": {
           "p1.0": "s2",
-          "p1.1": "s1",
           "p0.0": "p1",
-          "p3.0": "s4",
+          "p4.0": "s1",
+          "p5.0": "s0",
+          "p5.1": "s4",
+          "p4.1": "p5",
+          "p3.0": "p4",
           "p2.0": "p3",
-          "p4.0": "s3",
-          "p4.1": "s0",
-          "p2.1": "p4",
+          "p2.1": "s3",
           "p0.1": "p2",
           "t0.0": "p0"
         },
-        "uid": 5,
+        "uid": 6,
         "pos": {}
       },
       "objective": "证明左逆元和右逆元相同。",
       "hints": [
-        "让 b、a、c 同时出现。",
-        "比较两种括号位置。"
+        "哪一条等式里同时出现了 b 和 c？",
+        "比较两种括号中的乘积，分别找出值为一的部分。"
       ],
       "presentation": {
         "mode": "proof",

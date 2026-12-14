@@ -436,7 +436,7 @@ console.log('Contextual reasoning labels, Type 1 and explicit substitution sites
 import {nextMain} from './dist/progress.js'
 const mainPlayer={...player(),developer:false,taskDone:[]}
 const challenges=lessons.filter(l=>l.optional)
-assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','04-06','04-dependent','05-chain','05-counter','06-embed','07-invariant','08-equivalence','08-morgan','09-chain','s2-1-gap','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
+assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','03-mirror','04-06','04-dependent','04-carry','05-chain','05-counter','05-places','06-embed','07-invariant','08-equivalence','08-morgan','09-chain','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
 const swap=lessons.indexOf(atNumber('3-6'))
 const route=atNumber('3-8')
 const alternate=puzzle(['andSwap','left','inl'],{'p0.0':'s0','p1.0':'p0','p2.0':'p1','t0.0':'p2'})
@@ -651,11 +651,11 @@ assert.deepEqual(verified.rows.map(r=>[r.level,r.task,r.case]),lessons.flatMap(l
 assert(verified.rows.every(r=>r.checks.length&&r.checks.every(k=>Array.isArray(verified.axioms[k]))))
 assert.equal(verified.declarations,Object.keys(verified.axioms).length)
 const arithmetic=lessons.filter(l=>l.config.series.id===2)
-assert.equal(arithmetic.length,45)
-assert.equal(arithmetic.filter(l=>l.optional).length,5)
+assert.equal(arithmetic.length,48)
+assert.equal(arithmetic.filter(l=>l.optional).length,8)
 assert.equal(chapters.length,15)
 assert.equal(new Set(lessons.map(l=>l.number)).size,lessons.length)
-assert(!lessons.slice(0,70).some(l=>l.tools.some(k=>['succ','predNat','leChain','leAnti','strong'].includes(k))))
+assert(!lessons.filter(l=>l.config.series.id===1).some(l=>l.tools.some(k=>['succ','predNat','leChain','leAnti','strong'].includes(k))))
 const dev2=player()
 applyProgress(dev2,lessons,arithmetic[0],'unlockSeries')
 assert.deepEqual(dev2.grants,arithmetic.map(l=>l.id))
@@ -672,3 +672,46 @@ for(const id of ['s2-2-count','s2-6-fix']){
 const gate=lessons.find(l=>l.id==='s2-6-parity')
 assert.deepEqual(gate.requires.map(i=>lessons[i].id),['s2-5-dense','s2-6-fix'])
 console.log('Arithmetic paths, isolated progress, calculation laws and offline verification manifest passed.')
+
+import {entries as personalEntries,insertSketch,obligations} from './dist/notebook.js'
+{
+ const journal={...player(),developer:false,taskDone:[],sets:{}}
+ const src=atNumber('2-1'),n=lessons.indexOf(src),t=src.tasks[0],a=t.config.referenceAnswer
+ recordTask(journal,src,n,t,a)
+ journal.sets[taskKey(src,t)]={saves:[{name:'参考答案',reference:true,board:a}]}
+ assert.equal(personalEntries(journal,lessons,n+1).length,0)
+ recordTask(journal,src,n,t,a,'我的方案')
+ assert.equal(personalEntries(journal,lessons,n-1).length,0)
+ const e=personalEntries(journal,lessons,n+1)[0]
+ const work={...puzzle([]),uid:10},dest=atNumber('2-2').tasks[0]
+ assert(insertSketch(work,dest,e,n).reason)
+ const copy=insertSketch(work,dest,e,n+1)
+ assert(copy.next,copy.reason)
+ assert.deepEqual(copy.next.links,{'p10.0':'l10'})
+ assert.equal(work.nodes.length,0)
+ const holes=(board,goal)=>obligations(infer(board,{given:[],context:'(P Q R : Prop)',goals:[goal]}))
+ assert.deepEqual(holes(puzzle(['bind','bind'],{'t0.0':'p0','p0.0':'p1'}),'P → Q → P')[0].locals,['l0','l1'])
+ const shared=puzzle(['pair','bind','bind','app'],{'t0.0':'p0','p0.0':'p1','p0.1':'p2','p1.0':'p3','p2.0':'p3'})
+ assert.deepEqual(holes(shared,'(P → R) ∧ (Q → R)').map(h=>h.locals),[[],[]])
+ for(const l of lessons)for(const t of l.tasks)for(const c of t.cases){
+   const r=infer(t.start,c)
+   for(const h of obligations(r)){
+     assert(h.type,l.id)
+     for(const k of h.locals)assert(r.values[k],l.id)
+   }
+ }
+ const ix=id=>lessons.findIndex(l=>l.id==='s2-2-'+id)
+ const frame=lessons[ix('frame')].tasks[0],alt=frame.config.alternativeAnswer
+ assert(!validate(alt,playableTask(frame,[])))
+ assert(validate(alt,playableTask(frame,[ix('addEq'),ix('mulEq')])))
+ assert(frame.cases.every(c=>assess(alt,c).pass))
+ console.log('Personal proof reuse, local scope, open goals and optional arithmetic routes passed.')
+}
+{
+ const t=lessons.find(l=>l.id==='s2-2-pow').tasks[1]
+ const old=puzzle(['trans','trans'],{'p0.0':'s0','p1.0':'s1','p1.1':'s2','p0.1':'p1','t0.0':'p0'})
+ const save={reference:true,board:{nodes:old.nodes,links:old.links,uid:2,pos:{}}}
+ restoreBoard(save,t)
+ assert.deepEqual(save.board,t.config.referenceAnswer)
+ assert.deepEqual(save.legacyBoard,old)
+}

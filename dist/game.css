@@ -961,3 +961,15 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 .chapters+.series{border-top:var(--thin);margin-top:22px;padding-top:18px}
 .drawer .series{clear:both;flex-wrap:wrap;gap:4px 8px}
 .drawer .overview+.route-key{padding-right:105px;min-height:40px}
+.full-proof{width:100%;margin-bottom:12px}
+.notebook .proof-list summary{cursor:pointer;line-height:1.6}
+.notebook .proof-list summary code{display:block;margin-top:4px;font-weight:500}
+.notebook .proof-list p{font-weight:400;color:var(--play-text)}
+.notebook input[type=search]{width:100%;margin:4px 0 10px}
+.picker .proof-open{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;color:var(--play-link);background:var(--play-mint)}
+.readings .goal-list-btn{flex:none;padding:5px 10px;gap:5px;border-radius:10px;background:var(--play-mint);color:var(--play-link);font-weight:700;font-size:.88rem}
+.goal-card{display:grid;width:100%;gap:5px;text-align:left;justify-items:start;justify-content:stretch;margin:10px 0;padding:14px;border:var(--thin);border-radius:14px;background:var(--play-panel)}
+.goal-card:hover,.goal-card:focus-visible{border-color:var(--play-link)}
+.goal-card small{color:var(--muted)}
+.goal-card code{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.goal-target{font-weight:700;color:var(--play-link)}

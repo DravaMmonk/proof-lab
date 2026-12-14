@@ -44,8 +44,9 @@
       "components": {
         "unlock": [],
         "recommended": [
-          "symm",
-          "trans"
+          "trans",
+          "subst",
+          "symm"
         ]
       },
       "initialBoard": {
@@ -108,14 +109,14 @@
           "term": "Nat.pow_succ a (b+1)",
           "type": "a ^ (b + 1 + 1) = a ^ (b + 1) * a",
           "role": "constant",
-          "label": "再乘一次"
+          "label": "幂的递推"
         },
         {
           "id": "s1",
-          "term": "Q.powPair a b",
-          "type": "a ^ (b + 1) * a = a ^ b * a * a",
+          "term": "Nat.pow_succ a b",
+          "type": "a ^ (b + 1) = a ^ b * a",
           "role": "constant",
-          "label": "展开内层"
+          "label": "幂的递推"
         },
         {
           "id": "s2",
@@ -135,7 +136,9 @@
       "components": {
         "unlock": [],
         "recommended": [
-          "trans"
+          "trans",
+          "subst",
+          "symm"
         ]
       },
       "initialBoard": {
@@ -152,14 +155,14 @@
           },
           {
             "id": "p1",
-            "kind": "trans"
+            "kind": "subst"
           }
         ],
         "links": {
-          "p0.0": "s0",
           "p1.0": "s1",
-          "p1.1": "s2",
-          "p0.1": "p1",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p0.1": "s2",
           "t0.0": "p0"
         },
         "uid": 2,
@@ -167,8 +170,8 @@
       },
       "objective": "证明连续两步等于乘上一个平方。",
       "hints": [
-        "保留最后的两个因子。",
-        "观察哪个中间式还没有调整括号。"
+        "哪一个幂还能再展开一次？",
+        "找出第一条等式右端可以替换的部分，再比较乘法的分组。"
       ],
       "presentation": {
         "mode": "proof",

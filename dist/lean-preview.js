@@ -5,6 +5,7 @@ const constructors={succ:'Nat.succ',predNat:'Nat.pred',leChain:'Nat.le_trans',le
 function printStep(node,args,local,params){
   const [a,b]=args,x=a&&paren(a),y=b&&paren(b)
   switch(node.op){
+    case 'addEq':case 'mulEq':return 'q_s2_2_'+(node.op==='addEq'?'addEq':'mulEq')+'_1_0_0 _ _ _ _ _ '+x+' '+y
     case 'strong':return '(fun n₀ => Nat.strongRecOn n₀ '+x+')'
     case 'bind':return 'fun ('+local.name+' : '+local.type+') => '+a
     case 'app':return (a.startsWith('fun ')?x:a)+' '+y
