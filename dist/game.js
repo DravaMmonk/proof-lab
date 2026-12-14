@@ -74,7 +74,10 @@ function unavailable(circuit){
   const usable=new Set(available().filter(item=>!item.reason).map(item=>item.kind))
   return circuit.nodes.find(n=>!usable.has(n.kind)&&!lesson.start.nodes.some(v=>v.id===n.id&&v.kind===n.kind))
 }
-const badge=i=>'<span class="brief-id'+(lessons[i].optional?' challenge">★ ':'">')+number(i)+'</span>'
+const star='<span class="level-star" aria-hidden="true">★</span>'
+const circle='<i class="route-circle" aria-hidden="true"></i>'
+const badge=i=>'<span class="brief-id'+(lessons[i].optional?' challenge':'')+'">'+number(i)+(lessons[i].optional?star:'')+'</span>'
+const stopNumber=(i,n)=>lessons[i].optional?n+star:n
 const art=emblem('detach')
 const logo='<span class="course-seal">'+art+'</span>'
 const navBtn=(i,style,content)=>btn('level:'+i,(lessons[i].optional?'可选挑战 · ':'')+number(i)+' '+lessons[i].name,null,style+(lessons[i].optional?' challenge':''),
@@ -88,7 +91,7 @@ function adjacentStops(offset){
   return '<span class="adjacent '+side+'" role="group" aria-label="'+(offset<0?'上一章':'下一章')+' · '+esc(chapter.title)+'">'+
     Array.from({length:count},(_,j)=>{
       const i=start+j
-      return navBtn(i,'ghost'+(offset<0&&count===2&&!j?' partial':''),i-chapter.start+1)
+      return navBtn(i,'ghost'+(offset<0&&count===2&&!j?' partial':''),stopNumber(i,i-chapter.start+1))
     }).join('')+'</span>'
 }
 function header(){
@@ -99,7 +102,7 @@ function header(){
     logo+badge(at)+'<strong>'+esc(lesson.name)+'</strong>'+icon('down',16))+
     (phone?'':'<nav class="play-stops" aria-label="关卡导航">'+adjacentStops(-1)+lessons.slice(start,Math.min(chapter.start+chapter.count,start+7)).map((_,j)=>{
       const i=start+j,done=data.done.includes(i)
-      return navBtn(i,i===at?'here':done?'done':'',done?icon('check'):i-chapter.start+1)
+      return navBtn(i,i===at?'here':done?'done':'',done&&!lessons[i].optional?icon('check'):stopNumber(i,i-chapter.start+1))
     }).join('')+adjacentStops(1)+'</nav>')+
     '<div class="head-tools">'+
     (lesson.hints.length?btn('hint','提示',null,'headbtn','',icon('hint',21,'var(--play-gold)')):'')+
@@ -741,7 +744,6 @@ const primary=(act,s,i='')=>textBtn(act,s,i,'btn is-primary')
 function summary(){
   const next=nextMain(data,lessons,at),series=lesson.config.series
   const groupLevels=lessons.map((l,i)=>({l,i})).filter(({l})=>l.config.series.id===series.id)
-  const done=groupLevels.every(({i})=>data.done.includes(i))
   const cleared=groupLevels.every(({l,i})=>l.optional||data.done.includes(i))
   const res=report[tab]
   const earned=lessons[at].rewards
@@ -751,7 +753,7 @@ function summary(){
   const codeBlock=res.judgments?'<pre>'+esc(res.judgments.join('\n'))+'</pre>':
     '<ol class="trace math-steps">'+steps.map(s=>'<li><span>'+esc(s.label)+'</span>'+code(s.expr)+'</li>').join('')+'</ol>'+
     '<details class="origin"><summary>查看 Lean 表达式预览</summary><pre>'+esc(res.code)+'</pre></details>'
-  dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?series.title+' · 全部通关':lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
+  dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+(lesson.optional?star:'')+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
     prize+codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(next<0?'fullmap':'next',next<0?'完整地图':lesson.optional||next<at?'继续主线':lessons[next].config.series.id!==series.id?'下一系列':lessons[next].chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
 function progress(start=0,n=lessons.length){
@@ -759,8 +761,9 @@ function progress(start=0,n=lessons.length){
   const required=slice.filter(l=>!l.optional).length,extra=n-required
   const won=data.done.filter(i=>i>=start&&i<start+n)
   const stars=won.filter(i=>lessons[i].optional).length,main=won.length-stars
-  const mark=main===required?(stars===extra?' ✦':' ✓'):''
-  return '<span class="route-count">主线 '+main+'/'+required+(extra?'　★ '+stars+'/'+extra:'')+mark+'</span>'
+  const mark=main===required?' ✓':''
+  return '<span class="route-count"><span aria-label="普通关 '+main+'/'+required+'">'+circle+main+'/'+required+mark+'</span>'+
+    (extra?'<span aria-label="挑战关 '+stars+'/'+extra+'">'+star+stars+'/'+extra+'</span>':'')+'</span>'
 }
 function taskMarks(l,i){
   const labels={locked:'未解锁',ready:'已解锁',done:'已通过'}
@@ -786,7 +789,7 @@ function showMap(full=false){
     return '<div class="series"><b>'+String(id).padStart(2,'0')+'　'+esc(cs[0].series.title)+'</b>'+progress(start,n)+'</div><progress max="'+required+'" value="'+passed+'"></progress>'+
       '<div class="chapters">'+cs.map(c=>mapRows(chapters.indexOf(c),full||c===chapters[lesson.chapterIndex])).join('')+'</div>'
   }).join('')
-  const d=dialog(full?'完整地图':'关卡地图',hero+(!full?textBtn('fullmap','完整地图','map','btn overview'):'')+'<p class="route-key">★ 挑战关可跳过　✓ 主线通关　✦ 全部通关</p>'+series+
+  const d=dialog(full?'完整地图':'关卡地图',hero+(!full?textBtn('fullmap','完整地图','map','btn overview'):'')+'<p class="route-key"><span>'+circle+'普通关</span><span>'+star+'挑战关可跳过</span><span>✓ 已通关</span></p>'+series+
     actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')),(full?'atlas':'drawer'))
   if(!full)d.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
 }
@@ -875,7 +878,7 @@ function manageProfiles(){
     const stars=wins.filter(l=>l.optional).length
     const last=lessons[locate(play.at)]||lessons[0]
     return '<article class="profile-row'+(current?' current':'')+'"><h3>'+esc(name)+(current?' <small>当前档案</small>':'')+'</h3>'+
-      '<p>主线 '+(wins.length-stars)+'　★ '+stars+'　·　'+last.number+' '+esc(last.name)+'</p><div>'+
+      '<p>'+circle+' '+(wins.length-stars)+'　★ '+stars+'　·　'+last.number+(last.optional?star:'')+' '+esc(last.name)+'</p><div>'+
       (current?'':textBtn('switchProfile:'+id,'切换','flag'))+textBtn('renameProfile:'+id,'重命名')+
       (current?'':textBtn('deleteProfile:'+id,'删除','','btn danger'))+'</div></article>'
   }).join('')

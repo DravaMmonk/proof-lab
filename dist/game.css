@@ -818,13 +818,24 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 .play-phone .choice [data-do=positions] span{display:inline;font-size:.84rem}
 .play-phone .choice [data-do=positions] svg{display:none}
 
-.route-count{font-size:.81rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-.route-key{font-size:.84rem;color:var(--muted);line-height:1.6;margin:8px 0}
-.game .brief-id.challenge,.maprow .brief-id.challenge{background:var(--play-gold);color:var(--play-on-gold);border:1.5px solid var(--play-outline)}
-.atlas .maprow.challenge,.maprow.challenge{border:1.5px solid var(--play-gold);margin-left:16px}
+.route-count,.route-key,.route-count>span,.route-key>span{display:inline-flex;align-items:center;gap:5px}
+.route-count{font-size:.81rem;white-space:nowrap;font-variant-numeric:tabular-nums;gap:12px}
+.route-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.81rem;color:var(--muted);line-height:1.5;margin:6px 0 12px}
+.route-key>span{white-space:nowrap}
+.route-circle{display:inline-block;flex:none;width:.86em;height:.86em;border:1.7px solid currentColor;border-radius:50%;vertical-align:middle;box-sizing:border-box}
+.level-star{font-size:.94em;line-height:1;flex:none}
+.brief-id.challenge{gap:4px}
+.maprow .brief-id.challenge,.atlas .maprow.challenge .brief-id{border:0;background:none;color:inherit;padding-inline:0}
+.maprow.challenge .level-star{color:var(--play-link)}
+.atlas .maprow.challenge{border:none;box-shadow:none}
+.atlas .maprow.challenge[aria-current] .level-star{color:inherit}
 .atlas .maprow.challenge:after,.atlas .maprow:has(+.challenge):after{display:none}
-.game .play-header .play-stops button.challenge{position:relative;outline:2px solid var(--play-gold);outline-offset:1px}
-.game .play-header .play-stops button.challenge:before{content:'★';position:absolute;right:-7px;top:-9px;color:var(--play-gold);text-shadow:0 1px 2px var(--play-outline);font-size:14px;line-height:1}
+.game .play-header .play-stops button.challenge{display:inline-flex;align-items:center;justify-content:center;gap:2px;border:0;box-shadow:none;width:auto;min-width:30px;background:transparent}
+.game .play-header .play-stops button.challenge.here{color:var(--play-ink);font-weight:900}
+.game .play-header .play-stops button.challenge.here .level-star{color:var(--play-gold)}
+.game .play-header .play-stops button.challenge.done{color:var(--play-link)}
+.game .play-header .play-stops .challenge .level-star{font-size:.8em}
+
 :root dialog.play-dialog.update-notice{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,480px);border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
 .update-notice .dialog-actions .btn{flex:1}
 .profile-row{border:var(--thin);border-radius:14px;padding:14px;min-width:0}
@@ -966,7 +977,7 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 }
 .chapters+.series{border-top:var(--thin);margin-top:22px;padding-top:18px}
 .drawer .series{clear:both;flex-wrap:wrap;gap:4px 8px}
-.drawer .overview+.route-key{padding-right:105px;min-height:40px}
+.drawer .overview+.route-key{min-height:44px;margin-right:110px}
 .full-proof{width:100%;margin-bottom:12px}
 .notebook .proof-list summary{cursor:pointer;line-height:1.6}
 .notebook .proof-list summary code{display:block;margin-top:4px;font-weight:500}
