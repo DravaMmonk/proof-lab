@@ -1,3 +1,4 @@
+import {termIndex} from './term-index.js'
 import {flowLayout} from './flow.js'
 import {entries,insertSketch,obligations} from './notebook.js'
 import {proofPackage} from './proof-package.js'
@@ -370,7 +371,27 @@ const chinese={Nat:'自然数',Bool:'布尔值',Type:'类型宇宙','Type 1':'�
 function portFormula(value){
   const text=esc(value)
   if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(text))return '<i class="port-symbol">'+text+'</i>'
-  return text.replace(/\?(?:[APBxfh][₀-₉]+)?/gu,token=>'<i class="port-symbol pending-symbol">'+token+'</i>')
+  return text.replace(/\?(?:[APBxfh]?[₀-₉]+)?/gu,token=>'<i class="port-symbol pending-symbol">'+token+'</i>')
+}
+let terms,termOpen=false,termFocus=''
+function paintTerms(){
+  const pane=$('term-panel')
+  pane.hidden=!terms||!termOpen
+  const top=pane.scrollTop
+  pane.innerHTML=pane.hidden?'':terms.rows.map((r,i)=>
+    '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+esc(r.full+' : '+r.type)+'"><b>'+esc(r.term)+'</b><span>:</span><span>'+esc(r.type)+'</span></button>'
+  ).join('')
+  pane.scrollTop=top
+  highlightTerms()
+}
+function highlightTerms(){
+  for(const el of all('.term-lit',$('pieces')))el.classList.remove('term-lit')
+  if(!terms||!termOpen)return
+  all('.term-line',$('term-panel')).forEach((el,i)=>{
+    const row=terms.rows[i],active=termFocus===JSON.stringify([row.term,row.type])
+    el.setAttribute('aria-pressed',active)
+    if(active)for(const k of row.ports)portEl(k)?.classList.add('term-lit')
+  })
 }
 function terminals(){
   const intro=lesson.presentation.mode!=='proof',match=lesson.presentation.mode==='match'
@@ -380,13 +401,13 @@ function terminals(){
     const desc=term+' : '+type
     return tile(id,'<span class="io-badge">'+tag+'</span>'+
       (intro?termArt(term,type):'')+'<div class="terminal-text">'+
-      ('<b>'+(intro?esc(term):portFormula(term))+'</b>'+(match?'':'<span> : '+(intro?esc(type):portFormula(type))+'</span>'))+'</div>'+
+      ('<b>'+(intro?esc(term):portFormula(term))+'</b>'+(match||terms?'':'<span> : '+(intro?esc(type):portFormula(type))+'</span>'))+'</div>'+
       socket(id,tag+' '+term+' 的输出端口'),'data-io="in" aria-label="'+esc(match?term:desc)+'"','is-source'+(local?' local':''))
   }).join('')+task.goals.map((g,i)=>{
     const id='t'+i,tag=intro?'类型':'目标',r=report[tab].results[i]
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(g):portFormula(g))+'</b>'+
       (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
-      socket(id+'.0',tag+' '+g+' 的输入端口')+(checked?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
+      socket(id+'.0',tag+' '+(terms?.names[id+'.0']?terms.names[id+'.0']+' : ':'')+g+' 的输入端口')+(checked?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
       'data-io="out" data-goals="'+task.goals.length+'" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(checked?(r.pass?' pass':' fail'):''))
   }).join('')
 }
@@ -395,7 +416,7 @@ function unit(node){
   const {id,kind}=node,d=component(kind,task),v=report[tab].values[id],bad=v.msg&&!v.empty
   const reverse=lesson.features.named
   const name=labels.get(id)
-  const preview=bad?'×':!reverse&&(v.empty||v.type?.includes('?'))?'?':v.type||'?'
+  const preview=bad?'×':terms?terms.names[id]:!reverse&&(v.empty||v.type?.includes('?'))?'?':v.type||'?'
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
   const wide=preview.length>7
   return tile(id,gateFace(d,name,id,preview,bad,v.msg?'':v.term+' : '+v.type),
@@ -407,8 +428,8 @@ function gateFace(d,name,id,preview,bad=false,title=''){
   function premise(s,j){
     if(!id||!lesson.features.named)return '<span>'+esc(s)+portAt(j,s)+'</span>'
     const p=report[tab].ports[id+'.'+j]
-    const text=p.filled||!lesson.features.backward?p.type:p.name+' : '+p.type
-    return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+esc(text)+'">'+portFormula(text)+'</b>'+portAt(j,text)+'</span>'
+    const short=terms.names[id+'.'+j],text=short+' : '+p.type
+    return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+esc(text)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
@@ -416,6 +437,7 @@ function gateFace(d,name,id,preview,bad=false,title=''){
 }
 const localTag=l=>({parameter:'局部输入',assumption:'局部假设',arbitrary:'任取对象'})[l.role]
 function renderBoard(){
+  terms=lesson.features.named?termIndex(task,board,report[tab]):null
   labels=componentLabels(board.nodes,task)
   layoutNodes=board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
   localEntries=Object.entries(report[tab].locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(board.links).includes(key))
@@ -433,10 +455,11 @@ function renderBoard(){
   rowOffsets.clear()
   const localCards=localEntries.map(([id,l])=>{
     const desc=l.name+' : '+l.type,tag=localTag(l)
-    return tile(id,'<span class="io-badge">'+tag+' · '+esc(l.name)+'</span><div class="terminal-text">'+portFormula(desc)+'</div>'+
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(terms?l.name:desc)+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+board.nodes.map(unit).join('')
+  paintTerms()
   spaceRows()
   spaceTerminals()
   applyView()
@@ -524,6 +547,7 @@ function monitor(){
     head+(open?'<div class="readings">'+lines+'</div>':'')+'</div><div class="play-dock wb-rail">'+
     (phone?textBtn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(hasCatalog()?textBtn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
     textBtn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
+    (lesson.features.named?textBtn('terms','类型速查','terms',phone?'mobile-key':'term-key','aria-controls="term-panel" aria-pressed="'+termOpen+'"'):'')+
     '<div class="task-controls">'+(taskIndex?btn('prevTask','上一任务','taskBack','play-action run-go task-back'):'')+
     btn(won&&!busy?'summary':'submit',label,busy?'fast':won?'check':'flag','play-action run-go '+(busy?'is-busy':won?'is-pass':checked?'is-fail':''),'','<span>'+label+'</span>')+
     (canAdvance()?btn('nextTask','下一任务','taskNext','play-action run-go task-skip'+(solved(data,lessons[at],lesson)?'':' dev-control')):'')+'</div></div>'
@@ -536,6 +560,7 @@ function render(full=false,reset=false){
   blockedWire=false
   const changed=task!==lesson.cases[tab]
   task=lesson.cases[tab]
+  if(changed){termFocus='';if(!lesson.features.named)termOpen=false}
   if(changed&&!full)mission()
   report=lesson.cases.map(t=>assess(board,t))
   $('level').className='level '+(phone?'play-phone cl-phone':'play-desk cl-level')
@@ -1300,7 +1325,7 @@ async function copyText(){
 }
 function action(act,el){
   const [cmd,k]=act.split(':'),i=+k
-  if(busy&&cmd!=='submit'){stopRun();monitor()}
+  if(busy&&!['submit','terms','highlightTerm'].includes(cmd)){stopRun();monitor()}
   if(el.closest('.quick-tools'))close()
   switch(cmd){
     case 'close':close();break
@@ -1341,6 +1366,18 @@ function action(act,el){
     case 'book':book();break
     case 'hint':hint();break
     case 'more':close();tipCount++;hint();break
+    case 'terms':
+      termOpen=!termOpen
+      termFocus=''
+      el.setAttribute('aria-pressed',termOpen)
+      paintTerms()
+      break
+    case 'highlightTerm':{
+      const r=terms.rows[i],key=JSON.stringify([r.term,r.type])
+      termFocus=termFocus===key?'':key
+      highlightTerms()
+      break
+    }
     case 'tray':drawer=drawer==='tray'?'':'tray';shelf();monitor();break
     case 'fold':if(phone){closed=!closed;monitor()}else fold=!fold;mission();break
     case 'monitor':if(phone)drawer=drawer==='monitor'?'':'monitor';else foldMonitor=!foldMonitor;shelf();monitor();break
