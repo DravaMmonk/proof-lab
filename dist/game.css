@@ -973,3 +973,18 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 .goal-card small{color:var(--muted)}
 .goal-card code{white-space:normal;overflow-wrap:anywhere;min-width:0}
 .goal-target{font-weight:700;color:var(--play-link)}
+
+/* Compact inline variables, independent of the draggable socket hit area. */
+.game .port-symbol{
+  display:inline-block;vertical-align:baseline;white-space:nowrap;
+  font:inherit;letter-spacing:normal;line-height:1.18;
+  padding:.12em .34em;border-radius:.38em;pointer-events:none;
+  -webkit-user-select:none;user-select:none
+}
+.game .pending-symbol{
+  border:1px dashed currentColor;color:var(--play-link);
+  background:color-mix(in srgb,var(--play-mint) 65%,transparent)
+}
+.game .play-phone .port-symbol{padding:.1em .26em}
+.game .kit-board .premise b:has(.port-symbol){padding-block:2px}
+.game .kit-board .readout:has(.port-symbol){padding-block:4px}

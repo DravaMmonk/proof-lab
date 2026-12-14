@@ -348,6 +348,13 @@ function tile(id,html,attr='',cls=''){
   return '<div class="node '+cls+'" id="node-'+id+'" data-id="'+id+'" tabindex="0" style="left:'+x+'px;top:'+y+'px" '+attr+'>'+html+'</div>'
 }
 const chinese={Nat:'自然数',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
+// Keep solver notation and accessible port names intact. Wrap whole tokens
+// so a subscript never breaks onto the next line on a narrow phone.
+function portFormula(value){
+  const text=esc(value)
+  if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(text))return '<i class="port-symbol">'+text+'</i>'
+  return text.replace(/\?(?:[APBxfh][₀-₉]+)?/gu,token=>'<i class="port-symbol pending-symbol">'+token+'</i>')
+}
 function terminals(){
   const intro=lesson.presentation.mode!=='proof',match=lesson.presentation.mode==='match'
   return task.given.map(({term,type,local,label},i)=>{
@@ -356,11 +363,11 @@ function terminals(){
     const desc=term+' : '+type
     return tile(id,'<span class="io-badge">'+tag+'</span>'+
       (intro?termArt(term,type):'')+'<div class="terminal-text">'+
-      ('<b>'+esc(term)+'</b>'+(match?'':'<span> : '+esc(type)+'</span>'))+'</div>'+
+      ('<b>'+(intro?esc(term):portFormula(term))+'</b>'+(match?'':'<span> : '+(intro?esc(type):portFormula(type))+'</span>'))+'</div>'+
       socket(id,tag+' '+term+' 的输出端口'),'data-io="in" aria-label="'+esc(match?term:desc)+'"','is-source'+(local?' local':''))
   }).join('')+task.goals.map((g,i)=>{
     const id='t'+i,tag=intro?'类型':'目标',r=report[tab].results[i]
-    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+esc(g)+'</b>'+
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(g):portFormula(g))+'</b>'+
       (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
       socket(id+'.0',tag+' '+g+' 的输入端口')+(checked?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
       'data-io="out" data-goals="'+task.goals.length+'" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(checked?(r.pass?' pass':' fail'):''))
@@ -384,11 +391,11 @@ function gateFace(d,name,id,preview,bad=false,title=''){
     if(!id||!lesson.features.named)return '<span>'+esc(s)+portAt(j,s)+'</span>'
     const p=report[tab].ports[id+'.'+j]
     const text=p.filled||!lesson.features.backward?p.type:p.name+' : '+p.type
-    return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+esc(text)+'">'+esc(text)+'</b>'+portAt(j,text)+'</span>'
+    return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+esc(text)+'">'+portFormula(text)+'</b>'+portAt(j,text)+'</span>'
   }
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
-    '<span class="readout '+(bad?'bad':'')+'" title="'+esc(title)+'">'+esc(preview.length>39?preview.slice(0,36)+'…':preview||'?')+'</span>'+portAt(0)
+    '<span class="readout '+(bad?'bad':'')+'" title="'+esc(title)+'">'+(id?portFormula(preview.length>39?preview.slice(0,36).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview||'?'):esc(preview||'?'))+'</span>'+portAt(0)
 }
 const localTag=l=>({parameter:'局部输入',assumption:'局部假设',arbitrary:'任取对象'})[l.role]
 function renderBoard(){
@@ -409,7 +416,7 @@ function renderBoard(){
   rowOffsets.clear()
   const localCards=localEntries.map(([id,l])=>{
     const desc=l.name+' : '+l.type,tag=localTag(l)
-    return tile(id,'<span class="io-badge">'+tag+' · '+esc(l.name)+'</span><div class="terminal-text">'+esc(desc)+'</div>'+
+    return tile(id,'<span class="io-badge">'+tag+' · '+esc(l.name)+'</span><div class="terminal-text">'+portFormula(desc)+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+board.nodes.map(unit).join('')
@@ -646,7 +653,7 @@ function showObligations(){
     const context=locals.map(k=>r.values[k].term+' : '+r.values[k].type)
     return '<button class="goal-card" data-do="find-hole:'+i+'"><strong>'+esc(header)+'</strong>'+
       (context.length?'<small>可用局部条件</small><code>'+esc(context.join('，'))+'</code>':'')+
-      '<code class="goal-target">⊢ '+esc(type)+'</code></button>'
+      '<code class="goal-target">⊢ '+portFormula(type)+'</code></button>'
   }).join('')
   dialog('待证目标 · 案例 '+(tab+1),'<p class="sub">点选目标定位到空端口。问号表示类型仍待确定。</p>'+html,'reading goal-sheet')
 }
