@@ -717,24 +717,19 @@ import {entries as personalEntries,insertSketch,obligations} from './dist/notebo
  assert.deepEqual(save.legacyBoard,old)
 }
 
-// Early puzzles must reward different observations, even with only direct wires.
-{
-  const ladder=atNumber('1-2'),evidence=atNumber('1-3')
-  assert.equal(ladder.presentation.mode,'match')
-  assert.equal(ladder.cases[1].goals[2],'Type 2')
-  for(const c of ladder.cases){
+// The first case alone suffices to determine all three connections.
+for(const [number,mode] of [['1-2','judgment'],['1-3','match']]){
+  const l=atNumber(number)
+  assert.equal(l.presentation.mode,mode)
+  for(const c of l.cases){
+    assert.equal(c.given.length,3)
+    assert.equal(c.goals.length,3)
     const valid=[]
     for(let i=0;i<27;i++){
       const links=Object.fromEntries(c.goals.map((_,j)=>['t'+j+'.0','s'+(Math.floor(i/3**j)%3)]))
       if(assess(puzzle([],links),c).pass)valid.push(links)
     }
-    assert.deepEqual(valid,[reference('1-2').links])
+    assert.deepEqual(valid,[reference(number).links])
   }
-  const paths=evidence.cases.map(c=>c.given.flatMap((_,j)=>assess(puzzle([],{'t0.0':'s'+j}),c).pass?[j]:[]))
-  assert.deepEqual(paths,[[2,3],[2,4]])
-  const legacy=puzzle([],{'t0.0':'s2','t1.0':'s0','t2.0':'s1'})
-  const revised=migrateCircuit(legacy,evidence)
-  assert.deepEqual(revised,reference('1-3'))
-  assert.deepEqual(migrateCircuit(revised,evidence),revised)
-  console.log('Universe ladder, shared evidence and earlier saves passed.')
 }
+console.log('Type annotations and independent matching cases passed.')

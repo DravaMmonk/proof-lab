@@ -143,14 +143,6 @@ const previousLocals={
   '03-project':[1,2],'03-03':[0],'03-06':[0],'04-03':[0],'04-06':[0]
 }
 export function migrateCircuit(board,lesson){
-  // The original evidence exercise had two extra classification sinks.
-  if(lesson.id==='01-03'&&lesson.presentation?.compareCases&&board?.links&&
-     (board.links['t1.0']||board.links['t2.0']||Object.values(board.pos||{}).some(p=>p?.t1||p?.t2))){
-    const copy=structuredClone(board)
-    delete copy.links['t1.0'];delete copy.links['t2.0']
-    for(const layout of Object.values(copy.pos||{}))if(layout){delete layout.t1;delete layout.t2}
-    return copy
-  }
   const indices=previousLocals[lesson.id]
   if(!indices||!Array.isArray(board?.nodes)||!board.links||!board.pos)return board
   if(board.nodes.some(n=>n?.kind==='bind'))return board
@@ -176,6 +168,7 @@ export function migrateCircuit(board,lesson){
 
 // Upgrade only untouched developer examples that still contain retired inputs.
 const retiredExamples={
+  '01-03@1':{nodes:[],links:{'t0.0':'s2'},uid:0,pos:{}},
   's2-2-assoc@1':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"app"}],"links":{"p0.0":"s0","p1.0":"s2","p1.1":"s1","p0.1":"p1","t0.0":"p0"},"uid":2,"pos":{}},
   's2-2-pow@2':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"trans"}],"links":{"p0.0":"s0","p1.0":"s1","p1.1":"s2","p0.1":"p1","t0.0":"p0"},"uid":2,"pos":{}},
   's2-5-unique@1':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"app"},{"id":"p2","kind":"trans"},{"id":"p3","kind":"symm"},{"id":"p4","kind":"app"}],"links":{"p1.0":"s2","p1.1":"s1","p0.0":"p1","p3.0":"s4","p2.0":"p3","p4.0":"s3","p4.1":"s0","p2.1":"p4","p0.1":"p2","t0.0":"p0"},"uid":5,"pos":{}}

@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, x86_64-unknown-linux-gnu, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "02de025506ea2cb853f9c6ae0e8250bc23e6e6a61d327f7a37bb3e9d4dfe17c7",
-  "sourceSHA256": "8c212fd3ff38e2a63da9e6aa9b6c1a56e90d67728fc984cf14c3bbd275b9ca3c",
-  "referencesSHA256": "fe5acb09fabb6813b8c6cce89ff52fd914357bb70b846ab1da7ea4165dc43327",
+  "inputsSHA256": "f6b622136476c8dde062e29430166bd0f250f4f8778ea752fa0feaeb61d9cf3b",
+  "sourceSHA256": "113cadd92dbf4b178a7da4c7b75c734a4183412d534dd053dbca159d56393864",
+  "referencesSHA256": "3097b2319ede33330f998f89e5bde6a4745253dc65cbd59bcee7cb0e0918a0ac",
   "levels": 121,
   "tasks": 148,
   "cases": 234,
   "subgoals": 2,
-  "declarations": 263,
+  "declarations": 267,
   "rows": [
     {
       "level": "01-01",
@@ -59,7 +59,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_01_03_1_0_0"
+        "q_01_03_1_0_0",
+        "q_01_03_1_0_1",
+        "q_01_03_1_0_2"
       ]
     },
     {
@@ -68,7 +70,9 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_01_03_1_1_0"
+        "q_01_03_1_1_0",
+        "q_01_03_1_1_1",
+        "q_01_03_1_1_2"
       ]
     },
     {
@@ -2159,7 +2163,11 @@
     "q_01_02_1_1_1": [],
     "q_01_02_1_1_2": [],
     "q_01_03_1_0_0": [],
+    "q_01_03_1_0_1": [],
+    "q_01_03_1_0_2": [],
     "q_01_03_1_1_0": [],
+    "q_01_03_1_1_1": [],
+    "q_01_03_1_1_2": [],
     "q_01_04_1_0_0": [],
     "q_01_04_1_1_0": [],
     "q_01_05_1_0_0": [],

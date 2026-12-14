@@ -18,10 +18,10 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "“8 是偶数”是一句可以判断真假的话，数学上称为命题。若把它记作 R，`R : Prop` 表示它是命题，`e : R` 表示 e 是它的证明。一个程序也能输出 true，但单看这个布尔值，猜不出程序检查了哪句话。",
-      "objective": "用同一条接线证明两个案例各自的目标。",
+      "intro": "“8 是偶数”是一个命题。把它记作 R，`R : Prop` 表示它是命题，`e : R` 表示 e 是它的证明。这里用大写字母给命题命名，用小写字母给证明命名。程序返回的 true 或 false 则是布尔值。",
+      "objective": "为命题、证明和布尔值匹配各自的类型。",
       "example": "一个命题可以有多种证明。",
-      "context": "(Q : Prop)",
+      "context": "",
       "inputs": [
         {
           "id": "s0",
@@ -40,29 +40,25 @@
           "term": "h",
           "type": "P",
           "role": "given"
-        },
-        {
-          "id": "s3",
-          "term": "k",
-          "type": "P",
-          "role": "given"
-        },
-        {
-          "id": "s4",
-          "term": "r",
-          "type": "Q",
-          "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
           "type": "P"
+        },
+        {
+          "id": "t1",
+          "type": "Prop"
+        },
+        {
+          "id": "t2",
+          "type": "Bool"
         }
       ],
       "additionalCases": [
         {
-          "context": "(P : Prop)",
+          "context": "",
           "inputs": [
             {
               "id": "s0",
@@ -72,25 +68,13 @@
             },
             {
               "id": "s1",
-              "term": "true",
+              "term": "false",
               "type": "Bool",
               "role": "constant"
             },
             {
               "id": "s2",
-              "term": "h",
-              "type": "Q",
-              "role": "given"
-            },
-            {
-              "id": "s3",
               "term": "k",
-              "type": "P",
-              "role": "given"
-            },
-            {
-              "id": "s4",
-              "term": "r",
               "type": "Q",
               "role": "given"
             }
@@ -99,6 +83,14 @@
             {
               "id": "t0",
               "type": "Q"
+            },
+            {
+              "id": "t1",
+              "type": "Prop"
+            },
+            {
+              "id": "t2",
+              "type": "Bool"
             }
           ]
         }
@@ -116,20 +108,20 @@
       "referenceAnswer": {
         "nodes": [],
         "links": {
-          "t0.0": "s2"
+          "t0.0": "s2",
+          "t1.0": "s0",
+          "t2.0": "s1"
         },
         "uid": 0,
         "pos": {}
       },
       "presentation": {
-        "mode": "judgment",
-        "layout": "auto",
-        "compareCases": true,
-        "review": "evidence"
+        "mode": "match",
+        "layout": "auto"
       },
       "hints": [
-        "把目标读成“我需要这句话的证据”。写着这句话的卡片本身，能充当证据吗？",
-        "一条线在一个案例里成立，还可能在另一个案例里失效。切换案例时，观察每份证据究竟支持哪句话。"
+        "先区分一句话、支持它的理由和程序返回的真假值。",
+        "回看前言中的 R : Prop 和 e : R，留意 R 出现在冒号的哪一边。"
       ],
       "outro": "证明也有类型，它的类型就是被证明的命题。这让检查证明和检查普通项可以共用同一条规则。这个联系叫作“命题即类型”。",
       "introFigure": {

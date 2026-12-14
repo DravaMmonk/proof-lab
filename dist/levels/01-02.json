@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "在 `\"月\" : String` 中，String 说明“月”是什么。把 String 本身当作研究对象，它也有类型。为区分这些层次，Lean 给类型宇宙编了号，从第 0 层开始。最初的 `Type` 省略了数字 0。",
-      "objective": "为每个表达式找到它的直接类型。",
-      "example": "同一个 String 也能出现在冒号左边。",
+      "intro": "“猫是一种动物”和“动物是一个分类”说的是两个层次。Lean 也区分层次。像 String 这样的类型属于 `Type`，而 Type 自己属于更高的宇宙。写在 Type 后面的数字表示层级。",
+      "objective": "确定每个表达式的类型。",
+      "example": "相邻两张卡片各表示一条类型判断。",
       "context": "",
       "inputs": [
         {
@@ -62,35 +62,35 @@
           "inputs": [
             {
               "id": "s0",
-              "term": "Type 1",
-              "type": "Type 2",
-              "role": "constant"
-            },
-            {
-              "id": "s1",
               "term": "Type",
               "type": "Type 1",
               "role": "constant"
             },
             {
-              "id": "s2",
+              "id": "s1",
               "term": "Bool",
               "type": "Type",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "false",
+              "type": "Bool",
               "role": "constant"
             }
           ],
           "outputs": [
             {
               "id": "t0",
-              "type": "Type 1"
-            },
-            {
-              "id": "t1",
               "type": "Type"
             },
             {
+              "id": "t1",
+              "type": "Bool"
+            },
+            {
               "id": "t2",
-              "type": "Type 2"
+              "type": "Type 1"
             }
           ]
         }
@@ -116,34 +116,39 @@
         "pos": {}
       },
       "presentation": {
-        "mode": "match",
-        "layout": "auto",
-        "review": "ladder"
+        "mode": "judgment",
+        "layout": "auto"
       },
       "hints": [
-        "同一个名字出现在两端时，试着分别读作“它是什么”和“什么属于它”。",
-        "如果一个宇宙容纳了上一层的类型，那么它自己应该住在哪一层？"
+        "从具体的值开始，依次考虑它的类型和这个类型所在的宇宙。",
+        "把值接到对应的类型，把该类型接到 Type，再把 Type 接到 Type 1。"
       ],
-      "outro": "同一个类型可以在两条判断中扮演不同角色。每上一层，宇宙编号就加一。这个关系不能跳级，例如 0 属于 Nat，Nat 属于 Type，并不意味着 0 属于 Type。",
+      "outro": "Type 是 Type 0 的简写。对任意自然数 u，Type u 都属于 Type (u + 1)。百科「类型宇宙」介绍了这样分层的原因。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
             "label": "String",
-            "description": "类型名"
+            "description": "字符串类型"
           },
           {
             "icon": "type",
             "label": "Type",
-            "description": "第 0 层"
+            "description": "类型宇宙"
+          },
+          {
+            "icon": "type",
+            "label": "Type 1",
+            "description": "更高一层"
           }
         ],
         "links": [
+          ":",
           ":"
         ],
-        "caption": "同一个 String 也能出现在冒号左边。"
+        "caption": "相邻两张卡片各表示一条类型判断。"
       },
-      "introHeading": "冒号的两边"
+      "introHeading": "类型也有层次"
     }
   ],
   "requires": [

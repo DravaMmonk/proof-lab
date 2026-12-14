@@ -127,7 +127,7 @@ function mission(){
   $('mission').className='play-mission'+(phone?closed?' shut':'':fold?' is-folded':'')
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(lesson.name.length>=6?'long-title':'')+'">'+badge(at)+'<h1>'+(lessons[at].tasks.length>1?taskLabel():esc(lesson.name))+'</h1>'+bulb+'</div>'+
     '<div class="brief-text">'+ (lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'<p class="objective">'+(phone||lessons[at].tasks.length===1?'<b>'+taskLabel()+'</b> ':'')+esc(lesson.task)+restriction()+'</p></div>'+
-    (lesson.presentation.compareCases?'<div class="compare-cases">'+lesson.cases.map((c,i)=>textBtn('tab:'+i,'案例 '+(i+1)+'　⊢ '+c.goals[0],null,'tab','aria-pressed="'+(tab===i)+'"')).join('')+'</div>':diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
+    (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
     '<div class="formula">'+code(formula)+'</div>')+
     '</div><div class="mission-illustration">'+missionScene('detach')+'</div>'+
     (phone?'':btn('fold',fold?'展开任务':'收起任务','down','mission-fold','aria-expanded="'+!fold+'"'))
@@ -243,10 +243,6 @@ function position(id){
     const i=id.startsWith('l')?task.given.length+localEntries.findIndex(([k])=>k===id):+id.slice(1),f=i-(n-1)/2
     if(phone){
       const first=mobileTop+50
-      if(src&&lesson.presentation.compareCases&&n===5){
-        // Leave the three evidence ports unobstructed in the lower row.
-        return i<2?[(i-.5)*Math.min(170,w/2),first]:[(i-3)*Math.min(170,(w-12)/3),first+134]
-      }
       if(src&&n>3){
         const cols=Math.ceil(n/inputRows()),row=Math.floor(i/cols),count=Math.min(cols,n-row*cols)
         return [(i%cols-(count-1)/2)*Math.min(170,(w-12)/count),first+row*134]
@@ -351,7 +347,7 @@ function tile(id,html,attr='',cls=''){
   const [x,y]=position(id)
   return '<div class="node '+cls+'" id="node-'+id+'" data-id="'+id+'" tabindex="0" style="left:'+x+'px;top:'+y+'px" '+attr+'>'+html+'</div>'
 }
-const chinese={'Type 2':'类型宇宙 2','Type 1':'类型宇宙 1',Nat:'自然数',Bool:'布尔值',Type:'类型宇宙',Prop:'命题'}
+const chinese={Nat:'自然数',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
 // Keep solver notation and accessible port names intact. Wrap whole tokens
 // so a subscript never breaks onto the next line on a narrow phone.
 function portFormula(value){
@@ -726,21 +722,6 @@ const close=()=>{const d=topDialog();if(d&&!d.matches('.update-notice'))d.close(
 function closeAll(){all('dialog[open]:not(.update-notice)').reverse().forEach(d=>d.close())}
 const actionBar=(...btns)=>'<div class="dialog-actions">'+btns.join('')+'</div>'
 const primary=(act,s,i='')=>textBtn(act,s,i,'btn is-primary')
-// Replay actual successful wires in mathematical order, across both cases.
-function caseReview(){
-  const mode=lesson.presentation.review
-  if(!mode)return ''
-  return '<div class="case-review">'+lesson.cases.map((c,i)=>{
-    const pairs=c.goals.map((type,j)=>({type,term:c.given[+board.links['t'+j+'.0'].slice(1)].term}))
-    const lines=[]
-    let next=pairs.find(p=>!pairs.some(q=>q.type===p.term))
-    while(next&&!lines.includes(next)){
-      lines.push(next)
-      next=pairs.find(p=>p.term===next.type)
-    }
-    return '<div><small>案例 '+(i+1)+'</small>'+lines.map(p=>code(p.term+' : '+p.type)).join('')+'</div>'
-  }).join('')+'</div>'
-}
 function summary(){
   const next=nextMain(data,lessons,at),series=lesson.config.series
   const groupLevels=lessons.map((l,i)=>({l,i})).filter(({l})=>l.config.series.id===series.id)
@@ -752,7 +733,7 @@ function summary(){
     '<div class="earned">后续关卡可用 · '+earned.map(k=>esc(parts[k][0])).join('、')+'</div>':''
   const steps=trace(tab).filter(s=>s.id.startsWith('p')||!board.nodes.length)
   const codeBlock=res.judgments?'<pre>'+esc(res.judgments.join('\n'))+'</pre>':
-    (caseReview()||'<ol class="trace math-steps">'+steps.map(s=>'<li><span>'+esc(s.label)+'</span>'+code(s.expr)+'</li>').join('')+'</ol>')+
+    '<ol class="trace math-steps">'+steps.map(s=>'<li><span>'+esc(s.label)+'</span>'+code(s.expr)+'</li>').join('')+'</ol>'+
     '<details class="origin"><summary>查看 Lean 表达式预览</summary><pre>'+esc(res.code)+'</pre></details>'
   dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?series.title+' · 全部通关':lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
     prize+codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(next<0?'fullmap':'next',next<0?'完整地图':lesson.optional||next<at?'继续主线':lessons[next].config.series.id!==series.id?'下一系列':lessons[next].chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
