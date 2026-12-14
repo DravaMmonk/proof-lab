@@ -1,6 +1,11 @@
 // A derived part can enter the catalog only through a predecessor's proof.
 export const derived=['twice','contra','dne','left','right','andSwap','symm','trans','congr']
 export const parts = {
+  succ:['后继','mint','apply',['自然数'],'自然数 n 的下一个数是 Nat.succ n。','Nat.succ n'],
+  predNat:['前驱','gold','apply',['自然数'],'零的前驱仍取零。对后继取前驱就会回到原数。','Nat.pred n'],
+  leChain:['不等式传递','sky','chain',['前段','后段'],'把 a ≤ b 和 b ≤ c 接成 a ≤ c。用于自然数。','Nat.le_trans h k'],
+  leAnti:['反对称性','berry','swap',['正向','反向'],'自然数互不大于对方时，两者相等。','Nat.le_antisymm h k'],
+  strong:['强归纳','lilac','chain',['递降步骤'],'要证明每个自然数都有性质 P，可在任意 n 处使用所有严格小于 n 的情形。','fun n => Nat.strongRecOn n step'],
   either:['分类讨论','lilac','split',['左分支','右分支'],'两种情况都能得到同一结论时，输出一条接收析取证据的规则。再用函数应用传入证据。','fun h => Or.elim h f g'],
   absurd:['假消去','berry','apply',['矛盾'],'False 没有构造器。一旦真的得到 False，就能推出任意命题。','False.elim h'],
   contra:['逆否推理','mint','swap',['条件句','否定结论'],'已知 P → Q 和 Q → False，得到 P → False。','fun p => nq (f p)'],
@@ -72,9 +77,9 @@ function compileTask(config){
   if(!['proof','subgoals'].includes(assessment))fail('未知的任务验收方式')
   const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context})=>{
     if(inputs.length!==config.inputs.length||outputs.length!==config.outputs.length||!outputs.length)fail('案例端口数不同')
-    const given=inputs.map(({id,term,type,role},i)=>{
+    const given=inputs.map(({id,term,type,role,label},i)=>{
       if(id!=='s'+i||!term||!type||!['local','constant','given'].includes(role))fail('输入端口无效')
-      return {term,type,local:role==='local',constant:role==='constant'}
+      return {term,type,...(label?{label}:{}),local:role==='local',constant:role==='constant'}
     })
     const goals=outputs.map(({id,type},i)=>{
       if(id!=='t'+i||!type)fail('输出端口无效')
@@ -145,10 +150,11 @@ export function course(configs){
     if(l.optional)for(const kind of l.rewards)bonuses.push({kind,index:i})
     Object.assign(l,{known,features,tools:l.tasks[0].tools,bonuses:l.tasks[0].bonuses})
     byId.set(l.id,i)
-    if(chapters.at(-1)?.id!==l.chapter.id)chapters.push({...l.chapter,start:i,count:0})
+    const series=l.config.series||{id:1,title:'数学基础'}
+    if(chapters.at(-1)?.series.id!==series.id||chapters.at(-1)?.id!==l.chapter.id)chapters.push({...l.chapter,series,start:i,count:0})
     l.chapterIndex=chapters.length-1
     const chapter=chapters.at(-1)
-    l.number=chapter.id+'-'+(++chapter.count)
+    l.number=(series.id===1?'':series.id+'·')+chapter.id+'-'+(++chapter.count)
   }
   return {lessons,chapters,number:i=>lessons[i].number}
 }

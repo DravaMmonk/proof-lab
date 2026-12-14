@@ -1,0 +1,132 @@
+{
+  "version": 2,
+  "id": "s2-3-min",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "序关系"
+  },
+  "title": "最小的那一个",
+  "encyclopedia": {
+    "title": "良序原理",
+    "formula": "Q.Least P",
+    "definition": "非空自然数集合一定有最小元。记 Q.Least P 为存在满足 P 的最小数，Q.Falls P 表示每个满足 P 的数都有更小的同类。 良序、强归纳和无穷递降刻画了同一个事实。自然数不能沿严格下降的方向无限走下去。"
+  },
+  "tasks": [
+    {
+      "context": "(P : Nat → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "e",
+          "type": "∃ n : Nat, P n",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Q.smaller P",
+          "type": "(Q.Least P → False) → Q.Falls P",
+          "role": "constant",
+          "label": "没有最小元时"
+        },
+        {
+          "id": "s2",
+          "term": "Q.descent P",
+          "type": "Q.Falls P → (∃ n : Nat, P n) → False",
+          "role": "constant",
+          "label": "递降原理"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.Least P"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "dne",
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "dne"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s2",
+          "p4.0": "s1",
+          "p4.1": "l1",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "证明非空集合有最小元。",
+      "hints": [
+        "若不存在最小元，集合中的每个数会怎样？",
+        "假设不存在最小元，结合非空证据找出矛盾。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "良序原理",
+      "intro": "非空自然数集合一定有最小元。记 Q.Least P 为存在满足 P 的最小数，Q.Falls P 表示每个满足 P 的数都有更小的同类。",
+      "example": "Q.Least P",
+      "outro": "良序、强归纳和无穷递降刻画了同一个事实。自然数不能沿严格下降的方向无限走下去。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "良序原理",
+            "description": "序关系"
+          }
+        ],
+        "links": [],
+        "caption": "Q.Least P"
+      }
+    }
+  ],
+  "requires": [
+    "s2-3-move"
+  ],
+  "teaches": []
+}

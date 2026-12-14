@@ -1,0 +1,108 @@
+{
+  "version": 2,
+  "id": "s2-2-add",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "零在哪边",
+  "encyclopedia": {
+    "title": "加法的递归方向",
+    "formula": "0 + n = n + 0",
+    "definition": "自然数加法可以对第二个参数递归。右边的零直接参与计算，左边的零则需要一般性论证。 同一个单位元，在定义的两侧可能有不同的证明难度。"
+  },
+  "tasks": [
+    {
+      "context": "(n : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Nat.zero_add n",
+          "type": "0 + n = n",
+          "role": "constant",
+          "label": "左零律"
+        },
+        {
+          "id": "s1",
+          "term": "Nat.add_zero n",
+          "type": "n + 0 = n",
+          "role": "constant",
+          "label": "递归初值"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "0 + n = n + 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s1",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明零在两侧得到同一结果。",
+      "hints": [
+        "两式有共同的终点。",
+        "将第二条等式反向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "加法的递归方向",
+      "intro": "自然数加法可以对第二个参数递归。右边的零直接参与计算，左边的零则需要一般性论证。",
+      "example": "0 + n = n + 0",
+      "outro": "同一个单位元，在定义的两侧可能有不同的证明难度。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "加法的递归方向",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "0 + n = n + 0"
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-count"
+  ],
+  "teaches": []
+}

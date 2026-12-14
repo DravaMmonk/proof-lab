@@ -1,0 +1,102 @@
+{
+  "version": 2,
+  "id": "s2-4-inverse",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "整数"
+  },
+  "title": "收支相抵",
+  "encyclopedia": {
+    "title": "加法逆元",
+    "formula": "-a + a = 0",
+    "definition": "一笔收入与同额支出合并后净变化为零。整数使每个数都拥有加法逆元。 零是自己的加法逆元。逆元的存在使整数加法构成群。"
+  },
+  "tasks": [
+    {
+      "context": "(a : Int)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Q.opposite a",
+          "type": "a + -a = 0",
+          "role": "constant",
+          "label": "相反数相抵"
+        },
+        {
+          "id": "s1",
+          "term": "Int.add_comm (-a) a",
+          "type": "-a + a = a + -a",
+          "role": "constant",
+          "label": "整数交换律"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "-a + a = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明先支出再收入的净变化为零。",
+      "hints": [
+        "两次变化能否交换？",
+        "连接相同的中间和。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "加法逆元",
+      "intro": "一笔收入与同额支出合并后净变化为零。整数使每个数都拥有加法逆元。",
+      "example": "-a + a = 0",
+      "outro": "零是自己的加法逆元。逆元的存在使整数加法构成群。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "加法逆元",
+            "description": "整数"
+          }
+        ],
+        "links": [],
+        "caption": "-a + a = 0"
+      }
+    }
+  ],
+  "requires": [
+    "s2-4-sign"
+  ],
+  "teaches": []
+}

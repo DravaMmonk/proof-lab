@@ -1,0 +1,132 @@
+{
+  "version": 2,
+  "id": "s2-5-fraction",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "有理数"
+  },
+  "title": "同一个数",
+  "encyclopedia": {
+    "title": "有理数与分数等价",
+    "formula": "Rat.divInt a b = Rat.divInt c d",
+    "definition": "Rat.divInt a b 表示整数之比。分母非零时，两组分数表示是否等价可以通过交叉相乘判断。 有理数把同一个数的多种表示视为相等。Lean 的 Rat 使用规范化表示。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c d : Int)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "hb",
+          "type": "b ≠ 0",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "hd",
+          "type": "d ≠ 0",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "h",
+          "type": "c * b = a * d",
+          "role": "given"
+        },
+        {
+          "id": "s3",
+          "term": "Q.cross a b c d",
+          "type": "b ≠ 0 ∧ d ≠ 0 → a * d = c * b → Rat.divInt a b = Rat.divInt c d",
+          "role": "constant",
+          "label": "分数等价"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Rat.divInt a b = Rat.divInt c d"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "pair",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "pair"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p2.0": "s0",
+          "p2.1": "s1",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p3.0": "s2",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明两个分数表示同一个有理数。",
+      "hints": [
+        "什么条件能保证两个分数都有意义？",
+        "分母条件要同时成立，交叉乘积等式要注意方向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "有理数与分数等价",
+      "intro": "Rat.divInt a b 表示整数之比。分母非零时，两组分数表示是否等价可以通过交叉相乘判断。",
+      "example": "Rat.divInt a b = Rat.divInt c d",
+      "outro": "有理数把同一个数的多种表示视为相等。Lean 的 Rat 使用规范化表示。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "有理数与分数等价",
+            "description": "有理数"
+          }
+        ],
+        "links": [],
+        "caption": "Rat.divInt a b = Rat.divInt c d"
+      }
+    }
+  ],
+  "requires": [
+    "s2-4-abs"
+  ],
+  "teaches": []
+}

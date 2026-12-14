@@ -1,0 +1,199 @@
+{
+  "version": 2,
+  "id": "s2-2-pow",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "再乘一次",
+  "encyclopedia": {
+    "title": "乘方",
+    "formula": "a ^ (b + 1 + 1) = a ^ b * (a * a)",
+    "definition": "指数记录同一因子重复出现的次数。零次乘积取乘法单位元。 结合律允许把最后两次乘法合并成一次乘平方。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Nat.pow_succ a b",
+          "type": "a ^ Nat.succ b = a ^ b * a",
+          "role": "constant",
+          "label": "乘方递推"
+        },
+        {
+          "id": "s1",
+          "term": "Nat.mul_comm (a^b) a",
+          "type": "a ^ b * a = a * a ^ b",
+          "role": "constant",
+          "label": "乘法交换律"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a * a ^ b = a ^ Nat.succ b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "symm",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "symm"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明新因子放在最前面也能得到下一次幂。",
+      "hints": [
+        "新因子出现在哪一端？",
+        "关注乘法的两个方向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "乘方",
+      "intro": "指数记录同一因子重复出现的次数。零次乘积取乘法单位元。",
+      "example": "a * a ^ b = a ^ Nat.succ b",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "乘方",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "a * a ^ b = a ^ Nat.succ b"
+      }
+    },
+    {
+      "context": "(a b : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Nat.pow_succ a (b+1)",
+          "type": "a ^ (b + 1 + 1) = a ^ (b + 1) * a",
+          "role": "constant",
+          "label": "再乘一次"
+        },
+        {
+          "id": "s1",
+          "term": "Q.powPair a b",
+          "type": "a ^ (b + 1) * a = a ^ b * a * a",
+          "role": "constant",
+          "label": "展开内层"
+        },
+        {
+          "id": "s2",
+          "term": "Nat.mul_assoc (a^b) a a",
+          "type": "a ^ b * a * a = a ^ b * (a * a)",
+          "role": "constant",
+          "label": "乘法结合律"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a ^ (b + 1 + 1) = a ^ b * (a * a)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s1",
+          "p1.1": "s2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明连续两步等于乘上一个平方。",
+      "hints": [
+        "保留最后的两个因子。",
+        "观察哪个中间式还没有调整括号。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "乘方",
+      "intro": "",
+      "example": "a ^ (b + 1 + 1) = a ^ b * (a * a)",
+      "outro": "结合律允许把最后两次乘法合并成一次乘平方。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "乘方",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "a ^ (b + 1 + 1) = a ^ b * (a * a)"
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-dist"
+  ],
+  "teaches": []
+}

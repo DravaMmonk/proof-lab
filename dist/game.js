@@ -349,7 +349,8 @@ function tile(id,html,attr='',cls=''){
 const chinese={Nat:'自然数',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
 function terminals(){
   const intro=lesson.presentation.mode!=='proof',match=lesson.presentation.mode==='match'
-  return task.given.map(({term,type,local},i)=>{
+  return task.given.map(({term,type,local,label},i)=>{
+    if(label)term=label
     const id='s'+i,tag=local?'局部':intro?'项':'已知'
     const desc=term+' : '+type
     return tile(id,'<span class="io-badge">'+tag+'</span>'+
@@ -636,7 +637,7 @@ function viewLean(){
     }
   })
   const log=steps.map(s=>'<li class="'+(s.issue?'bad':'')+'"><span>'+s.label+'</span><code>'+esc(s.expr)+'</code></li>').join('')
-  dialog('Lean 预览 · 案例 '+(tab+1),'<h3>构造过程</h3><ol class="trace">'+log+'</ol><h3>由接线生成的代码</h3><pre tabindex="0">'+esc(report[tab].code)+'</pre><p class="sub">'+(report[tab].ir.goals.some(g=>!g.root||!report[tab].ir.facts[g.root].valid)?'下划线表示缺少可用的证明项。':'')+'当前由游戏检查，代码尚未经 Lean 内核验证。</p>'+actionBar(textBtn('copy','复制代码','copy','btn aux'),primary('close','回到工作台')),'reading')
+  dialog('Lean 预览 · 案例 '+(tab+1),'<h3>构造过程</h3><ol class="trace">'+log+'</ol><h3>由接线生成的代码</h3><pre tabindex="0">'+esc(report[tab].code)+'</pre><p class="sub">'+(report[tab].ir.goals.some(g=>!g.root||!report[tab].ir.facts[g.root].valid)?'下划线表示缺少可用的证明项。':'')+'当前接线由游戏检查。Lean 离线核验仅覆盖内置参考答案。</p>'+actionBar(textBtn('copy','复制代码','copy','btn aux'),primary('close','回到工作台')),'reading')
 }
 function submit(){
   const blocked=unavailable(board)
@@ -690,7 +691,10 @@ function closeAll(){all('dialog[open]:not(.update-notice)').reverse().forEach(d=
 const actionBar=(...btns)=>'<div class="dialog-actions">'+btns.join('')+'</div>'
 const primary=(act,s,i='')=>textBtn(act,s,i,'btn is-primary')
 function summary(){
-  const next=nextMain(data,lessons,at),done=data.done.length===lessons.length
+  const next=nextMain(data,lessons,at),series=lesson.config.series
+  const groupLevels=lessons.map((l,i)=>({l,i})).filter(({l})=>l.config.series.id===series.id)
+  const done=groupLevels.every(({i})=>data.done.includes(i))
+  const cleared=groupLevels.every(({l,i})=>l.optional||data.done.includes(i))
   const res=report[tab]
   const earned=lessons[at].rewards
   const prize=earned.length&&!hasNextTask()&&data.done.includes(at)?
@@ -699,8 +703,8 @@ function summary(){
   const codeBlock=res.judgments?'<pre>'+esc(res.judgments.join('\n'))+'</pre>':
     '<ol class="trace math-steps">'+steps.map(s=>'<li><span>'+esc(s.label)+'</span>'+code(s.expr)+'</li>').join('')+'</ol>'+
     '<details class="origin"><summary>查看 Lean 表达式预览</summary><pre>'+esc(res.code)+'</pre></details>'
-  dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?'数学基础 · 全部通关':lesson.optional?'挑战通过':next<0?'数学基础 · 主线通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
-    prize+codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(next<0?'fullmap':'next',next<0?'完整地图':lesson.optional||next<at?'继续主线':lessons[next].chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
+  dialog(res.judgments?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':done?series.title+' · 全部通关':lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':'验证通过','<div class="won">'+airship()+'<h3>'+number(at)+'　'+esc(lesson.name)+'</h3>'+(lesson.outro?'<p>'+esc(lesson.outro)+'</p>':'')+'<div class="case-count">'+icon('check',17)+report.length+' / '+report.length+' 个案例通过</div></div>'+
+    prize+codeBlock+actionBar(textBtn('close','留在本关'),hasNextTask()?primary('nextTask','下一任务','taskNext'):!data.done.includes(at)?primary('prevTask','上一任务','taskBack'):primary(next<0?'fullmap':'next',next<0?'完整地图':lesson.optional||next<at?'继续主线':lessons[next].config.series.id!==series.id?'下一系列':lessons[next].chapterIndex!==lesson.chapterIndex?'下一章':'下一关')), 'success bottom-sheet')
 }
 function progress(start=0,n=lessons.length){
   const slice=lessons.slice(start,start+n)
@@ -719,17 +723,22 @@ function taskMarks(l,i){
 }
 function mapRows(j,expanded){
   const {start,count,title}=chapters[j]
-  return '<details class="chapter" '+(expanded?'open':'')+'><summary><span class="ordinal">'+(j+1)+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
+  return '<details class="chapter" '+(expanded?'open':'')+'><summary><span class="ordinal">'+chapters[j].id+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
     lessons.slice(start,start+count).map((l,k)=>{
       const i=start+k
       return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+esc(l.name)+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
 }
 function showMap(full=false){
-  const hero=full?'<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>数学基础 · Lean 风格形式化证明</p>'+primary('continue','继续游玩','flag')+'</div></div>':''
-  const series='<div class="series"><b>数学基础</b>'+progress()+'</div><progress max="'+lessons.filter(l=>!l.optional).length+'" value="'+data.done.filter(i=>!lessons[i].optional).length+'"></progress><p class="route-key">★ 挑战关可跳过，通关后可在后续关卡使用奖励元件。<br>✓ 主线通关　✦ 全部通关</p>'
-  const d=dialog(full?'完整地图':'关卡地图',hero+(!full?textBtn('fullmap','完整地图','map','btn overview'):'')+series+
-    '<div class="chapters">'+chapters.map((c,j)=>mapRows(j,full||j===lesson.chapterIndex)).join('')+'</div>'+
+  const hero=full?'<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>从数学基础到算术 · Lean 风格形式化证明</p>'+primary('continue','继续游玩','flag')+'</div></div>':''
+  const series=[...new Set(chapters.map(c=>c.series.id))].map(id=>{
+    const cs=chapters.filter(c=>c.series.id===id),start=cs[0].start,n=cs.reduce((acc,c)=>acc+c.count,0)
+    const required=lessons.slice(start,start+n).filter(l=>!l.optional).length
+    const passed=data.done.filter(i=>i>=start&&i<start+n&&!lessons[i].optional).length
+    return '<div class="series"><b>'+String(id).padStart(2,'0')+'　'+esc(cs[0].series.title)+'</b>'+progress(start,n)+'</div><progress max="'+required+'" value="'+passed+'"></progress>'+
+      '<div class="chapters">'+cs.map(c=>mapRows(chapters.indexOf(c),full||c===chapters[lesson.chapterIndex])).join('')+'</div>'
+  }).join('')
+  const d=dialog(full?'完整地图':'关卡地图',hero+(!full?textBtn('fullmap','完整地图','map','btn overview'):'')+'<p class="route-key">★ 挑战关可跳过　✓ 主线通关　✦ 全部通关</p>'+series+
     actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')),(full?'atlas':'drawer'))
   if(!full)d.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
 }
@@ -737,7 +746,36 @@ function configButton(){
   return data.developer?textBtn('config','导出本关配置','code','btn dev-control'):''
 }
 function developerLinks(){
-  return data.developer?textBtn('curriculum','开发纲要','book','btn dev-control')+configButton():''
+  return data.developer?textBtn('curriculum','开发纲要','book','btn dev-control')+textBtn('lean-report','Lean 核验','check','btn dev-control')+configButton():''
+}
+async function showVerification(){
+  if(!data.developer)return
+  const d=dialog('Lean 离线核验','正在读取本版报告…','reading')
+  const section=d.querySelector('section')
+  try{
+    const response=await fetch('./verification.json',{cache:'no-store'})
+    if(!response.ok)throw Error()
+    const r=await response.json()
+    if(!d.open||!data.developer)return
+    const expected=lessons.flatMap(l=>l.tasks.flatMap(t=>t.cases.map((_,i)=>[l.id,t.taskId,i+1])))
+    if(r.rows.length!==expected.length||r.rows.some((row,i)=>[row.level,row.task,row.case].some((v,j)=>v!==expected[i][j])))throw Error()
+    const detail=l=>r.rows.filter(row=>row.level===l.id).map(row=>{
+      const deps=[...new Set(row.checks.flatMap(n=>r.axioms[n]))]
+      const n=l.tasks.findIndex(t=>t.taskId===row.task)+1
+      return '<details class="origin"><summary>'+esc(l.number+' '+l.name)+' · 任务 '+n+' · 案例 '+row.case+'</summary><p>'+
+        (row.kind==='subgoals'?'已核对局部假设与剩余目标，由后续任务补全。':'参考答案已通过 Lean 核验。')+
+        '</p><p>公理依赖　'+esc(deps.join('、')||'无')+'</p><pre>'+esc(row.checks.join('\n'))+'</pre></details>'
+    }).join('')
+    const blocks=chapters.map(c=>{
+      const levels=lessons.slice(c.start,c.start+c.count)
+      return '<details class="origin"><summary>'+esc(c.series.title+' · '+c.title)+'　'+c.count+' 关</summary>'+levels.map(detail).join('')+'</details>'
+    }).join('')
+    section.innerHTML='<h3>'+r.levels+' 关 · '+r.tasks+' 个任务 · '+r.cases+' 个案例</h3><p>'+esc(r.version.split(',')[0].replace(' (version',''))+
+      ' 已离线检查 '+(r.cases-r.subgoals)+' 个完整案例和 '+r.subgoals+' 个子目标练习。玩家接线仍由游戏本地判定。</p>'+
+      actionBar('<a class="btn dev-control" href="./References.lean" download>Lean 源码</a>','<a class="btn dev-control" href="./verification.json" download>核验报告</a>')+
+      '<h3>本关参考答案</h3>'+detail(lessons[at])+'<h3>全部章节</h3>'+blocks+
+      '<p class="sub">使用报告中的 Lean 版本，在源码所在目录运行</p><pre>lean References.lean</pre><p class="sub">源码 SHA-256</p><pre>'+esc(r.sourceSHA256)+'</pre>'
+  }catch{section.textContent='未能获取与当前课程匹配的核验报告，请刷新后重试。'}
 }
 async function showCurriculum(){
   if(!data.developer)return
@@ -764,7 +802,7 @@ function setDeveloper(enabled){
 }
 function showAbout(){
   const sequence=aboutGesture()
-  const d=dialog('证明完毕','<div class="about">'+btn('emblem','证明完毕图标',null,'about-icon','data-silent',art)+'<h3>项与类型</h3></div><p>用线路拼出证明项。游戏在浏览器内检查本课程涵盖的类型规则，支持的表达式限于关卡元件。Lean 窗口展示生成的代码，未调用完整的 Lean 内核。</p><p>工作台、场景与音效改编自 DravaMmonk 的 <a href="https://github.com/DravaMmonk/games" target="_blank" rel="noopener">games</a>。本版重新编写了关卡和类型检查逻辑。</p><a href="./LICENSE.txt" target="_blank">查看许可说明</a>')
+  const d=dialog('证明完毕','<div class="about">'+btn('emblem','证明完毕图标',null,'about-icon','data-silent',art)+'<h3>项与类型</h3></div><p>用线路拼出证明项。游戏在浏览器内检查本课程涵盖的类型规则，支持的表达式限于关卡元件。玩家接线由游戏本地检查。内置参考答案已另行通过 Lean 离线核验。</p><p>工作台、场景与音效改编自 DravaMmonk 的 <a href="https://github.com/DravaMmonk/games" target="_blank" rel="noopener">games</a>。本版重新编写了关卡和类型检查逻辑。</p><a href="./LICENSE.txt" target="_blank">查看许可说明</a>')
   let closedAt
   d.addEventListener('click',e=>{
     if(e.target.closest('.about-icon'))sequence.tap(performance.now())
@@ -1022,7 +1060,7 @@ function origin(kind,limit=at){
   const i=lessons.findIndex((l,j)=>j<=limit&&(l.rewards.includes(k)||l.unlock.includes(k)))
   if(i<0)return ''
   const level=lessons[i],derived=level.rewards.includes(k)
-  const category=k==='em'?'经典原则':k==='dne'?'已证定理 · 依赖排中律':derived?'已证定理':['bind','app'].includes(k)?'语言规则':['split','subst','either','unpack','absurd','choose','recur','induction'].includes(k)?'消去规则':'构造器'
+  const category=['leChain','leAnti','strong','predNat'].includes(k)?'算术规则':k==='em'?'经典原则':k==='dne'?'已证定理 · 依赖排中律':derived?'已证定理':['bind','app'].includes(k)?'语言规则':['split','subst','either','unpack','absurd','choose','recur','induction'].includes(k)?'消去规则':'构造器'
   const source=level.number+' '+esc(level.name)
   if(!derived)return '<div class="origin">'+category+' · '+source+'</div>'
   if(!data.done.includes(i))return '<div class="origin">开发者预览 · 待证明于 '+source+'</div>'
@@ -1274,6 +1312,7 @@ function action(act,el){
       else{slot().name=name;save();closeAll();tools()}
       break}
     case 'export':case 'import':transfer(cmd==='export');break
+    case 'lean-report':showVerification();break
     case 'curriculum':showCurriculum();break
     case 'config':exportConfig();break
     case 'get-proof':

@@ -1,0 +1,134 @@
+{
+  "version": 2,
+  "id": "s2-2-comm",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "谁先出发",
+  "encyclopedia": {
+    "title": "加法交换律",
+    "formula": "a + Nat.succ b = Nat.succ b + a",
+    "definition": "两段路程调换顺序，总长度是否不变？在归纳的一步里，增加的一格可能落在不同的加数上。 这一步配合零的情形，可将交换律推广到任意自然数。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "ih",
+          "type": "a + b = b + a",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Nat.succ",
+          "type": "Nat → Nat",
+          "role": "constant",
+          "label": "后继函数"
+        },
+        {
+          "id": "s2",
+          "term": "Nat.add_succ a b",
+          "type": "a + Nat.succ b = Nat.succ (a + b)",
+          "role": "constant",
+          "label": "右递归"
+        },
+        {
+          "id": "s3",
+          "term": "Nat.succ_add b a",
+          "type": "Nat.succ b + a = Nat.succ (b + a)",
+          "role": "constant",
+          "label": "左后继"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a + Nat.succ b = Nat.succ b + a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "congr",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "congr"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p2.0": "s1",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p3.0": "s3",
+          "p1.1": "p3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明交换律的后继情形。",
+      "hints": [
+        "两边各有一个新出现的后继。",
+        "在归纳假设两端施加后继函数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "加法交换律",
+      "intro": "两段路程调换顺序，总长度是否不变？在归纳的一步里，增加的一格可能落在不同的加数上。",
+      "example": "a + Nat.succ b = Nat.succ b + a",
+      "outro": "这一步配合零的情形，可将交换律推广到任意自然数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "加法交换律",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "a + Nat.succ b = Nat.succ b + a"
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-add"
+  ],
+  "teaches": []
+}

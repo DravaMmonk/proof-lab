@@ -1,3 +1,5 @@
+import {checkRelease} from './verification-inputs.mjs'
+checkRelease()
 // Run before deploying the static directory. Identical builds keep their release ID.
 import {createHash} from 'node:crypto'
 import {readdirSync,readFileSync,writeFileSync} from 'node:fs'

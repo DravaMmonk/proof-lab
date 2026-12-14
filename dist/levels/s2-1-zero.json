@@ -1,0 +1,107 @@
+{
+  "version": 2,
+  "id": "s2-1-zero",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "自然数"
+  },
+  "title": "左端点",
+  "encyclopedia": {
+    "title": "构造器互斥",
+    "formula": "0 = Nat.succ n → False",
+    "definition": "若把零也当作后继，自然数的起点就消失了。Peano 公理把两种形状分开。 矛盾来自两个构造器互斥，与具体的 n 无关。"
+  },
+  "tasks": [
+    {
+      "context": "(n : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Nat.succ_ne_zero n",
+          "type": "Nat.succ n = 0 → False",
+          "role": "constant",
+          "label": "后继非零"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "0 = Nat.succ n → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p2.0": "l0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明零不是任何数的后继。",
+      "hints": [
+        "哪个假设会导致矛盾？",
+        "假设等式成立，检查它的方向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "构造器互斥",
+      "intro": "若把零也当作后继，自然数的起点就消失了。Peano 公理把两种形状分开。",
+      "example": "0 = Nat.succ n → False",
+      "outro": "矛盾来自两个构造器互斥，与具体的 n 无关。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "构造器互斥",
+            "description": "自然数"
+          }
+        ],
+        "links": [],
+        "caption": "0 = Nat.succ n → False"
+      }
+    }
+  ],
+  "requires": [
+    "s2-1-back"
+  ],
+  "teaches": []
+}

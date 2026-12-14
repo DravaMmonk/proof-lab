@@ -1,0 +1,147 @@
+{
+  "version": 2,
+  "id": "s2-5-unique",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "有理数"
+  },
+  "title": "只有一个逆元",
+  "encyclopedia": {
+    "title": "逆元唯一性",
+    "formula": "b = c",
+    "definition": "如果两个候选数都能撤销乘以 a 的效果，它们之间还有差别吗？ 这个结论只用到了乘法的结合律和单位元，在更一般的代数系统里同样成立。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c : Rat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "b * a = 1",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "a * c = 1",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "Q.first b a c",
+          "type": "a * c = 1 → b = b * (a * c)",
+          "role": "constant",
+          "label": "插入右单位元"
+        },
+        {
+          "id": "s3",
+          "term": "Q.last b a c",
+          "type": "b * a = 1 → b * a * c = c",
+          "role": "constant",
+          "label": "消去左单位元"
+        },
+        {
+          "id": "s4",
+          "term": "Rat.mul_assoc b a c",
+          "type": "b * a * c = b * (a * c)",
+          "role": "constant",
+          "label": "结合律"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "b = c"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p3.0": "s4",
+          "p2.0": "p3",
+          "p4.0": "s3",
+          "p4.1": "s0",
+          "p2.1": "p4",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "证明左逆元和右逆元相同。",
+      "hints": [
+        "让 b、a、c 同时出现。",
+        "比较两种括号位置。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "逆元唯一性",
+      "intro": "如果两个候选数都能撤销乘以 a 的效果，它们之间还有差别吗？",
+      "example": "b = c",
+      "outro": "这个结论只用到了乘法的结合律和单位元，在更一般的代数系统里同样成立。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "逆元唯一性",
+            "description": "有理数"
+          }
+        ],
+        "links": [],
+        "caption": "b = c"
+      }
+    }
+  ],
+  "requires": [
+    "s2-5-dense"
+  ],
+  "teaches": [],
+  "optional": true
+}

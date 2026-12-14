@@ -38,7 +38,7 @@ assert.equal(findEntries(lessons,'A -> B').total,findEntries(lessons,'A → B').
 assert(findEntries(lessons,'见证').total)
 assert.equal(findEntries(lessons,'无匹配的词条').total,0)
 const extra=structuredClone(lessons[0])
-extra.config.series={id:2,title:'Another series'}
+extra.config.series={id:3,title:'Another series'}
 assert.equal(findEntries([...lessons,extra],'').groups.length,all.groups.length+1)
 console.log('Checked 16 viewport cases, '+lessons.length+' levels, '+cases+' examples, '+pages+' introduction pages and glossary search.')
 
@@ -97,7 +97,7 @@ other.id='05-01'
 const expanded=[...lessons,other]
 for(const [choice] of actions){
   const state=player(),batch=targets(expanded,current,choice)
-  assert.equal(batch.length,choice.endsWith('Chapter')?7:choice==='unlockAll'?expanded.length:lessons.length)
+  assert.equal(batch.length,choice.endsWith('Chapter')?7:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
   applyProgress(state,expanded,current,choice)
   applyProgress(state,expanded,current,choice)
   assert.equal(state.open,choice==='unlockAll')
@@ -436,7 +436,7 @@ console.log('Contextual reasoning labels, Type 1 and explicit substitution sites
 import {nextMain} from './dist/progress.js'
 const mainPlayer={...player(),developer:false,taskDone:[]}
 const challenges=lessons.filter(l=>l.optional)
-assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','04-06','04-dependent','05-chain','05-counter','06-embed','07-invariant','08-equivalence','08-morgan','09-chain'])
+assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','04-06','04-dependent','05-chain','05-counter','06-embed','07-invariant','08-equivalence','08-morgan','09-chain','s2-1-gap','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
 const swap=lessons.indexOf(atNumber('3-6'))
 const route=atNumber('3-8')
 const alternate=puzzle(['andSwap','left','inl'],{'p0.0':'s0','p1.0':'p0','p2.0':'p1','t0.0':'p2'})
@@ -520,7 +520,7 @@ assert.equal(sections[13][1].match(/<small>/g).length,11)
 assert.equal(sections[1][1].match(/class="live"/g).length,9)
 assert(sections[0][1].includes('64 个章节'))
 assert(sections[9][1].includes('开放研究目标'))
-assert(lessons.every(l=>sections[1][1].includes(l.number+' '+l.name)))
+assert(lessons.every(l=>sections[l.config.series.id][1].includes(l.number+' '+l.name)))
 console.log('Curriculum: 9 series, 64 chapters, 19 milestones, 11 extensions and live lesson counts passed.')
 
 assert.deepEqual(sections.slice(14,18).map(([name])=>name),['语言与教学','元件来源','自动化路线','00　证明工坊'])
@@ -579,7 +579,7 @@ assert(foundationsTask('06-four').cases.every(c=>assess(fourth,c).pass))
 assert(!foundationsTask('08-equivalence').tools.includes('em'))
 assert(!foundationsTask('08-equivalence').tools.includes('dne'))
 for(const l of lessons)for(const t of l.tasks){
- if(l.chapter.id<8)assert(!t.tools.includes('em')&&!t.tools.includes('dne'))
+ if(l.config.series.id===1&&l.chapter.id<8)assert(!t.tools.includes('em')&&!t.tools.includes('dne'))
  if(t.config.assessment!=='subgoals')assert(t.cases.some(c=>!assess(t.start,c).pass),l.id)
 }
 console.log('Behavior checks, alternative iteration, classical boundaries and starter states passed.')
@@ -638,3 +638,37 @@ for(const l of lessons)for(const t of l.tasks)for(const c of t.cases){
   }
 }
 console.log('Partially disconnected graphs rendered:',cuts)
+
+import {checkRelease} from './verification-inputs.mjs'
+checkRelease()
+const verified=JSON.parse(readFileSync('dist/verification.json'))
+assert.equal(verified.levels,lessons.length)
+assert.equal(verified.cases,cases)
+assert.equal(verified.tasks,lessons.reduce((n,l)=>n+l.tasks.length,0))
+assert.equal(verified.subgoals,openExercises)
+assert.equal(verified.rows.length,cases)
+assert.deepEqual(verified.rows.map(r=>[r.level,r.task,r.case]),lessons.flatMap(l=>l.tasks.flatMap(t=>t.cases.map((c,i)=>[l.id,t.taskId,i+1]))))
+assert(verified.rows.every(r=>r.checks.length&&r.checks.every(k=>Array.isArray(verified.axioms[k]))))
+assert.equal(verified.declarations,Object.keys(verified.axioms).length)
+const arithmetic=lessons.filter(l=>l.config.series.id===2)
+assert.equal(arithmetic.length,45)
+assert.equal(arithmetic.filter(l=>l.optional).length,5)
+assert.equal(chapters.length,15)
+assert.equal(new Set(lessons.map(l=>l.number)).size,lessons.length)
+assert(!lessons.slice(0,70).some(l=>l.tools.some(k=>['succ','predNat','leChain','leAnti','strong'].includes(k))))
+const dev2=player()
+applyProgress(dev2,lessons,arithmetic[0],'unlockSeries')
+assert.deepEqual(dev2.grants,arithmetic.map(l=>l.id))
+assert.deepEqual(dev2.done,[])
+assert.equal(Object.keys(dev2.sets).length,1)
+applyProgress(dev2,lessons,arithmetic[0],'finishSeries')
+assert.deepEqual(dev2.done.map(i=>lessons[i].id),arithmetic.map(l=>l.id))
+for(const id of ['s2-2-count','s2-6-fix']){
+  const c=lessons.find(l=>l.id===id).cases[0]
+  const identity=puzzle(['bind'],{'p0.0':'l0','t0.0':'p0'})
+  assert(assess(identity,{...c,behavior:null}).pass)
+  assert(!assess(identity,c).pass)
+}
+const gate=lessons.find(l=>l.id==='s2-6-parity')
+assert.deepEqual(gate.requires.map(i=>lessons[i].id),['s2-5-dense','s2-6-fix'])
+console.log('Arithmetic paths, isolated progress, calculation laws and offline verification manifest passed.')

@@ -1,0 +1,196 @@
+{
+  "version": 2,
+  "id": "s2-3-chain",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "序关系"
+  },
+  "title": "不超过",
+  "encyclopedia": {
+    "title": "序的传递性",
+    "formula": "a ≤ d",
+    "definition": "队伍里的位置可以两两比较。甲不在乙后面，乙不在丙后面，这些局部关系决定了更远的比较。 传递性允许跳过中间项，但相邻证据的方向和交点必须吻合。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "b ≤ c",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "a ≤ b",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a ≤ c"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [
+          "leChain"
+        ],
+        "recommended": [
+          "leChain"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "leChain"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明首项不超过末项。",
+      "hints": [
+        "比较两条关系的共同端点。",
+        "传递时让 b 出现在交接处。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "序的传递性",
+      "intro": "队伍里的位置可以两两比较。甲不在乙后面，乙不在丙后面，这些局部关系决定了更远的比较。",
+      "example": "a ≤ c",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "序的传递性",
+            "description": "序关系"
+          }
+        ],
+        "links": [],
+        "caption": "a ≤ c"
+      }
+    },
+    {
+      "context": "(a b c d : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a ≤ b ∧ c ≤ d",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "b ≤ c",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a ≤ d"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "leChain",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "leChain"
+          },
+          {
+            "id": "p1",
+            "kind": "left"
+          },
+          {
+            "id": "p2",
+            "kind": "leChain"
+          },
+          {
+            "id": "p3",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p0.0": "p1",
+          "p2.0": "s1",
+          "p3.0": "s0",
+          "p2.1": "p3",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "比较链条的两个端点。",
+      "hints": [
+        "先确认缺少的是哪一段。",
+        "合取中的两段分别在首尾。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "序的传递性",
+      "intro": "",
+      "example": "a ≤ d",
+      "outro": "传递性允许跳过中间项，但相邻证据的方向和交点必须吻合。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "序的传递性",
+            "description": "序关系"
+          }
+        ],
+        "links": [],
+        "caption": "a ≤ d"
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-pow"
+  ],
+  "teaches": []
+}

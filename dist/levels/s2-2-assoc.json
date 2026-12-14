@@ -1,0 +1,116 @@
+{
+  "version": 2,
+  "id": "s2-2-assoc",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "三站路程",
+  "encyclopedia": {
+    "title": "加法结合律",
+    "formula": "a + b + c = a + (c + b)",
+    "definition": "括号决定先合并哪两段。结合律只改变分组，交换律才改变顺序。 合用两条规律，可以在保留公共前缀的同时重排后面的项。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Nat.add_assoc a b c",
+          "type": "a + b + c = a + (b + c)",
+          "role": "constant",
+          "label": "结合律"
+        },
+        {
+          "id": "s1",
+          "term": "q_s2_2_total_1_0_0 b c",
+          "type": "b + c = c + b",
+          "role": "constant",
+          "label": "交换律"
+        },
+        {
+          "id": "s2",
+          "term": "Q.addFront a b c",
+          "type": "b + c = c + b → a + (b + c) = a + (c + b)",
+          "role": "constant",
+          "label": "两端加 a"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a + b + c = a + (c + b)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s2",
+          "p1.1": "s1",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明保留首段时后两段可互换。",
+      "hints": [
+        "把共同前缀看成一个函数。",
+        "对两段和的等式应用函数保等。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "加法结合律",
+      "intro": "括号决定先合并哪两段。结合律只改变分组，交换律才改变顺序。",
+      "example": "a + b + c = a + (c + b)",
+      "outro": "合用两条规律，可以在保留公共前缀的同时重排后面的项。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "加法结合律",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "a + b + c = a + (c + b)"
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-total"
+  ],
+  "teaches": []
+}

@@ -958,3 +958,6 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
   .plan .gd-footer button{font-size:.9rem;padding:9px 6px}
   .plan-bar select{font-size:16px}
 }
+.chapters+.series{border-top:var(--thin);margin-top:22px;padding-top:18px}
+.drawer .series{clear:both;flex-wrap:wrap;gap:4px 8px}
+.drawer .overview+.route-key{padding-right:105px;min-height:40px}

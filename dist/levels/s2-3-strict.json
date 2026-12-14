@@ -1,0 +1,133 @@
+{
+  "version": 2,
+  "id": "s2-3-strict",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "序关系"
+  },
+  "title": "不能绕回",
+  "encyclopedia": {
+    "title": "严格序",
+    "formula": "c < a → False",
+    "definition": "严格小于不允许自身比较。若链条中有一处严格前进，就不可能绕回起点。 严格序的不可自反性是许多终止性证明的起点。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a ≤ b ∧ b ≤ c",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Nat.not_le_of_lt",
+          "type": "c < a → a ≤ c → False",
+          "role": "constant",
+          "label": "严格序互斥"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "c < a → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "leChain",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "leChain"
+          },
+          {
+            "id": "p4",
+            "kind": "left"
+          },
+          {
+            "id": "p5",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p2.0": "s1",
+          "p2.1": "l0",
+          "p1.0": "p2",
+          "p4.0": "s0",
+          "p3.0": "p4",
+          "p5.0": "s0",
+          "p3.1": "p5",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "排除末项严格小于首项的可能。",
+      "hints": [
+        "什么样的比较与假设冲突？",
+        "两段非严格不等式可以合并。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "严格序",
+      "intro": "严格小于不允许自身比较。若链条中有一处严格前进，就不可能绕回起点。",
+      "example": "c < a → False",
+      "outro": "严格序的不可自反性是许多终止性证明的起点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "严格序",
+            "description": "序关系"
+          }
+        ],
+        "links": [],
+        "caption": "c < a → False"
+      }
+    }
+  ],
+  "requires": [
+    "s2-3-move"
+  ],
+  "teaches": [],
+  "optional": true
+}

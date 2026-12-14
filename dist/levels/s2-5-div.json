@@ -1,0 +1,128 @@
+{
+  "version": 2,
+  "id": "s2-5-div",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "有理数"
+  },
+  "title": "除法的含义",
+  "encyclopedia": {
+    "title": "有理数除法",
+    "formula": "a ≠ 0 → a / a = 1",
+    "definition": "有理数除法定义为乘上倒数。逆元律对非零数成立。 一个定义和一个定理有不同的适用范围。a / 0 有约定的结果，不代表 0 有逆元。"
+  },
+  "tasks": [
+    {
+      "context": "(a : Rat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Rat.div_def a a",
+          "type": "a / a = a * a⁻¹",
+          "role": "constant",
+          "label": "除法定义"
+        },
+        {
+          "id": "s1",
+          "term": "Rat.mul_comm a (a⁻¹)",
+          "type": "a * a⁻¹ = a⁻¹ * a",
+          "role": "constant",
+          "label": "交换律"
+        },
+        {
+          "id": "s2",
+          "term": "q_s2_5_inverse_1_0_0 a",
+          "type": "a ≠ 0 → a⁻¹ * a = 1",
+          "role": "constant",
+          "label": "已证左逆元"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a ≠ 0 → a / a = 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "trans",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p2.0": "s1",
+          "p3.0": "s2",
+          "p3.1": "l0",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明非零有理数除以自身等于一。",
+      "hints": [
+        "商、积和一之间还有哪种表示？",
+        "让倒数出现在左侧，即可复用上一关的结论。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "有理数除法",
+      "intro": "有理数除法定义为乘上倒数。逆元律对非零数成立。",
+      "example": "a ≠ 0 → a / a = 1",
+      "outro": "一个定义和一个定理有不同的适用范围。a / 0 有约定的结果，不代表 0 有逆元。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "有理数除法",
+            "description": "有理数"
+          }
+        ],
+        "links": [],
+        "caption": "a ≠ 0 → a / a = 1"
+      }
+    }
+  ],
+  "requires": [
+    "s2-5-inverse"
+  ],
+  "teaches": []
+}

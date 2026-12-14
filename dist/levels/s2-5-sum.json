@@ -1,0 +1,108 @@
+{
+  "version": 2,
+  "id": "s2-5-sum",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "有理数"
+  },
+  "title": "两倍与一半",
+  "encyclopedia": {
+    "title": "有理数分配律",
+    "formula": "a * 2 + b * 2 = a + b + (a + b)",
+    "definition": "同一段长度复制两份，可以记作两倍，也可以写成两段之和。 把两倍展开成和，能把中点问题化成加法比较。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Rat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Q.two (a+b)",
+          "type": "(a + b) * 2 = a + b + (a + b)",
+          "role": "constant",
+          "label": "两倍"
+        },
+        {
+          "id": "s1",
+          "term": "Rat.add_mul a b 2",
+          "type": "(a + b) * 2 = a * 2 + b * 2",
+          "role": "constant",
+          "label": "分配律"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a * 2 + b * 2 = a + b + (a + b)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p0.0": "p1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明分别翻倍与整体相加等价。",
+      "hints": [
+        "两式有一个共同的起点。",
+        "找出整体的两倍。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "有理数分配律",
+      "intro": "同一段长度复制两份，可以记作两倍，也可以写成两段之和。",
+      "example": "a * 2 + b * 2 = a + b + (a + b)",
+      "outro": "把两倍展开成和，能把中点问题化成加法比较。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "有理数分配律",
+            "description": "有理数"
+          }
+        ],
+        "links": [],
+        "caption": "a * 2 + b * 2 = a + b + (a + b)"
+      }
+    }
+  ],
+  "requires": [
+    "s2-5-div"
+  ],
+  "teaches": []
+}

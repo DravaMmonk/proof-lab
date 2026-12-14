@@ -1,0 +1,222 @@
+{
+  "version": 2,
+  "id": "s2-2-sub",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "不会低于零",
+  "encyclopedia": {
+    "title": "截断减法",
+    "formula": "b + a - a = a + b - b",
+    "definition": "自然数中，三减五的结果约定为零。失去的差额解释了为什么加减不能总是互相撤销。 把自然数扩展到整数后，减法才能处处成为加法的逆运算。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a ≤ b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Nat.sub_eq_zero_of_le",
+          "type": "a ≤ b → a - b = 0",
+          "role": "constant",
+          "label": "截断规则"
+        },
+        {
+          "id": "s2",
+          "term": "Nat.sub_self b",
+          "type": "b - b = 0",
+          "role": "constant",
+          "label": "自身相减"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a - b = b - b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p2.0": "s2",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明两次扣减的余额相同。",
+      "hints": [
+        "两个余额是否都触底？",
+        "分别比较余额与零。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "截断减法",
+      "intro": "自然数中，三减五的结果约定为零。失去的差额解释了为什么加减不能总是互相撤销。",
+      "example": "a - b = b - b",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "截断减法",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "a - b = b - b"
+      }
+    },
+    {
+      "context": "(a b : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Nat.add_sub_cancel b a",
+          "type": "b + a - a = b",
+          "role": "constant",
+          "label": "撤销加法"
+        },
+        {
+          "id": "s1",
+          "term": "Nat.add_sub_cancel a b",
+          "type": "a + b - b = a",
+          "role": "constant",
+          "label": "撤销加法"
+        },
+        {
+          "id": "s2",
+          "term": "e",
+          "type": "a = b",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "b + a - a = a + b - b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p2.0": "s2",
+          "p1.0": "p2",
+          "p3.0": "s1",
+          "p1.1": "p3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明两次操作得到同一余额。",
+      "hints": [
+        "这次没有发生截断。",
+        "先分别恢复两个起点。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "截断减法",
+      "intro": "",
+      "example": "b + a - a = a + b - b",
+      "outro": "把自然数扩展到整数后，减法才能处处成为加法的逆运算。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "截断减法",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "b + a - a = a + b - b"
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-cancel"
+  ],
+  "teaches": []
+}

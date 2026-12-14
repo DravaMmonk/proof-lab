@@ -24,7 +24,7 @@ function parse(s){
     const [,op,name,dom,body]=s.match(/^([∀∃]) (\S+) : (.*?), (.+)$/)
     return {op,name,dom:parse(dom),body:parse(body)}
   }
-  for(const op of ['→','∨','∧','=']){
+  for(const op of ['→','∨','∧','=','≤','<']){
     let depth=0
     for(let i=0;i<s.length;i++){
       depth+=+(s[i]==='(')-+(s[i]===')')
@@ -35,9 +35,9 @@ function parse(s){
   // so a known P n can constrain the missing argument of a universal proof.
   const binary=s.match(/^([A-Za-z]\w*) ([a-z]\w*) ([a-z]\w*)$/)
   if(binary)return {op:'pred',left:parse(binary[1]+' '+binary[2]),right:parse(binary[3])}
-  const nested=s.match(/^([A-Za-z]\w*) (\(.+\))$/)
+  const nested=s.match(/^([A-Za-z][.\w]*) (\(.+\))$/)
   if(nested)return {op:'pred',name:nested[1],left:parse(nested[1]),right:parse(nested[2])}
-  const pred=s.match(/^([A-Za-z]\w*) ([a-z]\w*[₀-₉]*)$/)
+  const pred=s.match(/^([A-Za-z][.\w]*) ([a-z][.\w]*[₀-₉]*)$/)
   if(pred)return {op:'pred',name:pred[1],left:parse(pred[1]),right:parse(pred[2])}
   return {op:'atom',text:s}
 }
@@ -145,6 +145,12 @@ function satisfies(task,root){
     if(id.startsWith('l'))return env[id]
     if(id.startsWith('s')){
       const v=task.given[+id.slice(1)]
+      if(task.behavior==='bits'){
+        if(v.term==='Q.run')return body=>n=>body(n)
+        if(v.term==='Q.bitsBody')return d=>n=>d==='decreases'?(n===0?0:['succ','halfResult']):null
+        if(v.type==='Q.Shrinks')return 'decreases'
+        throw Error()
+      }
       if(task.behavior==='both')return v.term==='And'?p=>q=>['and',p,q]:x=>symbol(id,x)
       if(v.type==='Bool')return v.term==='true'
       if(v.type.startsWith('Nat →'))return n=>x=>['step',n,x]
@@ -154,6 +160,7 @@ function satisfies(task,root){
     switch(node.op){
       case 'bind':return x=>run(node.args[0],{...env,[node.binds]:x})
       case 'app':return input(0)(input(1))
+      case 'succ':return ['succ',input(0)]
       case 'twice':return x=>input(0)(input(0)(x))
       case 'choose':return x=>input(x?1:0)
       case 'recur':return n=>n===0?input(0):input(1)('k')('previous')
@@ -167,6 +174,8 @@ function satisfies(task,root){
       const result=f('x')
       return same(result,['and',['s0','x'],['s1','x']])||same(result,['and',['s1','x'],['s0','x']])
     }
+    if(task.behavior==='bits')return f(0)===0&&same(f('positive'),['succ','halfResult'])
+    if(task.behavior==='addNat')return f(0)==='base'&&same(f('successor'),['succ','previous'])
     if(task.behavior==='flip')return f(false)===true&&f(true)===false
     if(['rec','iterate'].includes(task.behavior))
       return f(0)==='base'&&same(f('successor'),task.behavior==='rec'?['step','k','previous']:['f','previous'])
@@ -227,6 +236,13 @@ export function checkGraph(task){
     const set=(out,...args)=>{d.out=out;args.forEach((ty,i)=>inputs[i].ty=ty)}
     const [p,q]=['pair','left','right','inl','inr'].includes(kind)?[prop(),prop()]:[]
     switch(kind){
+      case 'succ':case 'predNat':set(parse('Nat'),parse('Nat'));break
+      case 'leChain':case 'leAnti':{
+        const x=item(),y=item(),z=item()
+        if(kind==='leChain')set(join('≤',x,z),join('≤',x,y),join('≤',y,z))
+        else set(join('=',x,y),join('≤',x,y),join('≤',y,x))
+        break
+      }
       case 'either':{
         const a=prop(),b=prop(),r=prop()
         set(join('→',join('∨',a,b),r),join('→',a,r),join('→',b,r));break
@@ -324,6 +340,14 @@ export function checkGraph(task){
       else{
         constrain(out,prop(),id)
         constrain(b.ty,{...e,op:'∀',body:join('→',e.body,out)},id)
+      }
+    }else if(kind==='strong'){
+      if(t.op==='meta'&&!fallback)return false
+      if(t.op!=='∀'||show(t.dom)!=='Nat'||t.body.op!=='pred'||show(t.body.right)!==t.name)
+        errors[id]=bad('强归纳需要自然数上的全称目标。',id,t.op==='meta')
+      else{
+        const f=show(t.body.left),n=t.name,m=n==='m'?'j':'m'
+        constrain(a.ty,parse('∀ '+n+' : Nat, (∀ '+m+' : Nat, '+m+' < '+n+' → '+f+' '+m+') → '+f+' '+n),id)
       }
     }else if(kind==='induction'){
       if(t.op==='meta'&&!fallback)return false
@@ -453,6 +477,12 @@ export function checkGraph(task){
       if(f&&deref(f).op==='→')return deref(f).right
     }
   }
+  for(const d of defs.values())if(['leChain','leAnti'].includes(d.kind)){
+    for(const p of d.inputs)for(const side of [p.ty.left,p.ty.right]){
+      const ty=termType(side)
+      if(ty)constrain(parse('Nat'),ty,d.id)
+    }
+  }
   for(const d of defs.values())if(d.kind==='congr'){
     const [f,h]=d.inputs
     for(const side of [h.ty.left,h.ty.right]){
@@ -487,7 +517,7 @@ export function checkGraph(task){
     if(!issue&&args.includes(null))issue=bad(component(kind,task)[0]+'还有未满足的输入。',id,true)
     if(!issue){
       const x=a&&object(a),y=b&&object(b)
-      objects.set(v,kind==='app'?join('pred',x,y):{op:'atom',text:'⟨'+id+'⟩'})
+      objects.set(v,kind==='succ'||kind==='predNat'?join('pred',parse(kind==='succ'?'Nat.succ':'Nat.pred'),x):kind==='app'?join('pred',x,y):{op:'atom',text:'⟨'+id+'⟩'})
       if(kind==='subst'){
         transport(d)
         if(!d.motive)errors[id]??=bad('还需要确定等式两端和替换后的目标。',id,true)

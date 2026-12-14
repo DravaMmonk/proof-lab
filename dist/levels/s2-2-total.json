@@ -1,0 +1,121 @@
+{
+  "version": 2,
+  "id": "s2-2-total",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "从一步到全部",
+  "encyclopedia": {
+    "title": "交换律的归纳证明",
+    "formula": "∀ b : Nat, a + b = b + a",
+    "definition": "Q.Step a 是上一关得到的归纳步骤，适用于任意第二个加数。Q.sumInd 表示对这个加数做自然数归纳。 刚刚证明的交换律可以当作后续关卡的规则。归纳假设只在归纳步骤内有效。"
+  },
+  "tasks": [
+    {
+      "context": "(a : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "q_s2_2_add_1_0_0 a",
+          "type": "0 + a = a + 0",
+          "role": "constant",
+          "label": "已证零的情形"
+        },
+        {
+          "id": "s1",
+          "term": "q_s2_2_comm_1_0_0 a",
+          "type": "Q.Step a",
+          "role": "constant",
+          "label": "已证归纳步骤"
+        },
+        {
+          "id": "s2",
+          "term": "Q.sumInd a",
+          "type": "a + 0 = 0 + a → Q.Step a → ∀ b : Nat, a + b = b + a",
+          "role": "constant",
+          "label": "加法归纳"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ b : Nat, a + b = b + a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p2.0": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明交换律对任意第二个加数成立。",
+      "hints": [
+        "归纳起点与归纳步骤的方向需要一致。",
+        "比对零的情形中两个加数的位置。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "交换律的归纳证明",
+      "intro": "Q.Step a 是上一关得到的归纳步骤，适用于任意第二个加数。Q.sumInd 表示对这个加数做自然数归纳。",
+      "example": "∀ b : Nat, a + b = b + a",
+      "outro": "刚刚证明的交换律可以当作后续关卡的规则。归纳假设只在归纳步骤内有效。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "交换律的归纳证明",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "∀ b : Nat, a + b = b + a"
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-comm"
+  ],
+  "teaches": []
+}

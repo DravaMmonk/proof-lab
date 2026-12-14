@@ -1,0 +1,102 @@
+{
+  "version": 2,
+  "id": "s2-6-shrink",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "高级归纳"
+  },
+  "title": "更小的分母",
+  "encyclopedia": {
+    "title": "无穷递降",
+    "formula": "∀ n : Nat, Q.Root n → Q.Smaller n",
+    "definition": "Q.Root n 表示存在自然数 a 使 n > 0 且 a² = 2n²。写 a = 2k 后，约去二得到 n² = 2k²，且 0 < k < n。Q.shrink 封装这段已核验的约分和大小比较。 新的候选分数是 n/k。即使分子分母没有预先约分，递降也会产生矛盾。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "q_s2_6_parity_1_0_0",
+          "type": "Q.EvenRule",
+          "role": "constant",
+          "label": "已证平方奇偶律"
+        },
+        {
+          "id": "s1",
+          "term": "Q.shrink",
+          "type": "Q.EvenRule → ∀ n : Nat, Q.Root n → Q.Smaller n",
+          "role": "constant",
+          "label": "约分与比较"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ n : Nat, Q.Root n → Q.Smaller n"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明每个候选分母都对应更小的候选分母。",
+      "hints": [
+        "Q.Smaller n 记录一份更小的见证。",
+        "确认约分之前需要知道哪个量是偶数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "无穷递降",
+      "intro": "Q.Root n 表示存在自然数 a 使 n > 0 且 a² = 2n²。写 a = 2k 后，约去二得到 n² = 2k²，且 0 < k < n。Q.shrink 封装这段已核验的约分和大小比较。",
+      "example": "∀ n : Nat, Q.Root n → Q.Smaller n",
+      "outro": "新的候选分数是 n/k。即使分子分母没有预先约分，递降也会产生矛盾。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "无穷递降",
+            "description": "高级归纳"
+          }
+        ],
+        "links": [],
+        "caption": "∀ n : Nat, Q.Root n → Q.Smaller n"
+      }
+    }
+  ],
+  "requires": [
+    "s2-6-parity"
+  ],
+  "teaches": []
+}

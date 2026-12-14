@@ -1,0 +1,108 @@
+{
+  "version": 2,
+  "id": "s2-4-times",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "整数"
+  },
+  "title": "负号穿过乘积",
+  "encyclopedia": {
+    "title": "有符号乘法",
+    "formula": "-a * b = a * -b",
+    "definition": "负号可以附在因子上，也可以附在整个乘积上。 同一乘积的两个表达式，即使负号位置不同，也可能表示相同的数。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Int)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Int.mul_neg a b",
+          "type": "a * -b = -(a * b)",
+          "role": "constant",
+          "label": "负号移出"
+        },
+        {
+          "id": "s1",
+          "term": "Int.neg_mul a b",
+          "type": "-a * b = -(a * b)",
+          "role": "constant",
+          "label": "负号移出"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "-a * b = a * -b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s0",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明负号可以从左因子移到右因子。",
+      "hints": [
+        "哪一种写法能同时连接两个端点？",
+        "两条等式拥有相同的右端。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "有符号乘法",
+      "intro": "负号可以附在因子上，也可以附在整个乘积上。",
+      "example": "-a * b = a * -b",
+      "outro": "同一乘积的两个表达式，即使负号位置不同，也可能表示相同的数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "有符号乘法",
+            "description": "整数"
+          }
+        ],
+        "links": [],
+        "caption": "-a * b = a * -b"
+      }
+    }
+  ],
+  "requires": [
+    "s2-4-difference"
+  ],
+  "teaches": []
+}

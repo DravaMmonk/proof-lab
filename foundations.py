@@ -146,6 +146,9 @@ level('09-final','只看等价类','复合映射的良定义','R x y → k (f x)
 for key,spec in [('06-twice','twice'),('06-four','four'),('06-define','both'),('07-select','flip'),('07-rec','rec'),('07-iterate','iterate')]:
  d=read(key);d['tasks'][0]['behavior']=spec;save(key,d)
 d=read('08-equivalence');d['tasks'][0]['components']['disabled']=['em','dne'];save('08-equivalence',d)
+# Keep the arithmetic manifest when rebuilding only the first series.
+if __name__=='__main__':
+ ids.extend(k[:-5] for k in read('index') if k.startswith('s2-'))
 save('index',[k+'.json' for k in ids])
 
 archive=p.parent/'proof-levels-v2.zip'

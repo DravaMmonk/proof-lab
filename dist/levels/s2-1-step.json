@@ -1,0 +1,181 @@
+{
+  "version": 2,
+  "id": "s2-1-step",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "自然数"
+  },
+  "title": "下一格",
+  "encyclopedia": {
+    "title": "零与后继",
+    "formula": "Nat.succ (Nat.succ n) = Nat.succ (Nat.succ n)",
+    "definition": "把数轴向右延长一格，得到一个新数。自然数只有两种来历，零，或某个自然数的后继。 构造器决定数据的形状。任何有限次取后继都不会回到零。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "n",
+          "type": "Nat",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat.succ n = Nat.succ n"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [
+          "succ"
+        ],
+        "recommended": [
+          "refl",
+          "succ"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "refl"
+          },
+          {
+            "id": "p1",
+            "kind": "succ"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明后继与自身相等。",
+      "hints": [
+        "等式的两端是同一个项。",
+        "先构造后继，再考虑自反性。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "零与后继",
+      "intro": "把数轴向右延长一格，得到一个新数。自然数只有两种来历，零，或某个自然数的后继。",
+      "example": "Nat.succ n = Nat.succ n",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "零与后继",
+            "description": "自然数"
+          }
+        ],
+        "links": [],
+        "caption": "Nat.succ n = Nat.succ n"
+      }
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "n",
+          "type": "Nat",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat.succ (Nat.succ n) = Nat.succ (Nat.succ n)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl",
+          "succ"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "refl"
+          },
+          {
+            "id": "p1",
+            "kind": "succ"
+          },
+          {
+            "id": "p2",
+            "kind": "succ"
+          }
+        ],
+        "links": {
+          "p2.0": "s0",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明二次后继的自反性。",
+      "hints": [
+        "括号中也是自然数。",
+        "同一个构造器可以多次出现。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "零与后继",
+      "intro": "",
+      "example": "Nat.succ (Nat.succ n) = Nat.succ (Nat.succ n)",
+      "outro": "构造器决定数据的形状。任何有限次取后继都不会回到零。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "零与后继",
+            "description": "自然数"
+          }
+        ],
+        "links": [],
+        "caption": "Nat.succ (Nat.succ n) = Nat.succ (Nat.succ n)"
+      }
+    }
+  ],
+  "requires": [
+    "09-final"
+  ],
+  "teaches": []
+}
