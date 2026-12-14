@@ -1,3 +1,4 @@
+import {portDisplay} from './port-display.js'
 import {termIndex} from './term-index.js'
 import {flowLayout} from './flow.js'
 import {entries,insertSketch,obligations} from './notebook.js'
@@ -373,7 +374,7 @@ function portFormula(value){
   if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(text))return '<i class="port-symbol">'+text+'</i>'
   return text.replace(/\?(?:[APBxfh]?[₀-₉]+)?/gu,token=>'<i class="port-symbol pending-symbol">'+token+'</i>')
 }
-let terms,termOpen=false,termFocus=''
+let terms,faces,termOpen=false,termFocus=''
 function paintTerms(){
   const pane=$('term-panel')
   pane.hidden=!terms||!termOpen
@@ -401,8 +402,8 @@ function terminals(){
     const desc=term+' : '+type
     return tile(id,'<span class="io-badge">'+tag+'</span>'+
       (intro?termArt(term,type):'')+'<div class="terminal-text">'+
-      ('<b>'+(intro?esc(term):portFormula(term))+'</b>'+(match||terms?'':'<span> : '+(intro?esc(type):portFormula(type))+'</span>'))+'</div>'+
-      socket(id,tag+' '+term+' 的输出端口'),'data-io="in" aria-label="'+esc(match?term:desc)+'"','is-source'+(local?' local':''))
+      ('<b>'+(intro?esc(term):portFormula(faces?.[id]??term))+'</b>'+(match||terms?'':'<span> : '+(intro?esc(type):portFormula(type))+'</span>'))+'</div>'+
+      socket(id,tag+' '+(faces?.[id]??term)+' 的输出端口'),'data-io="in" aria-label="'+esc(match?term:desc)+'"','is-source'+(local?' local':''))
   }).join('')+task.goals.map((g,i)=>{
     const id='t'+i,tag=intro?'类型':'目标',r=report[tab].results[i]
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(g):portFormula(g))+'</b>'+
@@ -416,7 +417,7 @@ function unit(node){
   const {id,kind}=node,d=component(kind,task),v=report[tab].values[id],bad=v.msg&&!v.empty
   const reverse=lesson.features.named
   const name=labels.get(id)
-  const preview=bad?'×':terms?terms.names[id]:!reverse&&(v.empty||v.type?.includes('?'))?'?':v.type||'?'
+  const preview=bad?'×':terms?faces[id]:!reverse&&(v.empty||v.type?.includes('?'))?'?':v.type||'?'
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
   const wide=preview.length>7
   return tile(id,gateFace(d,name,id,preview,bad,v.msg?'':v.term+' : '+v.type),
@@ -428,7 +429,7 @@ function gateFace(d,name,id,preview,bad=false,title=''){
   function premise(s,j){
     if(!id||!lesson.features.named)return '<span>'+esc(s)+portAt(j,s)+'</span>'
     const p=report[tab].ports[id+'.'+j]
-    const short=terms.names[id+'.'+j],text=short+' : '+p.type
+    const short=faces[id+'.'+j],text=terms.names[id+'.'+j]+' : '+p.type
     return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+esc(text)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
@@ -438,6 +439,7 @@ function gateFace(d,name,id,preview,bad=false,title=''){
 const localTag=l=>({parameter:'局部输入',assumption:'局部假设',arbitrary:'任取对象'})[l.role]
 function renderBoard(){
   terms=lesson.features.named?termIndex(task,board,report[tab]):null
+  faces=terms?portDisplay(report[tab],terms.names):null
   labels=componentLabels(board.nodes,task)
   layoutNodes=board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
   localEntries=Object.entries(report[tab].locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(board.links).includes(key))
@@ -455,7 +457,7 @@ function renderBoard(){
   rowOffsets.clear()
   const localCards=localEntries.map(([id,l])=>{
     const desc=l.name+' : '+l.type,tag=localTag(l)
-    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(terms?l.name:desc)+'</div>'+
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(faces?.[id]??desc)+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+board.nodes.map(unit).join('')

@@ -1,3 +1,4 @@
+import {portDisplay} from './dist/port-display.js'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {course} from './dist/lessons.js'
@@ -20,6 +21,18 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
     for(const row of rows)assert(row.term&&row.type&&!row.term.includes('undefined'))
     for(const id of Object.keys(r.ports))assert(names[id])
     for(const [key,source] of Object.entries(board.links))if(!key.startsWith('t'))assert.equal(names[key],names[source])
+    const faces=portDisplay(r,Object.freeze(names))
+    for(const [key,source] of Object.entries(board.links))if(!key.startsWith('t')&&board===ref)assert.equal(faces[key],faces[source],level.id+' '+key)
+    for(const [key,v] of Object.entries({...r.values,...r.ports})){
+      if(['Nat','Bool','Int','Rat','Prop','Nat → Nat','Q.Body','Q.Shrinks → Q.Body'].includes(v.type))assert.equal(faces[key],names[key])
+      if(['P','Q','P x','P 0','P []','Q.Shrinks','Q.FieldLaws','True','False'].includes(v.type))assert.equal(faces[key],v.type)
+      if(v.type==='A'&&task.context.includes('(A B : Prop)'))assert.equal(faces[key],'A')
+      if(v.type==='A'&&task.context.includes('(A B : Type)'))assert.equal(faces[key],names[key])
+    }
+    if(level.number==='3-3'&&lesson===level.tasks[0]&&task===lesson.cases[0]&&board===lesson.start){
+      assert.deepEqual([faces.s0,faces.s1,faces['p0.0'],faces['p0.1'],faces.p0],['Q','P','P','Q','P ∧ Q'])
+      assert.equal(names['p0.0'],'?h₁')
+    }
     count++
   }
 }
