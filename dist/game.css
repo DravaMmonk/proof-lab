@@ -822,7 +822,7 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 .route-count{font-size:.81rem;white-space:nowrap;font-variant-numeric:tabular-nums;gap:12px}
 .route-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.81rem;color:var(--muted);line-height:1.5;margin:6px 0 12px}
 .route-key>span{white-space:nowrap}
-.route-circle{display:inline-block;flex:none;width:.86em;height:.86em;border:1.7px solid currentColor;border-radius:50%;vertical-align:middle;box-sizing:border-box}
+.route-circle{display:inline-block;flex:none;width:.86em;height:.86em;background:currentColor;border-radius:50%;vertical-align:middle;box-sizing:border-box}
 .level-star{font-size:.94em;line-height:1;flex:none}
 .brief-id.challenge{gap:4px}
 .maprow .brief-id.challenge,.atlas .maprow.challenge .brief-id{border:0;background:none;color:inherit;padding-inline:0}

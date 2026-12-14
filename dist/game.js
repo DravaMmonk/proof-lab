@@ -761,8 +761,7 @@ function progress(start=0,n=lessons.length){
   const required=slice.filter(l=>!l.optional).length,extra=n-required
   const won=data.done.filter(i=>i>=start&&i<start+n)
   const stars=won.filter(i=>lessons[i].optional).length,main=won.length-stars
-  const mark=main===required?' ✓':''
-  return '<span class="route-count"><span aria-label="普通关 '+main+'/'+required+'">'+circle+main+'/'+required+mark+'</span>'+
+  return '<span class="route-count"><span aria-label="普通关 '+main+'/'+required+'">'+circle+main+'/'+required+'</span>'+
     (extra?'<span aria-label="挑战关 '+stars+'/'+extra+'">'+star+stars+'/'+extra+'</span>':'')+'</span>'
 }
 function taskMarks(l,i){
