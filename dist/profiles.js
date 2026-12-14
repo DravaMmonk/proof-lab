@@ -1,8 +1,8 @@
 // Browser preferences are shared. Everything else belongs to one playthrough.
 export const archiveKey='qed.profiles.v1'
 const legacyKey='qed.terms.v2'
-export function splitState({theme='cartoon',wiresFront=true,developer=false,...play}={}){
-  return {preferences:{theme,wiresFront,developer},play}
+export function splitState({theme='cartoon',mathFont='qed',wiresFront=true,developer=false,...play}={}){
+  return {preferences:{theme,mathFont,wiresFront,developer},play}
 }
 export function readArchive(storage){
   const raw=storage.getItem(archiveKey)

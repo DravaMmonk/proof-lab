@@ -483,7 +483,7 @@ console.log('All main levels cleared without challenges. Both proofs passed all 
 import {readArchive,loadPlayer,writePlayer,archiveKey} from './dist/profiles.js'
 const memory=new Map()
 const storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
-const legacyPlayer={...granted,theme:'night',at:route.id,done:[reward.id],taskDone:[reward.id],taskAt:{[route.id]:'1'},proofs:{[reward.id]:reward.tasks[0].config.referenceAnswer}}
+const legacyPlayer={...granted,mathFont:'mono',theme:'night',at:route.id,done:[reward.id],taskDone:[reward.id],taskAt:{[route.id]:'1'},proofs:{[reward.id]:reward.tasks[0].config.referenceAnswer}}
 legacyPlayer.sets[route.id]={index:0,saves:[{name:'另一种解法',board:alternate}]}
 memory.set('qed.terms.v2',JSON.stringify(legacyPlayer))
 const beforeMigration=loadPlayer(readArchive(storage))
@@ -493,6 +493,7 @@ let profiles=writePlayer(storage,1,beforeMigration,['create',null,'第二轮'])
 assert(!memory.has('qed.terms.v2')&&memory.has(archiveKey))
 const newPlayer=loadPlayer(readArchive(storage))
 assert.equal(profiles.active,2)
+assert.equal(newPlayer.mathFont,'mono')
 assert(newPlayer.developer&&newPlayer.theme==='night'&&!newPlayer.open)
 assert.deepEqual(newPlayer.done,[])
 assert.deepEqual(newPlayer.sets,{})

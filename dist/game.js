@@ -939,6 +939,8 @@ function settings(){
   const audio=soundSettings.read()
   dialog('设置','<div class="quick-tools">'+(lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+textBtn('fullmap','完整地图','map')+'</div><h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
     btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
+    '</div><h3>公式字体</h3><div class="play-themes math-fonts">'+['qed','mono'].map((id,i)=>
+      btn('math-font:'+id,i?'原版等宽':'QED Math',null,'','aria-pressed="'+((data.mathFont||'qed')===id)+'"','<b aria-hidden="true">∀ x : A₂, P x → Q</b>'+(i?'原版等宽':'QED Math'))).join('')+
     '</div><h3>音效</h3><div class="volume">'+btn('restoreSound','音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
     '<input aria-label="音量" id="volume" type="range" min="0" max="100" value="'+audio.volume+'"><output id="vol">'+audio.volume+'%</output></div>'+
     '<div class="settings-links">'+developerLinks()+textBtn('profiles','游玩档案','file')+textBtn('about','关于证明完毕','info')+'</div><p class="sub">当前档案 · '+esc(archive.profiles.find(p=>p.id===profileId).name)+'，自动保存在此浏览器。</p>')
@@ -1311,7 +1313,12 @@ function action(act,el){
     case 'about':showAbout();break
     case 'restoreSound':restoreAudio();break
     case 'sound':toggleAudio();break
-    case 'theme':data.theme=k;document.documentElement.dataset.theme=k;save();all('.play-themes button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
+    case 'math-font':
+      data.mathFont=k
+      document.documentElement.dataset.mathFont=k
+      all('.math-fonts button').forEach(b=>b.setAttribute('aria-pressed',b===el))
+      save();renderBoard();break
+    case 'theme':data.theme=k;document.documentElement.dataset.theme=k;save();all('.play-themes:not(.math-fonts) button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
     case 'book':book();break
     case 'hint':hint();break
     case 'more':close();tipCount++;hint();break
@@ -1656,6 +1663,10 @@ soundSettings.subscribe(()=>{
   }
 })
 bindSound()
+document.documentElement.dataset.mathFont=data.mathFont||'qed'
+document.fonts.load('700 16px "QED Math"').then(()=>{
+  if(lesson&&!gesture&&!busy&&!$('screen-notice').open&&data.mathFont!=='mono')renderBoard()
+}).catch(()=>{document.documentElement.dataset.mathFont='mono'})
 document.documentElement.dataset.theme=data.theme
 // Do not enter a level, mark its preface as read, or measure a hidden board.
 onLayout(layout=>{

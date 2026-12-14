@@ -988,3 +988,14 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 .game .play-phone .port-symbol{padding:.1em .26em}
 .game .kit-board .premise b:has(.port-symbol){padding-block:2px}
 .game .kit-board .readout:has(.port-symbol){padding-block:4px}
+
+/* The face has its own narrow space. Keep the old mono tracking only in mono mode. */
+:root[data-math-font="qed"] :is(.kit-board .terminal-text,.kit-board .node.is-part .readout,.kit-board .premise b,.formula code,.judgment b,.judgment em,.expression code,.goal-card code,.intro-example code,.replace-line,.replacement output,.book-entry>summary span,.preface-figure strong,.preface-figure em){
+  font-family:"QED Math",var(--mono);
+  word-spacing:normal;letter-spacing:normal
+}
+:root[data-math-font="qed"] .game .kit-board :is(.node.is-part .readout,.terminal-text,.premise b){word-spacing:normal;letter-spacing:normal}
+:root .play-themes.math-fonts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.math-fonts button{flex-direction:column;gap:2px;font-size:.8rem;min-height:62px}
+.math-fonts b{font:700 1rem/1.4 var(--mono)}
+.math-fonts button:first-child b{font-family:"QED Math",var(--mono)}
