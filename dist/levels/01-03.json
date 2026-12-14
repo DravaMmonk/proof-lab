@@ -18,10 +18,10 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "“6 是偶数”是命题，写成 6 = 2 × 3 就给出了理由。程序检查奇偶性还可能返回 true。用 Prop 表示命题所属的类型，用 Bool 表示布尔值的类型。",
-      "objective": "确定命题、证明和布尔值各自的类型。",
-      "example": "陈述、理由和计算结果各有不同的作用。",
-      "context": "",
+      "intro": "“8 是偶数”是一句可以判断真假的话，数学上称为命题。若把它记作 R，`R : Prop` 表示它是命题，`e : R` 表示 e 是它的证明。一个程序也能输出 true，但单看这个布尔值，猜不出程序检查了哪句话。",
+      "objective": "用同一条接线证明两个案例各自的目标。",
+      "example": "一个命题可以有多种证明。",
+      "context": "(Q : Prop)",
       "inputs": [
         {
           "id": "s0",
@@ -40,25 +40,29 @@
           "term": "h",
           "type": "P",
           "role": "given"
+        },
+        {
+          "id": "s3",
+          "term": "k",
+          "type": "P",
+          "role": "given"
+        },
+        {
+          "id": "s4",
+          "term": "r",
+          "type": "Q",
+          "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
           "type": "P"
-        },
-        {
-          "id": "t1",
-          "type": "Prop"
-        },
-        {
-          "id": "t2",
-          "type": "Bool"
         }
       ],
       "additionalCases": [
         {
-          "context": "",
+          "context": "(P : Prop)",
           "inputs": [
             {
               "id": "s0",
@@ -68,13 +72,25 @@
             },
             {
               "id": "s1",
-              "term": "false",
+              "term": "true",
               "type": "Bool",
               "role": "constant"
             },
             {
               "id": "s2",
+              "term": "h",
+              "type": "Q",
+              "role": "given"
+            },
+            {
+              "id": "s3",
               "term": "k",
+              "type": "P",
+              "role": "given"
+            },
+            {
+              "id": "s4",
+              "term": "r",
               "type": "Q",
               "role": "given"
             }
@@ -83,14 +99,6 @@
             {
               "id": "t0",
               "type": "Q"
-            },
-            {
-              "id": "t1",
-              "type": "Prop"
-            },
-            {
-              "id": "t2",
-              "type": "Bool"
             }
           ]
         }
@@ -108,33 +116,33 @@
       "referenceAnswer": {
         "nodes": [],
         "links": {
-          "t0.0": "s2",
-          "t1.0": "s0",
-          "t2.0": "s1"
+          "t0.0": "s2"
         },
         "uid": 0,
         "pos": {}
       },
       "presentation": {
         "mode": "judgment",
-        "layout": "auto"
+        "layout": "auto",
+        "compareCases": true,
+        "review": "evidence"
       },
       "hints": [
-        "命题属于 Prop，证明则以它所证明的命题为类型。",
-        "证明接到对应命题，命题接到 Prop，布尔值接到 Bool。"
+        "把目标读成“我需要这句话的证据”。写着这句话的卡片本身，能充当证据吗？",
+        "一条线在一个案例里成立，还可能在另一个案例里失效。切换案例时，观察每份证据究竟支持哪句话。"
       ],
-      "outro": "如果 h 是命题 P 的证明，就有 h : P。命题本身也可以出现在冒号左边，写作 P : Prop。",
+      "outro": "证明也有类型，它的类型就是被证明的命题。这让检查证明和检查普通项可以共用同一条规则。这个联系叫作“命题即类型”。",
       "introFigure": {
         "items": [
           {
             "icon": "prop",
-            "label": "6是偶数",
-            "description": "命题"
+            "label": "8 是偶数",
+            "description": "命题 R"
           },
           {
             "icon": "proof",
-            "label": "6=2×3",
-            "description": "理由"
+            "label": "8 = 2 × 4",
+            "description": "偶数的理由"
           },
           {
             "icon": "bool",
@@ -146,18 +154,9 @@
           "·",
           "·"
         ],
-        "caption": "陈述、理由和计算结果各有不同的作用。"
+        "caption": "一个命题可以有多种证明。"
       },
-      "introHeading": "一句陈述和它的证据",
-      "introPages": [
-        {
-          "title": "命题也有类型",
-          "icon": "prop",
-          "formula": "P : Prop",
-          "caption": "Prop 表示命题所属的类型。",
-          "body": "“3 是偶数”和“3 是奇数”都是命题。一个表达式属于 Prop，只说明它提出了一项数学断言，至于断言是否成立，还需要进一步判断。"
-        }
-      ]
+      "introHeading": "一句话与它的理由"
     }
   ],
   "requires": [

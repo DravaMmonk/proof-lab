@@ -178,28 +178,20 @@ noncomputable def q_01_02_1_0_2  : Type 1 := Type
 #print axioms q_01_02_1_0_2
 
 -- q_01_02_1_1
-noncomputable def q_01_02_1_1_0  : Type := Bool
+noncomputable def q_01_02_1_1_0  : Type 1 := Type
 #print axioms q_01_02_1_1_0
-noncomputable def q_01_02_1_1_1  : Bool := false
+noncomputable def q_01_02_1_1_1  : Type := Bool
 #print axioms q_01_02_1_1_1
-noncomputable def q_01_02_1_1_2  : Type 1 := Type
+noncomputable def q_01_02_1_1_2  : Type 2 := Type 1
 #print axioms q_01_02_1_1_2
 
 -- q_01_03_1_0
-noncomputable def q_01_03_1_0_0 (P : Prop) (h : P) : P := h
+noncomputable def q_01_03_1_0_0 (Q : Prop) (P : Prop) (h : P) (k : P) (r : Q) : P := h
 #print axioms q_01_03_1_0_0
-noncomputable def q_01_03_1_0_1 (P : Prop) (h : P) : Prop := P
-#print axioms q_01_03_1_0_1
-noncomputable def q_01_03_1_0_2 (P : Prop) (h : P) : Bool := true
-#print axioms q_01_03_1_0_2
 
 -- q_01_03_1_1
-noncomputable def q_01_03_1_1_0 (Q : Prop) (k : Q) : Q := k
+noncomputable def q_01_03_1_1_0 (P : Prop) (Q : Prop) (h : Q) (k : P) (r : Q) : Q := h
 #print axioms q_01_03_1_1_0
-noncomputable def q_01_03_1_1_1 (Q : Prop) (k : Q) : Prop := Q
-#print axioms q_01_03_1_1_1
-noncomputable def q_01_03_1_1_2 (Q : Prop) (k : Q) : Bool := false
-#print axioms q_01_03_1_1_2
 
 -- q_01_04_1_0
 noncomputable def q_01_04_1_0_0 (A B : Type) (f : A → B) (a : A) : B := f a

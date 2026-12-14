@@ -999,3 +999,17 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 .math-fonts button{flex-direction:column;gap:2px;font-size:.8rem;min-height:62px}
 .math-fonts b{font:700 1rem/1.4 var(--mono)}
 .math-fonts button:first-child b{font-family:"QED Math",var(--mono)}
+
+.play-mission .preface-link{
+  padding:8px 13px;min-height:44px;justify-content:center;gap:6px;
+  margin:0 0 5px 10px;background:var(--play-mint);border-radius:12px
+}
+.play-mission .preface-link:hover{box-shadow:inset 0 0 0 1px var(--play-link)}
+@media(max-width:679px){
+  .play-phone .play-mission .preface-link{padding:12px;min-width:44px}
+}
+.compare-cases,.case-review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;clear:both;margin-top:8px}
+.compare-cases .tab{font-size:.89rem;padding:0 4px;border:1px solid var(--play-hair)}
+.case-review>div{display:grid;gap:5px;padding:12px;background:var(--play-mint);border-radius:12px}
+.case-review small{color:var(--play-link);font-weight:700}
+:root[data-math-font="qed"] .case-review code{font:700 1.08rem/1.5 "QED Math",var(--mono)}
