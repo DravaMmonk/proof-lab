@@ -57,8 +57,11 @@ hr{border:0;border-bottom:var(--thin);margin:18px 0}
 [data-theme=night] .kit-board{background-image:radial-gradient(circle,#283134 1.1px,transparent 1.4px)}
 .kit-board:active{cursor:grabbing}
 .board-layer,.board-wires{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0;overflow:visible}
-.board-wires.in-front{z-index:6}
-.board-wires.in-front .wire{stroke-linecap:butt}
+#pieces{isolation:isolate}
+.board-wires{z-index:1}
+#ports{position:absolute;inset:0;z-index:2;pointer-events:none}
+#ports .port{pointer-events:auto}
+.kit-board .port-anchor{visibility:hidden;pointer-events:none}
 .board-wires{width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .halo{stroke:var(--play-canvas);stroke-width:10}
 .lead{stroke:currentColor;stroke-width:4}
@@ -597,7 +600,7 @@ textarea{height:144px;font-family:var(--mono)}
 @media(pointer:coarse){
  .play-phone .port{width:48px;height:48px}
  .play-desk .port{width:48px}
- .play-desk .port.out,.play-desk .node[data-io] .port{height:48px}
+ .play-desk .port.out,.play-desk .node[data-io] .port,.play-desk #ports .port[data-port^="t"]{height:48px}
 }
 
 @media(max-width:679px){

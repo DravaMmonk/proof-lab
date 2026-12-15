@@ -158,11 +158,10 @@ function shelf(){
   $('shelf').classList.toggle('open',trayOpen)
 }
 function tools(){
-  $('wires').classList.toggle('in-front',data.wiresFront)
   $('tools').innerHTML='<div class="board-corner">'+btn('slots','切换方案',null,'slots-toggle','',icon('slots',18)+'<span>'+esc(slot().name)+'</span>'+icon('down',15))+'</div>'+
     '<div class="board-zoom">'+textBtn('confirm-restart','恢复开局','reset','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',undo.length?'':'disabled')+
-    textBtn('redo','重做','redo','',redo.length?'':'disabled')+'<i class="sep"></i>'+
-    (board.nodes.length>1?btn('arrange','整理画布','arrange','arrange'):'')+btn('layer',data.wiresFront?'将接线移到元件下方':'将接线移到元件上方',data.wiresFront?'wireFront':'wireBack','','','<span>接线图层</span>')+
+    textBtn('redo','重做','redo','',redo.length?'':'disabled')+
+    (board.nodes.length>1?'<i class="sep"></i>'+btn('arrange','整理画布','arrange','arrange'):'')+
     '<i class="sep"></i>'+btn('minus','缩小','minus')+
     (phone?'':'<output id="zoom">'+Math.round(camera.z*100)+'%</output>')+btn('plus','放大','plus')+
     textBtn('fit',phone?'恢复最小比例并回到顶部':'适配画布','fit','')+'</div>'
@@ -388,7 +387,7 @@ function paintTerms(){
   highlightTerms()
 }
 function highlightTerms(){
-  for(const el of all('.term-lit',$('pieces')))el.classList.remove('term-lit')
+  for(const el of all('.term-lit',$('ports')))el.classList.remove('term-lit')
   if(!terms||!termOpen)return
   all('.term-line',$('term-panel')).forEach((el,i)=>{
     const row=terms.rows[i],active=termFocus===JSON.stringify([row.term,row.type])
@@ -494,6 +493,7 @@ function renderBoard(){
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+board.nodes.map(unit).join('')
+  mountPorts()
   markScopes()
   paintTerms()
   spaceRows()
@@ -501,17 +501,42 @@ function renderBoard(){
   applyView()
   refresh()
 }
+// A transformed card creates its own stacking context. Keep the responsive
+// layout anchors on the cards, but put the interactive sockets above the SVG.
+let sockets=[]
+function mountPorts(){
+  const layer=$('ports')
+  layer.replaceChildren()
+  sockets=all('button.port',$('pieces')).map(button=>{
+    const anchor=document.createElement('span')
+    anchor.className=button.className+' port-anchor'
+    anchor.style.cssText=button.style.cssText
+    anchor.setAttribute('aria-hidden','true')
+    button.replaceWith(anchor)
+    layer.append(button)
+    return {anchor,button}
+  })
+}
+function positionPorts(){
+  const origin=$('world').getBoundingClientRect()
+  const centers=new Map()
+  for(const {anchor,button} of sockets){
+    const r=anchor.getBoundingClientRect()
+    centers.set(button.dataset.port,[(r.left+r.width/2-origin.left)/camera.z,(r.top+r.height/2-origin.top)/camera.z])
+  }
+  for(const {button} of sockets){
+    const [x,y]=centers.get(button.dataset.port)
+    button.style.left=x+'px'
+    button.style.top=y+'px'
+  }
+  return centers
+}
 function point(k){
   const el=portEl(k).getBoundingClientRect(),origin=$('world').getBoundingClientRect()
   return [(el.left+el.width/2-origin.left)/camera.z,(el.top+el.height/2-origin.top)/camera.z]
 }
-function curve([x,y],[u,v],front=false){
+function curve([x,y],[u,v]){
   const dx=Math.abs(x-u)*.51,dy=Math.abs(y-v)*.51
-  // Foreground strokes meet the edge of each port, leaving its ring and dot exposed.
-  if(front){
-    if(phone){y+=10;v-=10}
-    else{x+=10;u-=10}
-  }
   return 'M'+x+' '+y+' C'+(phone?[x,y+dy,u,v-dy,u,v]:[x+dx,y,u-dx,v,u,v]).join(' ')
 }
 const tone=id=>id[0]==='s'?(+id.slice(1)%6):(+id.slice(1)+3)%6
@@ -520,21 +545,22 @@ function wireColor(id){
   return hue==null?'var(--w'+tone(id)+')':'hsl('+hue+' 55% var(--scope-light))'
 }
 function draw(ghost=null,hover=''){
+  const centers=positionPorts()
   const svg=[]
   const lit=new Set()
   const pairs=Object.entries(board.links)
   for(const [input,output] of pairs){
     const active=(!port&&sel&&(sel===output||sel===nodeOf(input)))||hover===output||hover===input||port===output||port===input
     if(active){lit.add(input);lit.add(output)}
-    const from=point(output),to=point(input),d=curve(from,to,data.wiresFront)
+    const d=curve(centers.get(output),centers.get(input))
     const fail=checked&&input.startsWith('t')&&!report[tab].results[+input[1]].pass
     const c=fail?'var(--fail)':wireColor(output)
     svg.push('<g class="wire '+(active?'lit':'')+'" style="color:'+c+'"><path class="halo" d="'+d+'"/><path class="lead" d="'+d+'"/></g>')
   }
-  if(ghost&&port)svg.push('<path class="ghost" d="'+curve(...(isIn(port)?[ghost,point(port)]:[point(port),ghost]))+'"/>')
+  if(ghost&&port)svg.push('<path class="ghost" d="'+curve(...(isIn(port)?[ghost,centers.get(port)]:[centers.get(port),ghost]))+'"/>')
   $('wires').classList.toggle('focus-wires',lit.size>0)
   $('wires').innerHTML=svg.join('')
-  for(const el of all('.port',$('pieces'))){
+  for(const el of all('.port',$('ports'))){
     const k=el.dataset.port,src=isIn(k)?board.links[k]:k
     el.style.setProperty('--wire',src?wireColor(src):'var(--w0)')
     el.classList.toggle('connected',isIn(k)?!!src:pairs.some(([,s])=>s===k))
@@ -1033,7 +1059,7 @@ function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
     ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
-    ['wireFront','接线图层','画布顶部的图层按钮可将接线切换到元件上方或下方。'],
+    ['wire','接线','接线从元件上方经过，端口始终显示在接线上方。'],
     ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。长按画布上的元件也可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。竖屏用底部按钮切换浮窗，再点一次收起。'],
     ['scroll','查看前言','点任务旁的卷轴重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
@@ -1438,14 +1464,6 @@ function action(act,el){
     case 'arrange':arrange();break
     case 'fit':fit(true);break
     case 'minus':case 'plus':zoom(cmd==='minus'?.85:1/.85);break
-    case 'layer':{
-      const byKeyboard=el.matches(':focus-visible')
-      data.wiresFront=!data.wiresFront
-      tools();draw();save()
-      if(byKeyboard)$('tools').querySelector('[data-do=layer]').focus()
-      toast(data.wiresFront?'接线在元件上方':'接线在元件下方')
-      break
-    }
     case 'add':add(k);break
     case 'obligations':showObligations();break
     case 'find-hole':{
@@ -1479,7 +1497,7 @@ function action(act,el){
       break
     case 'remove':remove(sel);break
     case 'ports':{
-      const list=all('.port',$('pieces')).filter(e=>isIn(port)!==isIn(e.dataset.port)&&nodeOf(port)!==nodeOf(e.dataset.port))
+      const list=all('.port',$('ports')).filter(e=>isIn(port)!==isIn(e.dataset.port)&&nodeOf(port)!==nodeOf(e.dataset.port))
       dialog('选择另一端','<div class="stack">'+list.map(e=>textBtn('join:'+e.dataset.port,e.getAttribute('aria-label'),'wire')).join('')+'</div>');break}
     case 'join':close();pick(k);break
     case 'slots':slots();break
@@ -1528,7 +1546,7 @@ function zoom(factor,dx=0,dy=0){
 }
 function near(x,y){
   let best=phone?37:26,target
-  for(const el of all('.port',$('pieces'))){
+  for(const el of all('.port',$('ports'))){
     if(isIn(el.dataset.port)===isIn(port))continue
     const r=el.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)
     if(d<best){best=d;target=el.dataset.port}
