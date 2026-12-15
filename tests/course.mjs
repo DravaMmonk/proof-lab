@@ -1,0 +1,134 @@
+import {lessons,chapters} from './helpers/course.mjs'
+import assert from 'node:assert/strict'
+import {layoutFor} from '../dist/ui/viewport.js'
+import {findEntries,componentLabels,inventory,playableTask,compile} from '../dist/course/lessons.js'
+import {validate,infer,assess} from '../dist/core/proof.js'
+import {parts} from '../dist/core/components.js'
+import {partArt,picture} from '../dist/assets/art.js'
+import {pages as planPages,series as syllabus,directory} from '../dist/developer/curriculum.js'
+import {guideKeys,projection,reviewCount,syncReview} from '../dist/developer/design-guide.js'
+
+for(const [width,height,layout,short] of [
+  [390,844,'phone'], [390,640,'phone'], [390,639,'larger'], [389,844,'larger'],
+  [375,812,'larger'], [812,375,'larger'], [844,390,'rotate'], [844,320,'rotate',390],
+  [744,1133,'phone'], [1024,768,'rotate'], [1132,744,'rotate'], [1133,744,'desk'],
+  [1133,600,'desk'], [1133,599,'rotate'], [1280,720,'desk'], [1920,1080,'desk']
+])assert.equal(layoutFor(width,height,short),layout,width+' × '+height)
+
+let pages=0,cases=0
+for(const level of lessons)for(const lesson of level.tasks){
+  assert(validate(lesson.start,lesson),lesson.id)
+  for(const task of lesson.cases){
+    assert.equal(infer(lesson.start,task).results.length,task.goals.length)
+    cases++
+  }
+  const {introPages=[],introFigure,encyclopedia}=lesson.config
+  pages+=introPages.length+1
+  for(const page of introPages)assert(page.title&&page.formula&&page.body&&page.caption)
+  for(const {icon} of [...introPages,...introFigure.items]){
+    const svg=Object.hasOwn(parts,icon)?partArt(parts[icon]):picture(icon)
+    assert(!svg.includes('undefined'),lesson.id+' '+icon)
+  }
+  assert(findEntries(lessons,encyclopedia.title).total)
+}
+const all=findEntries(lessons,' ')
+assert.equal(all.total,lessons.length)
+assert.equal(all.groups.flatMap(s=>s.chapters).length,chapters.length)
+assert.equal(findEntries(lessons,'eQ. syMm').groups[0].chapters[0].entries[0].id,'04-04')
+assert.equal(findEntries(lessons,'A -> B').total,findEntries(lessons,'A → B').total)
+assert(findEntries(lessons,'见证').total)
+assert.equal(findEntries(lessons,'无匹配的词条').total,0)
+const extra=structuredClone(lessons[0])
+extra.config.series={id:3,title:'Another series'}
+assert.equal(findEntries([...lessons,extra],'').groups.length,all.groups.length+1)
+console.log('Checked 16 viewport cases, '+lessons.length+' levels, '+cases+' examples, '+pages+' introduction pages and glossary search.')
+
+// The exported circuit must solve every case without changing the wiring.
+for(const level of lessons)for(const lesson of level.tasks){
+  const board=lesson.config.referenceAnswer
+  assert(validate(board,lesson),lesson.id)
+  for(const [i,task] of lesson.cases.entries()){
+    assert(assess(board,task).pass,lesson.id+' case '+(i+1))
+  }
+}
+const repeated=['app','left','app','app'].map((kind,i)=>({id:'p'+i,kind}))
+const names=nodes=>nodes.map(n=>componentLabels(nodes,lessons[0].cases[0]).get(n.id))
+assert.deepEqual(names(repeated),['函数应用 1','取左','函数应用 2','函数应用 3'])
+assert.deepEqual(names(repeated.slice(1)),['取左','函数应用 1','函数应用 2'])
+assert.deepEqual(names(repeated.slice(0,2)),['函数应用','取左'])
+console.log('Shared circuits passed every case. Duplicate naming and deletion passed.')
+
+const knownAt=(level,last)=>inventory(lessons,lessons[level],i=>i<=last)
+assert.deepEqual(knownAt(0,0),[])
+assert.deepEqual(knownAt(3,3),[{kind:'app',reason:''}])
+assert.deepEqual(knownAt(0,3),[])
+assert.equal(knownAt(9,24).find(e=>e.kind==='bind').reason,'')
+assert(knownAt(8,8).some(e=>e.kind==='bind'&&!e.reason))
+assert.equal(inventory(lessons,playableTask(lessons.at(-1),lessons.map((_,i)=>i))).length,Object.keys(parts).length)
+for(const [i,l] of lessons.entries()){
+  const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)
+  assert(l.tray.every(k=>available.includes(k)),l.id)
+  if(l.id!=='08-equivalence')assert.equal(l.restriction,'')
+  for(const {kind,reason} of knownAt(i,23)){
+    if(reason)continue
+    const count=componentLabels([{kind,id:'p0'}],l.cases[0]).size
+    assert.equal(count,1)
+    const b={nodes:[{kind,id:'p0'}],links:{'p0.0':'s0','p0.1':'s0'},uid:1,pos:{}}
+    if(!parts[kind][3].length)b.links={}
+    if(parts[kind]?.[3].length!==2)delete b.links['p0.1']
+    if(!l.cases[0].given.length)b.links={}
+    assert(validate(b,l),l.id+' '+kind)
+    for(const task of l.cases)assert.doesNotThrow(()=>infer(b,task))
+  }
+}
+const limited=compile({...lessons[4].tasks[0].config,version:1,components:{recommended:['app','left'],only:['app','left'],disabled:['left']}})
+assert.deepEqual(limited.tools,['app'])
+assert(limited.restriction.includes('仅可使用')&&limited.restriction.includes('禁用取左'))
+assert(inventory(lessons,limited,()=>true).find(e=>e.kind==='left').reason)
+assert(!validate({nodes:[{kind:'left',id:'p0'}],links:{},uid:1,pos:{}},limited))
+console.log('Catalog progression, earlier levels, local bindings, restrictions and cross-level placement passed.')
+const sections=planPages(lessons)
+assert.deepEqual(syllabus.map(s=>s.chapters.length),[9,6,7,8,8,7,5,9,5])
+assert(syllabus.every(s=>s.chapters.every(c=>c.en&&c.title&&c.topics.length>=3)))
+assert.equal(sections.length,27)
+assert.equal(sections[10][1].match(/class="plan-step"/g).length,19)
+assert.equal(sections[13][1].match(/<small>/g).length,11)
+assert.equal(sections[1][1].match(/class="live"/g).length,9)
+assert(sections[0][1].includes('64 个章节'))
+assert(sections[9][1].includes('开放研究目标'))
+assert(lessons.every(l=>sections[l.config.series.id][1].includes(l.number+' '+l.name)))
+console.log('Curriculum: 9 series, 64 chapters, 19 milestones, 11 extensions and live lesson counts passed.')
+
+assert.deepEqual(sections.slice(14,18).map(([name])=>name),['语言与教学','元件来源','自动化路线','00　证明工坊'])
+assert.equal(sections[10][1].match(/<small>/g).length,19)
+assert.equal(sections[16][1].match(/查看系列/g).length,9)
+assert(sections[12][1].includes('跳过所有挑战'))
+assert(sections[1][1].includes('存在消去')&&sections[1][1].includes('定义与定理'))
+assert(sections[17][1].includes('不计入九个数学系列'))
+const links=sections.flatMap(([,html])=>Array.from(html.matchAll(/data-page="(.*?)"/g),m=>m[1]))
+assert(links.every(id=>id==='series'||sections[+id]||+id===sections.length))
+assert(links.includes(String(sections.length)))
+
+const toc=directory(),ids=toc.flatMap(([,items])=>items)
+assert.deepEqual([...ids].sort((a,b)=>a-b),sections.map((_,i)=>i).concat(sections.length))
+assert.equal(sections[18][0],"证明结构与 Lean 接入")
+assert(sections[18][1].includes("离线核对"))
+const guides=sections.slice(19).map(([,body])=>body)
+assert.equal(sections[ids[0]][0],'设计宣言')
+assert.equal(toc[0][1].length,guides.length)
+assert.equal(guideKeys.length,guides.length)
+for(const body of guides)for(const [,key] of body.matchAll(/data-guide="(.*?)"/g))assert(guideKeys.includes(key))
+assert(!guides.join('').includes('历史关卡'))
+for(let rank=0;rank<4;rank++)assert(guides[1].includes('P'+rank))
+assert.equal(guides.at(-1).match(/class="gd-field"/g).length,9)
+assert(projection(false).includes('结论　P')&&projection(true).includes('结论　Q'))
+const checklistInputs=Array.from(guides.at(-1).matchAll(/data-check="(.*?)"/g),m=>({dataset:{check:m[1]}}))
+const reviewOutput={},reviewRoot={querySelector:()=>reviewOutput,querySelectorAll:()=>checklistInputs}
+const checkedItems=new Set(checklistInputs.map(i=>i.dataset.check))
+assert.equal(checkedItems.size,reviewCount)
+syncReview(reviewRoot,checkedItems)
+assert(checklistInputs.every(x=>x.checked)&&reviewOutput.textContent.includes('试玩'))
+checkedItems.delete('P0-2')
+syncReview(reviewRoot,checkedItems)
+assert(reviewOutput.textContent.includes('P0'))
+console.log('Design guide, navigation, example, checklist and review priorities passed.')

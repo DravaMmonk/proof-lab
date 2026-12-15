@@ -1,4 +1,4 @@
-import {checkRelease} from './verification-inputs.mjs'
+import {checkRelease} from './tools/verification/verification-inputs.mjs'
 import {changelog} from './versions.mjs'
 import {createHash} from 'node:crypto'
 import {readdirSync,readFileSync,writeFileSync} from 'node:fs'

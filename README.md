@@ -1,0 +1,40 @@
+# Proof Lab · 证明完毕
+
+The game runs as native ES modules. Serve or publish the entire `dist/` directory over HTTP. It contains the editable application source and must be kept in version control. No bundler, server-side game logic, or browser-side Lean installation is required.
+
+## Preview and test
+
+Run commands from the repository root with Node.js 22.12 or later.
+
+- Serve the static site with `python3 -m http.server 8000 --directory dist`.
+- On macOS, open `preview.command` for the LAN preview. The desktop and phone views use separate browser saves.
+- Run `node --test tests/*.mjs test-versions.mjs` for the full suite. The release workflow also calls `node test-versions.mjs` independently.
+
+## Runtime
+
+| Path under dist/ | Responsibility |
+| --- | --- |
+| `index.html`, `game.js` | Load the course, start the session and connect layout and release observers |
+| `core/` | Component definitions, proof graph, inference, validation and Lean preview |
+| `course/` | Compile lessons, manage prerequisites and progress, read and write profiles |
+| `board/` | Edit circuits, lay out cards, render ports and wires, handle gestures and run submissions |
+| `ui/` | Map, missions, tray, dialogs, settings, notebook and action dispatch |
+| `developer/` | On-demand curriculum and design review |
+| `styles/`, `assets/` | Ordered stylesheets, fonts, illustrations and audio |
+| `levels/` | Ordered course manifest and one JSON file per level, grouped by series |
+| `generated/` | Downloadable configuration archive, Lean source and verification report |
+
+Keep proof logic independent of player state. `course/session.js` owns the current task, board and undo history. `board/workspace.js` holds transient selections, gestures and camera state. Only the profile writer persists player data.
+
+## Content and release
+
+The game, tests and verifier read [the level manifest](dist/levels/index.json). Preserve level and task IDs when moving files. See [the level guide](docs/levels-guide.md) and [the proof format](docs/proof-ir.md).
+
+- To update the downloadable archive from the current JSON and guide, run `python3 -B tools/content/bundle.py`.
+- To regenerate both series, run `python3 -B tools/content/arithmetic.py`. It reads existing seed levels, runs the foundations generator and applies pacing edits. This overwrites generated levels and the manifest. Make lasting edits to generated content in the generator or pacing script and review the resulting JSON diff.
+- After changing levels or verification inputs, run `node tools/verification/verify.mjs` with the version in `lean-toolchain`. Set `LEAN` to the executable path if needed. The verifier checks trusted reference solutions only.
+- Run `node stamp.mjs`, review the pending changes in `dist/changelog.json`, then stamp again. Follow [AGENTS.md](AGENTS.md) for commit and push boundaries.
+
+## Automatic publishing
+
+A push to `main` runs the tests, stamps the published batch and publishes the contents of `dist/` to `gh-pages`. The workflow requests a Pages build explicitly. The same workflow can be run again from Actions without creating a new game version.

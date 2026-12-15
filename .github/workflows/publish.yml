@@ -1,0 +1,56 @@
+name: Publish static game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish-game
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Stamp the published batch
+        run: |
+          node stamp.mjs
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs'
+          import assert from 'node:assert/strict'
+          const read = name => JSON.parse(readFileSync('dist/' + name + '.json'))
+          const batch = read('changelog').entries[0]
+          assert.equal(batch.commit, process.env.GITHUB_SHA)
+          assert.equal(batch.version, read('release').version)
+          JS
+      - name: Publish dist to gh-pages and request a Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin main gh-pages
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "A newer push superseded this build."
+            exit 0
+          fi
+          git add dist
+          tree=$(git write-tree --prefix=dist/)
+          if [ "$tree" != "$(git rev-parse origin/gh-pages^{tree})" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            commit=$(git commit-tree "$tree" -p origin/gh-pages -m "Publish dist from $GITHUB_SHA")
+            git push origin "$commit:refs/heads/gh-pages"
+          fi
+          # A push made with GITHUB_TOKEN does not trigger the branch build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

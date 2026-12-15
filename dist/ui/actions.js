@@ -1,0 +1,179 @@
+import {insertSketch,obligations} from './notebook.js'
+import {proofPackage} from '../core/proof-package.js'
+import {nextMain,migrateCircuit,taskStatus} from '../course/progress.js'
+import {starter,validate} from '../core/proof.js'
+import {restoreAudio,toggleAudio,cue} from '../assets/sound.js'
+import {$,all,esc,textBtn,toast} from './dom.js'
+import {lessons,number,archive,profileId,data,session,canAdvance,slot,save,canPlace,unavailable} from '../course/session.js'
+import {workspace} from '../board/workspace.js'
+import {mission,introduction,preface,book,hint} from './mission.js'
+import {tools,controls} from './toolbar.js'
+import {arrange,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
+import {fit,isIn,nodeOf,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
+import {locateNode,showObligations,viewLean,submit} from '../board/run.js'
+import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
+import {summary} from './summary.js'
+import {showMap} from './map.js'
+import {showVerification,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
+import {catalog,drawCatalog,inspectPart} from './tray.js'
+import {choosePositions,detail,notebook} from './inspector.js'
+import {closeSlots,slots,naming,exportConfig,downloadJSON,transfer,addSlot,copyText} from './slots.js'
+import {zoom} from '../board/layout.js'
+
+function browsePart(el,k){
+  const d=el.closest('.picker')
+  if(d.currentKind||!canPlace(k))inspectPart(d,k)
+  else{d.close();add(k)}
+}
+function action(act,el){
+  const [cmd,k]=act.split(':'),i=+k
+  if(cmd==='task'&&i===session.taskIndex)return
+  if(session.busy&&!['submit','terms','highlightTerm'].includes(cmd)){stopRun();controls()}
+  if(el.closest('#slot-menu'))closeSlots(true)
+  if(el.closest('.quick-tools'))close()
+  switch(cmd){
+    case 'close':close();break
+    case 'map':showMap();break
+    case 'level':go(i);break
+    case 'task':
+      if(lessons[session.at].tasks[i]&&taskStatus(data,lessons[session.at],i,true)!=='locked')go(session.at,false,i)
+      break
+    case 'fullmap':closeAll();showMap(true);break
+    case 'continue':{const next=nextMain(data,lessons);go(next<0?session.at:next);break}
+    case 'prevTask':if(session.taskIndex)go(session.at,false,session.taskIndex-1);break
+    case 'nextTask':if(canAdvance())go(session.at,false,session.taskIndex+1);break
+    case 'unlock':if(data.developer)manageProgress();break
+    case 'apply-progress':if(data.developer)confirmProgress();break
+    case 'emblem':break
+    case 'profiles':manageProfiles();break
+    case 'newProfile':editProfile();break
+    case 'renameProfile':editProfile(i);break
+    case 'switchProfile':updateProfile('switch',i);break
+    case 'saveProfile':updateProfile('rename',i,topDialog().querySelector('input').value);break
+    case 'createProfile':updateProfile('create',null,topDialog().querySelector('input').value);break
+    case 'deleteProfile':{
+      const entry=archive.profiles.find(p=>p.id===i)
+      if(entry&&i!==profileId)dialog('删除档案？','<p>「'+esc(entry.name)+'」的进度和全部拼装方案将永久删除，无法恢复。</p><p class="form-error" role="alert"></p>'+
+        actionBar(textBtn('close','取消'),textBtn('removeProfile:'+i,'确认删除','','btn danger')),'bottom-sheet')
+      break}
+    case 'removeProfile':updateProfile('delete',i);break
+    case 'settings':settings();break
+    case 'preface':preface();break
+    case 'guide':introduction();break
+    case 'about':showAbout();break
+    case 'changelog':showChangelog();break
+    case 'restoreSound':restoreAudio();break
+    case 'sound':toggleAudio();break
+    case 'math-font':
+      data.mathFont=k
+      document.documentElement.dataset.mathFont=k
+      all('.math-fonts button').forEach(b=>b.setAttribute('aria-pressed',b===el))
+      save();renderBoard();break
+    case 'theme':data.theme=k;document.documentElement.dataset.theme=k;save();all('.play-themes:not(.math-fonts) button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
+    case 'book':book();break
+    case 'hint':hint();break
+    case 'more':close();session.tipCount++;hint();break
+    case 'terms':
+      workspace.phoneTermsOpen=!workspace.phoneTermsOpen
+      workspace.termFocus=''
+      paintTerms()
+      el.setAttribute('aria-pressed',workspace.phoneTermsOpen)
+      el.setAttribute('aria-expanded',workspace.phoneTermsOpen)
+      break
+    case 'highlightTerm':{
+      const r=terms.rows[i],key=JSON.stringify([r.term,r.type])
+      workspace.termFocus=workspace.termFocus===key?'':key
+      highlightTerms()
+      break
+    }
+    case 'tray':
+      workspace.trayOpen=!workspace.trayOpen
+      $('shelf').classList.toggle('open',workspace.trayOpen);controls()
+      break
+    case 'fold':workspace.closed=!workspace.closed;mission();controls();break
+    case 'lean':viewLean();break
+    case 'copy':copyText();break
+    case 'summary':summary();break
+    case 'submit':submit();break
+    case 'confirm-restart':
+      dialog('恢复开局？','<p>当前方案的元件、位置和连线将恢复到本关的初始状态。恢复后可以撤销。</p>'+
+        actionBar(textBtn('close','取消'),primary('restart','恢复开局')))
+      break
+    case 'restart':close();edit(starter(session.lesson),true);break
+    case 'undo':history(true);break
+    case 'redo':history(false);break
+    case 'arrange':arrange();break
+    case 'fit':fit(true);break
+    case 'minus':case 'plus':zoom(cmd==='minus'?.85:1/.85);break
+    case 'add':add(k);break
+    case 'obligations':showObligations();break
+    case 'find-hole':{
+      const hole=obligations(session.report)[i]
+      if(!hole)return
+      close();workspace.port=hole.port;workspace.sel=workspace.moveTarget=null
+      if(workspace.phone){workspace.phoneTermsOpen=false;paintTerms();controls()}
+      locateNode(nodeOf(workspace.port))
+      break
+    }
+    case 'notebook':notebook();break
+    case 'reuse':{
+      const e=topDialog()?.proofEntries?.[i]
+      if(!e)return
+      const {next,reason,focus}=insertSketch(session.board,session.lesson,e,session.at)
+      if(reason||unavailable(next))return toast(reason||'本关未解锁相应元件')
+      closeAll();session.spot=null;edit(next,true,focus);locateNode(focus);cue('place')
+      toast('已放入 '+e.shape.nodes.length+' 个元件，原题的输入和目标已断开。')
+      break
+    }
+    case 'parts':if(el.closest('.picker'))close();catalog();break
+    case 'view-mode':{const d=el.closest('.picker');drawCatalog(d,!d.classList.contains('compact'));break}
+    case 'browse':browsePart(el,k);break
+    case 'inspect':workspace.moveTarget=null;refresh();detail(session.board.nodes.find(n=>n.id===workspace.sel).kind);break
+    case 'positions':choosePositions();break
+    case 'move':
+      workspace.moveTarget=workspace.moveTarget?null:workspace.sel
+      refresh()
+      $('announcement').textContent=workspace.moveTarget?'点击画布放置元件':'已退出移动模式'
+      if(el.matches(':focus-visible'))$('selection').querySelector('[data-do=move]').focus()
+      break
+    case 'remove':remove(workspace.sel);break
+    case 'ports':{
+      const list=all('.port',$('ports')).filter(e=>isIn(workspace.port)!==isIn(e.dataset.port)&&nodeOf(workspace.port)!==nodeOf(e.dataset.port))
+      dialog('选择另一端','<div class="stack">'+list.map(e=>textBtn('join:'+e.dataset.port,e.getAttribute('aria-label'),'wire')).join('')+'</div>');break}
+    case 'join':close();pick(k);break
+    case 'slots':slots(el);break
+    case 'slot':
+      if(i!==session.group.index){session.group.index=i;delete session.group.returnIndex;go(session.at,true)}
+      $('tools').querySelector('.slots-toggle').focus({preventScroll:true})
+      break
+    case 'duplicate':case 'rename':naming(cmd==='duplicate');break
+    case 'savecopy':case 'savename':{
+      const name=$('name').value.trim()
+      if(!name||session.group.saves.some((s,i)=>s.name===name&&(cmd==='savecopy'||i!==session.group.index)))return topDialog().querySelector('.form-error').textContent='请填写未使用的名称。'
+      if(cmd==='savecopy')addSlot(name,structuredClone(session.board))
+      else{slot().name=name;save();closeAll();tools()}
+      break}
+    case 'export':case 'import':transfer(cmd==='export');break
+    case 'lean-report':showVerification();break
+    case 'curriculum':showCurriculum();break
+    case 'config':exportConfig();break
+    case 'get-proof':
+      if(data.developer)downloadJSON(JSON.stringify(proofPackage(lessons,session.lesson,session.board),null,2)+'\n',session.lesson.id+'-'+session.lesson.taskId+'.proof.json')
+      break
+    case 'get-config':if(data.developer)downloadJSON(JSON.stringify(lessons[session.at].config,null,2)+'\n',session.lesson.id+'.json');break
+    case 'download':downloadJSON($('transfer').value,'QED-'+number(session.at)+'.json');break
+    case 'load':{
+      try{
+        if($('transfer').value.length>80000)throw Error()
+        const obj=JSON.parse($('transfer').value)
+        obj.board=migrateCircuit(obj.board,session.lesson)
+        if(obj.version!==1||obj.level!==session.lesson.id||(obj.taskId??'1')!==session.lesson.taskId||!validate(obj.board,session.lesson))throw Error()
+        if(unavailable(obj.board)){topDialog().querySelector('.form-error').textContent='方案含有尚未解锁的元件。';return}
+        const {nodes,links,pos,uid}=obj.board
+        addSlot('导入方案 '+(session.group.saves.length+1),{nodes:nodes.map(({id,kind,positions})=>positions?{id,kind,positions}:{id,kind}),links,pos,uid})
+      }catch{topDialog().querySelector('.form-error').textContent='文件无效。请使用本关导出的完整电路文本。'}
+      break}
+  }
+}
+
+export {action}

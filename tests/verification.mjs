@@ -1,0 +1,111 @@
+import {lessons,chapters,targetCase,reference,puzzle,player} from './helpers/course.mjs'
+import {readFileSync} from 'node:fs'
+import {proofPackage} from '../dist/core/proof-package.js'
+import assert from 'node:assert/strict'
+import {assess,infer,checkGraph} from '../dist/core/proof.js'
+import {preview} from '../dist/core/lean-preview.js'
+import {proofPath,formatLean} from '../dist/ui/proof-summary.js'
+import {checkRelease} from '../tools/verification/verification-inputs.mjs'
+import {applyProgress} from '../dist/course/progress.js'
+
+const cases=lessons.flatMap(l=>l.tasks.flatMap(t=>t.cases)).length
+let replays=0,openExercises=0
+for(const level of lessons)for(const t of level.tasks){
+  const b=t.config.referenceAnswer
+  const packet=JSON.parse(JSON.stringify(proofPackage(lessons,t,b)))
+  assert(packet.policy.boardValid)
+  assert.equal(packet.task,t.taskId)
+  for(const {proof:ir,index,exercisePassed,judgments} of packet.cases){
+    const c=t.cases[index],original=assess(b,c)
+    assert(exercisePassed)
+    assert.equal(ir.version,1)
+    assert.equal(ir.verification.lean,'unchecked')
+    assert.deepEqual(ir,original.ir)
+    assert.deepEqual(infer({...b,pos:{},uid:9999},c).ir,ir)
+    assert.equal(preview(ir).code,original.code)
+    const {steps,given}=proofPath(original)
+    assert(steps.length&&ir.goals.every(g=>steps.some(s=>s.id===g.root)))
+    assert(given.every(g=>!g.local))
+    steps.forEach(({title,text,refs},i)=>{
+      assert(title&&text.length&&text.every(part=>typeof part==='string'||typeof part.math==='string'))
+      assert(refs.every(n=>n>0&&n<=i))
+    })
+    const formatted=formatLean(original.code)
+    assert(formatted.includes(':=\n  '))
+    assert.equal(formatted.replace(/\s+/g,' '),original.code.replace(/\s+/g,' '))
+    assert(!original.code.includes('undefined'))
+    assert.deepEqual(checkGraph(ir).ir,ir)
+    for(const n of ir.nodes){
+      assert(n.args.every(k=>k===null||ir.facts[k]))
+      if(n.binds)assert(!ir.facts[n.id].free.includes(n.binds))
+    }
+    for(const goal of ir.goals)assert(ir.types[goal.type])
+    if(c.assessment==='subgoals'){
+      assert(!ir.verification.local&&judgments.length&&ir.goals.every(g=>g.status==='open'))
+      openExercises++
+    }else assert(ir.verification.local)
+    replays++
+  }
+}
+assert.equal(replays,cases)
+const unused={...reference('2-1'),nodes:[...reference('2-1').nodes,{id:'p99',kind:'em'}]}
+const detached=infer(unused,targetCase('2-1')).ir
+assert(!detached.rules.includes('em'))
+assert(!proofPath(infer(unused,targetCase('2-1'))).steps.some(s=>s.id==='p99'))
+const reversal=proofPath(assess(reference('3-6'),targetCase('3-6')))
+assert.deepEqual(reversal.steps.map(s=>s.title),['引入假设','取右','取左','合取引入','引入蕴含'])
+assert.deepEqual(reversal.steps.map(s=>s.refs),[[],[1],[1],[2,3],[1,4]])
+assert.equal(proofPath(assess(reference('4-3'),targetCase('4-3'))).steps.at(-1).title,'写出子目标')
+const forged=structuredClone(detached)
+forged.goals[0].root=null
+forged.verification.lean='verified'
+const checkedAgain=checkGraph(forged)
+assert(!checkedAgain.pass&&checkedAgain.ir.verification.lean==='unchecked')
+assert.throws(()=>checkGraph({...detached,version:2}))
+console.log('Proof graph round trips:',replays,'cases including',openExercises,'open exercises.')
+let cuts=0
+for(const l of lessons)for(const t of l.tasks)for(const c of t.cases){
+  const b=t.config.referenceAnswer
+  for(const key of Object.keys(b.links)){
+    const partial=structuredClone(b)
+    delete partial.links[key]
+    const {ir,code}=infer(partial,c)
+    assert.equal(preview(JSON.parse(JSON.stringify(ir))).code,code)
+    assert.equal(formatLean(code).replace(/\s+/g,' '),code.replace(/\s+/g,' '))
+    cuts++
+  }
+}
+console.log('Partially disconnected graphs rendered:',cuts)
+
+checkRelease()
+const verified=JSON.parse(readFileSync('dist/generated/verification.json'))
+assert.equal(verified.levels,lessons.length)
+assert.equal(verified.cases,cases)
+assert.equal(verified.tasks,lessons.reduce((n,l)=>n+l.tasks.length,0))
+assert.equal(verified.subgoals,openExercises)
+assert.equal(verified.rows.length,cases)
+assert.deepEqual(verified.rows.map(r=>[r.level,r.task,r.case]),lessons.flatMap(l=>l.tasks.flatMap(t=>t.cases.map((c,i)=>[l.id,t.taskId,i+1]))))
+assert(verified.rows.every(r=>r.checks.length&&r.checks.every(k=>Array.isArray(verified.axioms[k]))))
+assert.equal(verified.declarations,Object.keys(verified.axioms).length)
+const arithmetic=lessons.filter(l=>l.config.series.id===2)
+assert.equal(arithmetic.length,48)
+assert.equal(arithmetic.filter(l=>l.optional).length,8)
+assert.equal(chapters.length,15)
+assert.equal(new Set(lessons.map(l=>l.number)).size,lessons.length)
+assert(!lessons.filter(l=>l.config.series.id===1).some(l=>l.tools.some(k=>['succ','predNat','leChain','leAnti','strong'].includes(k))))
+const dev2=player()
+applyProgress(dev2,lessons,arithmetic[0],'unlockSeries')
+assert.deepEqual(dev2.grants,arithmetic.map(l=>l.id))
+assert.deepEqual(dev2.done,[])
+assert.equal(Object.keys(dev2.sets).length,1)
+applyProgress(dev2,lessons,arithmetic[0],'finishSeries')
+assert.deepEqual(dev2.done.map(i=>lessons[i].id),arithmetic.map(l=>l.id))
+for(const id of ['s2-2-count','s2-6-fix']){
+  const c=lessons.find(l=>l.id===id).cases[0]
+  const identity=puzzle(['bind'],{'p0.0':'l0','t0.0':'p0'})
+  assert(assess(identity,{...c,behavior:null}).pass)
+  assert(!assess(identity,c).pass)
+}
+const gate=lessons.find(l=>l.id==='s2-6-parity')
+assert.deepEqual(gate.requires.map(i=>lessons[i].id),['s2-5-dense','s2-6-fix'])
+console.log('Arithmetic paths, isolated progress, calculation laws and offline verification manifest passed.')
