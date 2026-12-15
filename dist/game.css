@@ -730,7 +730,7 @@ textarea{height:144px;font-family:var(--mono)}
 .task-marks .done svg{stroke-width:3}
 .task-controls{display:flex;align-items:stretch;flex:none}
 .game .play-desk .play-console .task-controls{margin-left:auto}
-.game .play-console .task-controls .task-back{min-width:46px;width:46px;padding:0;border-radius:14px 0 0 14px;background:var(--play-panel);color:var(--play-ink)}
+.game .play-console .task-controls .task-back{min-width:46px;width:46px;padding:0;border-radius:14px 0 0 14px}
 .game .play-console .task-controls .task-back+.run-go{border-radius:0 14px 14px 0;margin-left:-1px}
 .game .play-phone .task-controls:has(.task-back) .run-go{padding-inline:8px}
 @media(max-width:760px){
