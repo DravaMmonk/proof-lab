@@ -1,3 +1,4 @@
+import {scopeColors} from './scope-colors.js'
 import {portDisplay} from './port-display.js'
 import {termIndex} from './term-index.js'
 import {flowLayout} from './flow.js'
@@ -413,7 +414,37 @@ function terminals(){
       'data-io="out" data-goals="'+task.goals.length+'" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(checked?(r.pass?' pass':' fail'):''))
   }).join('')
 }
-let labels
+let labels,scopePalette={byOwner:new Map(),byLocal:new Map()}
+function markScopes(){
+  const mark=(id,hue)=>{
+    const node=$('node-'+id)
+    node.style.setProperty('--scope-hue',hue)
+    node.classList.add('scope-colored')
+  }
+  for(const [id,l] of localEntries){
+    const hue=scopePalette.byLocal.get(id)
+    mark(id,hue)
+    mark(l.owner,hue)
+  }
+  for(const {id,kind} of board.nodes){
+    if(kind==='bind')continue
+    const colors=[...report[tab].values[id].scope].map(k=>scopePalette.byLocal.get(k)).filter(h=>h!=null)
+    if(colors.length===1)mark(id,colors[0])
+    if(colors.length>1){
+      const node=$('node-'+id)
+      node.classList.add('scope-shared')
+      const dots=document.createElement('span')
+      dots.className='scope-dots'
+      dots.setAttribute('aria-hidden','true')
+      for(const hue of colors){
+        const dot=document.createElement('i')
+        dot.style.setProperty('--scope-hue',hue)
+        dots.append(dot)
+      }
+      node.append(dots)
+    }
+  }
+}
 function unit(node){
   const {id,kind}=node,d=component(kind,task),v=report[tab].values[id],bad=v.msg&&!v.empty
   const reverse=lesson.features.named
@@ -444,6 +475,7 @@ function renderBoard(){
   labels=componentLabels(board.nodes,task)
   layoutNodes=board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
   localEntries=Object.entries(report[tab].locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(board.links).includes(key))
+  scopePalette=scopeColors(board.nodes,localEntries,scopePalette.byOwner)
   for(const [,l] of localEntries)labels.set(l.owner,({parameter:'函数抽象',assumption:'假设',arbitrary:'任取'})[l.role]+' '+l.name)
   const grouped=new Map()
   for(const {id,kind} of board.nodes)if(kind==='app'){
@@ -457,11 +489,12 @@ function renderBoard(){
   $('board').style.setProperty('--num',Math.max(phone?Math.ceil((task.given.length+localEntries.length)/inputRows()):task.given.length+localEntries.length,task.goals.length))
   rowOffsets.clear()
   const localCards=localEntries.map(([id,l])=>{
-    const desc=l.name+' : '+l.type,tag=localTag(l)
+    const desc=l.name+' : '+l.type,tag=localTag(l)+(faces?.[id]===l.name?'':' '+l.name)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(faces?.[id]??desc)+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+board.nodes.map(unit).join('')
+  markScopes()
   paintTerms()
   spaceRows()
   spaceTerminals()
@@ -482,6 +515,10 @@ function curve([x,y],[u,v],front=false){
   return 'M'+x+' '+y+' C'+(phone?[x,y+dy,u,v-dy,u,v]:[x+dx,y,u-dx,v,u,v]).join(' ')
 }
 const tone=id=>id[0]==='s'?(+id.slice(1)%6):(+id.slice(1)+3)%6
+function wireColor(id){
+  const hue=scopePalette.byLocal.get(id)
+  return hue==null?'var(--w'+tone(id)+')':'hsl('+hue+' 55% var(--scope-light))'
+}
 function draw(ghost=null,hover=''){
   const svg=[]
   const lit=new Set()
@@ -491,7 +528,7 @@ function draw(ghost=null,hover=''){
     if(active){lit.add(input);lit.add(output)}
     const from=point(output),to=point(input),d=curve(from,to,data.wiresFront)
     const fail=checked&&input.startsWith('t')&&!report[tab].results[+input[1]].pass
-    const c=fail?'var(--fail)':'var(--w'+tone(output)+')'
+    const c=fail?'var(--fail)':wireColor(output)
     svg.push('<g class="wire '+(active?'lit':'')+'" style="color:'+c+'"><path class="halo" d="'+d+'"/><path class="lead" d="'+d+'"/></g>')
   }
   if(ghost&&port)svg.push('<path class="ghost" d="'+curve(...(isIn(port)?[ghost,point(port)]:[point(port),ghost]))+'"/>')
@@ -499,7 +536,7 @@ function draw(ghost=null,hover=''){
   $('wires').innerHTML=svg.join('')
   for(const el of all('.port',$('pieces'))){
     const k=el.dataset.port,src=isIn(k)?board.links[k]:k
-    el.style.setProperty('--wire','var(--w'+(src?tone(src):0)+')')
+    el.style.setProperty('--wire',src?wireColor(src):'var(--w0)')
     el.classList.toggle('connected',isIn(k)?!!src:pairs.some(([,s])=>s===k))
     el.classList.toggle('armed',k===port)
     el.classList.toggle('possible',!!port&&isIn(k)!==isIn(port)&&nodeOf(k)!==nodeOf(port))
@@ -574,6 +611,7 @@ function render(full=false,reset=false){
 function newSlot(){return {name:'方案 1',board:starter(lesson)}}
 function go(i,keep=false,requested){
   if(!unlocked(i))return locked(i)
+  scopePalette.byOwner.clear()
   closeAll();stopRun()
   const level=lessons[i]
   const remembered=level.tasks.findIndex(t=>t.taskId===data.taskAt[level.id])
@@ -1002,8 +1040,8 @@ function introduction(){
     ['wave','查看案例','所有案例使用同一套接线。点案例切换已知条件，点 Lean 查看该线路对应的表达式。问号表示缺少输入。'+(lesson.features.named?'带名字的问号表示尚待确定的内容。':'')],
     ...(lesson.known.includes('subst')?[['replace','等量代换','先给出等式和原证明。同一个项出现多次时，可以选中元件，点“替换位置”指定一处或多处。默认由接线推断。']]:[]),
     ...(lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会显示待补的项及其类型。点监视窗中的「待证」可以逐项查看局部条件并定位到对应端口。']]:[]),
-    ...(lesson.features.abstraction&&!lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。紫色卡片代表输入，函数体端口显示需要返回的类型。']]:[]),
-    ...(lesson.features.scope?[['tray','局部作用域','函数抽象接到函数类型后会生成紫色局部变量。它只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
+    ...(lesson.features.abstraction&&!lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。与抽象元件同色的卡片代表函数的输入。']]:[]),
+    ...(lesson.features.scope?[['tray','局部作用域','抽象元件与它生成的局部变量使用同色实线框。虚线框表示依赖局部变量的元件。局部变量只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
     ['flag','提交验证','点旗子检查所有案例。通过后，点 ✓ 重看通关小结，点 ＞ 进入下一任务，点 ＜ 回到上一任务。完成本关全部任务后解锁下一关。'],
     ['book','我的证明','在「我的方案」或「全部元件」中打开。可以检索自己的通关证明，把内部结构放入后续关卡。再次接入当前题目的条件和目标即可重新检查。'],
     ['slots','保存方案','工作台左上角可以另存、导出、导入接线。导入时会保留原方案。'],
@@ -1168,13 +1206,14 @@ function origin(kind,limit=at){
     '<small>'+(b===saved?'通关线路':'参考线路')+'</small><ol>'+steps.join('')+'</ol>'+code(result.code)+
     [...used].map(u=>'<div class="dependency"><strong>'+esc(parts[u][0])+'</strong>'+origin(u,i-1)+'</div>').join('')+'</details>'
 }
+const partDescription=def=>def[4].replace('紫色卡片','与抽象元件同色的卡片')
 function inspectPart(d,k){
   const def=component(k,task),reason=available().find(x=>x.kind===k)?.reason
   d.currentKind=k
   const panel=d.querySelector('.part-sheet')
   panel.hidden=false
   panel.innerHTML='<header>'+partArt(def)+'<h2>'+esc(def[0])+'</h2>'+btn('close','关闭详情','close','dialog-back')+
-    '</header><div class="part-copy">'+code(def[5])+'<p>'+esc(def[4])+'</p>'+
+    '</header><div class="part-copy">'+code(def[5])+'<p>'+esc(partDescription(def))+'</p>'+
     origin(k)+(reason?'<p class="part-reason">'+esc(reason)+'</p>':'')+'</div>'
   panel.scrollTop=0
   const tip=d.querySelector('.picker-tip')
