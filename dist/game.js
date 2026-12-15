@@ -46,7 +46,7 @@ const taskLabel=()=>lessons[at].tasks.length>1?'任务'+(taskIndex+1):'任务'
 const canAdvance=()=>hasNextTask()&&taskStatus(data,lessons[at],taskIndex+1,true)!=='locked'
 const hasNextTask=()=>taskIndex+1<lessons[at].tasks.length
 let at=Math.max(0,locate(data.at)),lesson,group,board,tab,task,checked,report,sel,port,undo,redo
-let phone,closed=false,moveTarget=null,fold=false,drawer='',camera={x:0,y:0,z:1},size,gesture,flashTimer,busy,tipCount=1,spot=null
+let phone,closed=false,moveTarget=null,fold=false,trayOpen=false,monitorOpen=false,camera={x:0,y:0,z:1},size,gesture,flashTimer,busy,tipCount=1,spot=null
 let storeFailed=false,blockedWire=false
 const slot=()=>group.saves[group.index]
 function persist(operation){
@@ -154,7 +154,7 @@ function shelf(){
     const d=component(k,task)
     return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"',trayFace(d))
   }).join('')+btn('parts','全部元件','plus','catalog-slot','data-tray-slot','<span>全部元件</span>')+'</div>':''
-  $('shelf').classList.toggle('open',drawer==='tray')
+  $('shelf').classList.toggle('open',trayOpen)
 }
 function tools(){
   $('wires').classList.toggle('in-front',data.wiresFront)
@@ -304,7 +304,7 @@ function applyView(){
       bottom=Math.max(bottom,y+node.offsetHeight/2)
     }
     // Allow panning past floating controls without resizing or refitting the board.
-    const clearance=$('monitor').offsetHeight+Math.min(innerHeight*.27,220)+32
+    const clearance=$('monitor').offsetHeight+$('shelf').offsetHeight+48
     const limit=size.h-size.cy-bottom*camera.z-clearance
     camera.y=clamp(camera.y,Math.min(top,limit),top)
   }
@@ -342,7 +342,7 @@ function fit(reset=false){
     camera.z=clamp(Math.min(z,(size.h-104)/(y2-mobileTop)),.9,1)
     // Fit a single starter row above the tray on short screens. Opening or
     // closing panels later never changes the player's zoom.
-    if(drawer==='tray'&&board.nodes.length===1&&!Object.keys(board.pos.phone||{}).length){
+    if(trayOpen&&board.nodes.length===1&&!Object.keys(board.pos.phone||{}).length){
       const trayTop=$('shelf').getBoundingClientRect().top
       const start=$('tools').querySelector('.board-zoom').getBoundingClientRect().bottom+24
       const available=trayTop-start-10
@@ -538,7 +538,7 @@ const selectionInsets=new ResizeObserver(()=>{
 function monitor(){
   const res=report[tab],passed=report.filter(t=>t.pass).length,won=checked&&passed===report.length
   const label=busy?'快进':won?'通关小结':'提交验证'
-  const open=phone?drawer==='monitor':!foldMonitor
+  const open=phone?monitorOpen:!foldMonitor
   const head='<div class="wb-strip-head">'+(phone?'':btn('monitor',open?'收起监视窗':'展开监视窗','down','monitor-fold panel-toggle','aria-expanded="'+open+'"'))+
     '<b>'+icon('wave')+'监视</b><div class="tabs">'+report.map((r,i)=>textBtn('tab:'+i,'案例 '+(i+1),checked?r.pass?'check':'close':'','tab '+(checked?r.pass?'good':'bad':''),'aria-pressed="'+(tab===i)+'"')).join('')+
     '</div>'+btn('lean','查看 Lean 代码','code','code-key','','<span>Lean</span>')+
@@ -548,7 +548,7 @@ function monitor(){
     '<code>'+esc(r.pass?'已得到':r.msg&&!r.empty?'待检查':'待完成')+' <b>'+esc(r.pass?r.type:r.goal)+'</b></code></span>').join('')
   $('monitor').innerHTML='<div class="wb-strip '+(!open?'is-stowed':'')+'">'+(open&&!phone?'<div class="resize" role="separator" aria-label="拖动调整监视窗高度，双击恢复" tabindex="0"></div>':'')+
     head+(open?'<div class="readings">'+lines+'</div>':'')+'</div><div class="play-dock wb-rail">'+
-    (phone?textBtn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(hasCatalog()?textBtn('tray','元件托盘','tray','mobile-key','aria-pressed="'+(drawer==='tray')+'"'):'')+
+    (phone?textBtn('fold',closed?'展开任务':'收起任务','file','mobile-key','aria-controls="mission" aria-expanded="'+!closed+'" aria-pressed="'+!closed+'"')+(hasCatalog()?textBtn('tray','元件托盘','tray','mobile-key','aria-pressed="'+trayOpen+'"'):'')+
     textBtn('monitor','监视','wave','mobile-key','aria-pressed="'+open+'"'):'')+
     (lesson.features.named?textBtn('terms','类型速查','terms',phone?'mobile-key':'term-key','aria-controls="term-panel" aria-pressed="'+termOpen+'"'):'')+
     '<div class="task-controls">'+(taskIndex?btn('prevTask','上一任务','taskBack','play-action run-go task-back'):'')+
@@ -588,7 +588,7 @@ function go(i,keep=false,requested){
   board=slot().board
   undo=[];redo=[];checked=false;tab=0;sel=port=null;spot=null
   checked=solved(data,level,lesson)&&lesson.cases.every(t=>assess(board,t).pass)
-  if(!keep){closed=fold=foldMonitor=false;tipCount=1;drawer=lesson.tray.length?'tray':''}
+  if(!keep){closed=fold=foldMonitor=false;tipCount=1;trayOpen=lesson.tray.length>0;monitorOpen=false}
   toast('');render(true,true)
   if(!keep&&lesson.text&&!data.done.includes(i))preface()
   save()
@@ -723,7 +723,7 @@ function submit(){
   if(blocked)return toast('「'+labels.get(blocked.id)+'」尚未解锁，请先移除或解锁。')
   if(busy){finish();return}
   if(checked&&report.every(t=>t.pass)){summary();return}
-  port=sel=null;foldMonitor=false;drawer='monitor';checked=false
+  port=sel=null;foldMonitor=false;monitorOpen=true;checked=false
   const steps=trace(tab)
   let step=0
   function advance(){
@@ -735,7 +735,7 @@ function submit(){
     if(panel)panel.innerHTML='<span class="trace-now">'+icon('wave',17)+esc(item.label)+'</span>'+(item.issue?icon('close',18):code(item.expr))
     busy=setTimeout(advance,clamp(1350/steps.length,85,225))
   }
-  busy=setTimeout(advance,50);monitor();shelf();refresh()
+  busy=setTimeout(advance,50);monitor();refresh()
 }
 function finish(){
   stopRun()
@@ -1381,9 +1381,9 @@ function action(act,el){
       highlightTerms()
       break
     }
-    case 'tray':drawer=drawer==='tray'?'':'tray';shelf();monitor();break
+    case 'tray':trayOpen=!trayOpen;$('shelf').classList.toggle('open',trayOpen);monitor();break
     case 'fold':if(phone){closed=!closed;monitor()}else fold=!fold;mission();break
-    case 'monitor':if(phone)drawer=drawer==='monitor'?'':'monitor';else foldMonitor=!foldMonitor;shelf();monitor();break
+    case 'monitor':if(phone)monitorOpen=!monitorOpen;else foldMonitor=!foldMonitor;monitor();break
     case 'tab':tab=i;render();break
     case 'lean':viewLean();break
     case 'copy':copyText();break
@@ -1413,7 +1413,7 @@ function action(act,el){
       const hole=obligations(report[tab])[i]
       if(!hole)return
       close();port=hole.port;sel=moveTarget=null
-      if(phone){drawer='';monitor();shelf()}
+      if(phone){monitorOpen=false;monitor()}
       locateNode(nodeOf(port))
       break
     }
