@@ -1,3 +1,4 @@
+import {applyTheme} from './theme.js'
 import {taskStatus,actions,targets,applyProgress,aboutGesture} from '../course/progress.js'
 import {icon} from '../assets/art.js'
 import {soundSettings,audible} from '../assets/sound.js'
@@ -152,7 +153,7 @@ function updateProfile(action,id,name){
   }
   if(action==='create'||action==='switch'){
     activatePlayer()
-    document.documentElement.dataset.theme=data.theme
+    applyTheme(data.theme)
     syncDeveloper()
     const index=locate(data.at)
     go(unlocked(index)?index:nextOpen())

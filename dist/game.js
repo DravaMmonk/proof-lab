@@ -4,7 +4,8 @@ import {bindSound} from './assets/sound.js'
 import {loadCourse} from './course/lessons.js'
 import {validate} from './core/proof.js'
 import {$,esc,toast} from './ui/dom.js'
-import {data,session,startSession} from './course/session.js'
+import {applyTheme} from './ui/theme.js'
+import {data,session,startSession,restorePreferences} from './course/session.js'
 import {workspace} from './board/workspace.js'
 import {fitHeader} from './ui/map.js'
 import {alignTools} from './ui/mission.js'
@@ -15,6 +16,7 @@ import {render,resetPanels,go,stopRun} from './board/board.js'
 import {syncDeveloper} from './ui/settings.js'
 import {watchRelease} from './ui/release.js'
 
+applyTheme(restorePreferences().theme)
 const onLayout=watchLayout()
 let course
 try{
@@ -40,7 +42,6 @@ document.documentElement.dataset.mathFont=data.mathFont||'qed'
 document.fonts.load('700 16px "QED Math"').then(()=>{
   if(session.lesson&&!workspace.gesture&&!session.busy&&!$('screen-notice').open&&data.mathFont!=='mono')renderBoard()
 }).catch(()=>{document.documentElement.dataset.mathFont='mono'})
-document.documentElement.dataset.theme=data.theme
 // Do not enter a level, mark its preface as read, or measure a hidden board.
 onLayout(layout=>{
   if($('screen-notice').open){

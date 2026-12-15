@@ -1,3 +1,4 @@
+import {applyTheme} from './theme.js'
 import {insertSketch,obligations} from './notebook.js'
 import {proofPackage} from '../core/proof-package.js'
 import {nextMain,migrateCircuit,taskStatus} from '../course/progress.js'
@@ -69,7 +70,7 @@ function action(act,el){
       document.documentElement.dataset.mathFont=k
       all('.math-fonts button').forEach(b=>b.setAttribute('aria-pressed',b===el))
       save();renderBoard();break
-    case 'theme':data.theme=k;document.documentElement.dataset.theme=k;save();all('.play-themes:not(.math-fonts) button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
+    case 'theme':data.theme=k;applyTheme(k);save();all('.play-themes:not(.math-fonts) button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
     case 'book':book();break
     case 'hint':hint();break
     case 'more':close();session.tipCount++;hint();break

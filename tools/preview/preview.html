@@ -2,10 +2,13 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9eeec">
 <title>证明完毕 · 局域网预览</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#e9eeec;color:#1e3b42;font:14px system-ui;height:100dvh;display:flex;flex-direction:column}
+:root{--surface:#e9eeec;background:var(--surface);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--surface:#0b0d0f;color-scheme:dark}}
+body{margin:0;background:var(--surface);color:#1e3b42;font:14px system-ui;height:100dvh;display:flex;flex-direction:column}
 header,nav{display:flex;align-items:center;gap:6px}
 header{padding:10px 16px;gap:18px;background:#fffdf6;border-bottom:1px solid #ccd7d4}
 strong{font-size:16px}
@@ -14,10 +17,14 @@ button[aria-pressed=true]{color:white;background:#17695c}
 a{margin-left:auto;color:#17695c}
 main{display:grid;grid-template-columns:minmax(0,1fr) min(26vw,410px);gap:12px;padding:12px;min-height:0;flex:1}
 section{position:relative;overflow:hidden}
-iframe{position:absolute;top:50%;left:50%;border:0;transform-origin:center;background:#fff9e9}
+iframe{position:absolute;top:50%;left:50%;border:0;transform-origin:center;background:var(--surface)}
 body:not([data-mode=both]) main{grid-template-columns:1fr}
 [data-mode=phone] #desk,[data-mode=desktop] #mobile,.single header{display:none}
-.single main{padding:0}
+.single main{padding:env(safe-area-inset-top) 0 0}
+:root[data-theme=night]{color-scheme:dark}
+:root[data-theme=night] body{color:#c4c9c8}
+:root[data-theme=night] header{background:var(--surface);border-color:#343b3e}
+:root[data-theme=night] a{color:#82c4b4}
 @media(max-width:850px){a,strong{display:none}}
 </style>
 <header><strong>证明完毕</strong><nav><button value="both">并排</button><button value="desktop">电脑</button><button value="phone">手机</button></nav><a target="_blank" rel="noopener"></a></header>
@@ -28,6 +35,26 @@ document.body.classList.toggle('single',single)
 const link=document.querySelector('a')
 link.href='/phone'
 link.textContent='手机访问 '+link.href
+// In split view the desktop frame owns the surrounding page.
+const themeColor=document.querySelector('meta[name="theme-color"]')
+themeColor.content=getComputedStyle(document.documentElement).backgroundColor
+function syncTheme(){
+  const id=document.body.dataset.mode==='phone'?'mobile':'desk'
+  const frame=document.getElementById(id).firstElementChild
+  if(!frame?.dataset.color)return
+  const root=document.documentElement
+  root.dataset.theme=frame.dataset.theme
+  root.style.setProperty('--surface',frame.dataset.color)
+  themeColor.content=frame.dataset.color
+}
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.data?.type!=='qed-theme')return
+  const frame=Array.from(document.querySelectorAll('iframe')).find(f=>f.contentWindow===event.source)
+  if(!frame)return
+  frame.dataset.theme=event.data.theme
+  frame.dataset.color=event.data.color
+  syncTheme()
+})
 function layout(box){
   const w=box.clientWidth,h=box.clientHeight
   if(!w||!h)return
@@ -56,6 +83,7 @@ function switchView(mode){
   document.body.dataset.mode=mode
   for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.value===mode))
   boxes.forEach(layout)
+  syncTheme()
 }
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>switchView(b.value)
 switchView(location.pathname==='/desktop'?'desktop':single?'phone':'both')

@@ -3,10 +3,13 @@ import {nextMain,canEnter,resumeTasks,taskStatus} from './progress.js'
 import {inventory} from './lessons.js'
 
 let lessons,chapters,number,archive,profileId,data,notify
+export function restorePreferences(){
+  try{archive=readArchive(localStorage)}catch{archive=readArchive({getItem:()=>null})}
+  return archive.preferences
+}
 function startSession(course,onMessage){
   ;({lessons,chapters,number}=course)
   notify=onMessage
-  try{archive=readArchive(localStorage)}catch{archive=readArchive({getItem:()=>null})}
   activatePlayer()
   const index=Math.max(0,locate(data.at))
   session.at=unlocked(index)?index:nextOpen()
