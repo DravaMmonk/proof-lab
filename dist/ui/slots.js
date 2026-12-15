@@ -1,9 +1,7 @@
-import {icon} from '../assets/art.js'
 import {$,esc,textBtn} from './dom.js'
-import {lessons,number,data,session,slot} from '../course/session.js'
+import {session,slot} from '../course/session.js'
 import {go} from '../board/board.js'
 import {dialog,topDialog,actionBar,primary} from './dialogs.js'
-import {configButton} from './settings.js'
 
 function closeSlots(focus=false){
   const menu=$('slot-menu')
@@ -20,7 +18,7 @@ function slots(trigger){
     textBtn('slot:'+i,s.name,i===session.group.index?'check':'file','slot-choice','aria-pressed="'+(i===session.group.index)+'"')).join('')+'</div>'+
     '<div class="slot-actions">'+textBtn('duplicate','另存为','copy')+textBtn('rename','重命名','edit')+
     textBtn('import','导入电路','file')+textBtn('export','导出电路','save')+'</div>'+
-    textBtn('notebook','我的证明','book')+configButton()
+    textBtn('notebook','我的证明','book')
   menu.hidden=false
   trigger.setAttribute('aria-expanded','true')
   const bounds=menu.getBoundingClientRect()
@@ -35,17 +33,6 @@ document.addEventListener('focusin',e=>{
 function naming(dup){
   const d=dialog(dup?'另存为':'重命名','<label>方案名称<input id="name" maxlength="20" value="'+esc(dup?'方案 '+(session.group.saves.length+1):slot().name)+'"></label><p class="form-error"></p>'+actionBar(textBtn('close','取消'),primary(dup?'savecopy':'savename','保存')))
   d.querySelector('input').select()
-}
-function exportConfig(){
-  if(!data.developer)return
-  const src=JSON.stringify(lessons[session.at].config,null,2)+'\n'
-  const filename=session.lesson.id+'.json'
-  dialog('导出本关配置','<h3>'+number(session.at)+'　'+esc(session.lesson.name)+'</h3><p>包含本关全部任务的题面、案例、元件规则、初始接线、参考答案、提示和通关结语。个人方案与进度另行保存。</p>'+
-    '<a class="all-configs btn dev-control" href="./generated/proof-levels-v2.zip" download>'+icon('code',17)+'下载全部关卡配置（含参考答案）</a>'+
-    textBtn('get-proof','导出当前任务证明图','save','btn dev-control')+
-    '<p class="sub">证明图 JSON 包含当前接线在所有案例中的推断结果，保留未完成的输入。仅供开发检查，不包含个人档案。</p>'+
-    '<pre class="config-preview" tabindex="0">'+esc(src)+'</pre>'+
-    actionBar(textBtn('copy','复制 JSON','copy','btn dev-control'),textBtn('get-config','下载 '+filename,'save','btn dev-control')),'reading')
 }
 function downloadJSON(contents,filename){
   const u=URL.createObjectURL(new Blob([contents],{type:'application/json;charset=utf-8'}))
@@ -77,4 +64,4 @@ async function copyText(){
   topDialog()?.querySelector('[data-do="copy"] span')?.replaceChildren('已复制')
 }
 
-export {closeSlots,slots,naming,exportConfig,downloadJSON,transfer,addSlot,copyText}
+export {closeSlots,slots,naming,downloadJSON,transfer,addSlot,copyText}

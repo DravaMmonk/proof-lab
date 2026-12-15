@@ -14,10 +14,10 @@ import {locateNode,showObligations,viewLean,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
 import {showMap} from './map.js'
-import {showVerification,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
+import {exportConfig,showVerification,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
 import {catalog,drawCatalog,inspectPart} from './tray.js'
 import {choosePositions,detail,notebook} from './inspector.js'
-import {closeSlots,slots,naming,exportConfig,downloadJSON,transfer,addSlot,copyText} from './slots.js'
+import {closeSlots,slots,naming,downloadJSON,transfer,addSlot,copyText} from './slots.js'
 import {zoom} from '../board/layout.js'
 
 function browsePart(el,k){

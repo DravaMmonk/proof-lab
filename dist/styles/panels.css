@@ -298,4 +298,4 @@
 .progress-options label:has(:checked) small{color:inherit}
 .progress-options input{accent-color:var(--dev-edge)}
 .all-configs{display:inline-flex;align-items:center;text-decoration:none;margin-top:12px}
-.settings-links button:only-child{grid-column:1/-1}
+.developer-tools [data-do=config]{grid-column:1/-1}
