@@ -152,16 +152,17 @@ function updateProfile(action,id,name){
   }
 }
 function manageProgress(){
-  const chapter=session.lesson.chapter.title,series=session.lesson.config.series?.title||'数学基础'
+  const level=lessons[session.at],chapter=level.chapter.title,series=level.config.series?.title||'数学基础'
   const options=actions.map(([key,label])=>{
-    const batch=targets(lessons,session.lesson,key),count=batch.length,n=batch.reduce((sum,l)=>sum+l.tasks.length,0)
-    const scope=key==='unlockAll'?'全部系列':key.endsWith('Chapter')?chapter:series
-    return '<label><input type="radio" name="progress-action" value="'+key+'"><span>'+label+
-      '<small>'+esc(scope)+' · '+count+' 关 · '+n+' 个任务</small></span></label>'
+    const batch=targets(lessons,level,key),count=batch.length,n=batch.reduce((sum,l)=>sum+l.tasks.length,0)
+    const scope=key==='finishLevel'?level.number+' '+level.name:key==='unlockAll'?'全部系列':key.endsWith('Chapter')?chapter:series
+    const detail=key==='finishLevel'?scope+' · '+n+' 个任务':scope+' · '+count+' 关 · '+n+' 个任务'
+    return '<label><input type="radio" name="progress-action" value="'+key+'"><span>'+label+'</span>'+
+      '<small>'+esc(detail)+'</small></label>'
   }).join('')
   const d=dialog('关卡解锁','<div class="progress-options">'+options+'</div>'+
     '<p class="sub">解锁仅开放全部所选任务，当前方案保持不变。通关会逐任务填入参考答案并标记通过，原有方案保留。</p>'+
-    '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),textBtn('apply-progress','确认','code','btn dev-control','disabled')),'bottom-sheet')
+    '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),textBtn('apply-progress','确认','code','btn dev-control','disabled')),'bottom-sheet progress-dialog')
   d.addEventListener('change',e=>{
     const button=d.querySelector('[data-do=apply-progress]')
     button.disabled=false
@@ -176,7 +177,7 @@ function confirmProgress(){
   if(!choice)return
   const full=!!document.querySelector('dialog.atlas[open]')
   try{
-    const count=applyProgress(data,lessons,session.lesson,choice)
+    const count=applyProgress(data,lessons,lessons[session.at],choice)
     if(choice.startsWith('finish'))go(session.at,true)
     else{closeAll();save();render(true)}
     showMap(full)

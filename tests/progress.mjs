@@ -14,7 +14,8 @@ other.id='05-01'
 const expanded=[...lessons,other]
 for(const [choice] of actions){
   const state=player(),batch=targets(expanded,current,choice)
-  assert.equal(batch.length,choice.endsWith('Chapter')?7:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
+  if(choice==='finishLevel')assert.deepEqual(batch,[current])
+  else assert.equal(batch.length,choice.endsWith('Chapter')?7:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
   applyProgress(state,expanded,current,choice)
   applyProgress(state,expanded,current,choice)
   assert.equal(state.open,choice==='unlockAll')
@@ -38,7 +39,7 @@ const broken=structuredClone(lessons),state=player()
 broken.find(l=>l.id==="03-04").tasks[1].config.referenceAnswer.links={}
 assert.throws(()=>applyProgress(state,broken,current,'finishSeries'))
 assert.deepEqual(state,player())
-console.log('All five developer actions, gating, saved answers and failure handling passed.')
+console.log('All developer actions, gating, saved answers and failure handling passed.')
 
 for(const count of [0,1,4,5,6,7,10]){
   const seq=aboutGesture()
@@ -60,6 +61,15 @@ assert(!paused.close(2000))
 console.log('About gesture count, timeout boundary and interrupted runs passed.')
 
 const level=lessons.find(l=>l.id==='03-04'),idx=lessons.indexOf(level)
+{
+  const state=player(),previous=structuredClone(state.sets)
+  assert.equal(applyProgress(state,lessons,level,'finishLevel'),1)
+  assert.deepEqual(state.done,[idx])
+  assert.deepEqual(state.taskDone,level.tasks.map(t=>taskKey(level,t)))
+  assert.deepEqual(state.grants,[])
+  assert.deepEqual(state.sets[current.id],previous[current.id])
+  assert.throws(()=>applyProgress({...state,developer:false},lessons,level,'finishLevel'))
+}
 const [right,left]=level.tasks
 const wiring=structuredClone(right.config.referenceAnswer)
 const q=right.cases[0]

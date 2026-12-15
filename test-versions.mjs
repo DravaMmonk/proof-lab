@@ -73,5 +73,20 @@ try{
   assert.deepEqual(changelog(initial,local).entries.map(e=>e.version),['0.5.0','0.4.0','0.3.0','0.2.1','0.1.0'])
   git('reflog','expire','--expire=now','refs/remotes/origin/main')
   check('0.5.0',false)
+  const prior=snapshot.entries[0].commit
+  snapshot.entries[0].pending=true
+  snapshot.entries[0].changes=['Extended release']
+  write('dist/game.js','same version')
+  check('0.5.0',true)
+  commit('extend')
+  commit('extend again')
+  check('0.5.0',true)
+  assert.equal(snapshot.entries[0].commit,prior)
+  git('push','-q','origin','main')
+  check('0.5.0',false)
+  assert.equal(snapshot.entries[0].commit,git('rev-parse','HEAD'))
+  assert.deepEqual(snapshot.entries[0].changes,['Extended release'])
+  write('dist/game.js','next release')
+  check('0.6.0',true)
   console.log('Version batches passed: edits, commits, push boundaries, retries and saved history.')
 }finally{rmSync(root,{recursive:true,force:true})}
