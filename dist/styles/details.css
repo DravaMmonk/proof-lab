@@ -5,16 +5,10 @@
   font:650 .88rem/1.45 var(--play-font);text-align:center;overflow-wrap:anywhere;
   box-shadow:0 3px 10px #142a3d26
 }
-.task-controls{display:flex;align-items:stretch;flex:none}
 :is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,[role=heading],button),
 :is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.maprow,[role=heading],button) *{
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 }
-@media(max-width:360px){
-  .game .play-phone .wb-rail{gap:5px;padding-inline:7px}
-  .game .play-phone .wb-rail :is(.mobile-key,.run-go){width:44px;min-width:44px;padding-inline:0}
-}
-
 /* Size proof cards from the rendered formula, including padding and borders. */
 .game .kit-board .node.is-part{
   --card-width:172px;
@@ -160,7 +154,6 @@
 #term-panel :not(.scoped)+.scoped{border-top:1px solid var(--work-tint)}
 #term-panel .term-line[aria-pressed=true]{background:var(--work-tint);box-shadow:inset 3px 0 var(--play-gold)}
 .game .kit-board .port.term-lit:before{background:var(--play-gold);box-shadow:0 0 0 6px color-mix(in srgb,var(--play-gold) 55%,transparent)}
-@media(max-width:740px){.game .play-phone .wb-rail [data-do=terms] span{display:none}}
 
 .game .readout .pending-symbol{background:none;border:0;padding:0}
 .game #ports .port.in[aria-invalid=true]::before{border-color:var(--fail);background:var(--play-panel)}

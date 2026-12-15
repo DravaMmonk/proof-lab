@@ -23,7 +23,7 @@ hr{border:0;border-bottom:var(--thin);margin:18px 0}
 .game .play-header .course-location{padding:8px 10px;font-size:.94rem}
 .head-tools,.headbtn{display:flex;align-items:center;gap:7px}
 .headbtn{font-size:.95rem;font-weight:650;min-width:40px;height:40px;border-radius:10px;padding:0 7px}
-.headbtn:hover,.mobile-key:hover,.board-zoom button:hover:not(:disabled),.choice button:hover,.slots-toggle:hover{background:var(--work-tint)}
+.headbtn:hover,.board-zoom button:hover:not(:disabled),.choice button:hover,.slots-toggle:hover{background:var(--work-tint)}
 .sep{height:18px;width:1px;background:var(--play-hair);margin:0 4px;flex:none}
 .brief-id{display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.96rem;min-width:44px;line-height:1;padding:7px 9px;background:var(--play-ink);color:var(--play-paper);border-radius:9px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .brief-text p{margin:0 0 15px}

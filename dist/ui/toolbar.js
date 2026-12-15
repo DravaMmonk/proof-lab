@@ -3,7 +3,6 @@ import {$,esc,btn,textBtn} from './dom.js'
 import {session,slot,hasCatalog} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {alignTools} from './mission.js'
-import {mobileToggle} from './tray.js'
 import {lowerPanelsTop} from '../board/layout.js'
 
 function tools(){
@@ -29,6 +28,9 @@ function alignSelection(){
   $('level').style.setProperty('--action-bottom',Math.ceil(work.bottom-top)+10+'px')
 }
 const selectionInsets=new ResizeObserver(alignSelection)
+function mobileToggle(action,title,glyph,id,open){
+  return textBtn(action,title,glyph,'mobile-key','aria-controls="'+id+'" aria-expanded="'+open+'" aria-pressed="'+open+'"')
+}
 function controls(){
   const won=session.checked&&session.report.pass
   const label=session.busy?'快进':won?'通关小结':'提交验证'
@@ -36,7 +38,7 @@ function controls(){
     (hasCatalog()?mobileToggle('tray','元件托盘','tray','shelf',workspace.trayOpen):'')+
     (session.lesson.features.named?mobileToggle('terms','类型速查','terms','term-panel',workspace.phoneTermsOpen):''):''
   $('dock').innerHTML=mobileKeys+'<div class="task-controls">'+
-    btn(won&&!session.busy?'summary':'submit',label,session.busy?'fast':won?'check':'flag','play-action run-go '+(session.busy?'is-busy':won?'is-pass':session.checked?'is-fail':''),'','<span>'+label+'</span>')+'</div>'
+    textBtn(won&&!session.busy?'summary':'submit',label,session.busy?'fast':won?'check':'flag','play-action run-go '+(session.busy?'is-busy':won?'is-pass':session.checked?'is-fail':''))+'</div>'
   selectionInsets.disconnect()
   for(const el of [$('shelf'),$('dock').querySelector('.task-controls'),$('board'),$('controls')])selectionInsets.observe(el)
 }

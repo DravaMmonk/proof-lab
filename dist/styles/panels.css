@@ -18,7 +18,7 @@
 
 /* Let the canvas itself decide when its controls have space for labels. */
 .stage-pane{container:canvas / inline-size}
-.board-zoom button span,.catalog-slot span,.mobile-key span,.bound-name{display:none}
+.board-zoom button span,.bound-name{display:none}
 .board-zoom button span{font-size:.89rem;font-weight:650;white-space:nowrap}
 @container canvas (min-width:1000px){
  .board-zoom button:has(span){width:auto;padding-inline:11px}
@@ -26,35 +26,27 @@
 }
 @media(min-width:680px) and (max-width:1132px){
  .game .play-header{padding-inline:16px!important}
- .game .play-header .headbtn span,.play-phone .mobile-key span,.play-phone .run-go span{display:inline}
+ .game .play-header .headbtn span{display:inline}
  .head-tools{gap:5px}
  .headbtn{padding-inline:8px}
- .play-phone .mobile-key,.play-phone .run-go{width:auto;padding-inline:19px;min-height:48px;font-weight:700}
- .play-phone .wb-rail{padding-inline:20px}
  .play-phone .brief-text{padding-inline:5px}
  .play-phone .kit-board .node .terminal-text{font-size:1rem}
  .play-phone .node-head{font-size:.96rem}
  .play-phone .labels>span,.play-phone .readout{font-size:.9rem}
 }
-@media(min-width:680px){
- .game .catalog-slot{width:auto;padding-inline:14px;font-size:.95rem;font-weight:650}
- .game .catalog-slot span{display:inline}
-}
 @media(max-width:679px){
  .preface-link,.choice button,.btn.aux{min-width:42px;min-height:42px;padding-inline:6px}
  .preface-link span,.choice button span,.btn.aux span{display:none}
  .preface-link svg,.choice button svg,.btn.aux svg{width:20px;height:20px}
- .play-phone .wb-rail{gap:7px;padding-inline:9px}
  .play-phone .choice button{width:clamp(40px,10.3vw,44px);min-width:40px;padding:0}
  .game .play-phone .assembly-tray-scroll{gap:8px}
  .game .play-phone .assembly-tray-scroll button[data-assembly-part=tray]{min-width:55px;padding:3px 6px 6px}
- .play-phone .play-shelf .catalog-slot{margin-inline:0}
 }
 @media(min-width:1133px) and (max-width:1250px){
  .game .play-header .headbtn{width:44px}
 }
 .book-search button[hidden]{display:none}
-.play-dialog .btn,.preface-link,.play-dialog .dialog-back{min-height:44px}
+.play-dialog .btn,.preface-link,.play-dialog .dialog-back{min-height:clamp(44px,5.4dvh,50px)}
 .play-dialog .dialog-back{width:44px}
 :root dialog.drawer>div>header{padding-top:calc(10px + env(safe-area-inset-top))}
 :root dialog.drawer>div>section{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
@@ -141,7 +133,6 @@
 
 @media(min-width:680px) and (max-width:830px){
  .play-phone .choice button span{display:none}
- .play-phone .mobile-key,.play-phone .run-go{padding-inline:12px}
 }
 @media(min-width:1133px){
  .game{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -239,7 +230,7 @@
   .kit-board .node .labels button.port{pointer-events:auto}
 }
 :root dialog.picker{
-  width:min(690px,calc(100vw - 24px));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  width:min(clamp(690px,55vw,880px),calc(100vw - 24px));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible
 }
 :root dialog.picker[open]{display:flex;flex-direction:column;gap:12px}
@@ -256,7 +247,7 @@
 .picker .view-mode{font-size:.92rem;font-weight:700;gap:6px;padding:0 10px;min-height:40px;border-radius:10px;background:var(--play-panel);border:var(--thin)}
 .picker .picker-tip{padding:10px 16px 0;margin:0;font-size:.92rem;color:var(--muted)}
 .picker .part-grid{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));align-items:start;gap:26px 14px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));align-items:start;gap:clamp(16px,3dvh,26px) 14px;
   padding:20px 16px 26px;overflow:auto;overscroll-behavior:contain;min-height:0;flex:0 1 auto
 }
 .picker .sample{display:grid;justify-items:center;gap:12px;min-width:0}

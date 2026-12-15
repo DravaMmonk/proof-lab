@@ -1,5 +1,4 @@
 .assembly-tray-scroll{display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;flex:1;padding:3px 2px 6px}
-.catalog-slot{width:46px}
 .game .play-shelf.drop{background:color-mix(in srgb,var(--fail) 23%,var(--play-panel))}
 #floating{z-index:21;position:fixed;transform:translate(-50%,-50%) rotate(-3deg);background:var(--mould);padding:12px;border:var(--edge);border-radius:14px}
 .stage-pane{overflow:hidden;position:relative;min-height:0;min-width:0}

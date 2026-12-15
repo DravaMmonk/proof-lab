@@ -13,19 +13,16 @@ import {gateFace} from '../board/render.js'
 function trayFace(def){
   return '<span class="assembly-icon">'+partArt(def)+'</span><span class="assembly-label">'+esc(def[0])+'</span>'
 }
-function mobileToggle(action,title,glyph,id,open){
-  return textBtn(action,title,glyph,'mobile-key','aria-controls="'+id+'" aria-expanded="'+open+'" aria-pressed="'+open+'"')
-}
-
 function shelf(){
   const tray=$('shelf')
-  tray.classList.toggle('open',workspace.phone&&workspace.trayOpen)
-  if(!hasCatalog()){tray.replaceChildren();return}
+  const availableHere=hasCatalog()
+  tray.classList.toggle('open',availableHere&&workspace.phone&&workspace.trayOpen)
+  if(!availableHere){tray.replaceChildren();return}
   const items=session.lesson.tray.filter(canPlace).map(k=>{
     const d=component(k,session.task)
     return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"',trayFace(d))
   }).join('')
-  const more=btn('parts','全部元件','plus','catalog-slot','data-tray-slot','<span>全部元件</span>')
+  const more=textBtn('parts','全部元件','plus','catalog-slot','data-tray-slot')
   const handle=workspace.phone?'':'<button type="button" class="tray-handle" aria-label="移动元件托盘" title="拖动或用方向键移动，双击或按 Home 归位" data-silent></button>'
   tray.innerHTML=handle+'<div id="palette" class="assembly-tray-scroll palette">'+items+(workspace.phone?more:'')+'</div>'+(workspace.phone?'':more)
 }
@@ -159,4 +156,4 @@ function inspectTray(k){
   revealPart(d)
 }
 
-export {mobileToggle,shelf,positionTray,fitTray,catalog,drawCatalog,origin,inspectPart,inspectTray}
+export {shelf,positionTray,fitTray,catalog,drawCatalog,origin,inspectPart,inspectTray}
