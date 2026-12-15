@@ -3,6 +3,16 @@ import {portDisplay} from '../dist/board/port-display.js'
 import assert from 'node:assert/strict'
 import {assess} from '../dist/core/proof.js'
 import {termIndex} from '../dist/board/term-index.js'
+import {pendingFormula} from '../dist/ui/dom.js'
+
+const formula=pendingFormula('?h₁ : ?A₂ → A₂')
+assert.equal(formula.replace(/<[^>]+>/g,''),'h₁ : A₂ → A₂')
+assert.equal(formula.match(/class="pending-symbol"/g).length,2)
+assert.equal(pendingFormula('?₁₂ : ?'),'?₁₂ : ?')
+assert.equal(pendingFormula('?'),'?')
+assert.equal(pendingFormula('?₁ : ?A₂',true),'?₁ : 待定 A₂')
+assert.equal(pendingFormula('P < Q?'),'P &lt; Q?')
+
 const levels=lessons.filter(l=>l.features.named)
 assert.equal(levels[0].id,'02-01')
 let count=0

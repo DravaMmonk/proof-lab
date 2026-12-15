@@ -76,10 +76,11 @@
   padding:.12em .34em;border-radius:.38em;pointer-events:none;
   -webkit-user-select:none;user-select:none
 }
-.game .pending-symbol{
-  border:1px dashed currentColor;color:var(--play-link);
-  background:color-mix(in srgb,var(--play-mint) 65%,transparent)
+.pending-symbol{
+  display:inline-block;white-space:nowrap;letter-spacing:normal;
+  font-style:italic;color:var(--play-link);padding-inline:.08em
 }
+.kit-board :is(.premise,.readout) .pending-symbol{font-size:1.18em;font-weight:700}
 .game .play-phone .port-symbol{padding:.1em .26em}
 .game .kit-board .premise b:has(.port-symbol){padding-block:2px}
 .game .kit-board .readout:has(.port-symbol){padding-block:4px}
@@ -155,7 +156,6 @@
 #term-panel .term-line[aria-pressed=true]{background:var(--work-tint);box-shadow:inset 3px 0 var(--play-gold)}
 .game .kit-board .port.term-lit:before{background:var(--play-gold);box-shadow:0 0 0 6px color-mix(in srgb,var(--play-gold) 55%,transparent)}
 
-.game .readout .pending-symbol{background:none;border:0;padding:0}
 .game #ports .port.in[aria-invalid=true]::before{border-color:var(--fail);background:var(--play-panel)}
 .game #ports .port.in[aria-invalid=true]::after{
   width:12px;height:12px;border-radius:0;transform:rotate(45deg);

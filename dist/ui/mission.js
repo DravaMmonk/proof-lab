@@ -2,7 +2,7 @@ import {taskStatus,solved} from '../course/progress.js'
 import {parts} from '../core/components.js'
 import {findEntries} from '../course/lessons.js'
 import {icon,picture,partArt} from '../assets/art.js'
-import {$,esc,clamp,btn,textBtn,code} from './dom.js'
+import {$,esc,pendingFormula,clamp,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,session,taskLabel} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {badge} from './map.js'
@@ -61,7 +61,7 @@ function illustration(figure){
   const tiles=figure.items.map(({icon:key,label,description},i)=>{
     const art=Object.hasOwn(parts,key)?partArt(parts[key]):picture(key)
     const link=i?'<em>'+esc(figure.links[i-1])+'</em>':''
-    return link+'<div>'+art+'<strong>'+esc(label)+'</strong><small>'+esc(description)+'</small></div>'
+    return link+'<div>'+art+'<strong>'+pendingFormula(label)+'</strong><small>'+esc(description)+'</small></div>'
   })
   return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(figure.caption)+'</figcaption></figure>'
 }
@@ -77,11 +77,11 @@ function preface(){
     const page=pages[index]
     if(page){
       const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
-      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+code(page.formula.replace(/([∀∃]) /g,'$1\u00a0'))+'</div><figcaption>'+esc(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
+      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+pendingFormula(page.formula.replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+pendingFormula(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
     }else{
       const heading=session.lesson.config.introHeading
       body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
-        illustration(session.lesson.config.introFigure)+'<p>'+esc(session.lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'
+        illustration(session.lesson.config.introFigure)+'<p>'+pendingFormula(session.lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
@@ -130,7 +130,7 @@ function book(){
             const active=session.lesson.id===l.id
             return '<details class="book-entry" '+((searching?total<=4:active)?'open':'')+'><summary>'+
               '<span>'+esc(l.number)+'</span><strong>'+esc(title)+'</strong>'+(active?'<small>本关</small>':'')+icon('down',16)+
-              '</summary>'+code(formula)+'<p>'+esc(definition)+'</p></details>'
+              '</summary>'+code(formula)+'<p>'+pendingFormula(definition)+'</p></details>'
           }).join('')+'</details>'
       }).join('')+'</details>').join('')+
       '<p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>'

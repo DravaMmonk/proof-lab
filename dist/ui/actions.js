@@ -4,7 +4,7 @@ import {proofPackage} from '../core/proof-package.js'
 import {nextMain,migrateCircuit,taskStatus} from '../course/progress.js'
 import {starter,validate} from '../core/proof.js'
 import {restoreAudio,toggleAudio,cue} from '../assets/sound.js'
-import {$,all,esc,textBtn,toast} from './dom.js'
+import {$,all,esc,pendingFormula,btn,textBtn,toast} from './dom.js'
 import {lessons,number,archive,profileId,data,session,canAdvance,slot,save,canPlace,unavailable} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {mission,introduction,preface,book,hint} from './mission.js'
@@ -139,7 +139,10 @@ function action(act,el){
     case 'remove':remove(workspace.sel);break
     case 'ports':{
       const list=all('.port',$('ports')).filter(e=>isIn(workspace.port)!==isIn(e.dataset.port)&&nodeOf(workspace.port)!==nodeOf(e.dataset.port))
-      dialog('选择另一端','<div class="stack">'+list.map(e=>textBtn('join:'+e.dataset.port,e.getAttribute('aria-label'),'wire')).join('')+'</div>');break}
+      dialog('选择另一端','<div class="stack">'+list.map(e=>{
+        const name=e.getAttribute('aria-label')
+        return btn('join:'+e.dataset.port,name,'wire','btn','','<span>'+pendingFormula(name)+'</span>')
+      }).join('')+'</div>');break}
     case 'join':close();pick(k);break
     case 'slots':slots(el);break
     case 'slot':
