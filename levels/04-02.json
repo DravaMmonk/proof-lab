@@ -1,0 +1,151 @@
+{
+  "version": 2,
+  "id": "04-02",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "谓词与量词"
+  },
+  "title": "存在与见证",
+  "encyclopedia": {
+    "title": "存在量词",
+    "formula": "Exists.intro a ha : ∃ x : A, P x",
+    "definition": "存在命题断言某个元素满足给定谓词。存在引入规则需要见证 a : A 和证明 ha : P a。证据的类型依赖于所选见证。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "符号 `∃` 读作“存在”。“书架上有一本字典”只承诺至少有一本，至于书架上是否还有其他字典，这句话没有说明。满足条件的具体对象叫作见证。",
+      "objective": "证明至少有一个对象满足给定性质。",
+      "example": "“存在偶数”允许有许多个例子。",
+      "context": "(P : Nat → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "m",
+          "type": "Nat",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "n",
+          "type": "Nat",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "hn",
+          "type": "P n",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Nat, P x"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(P : Bool → Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "a",
+              "type": "Bool",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "b",
+              "type": "Bool",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "hb",
+              "type": "P b",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∃ x : Bool, P x"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "witness"
+        ],
+        "recommended": [
+          "witness"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "witness",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "查看已有证明针对的是哪个候选对象。",
+        "把该对象接到「存在引入」的见证口，把关于它的证明接到证据口。"
+      ],
+      "outro": "如果还要说明满足条件的对象恰好只有一个，就需要证明唯一性。数学里常用 ∃! 表示“存在且唯一”。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "4",
+            "description": "偶数"
+          },
+          {
+            "icon": "num",
+            "label": "6",
+            "description": "偶数"
+          },
+          {
+            "icon": "num",
+            "label": "8",
+            "description": "偶数"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "“存在偶数”允许有许多个例子。"
+      },
+      "introHeading": "“有一个”意味着几个"
+    }
+  ],
+  "requires": [
+    "04-01"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,153 @@
+{
+  "version": 2,
+  "id": "02-04",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "从条件推出结论",
+  "encyclopedia": {
+    "title": "肯定前件",
+    "formula": "hp : P　　h : P → Q　　h hp : Q",
+    "definition": "肯定前件是从 P 和 P → Q 推出 Q 的推理规则，也称蕴含消去。在命题即类型的解释下，它对应函数应用。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "“如果一个图形是正方形，那么它是矩形”表达了一条有条件的规律。用 `P → Q` 表示时，P 叫前件，Q 叫后件。单看这条规律，还不知道眼前的图形是什么。",
+      "objective": "证明条件句的结论成立。",
+      "example": "正方形一定是矩形。",
+      "context": "(P Q : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "hp",
+          "type": "P",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "h",
+          "type": "P → Q",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "ha",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "k",
+              "type": "A → B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "B"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "蕴含的证明可以当作函数，接收前提的证明。",
+        "把蕴含的证明接到函数口，前提的证明接到参数口，再输出到目标。"
+      ],
+      "outro": "从 P 和 P → Q 推出 Q，称为肯定前件。这一步与函数应用有相同的结构。命题、证明与类型、项之间的联系称为柯里–霍华德对应。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "是正方形",
+            "description": "条件"
+          },
+          {
+            "icon": "prop",
+            "label": "→",
+            "description": "蕴含"
+          },
+          {
+            "icon": "prop",
+            "label": "是矩形",
+            "description": "结论"
+          }
+        ],
+        "links": [
+          "",
+          ""
+        ],
+        "caption": "正方形一定是矩形。"
+      },
+      "introHeading": "逻辑里的箭头",
+      "introPages": [
+        {
+          "title": "同一符号，两种读法",
+          "icon": "prop",
+          "formula": "A → B",
+          "caption": "箭头连接的对象决定了它的读法。",
+          "body": "当 A 和 B 是数据类型时，箭头表示函数类型。当它们是命题时，箭头表示逻辑上的“如果……那么……”。"
+        },
+        {
+          "title": "命题与类型的对应",
+          "icon": "proof",
+          "formula": "h : P → Q",
+          "caption": "h 接收 P 的证明，返回 Q 的证明。",
+          "body": "可以把命题看作类型，把证明看作这个类型的项。在这个视角下，证明一条蕴含关系，就是给出一个从前提证据到结论证据的函数。"
+        }
+      ]
+    }
+  ],
+  "requires": [
+    "02-02"
+  ],
+  "teaches": []
+}

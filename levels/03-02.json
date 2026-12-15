@@ -1,0 +1,139 @@
+{
+  "version": 2,
+  "id": "03-02",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "命题逻辑"
+  },
+  "title": "分别使用两个条件",
+  "encyclopedia": {
+    "title": "投影的复用",
+    "formula": "And.left h : P　　And.right h : Q",
+    "definition": "合取有两条投影规则。给定 h : P ∧ Q，左投影得到 P 的证明，右投影得到 Q 的证明。投影不消耗原假设。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "日程上写着“会议在周一上午”。有人关心星期几，有人关心上下午。逻辑里的合取也有这种结构，一条陈述中包含两个可以独立讨论的命题。",
+      "objective": "分别证明两个目标命题。",
+      "example": "一条完整的记录可以回答不同的问题。",
+      "context": "(P Q : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "P ∧ Q",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q"
+        },
+        {
+          "id": "t1",
+          "type": "P"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "A ∧ B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "B"
+            },
+            {
+              "id": "t1",
+              "type": "A"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "left",
+            "id": "p0"
+          },
+          {
+            "kind": "right",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s0",
+          "t0.0": "p1",
+          "t1.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "两个目标的顺序与合取中的顺序相反。",
+        "把合取证明同时交给「取左」和「取右」。右侧结果接第一个目标，左侧结果接第二个目标。"
+      ],
+      "outro": "从复合命题中读出已有信息的规则称为消去规则。合取的两个分量由位置区分，即使它们恰好是同一个命题，两个位置也依然存在。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "周一",
+            "description": "日期"
+          },
+          {
+            "icon": "prop",
+            "label": "上午",
+            "description": "时段"
+          },
+          {
+            "icon": "prop",
+            "label": "周一上午",
+            "description": "完整描述"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "一条完整的记录可以回答不同的问题。"
+      },
+      "introHeading": "复合命题包含多少信息"
+    }
+  ],
+  "requires": [
+    "03-project"
+  ],
+  "teaches": []
+}

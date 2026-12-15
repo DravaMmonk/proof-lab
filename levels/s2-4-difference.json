@@ -1,0 +1,185 @@
+{
+  "version": 2,
+  "id": "s2-4-difference",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "整数"
+  },
+  "title": "同一差额",
+  "encyclopedia": {
+    "title": "整数减法",
+    "formula": "b = a - b + b",
+    "definition": "有了负数，a 减 b 可以统一表达为加上 b 的相反数。 整数减法没有截断，扣除再加回在所有整数上都成立。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Int)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Int.sub_eq_add_neg",
+          "type": "a - b = a + -b",
+          "role": "constant",
+          "label": "减法定义"
+        },
+        {
+          "id": "s1",
+          "term": "Int.add_comm a (-b)",
+          "type": "a + -b = -b + a",
+          "role": "constant",
+          "label": "交换加数"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "-b + a = a - b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "symm",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "symm"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明两种记账方式等价。",
+      "hints": [
+        "把支出看成带符号的变化量。",
+        "比较两式共有的和。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "整数减法",
+      "intro": "有了负数，a 减 b 可以统一表达为加上 b 的相反数。",
+      "example": "-b + a = a - b",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "3 − 5 = −2",
+            "description": "整数减法"
+          }
+        ],
+        "links": [],
+        "caption": "借助负数，差也可以记录方向。"
+      }
+    },
+    {
+      "context": "(a b c : Int)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Int.sub_add_cancel a b",
+          "type": "a - b + b = a",
+          "role": "constant",
+          "label": "加回减数"
+        },
+        {
+          "id": "s1",
+          "term": "e",
+          "type": "a - b = c",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "c + b = a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明差加上减数等于被减数。",
+      "hints": [
+        "c 记录的是哪两个量的差？",
+        "给一段算式取名，等式仍然成立。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "整数减法",
+      "intro": "",
+      "example": "c + b = a",
+      "outro": "整数减法没有截断，扣除再加回在所有整数上都成立。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "整数减法",
+            "description": "整数"
+          }
+        ],
+        "links": [],
+        "caption": "c + b = a"
+      }
+    }
+  ],
+  "requires": [
+    "s2-4-inverse"
+  ],
+  "teaches": []
+}

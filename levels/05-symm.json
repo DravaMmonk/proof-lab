@@ -1,0 +1,158 @@
+{
+  "version": 2,
+  "id": "05-symm",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "等式与代换"
+  },
+  "title": "证明对称性",
+  "encyclopedia": {
+    "title": "相等的对称性",
+    "formula": "x = y → y = x",
+    "definition": "关系的对称性是指关系在交换两个参数后仍成立。相等的对称性可以由自反性和等式消去推导。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "小林给自己寄了一张明信片，寄件人和收件人是同一个人。如果小林还有一个笔名，可以只把寄件人一栏改成笔名，收件人一栏照旧。",
+      "objective": "证明等式交换两端后仍成立。",
+      "example": "同一对象可以在一句话里担任不同角色。",
+      "context": "(A : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "x",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "y",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "h",
+          "type": "x = y",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "y = x"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "a",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "b",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "h",
+              "type": "a = b",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "b = a"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "refl",
+            "id": "p0"
+          },
+          {
+            "kind": "subst",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s2",
+          "p1.1": "p0",
+          "t0.0": "p1"
+        },
+        "pos": {},
+        "uid": 2
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "从一个两端相同的等式出发，目标只差几处？",
+        "选中代换元件后，可以指定相同符号中哪些位置发生改变。"
+      ],
+      "outro": "一个关系具有自反性，并不保证它具有对称性。这里还用到了相等所特有的代换能力。",
+      "introHeading": "同一符号的两次出现",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "R a a",
+            "description": "两个位置"
+          },
+          {
+            "icon": "prop",
+            "label": "R b a",
+            "description": "只改第一处"
+          },
+          {
+            "icon": "prop",
+            "label": "R a b",
+            "description": "只改第二处"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "同一对象可以在一句话里担任不同角色。"
+      }
+    }
+  ],
+  "teaches": [],
+  "proves": [
+    "symm"
+  ],
+  "requires": [
+    "05-subst"
+  ]
+}

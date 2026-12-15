@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "id": "s2-2-assoc",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "三站路程",
+  "encyclopedia": {
+    "title": "加法结合律",
+    "formula": "a + b + c = a + (c + b)",
+    "definition": "括号决定先合并哪两段。结合律只改变分组，交换律才改变顺序。 合用两条规律，可以在保留公共前缀的同时重排后面的项。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Nat.add_assoc a b c",
+          "type": "a + b + c = a + (b + c)",
+          "role": "constant",
+          "label": "结合律"
+        },
+        {
+          "id": "s1",
+          "term": "q_s2_2_total_1_0_0 b c",
+          "type": "b + c = c + b",
+          "role": "constant",
+          "label": "交换律"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a + b + c = a + (c + b)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "symm",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明保留首段时后两段可互换。",
+      "hints": [
+        "把括号当成一段路，看看两条路程等式在哪里相遇。",
+        "只有结合律右端含有连续的 b + c，可以在这里代换。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "加法结合律",
+      "intro": "括号决定先合并哪两段。结合律只改变分组，交换律才改变顺序。",
+      "example": "a + b + c = a + (c + b)",
+      "outro": "合用两条规律，可以在保留公共前缀的同时重排后面的项。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "加法结合律",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "a + b + c = a + (c + b)"
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-total"
+  ],
+  "teaches": []
+}

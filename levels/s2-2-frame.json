@@ -1,0 +1,186 @@
+{
+  "version": 2,
+  "id": "s2-2-frame",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "同一张图纸",
+  "encyclopedia": {
+    "title": "复合表达式与等量代换",
+    "formula": "(a + b) * (c + d) = (x + b) * (c + y)",
+    "definition": "一块矩形的长和宽都由两段拼成。两份图纸采用不同的标注，边长却可以逐段比较。 可以在面积表达式里逐个替换，也可以分别证明长宽相等，再合并结论。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c d x y : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a = x",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "y = d",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "(a + b) * (c + d)",
+          "type": "Nat",
+          "role": "constant",
+          "label": "原面积"
+        },
+        {
+          "id": "s3",
+          "term": "b",
+          "type": "Nat",
+          "role": "constant",
+          "label": "b"
+        },
+        {
+          "id": "s4",
+          "term": "c",
+          "type": "Nat",
+          "role": "constant",
+          "label": "c"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(a + b) * (c + d) = (x + b) * (c + y)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "refl",
+          "symm",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "subst",
+            "positions": [
+              1
+            ]
+          },
+          {
+            "id": "p3",
+            "kind": "refl"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p0.0": "p1",
+          "p2.0": "s0",
+          "p3.0": "s2",
+          "p2.1": "p3",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明两张图纸的面积相同。",
+      "hints": [
+        "宽度上的标注从哪一端读起？",
+        "从原面积的自反等式出发。只改右侧的两个标注。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "复合表达式与等量代换",
+      "intro": "一块矩形的长和宽都由两段拼成。两份图纸采用不同的标注，边长却可以逐段比较。",
+      "example": "(a + b) * (c + d) = (x + b) * (c + y)",
+      "outro": "可以在面积表达式里逐个替换，也可以分别证明长宽相等，再合并结论。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "复合表达式与等量代换",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "(a + b) * (c + d) = (x + b) * (c + y)"
+      },
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "mulEq"
+          },
+          {
+            "id": "p1",
+            "kind": "addEq"
+          },
+          {
+            "id": "p2",
+            "kind": "refl"
+          },
+          {
+            "id": "p3",
+            "kind": "addEq"
+          },
+          {
+            "id": "p4",
+            "kind": "refl"
+          },
+          {
+            "id": "p5",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p2.0": "s3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p4.0": "s4",
+          "p3.0": "p4",
+          "p5.0": "s1",
+          "p3.1": "p5",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-pow"
+  ],
+  "teaches": [],
+  "optional": true
+}

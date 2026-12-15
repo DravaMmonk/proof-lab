@@ -1,0 +1,184 @@
+{
+  "version": 2,
+  "id": "s2-6-strong",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "高级归纳"
+  },
+  "title": "整段过去",
+  "encyclopedia": {
+    "title": "强归纳法",
+    "formula": "P m",
+    "definition": "普通归纳给出前一项的证据。强归纳在第 n 步允许使用所有 m < n 的证据，零处这份条件没有实例。 归纳假设覆盖的范围扩大了，严格小于的要求仍然排除了循环论证。"
+  },
+  "tasks": [
+    {
+      "context": "(P : Nat → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "step",
+          "type": "∀ n : Nat, (∀ m : Nat, m < n → P m) → P n",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ n : Nat, P n"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [
+          "strong"
+        ],
+        "recommended": [
+          "strong"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "strong"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明性质 P 对所有自然数成立。",
+      "hints": [
+        "归纳步骤能看到几项过去的证据？",
+        "这个步骤接收全部较小情形。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "强归纳法",
+      "intro": "普通归纳给出前一项的证据。强归纳在第 n 步允许使用所有 m < n 的证据，零处这份条件没有实例。",
+      "example": "∀ n : Nat, P n",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "P 0, P 1, …, P (n − 1)",
+            "description": "强归纳法"
+          }
+        ],
+        "links": [],
+        "caption": "当 n 大于零时，可以使用它之前的所有情形。"
+      }
+    },
+    {
+      "context": "(P : Nat → Prop) (m n : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "hist",
+          "type": "∀ j : Nat, j < n → P j",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "m",
+          "type": "Nat",
+          "role": "constant",
+          "label": "较小索引"
+        },
+        {
+          "id": "s2",
+          "term": "h",
+          "type": "m < n",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P m"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p0.1": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "从已知范围内取得指定情形的证据。",
+      "hints": [
+        "选择一个索引之后，还有什么条件？",
+        "把索引和严格不等式分开交给历史规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "强归纳法",
+      "intro": "",
+      "example": "P m",
+      "outro": "归纳假设覆盖的范围扩大了，严格小于的要求仍然排除了循环论证。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "强归纳法",
+            "description": "高级归纳"
+          }
+        ],
+        "links": [],
+        "caption": "P m"
+      }
+    }
+  ],
+  "requires": [
+    "s2-3-min"
+  ],
+  "teaches": []
+}

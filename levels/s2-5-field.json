@@ -1,0 +1,233 @@
+{
+  "version": 2,
+  "id": "s2-5-field",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "有理数"
+  },
+  "title": "有理数域",
+  "encyclopedia": {
+    "title": "域的公理",
+    "formula": "Q.FieldLaws",
+    "definition": "域把两种运算和相互配合的规律放在一起。Q.AddLaws 与 Q.MulLaws 包含交换、结合与单位元律，前者还含加法逆元。Q.Distrib 表示乘法对加法的分配律。 这里用已有的规范分数运算构造域公理的证明。乘法逆元只要求对非零元素存在，零与一必须不同。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Q.ratAdd",
+          "type": "Q.AddLaws",
+          "role": "constant",
+          "label": "加法规律"
+        },
+        {
+          "id": "s1",
+          "term": "Q.ratMul",
+          "type": "Q.MulLaws",
+          "role": "constant",
+          "label": "乘法规律"
+        },
+        {
+          "id": "s2",
+          "term": "Rat.mul_add",
+          "type": "Q.Distrib",
+          "role": "constant",
+          "label": "分配律"
+        },
+        {
+          "id": "s3",
+          "term": "Q.pack",
+          "type": "Q.AddLaws ∧ (Q.MulLaws ∧ Q.Distrib) → Q.RingLaws",
+          "role": "constant",
+          "label": "环的定义"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.RingLaws"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "pair"
+          }
+        ],
+        "links": {
+          "p0.0": "s3",
+          "p1.0": "s0",
+          "p2.0": "s1",
+          "p2.1": "s2",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "构造有理数的交换环结构证明。",
+      "hints": [
+        "哪条性质同时涉及两种运算？",
+        "注意合取内部的分组。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "域的公理",
+      "intro": "域把两种运算和相互配合的规律放在一起。Q.AddLaws 与 Q.MulLaws 包含交换、结合与单位元律，前者还含加法逆元。Q.Distrib 表示乘法对加法的分配律。",
+      "example": "Q.RingLaws",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "域的公理",
+            "description": "有理数"
+          }
+        ],
+        "links": [],
+        "caption": "Q.RingLaws"
+      }
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "q_s2_5_field_1_0_0",
+          "type": "Q.RingLaws",
+          "role": "constant",
+          "label": "已证环结构"
+        },
+        {
+          "id": "s1",
+          "term": "q_s2_5_inverse_1_0_0",
+          "type": "Q.Inverses",
+          "role": "constant",
+          "label": "已证左逆元律"
+        },
+        {
+          "id": "s2",
+          "term": "Q.distinct",
+          "type": "(0 : Rat) ≠ 1",
+          "role": "constant",
+          "label": "非平凡性"
+        },
+        {
+          "id": "s3",
+          "term": "Q.makeField",
+          "type": "Q.RingLaws → Q.Inverses → ((0 : Rat) ≠ 1) → Q.FieldLaws",
+          "role": "constant",
+          "label": "域的构造"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.FieldLaws"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p0.1": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "构造有理数域的公理证明。",
+      "hints": [
+        "环结构还欠缺哪些要求？",
+        "逐个检查域构造器需要的三份证据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "域的公理",
+      "intro": "",
+      "example": "Q.FieldLaws",
+      "outro": "这里用已有的规范分数运算构造域公理的证明。乘法逆元只要求对非零元素存在，零与一必须不同。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "域的公理",
+            "description": "有理数"
+          }
+        ],
+        "links": [],
+        "caption": "Q.FieldLaws"
+      }
+    }
+  ],
+  "requires": [
+    "s2-5-sum"
+  ],
+  "teaches": []
+}

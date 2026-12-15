@@ -1,0 +1,113 @@
+{
+  "version": 2,
+  "id": "s2-6-list",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "高级归纳"
+  },
+  "title": "剥去表头",
+  "encyclopedia": {
+    "title": "结构归纳",
+    "formula": "∀ xs : List A, P xs",
+    "definition": "列表由空表和添加表头两种构造得到。Q.ConsStep P 表示对任意表头与表尾，若尾部满足 P，整个列表也满足 P。 结构归纳沿数据的构造方式展开。树的节点有多个子树时，归纳假设也会相应增加。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type) (P : List A → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "s",
+          "type": "Q.ConsStep P",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "e",
+          "type": "P []",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "Q.lists P",
+          "type": "P [] → Q.ConsStep P → ∀ xs : List A, P xs",
+          "role": "constant",
+          "label": "列表归纳"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ xs : List A, P xs"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明所有有限列表都具有性质 P。",
+      "hints": [
+        "空表没有可以剥去的表头。",
+        "先处理最短的列表，再处理新增表头。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "结构归纳",
+      "intro": "列表由空表和添加表头两种构造得到。Q.ConsStep P 表示对任意表头与表尾，若尾部满足 P，整个列表也满足 P。",
+      "example": "∀ xs : List A, P xs",
+      "outro": "结构归纳沿数据的构造方式展开。树的节点有多个子树时，归纳假设也会相应增加。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "结构归纳",
+            "description": "高级归纳"
+          }
+        ],
+        "links": [],
+        "caption": "∀ xs : List A, P xs"
+      }
+    }
+  ],
+  "requires": [
+    "s2-6-strong"
+  ],
+  "teaches": []
+}

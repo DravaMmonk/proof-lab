@@ -1,0 +1,133 @@
+{
+  "version": 2,
+  "id": "03-03",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "命题逻辑"
+  },
+  "title": "交换合取",
+  "encyclopedia": {
+    "title": "合取交换律",
+    "formula": "(P ∧ Q) ↔ (Q ∧ P)",
+    "definition": "合取的两个分量可以交换而保持逻辑等价。双向蕴含的两个方向分别由投影和重新配对构造。逻辑等价不要求两个表达式在语法上相同。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "给一箱积木贴标签时，“红且圆”和“圆且红”表达相同的筛选条件。形式语言还会记录书写顺序，因此含义相同的两种描述，写出来可以是不同的表达式。",
+      "objective": "证明交换合取两侧后，合取仍然成立。",
+      "example": "两种描述选出了完全相同的一组物体。",
+      "context": "(P Q : Prop)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P ∧ Q → Q ∧ P"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "A ∧ B → B ∧ A"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "left",
+          "right",
+          "pair",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "left",
+            "id": "p0"
+          },
+          {
+            "kind": "right",
+            "id": "p1"
+          },
+          {
+            "kind": "pair",
+            "id": "p2"
+          },
+          {
+            "kind": "bind",
+            "id": "p3"
+          }
+        ],
+        "links": {
+          "p0.0": "l3",
+          "p1.0": "l3",
+          "p2.0": "p1",
+          "p2.1": "p0",
+          "p3.0": "p2",
+          "t0.0": "p3"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "把抽象接到目标后，紫色卡片就是可以使用的合取证据。先拆开合取，再按相反顺序合并。",
+        "将「取右」的输出作为左证据，将「取左」的输出作为右证据。把合取引入的结果接入抽象元件。"
+      ],
+      "outro": "逻辑等价要求两个方向的蕴含都成立。合取交换律的两个方向形式相同，只需互换命题的名字。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "红且圆",
+            "description": "描述甲"
+          },
+          {
+            "icon": "prop",
+            "label": "↔",
+            "description": "逻辑等价"
+          },
+          {
+            "icon": "prop",
+            "label": "圆且红",
+            "description": "描述乙"
+          }
+        ],
+        "links": [
+          "",
+          ""
+        ],
+        "caption": "两种描述选出了完全相同的一组物体。"
+      },
+      "introHeading": "顺序与含义"
+    }
+  ],
+  "requires": [
+    "03-02"
+  ],
+  "teaches": [],
+  "proves": [
+    "andSwap"
+  ],
+  "optional": true
+}

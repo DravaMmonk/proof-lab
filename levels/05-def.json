@@ -1,0 +1,222 @@
+{
+  "version": 2,
+  "id": "05-def",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "等式与代换"
+  },
+  "title": "算出来的相同",
+  "encyclopedia": {
+    "title": "定义等价",
+    "formula": "id x ≡ x",
+    "definition": "恒等函数满足 id x 按定义计算为 x。画布保留原目标，检查时会展开这个基本定义。 可以计算到同一形式的表达式能直接使用自反性。一般的命题等式则需要证据。"
+  },
+  "tasks": [
+    {
+      "context": "(A B : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "id a = a"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D E : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "d",
+              "type": "D",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "id d = d"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "refl"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明目标等式。",
+      "hints": [
+        "先在心里计算左端。",
+        "计算后两边都是给定对象。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "定义等价",
+      "intro": "恒等函数满足 id x 按定义计算为 x。画布保留原目标，检查时会展开这个基本定义。",
+      "example": "id x ≡ x",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "定义等价",
+            "description": "等式与代换"
+          }
+        ],
+        "links": [],
+        "caption": "id x ≡ x"
+      }
+    },
+    {
+      "context": "(A B : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "b",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "h",
+          "type": "a = b",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "id b = a"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D E : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "d",
+              "type": "D",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "e",
+              "type": "D",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "h",
+              "type": "d = e",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "id e = d"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明两个表达式相等。",
+      "hints": [
+        "计算后还剩哪两个对象？",
+        "把已知等式反向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "定义等价",
+      "intro": "",
+      "example": "id x ≡ x",
+      "outro": "可以计算到同一形式的表达式能直接使用自反性。一般的命题等式则需要证据。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "定义等价",
+            "description": "等式与代换"
+          }
+        ],
+        "links": [],
+        "caption": "id x ≡ x"
+      }
+    }
+  ],
+  "requires": [
+    "05-congr"
+  ],
+  "teaches": []
+}

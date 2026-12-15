@@ -1,0 +1,205 @@
+{
+  "version": 2,
+  "id": "03-false",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "命题逻辑"
+  },
+  "title": "不可能的前提",
+  "encyclopedia": {
+    "title": "真与假",
+    "formula": "True.intro ∶ True",
+    "definition": "True 有一个标准证明。False 没有构造器。把一个条件作为假设，只是在讨论它成立时会怎样。 从 False 可以推出任何命题，称为爆炸原理。一个从 False 出发的函数本身并不证明 False。"
+  },
+  "tasks": [
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "True.intro",
+          "type": "True",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "h",
+          "type": "P",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P ∧ True"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "True.intro",
+              "type": "True",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "h",
+              "type": "U",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "U ∧ True"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明两个条件同时成立。",
+      "hints": [
+        "True 的证据已经给出。",
+        "使用合取引入，注意顺序。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "真与假",
+      "intro": "True 有一个标准证明。False 没有构造器。把一个条件作为假设，只是在讨论它成立时会怎样。",
+      "example": "True.intro ∶ True",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "真与假",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "True.intro ∶ True"
+      }
+    },
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "False → P"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "False → U"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "absurd"
+        ],
+        "recommended": [
+          "bind",
+          "absurd"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "absurd"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明给定条件句。",
+      "hints": [
+        "假消去需要真正的矛盾证据。",
+        "在假设下对 False 使用假消去。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "真与假",
+      "intro": "",
+      "example": "True.intro ∶ True",
+      "outro": "从 False 可以推出任何命题，称为爆炸原理。一个从 False 出发的函数本身并不证明 False。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "真与假",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "True.intro ∶ True"
+      }
+    }
+  ],
+  "requires": [
+    "03-cases"
+  ],
+  "teaches": []
+}

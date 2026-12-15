@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "id": "s2-5-inverse",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "有理数"
+  },
+  "title": "非零的条件",
+  "encyclopedia": {
+    "title": "乘法逆元",
+    "formula": "a ≠ 0 → a⁻¹ * a = 1",
+    "definition": "有理数 a 的倒数记为 a⁻¹。只有非零的数才有乘法逆元。 乘法交换律把右逆元变成左逆元。零的例外不能用记号约定消除。"
+  },
+  "tasks": [
+    {
+      "context": "(a : Rat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Rat.mul_inv_cancel a",
+          "type": "a ≠ 0 → a * a⁻¹ = 1",
+          "role": "constant",
+          "label": "右逆元"
+        },
+        {
+          "id": "s1",
+          "term": "Rat.mul_comm (a⁻¹) a",
+          "type": "a⁻¹ * a = a * a⁻¹",
+          "role": "constant",
+          "label": "交换律"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a ≠ 0 → a⁻¹ * a = 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "trans",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p2.0": "s0",
+          "p2.1": "l0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明非零有理数的左逆元律。",
+      "hints": [
+        "为什么结论带有前提？",
+        "保留非零假设，把乘法顺序调整到规则需要的方向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "乘法逆元",
+      "intro": "有理数 a 的倒数记为 a⁻¹。只有非零的数才有乘法逆元。",
+      "example": "a ≠ 0 → a⁻¹ * a = 1",
+      "outro": "乘法交换律把右逆元变成左逆元。零的例外不能用记号约定消除。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "乘法逆元",
+            "description": "有理数"
+          }
+        ],
+        "links": [],
+        "caption": "a ≠ 0 → a⁻¹ * a = 1"
+      }
+    }
+  ],
+  "requires": [
+    "s2-5-fraction"
+  ],
+  "teaches": []
+}

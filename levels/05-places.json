@@ -1,0 +1,243 @@
+{
+  "version": 2,
+  "id": "05-places",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "等式与代换"
+  },
+  "title": "只换一处",
+  "encyclopedia": {
+    "title": "代换的作用位置",
+    "formula": "x = y → R x x → R y x",
+    "definition": "同一个名字可以在一句话里扮演不同角色。R x y 可以表示“x 给 y 写过信”。将寄件人换一个称呼，不要求收件人的写法也改变。 等式可以只改写选定位置。接线提供完整目标时，代换位置也能由目标确定。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type) (R : A → A → Prop) (x y : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "e",
+          "type": "x = y",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "h",
+          "type": "R x x",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "R y x"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type) (W : D → D → Prop) (u v : D)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "e",
+              "type": "u = v",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "h",
+              "type": "W u u",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "W v u"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl",
+          "subst",
+          "symm",
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明关系对指定的两个对象成立。",
+      "hints": [
+        "两个位置的原值相同，目标中还相同吗？",
+        "比较关系的第一个位置。先接出目标，也能给出需要保留的位置。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "代换的作用位置",
+      "intro": "同一个名字可以在一句话里扮演不同角色。R x y 可以表示“x 给 y 写过信”。将寄件人换一个称呼，不要求收件人的写法也改变。",
+      "example": "x = y → R x x → R y x",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "代换的作用位置",
+            "description": "等式与代换"
+          }
+        ],
+        "links": [],
+        "caption": "x = y → R x x → R y x"
+      }
+    },
+    {
+      "context": "(A : Type) (R : A → A → Prop) (x y : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "e",
+          "type": "x = y",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "h",
+          "type": "R x x",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "R x y ∧ R y x"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type) (W : D → D → Prop) (u v : D)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "e",
+              "type": "u = v",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "h",
+              "type": "W u u",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "W u v ∧ W v u"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl",
+          "subst",
+          "symm",
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p2.0": "s0",
+          "p2.1": "s1",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明关系的两个方向都成立。",
+      "hints": [
+        "同一条已知事实可以支撑两种读法。",
+        "两份结论中各有一处保留了原名。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "代换的作用位置",
+      "intro": "",
+      "example": "x = y → R x x → R y x",
+      "outro": "等式可以只改写选定位置。接线提供完整目标时，代换位置也能由目标确定。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "代换的作用位置",
+            "description": "等式与代换"
+          }
+        ],
+        "links": [],
+        "caption": "x = y → R x x → R y x"
+      }
+    }
+  ],
+  "requires": [
+    "05-def"
+  ],
+  "teaches": [],
+  "optional": true
+}

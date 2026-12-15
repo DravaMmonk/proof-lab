@@ -1,0 +1,132 @@
+{
+  "version": 2,
+  "id": "03-05",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "命题逻辑"
+  },
+  "title": "从合取到析取",
+  "encyclopedia": {
+    "title": "引入与消去",
+    "formula": "P ∧ Q → Q ∨ R",
+    "definition": "自然演绎中的引入规则说明如何构造某个逻辑联结词的证明，消去规则说明如何使用已有证明。一个推导可以连续使用不同联结词的规则。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "“满 18 岁且有学生证”与“满 18 岁或有学生证”看起来只差一个字，适用的人群却很不同。逻辑里，加强条件后，满足条件的情形只会减少或保持不变。",
+      "objective": "证明目标析取命题。",
+      "example": "同样两个条件，可以写出宽严不同的规定。",
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "P ∧ Q",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q ∨ R"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B C : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "A ∧ B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "B ∨ C"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "inl",
+          "inr",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "right",
+            "id": "p0"
+          },
+          {
+            "kind": "inl",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "找出同时出现在已知合取和目标析取中的命题。",
+        "用「取右」得到共有命题的证明，再用「左引入」构造析取。"
+      ],
+      "outro": "如果 A 蕴含 B，通常称 A 至少与 B 一样强。若 B 也蕴含 A，就称它们逻辑等价。百科「引入与消去」介绍了描述这些关系的证明规则。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "满18岁",
+            "description": "条件甲"
+          },
+          {
+            "icon": "prop",
+            "label": "有学生证",
+            "description": "条件乙"
+          },
+          {
+            "icon": "prop",
+            "label": "入场资格",
+            "description": "规定"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "同样两个条件，可以写出宽严不同的规定。"
+      },
+      "introHeading": "条件的强弱"
+    }
+  ],
+  "requires": [
+    "03-04"
+  ],
+  "teaches": []
+}

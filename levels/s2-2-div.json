@@ -1,0 +1,126 @@
+{
+  "version": 2,
+  "id": "s2-2-div",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "零的陷阱",
+  "encyclopedia": {
+    "title": "乘法消去的前提",
+    "formula": "b = c",
+    "definition": "乘以零会抹去全部信息。非零自然数则保留输入之间的区别。 怎样的运算可以被撤销，取决于它是否把不同输入合并了。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "0 < a ∧ a * c = a * b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Nat.mul_left_cancel",
+          "type": "0 < a → a * b = a * c → b = c",
+          "role": "constant",
+          "label": "左乘消去"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "b = c"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "left",
+          "symm",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "left"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p2.0": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p4.0": "s0",
+          "p3.0": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "证明两个因子相等。",
+      "hints": [
+        "前提包含两种证据。",
+        "比较乘积等式的方向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "乘法消去的前提",
+      "intro": "乘以零会抹去全部信息。非零自然数则保留输入之间的区别。",
+      "example": "b = c",
+      "outro": "怎样的运算可以被撤销，取决于它是否把不同输入合并了。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "乘法消去的前提",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "b = c"
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-pow"
+  ],
+  "teaches": [],
+  "optional": true
+}

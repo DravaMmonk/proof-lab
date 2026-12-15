@@ -1,0 +1,162 @@
+{
+  "version": 2,
+  "id": "02-06",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "共享的前提",
+  "encyclopedia": {
+    "title": "收缩规则",
+    "formula": "(P → P → R) → P → R",
+    "definition": "收缩规则允许将对同一命题的多次假设合并成一次。在通常的直觉主义逻辑中，同一假设可以被多次引用，对应于同一个变量在项中多次出现。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "几何证明里，一旦已知某个图形是正方形，它在整段论证中都保持这个身份。普通逻辑把前提视为在当前范围内持续有效的信息。",
+      "objective": "证明两条规则共同支持的结论。",
+      "example": "同一个事实可以支持不同的结论。",
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "P → Q → R",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "hp",
+          "type": "P",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "g",
+          "type": "P → Q",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "R"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B C : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "k",
+              "type": "A → B → C",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "ha",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "j",
+              "type": "A → B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "C"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          },
+          {
+            "kind": "app",
+            "id": "p1"
+          },
+          {
+            "kind": "app",
+            "id": "p2"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "p1.0": "s2",
+          "p1.1": "s1",
+          "p2.0": "p0",
+          "p2.1": "p1",
+          "t0.0": "p2"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "parallel"
+      },
+      "hints": [
+        "一条规则需要两份证据，另一条能补齐其中一份。",
+        "将前提证据分别交给两条规则，再把所得的函数应用于另一条分支得到的证据。"
+      ],
+      "outro": "普通逻辑允许重复使用一个前提，这与百科中的「收缩规则」有关。线性逻辑还会追踪前提的使用次数，适合描述会被消耗的资源。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "是正方形",
+            "description": "已知事实"
+          },
+          {
+            "icon": "prop",
+            "label": "四边相等",
+            "description": "性质之一"
+          },
+          {
+            "icon": "prop",
+            "label": "四角相等",
+            "description": "性质之二"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "同一个事实可以支持不同的结论。"
+      },
+      "introHeading": "前提的有效范围"
+    }
+  ],
+  "requires": [
+    "02-05"
+  ],
+  "teaches": [],
+  "optional": true
+}

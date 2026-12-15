@@ -1,0 +1,123 @@
+{
+  "version": 2,
+  "id": "s2-1-recur",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "自然数"
+  },
+  "title": "计数器",
+  "encyclopedia": {
+    "title": "递归的计算规则",
+    "formula": "Nat.pred (n + 1) = n",
+    "definition": "递归函数在零给出初值，在后继处使用上一次的结果。两条计算规则会在不同输入上生效。 一个定义给出无限多次计算的共同规则。用归纳可以证明这些结果的共同性质。"
+  },
+  "tasks": [
+    {
+      "context": "(n : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Nat.succ_eq_add_one n",
+          "type": "Nat.succ n = n + 1",
+          "role": "constant",
+          "label": "后继记法"
+        },
+        {
+          "id": "s1",
+          "term": "Nat.add_one n",
+          "type": "n + 1 = Nat.succ n",
+          "role": "constant",
+          "label": "加一计算"
+        },
+        {
+          "id": "s2",
+          "term": "Nat.pred_succ n",
+          "type": "Nat.pred (Nat.succ n) = n",
+          "role": "constant",
+          "label": "前驱计算"
+        },
+        {
+          "id": "s3",
+          "term": "Nat.pred",
+          "type": "Nat → Nat",
+          "role": "constant",
+          "label": "前驱函数"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat.pred (n + 1) = n"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "congr"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "congr"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p0.1": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明计数一次再回退得到原数。",
+      "hints": [
+        "先把加一和后继联系起来。",
+        "在等式两端取前驱。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "递归的计算规则",
+      "intro": "递归函数在零给出初值，在后继处使用上一次的结果。两条计算规则会在不同输入上生效。",
+      "example": "Nat.pred (n + 1) = n",
+      "outro": "一个定义给出无限多次计算的共同规则。用归纳可以证明这些结果的共同性质。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "递归的计算规则",
+            "description": "自然数"
+          }
+        ],
+        "links": [],
+        "caption": "Nat.pred (n + 1) = n"
+      }
+    }
+  ],
+  "requires": [
+    "s2-1-inj"
+  ],
+  "teaches": []
+}

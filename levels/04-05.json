@@ -1,0 +1,143 @@
+{
+  "version": 2,
+  "id": "04-05",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "等式与代换"
+  },
+  "title": "连接两条等式",
+  "encyclopedia": {
+    "title": "等式传递性",
+    "formula": "Eq.trans h k : x = z",
+    "definition": "若 h : x = y 且 k : y = z，则传递性给出 x = z。两条等式共享的中间项必须在类型检查时能够匹配。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "“比……高”和“与……相邻”都是两个对象之间的关系。如果小林比小周高，小周比小吴高，那么小林一定比小吴高。相邻关系却没有这样的保证。这一区别叫作传递性。",
+      "objective": "证明目标等式成立。",
+      "example": "甲乙相邻、乙丙相邻，甲丙未必相邻。",
+      "context": "(x y z : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "x = y",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "z = y",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "x = z"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(a b c : Bool)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "a = b",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "k",
+              "type": "c = b",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "a = c"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "symm",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "symm",
+            "id": "p0"
+          },
+          {
+            "kind": "trans",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s0",
+          "p1.1": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "两条等式的右端相同。要使用传递性，第一条的右端应当等于第二条的左端。",
+        "用「对称性」反转第二条等式，再将第一条等式和反转后的等式依次交给「传递性」。"
+      ],
+      "outro": "同时具有自反性、对称性和传递性的关系称为等价关系。例如，两个整数除以 3 的余数相同，就是一种等价关系。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "甲站",
+            "description": "地点"
+          },
+          {
+            "icon": "prop",
+            "label": "乙站",
+            "description": "地点"
+          },
+          {
+            "icon": "prop",
+            "label": "丙站",
+            "description": "地点"
+          }
+        ],
+        "links": [
+          "—",
+          "—"
+        ],
+        "caption": "甲乙相邻、乙丙相邻，甲丙未必相邻。"
+      },
+      "introHeading": "关系能传递多远"
+    }
+  ],
+  "requires": [
+    "05-trans"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,139 @@
+{
+  "version": 2,
+  "id": "05-subst",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "等式与代换"
+  },
+  "title": "等量代换",
+  "encyclopedia": {
+    "title": "等式消去与代换",
+    "formula": "x = y → P x → P y",
+    "definition": "等式消去允许沿着等式迁移证据。P 是一个命题族，规定表达式中哪些位置随参数改变。游戏使用不依赖等式证明本身的情形。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "如果甲和乙指的是同一本书，“甲有插图”就能改写为“乙有插图”。等号允许我们在一条已经成立的陈述中，把一个对象换成与它相等的对象。",
+      "objective": "证明目标对象具有指定性质。",
+      "example": "同一性质可以用两个名字来表述。",
+      "context": "(A : Type) (x y : A) (P : A → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "x = y",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "u",
+          "type": "P x",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P y"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A : Type) (a b : A) (S : A → Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "a = b",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "u",
+              "type": "S a",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "S b"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [
+          "subst"
+        ],
+        "recommended": [
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "subst",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "pos": {},
+        "uid": 1
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "比较两条性质中变化的位置。",
+        "等量代换的左端接等式，右端接原性质的证明。"
+      ],
+      "outro": "相等的对象可以在同一性质中互换。一个对象出现多次时，也可以只换其中一处。选中代换元件后，「替换位置」会列出可选的位置。",
+      "introHeading": "同一对象的不同名字",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "P x",
+            "description": "已有性质"
+          },
+          {
+            "icon": "subst",
+            "label": "x = y",
+            "description": "相等的证据"
+          },
+          {
+            "icon": "prop",
+            "label": "P y",
+            "description": "同一性质"
+          }
+        ],
+        "links": [
+          "",
+          ""
+        ],
+        "caption": "同一性质可以用两个名字来表述。"
+      }
+    }
+  ],
+  "teaches": [],
+  "requires": [
+    "04-none"
+  ]
+}

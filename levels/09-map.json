@@ -1,0 +1,110 @@
+{
+  "version": 2,
+  "id": "09-map",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 9,
+    "title": "基础集合与关系"
+  },
+  "title": "找得到原像",
+  "encyclopedia": {
+    "title": "满射与双射",
+    "formula": "∀ y, ∃ x, f x = y",
+    "definition": "每个输出都有原像的函数称为满射。兼具单射和满射的函数叫作双射。 恒等函数已经在第六章被证明是单射。现在它也有了满射证明。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ y : A, ∃ x : A, id x = y"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ v : D, ∃ u : D, id u = v"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "witness",
+          "refl"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "witness"
+          },
+          {
+            "id": "p2",
+            "kind": "refl"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p2.0": "l0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明恒等函数是满射。",
+      "hints": [
+        "计算恒等函数后，还需要怎样的输入？",
+        "把任取的输出作为见证，使用自反性。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "满射与双射",
+      "intro": "每个输出都有原像的函数称为满射。兼具单射和满射的函数叫作双射。",
+      "example": "∀ y, ∃ x, f x = y",
+      "outro": "恒等函数已经在第六章被证明是单射。现在它也有了满射证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "满射与双射",
+            "description": "基础集合与关系"
+          }
+        ],
+        "links": [],
+        "caption": "∀ y, ∃ x, f x = y"
+      }
+    }
+  ],
+  "requires": [
+    "09-meet"
+  ],
+  "teaches": []
+}

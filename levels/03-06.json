@@ -1,0 +1,130 @@
+{
+  "version": 2,
+  "id": "03-06",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "命题逻辑"
+  },
+  "title": "事实与规则",
+  "encyclopedia": {
+    "title": "蕴含引入",
+    "formula": "fun (h : P) => t",
+    "definition": "若在假设 h : P 下可推出 t : Q，则解除该假设后可推出 P → Q。对应的证明项是函数抽象，原来的假设成为函数的绑定参数。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "“小林有车票”和“持票人可以入场”是两种不同的陈述。前者描述一个事实，后者规定一个条件。因为条件句本身也是命题，它也可以出现在更大的逻辑表达式里。",
+      "objective": "证明给定的前提和规则共同蕴含结论。",
+      "example": "事实和规则都可以用命题表示。",
+      "context": "(P Q : Prop)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P ∧ (P → Q) → Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Prop)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "A ∧ (A → B) → B"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "left",
+          "right",
+          "app",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "right",
+            "id": "p0"
+          },
+          {
+            "kind": "left",
+            "id": "p1"
+          },
+          {
+            "kind": "app",
+            "id": "p2"
+          },
+          {
+            "kind": "bind",
+            "id": "p3"
+          }
+        ],
+        "links": {
+          "p0.0": "l3",
+          "p1.0": "l3",
+          "p2.0": "p0",
+          "p2.1": "p1",
+          "p3.0": "p2",
+          "t0.0": "p3"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "把抽象接到目标后，紫色卡片就是可以使用的合取证据。合取右侧的规则恰好需要左侧的证据。",
+        "将「取右」的输出接到函数口，「取左」的输出接到参数口，再抽象应用结果。"
+      ],
+      "outro": "括号决定逻辑符号的作用范围。P ∧ (Q → R) 断言两件事同时成立，(P ∧ Q) → R 则是一条带有复合条件的规则。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "有车票",
+            "description": "事实"
+          },
+          {
+            "icon": "prop",
+            "label": "∧",
+            "description": "并且"
+          },
+          {
+            "icon": "prop",
+            "label": "有票可入场",
+            "description": "规则"
+          }
+        ],
+        "links": [
+          "",
+          ""
+        ],
+        "caption": "事实和规则都可以用命题表示。"
+      },
+      "introHeading": "规则也能成为陈述的一部分"
+    }
+  ],
+  "requires": [
+    "03-02"
+  ],
+  "teaches": [],
+  "optional": true
+}

@@ -1,0 +1,163 @@
+{
+  "version": 2,
+  "id": "05-chain",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "等式与代换"
+  },
+  "title": "跨类型的等式链",
+  "encyclopedia": {
+    "title": "等式链与函数",
+    "formula": "congrArg f h : f x = f y",
+    "definition": "函数保等性使得输入类型内的一条等式链可以在输出类型中使用。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "经过验证的证明可以封装成一条规则。以后再遇到相同结构，即使字母和对象的类型都不同，规则仍然适用。",
+      "objective": "证明同一函数在两个指定对象上的取值相等。",
+      "example": "证明可以作为后续证明的输入。",
+      "context": "(A B : Type) (x y z : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "A → B",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "h",
+          "type": "x = y",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "k",
+          "type": "z = y",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "f x = f z"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Type) (a b c : A)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "g",
+              "type": "A → B",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "h",
+              "type": "a = b",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "k",
+              "type": "c = b",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "g a = g c"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "symm",
+          "trans",
+          "congr"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "symm",
+            "id": "p0"
+          },
+          {
+            "kind": "trans",
+            "id": "p1"
+          },
+          {
+            "kind": "congr",
+            "id": "p2"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s1",
+          "p1.1": "p0",
+          "p2.0": "s0",
+          "p2.1": "p1",
+          "t0.0": "p2"
+        },
+        "pos": {},
+        "uid": 3
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "先检查两个等式的公共端点。",
+        "可以先在输入类型中得到首尾相等，再使用函数保等。"
+      ],
+      "outro": "也可以分别把每段等式映到输出类型，再在那里连接。两种证明可以有相同的结论。",
+      "introHeading": "定理也有类型",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "proof",
+            "label": "h : P",
+            "description": "证据"
+          },
+          {
+            "icon": "app",
+            "label": "P → Q",
+            "description": "已证规则"
+          },
+          {
+            "icon": "proof",
+            "label": "Q",
+            "description": "新结论"
+          }
+        ],
+        "links": [
+          "",
+          ""
+        ],
+        "caption": "证明可以作为后续证明的输入。"
+      }
+    }
+  ],
+  "teaches": [],
+  "requires": [
+    "05-congr"
+  ],
+  "optional": true
+}

@@ -1,0 +1,234 @@
+{
+  "version": 2,
+  "id": "s2-6-sqrt",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "高级归纳"
+  },
+  "title": "√2 的无理性",
+  "encyclopedia": {
+    "title": "有理数平方的边界",
+    "formula": "q * q = 2 → False",
+    "definition": "单位正方形的对角线长度满足 x² = 2。Rat 的每个元素都能写成分母为正的规范分数。q.num.natAbs 取分子的绝对值，q.den 取分母。 这里证明了任意有理数 q 都不满足 q² = 2。这正是 √2 的无理性所需的算术结论。正实数平方根的存在性留到实数理论。"
+  },
+  "tasks": [
+    {
+      "context": "(q : Rat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Q.denPos q",
+          "type": "0 < q.den",
+          "role": "constant",
+          "label": "分母为正"
+        },
+        {
+          "id": "s1",
+          "term": "Q.clearDen q",
+          "type": "q * q = 2 → q.num.natAbs * q.num.natAbs = 2 * (q.den * q.den)",
+          "role": "constant",
+          "label": "清除分母"
+        },
+        {
+          "id": "s2",
+          "term": "Q.asRoot q.num.natAbs q.den",
+          "type": "0 < q.den → q.num.natAbs * q.num.natAbs = 2 * (q.den * q.den) → Q.Root q.den",
+          "role": "constant",
+          "label": "候选分母定义"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "q * q = 2 → Q.Root q.den"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "witness",
+          "unpack"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p3.0": "s1",
+          "p3.1": "l0",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明满足方程的有理数拥有候选分母。",
+      "hints": [
+        "分母的正性和平方等式是不同的条件。",
+        "从假设得到自然数等式，再核对候选分母定义。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "有理数平方的边界",
+      "intro": "单位正方形的对角线长度满足 x² = 2。Rat 的每个元素都能写成分母为正的规范分数。q.num.natAbs 取分子的绝对值，q.den 取分母。",
+      "example": "q * q = 2 → Q.Root q.den",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "1² + 1² = 2",
+            "description": "有理数平方的边界"
+          }
+        ],
+        "links": [],
+        "caption": "勾股定理给出了单位正方形对角线的平方。"
+      }
+    },
+    {
+      "context": "(q : Rat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "q.den",
+          "type": "Nat",
+          "role": "constant",
+          "label": "分母"
+        },
+        {
+          "id": "s1",
+          "term": "q_s2_6_sqrt_1_0_0 q",
+          "type": "q * q = 2 → Q.Root q.den",
+          "role": "constant",
+          "label": "已证分母性质"
+        },
+        {
+          "id": "s2",
+          "term": "q_s2_6_min_1_0_0",
+          "type": "(∃ n : Nat, Q.Root n) → False",
+          "role": "constant",
+          "label": "已证无候选分母"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "q * q = 2 → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "witness",
+          "unpack"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "witness"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p2.0": "s0",
+          "p3.0": "s1",
+          "p3.1": "l0",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明任意有理数的平方都不等于二。",
+      "hints": [
+        "一个满足方程的有理数会让哪个集合变成非空？",
+        "同一个分母既是自然数，又有对应的候选资格证明。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "有理数平方的边界",
+      "intro": "",
+      "example": "q * q = 2 → False",
+      "outro": "这里证明了任意有理数 q 都不满足 q² = 2。这正是 √2 的无理性所需的算术结论。正实数平方根的存在性留到实数理论。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "有理数平方的边界",
+            "description": "高级归纳"
+          }
+        ],
+        "links": [],
+        "caption": "q * q = 2 → False"
+      }
+    }
+  ],
+  "requires": [
+    "s2-6-min"
+  ],
+  "teaches": []
+}

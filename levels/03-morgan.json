@@ -1,0 +1,249 @@
+{
+  "version": 2,
+  "id": "03-morgan",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "命题逻辑"
+  },
+  "title": "两扇都关着的门",
+  "encyclopedia": {
+    "title": "德摩根定律",
+    "formula": "¬(P ∨ Q) ↔ (¬P ∧ ¬Q)",
+    "definition": "“两扇门里至少一扇开着”的否定，描述了怎样的情形？ 这两个方向都能构造性地证明。把“或”换成“且”，情况会发生变化。"
+  },
+  "tasks": [
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "P ∨ Q → False",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(P → False) ∧ (Q → False)"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "U ∨ V → False",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "(U → False) ∧ (V → False)"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "bind",
+          "app",
+          "inl",
+          "inr"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "inl"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "inr"
+          }
+        ],
+        "links": {
+          "p2.0": "s0",
+          "p3.0": "l1",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "p5.0": "s0",
+          "p6.0": "l4",
+          "p5.1": "p6",
+          "p4.0": "p5",
+          "p0.1": "p4",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "证明两侧都不成立。",
+      "hints": [
+        "两份否定可以分开考虑。",
+        "在每个假设下构造相应的析取，再应用已知否定。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "德摩根定律",
+      "intro": "“两扇门里至少一扇开着”的否定，描述了怎样的情形？",
+      "example": "¬(P ∨ Q) ↔ (¬P ∧ ¬Q)",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "德摩根定律",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "¬(P ∨ Q) ↔ (¬P ∧ ¬Q)"
+      }
+    },
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "(P → False) ∧ (Q → False)",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P ∨ Q → False"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "(U → False) ∧ (V → False)",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "U ∨ V → False"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "either",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "either"
+          },
+          {
+            "id": "p1",
+            "kind": "left"
+          },
+          {
+            "id": "p2",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p0.0": "p1",
+          "p2.0": "s0",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明析取不成立。",
+      "hints": [
+        "两个否定有共同的返回类型。",
+        "把两条规则分别交给分类讨论。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "德摩根定律",
+      "intro": "",
+      "example": "¬(P ∨ Q) ↔ (¬P ∧ ¬Q)",
+      "outro": "这两个方向都能构造性地证明。把“或”换成“且”，情况会发生变化。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "德摩根定律",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "¬(P ∨ Q) ↔ (¬P ∧ ¬Q)"
+      }
+    }
+  ],
+  "requires": [
+    "03-iff"
+  ],
+  "teaches": [],
+  "optional": true
+}

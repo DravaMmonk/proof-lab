@@ -1,0 +1,211 @@
+{
+  "version": 2,
+  "id": "03-mirror",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "命题逻辑"
+  },
+  "title": "镜中的两扇门",
+  "encyclopedia": {
+    "title": "析取与分支",
+    "formula": "P ∨ Q → Q ∨ P",
+    "definition": "同一句话里，调换两个选项的位置，改变了证据的写法。左边和右边的标记有意义，即使两边写的是同一个命题。 两个分支各自保留了原有的证据。变化的是标记，命题本身没有丢失。"
+  },
+  "tasks": [
+    {
+      "context": "(P : Prop)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P ∨ P → P"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U : Prop)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "U ∨ U → U"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "either",
+          "inl",
+          "inr"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "either"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p1.0": "l1",
+          "p0.0": "p1",
+          "p2.0": "l2",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明两种可能指向同一个结论。",
+      "hints": [
+        "两条路各自已经给了什么？",
+        "两边都能原样交还收到的证据。也可以复用同一条规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "析取与分支",
+      "intro": "同一句话里，调换两个选项的位置，改变了证据的写法。左边和右边的标记有意义，即使两边写的是同一个命题。",
+      "example": "P ∨ Q → Q ∨ P",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "析取与分支",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "P ∨ Q → Q ∨ P"
+      }
+    },
+    {
+      "context": "(P Q : Prop)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P ∨ Q → Q ∨ P"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V : Prop)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "U ∨ V → V ∨ U"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "either",
+          "inl",
+          "inr"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "either"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "inr"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "inl"
+          }
+        ],
+        "links": {
+          "p2.0": "l1",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "p4.0": "l3",
+          "p3.0": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "证明交换两种可能后结论依然成立。",
+      "hints": [
+        "P 的证明跨过这扇门之后，仍是 P 的证明。",
+        "留意 P 在入口和出口分别处在哪一侧。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "析取与分支",
+      "intro": "",
+      "example": "P ∨ Q → Q ∨ P",
+      "outro": "两个分支各自保留了原有的证据。变化的是标记，命题本身没有丢失。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "析取与分支",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "P ∨ Q → Q ∨ P"
+      }
+    }
+  ],
+  "requires": [
+    "03-iff"
+  ],
+  "teaches": [],
+  "optional": true
+}

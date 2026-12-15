@@ -1,0 +1,114 @@
+{
+  "version": 2,
+  "id": "06-inj",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "定义与定理"
+  },
+  "title": "不会混淆的输入",
+  "encyclopedia": {
+    "title": "单射",
+    "formula": "Injective f ≔ ∀ x y, f x = f y → x = y",
+    "definition": "单射只允许相同输入得到相同输出。检验这条性质时，讨论从两个看似相同的输出开始。 恒等函数的单射性由定义计算得到。一般函数即使每个输入都有唯一输出，也可能不是单射。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ x : A, ∀ y : A, id x = id y → x = y"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ u : D, ∀ v : D, id u = id v → u = v"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          }
+        ],
+        "uid": 1,
+        "pos": {},
+        "links": {
+          "t0.0": "p0"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p2.0": "l2",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明恒等函数是单射。",
+      "hints": [
+        "尝试展开恒等函数。",
+        "任取两个输入，再假设输出相等。该假设本身就是所需证据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "单射",
+      "intro": "单射只允许相同输入得到相同输出。检验这条性质时，讨论从两个看似相同的输出开始。",
+      "example": "Injective f ≔ ∀ x y, f x = f y → x = y",
+      "outro": "恒等函数的单射性由定义计算得到。一般函数即使每个输入都有唯一输出，也可能不是单射。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "单射",
+            "description": "定义与定理"
+          }
+        ],
+        "links": [],
+        "caption": "Injective f ≔ ∀ x y, f x = f y → x = y"
+      }
+    }
+  ],
+  "requires": [
+    "06-pred"
+  ],
+  "teaches": []
+}

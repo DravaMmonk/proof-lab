@@ -1,0 +1,315 @@
+{
+  "version": 2,
+  "id": "s2-5-dense",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "有理数"
+  },
+  "title": "中间还有数",
+  "encyclopedia": {
+    "title": "有理数的稠密性",
+    "formula": "∃ x : Rat, a < x ∧ x < b",
+    "definition": "两个不同的有理数在数轴上围出一个区间。mid a b 表示 (a+b)/2。 每次截取更小的区间，都能再次找到有理数。稠密性不保证完备性。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Rat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a < b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Q.ratMoveL a b",
+          "type": "a < b → a + a < a + b",
+          "role": "constant",
+          "label": "左侧平移"
+        },
+        {
+          "id": "s2",
+          "term": "Q.low a b",
+          "type": "a + a < a + b → a < mid a b",
+          "role": "constant",
+          "label": "比较左端"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a < mid a b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s1",
+          "p1.1": "s0",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明中点严格大于左端点。",
+      "hints": [
+        "比较两个量的两倍。",
+        "先得到两个和之间的不等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "有理数的稠密性",
+      "intro": "两个不同的有理数在数轴上围出一个区间。mid a b 表示 (a+b)/2。",
+      "example": "a < mid a b",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "1/3　…　1/2",
+            "description": "有理数的稠密性"
+          }
+        ],
+        "links": [],
+        "caption": "在有理数中，两个不同的数不会紧挨着。"
+      }
+    },
+    {
+      "context": "(a b : Rat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a < b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Q.ratMoveR a b",
+          "type": "a < b → a + b < b + b",
+          "role": "constant",
+          "label": "右侧平移"
+        },
+        {
+          "id": "s2",
+          "term": "Q.high a b",
+          "type": "a + b < b + b → mid a b < b",
+          "role": "constant",
+          "label": "比较右端"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "mid a b < b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s1",
+          "p1.1": "s0",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明中点严格小于右端点。",
+      "hints": [
+        "比较两边的两倍。",
+        "找出都含 b 的两个和。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "2",
+      "introHeading": "有理数的稠密性",
+      "intro": "",
+      "example": "mid a b < b",
+      "outro": "",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "有理数的稠密性",
+            "description": "有理数"
+          }
+        ],
+        "links": [],
+        "caption": "mid a b < b"
+      }
+    },
+    {
+      "context": "(a b : Rat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a < b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "mid a b",
+          "type": "Rat",
+          "role": "constant",
+          "label": "中点"
+        },
+        {
+          "id": "s2",
+          "term": "q_s2_5_dense_1_0_0 a b",
+          "type": "a < b → a < mid a b",
+          "role": "constant",
+          "label": "已证左界"
+        },
+        {
+          "id": "s3",
+          "term": "q_s2_5_dense_2_0_0 a b",
+          "type": "a < b → mid a b < b",
+          "role": "constant",
+          "label": "已证右界"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Rat, a < x ∧ x < b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p3.0": "s3",
+          "p3.1": "s0",
+          "p1.1": "p3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明两端之间存在一个有理数。",
+      "hints": [
+        "中间的数要同时满足哪两个严格不等式？",
+        "这两条不等式中的中间量必须是同一个数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "3",
+      "introHeading": "有理数的稠密性",
+      "intro": "",
+      "example": "∃ x : Rat, a < x ∧ x < b",
+      "outro": "每次截取更小的区间，都能再次找到有理数。稠密性不保证完备性。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "有理数的稠密性",
+            "description": "有理数"
+          }
+        ],
+        "links": [],
+        "caption": "∃ x : Rat, a < x ∧ x < b"
+      }
+    }
+  ],
+  "requires": [
+    "s2-5-field"
+  ],
+  "teaches": []
+}

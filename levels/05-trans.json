@@ -1,0 +1,136 @@
+{
+  "version": 2,
+  "id": "05-trans",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "等式与代换"
+  },
+  "title": "证明传递性",
+  "encyclopedia": {
+    "title": "相等的传递性",
+    "formula": "x = y → y = z → x = z",
+    "definition": "相等的传递性可以通过对命题族 t ↦ x = t 进行等式消去得到。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "两个人认识同一个朋友，不意味着他们彼此认识。对于一种关系，能否从前后相接的两段得到直接联系，是值得单独研究的性质。",
+      "objective": "证明首尾两个对象相等。",
+      "example": "两个判断中有一个共同对象。",
+      "context": "(A : Type) (x y z : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "x = y",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "y = z",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "x = z"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A : Type) (a b c : A)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "a = b",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "k",
+              "type": "b = c",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "a = c"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "symm",
+          "refl"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "subst",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "pos": {},
+        "uid": 1
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "尝试固定第一个对象，让等式右边变化。",
+        "把第二条等式作为替换依据，把第一条等式作为原证明。"
+      ],
+      "outro": "自反、对称、传递是等价关系的三个条件。等价关系一般不能像相等那样在任意性质中自由替换。",
+      "introHeading": "关系能否接续",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "R a b",
+            "description": "第一段"
+          },
+          {
+            "icon": "prop",
+            "label": "R b c",
+            "description": "第二段"
+          }
+        ],
+        "links": [
+          ""
+        ],
+        "caption": "两个判断中有一个共同对象。"
+      }
+    }
+  ],
+  "teaches": [],
+  "proves": [
+    "trans"
+  ],
+  "requires": [
+    "04-04"
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "version": 2,
+  "id": "01-01",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "类型与项"
+  },
+  "title": "项与类型",
+  "encyclopedia": {
+    "title": "项与类型",
+    "formula": "a : A",
+    "definition": "项是类型理论中的表达式。类型判断 a : A 表示在给定上下文中，项 a 具有类型 A。常量、函数和证明都可以作为项。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "货架上有两张写着“9”的卡片。一张记着库存数量，另一张印着商品编号。前者可以参与加法，后者可以和文字拼在一起。类型决定了一个项可以用在哪里。像 String 这样的类型名本身也可以是项，写作 `String : Type`。",
+      "objective": "为每个项匹配它的类型。",
+      "example": "数字、真假值和类型名都可以是项。",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "2",
+          "type": "Nat",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "true",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "Nat",
+          "type": "Type",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Bool"
+        },
+        {
+          "id": "t1",
+          "type": "Nat"
+        },
+        {
+          "id": "t2",
+          "type": "Type"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "7",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "false",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "Bool",
+              "type": "Type",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Bool"
+            },
+            {
+              "id": "t1",
+              "type": "Nat"
+            },
+            {
+              "id": "t2",
+              "type": "Type"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": []
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {
+          "t1.0": "s0"
+        },
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [],
+        "links": {
+          "t0.0": "s1",
+          "t1.0": "s0",
+          "t2.0": "s2"
+        },
+        "uid": 0,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "match",
+        "layout": "auto",
+        "diagram": {
+          "term": "2",
+          "type": "Nat"
+        }
+      },
+      "hints": [
+        "依次点两个圆形端口，或从一个端口拖到另一个端口。所有案例共用一套接线。",
+        "已经接好的线读作“这个数是一个自然数”。试着把其他线也读成一句话。",
+        "在 true 和 Bool 之间，哪一个表示一次判断的结果，哪一个是所有这类结果的类型？"
+      ],
+      "outro": "不同的项可以有相同的类型。知道一个项属于 Nat，只能确定它是自然数，无法确定它究竟是几。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "8",
+            "description": "自然数"
+          },
+          {
+            "icon": "bool",
+            "label": "true",
+            "description": "布尔值"
+          },
+          {
+            "icon": "type",
+            "label": "String",
+            "description": "字符串类型"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "数字、真假值和类型名都可以是项。"
+      },
+      "introHeading": "冒号两边各是什么",
+      "introPages": [
+        {
+          "title": "项与类型",
+          "icon": "num",
+          "formula": "9 : Nat",
+          "caption": "读作“9 的类型是自然数”。",
+          "body": "数字 9、布尔值 false 和字符串“你好”都是项。每个项都有类型。Nat 表示自然数类型，Bool 表示布尔类型，String 表示字符串类型。"
+        }
+      ]
+    }
+  ],
+  "requires": [],
+  "teaches": []
+}
