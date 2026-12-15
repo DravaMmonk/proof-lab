@@ -2,7 +2,7 @@ import {lower,annotate,localId} from './proof-ir.js'
 import {show} from './type-text.js'
 import {preview} from './lean-preview.js'
 export {localId}
-import {component} from './lessons.js'
+import {component} from './components.js'
 
 // Closed teaching fragment. Only the given terms and typed constructors below can produce a proof.
 const strip=s=>{

@@ -1,6 +1,6 @@
 // One case per graph. IDs are stable references, never variable display names.
 // null is an open input. Layout and save metadata deliberately stay outside.
-import {component} from './lessons.js'
+import {component} from './components.js'
 export const localId=id=>'l'+id.slice(1)
 export function lower(board,task){
   const nodes=board.nodes.map(({id,kind,positions})=>{

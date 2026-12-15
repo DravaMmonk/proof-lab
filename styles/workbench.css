@@ -312,19 +312,26 @@
   min-width: 0;
   position: relative;
 }
+/* Equal flex gaps center the complete route between the title and actions. */
 .play-header .play-stops {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  flex: none;
   display: flex;
   align-items: center;
   gap: 14px;
+}
+.play-stops .chapter-stops {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: inherit;
   isolation: isolate;
 }
-.play-header .play-stops::before {
+.play-stops .chapter-stops:first-child { margin-left: 8px; }
+.play-stops .chapter-stops:last-child { margin-right: 8px; }
+.play-stops .chapter-stops::before {
   content: '';
   position: absolute;
-  inset-inline: 7%;
+  inset-inline: 15px;
   height: 3px;
   top: calc(50% - 1px);
   z-index: -1;
@@ -335,13 +342,15 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border: var(--play-step) solid var(--play-outline);
+  --stop-fill: var(--play-paper);
+  --stop-edge: var(--play-outline);
+  border: var(--play-step) solid var(--stop-edge);
   border-radius: 50%;
   width: 30px;
   height: 30px;
   font: 700 0.9rem/1 var(--play-number);
   color: var(--play-ink);
-  background: var(--play-paper);
+  background: var(--stop-fill);
   cursor: pointer;
 }
 .play-header .play-stops button::after {
@@ -357,18 +366,61 @@
   color: var(--play-on-gold);
   width: 36px;
   height: 36px;
-  background: var(--play-gold);
+  --stop-fill: var(--play-gold);
   box-shadow: 0 2px var(--play-outline);
   font-size: 1.05rem;
 }
 .play-header .play-stops .done {
-  color: var(--play-on-key, white);
-  background: var(--play-key);
+  color: #087346;
+  --stop-fill: #def5e6;
+  --stop-edge: #168452;
 }
-.play-header .play-stops button[aria-disabled='true'] {
+[data-theme='night'] .play-stops .done {
+  color: #89ebba;
+  --stop-fill: #123a30;
+  --stop-edge: #55c994;
+}
+.play-header .play-stops .done svg:not(.stop-star) {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  stroke-width: 3.3;
+}
+.play-header .play-stops .done.challenge svg:not(.stop-star) { top: 1px; }
+.play-header .play-stops .done.here {
+  --stop-edge: var(--play-ink);
+}
+.play-header .play-stops button[aria-disabled='true']:not(.done) {
   color: color-mix(in srgb, var(--play-ink) 70%, var(--play-panel));
-  border-color: color-mix(in srgb, var(--play-ink) 46%, var(--play-panel));
+  --stop-edge: color-mix(in srgb, var(--play-ink) 46%, var(--play-panel));
 }
+.play-header .play-stops button.challenge {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.play-header .play-stops .stop-star {
+  position: absolute;
+  width: calc(100% + 11px);
+  height: calc(100% + 11px);
+  max-width: none;
+  fill: var(--stop-fill);
+  stroke: var(--stop-edge);
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.play-header .play-stops .stop-star path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: var(--play-step);
+}
+.play-stops .stop-index {
+  position: relative;
+  top: 1px;
+  font-size: .96em;
+  pointer-events: none;
+}
+.play-stops .stop-index.double { font-size: .88em; letter-spacing: -.04em; }
+.play-stops .here .stop-star { filter: drop-shadow(0 2px var(--stop-edge)); }
 .play-header .play-stops button:focus-visible {
   outline: 3px solid var(--play-key);
   outline-offset: 4px;
@@ -379,24 +431,12 @@
   }
 }
 @media (hover: hover) {
-  .play-header .play-stops button:hover {
+  .play-header .play-stops .challenge:hover .stop-star path {
+    stroke-width: calc(var(--play-step) + 1px);
+  }
+  .play-header .play-stops button:not(.challenge):hover {
     box-shadow: 0 0 0 4px var(--play-hair);
   }
-}
-.play-mission .mission-fold {
-  z-index: 1;
-  position: absolute;
-  right: 12px;
-  top: 8px;
-  cursor: pointer;
-}
-.play-mission .mission-fold[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-.play-mission .mission-fold::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
 }
 .play-mission .mission-copy {
   min-width: 0;
@@ -647,8 +687,9 @@
 [data-theme='paper'] :is(.mission-landscape, .course-scene, .airship) {
   filter: saturate(0.68);
 }
-[data-theme='paper'] .play-header .play-stops .here {
-  background: var(--play-key);
+[data-theme='paper'] .play-stops .here .stop-star { filter: none; }
+[data-theme='paper'] .play-header .play-stops .here:not(.done) {
+  --stop-fill: var(--play-key);
   color: white;
   box-shadow: none;
 }
@@ -801,38 +842,13 @@
   color: var(--play-ink);
   border-top: var(--work-edge);
 }
-.game .play-console > :is(.play-dock, .wb-strip, .pl-results) {
+.game .play-console > .play-dock {
   border-top: 0;
   box-shadow: none;
   min-width: 0;
 }
 .game .play-console[data-busy] {
   border-color: var(--play-link);
-}
-.game .play-console :is(.wb-strip-head, .monitor-head) {
-  border: 0;
-}
-.game .play-console :is(.wb-strip-head, .monitor-head) .monitor-fold {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  min-height: 0;
-  background: transparent;
-  border: 0;
-  color: var(--play-ink);
-  box-shadow: none;
-  border-radius: 50%;
-}
-.game .play-console .monitor-fold:enabled:is(:hover, :focus-visible) {
-  background: var(--work-tint);
-}
-.game .play-console .panel-toggle:disabled {
-  opacity: 0.46;
-}
-.game .play-console .panel-toggle[aria-expanded='false'] > svg:last-child {
-  transform: rotate(180deg);
 }
 .game .play-console .play-action {
   white-space: nowrap;
@@ -845,295 +861,10 @@
     display: none;
   }
 }
-.game .level.play-desk {
-  display: grid;
-  grid-template-columns: var(--work-side) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'task tray' 'task workspace' 'task instruments';
-  gap: 0;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-.game .level.play-desk > .stage-pane {
-  grid-area: workspace;
-  min-height: 0;
-  min-width: 0;
-  position: relative;
-  isolation: isolate;
-}
-.game .play-desk > .play-shelf {
-  grid-area: tray;
-  min-width: 0;
-  position: relative;
-  padding: 5px var(--work-gap) 7px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  border-bottom: 1px solid var(--work-line);
-  z-index: 7;
-  background: var(--play-paper);
-  --part-size: 49px;
-}
-.game .play-desk > .play-shelf:empty {
-  display: none;
-}
-.game .play-desk > .play-shelf .palette {
-  min-width: 0;
-  flex: 1;
-  max-width: 100%;
-  padding: 3px 2px 5px;
-}
-.game .play-desk > .play-shelf .palette .catalog-slot {
-  background: var(--play-paper);
-}
-.game .play-desk > .play-console {
-  grid-area: instruments;
-  min-width: 0;
-  align-items: stretch;
-  flex-direction: row;
-  min-height: 72px;
-  isolation: isolate;
-}
-.game .play-desk > .play-console > .wb-strip {
-  flex: 1 1 0;
-  min-width: 0;
-  border: 0;
-  background: none;
-}
-.game .level.play-desk .play-console .play-dock.wb-rail {
-  flex: 0 1 auto;
-  max-width: min(41%, 400px);
-  min-width: 0;
-  background: none;
-  position: relative;
-  bottom: auto;
-  align-items: flex-end;
-  padding: 11px var(--work-gap) 16px;
-  gap: 10px;
-  border: 0;
-  box-shadow: none;
-  margin-left: auto;
-}
-.game .play-desk .play-console .wb-rail:only-child {
-  max-width: none;
-  flex: 1;
-}
-.game .play-desk .play-console .run-dock {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 9px;
-}
-.game .play-desk .play-console .wb-rail .run-meta {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.game .play-desk .play-console .wb-rail .run-meta:empty {
-  display: none;
-}
-.game .play-desk .play-console .run-go {
-  min-width: clamp(138px, 12vw, 192px);
-  min-height: 46px;
-  width: auto;
-  font-size: 17px;
-  margin-left: auto;
-  flex: none;
-}
-.game .play-desk .wb-strip-head {
-  padding-block: 6px;
-  gap: 10px;
-  min-width: 0;
-}
-.game .play-desk .wb-tests {
-  min-width: 0;
-  flex: 1;
-}
-.game .play-desk .wb-strip.is-stowed {
-  align-self: center;
-}
-.game .play-desk .wb-resize {
-  z-index: 10;
-}
-.game .play-desk .wb-strip-body .wb-pane {
-  min-width: 0;
-}
-.game .level.play-desk > .play-mission {
-  grid-area: task;
-  display: flex;
-  position: relative;
-  align-items: stretch;
-  justify-content: flex-start;
-  flex-direction: column;
-  width: 100%;
-  max-width: none;
-  min-height: 0;
-  max-height: none;
-  height: 100%;
-  border: 0;
-  border-right: var(--work-edge);
-  overflow: hidden;
-  background: linear-gradient(170deg, var(--play-paper) 26%, var(--work-tint));
-  gap: 0;
-}
-.game .level.play-desk > .play-mission .mission-copy {
-  min-width: 0;
-  max-width: 100%;
-  width: 100%;
-  height: auto;
-  min-height: 0;
-  margin: 0;
-  container: mission / inline-size;
-  padding: clamp(14px, 2.8vh, 26px) max(var(--work-gap), 26px) 20px var(--work-gap);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  flex: 1 1 auto;
-  display: block;
-  order: 0;
-}
-.game .level.play-desk > .play-mission .mission-illustration {
-  order: 1;
-  flex: 0 0 auto;
-  display: block;
-  position: relative;
-  inset: auto;
-  width: 100%;
-  height: min(17vh, 148px);
-  max-height: none;
-  z-index: 0;
-  pointer-events: none;
-  mask-image: linear-gradient(transparent, #000 32%);
-}
-.game .level.play-desk > .play-mission .mission-landscape {
-  width: auto;
-  min-width: 100%;
-  height: 100%;
-  max-width: none;
-  mask-image: none;
-}
-.game .level.play-desk > .play-mission .mission-illustration {
-  height: min(19vh, clamp(92px, 10vw, 138px));
-}
-.game .level.play-desk .play-console > .wb-strip {
-  border-top: 0;
-}
-.game .level.play-desk .play-console .play-dock.wb-rail:only-child {
-  max-width: 100%;
-}
-.game .play-desk .play-console .wb-rail .run-foot:only-child {
-  width: auto;
-}
-.game .level.play-desk .wb-strip .wb-strip-body {
-  padding-block: 0 12px;
-}
 .game .play-header .course-seal > span > svg {
   width: 100%;
   max-width: none;
 }
-.game .play-desk .play-mission .brief-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  padding: 0;
-  margin: 0 0 4px;
-  min-height: 34px;
-}
-.game .level.play-desk .play-mission .brief-text {
-  font: 550 16px/1.72 var(--play-font);
-  max-width: 100%;
-  color: var(--play-ink);
-  letter-spacing: 0.01em;
-  overflow-wrap: anywhere;
-}
-.game .play-desk .play-mission .brief-head h1 {
-  font: 850 clamp(20px, 1.5vw, 26px) / 1.32 var(--play-font);
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.game .play-desk > .play-mission .hint-toggle {
-  padding: 5px 10px;
-  min-height: 36px;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  border-radius: 12px;
-  font-size: 14px;
-  background: var(--play-panel);
-}
-@container mission (max-width: 222px) {
-  .game .play-desk .play-mission .brief-head {
-    gap: 6px;
-  }
-  .game .play-desk > .play-mission .hint-toggle {
-    width: 36px;
-    padding: 0;
-    justify-content: center;
-    margin-inline-start: auto;
-  }
-  .game .play-desk > .play-mission .hint-toggle span {
-    display: none;
-  }
-  .game .level.play-desk .play-mission .brief-text {
-    font-size: 15px;
-    line-height: 1.6;
-  }
-}
-.game .play-desk > .play-mission .mission-fold {
-  position: absolute;
-  z-index: 2;
-  inset: 50% 0 auto auto;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  margin: 0;
-  background: var(--play-panel);
-  border: 1px solid var(--work-line);
-  border-right: 0;
-  border-radius: 14px 0 0 14px;
-  box-shadow: none;
-  width: 23px;
-  height: 60px;
-  transform: translateY(-50%);
-}
-.game .play-desk > .play-mission .mission-fold:is(:hover, :focus-visible) {
-  background: var(--play-gold);
-  color: var(--play-on-gold);
-  border-color: currentColor;
-}
-.game .play-desk > .play-mission .mission-fold svg {
-  transform: rotate(90deg);
-}
-.game .play-desk:has(> .is-folded) {
-  --work-side: 44px;
-}
-.game .play-desk > .play-mission.is-folded > :not(.mission-fold) {
-  display: none;
-}
-.game .play-desk > .play-mission.is-folded .mission-fold {
-  height: 100%;
-  width: 100%;
-  border: 0;
-  border-radius: 0;
-}
-.game .play-desk > .play-mission.is-folded .mission-fold svg {
-  transform: rotate(-90deg);
-}
-@media (max-width: 1080px) {
-  .game {
-    --work-side: clamp(202px, 24vw, 254px);
-  }
-  .game .play-desk .play-console .run-dock .run-ctl:has(svg) > span {
-    display: none;
-  }
-}
-
-
 [data-assembly-part] {
   --mould: #ffcf64;
   --lip: #dc9247;

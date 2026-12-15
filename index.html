@@ -1,16 +1,23 @@
 <!doctype html>
-<html data-release="7724035e6ab5654902fc" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.3.0" data-release="9c02c81d706f800e46ed" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
   <meta name="theme-color" content="#fff9e9">
   <title>证明完毕 · 项与类型</title>
   <meta name="description" content="用接线拼出 Lean 风格的证明。从项和类型出发，挑战函数、命题、量词与等式。">
-  <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="workbench.css">
-  <link rel="preload" href="fonts/QEDMath-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/math.css">
-  <link rel="stylesheet" href="game.css">
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="styles/workbench.css">
+  <link rel="preload" href="assets/fonts/QEDMath-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/math.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/board.css">
+  <link rel="stylesheet" href="styles/dialogs.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/summary.css">
+  <link rel="stylesheet" href="styles/panels.css">
+  <link rel="stylesheet" href="styles/map.css">
+  <link rel="stylesheet" href="styles/details.css">
 </head>
 <body>
 <dialog id="screen-notice" aria-labelledby="screen-title" aria-describedby="screen-tip" closedby="none">
@@ -22,7 +29,7 @@
         <rect x="28" y="18" width="152" height="94" rx="12" fill="#91d9c7"/>
         <rect x="36" y="26" width="136" height="71" rx="6" fill="#fff9e9"/>
         <path d="M100 104h8"/>
-        <image href="icon.svg" x="58" y="28" width="92" height="66"/>
+        <image href="assets/icon.svg" x="58" y="28" width="92" height="66"/>
       </g>
       <g class="rotate-art">
         <rect x="33" y="65" width="119" height="67" rx="13" fill="#e6ddff" stroke-dasharray="6 7"/>
@@ -30,7 +37,7 @@
         <rect x="89" y="9" width="73" height="127" rx="14" fill="#87cfbc"/>
         <rect x="95" y="15" width="61" height="115" rx="9" fill="#fff9e9" stroke-width="2"/>
         <path d="M118 22h15m-17 101h19" stroke-width="4"/>
-        <image href="icon.svg" x="95" y="41" width="61" height="59"/>
+        <image href="assets/icon.svg" x="95" y="41" width="61" height="59"/>
       </g>
       <path fill="#ffd374" d="M180 27q2 12 12 14-10 2-12 14-2-12-12-14 10-2 12-14ZM29 84q1 10 11 12-10 2-11 12-2-10-11-12 9-2 11-12Z" stroke-width="2.5"/>
     </svg>
@@ -41,7 +48,11 @@
 <div id="game" class="game is-playing">
   <header class="kit-bar game-bar play-header" id="header"></header>
   <main id="level" class="level cl-level">
-    <aside class="play-mission" id="mission"></aside>
+    <aside id="sidebar" aria-label="关卡侧栏">
+      <section class="play-mission" id="mission" aria-label="任务"></section>
+      <section id="term-panel" aria-label="类型检查" hidden></section>
+      <div id="sidebar-art" aria-hidden="true"></div>
+    </aside>
     <div class="play-shelf wb-toolbar" id="shelf"></div>
     <section class="stage-pane" aria-label="拼装工作台">
       <div id="board" class="kit-board" data-canvas>
@@ -52,11 +63,12 @@
         </div>
       </div>
       <div id="tools"></div>
-      <aside id="term-panel" aria-label="类型速查" hidden></aside>
       <div id="selection"></div>
       <div id="message" role="status"></div>
     </section>
-    <section id="monitor" class="play-console" aria-label="监视和验证"></section>
+    <section id="controls" class="play-console" aria-label="工作台操作">
+      <div class="play-dock wb-rail" id="dock"></div>
+    </section>
   </main>
 </div>
 <div id="announcement" class="sr-only" aria-live="polite"></div>

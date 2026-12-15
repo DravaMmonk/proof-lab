@@ -1,0 +1,61 @@
+dialog{line-height:1.62}
+dialog h3{margin:0 0 12px}
+dialog p+h3,.play-themes+h3{margin-top:18px}
+dialog p+p,dialog p+a{margin-top:12px}
+dialog pre{background:var(--play-canvas);font-size:.96rem;padding:14px;color:var(--play-link);border:var(--thin);border-radius:12px}
+dialog .sub{font-size:.9rem;margin-top:16px;color:var(--muted)}
+:root dialog.reading{width:min(94vw,620px)}
+.btn{font-size:.95rem;font-weight:650;min-height:42px;border-radius:11px;padding:6px 13px;border:1.4px solid var(--play-outline);gap:7px;background:var(--play-paper)}
+.btn svg{width:18px}
+.btn:hover,.btn[aria-pressed=true],.maprow:hover,.chapter summary:hover,.gloss summary:hover{background:var(--play-mint)}
+.dialog-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:20px}
+.volume,.form-part,.series{display:flex;gap:10px;align-items:center}
+.volume>input{flex:1;min-width:0;accent-color:var(--play-link)}
+.volume-btn{width:36px;height:36px}
+.volume output{font-size:.95rem;min-width:46px;text-align:right}
+.stack{display:grid;gap:10px}
+.volume+.stack{margin-top:20px}
+.stack .btn{justify-content:flex-start;min-width:0;overflow-wrap:anywhere}
+.form-part{margin-bottom:14px;font-weight:700}
+.form-part svg{width:36px;height:36px}
+.guide-list article{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:var(--thin)}
+.guide-list article:last-child{border:none}
+.guide-list svg{color:var(--play-link)}
+.guide-list p{margin-top:5px}
+.guide-list article:first-child{padding-top:1px}
+.gloss summary,summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:12px 0;list-style:none;font-weight:700}
+summary::-webkit-details-marker{display:none}
+details[open]>summary svg{transform:rotate(180deg)}
+details{border-bottom:var(--thin)}
+.gloss code{color:var(--play-link);font-size:1rem;font-weight:650}
+.gloss p{margin:6px 0 16px}
+.about,.won{text-align:center}
+.about svg{width:95px;margin:auto}
+.won svg{max-width:275px;margin:0 auto 10px}
+.won h3{font-size:1.3rem;margin-bottom:4px}
+:root dialog.drawer{max-height:none;height:100dvh;margin:0;border-radius:0 16px 16px 0;border-width:0 var(--play-step) 0 0;width:min(440px,95vw)}
+.overview{float:right;min-height:35px;font-size:.91rem}
+.series{justify-content:space-between;margin-bottom:12px;min-height:36px;gap:18px}
+.series b{font-size:1.14rem}
+.overview+.series{margin-right:120px;flex-wrap:wrap;gap:4px 12px}.series b{white-space:nowrap}
+progress{width:100%;height:8px;display:block;accent-color:var(--play-key);margin-bottom:20px;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--play-hair)}
+progress::-webkit-progress-value{background:var(--play-key-top)}
+.chapter summary{padding:14px 6px;border-radius:9px}
+.chapter summary strong{flex:1}
+.ordinal{display:grid;place-items:center;border-radius:100%;width:30px;height:30px;background:var(--play-gold);color:var(--play-on-gold)}
+.maplist{display:grid;gap:5px;padding-bottom:12px}
+.maprow{display:flex;text-align:left;justify-content:start;gap:12px;border-radius:10px;min-height:45px;font-weight:600;padding:6px 12px;font-size:.96rem}
+.maprow .brief-id{font-size:.84rem;background:var(--play-panel);color:inherit;border:var(--thin);padding-block:5px}
+.maprow>svg,.maprow small{margin-left:auto}
+.maprow[aria-current]{background:var(--play-mint);color:var(--play-link)}
+.maprow[aria-disabled]{color:var(--muted)}
+:root dialog.atlas{width:min(900px,95vw)}
+.atlas .chapters{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.atlas .chapter{border:var(--thin);border-radius:12px;padding:5px 10px}
+.hero{display:flex;align-items:center;justify-content:center;gap:6%;margin-bottom:22px;padding:18px 4%;border-radius:16px;background:var(--play-canvas)}
+.hero h3{font-size:1.6rem}
+.hero .course-scene{width:40%;max-width:248px;border-radius:15px;border:2px solid var(--play-outline)}
+.hero button{margin-top:14px;background:var(--play-key);color:white}
+textarea,input:not([type=range]){width:100%;border:1px solid var(--play-outline);background:var(--play-canvas);padding:10px;border-radius:10px;display:block;margin:10px 0;font-size:1rem}
+textarea{height:144px;font-family:var(--mono)}

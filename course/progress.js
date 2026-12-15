@@ -1,4 +1,4 @@
-import {validate,assess} from './proof.js'
+import {validate,assess} from '../core/proof.js'
 
 // Keep legacy circuit keys for task 1, even when tasks are reordered.
 export const taskKey=(level,task)=>task.taskId==='1'?level.id:level.id+'@'+task.taskId

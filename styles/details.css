@@ -1,0 +1,188 @@
+.icon-tooltip{
+  position:fixed;z-index:30;pointer-events:none;user-select:none;
+  width:max-content;max-width:min(24rem,100vw - 16px);padding:7px 11px;
+  color:var(--play-paper);background:var(--play-ink);border-radius:9px;
+  font:650 .88rem/1.45 var(--play-font);text-align:center;overflow-wrap:anywhere;
+  box-shadow:0 3px 10px #142a3d26
+}
+.task-controls{display:flex;align-items:stretch;flex:none}
+:is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,[role=heading],button),
+:is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.maprow,[role=heading],button) *{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+@media(max-width:360px){
+  .game .play-phone .wb-rail{gap:5px;padding-inline:7px}
+  .game .play-phone .wb-rail :is(.mobile-key,.run-go){width:44px;min-width:44px;padding-inline:0}
+}
+
+/* Size proof cards from the rendered formula, including padding and borders. */
+.game .kit-board .node.is-part{
+  --card-width:172px;
+  width:max-content;
+  min-width:var(--card-width);
+  max-width:calc(var(--card-width) * 1.5)
+}
+.game .play-phone .kit-board .node.is-part{--card-width:140px}
+@media(min-width:680px){
+  .game .play-phone .kit-board .node.is-part{--card-width:156px}
+}
+.game .kit-board .node.is-part .readout,
+.game .kit-board:not(.intro) .terminal-text{
+  word-spacing:-.23em;
+  letter-spacing:-.015em;
+  text-wrap:balance;
+  overflow-wrap:anywhere
+}
+.game .kit-board .node.is-part .readout{max-height:none;line-height:1.25}
+.game .play-phone .kit-board .readout{padding-inline:6px}
+.game .play-desk .kit-board:not(.intro) .node[data-io]{max-width:336px}
+.game .play-phone .kit-board:not(.intro) .node[data-io]{
+  max-width:min(calc((100vw - 24px) / var(--num) - 8px),300px)
+}
+.game .play-phone .kit-board:not(.intro) .node[data-goals="1"]{--num:1}
+
+/* A premise keeps its full type in the accessible port name and detail sheet. */
+.kit-board .premise b{font:650 .82rem/1.3 var(--mono);letter-spacing:-.02em;word-spacing:-.2em;overflow-wrap:anywhere}
+.kit-board .premise.open b{color:var(--play-link)}
+.kit-board .premise.filled b{color:var(--play-ink)}
+.game .play-phone .kit-board .dynamic .labels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+.game .play-phone .kit-board .dynamic .premise{justify-content:center;padding:0 3px;text-align:center;min-width:0}
+.play-phone .kit-board .dynamic .premise b{font-size:.76rem}
+.game .play-desk .kit-board .dynamic .premise{padding-inline:20px 2px}
+.kit-board{--scope-light:43%;--scope-ink:white}
+[data-theme=night] .kit-board{--scope-light:72%;--scope-ink:#14151a}
+.kit-board :is(.scope-colored,.scope-border rect){--scope-color:hsl(var(--scope-hue) 55% var(--scope-light))}
+.game .kit-board .node.scope-colored:is(.scope-local,.scope-owner)[data-id]{
+  --seam:var(--scope-color);--io:var(--scope-color);border-color:var(--scope-color)
+}
+.game .kit-board .scope-local.scope-colored>.io-badge{
+  background:var(--scope-color);color:var(--scope-ink)
+}
+.game .kit-board .node.scope-owner>.node-head{padding:0;background:none;color:inherit}
+.game .kit-board .scope-local .io-badge{white-space:nowrap;letter-spacing:normal;padding-inline:5px}
+/* The dashed stroke occupies the card border, leaving the outline free for selection. */
+.game .kit-board .node.scope-body:has(.scope-border){--seam:transparent}
+.scope-border{
+  position:absolute;top:calc(var(--play-step) / -2);left:calc(var(--play-step) / -2);
+  width:calc(100% + var(--play-step));height:calc(100% + var(--play-step));
+  overflow:visible;pointer-events:none;fill:none
+}
+.scope-border rect{
+  rx:calc(var(--play-curve) - var(--play-step) / 2);
+  stroke:var(--scope-color);stroke-width:var(--play-step)
+}
+.goal-card small{color:var(--muted)}
+.goal-card code{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.goal-target{font-weight:700;color:var(--play-link)}
+
+/* Compact inline variables, independent of the draggable socket hit area. */
+.game .port-symbol{
+  display:inline-block;vertical-align:baseline;white-space:nowrap;
+  font:inherit;letter-spacing:normal;line-height:1.18;
+  padding:.12em .34em;border-radius:.38em;pointer-events:none;
+  -webkit-user-select:none;user-select:none
+}
+.game .pending-symbol{
+  border:1px dashed currentColor;color:var(--play-link);
+  background:color-mix(in srgb,var(--play-mint) 65%,transparent)
+}
+.game .play-phone .port-symbol{padding:.1em .26em}
+.game .kit-board .premise b:has(.port-symbol){padding-block:2px}
+.game .kit-board .readout:has(.port-symbol){padding-block:4px}
+
+/* The face has its own narrow space. Keep the old mono tracking only in mono mode. */
+:root[data-math-font="qed"] :is(.kit-board .terminal-text,.kit-board .node.is-part .readout,.kit-board .premise b,.formula code,.judgment b,.judgment em,.goal-card code,.intro-example code,.replace-line,.replacement output,.book-entry>summary span,.preface-figure strong,.preface-figure em){
+  font-family:"QED Math",var(--mono);
+  word-spacing:normal;letter-spacing:normal
+}
+:root[data-math-font="qed"] .game .kit-board :is(.node.is-part .readout,.terminal-text,.premise b){word-spacing:normal;letter-spacing:normal}
+:root .play-themes.math-fonts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.math-fonts button{flex-direction:column;gap:2px;font-size:.8rem;min-height:62px}
+.math-fonts b{font:700 1rem/1.4 var(--mono)}
+.math-fonts button:first-child b{font-family:"QED Math",var(--mono)}
+
+.play-mission .preface-link{
+  padding:8px 13px;min-height:44px;justify-content:center;gap:6px;
+  margin:0;background:var(--play-mint);border-radius:12px
+}
+.play-mission .preface-link:hover{box-shadow:inset 0 0 0 1px var(--play-link)}
+@media(max-width:679px){
+  .play-phone .play-mission .preface-link{padding:12px;min-width:44px}
+}
+
+/* Keep every branch visible while following a selected component. */
+.board-wires.focus-wires .wire:not(.lit){opacity:.36}
+.board-wires.focus-wires .lit .halo{stroke:var(--play-panel);stroke-width:11}
+.board-wires.focus-wires .lit .lead{stroke-width:6}
+.board-zoom .arrange svg{width:20px;height:20px}
+@media(max-width:440px){
+ .game .play-phone #tools:has(.arrange) .slots-toggle span{max-width:15vw}
+}
+
+/* Portrait keeps type lookup on the board. */
+.play-phone #term-panel{
+  position:absolute;z-index:5;left:var(--action-inset,12px);bottom:var(--action-bottom,12px);
+  width:max-content;min-width:130px;max-width:min(320px,72%);max-height:min(34%,350px);
+  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  border:var(--edge);border-radius:14px;background:var(--play-panel);color:var(--play-ink);
+  padding:6px;box-shadow:var(--float-shadow);user-select:none;-webkit-user-select:none;
+}
+.play-phone #term-panel:has(~ #selection:not(:empty)){bottom:calc(var(--action-bottom,12px) + 58px)}
+.play-desk #term-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 130px;
+  min-height: 120px;
+  border-top: var(--thin);
+  padding: 6px calc(var(--gutter) - 7px);
+  overflow: hidden;
+}
+.play-desk #term-panel .sidebar-heading { padding-left: 7px; }
+.play-desk #term-panel .term-list {
+  margin-top: 3px;
+  padding-block: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+.play-desk #term-panel .term-line:hover { background: var(--work-tint); }
+
+#term-panel .term-line{
+  width:100%;min-height:34px;display:grid;grid-template-columns:minmax(0,max-content) auto minmax(0,1fr);
+  align-items:baseline;gap:.42em;padding:6px 10px;text-align:left;border-radius:8px;
+  font:550 .92rem/1.4 var(--mono);overflow-wrap:anywhere;white-space:normal;color:inherit
+}
+:root[data-math-font="qed"] #term-panel .term-line{font-family:"QED Math",var(--mono)}
+#term-panel b{color:var(--play-link)}
+#term-panel .scoped{padding-left:22px}
+#term-panel .scoped b{color:var(--dev-fg)}
+#term-panel :not(.scoped)+.scoped{border-top:1px solid var(--work-tint)}
+#term-panel .term-line[aria-pressed=true]{background:var(--work-tint);box-shadow:inset 3px 0 var(--play-gold)}
+.game .kit-board .port.term-lit:before{background:var(--play-gold);box-shadow:0 0 0 6px color-mix(in srgb,var(--play-gold) 55%,transparent)}
+@media(max-width:740px){.game .play-phone .wb-rail [data-do=terms] span{display:none}}
+
+.game .readout .pending-symbol{background:none;border:0;padding:0}
+.game #ports .port.in[aria-invalid=true]::before{border-color:var(--fail);background:var(--play-panel)}
+.game #ports .port.in[aria-invalid=true]::after{
+  width:12px;height:12px;border-radius:0;transform:rotate(45deg);
+  background:linear-gradient(var(--fail),var(--fail)) center/100% 3px no-repeat,
+             linear-gradient(var(--fail),var(--fail)) center/3px 100% no-repeat
+}
+
+/* The version stays visible on the settings row, even on narrow screens. */
+.log-link{
+  width:100%;min-height:46px;gap:9px;padding:9px 12px;margin-bottom:12px;
+  border-radius:11px;background:var(--play-mint);color:var(--play-link);font-weight:700
+}
+.log-link b{margin-left:auto;font-size:.88rem;font-variant-numeric:tabular-nums}
+.log-link:hover{box-shadow:inset 0 0 0 1px currentColor}
+.changelog article+article{margin-top:20px;padding-top:18px;border-top:var(--thin)}
+.changelog h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 9px;font-variant-numeric:tabular-nums}
+.changelog h3{font-size:1.15rem}
+.changelog time{margin-left:auto;color:var(--muted);font-size:.85rem;font-weight:500}
+.changelog h3 span{background:var(--play-mint);color:var(--play-link);border-radius:6px;padding:2px 7px;font-size:.78rem}
+.changelog ul{padding-left:1.25em;margin:0;line-height:1.7}
+.changelog li+li{margin-top:7px}
+.changelog li::marker,.changelog li strong{color:var(--play-link)}
+.changelog li strong{margin-right:.35em;white-space:nowrap}
