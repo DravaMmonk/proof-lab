@@ -79,6 +79,7 @@ function unavailable(circuit){
 const star='<span class="level-star" aria-hidden="true">★</span>'
 const circle='<i class="route-circle" aria-hidden="true"></i>'
 const badge=i=>'<span class="brief-id'+(lessons[i].optional?' challenge':'')+'">'+number(i)+(lessons[i].optional?star:'')+'</span>'
+const mapBadge=i=>'<span class="map-number"><span class="brief-id">'+number(i)+'</span>'+(lessons[i].optional?star:'')+'</span>'
 const stopNumber=(i,n)=>lessons[i].optional?n+star:n
 const art=emblem('detach')
 const logo='<span class="course-seal">'+art+'</span>'
@@ -803,7 +804,7 @@ function mapRows(j,expanded){
   return '<details class="chapter" '+(expanded?'open':'')+'><summary><span class="ordinal">'+chapters[j].id+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
     lessons.slice(start,start+count).map((l,k)=>{
       const i=start+k
-      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+esc(l.name)+'</span>'+taskMarks(l,i))
+      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),mapBadge(i)+'<span>'+esc(l.name)+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
 }
 function showMap(full=false){

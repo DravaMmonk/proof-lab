@@ -825,7 +825,8 @@ details.origin{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,
 .route-circle{display:inline-block;flex:none;width:.86em;height:.86em;background:currentColor;border-radius:50%;vertical-align:middle;box-sizing:border-box}
 .level-star{font-size:.94em;line-height:1;flex:none}
 .brief-id.challenge{gap:4px}
-.maprow .brief-id{flex:0 0 5.4em;min-width:0;justify-content:flex-start;padding-inline:7px;letter-spacing:normal}
+.maprow .map-number{display:inline-flex;align-items:center;gap:5px;flex:0 0 5.4em;font-size:.84rem;font-variant-numeric:tabular-nums}
+.maprow .map-number .brief-id{flex:none;min-width:0;font-size:inherit;padding:5px 7px;letter-spacing:normal}
 .maprow.challenge .level-star{color:var(--play-link)}
 .atlas .maprow.challenge,.atlas .maprow.challenge[aria-disabled]{border-color:transparent;box-shadow:none}
 .atlas .maprow.challenge[aria-current] .level-star{color:inherit}
