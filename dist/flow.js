@@ -48,3 +48,63 @@ export function flowLayout(cards,links,phone,width,top){
   }
   return positions
 }
+
+// Reserve the drop first. Search the edges of occupied rectangles for
+// the closest free centre; every candidate respects the mobile side rails.
+export function separateCards(cards,priority){
+  // A centre column can block both sides on a narrow phone. When it fills
+  // the board, pack from one edge, keeping the requested drop fixed.
+  return placeCards(cards,priority,false)??placeCards(cards,priority,true)
+}
+function placeCards(cards,priority,compact){
+  const fixed=[],result=new Map()
+  const order=cards.slice().sort((a,b)=>Number(b.id===priority)-Number(a.id===priority))
+  for(const card of order){
+    const {id,w,h,left,right,top,bottom}=card
+    const pack=compact&&id!==priority
+    const x=pack?left:Math.max(left,Math.min(right,card.x))
+    const y=pack?top:Math.max(top,Math.min(bottom,card.y))
+    const blocks=fixed.map(p=>{
+      const dx=Math.ceil((w+p.w)/2)+card.gapX,dy=Math.ceil((h+p.h)/2)+card.gapY
+      return {l:Math.floor(p.x-dx),r:Math.ceil(p.x+dx),t:Math.floor(p.y-dy),b:Math.ceil(p.y+dy)}
+    })
+    let best=null,distance=Infinity
+    function consider(u,v){
+      const d=(u-x)**2+(v-y)**2
+      if(d<distance&&v>=top&&v<=bottom){best=[u,v];distance=d}
+    }
+    const columns=new Set([x])
+    for(const b of blocks){columns.add(b.r);columns.add(b.l)}
+    for(const u of columns){
+      if(u<left||u>right||(u-x)**2>=distance)continue
+      const spans=blocks.filter(b=>b.l<u&&u<b.r).sort((a,b)=>a.t-b.t)
+      let low=top
+      for(const b of spans){
+        if(low<=b.t)consider(u,Math.max(low,Math.min(y,b.t)))
+        low=Math.max(low,b.b)
+      }
+      consider(u,Math.max(low,y))
+    }
+    if(!best)return null
+    result.set(id,best)
+    fixed.push({x:best[0],y:best[1],w,h})
+  }
+  return result
+}
+
+// Coordinates are local to the visible canvas, independent of zoom and pan.
+// Prefer the bottom centre. When manually moved, slide along the nearer
+// edge of the verification button instead of covering it.
+export function trayLocation(area, width, height, target){
+  const {w,h,top,runLeft,runTop}=area
+  const right=w-width-16,bottom=h-height-16
+  const limitX=runLeft-width-12,limitY=runTop-height-12
+  const clamp=(n,min,max)=>Math.max(min,Math.min(n,max))
+  let x=clamp(target?.x??Math.min((w-width)/2,limitX),16,right)
+  let y=clamp(target?.y??bottom,top,bottom)
+  if(x>limitX&&y>limitY){
+    if(limitX>=16&&x-limitX<=y-limitY)x=limitX
+    else y=limitY
+  }
+  return {x,y}
+}

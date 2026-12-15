@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {playableTask,course,findEntries,parts,componentLabels,inventory,compile} from './dist/lessons.js'
 import {validate,infer,assess} from './dist/proof.js'
+import {proofPath,formatLean} from './dist/proof-summary.js'
 import {layoutFor} from './dist/viewport.js'
 import {picture,partArt} from './dist/art.js'
 
@@ -581,7 +582,7 @@ assert(!foundationsTask('08-equivalence').tools.includes('em'))
 assert(!foundationsTask('08-equivalence').tools.includes('dne'))
 for(const l of lessons)for(const t of l.tasks){
  if(l.config.series.id===1&&l.chapter.id<8)assert(!t.tools.includes('em')&&!t.tools.includes('dne'))
- if(t.config.assessment!=='subgoals')assert(t.cases.some(c=>!assess(t.start,c).pass),l.id)
+ assert(!assess(t.start,t.cases[0]).pass,l.id+' task '+t.taskId+' starts solved')
 }
 console.log('Behavior checks, alternative iteration, classical boundaries and starter states passed.')
 
@@ -602,6 +603,16 @@ for(const level of lessons)for(const t of level.tasks){
     assert.deepEqual(ir,original.ir)
     assert.deepEqual(infer({...b,pos:{},uid:9999},c).ir,ir)
     assert.equal(preview(ir).code,original.code)
+    const {steps,given}=proofPath(original)
+    assert(steps.length&&ir.goals.every(g=>steps.some(s=>s.id===g.root)))
+    assert(given.every(g=>!g.local))
+    steps.forEach(({title,text,refs},i)=>{
+      assert(title&&text.length&&text.every(part=>typeof part==='string'||typeof part.math==='string'))
+      assert(refs.every(n=>n>0&&n<=i))
+    })
+    const formatted=formatLean(original.code)
+    assert(formatted.includes(':=\n  '))
+    assert.equal(formatted.replace(/\s+/g,' '),original.code.replace(/\s+/g,' '))
     assert(!original.code.includes('undefined'))
     assert.deepEqual(checkGraph(ir).ir,ir)
     for(const n of ir.nodes){
@@ -620,6 +631,11 @@ assert.equal(replays,cases)
 const unused={...reference('2-1'),nodes:[...reference('2-1').nodes,{id:'p99',kind:'em'}]}
 const detached=infer(unused,targetCase('2-1')).ir
 assert(!detached.rules.includes('em'))
+assert(!proofPath(infer(unused,targetCase('2-1'))).steps.some(s=>s.id==='p99'))
+const reversal=proofPath(assess(reference('3-6'),targetCase('3-6')))
+assert.deepEqual(reversal.steps.map(s=>s.title),['引入假设','取右','取左','合取引入','引入蕴含'])
+assert.deepEqual(reversal.steps.map(s=>s.refs),[[],[1],[1],[2,3],[1,4]])
+assert.equal(proofPath(assess(reference('4-3'),targetCase('4-3'))).steps.at(-1).title,'写出子目标')
 const forged=structuredClone(detached)
 forged.goals[0].root=null
 forged.verification.lean='verified'
@@ -635,6 +651,7 @@ for(const l of lessons)for(const t of l.tasks)for(const c of t.cases){
     delete partial.links[key]
     const {ir,code}=infer(partial,c)
     assert.equal(preview(JSON.parse(JSON.stringify(ir))).code,code)
+    assert.equal(formatLean(code).replace(/\s+/g,' '),code.replace(/\s+/g,' '))
     cuts++
   }
 }
@@ -684,6 +701,13 @@ import {entries as personalEntries,insertSketch,obligations} from './dist/notebo
  recordTask(journal,src,n,t,a,'我的方案')
  assert.equal(personalEntries(journal,lessons,n-1).length,0)
  const e=personalEntries(journal,lessons,n+1)[0]
+ assert.equal(e.check.code,assess(a,t.cases[0]).code)
+ // Extra examples are for reference verification, not the player's saved proof.
+ const other={...t.cases[0],goals:['False']}
+ assert(!assess(a,other).pass)
+ const proofCount=cases=>personalEntries(journal,[{...src,tasks:[{...t,cases}]}],0).length
+ assert.equal(proofCount([t.cases[0],other]),1)
+ assert.equal(proofCount([other,t.cases[0]]),0)
  const work={...puzzle([]),uid:10},dest=atNumber('2-2').tasks[0]
  assert(insertSketch(work,dest,e,n).reason)
  const copy=insertSketch(work,dest,e,n+1)

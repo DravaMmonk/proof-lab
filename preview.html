@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>证明完毕 · 局域网预览</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9eeec;color:#1e3b42;font:14px system-ui;height:100dvh;display:flex;flex-direction:column}
+header,nav{display:flex;align-items:center;gap:6px}
+header{padding:10px 16px;gap:18px;background:#fffdf6;border-bottom:1px solid #ccd7d4}
+strong{font-size:16px}
+a,button{font:inherit;color:inherit;text-decoration:none;padding:7px 12px;border-radius:8px;cursor:pointer;border:0;background:none}
+button[aria-pressed=true]{color:white;background:#17695c}
+a{margin-left:auto;color:#17695c}
+main{display:grid;grid-template-columns:minmax(0,1fr) min(26vw,410px);gap:12px;padding:12px;min-height:0;flex:1}
+section{position:relative;overflow:hidden}
+iframe{position:absolute;top:50%;left:50%;border:0;transform-origin:center;background:#fff9e9}
+body:not([data-mode=both]) main{grid-template-columns:1fr}
+[data-mode=phone] #desk,[data-mode=desktop] #mobile,.single header{display:none}
+.single main{padding:0}
+@media(max-width:850px){a,strong{display:none}}
+</style>
+<header><strong>证明完毕</strong><nav><button value="both">并排</button><button value="desktop">电脑</button><button value="phone">手机</button></nav><a target="_blank" rel="noopener"></a></header>
+<main><section id="desk"></section><section id="mobile"></section></main>
+<script>
+const single=location.pathname!=='/'||matchMedia('(pointer:coarse) and (max-width:1132px)').matches||innerWidth<680
+document.body.classList.toggle('single',single)
+const link=document.querySelector('a')
+link.href='/phone'
+link.textContent='手机访问 '+link.href
+function layout(box){
+  const w=box.clientWidth,h=box.clientHeight
+  if(!w||!h)return
+  let frame=box.firstElementChild
+  if(!frame){
+    frame=document.createElement('iframe')
+    frame.title=box.id==='desk'?'电脑视图':'手机视图'
+    frame.src='/'+box.id+'/'
+    box.append(frame)
+  }
+  let width,height
+  if(box.id==='desk'){
+    width=Math.max(1133,w,document.body.dataset.mode==='both'?1440:0)
+    height=Math.max(600,Math.round(h*width/w))
+  }else if(single){
+    const factor=Math.max(1,390/w,640/h,w/h)
+    width=Math.max(390,Math.round(w*factor))
+    height=Math.max(width,640,Math.round(h*factor))
+  }else{width=390;height=844}
+  frame.width=width
+  frame.height=height
+  frame.style.transform='translate(-50%,-50%) scale('+Math.min(w/width,h/height)+')'
+}
+const boxes=document.querySelectorAll('section')
+function switchView(mode){
+  document.body.dataset.mode=mode
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.value===mode))
+  boxes.forEach(layout)
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>switchView(b.value)
+switchView(location.pathname==='/desktop'?'desktop':single?'phone':'both')
+const observer=new ResizeObserver(entries=>entries.forEach(e=>layout(e.target)))
+boxes.forEach(box=>observer.observe(box))
+</script>
+</html>

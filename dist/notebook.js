@@ -32,10 +32,10 @@ export function entries(state,levels,current){
       const choices=[state.notebook?.[key],...(state.sets[key]?.saves||[]).filter(s=>!s.reference)]
       for(const slot of choices){
         if(!slot||!validate(slot.board,t))continue
-        const checks=t.cases.map(c=>assess(slot.board,c))
-        if(!checks.every(r=>r.pass))continue
+        const check=assess(slot.board,t.cases[0])
+        if(!check.pass)continue
         const shape=sketch(slot.board,t)
-        if(shape.nodes.length)result.push({key,index,level,i,t,shape,checks,name:slot.name})
+        if(shape.nodes.length)result.push({key,index,level,i,t,shape,check,name:slot.name})
         break
       }
     }

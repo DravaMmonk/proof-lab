@@ -26,6 +26,7 @@ const paths={
  monitor:'M3 4h18v13H3zM8 21h8m-4-4v4M6 11h2l2-4 3 7 2-4h3',
  code:'M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
  copy:'M9 9h12v12H9zM15 6V3H3v12h3',
+ edit:'M3 21l4.5-1L21 6.5 17.5 3 4 16.5zM14.5 6l3.5 3.5',
  lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
  pointer:'M5 3l14 9-7 1-3 7zM13 14l5 6',
  mouse:'M5 10V9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0zM5 10h14m-7 0V2',
