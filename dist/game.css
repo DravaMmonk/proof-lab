@@ -791,7 +791,7 @@ textarea{height:144px;font-family:var(--mono)}
 .game .kit-board .scope-local.scope-colored>.io-badge{
   background:var(--scope-color);color:var(--scope-ink)
 }
-.game .kit-board .scope-owner .node-head{padding:2px 7px;border-radius:8px}
+.game .kit-board .scope-owner .node-head{padding:0;border-radius:8px}
 .game .kit-board .scope-local .io-badge{white-space:nowrap;letter-spacing:normal;padding-inline:5px}
 .game .kit-board .scope-body:not(.selected):not(.error){outline:2px dashed var(--scope-color,var(--dev-edge));outline-offset:3px}
 .kit-board .scope-body.scope-shared{--scope-color:var(--muted)}

@@ -488,7 +488,7 @@ function renderBoard(){
   $('board').style.setProperty('--num',Math.max(phone?Math.ceil((task.given.length+localEntries.length)/inputRows()):task.given.length+localEntries.length,task.goals.length))
   rowOffsets.clear()
   const localCards=localEntries.map(([id,l])=>{
-    const desc=l.name+' : '+l.type,tag=localTag(l)+(faces?.[id]===l.name?'':' '+l.name)
+    const desc=l.name+' : '+l.type,tag=(l.role==='assumption'?'假设':localTag(l))+(faces?.[id]===l.name?'':' '+l.name)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(faces?.[id]??desc)+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
