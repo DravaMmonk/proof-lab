@@ -28,7 +28,6 @@ function arrange(){
 }
 function render(full=false,reset=false,priority){
   hideTooltip()
-  session.blockedWire=false
   session.report=assess(session.board,session.task)
   $('level').className='level '+(workspace.phone?'play-phone cl-phone':'play-desk cl-level')
   if(full){header();mission()}
@@ -97,10 +96,10 @@ function pick(k){
     $('announcement').textContent='已选中'+portName(k)+'，请选择另一端。'
   }else{
     const input=isIn(k)?k:workspace.port,src=isIn(k)?workspace.port:k
-    if(loop(session.board.links,src,nodeOf(input))){session.blockedWire=true;cue('blocked');return}
+    if(loop(session.board.links,src,nodeOf(input))){cue('blocked');return toast('不能把输出接回它自己的输入。')}
     const next=structuredClone(session.board);next.links[input]=src
     if(escapesScope(next)){
-      session.blockedWire='局部变量只能用于所属抽象的函数体。'
+      toast('局部变量只能用于所属抽象的函数体。')
       cue('blocked');return
     }
     edit(next);cue('connect')

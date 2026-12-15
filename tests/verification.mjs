@@ -4,7 +4,7 @@ import {proofPackage} from '../dist/core/proof-package.js'
 import assert from 'node:assert/strict'
 import {assess,infer,checkGraph} from '../dist/core/proof.js'
 import {preview} from '../dist/core/lean-preview.js'
-import {proofPath,formatLean} from '../dist/ui/proof-summary.js'
+import {proofPath,formatLean,summaryKind} from '../dist/ui/proof-summary.js'
 import {checkRelease} from '../tools/verification/verification-inputs.mjs'
 import {applyProgress} from '../dist/course/progress.js'
 
@@ -18,6 +18,10 @@ for(const level of lessons)for(const t of level.tasks){
   for(const {proof:ir,index,exercisePassed,judgments} of packet.cases){
     const c=t.cases[index],original=assess(b,c)
     assert(exercisePassed)
+    const kind=summaryKind(t,original)
+    if(judgments.length)assert.equal(kind,'subgoals')
+    else if(c.behavior||['1-1','1-2','1-3'].includes(level.number))assert.equal(kind,'construction')
+    else assert.equal(kind,'proof')
     assert.equal(ir.version,1)
     assert.equal(ir.verification.lean,'unchecked')
     assert.deepEqual(ir,original.ir)

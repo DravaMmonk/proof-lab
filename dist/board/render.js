@@ -282,4 +282,4 @@ function refresh(){
     node?'<div class="choice inspect-choice">'+textBtn('inspect','详情','info','')+'</div><div class="choice"><b>'+esc(labels.get(workspace.sel))+'</b>'+(node.kind==='subst'&&(session.report.values[workspace.sel].sites?.count>1||node.positions)?textBtn('positions','替换位置','replace',''):'')+textBtn('move','移动','move','','aria-pressed="'+!!workspace.moveTarget+'"')+(session.lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>':''
 }
 
-export {fit,isIn,nodeOf,portName,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,localTag,renderBoard,point,draw,refresh}
+export {fit,isIn,nodeOf,portName,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,renderBoard,point,draw,refresh}

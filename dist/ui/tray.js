@@ -116,7 +116,7 @@ function origin(kind,limit=session.at){
   }
   c.goals.forEach((_,j)=>follow(b.links['t'+j+'.0']))
   return '<details class="origin"><summary>'+category+' · '+source+'</summary>'+
-    '<small>'+(b===saved?'通关线路':'参考线路')+'</small><ol>'+steps.join('')+'</ol>'+code(result.code)+
+    '<small>'+(b===saved?'通关线路':'参考线路')+'</small><ol>'+steps.join('')+'</ol>'+
     [...used].map(u=>'<div class="dependency"><strong>'+esc(parts[u][0])+'</strong>'+origin(u,i-1)+'</div>').join('')+'</details>'
 }
 const partDescription=def=>def[4].replace('紫色卡片','与抽象元件同色的卡片')

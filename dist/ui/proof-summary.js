@@ -1,5 +1,10 @@
 import {parts} from '../core/components.js'
 
+export function summaryKind(lesson,report){
+  if(report.judgments)return 'subgoals'
+  return lesson.presentation.mode==='proof'&&!report.ir.behavior?'proof':'construction'
+}
+
 // Keep mathematical fragments separate from prose so the UI can escape and
 // typeset them without parsing either user terms or translated sentences.
 function line(words,...math){

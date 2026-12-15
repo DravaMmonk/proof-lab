@@ -258,7 +258,7 @@
  .mobile-key,.play-phone .run-go{width:50px;min-height:46px;border:var(--edge);background:var(--play-panel);box-shadow:var(--play-shadow);border-radius:14px}
  .play-phone .run-go{margin-left:0;width:58px}
  .play-phone .run-go span{display:none}
- .play-phone .mobile-key[data-do=lean]{margin-left:auto}
+ .play-phone .task-controls{margin-left:auto}
  .mobile-key svg,.play-phone .run-go svg{width:23px;height:23px}
  .game .play-phone .kit-board .node[data-io]{padding:12px 6px;gap:2px;min-height:62px;min-width:82px;width:max-content;max-width:min(calc((100vw - 24px) / var(--num) - 8px),200px);flex-direction:column;border-radius:11px}
  .game .play-phone .intro .node[data-io]{min-height:85px;width:clamp(90px,27vw,130px);padding:10px 4px;gap:2px}
@@ -306,13 +306,6 @@
  .game .play-header .course-switch.long-title .course-seal{display:none}
  .game .play-header .course-switch.long-title strong{white-space:normal;text-wrap:balance;line-height:1.25;text-align:left}
 }
-.trace{position:relative;padding:0 0 8px;margin:8px 0 18px;list-style:none;border-bottom:var(--thin)}
-.trace li{display:flex;flex-wrap:wrap;position:relative;align-items:baseline;gap:4px 10px;padding:6px 0 10px 25px}
-.trace li:before{content:"";background:var(--play-mint);border:2px solid var(--play-link);width:9px;height:9px;border-radius:50%;position:absolute;left:0;top:12px;z-index:1}
-.trace li.bad:before{border-color:var(--fail);background:var(--play-panel)}
-.trace li:not(:last-child):after{content:"";position:absolute;left:5px;top:16px;height:100%;width:2px;background:var(--play-hair)}
-.trace li span{font-size:.91rem;font-weight:700;min-width:105px}
-.trace li code{font-size:.97rem;flex:1 1 180px}
 .node.tracing{outline:4px solid var(--play-gold);outline-offset:4px;z-index:3}
 .atlas .maplist{gap:14px}
 .atlas .maprow{position:relative;background:var(--play-panel);border:1.5px solid var(--play-outline);box-shadow:0 2px var(--play-outline);margin:0 5px;isolation:isolate}

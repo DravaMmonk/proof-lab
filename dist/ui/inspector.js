@@ -1,4 +1,4 @@
-import {formatLean} from './proof-summary.js'
+import {pathPanel} from './summary.js'
 import {entries,insertSketch} from './notebook.js'
 import {component,parts} from '../core/components.js'
 import {localId} from '../core/proof.js'
@@ -73,7 +73,7 @@ function notebook(){
       return '<details class="origin"><summary>'+esc(name)+'<code>'+esc(c.goals.join('，'))+'</code></summary>'+
         '<p>'+esc(e.name)+' · '+shape.nodes.length+' 个元件</p><p>'+esc(rules.join(' · '))+'</p>'+
         actionBar(reason?'<small>'+esc(reason)+'</small>':primary('reuse:'+i,'放入工作台','tray'))+
-        '<details><summary>展开原证明</summary><pre>'+esc(formatLean(check.code))+'</pre></details></details>'
+        '<details><summary>展开原证明</summary>'+pathPanel(check)+'</details></details>'
     }).join('')||'<p class="sub">'+(list.length?'没有匹配的证明。':'完成一次包含元件的证明后，就能在这里找到它。')+'</p>'
   }
   input.addEventListener('input',drawList);drawList()

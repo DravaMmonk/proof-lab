@@ -1,4 +1,4 @@
-import {proofPath,formatLean} from './proof-summary.js'
+import {proofPath,formatLean,summaryKind} from './proof-summary.js'
 import {parts} from '../core/components.js'
 import {icon} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
@@ -7,7 +7,7 @@ import {lessons,number,data,taskLabel,hasNextTask,session,unlocked} from '../cou
 import {star} from './map.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 
-function pathPanel(res){
+function pathPanel(res,preview=false){
   const {given,steps}=proofPath(res)
   const goals=res.ir.goals.map(g=>code(g.statement)).join('、')
   const facts=given.map(g=>code(g.term+' : '+g.type)).join('')
@@ -21,7 +21,9 @@ function pathPanel(res){
     (facts?'<div><b>已知</b><div class="proof-givens">'+facts+'</div></div>':'')+'</div>'+
     '<ol class="proof-steps">'+rows+'</ol>'+
     (res.ir.behavior?'<p class="behavior-ok">构造的函数也通过了计算检查。</p>':'')+
-    (res.judgments?'':'<details class="origin"><summary>查看 Lean 表达式预览'+icon('down',17)+'</summary><pre tabindex="0">'+esc(formatLean(res.code))+'</pre></details>')+'</div>'
+    (preview?'<details class="origin"><summary>Lean 预览'+icon('down',17)+'</summary>'+
+      '<p class="sub">这是由你的接线生成的 Lean 代码。游戏已检查接线，Lean 离线核验仅覆盖内置参考答案。</p>'+
+      '<pre tabindex="0">'+esc(formatLean(res.code))+'</pre>'+textBtn('copy','复制代码','copy')+'</details>':'')+'</div>'
 }
 function summaryAdvance(){
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
@@ -38,13 +40,13 @@ function summary(){
   const earned=lessons[session.at].rewards
   const prize=earned.length&&!hasNextTask()&&data.done.includes(session.at)?
     '<div class="earned">后续关卡可用 · '+earned.map(k=>esc(parts[k][0])).join('、')+'</div>':''
-  const partial=!!session.report.judgments
-  const heading=partial?'子目标推导':(session.task.behavior||session.lesson.presentation.mode!=='proof')?'构造过程':'证明过程'
-  const title=partial?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':session.lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':'验证通过'
+  const kind=summaryKind(session.lesson,session.report)
+  const heading={subgoals:'子目标推导',construction:'构造过程',proof:'证明过程'}[kind]
+  const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':session.lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':'验证通过'
   dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+(session.lesson.optional?star:'')+'　'+esc(session.lesson.name)+'</h3>'+
     (session.lesson.outro?'<p>'+esc(session.lesson.outro)+'</p>':'')+'</div>'+
-    prize+'<div class="proof-heading"><h3>'+heading+'</h3></div>'+pathPanel(session.report)+
+    prize+'<div class="proof-heading"><h3>'+heading+'</h3></div>'+pathPanel(session.report,kind==='proof')+
     actionBar(textBtn('close','留在本关'),summaryAdvance()),'success bottom-sheet')
 }
 
-export {summary}
+export {summary,pathPanel}

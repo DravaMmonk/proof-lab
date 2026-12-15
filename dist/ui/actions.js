@@ -10,7 +10,7 @@ import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {arrange,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
 import {fit,isIn,nodeOf,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
-import {locateNode,showObligations,viewLean,submit} from '../board/run.js'
+import {locateNode,showObligations,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
 import {showMap} from './map.js'
@@ -91,7 +91,6 @@ function action(act,el){
       $('shelf').classList.toggle('open',workspace.trayOpen);controls()
       break
     case 'fold':workspace.closed=!workspace.closed;mission();controls();break
-    case 'lean':viewLean();break
     case 'copy':copyText();break
     case 'summary':summary();break
     case 'submit':submit();break
