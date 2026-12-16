@@ -117,13 +117,9 @@ export function course(configs){
   return {lessons,chapters,number:i=>lessons[i].number}
 }
 export async function loadCourse(){
-  async function read(file){
-    const response=await fetch(new URL('../levels/'+file,import.meta.url))
-    if(!response.ok)throw Error('无法读取 '+file)
-    return response.json()
-  }
-  const files=await read('index.json')
-  return course(await Promise.all(files.map(read)))
+  const response=await fetch(new URL('../generated/course.json',import.meta.url))
+  if(!response.ok)throw Error('无法读取关卡数据')
+  return course(await response.json())
 }
 
 // Preserve the course order and the full chapter path, including in filtered results.

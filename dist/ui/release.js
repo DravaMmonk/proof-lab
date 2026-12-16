@@ -19,7 +19,9 @@ function watchRelease(){
   reload.onclick=()=>{
     // Edits are saved as they happen. Avoid overwriting a newer save from another tab.
     if(storeFailed&&!window.confirm('进度未能保存，刷新可能丢失当前方案。仍要刷新吗？'))return
-    location.reload()
+    const url=new URL(location.href)
+    url.searchParams.set('release',pending)
+    location.replace(url)
   }
   async function check(){
     if(document.hidden||checking||banner.open||performance.now()-lastCheck<5000)return
@@ -28,7 +30,7 @@ function watchRelease(){
     const controller=new AbortController()
     const timeout=setTimeout(()=>controller.abort(),10000)
     try{
-      const res=await fetch(new URL('../release.json',import.meta.url),{cache:'no-store',signal:controller.signal})
+      const res=await fetch('./release.json',{cache:'no-store',signal:controller.signal})
       if(!res.ok)return
       const {release,version}=await res.json()
       if(typeof release!=='string'||!/^[0-9a-f]{20}$/.test(release))return

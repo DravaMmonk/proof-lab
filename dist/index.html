@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-version="0.4.27" data-release="db9d9fa52e9a6f5eadf4" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.4.27" data-release="51694b179b63af7c2ca1" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -7,19 +7,34 @@
   <title>证明完毕 · 项与类型</title>
   <meta name="description" content="用接线拼出 Lean 风格的证明。从项和类型出发，挑战函数、命题、量词与等式。">
   <link rel="icon" href="assets/icon.svg">
-  <link rel="stylesheet" href="styles/workbench.css">
   <link rel="preload" href="assets/fonts/QEDMath-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/fonts/math.css">
-  <link rel="stylesheet" href="styles/base.css">
-  <link rel="stylesheet" href="styles/board.css">
-  <link rel="stylesheet" href="styles/dialogs.css">
-  <link rel="stylesheet" href="styles/layout.css">
-  <link rel="stylesheet" href="styles/summary.css">
-  <link rel="stylesheet" href="styles/panels.css">
-  <link rel="stylesheet" href="styles/map.css">
-  <link rel="stylesheet" href="styles/details.css">
+  <template id="styles">
+    <link rel="stylesheet" href="styles/workbench.css">
+    <link rel="stylesheet" href="assets/fonts/math.css">
+    <link rel="stylesheet" href="styles/base.css">
+    <link rel="stylesheet" href="styles/board.css">
+    <link rel="stylesheet" href="styles/dialogs.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/summary.css">
+    <link rel="stylesheet" href="styles/panels.css">
+    <link rel="stylesheet" href="styles/map.css">
+    <link rel="stylesheet" href="styles/details.css">
+  </template>
+  <style>
+    #startup{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;
+      gap:14px;padding:24px;text-align:center;font:600 16px/1.5 system-ui,sans-serif;
+      background:var(--play-paper,#fff9e9);color:var(--play-ink,#233f4d)}
+    #startup button{background:#16796e;color:white;border:0;border-radius:12px;padding:12px 24px;font:inherit;cursor:pointer}
+    #startup button[hidden]{display:none}
+    @media(prefers-color-scheme:dark){#startup{background:var(--play-paper,#0b0d0f);color:var(--play-ink,#f5f3ee)}}
+  </style>
 </head>
 <body>
+<div id="startup" role="status">
+  <img src="assets/icon.svg" width="76" height="54" alt="">
+  <strong>正在启动《证明完毕》…</strong>
+  <button type="button" hidden>重新加载</button>
+</div>
 <dialog id="screen-notice" aria-labelledby="screen-title" aria-describedby="screen-tip" closedby="none">
   <div>
     <svg aria-hidden="true" viewBox="0 0 208 148" fill="none" stroke="#233f4d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
@@ -72,6 +87,33 @@
   </main>
 </div>
 <div id="announcement" class="sr-only" aria-live="polite"></div>
-<script type="module" src="game.js"></script>
+<script>
+  // Keep recovery independent of the module graph and external styles.
+  const panel=document.getElementById('startup')
+  const statusText=panel.querySelector('strong')
+  const retry=panel.querySelector('button')
+  retry.onclick=()=>{
+    const url=new URL(location.href)
+    url.searchParams.set('retry',Date.now())
+    location.replace(url)
+  }
+  const slow=setTimeout(()=>{
+    statusText.textContent='加载时间较长，可以继续等待或重新加载。'
+    retry.hidden=false
+  },15000)
+  const styles=document.getElementById('styles').content
+  const ready=Array.from(styles.children,link=>new Promise((resolve,reject)=>{
+    link.onload=resolve
+    link.onerror=()=>reject(Error('样式加载失败'))
+  }))
+  document.head.append(styles)
+  Promise.all(ready).then(()=>import('./game.js')).then(()=>{
+    panel.remove()
+  }).catch(error=>{
+    console.error(error)
+    statusText.textContent='游戏加载失败，请检查网络后重试。'
+    retry.hidden=false
+  }).finally(()=>clearTimeout(slow))
+</script>
 </body>
 </html>

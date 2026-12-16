@@ -51,6 +51,12 @@ export function changelog(snapshot,cwd=project){
       if(action==='update by push')pushes.set(sha,ref.match(/\d{4}-\d{2}-\d{2}/)?.[0])
     }
   }
+  // An explicitly requested same-version repair closes at its own push.
+  if(base.republish){
+    if(!commits.length||!pushes.has(commits[0].sha))return {entries}
+    const {republish,...published}=base
+    entries[0]={...published,commit:commits.shift().sha}
+  }
   let b=Number(base.version.split('.')[1])
   let batch=[]
   function record(published){

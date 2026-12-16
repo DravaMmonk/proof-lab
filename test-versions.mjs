@@ -73,5 +73,14 @@ try{
   assert.deepEqual(changelog(initial,local).entries.map(e=>e.version),['0.5.0','0.4.0','0.3.0','0.2.1','0.1.0'])
   git('reflog','expire','--expire=now','refs/remotes/origin/main')
   check('0.5.0',false)
+  snapshot.entries[0].republish=true
+  commit('same-version repair')
+  check('0.5.0',false)
+  git('push','-q','origin','main')
+  check('0.5.0',false)
+  assert.equal(snapshot.entries[0].commit,git('rev-parse','HEAD'))
+  assert(!snapshot.entries[0].republish)
+  write('dist/game.js','normal change')
+  check('0.6.0',true)
   console.log('Version batches passed: edits, commits, push boundaries, retries and saved history.')
 }finally{rmSync(root,{recursive:true,force:true})}

@@ -3,7 +3,7 @@ import {missionScene} from './assets/scenery.js'
 import {bindSound} from './assets/sound.js'
 import {loadCourse} from './course/lessons.js'
 import {validate} from './core/proof.js'
-import {$,esc,toast} from './ui/dom.js'
+import {$,toast} from './ui/dom.js'
 import {applyTheme} from './ui/theme.js'
 import {data,session,startSession,restorePreferences} from './course/session.js'
 import {workspace} from './board/workspace.js'
@@ -18,16 +18,10 @@ import {watchRelease} from './ui/release.js'
 
 applyTheme(restorePreferences().theme)
 const onLayout=watchLayout()
-let course
-try{
-  course=await loadCourse()
-  for(const level of course.lessons)for(const lesson of level.tasks){
-    if(!validate(lesson.start,lesson))throw Error('开局接线无效 · '+lesson.id)
-  }
-}catch(e){
-  $('game').innerHTML='<div class="load-error"><p>关卡加载失败</p><p>'+esc(e.message)+'</p><button class="btn">重试</button></div>'
-  $('game').querySelector('button').onclick=()=>location.reload()
-  throw e
+$('startup').querySelector('strong').textContent='正在加载关卡…'
+const course=await loadCourse()
+for(const level of course.lessons)for(const lesson of level.tasks){
+  if(!validate(lesson.start,lesson))throw Error('开局接线无效 · '+lesson.id)
 }
 
 startSession(course,toast)

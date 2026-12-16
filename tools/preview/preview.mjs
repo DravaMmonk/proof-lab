@@ -25,7 +25,7 @@ export async function handle(req,res){
     if(relative==='ui/release.js')return send(200,await readFile(new URL('reload.js',import.meta.url)),types['.js'])
     const file=await realpath(resolve(root,relative))
     if(!file.startsWith(root+sep)||!types[extname(file)])return send(404)
-    let data=['index.html','changelog.json','release.json'].includes(relative)
+    let data=['index.html','changelog.json','release.json','generated/course.json'].includes(relative)
       ?buildRelease()[relative]:await readFile(file)
     // Give each simultaneous playthrough its own local save, without changing dist.
     if(match[1]==='mobile'&&relative==='course/profiles.js')

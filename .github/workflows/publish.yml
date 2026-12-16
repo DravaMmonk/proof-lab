@@ -44,8 +44,17 @@ jobs:
             echo "A newer push superseded this build."
             exit 0
           fi
-          git add dist
-          tree=$(git write-tree --prefix=dist/)
+          node tools/pages.mjs site
+          # Keep the previous module graph available to cached HTML.
+          previous=$(git show origin/gh-pages:release.json | node -p "JSON.parse(require('fs').readFileSync(0)).release")
+          if git cat-file -e "origin/gh-pages:builds/$previous" 2>/dev/null; then
+            git archive origin/gh-pages "builds/$previous" | tar -x -C site
+          else
+            # The last unversioned page still references these root paths.
+            git archive origin/gh-pages assets board core course developer game.js levels styles ui | tar -x -C site
+          fi
+          git add site
+          tree=$(git write-tree --prefix=site/)
           if [ "$tree" != "$(git rev-parse origin/gh-pages^{tree})" ]; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

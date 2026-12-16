@@ -24,7 +24,6 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .success .dialog-actions { position: sticky; bottom: 0; padding: 12px 0; margin: 6px 0 -10px; background: var(--play-panel); box-shadow: 0 -8px 9px var(--play-panel); z-index: 1; }
 .won p{text-align:left}
 .config-preview{max-height:39dvh;overflow:auto;white-space:pre;tab-size:2}
-.load-error{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px}
 .play-phone .play-mission.shut{visibility:hidden;pointer-events:none}
 .brief-text{display:flex;align-items:center;gap:10px}
 .play-mission .brief-text .objective{min-width:0;flex:1;margin:0;padding:0;text-wrap:balance}

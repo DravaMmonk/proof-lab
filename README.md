@@ -31,7 +31,7 @@ Keep proof logic independent of player state. `course/session.js` owns the curre
 
 ## Content and release
 
-The game, tests and verifier read [the level manifest](dist/levels/index.json). Preserve level and task IDs when moving files. See [the level guide](docs/levels-guide.md) and [the proof format](docs/proof-ir.md).
+The stamp script, tests and verifier read [the level manifest](dist/levels/index.json). Stamping combines the listed levels into `dist/generated/course.json` for one browser request. Preserve level and task IDs when moving files. See [the level guide](docs/levels-guide.md) and [the proof format](docs/proof-ir.md).
 
 - To update the downloadable archive from the current JSON and guide, run `python3 -B tools/content/bundle.py`.
 - To regenerate both series, run `python3 -B tools/content/arithmetic.py`. It reads existing seed levels, runs the foundations generator and applies pacing edits. This overwrites generated levels and the manifest. Make lasting edits to generated content in the generator or pacing script and review the resulting JSON diff.
@@ -40,4 +40,4 @@ The game, tests and verifier read [the level manifest](dist/levels/index.json). 
 
 ## Automatic publishing
 
-A push to `main` runs the tests, stamps the published batch and publishes the contents of `dist/` to `gh-pages`. The workflow requests a Pages build explicitly. The same workflow can be run again from Actions without creating a new game version.
+A push to `main` runs the tests, stamps the published batch and stages a static site with `node tools/pages.mjs site` for publication to `gh-pages`. Each build loads modules, styles and course data under its own release digest. The root release manifest stays at a stable URL for update checks. The workflow requests a Pages build explicitly. The same workflow can be run again from Actions without creating a new game version.
