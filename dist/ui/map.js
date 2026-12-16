@@ -43,12 +43,11 @@ function header(){
   hideTooltip()
   const audio=audible(soundSettings.read())
   const chapter=chapters[session.lesson.chapterIndex]
-  const start=Math.max(chapter.start,Math.min(session.at-3,chapter.start+chapter.count-7))
   const title=workspace.phone?session.lesson.name:'证明完毕'
   $('header').innerHTML=btn('map',workspace.phone?'关卡地图 · '+levelName(session.at):'证明完毕 · 关卡地图',null,'course-switch'+(title.length>7?' long-title':''),'aria-haspopup="dialog"',
     logo+(workspace.phone?badge(session.at,data.done.includes(session.at)):'')+'<strong>'+(workspace.phone?levelTitle(session.lesson):esc(title))+'</strong>'+icon('down',16))+
     (workspace.phone?'':'<nav class="play-stops" aria-label="关卡导航">'+adjacentStops(-1)+
-      '<span class="chapter-stops">'+Array.from({length:Math.min(7,chapter.count)},(_,j)=>levelStop(start+j,chapter)).join('')+'</span>'+
+      '<span class="chapter-stops">'+Array.from({length:chapter.count},(_,j)=>levelStop(chapter.start+j,chapter)).join('')+'</span>'+
       adjacentStops(1)+'</nav>')+
     '<div class="head-tools">'+headerActions(audio)+'</div>'
   fitHeader()
@@ -67,11 +66,16 @@ function fitHeader(){
   const bar=$('header'),title=bar.querySelector('.course-switch'),tools=bar.querySelector('.head-tools')
   if(!tools||!bar.clientWidth)return
   if(!workspace.phone){
-    // Preserve every action and collapse labels from the right as space runs out.
+    // Prioritize the full current chapter over neighboring previews and labels.
+    const route=bar.querySelector('.play-stops')
+    route.classList.remove('chapter-only','compact')
     const labels=all('button span',tools)
     for(const label of labels)label.hidden=false
     const right=bar.getBoundingClientRect().right-parseFloat(getComputedStyle(bar).paddingRight)
-    while(labels.length&&tools.getBoundingClientRect().right>right+.5)labels.pop().hidden=true
+    const crowded=()=>tools.getBoundingClientRect().right>right+.5
+    if(crowded())route.classList.add('chapter-only')
+    if(crowded())route.classList.add('compact')
+    while(labels.length&&crowded())labels.pop().hidden=true
     return
   }
   const extras=all('button:not([data-do=settings])',tools)

@@ -171,6 +171,10 @@
  .game .play-header .headbtn{height:44px;white-space:nowrap}
  .game .play-header .head-tools .headbtn:has(span[hidden]){width:42px}
  .game .play-header .headbtn span[hidden]{display:none}
+ .play-stops.chapter-only .adjacent{display:none}
+ .game .play-header .play-stops.compact{gap:9px}
+ .play-header .play-stops.compact .stop-star{width:calc(100% + 6px);height:calc(100% + 6px)}
+ .play-header .play-stops.compact button::after{inset:-7px -4px}
  /* Fade the whole neighboring route outward, including the connecting line. */
  .play-stops .adjacent {
    position:relative;
