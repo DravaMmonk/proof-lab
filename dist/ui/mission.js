@@ -26,14 +26,17 @@ function taskSwitcher(){
 function mission(){
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
   const goals=session.task.goals.map(displayType)
-  const formula=goals.length===1?'⊢ '+goals[0]:goals.join('、')
+  const premises=session.task.given.map(({type})=>displayType(type))
+  const formula=session.lesson.presentation.mode==='proof'
+    ?[...premises.map((type,i)=>type+(i<premises.length-1?',':'')),'⊢ '+goals.join('、')]
+    :[goals.join('、')]
   $('mission').classList.toggle('shut',workspace.phone&&workspace.closed)
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     '<div class="brief-text">'+taskSwitcher()+
     '<p class="objective">'+esc(session.lesson.task)+restriction()+'</p>'+
     (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(displayType(diagram.type))+'</b><small>类型</small></span></div>':
-    '<div class="formula">'+code(formula)+'</div>')+
+    '<div class="formula'+(formula.join(' ').length>48?' long':'')+'">'+formula.map(code).join(' ')+'</div>')+
     '</div>'
   alignTools()
 }

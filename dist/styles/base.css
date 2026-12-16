@@ -35,7 +35,9 @@ hr{border:0;border-bottom:var(--thin);margin:18px 0}
 .judgment b{background:var(--play-gold);color:var(--play-on-gold);min-width:48px;padding:5px 11px;border-radius:8px}
 .judgment span:last-child b{background:var(--play-mint);color:var(--play-link)}
 .judgment small{font-size:.92rem}
-.formula code{font-size:1.1rem;font-weight:700}
+.formula{flex-wrap:wrap;gap:4px .45em}
+.formula.long code{font-size:.94rem;line-height:1.35}
+.formula code{max-width:100%;overflow-wrap:anywhere;font-size:1.1rem;font-weight:700}
 .how{margin-top:28px;border-top:var(--thin);padding-top:21px}
 .how b{display:flex;gap:6px;align-items:center}
 .how p{margin-top:7px;color:var(--muted);font-size:.97rem;line-height:1.7}
