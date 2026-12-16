@@ -49,6 +49,19 @@ export function flowLayout(cards,links,phone,width,top){
   return positions
 }
 
+// Swap axes so both layouts search from the input side toward the goals.
+export function desktopTrayLayout(cards,id,height){
+  const rotated=cards.map(c=>{
+    const edge=Math.max(0,Math.floor((height-c.h)/2))
+    return {id:c.id,x:c.y,y:c.x,w:c.h,h:c.w,gapX:c.gapY,gapY:c.gapX,
+      left:c.id===id?-edge:c.top,right:c.id===id?edge:c.bottom,top:c.left,bottom:c.right}
+  })
+  const part=rotated.find(c=>c.id===id)
+  const layout=trayLayout(rotated,id,-Math.ceil(part.h/2))
+  if(layout)for(const point of layout.values())point.reverse()
+  return layout
+}
+
 // Fill a gap before the goals. If none fits, let the goals move down.
 export function trayLayout(cards,id,defaultTop){
   const added=cards.find(c=>c.id===id)

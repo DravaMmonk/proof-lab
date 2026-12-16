@@ -121,15 +121,12 @@ function add(kind,xy){
   const next=structuredClone(session.board)
   next.uid++;next.nodes.push({kind,id})
   const manual=!!xy||!!session.spot
-  const insert=workspace.phone&&!manual
-  if(manual||insert){
-    const positions=next.pos[workspace.phone?'phone':'desk']??={}
-    // Keep the existing proof in place while finding room for the new part.
-    for(const [key,point] of settled)positions[key]=[...point]
-    if(manual)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
-  }
+  // Keep the existing proof in place while finding room for the new part.
+  const positions=next.pos[workspace.phone?'phone':'desk']??={}
+  for(const [key,point] of settled)positions[key]=[...point]
+  if(manual)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
   session.spot=null
-  edit(next,!manual,manual?id:null,insert?{insert:id}:id)
+  edit(next,!manual,manual?id:null,manual?id:{insert:id})
   cue('place')
 }
 function remove(id){

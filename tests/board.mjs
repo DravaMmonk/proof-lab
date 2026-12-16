@@ -1,6 +1,6 @@
 import {lessons} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
+import {desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
 import {invalidInputs,matchingPorts} from '../dist/board/port-display.js'
 import {assess} from '../dist/core/proof.js'
 
@@ -60,6 +60,22 @@ for(const width of [390,430,768,1280]){
   assert.deepEqual(full.get('t0'),[0,-4])
   assert.deepEqual(place(goal).get('p1'),[0,-247])
   assert.deepEqual(place({...input,x:-125,y:-50},{...input,id:'l0'},goal).get('p1'),[0,-107])
+}
+
+// Desktop insertion fills the left gap and wraps to the right at the vertical limit.
+{
+  const part={id:'p2',x:185,y:0,w:172,h:92,left:-4800,right:4800,top:-4800,bottom:4800,gapX:28,gapY:18}
+  const input={...part,id:'s0',x:-418,y:-80,w:138,h:78}
+  const local={...input,id:'l1',y:80}
+  const goal={...input,id:'t0',x:418,y:0}
+  const fixed=[input,local,goal,{...part,id:'p0',x:135,y:-80,h:130},{...part,id:'p1',x:0,y:84}]
+  const layout=desktopTrayLayout([...fixed,part],part.id,400)
+  assert.deepEqual(layout.get(part.id),[-235,0])
+  for(const c of fixed)assert.deepEqual(layout.get(c.id),[c.x,c.y])
+  const occupied={...part,id:'p3',x:-235}
+  assert.deepEqual(desktopTrayLayout([input,occupied,goal,part],part.id,400).get(part.id),[-235,110])
+  assert.deepEqual(desktopTrayLayout([input,occupied,goal,part],part.id,180).get(part.id),[-35,0])
+  assert.deepEqual(desktopTrayLayout([goal,part],part.id,400).get(part.id),[0,0])
 }
 
 function check(board,task){

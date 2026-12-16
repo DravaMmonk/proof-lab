@@ -1,4 +1,4 @@
-import {trayLayout,separateCards} from './flow.js'
+import {desktopTrayLayout,trayLayout,separateCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
@@ -42,7 +42,13 @@ function settleBoard(priority){
     return {id,el,w,h,x,y,left:-side,right:side,top:workspace.phone?boundY(-4800,h):-4800,
       bottom:4800,gapX:workspace.phone?8:28,gapY:workspace.phone?28:18}
   })
-  const result=priority?.insert?trayLayout(cards,priority.insert,mobileTop):separateCards(cards,priority)
+  let result
+  if(!priority?.insert)result=separateCards(cards,priority)
+  else if(workspace.phone)result=trayLayout(cards,priority.insert,mobileTop)
+  else{
+    const {top,bottom}=deskSpace()
+    result=desktopTrayLayout(cards,priority.insert,bottom-top)
+  }
   if(!result)return false
   settled=result
   for(const {id,el,x,y} of cards){
