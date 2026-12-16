@@ -77,9 +77,10 @@
   padding:.12em .34em;border-radius:.38em;pointer-events:none;
   -webkit-user-select:none;user-select:none
 }
+:root{--slot-size:clamp(18px,1.45em,24px)}
 svg.slot-symbol{
   display:inline-block;vertical-align:middle;pointer-events:none;
-  width:clamp(18px,1.45em,24px);height:auto;aspect-ratio:1;
+  width:var(--slot-size);height:auto;aspect-ratio:1;
   fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;
   color:var(--play-ink)
 }
@@ -100,8 +101,11 @@ svg.slot-symbol:has(path){width:clamp(20px,1.55em,25px)}
 .slot-symbol:has(path) text{font-size:13px}
 .slot-symbol[data-compact] text{font-size:10px}
 .game .play-phone .port-symbol{padding:.1em .26em}
-.game .kit-board .premise b:has(.port-symbol){padding-block:2px}
-.game .kit-board .readout:has(.port-symbol){padding-block:4px}
+.game .play-desk .kit-board .premise b:has(.port-symbol){padding-block:2px}
+.game .play-desk .kit-board .readout:has(.port-symbol){padding-block:4px}
+/* Reserve the same single line for a slot and its resolved type. */
+.game .play-phone .kit-board .premise b{min-height:var(--slot-size);align-content:center}
+.game .play-phone .kit-board .readout{min-height:calc(var(--slot-size) + 4px);align-content:center}
 
 /* The face has its own narrow space. Keep the old mono tracking only in mono mode. */
 :root[data-math-font="qed"] :is(.kit-board .terminal-text,.kit-board .node.is-part .readout,.kit-board .premise b,.formula code,.proof-path code,.judgment b,.judgment em,.goal-card code,.intro-example code,.replace-line,.replacement output,.book-entry>summary span,.preface-figure strong,.preface-figure em){
