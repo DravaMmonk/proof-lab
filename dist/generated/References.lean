@@ -506,22 +506,6 @@ noncomputable def q_04_02_1_0_0 (P : Nat → Prop) (m : Nat) (n : Nat) (hn : P n
 noncomputable def q_04_02_1_1_0 (P : Bool → Prop) (a : Bool) (b : Bool) (hb : P b) : ∃ x : Bool, P x := Exists.intro b hb
 #print axioms q_04_02_1_1_0
 
--- q_04_03_scope_0
-noncomputable def q_04_03_scope_0_0  : ∀ x : Nat, x = x := by
-  intro x
-  guard_hyp x : Nat
-  guard_target = x = x
-  exact (fun (x : Nat) => Eq.refl x) x
-#print axioms q_04_03_scope_0_0
-
--- q_04_03_scope_1
-noncomputable def q_04_03_scope_1_0  : ∀ x : Bool, x = x := by
-  intro x
-  guard_hyp x : Bool
-  guard_target = x = x
-  exact (fun (x : Bool) => Eq.refl x) x
-#print axioms q_04_03_scope_1_0
-
 -- q_04_03_1_0
 noncomputable def q_04_03_1_0_0  : ∀ x : Nat, x = x := fun (x : Nat) => Eq.refl x
 #print axioms q_04_03_1_0_0

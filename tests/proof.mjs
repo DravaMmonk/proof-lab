@@ -55,7 +55,8 @@ r=infer(trans,atNumber('5-5').cases[0])
 assert.equal(r.ports['p0.0'].type.split(' = ')[1],r.ports['p0.1'].type.split(' = ')[0])
 trans.links['p0.0']='s0'
 assert.equal(infer(trans,atNumber('5-5').cases[0]).ports['p0.1'].type,'y = z')
-const [explore,scoped]=atNumber('4-3').tasks,sc=scoped.cases[0]
+assert.deepEqual(atNumber('4-3').tasks.map(t=>t.taskId),['1'])
+const [scoped]=atNumber('4-3').tasks,sc=scoped.cases[0]
 assert.equal(sc.given.length,0)
 const openScope=puzzle(['bind','refl'],{'t0.0':'p0','p0.0':'p1'})
 r=infer(openScope,sc)
@@ -93,24 +94,17 @@ assert(!missing.pass)
 const inferred=infer(puzzle(['witness'],{'p0.0':'s1','p0.1':'s2','t1.0':'p0'}),{...existence,goals:['Nat',...existence.goals]})
 assert(inferred.results[1].pass)
 assert(!validate(leak,{...scoped,cases:[{...sc,goals:[...sc.goals,'Nat']}]}))
-for(const [i,c] of explore.cases.entries()){
-  const partial=explore.config.referenceAnswer
-  const result=assess(partial,c)
-  assert(result.pass)
-  assert.deepEqual(result.judgments,[i?'x : Bool ⊢ x = x':'x : Nat ⊢ x = x'])
-  assert(!infer(partial,c).pass)
-  assert(!assess(explore.start,c).pass)
-  assert(!assess(puzzle(['bind']),c).pass)
-  assert(!assess(puzzle(['app'],{'t0.0':'p0'}),c).pass)
-  assert(!assess(scoped.start,scoped.cases[i]).pass)
-  assert(assess(scoped.config.referenceAnswer,scoped.cases[i]).pass)
+for(const c of scoped.cases){
+  assert(!assess(scoped.start,c).pass)
+  assert(assess(scoped.config.referenceAnswer,c).pass)
 }
 const previousProof={done:[lessons.indexOf(atNumber('4-3'))]}
 resumeTasks(previousProof,lessons)
 assert.equal(previousProof.done.length,1)
-assert(previousProof.taskDone.includes('04-03@scope'))
-assert(previousProof.taskDone.includes('04-03'))
-console.log('Subgoal exercises and full proof checks remain independent.')
+assert.deepEqual(previousProof.taskDone,['04-03'])
+const partialProof={done:[],taskDone:['04-03@scope']}
+resumeTasks(partialProof,lessons)
+assert(!partialProof.taskDone.includes('04-03'))
 
 for(const [num,invalid] of [['5-1','S y'],['5-2','y = z'],['5-4','z = x'],['5-6','g x = f y'],['5-7','f z = f x']]){
   const c=targetCase(num)
@@ -161,7 +155,7 @@ assert.equal(infer(reference('2-5'),targetCase('2-5')).locals.l2.role,'assumptio
 assert.equal(infer(reference('2-5'),targetCase('2-5')).locals.l2.name,'h')
 assert.equal(infer(reference('2-3'),targetCase('2-3')).values.p0.rule,'应用条件')
 assert.equal(infer(reference('4-1'),targetCase('4-1')).values.p0.rule,'代入特例')
-assert.equal(infer(reference('4-3'),targetCase('4-3')).locals.l0.role,'arbitrary')
+assert.equal(infer(reference('4-3'),targetCase('4-3')).locals.l1.role,'arbitrary')
 for(const [num,correct] of [['5-2',0],['5-6',1]]){
   const level=atNumber(num),ref=reference(num)
   for(const c of level.cases){

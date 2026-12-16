@@ -166,8 +166,8 @@ for(const [i,l] of lessons.entries()){
   l.rewards.forEach(k=>library.add(k))
 }
 assert.deepEqual(library,new Set(derived))
-assert(!atNumber('4-3').tasks[0].known.includes('refl'))
-assert(!atNumber('4-3').tasks[0].tools.includes('refl'))
+assert(atNumber('4-3').tasks[0].known.includes('refl'))
+assert(atNumber('4-3').tasks[0].tools.includes('refl'))
 const oldSave=structuredClone(pathState)
 oldSave.done=oldSave.done.filter(i=>lessons[i].id!=='03-project')
 assert(!canEnter(oldSave,lessons,lessons.length-1))
