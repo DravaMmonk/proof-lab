@@ -29,9 +29,9 @@ function near(x,y){
   return target
 }
 function previewWire(e){
-  if(workspace.phone||workspace.gesture||!workspace.port||isIn(workspace.port))return false
+  if(workspace.phone||workspace.gesture||!workspace.port)return false
   const k=e.target.closest('.port')?.dataset.port
-  if(k&&isIn(k))draw(point(k),k)
+  if(k&&isIn(k)!==isIn(workspace.port))draw(point(k),k)
   else draw(localXY(e.clientX,e.clientY))
   return true
 }
