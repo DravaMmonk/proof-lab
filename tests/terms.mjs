@@ -15,27 +15,31 @@ for(const [type,expected] of [
 assert.equal(parts.absurd[0],'爆炸定理')
 
 const slots=slotIndex()
-assert.equal(slots('?h₁ : ?A₂ → A₂'),'○1 : □1 → A₂')
-assert.equal(slots('?₁ : ?B₂ → ?A₂'),'○2 : □2 → □1')
-assert.equal(slots('?x₁ = ?f₁ ?h₁'),'○3 = ○4 ○1')
+assert.equal(slots('?h₁ : ?A₂ → A₂'),'x : □1 → A₂')
+assert.equal(slots('?₁ : ?B₂ → ?A₂'),'y : □2 → □1')
+assert.equal(slots('?x₁ = ?f₁ ?h₁'),'z = f x')
+assert.equal(slots('?f₂ ?x₁ = ?f₁ ?x₂'),'g z = f w')
+assert.equal(slotIndex(['f','x'])('?f₁ ?x₁'),'g y')
+assert.equal(slotIndex()('?f₁ ?x₁ = ?f₂ ?x₂'),'f x = g y')
 assert.equal(slots('?P₁ ∨ ?P₁'),'◇1 ∨ ◇1')
-assert.equal(slotFormula(slots('?₁ : ?A₂'),true),'待定项 2 : 待定类型 1')
+assert.equal(slotFormula(slots('?₁ : ?A₂'),true),'y : 待定类型 1')
 assert.equal(slotFormula(slots('P < Q?')),'P &lt; Q?')
-assert.match(slotFormula('○12'),/data-compact/)
+assert.match(slotFormula('□12'),/data-compact/)
 
 for(const [kind,def] of Object.entries(parts)){
   const symbols=portSymbols(kind)
   assert.equal(symbols.length,def[3].length+1,kind)
-  for(const symbol of symbols)assert(!/[?一-龥]|\b[APQxyfh]\b/u.test(symbol),symbol)
+  for(const symbol of symbols)assert(!/[?○一-龥]|\b[APQh]\b/u.test(symbol),symbol)
 }
 assert.deepEqual(portSymbols('bind'),['□1 → □2','□2'])
 assert.deepEqual(portSymbols('app'),['□2','□1 → □2','□1'])
 assert.deepEqual(portSymbols('pair'),['◇1 ∧ ◇2','◇1','◇2'])
-assert.deepEqual(portSymbols('trans'),['○1 = ○3','○1 = ○2','○2 = ○3'])
-assert.deepEqual(portSymbols('refl'),['○1 = ○1','○1'])
+assert.deepEqual(portSymbols('trans'),['x = z','x = y','y = z'])
+assert.deepEqual(portSymbols('congr'),['f x = f y','f','x = y'])
+assert.deepEqual(portSymbols('refl'),['x = x','x'])
 assert.equal(slotFormula('A₁ → A₂'),'A₁ → A₂')
 assert.equal(slotFormula('□1 → □2').match(/<svg /g).length,2)
-for(const [shape,role] of [['○','项'],['□','类型'],['◇','命题']]){
+for(const [shape,role] of [['□','类型'],['◇','命题']]){
   const html=slotFormula(shape+'2')
   assert(html.includes('aria-label="'+role+' 2"')&&html.includes('>2</text>'))
 }
@@ -67,7 +71,12 @@ const chain=partial('2-4',['app','app'],{'p1.1':'p0'})
 assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
 assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
 const trans=partial('5-5',['trans'],{'p0.0':'s0'})
-assert.deepEqual([trans['p0.1'],trans.p0],['y = ○3','x = ○3'])
+assert.deepEqual([trans['p0.1'],trans.p0],['y = z','x = z'])
+
+const apps={nodes:[{id:'p0',kind:'app'},{id:'p1',kind:'app'}],links:{}}
+const task=identity.cases[0]
+const index=termIndex(task,apps,assess(apps,task))
+assert.deepEqual(['p0.0','p1.0','t0.0'].map(id=>index.slots(index.names[id])),['f','g','f₁'])
 
 const levels=lessons.filter(l=>l.features.named)
 assert.equal(levels[0].id,'02-01')

@@ -636,9 +636,10 @@ function solve(task,conflictsOnly){
     for(const [i,p] of d.inputs.entries()){
       const src=p.src,v=values[src]
       const expected=show(p.ty)
-      const prefix=d.kind==='app'&&!i?'f':p.item||d.kind==='witness'&&!i||!isProp(p.ty)?'x':'h'
+      const fn=['→','∀'].includes(deref(p.ty).op)||d.kind==='app'&&!i
+      const prefix=fn?'f':d.kind==='witness'&&!i||!isProp(p.ty)?'x':'h'
       const serial=++hole
-      const name=v?.term||(p.item?show(p.item):prefix==='x'?show(item()):'?'+prefix+sub(serial))
+      const name=v?.term||(p.item?show(p.item):prefix==='h'?'?h'+sub(serial):show(fresh(prefix)))
       ports[p.key]={type:expected,name,filled:!!v?.term&&!v.msg,connected:!!src}
     }
   }

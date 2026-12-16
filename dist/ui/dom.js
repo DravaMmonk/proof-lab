@@ -5,11 +5,10 @@ const all=(s,root=document)=>Array.from(root.querySelectorAll(s))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const slotShapes={
   '□':['类型','<rect x="2.5" y="2.5" width="19" height="19" rx="3"/>'],
-  '○':['项','<circle cx="12" cy="12" r="10"/>'],
   '◇':['命题','<path d="M12 1 23 12 12 23 1 12Z"/>']
 }
 export function slotFormula(value,plain=false){
-  return esc(value).replace(/([□○◇])(\d+)/gu,(_,shape,n)=>{
+  return esc(value).replace(/([□◇])(\d+)/gu,(_,shape,n)=>{
     const [role,outline]=slotShapes[shape]
     if(plain)return '待定'+role+' '+n
     return `<svg class="slot-symbol" data-slot="${n}"${n.length>1?' data-compact':''} viewBox="0 0 24 24" role="img" aria-label="${role} ${n}">${outline}<text x="12" y="12" dy=".35em" text-anchor="middle">${n}</text></svg>`

@@ -1,3 +1,4 @@
+import {slotIndex} from './term-index.js'
 import {displayType,escapesScope,loop,typeConflicts} from '../core/proof.js'
 
 export function matchingPorts(board,task,selected,candidates){
@@ -17,20 +18,20 @@ export function matchingPorts(board,task,selected,candidates){
 // Output first, then inputs in socket order. IDs are local to a component.
 // Repeated IDs of the same shape share a constraint, not necessarily a wire.
 const fn='□1 → □2',rule='◇1 → ◇2',both='◇1 ∧ ◇2',either='◇1 ∨ ◇2'
-const eq='○1 = ○2',le='○1 ≤ ○2',allNat='∀ ○1, ◇1'
+const eq='x = y',le='x ≤ y',allNat='∀ x, ◇1'
 const signatures={
   app:['□2',fn,'□1'],bind:[fn,'□2'],twice:['□1 → □1','□1 → □1'],
   pair:[both,'◇1','◇2'],left:['◇1',both],right:['◇2',both],andSwap:['◇2 ∧ ◇1',both],
   split:['◇3',both,'◇1 → ◇2 → ◇3'],inl:[either,'◇1'],inr:[either,'◇2'],
   either:['◇1 ∨ ◇2 → ◇3','◇1 → ◇3','◇2 → ◇3'],absurd:['◇1','⊥'],em:['◇1 ∨ ¬◇1'],
   contra:['¬◇1',rule,'¬◇2'],dne:['◇1','¬¬◇1'],
-  witness:['∃ ○1, ◇1','○1','◇1'],unpack:['◇2','∃ ○1, ◇1','∀ ○1, ◇1 → ◇2'],
-  refl:['○1 = ○1','○1'],symm:['○2 = ○1',eq],trans:['○1 = ○3',eq,'○2 = ○3'],
-  congr:['○3 ○1 = ○3 ○2','○3',eq],subst:['◇2',eq,'◇1'],
-  addEq:['○1 + ○3 = ○2 + ○4',eq,'○3 = ○4'],mulEq:['○1 × ○3 = ○2 × ○4',eq,'○3 = ○4'],
-  succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['○1 ≤ ○3',le,'○2 ≤ ○3'],leAnti:[eq,le,'○2 ≤ ○1'],
+  witness:['∃ x, ◇1','x','◇1'],unpack:['◇2','∃ x, ◇1','∀ x, ◇1 → ◇2'],
+  refl:['x = x','x'],symm:['y = x',eq],trans:['x = z',eq,'y = z'],
+  congr:['f x = f y','f',eq],subst:['◇2',eq,'◇1'],
+  addEq:['x + z = y + w',eq,'z = w'],mulEq:['x × z = y × w',eq,'z = w'],
+  succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['x ≤ z',le,'y ≤ z'],leAnti:[eq,le,'y ≤ x'],
   choose:['Bool → □1','⊥:□1','⊤:□1'],recur:['ℕ → □1','□1','ℕ → □1 → □1'],
-  induction:[allNat,'◇1(0)','◇1(○1) → ◇1(○1+1)'],strong:[allNat,'∀ ○1, ◇1']
+  induction:[allNat,'◇1(0)','◇1(x) → ◇1(x+1)'],strong:[allNat,'∀ x, ◇1']
 }
 export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
 
@@ -39,16 +40,15 @@ export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
 function requirement(text,symbol){
   text=displayType(text)
   if(!text.includes('?'))return text
-  const slots=symbol?.match(/[□◇○]\d+/gu)??[]
+  const slots=symbol?.match(/[□◇]\d+|\b[fxyzw]\b/gu)??[]
   const atom=/\?[APBxfh][₀-₉]+|[\p{L}\p{N}_.]+/gu
   const tokens=text.match(atom)??[]
-  const ids=new Map()
+  const ids=new Map(),resolve=slotIndex()
   let index=0
   const shape=text.replace(atom,token=>{
     const slot=slots[index++]
     if(!token.startsWith('?'))return token
-    const kind=token[1]==='P'?'◇':'xf'.includes(token[1])?'○':'□'
-    if(!ids.has(token))ids.set(token,tokens.length===slots.length?slot:kind+(ids.size+1))
+    if(!ids.has(token))ids.set(token,tokens.length===slots.length?slot:resolve(token))
     return ids.get(token)
   })
   if(symbol&&(shape.length>24||(!shape.includes('¬')&&tokens.every(t=>t.startsWith('?')))))return symbol

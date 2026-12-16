@@ -221,7 +221,7 @@ function mountPorts(){
     }
     const key=button.dataset.port
     const premise=session.report.ports[key]
-    if(premise&&!premise.connected&&!/[□○◇?…]/u.test(faces[key]))button.classList.add('awaiting')
+    if(premise&&!premise.connected&&!/[?…]/u.test(premise.type)&&!/[□◇…]/u.test(faces[key]))button.classList.add('awaiting')
     const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:
       isIn(key)?premise.type:session.report.values[key].type
     const arrow=negationArrow(type)
