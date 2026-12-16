@@ -59,7 +59,7 @@ dialog.play-dialog.success[open] > div { animation: none; }
   .play-phone .play-mission .brief-text{gap:7px}
   .play-phone .play-mission .mission-copy{padding:8px 10px}
 }
-.play-phone .play-mission .brief-text .objective{text-align:center;overflow-wrap:anywhere;line-height:1.5}
+.play-phone .play-mission .brief-text .objective{text-align:left;text-wrap:wrap;overflow-wrap:anywhere;line-height:1.5}
 .preface-link{flex:none;display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--play-link);padding:4px 6px;border-radius:7px}
 .preface-link:hover,.intro-target{background:var(--play-mint)}
 .preface-link svg{width:17px;height:17px}
