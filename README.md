@@ -7,7 +7,7 @@ The game runs as native ES modules. Serve or publish the entire `dist/` director
 Run commands from the repository root with Node.js 22.12 or later.
 
 - Serve the static site with `python3 -m http.server 8000 --directory dist`.
-- On macOS, open `preview.command` for the LAN preview. The desktop and phone views use separate browser saves.
+- On macOS, open `preview.command` for local and LAN previews. The desktop and phone views use separate browser saves. For private remote access, point Tailscale Serve at `http://127.0.0.1:8961` and open `/phone` on the phone.
 - Run `node --test tests/*.mjs test-versions.mjs` for the full suite. The release workflow also calls `node test-versions.mjs` independently.
 
 ## Runtime

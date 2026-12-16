@@ -33,12 +33,16 @@ export async function handle(req,res){
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   const ip=Object.entries(networkInterfaces()).filter(([name])=>/^en\d+$/.test(name))
     .flatMap(([,list])=>list).find(i=>i.family==='IPv4'&&!i.internal&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(i.address))?.address
-  if(!ip)throw Error('请先连接局域网 Wi-Fi 或以太网。')
-  const port=8961,url='http://'+ip+':'+port
-  const server=createServer(handle)
-  server.on('error',e=>{console.error(e.message);process.exitCode=1})
-  server.listen(port,ip,()=>{
-    console.log('电脑双视图  '+url+'/\n手机竖屏    '+url+'/phone\n请保持窗口开启。按 Control+C 停止预览。')
-    if(process.platform==='darwin')spawn('open',[url+'/']).on('error',()=>console.log('请在浏览器中打开上方地址'))
-  })
+  const port=8961
+  // Tailscale Serve needs a stable loopback target independent of the LAN address.
+  for(const host of ['127.0.0.1',ip].filter(Boolean)){
+    const server=createServer(handle)
+    server.on('error',e=>{console.error(e.message);process.exit(1)})
+    server.listen(port,host,()=>{
+      const url='http://'+host+':'+port
+      console.log((host===ip?'局域网':'本机')+'  '+url+'/  手机竖屏  '+url+'/phone')
+      if(host===(ip||'127.0.0.1')&&process.platform==='darwin')spawn('open',[url+'/']).on('error',()=>console.log('请在浏览器中打开上方地址'))
+    })
+  }
+  console.log('请保持窗口开启。按 Control+C 停止预览。')
 }
