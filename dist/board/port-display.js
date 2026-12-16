@@ -1,3 +1,19 @@
+import {escapesScope,loop,typeConflicts} from '../core/proof.js'
+
+export function matchingPorts(board,task,selected,candidates){
+  const fromInput=selected.includes('.')
+  const existing=new Set(typeConflicts(board,task))
+  return candidates.filter(key=>{
+    if(key.includes('.')===fromInput)return false
+    const [input,src]=fromInput?[selected,key]:[key,selected]
+    const owner=input.split('.')[0]
+    if(board.links[input]===src||loop(board.links,src,owner))return false
+    const next={...board,links:{...board.links,[input]:src}}
+    if(escapesScope(next))return false
+    return typeConflicts(next,task).every(id=>id!==owner&&id!==src&&existing.has(id))
+  })
+}
+
 // Output first, then inputs in socket order. IDs are local to a component.
 // Repeated IDs of the same shape share a constraint, not necessarily a wire.
 const fn='□1 → □2',rule='◇1 → ◇2',both='◇1 ∧ ◇2',either='◇1 ∨ ◇2'

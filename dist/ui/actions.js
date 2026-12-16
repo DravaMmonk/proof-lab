@@ -10,7 +10,8 @@ import {workspace} from '../board/workspace.js'
 import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {arrange,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
-import {fit,isIn,nodeOf,boardFormula,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
+import {matchingPorts} from '../board/port-display.js'
+import {fit,nodeOf,boardFormula,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
 import {locateNode,showObligations,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
@@ -138,8 +139,11 @@ function action(act,el){
       break
     case 'remove':remove(workspace.sel);break
     case 'ports':{
-      const list=all('.port',$('ports')).filter(e=>isIn(workspace.port)!==isIn(e.dataset.port)&&nodeOf(workspace.port)!==nodeOf(e.dataset.port))
-      dialog('选择另一端','<div class="stack">'+list.map(e=>{
+      const ports=all('.port',$('ports')).map(e=>e.dataset.port)
+      const list=matchingPorts(session.board,session.task,workspace.port,ports)
+      if(!list.length){dialog('选择另一端','<p>当前没有类型匹配的可用端口。</p>');break}
+      dialog('选择另一端','<div class="stack">'+list.map(key=>{
+        const e=$('port-'+key)
         const name=e.getAttribute('aria-label')
         return btn('join:'+e.dataset.port,name,'wire','btn','','<span>'+boardFormula(e.dataset.label)+'</span>')
       }).join('')+'</div>');break}

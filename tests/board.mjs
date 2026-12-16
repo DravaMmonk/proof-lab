@@ -1,7 +1,7 @@
 import {lessons} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
 import {separateCards,trayLocation} from '../dist/board/flow.js'
-import {invalidInputs} from '../dist/board/port-display.js'
+import {invalidInputs,matchingPorts} from '../dist/board/port-display.js'
 import {assess} from '../dist/core/proof.js'
 
 // Both auto-placement and dragging must leave the toolbar and run button reachable.
@@ -65,12 +65,29 @@ assert.deepEqual(check(chain,composition),['p0.0'])
 assert.deepEqual(check({...chain,links:{...chain.links,'p0.0':'s1'}},composition),[])
 const pair={nodes:[{id:'p0',kind:'pair'}],links:{'t0.0':'p0','p0.0':'s0'}}
 assert.deepEqual(check(pair,{given:[{type:'Q',term:'h'}],goals:['P ∧ Q']}),['p0.0'])
+const partial={nodes:[{id:'p0',kind:'app'}],links:{'p0.0':'s0'}}
+const sources=['s0','s1','s2','p0']
+assert.deepEqual(matchingPorts(partial,task,'p0.1',sources),['s2'])
+assert.deepEqual(matchingPorts(partial,task,'s1',['p0.0','p0.1','t0.0']),[])
+assert.deepEqual(matchingPorts(partial,task,'t0.0',sources),['s2','p0'])
+assert.deepEqual(matchingPorts(partial,task,'s2',['p0.0','p0.1','t0.0']),['p0.1','t0.0'])
+assert.deepEqual(partial.links,{'p0.0':'s0'})
+assert.deepEqual(matchingPorts(chain,composition,'s1',['p0.0','p1.0']),['p0.0'])
+assert.deepEqual(matchingPorts(chain,composition,'p1',['p0.1']),[])
+assert.deepEqual(matchingPorts(chain,composition,'l1',['t0.0']),[])
+const incomplete={nodes:[{id:'p0',kind:'pair'}],links:{}}
+assert.deepEqual(matchingPorts(incomplete,task,'p0',['t0.0']),[])
 let cases=0
 for(const level of lessons){
   for(const lesson of level.tasks)for(const example of lesson.cases){
     const ref=lesson.config.referenceAnswer
     assert.deepEqual(check(ref,example),[],lesson.id)
     check(lesson.start,example)
+    for(const [input,src] of Object.entries(ref.links)){
+      const links={...ref.links}
+      delete links[input]
+      assert.deepEqual(matchingPorts({...ref,links},example,input,[src]),[src],lesson.id+' '+input)
+    }
     cases++
   }
 }
