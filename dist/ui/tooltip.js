@@ -1,10 +1,11 @@
-import {clamp} from './dom.js'
+import {clamp,slotFormula} from './dom.js'
 import {workspace} from '../board/workspace.js'
 
 // Outside the chapter fade mask, but inside the active modal when viewing the map.
 const tooltip=document.createElement('span')
 tooltip.className='icon-tooltip'
 tooltip.setAttribute('role','tooltip')
+const rows=[]
 let tipTarget,tipTimer
 function tooltipTarget(target){
   const formula=target.closest?.('[data-type-tip]')
@@ -18,7 +19,39 @@ function tooltipTarget(target){
 function hideTooltip(){
   clearTimeout(tipTimer)
   tooltip.remove()
+  for(const row of rows.splice(0))row.remove()
   tipTarget=null
+}
+function showCardTypes(card){
+  hideTooltip()
+  tipTarget=card
+  const rect=card.getBoundingClientRect()
+  function makeRow(selector){
+    const labels=card.querySelectorAll(selector)
+    if(!labels.length)return
+    const row=document.createElement('div')
+    row.className='type-row'
+    for(const label of labels){
+      const tip=document.createElement('span')
+      tip.className='icon-tooltip type-tip'
+      tip.innerHTML=slotFormula(label.dataset.typeTip)
+      row.append(tip)
+    }
+    document.body.append(row)
+    rows.push(row)
+    row.style.left=clamp(rect.left+(rect.width-row.offsetWidth)/2,8,innerWidth-row.offsetWidth-8)+'px'
+    return row
+  }
+  const inputs=makeRow('.premise b[data-type-tip],.is-sink .terminal-text')
+  const output=makeRow('.readout[data-type-tip],.is-source .terminal-text')
+  const above=rect.top-16-(inputs?.offsetHeight||0),below=rect.bottom+16
+  let top=above
+  if(inputs&&above<8)top=below
+  else if(output&&below+output.offsetHeight>innerHeight-8)top=above-output.offsetHeight-6
+  const stacked=top!==above
+  if(stacked)top=clamp(top,8,innerHeight-14-(inputs?.offsetHeight||0)-(output?.offsetHeight||0))
+  if(inputs)inputs.style.top=top+'px'
+  if(output)output.style.top=(stacked?top+(inputs?inputs.offsetHeight+6:0):below)+'px'
 }
 function showTooltip(el){
   hideTooltip()
@@ -30,7 +63,8 @@ function showTooltip(el){
   tipTarget=el
   const showTask=el.dataset.mark&&(el.parentElement.childElementCount>1||!el.classList.contains('done'))
   const detail=showTask?el.dataset.mark:button.dataset.objective
-  tooltip.textContent=el.dataset.typeTip||(detail?name+' · '+detail:name)
+  if(el.dataset.typeTip)tooltip.innerHTML=slotFormula(el.dataset.typeTip)
+  else tooltip.textContent=detail?name+' · '+detail:name
   tooltip.classList.toggle('type-tip',!!el.dataset.typeTip)
   const rect=el.getBoundingClientRect()
   const host=el.closest('dialog')||document.body
@@ -65,7 +99,7 @@ document.addEventListener('keydown',e=>{
 for(const event of ['scroll','resize','blur','pointercancel','close'])window.addEventListener(event,hideTooltip,true)
 
 window.addEventListener('pointerup',e=>{
-  if(e.pointerType!=='mouse'&&tooltip.isConnected)tipTimer=setTimeout(hideTooltip,1600)
+  if(rows.length||e.pointerType!=='mouse'&&tooltip.isConnected)tipTimer=setTimeout(hideTooltip,1600)
 },true)
 
-export {tooltipTarget,hideTooltip,showTooltip}
+export {tooltipTarget,hideTooltip,showTooltip,showCardTypes}

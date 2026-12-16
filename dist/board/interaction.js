@@ -6,14 +6,14 @@ import {workspace} from './workspace.js'
 import {header} from '../ui/map.js'
 import {positionTray,inspectPart,inspectTray} from '../ui/tray.js'
 import {maxZoom,boundY,position,boundX,setPosition,applyView,zoom} from './layout.js'
-import {isIn,renderBoard,point,draw,refresh} from './render.js'
+import {isIn,nodeOf,renderBoard,point,draw,refresh} from './render.js'
 import {alignSelection} from '../ui/toolbar.js'
 import {edit,history,pick,add,remove} from './board.js'
 import {submit} from './run.js'
 import {topDialog} from '../ui/dialogs.js'
 import {closeSlots} from '../ui/slots.js'
 import {action} from '../ui/actions.js'
-import {tooltipTarget,hideTooltip,showTooltip} from '../ui/tooltip.js'
+import {tooltipTarget,hideTooltip,showTooltip,showCardTypes} from '../ui/tooltip.js'
 
 const localXY=(x,y)=>{
   const r=$('board').getBoundingClientRect()
@@ -74,14 +74,18 @@ document.addEventListener('pointerdown',e=>{
   hideTooltip()
   if(!e.target.closest('.board-corner'))closeSlots()
   if(!e.isPrimary||e.button!==0||points.size)return
-  const tip=e.pointerType!=='mouse'&&tooltipTarget(e.target)
-  const el=tip||(e.target.closest('.port')?null:e.target.closest(holdSelector))
+  const jack=e.target.closest('.port')
+  const card=workspace.phone&&(e.target.closest('#pieces .node')||
+    (jack?.dataset.port&&$('node-'+nodeOf(jack.dataset.port))))
+  const tip=!card&&e.pointerType!=='mouse'&&tooltipTarget(e.target)
+  const el=card||tip||(!jack&&e.target.closest(holdSelector))
   if(!el)return
   hold={pointer:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
     clearHold()
     if(!el.isConnected||workspace.gesture?.moved||(topDialog()&&topDialog()!==el.closest('dialog')))return
     if(!tip)stopDrag()
     workspace.ignoreClick=Infinity
+    if(card){showCardTypes(card);return}
     if(tip){showTooltip(el);return}
     openHeld(el)
   },460)}

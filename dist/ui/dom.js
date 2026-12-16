@@ -10,11 +10,13 @@ const slotShapes={
 export function slotFormula(value,plain=false){
   return esc(value).replace(/\[□(\d+) ([^\]]+)\]|([□◇])(\d+)/gu,(_,predicate,arg,shape,index)=>{
     const n=predicate||index
-    const [kind,outline]=slotShapes[shape||'□']
-    const role=predicate?'谓词':kind
-    if(plain)return '待定'+role+' '+n+(predicate?' '+arg:'')
-    const symbol=`<svg class="slot-symbol" data-slot="${n}"${n.length>1?' data-compact':''} viewBox="0 0 24 24" role="img" aria-label="${role} ${n}">${outline}<text x="12" y="12" dy=".35em" text-anchor="middle">${n}</text></svg>`
-    return predicate?'<span class="predicate-application">'+symbol+' '+arg+'</span>':symbol
+    if(predicate){
+      if(plain)return `待定谓词 ${n}(${arg})`
+      return `<span class="predicate-application"><span class="slot-symbol predicate-index" data-slot="${n}" aria-label="谓词 ${n}">${n}</span>(${arg})</span>`
+    }
+    const [role,outline]=slotShapes[shape]
+    if(plain)return '待定'+role+' '+n
+    return `<svg class="slot-symbol" data-slot="${n}"${n.length>1?' data-compact':''} viewBox="0 0 24 24" role="img" aria-label="${role} ${n}">${outline}<text x="12" y="12" dy=".35em" text-anchor="middle">${n}</text></svg>`
   })
 }
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))

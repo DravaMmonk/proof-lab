@@ -1,7 +1,7 @@
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
-import {portSymbols,inputLabel,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
-import {termIndex} from './term-index.js'
+import {portSymbols,inputLabel,portDetail,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
+import {termIndex,slotIndex} from './term-index.js'
 import {obligations} from '../ui/notebook.js'
 import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
@@ -151,10 +151,10 @@ function unit(node){
   const reverse=session.lesson.features.named
   const name=labels.get(id)
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
-  return tile(id,gateFace(kind,name,id,faces[id],v.msg?'':v.term+' : '+displayType(v.type)),
+  return tile(id,gateFace(kind,name,id,faces[id]),
     'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long')
 }
-function gateFace(kind,name,id,preview=portSymbols(kind)[0],title=''){
+function gateFace(kind,name,id,preview=portSymbols(kind)[0]){
   const d=component(kind,session.task)
   const portAt=(j,s)=>id?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
     '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
@@ -163,11 +163,11 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],title=''){
     const key=id+'.'+j
     const expanded=kind==='app'&&j===0&&session.report.values[id].rule==='导出矛盾'
     const short=expanded?view.full(negationArrow(session.report.ports[key].type)):inputLabel(session.report,key,faces[key],view.full),text=s+' · '+short
-    return '<span class="premise"><b title="'+slotFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
+    return '<span class="premise"><b>'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   preview=compact(preview)
   const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
-  const output='<span class="readout" title="'+boardFormula(title,true)+'">'+
+  const output='<span class="readout">'+
     portFormula(display)+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
@@ -209,7 +209,7 @@ function renderBoard(priority){
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')
-  mountPorts(expected)
+  mountPorts(expected,invalid)
   workspace.invalidInputs=invalid
   for(const key of invalid)portEl(key)?.setAttribute('aria-invalid','true')
   markScopes()
@@ -224,7 +224,8 @@ function renderBoard(priority){
 // A transformed card creates its own stacking context. Keep the responsive
 // layout anchors on the cards, with interactive sockets in a separate layer.
 let sockets=[]
-function mountPorts(expected){
+function mountPorts(expected,invalid){
+  const slots=terms?.slots||slotIndex()
   const layer=$('ports')
   layer.replaceChildren()
   sockets=all('button.port',$('pieces')).map(button=>{
@@ -238,28 +239,21 @@ function mountPorts(expected){
     if(premise&&!premise.connected&&!/[?…]/u.test(premise.type)&&!/[□◇…]/u.test(faces[key]))button.classList.add('awaiting')
     const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:
       isIn(key)?expected[key].type:session.report.values[key].type
-    const arrow=negationArrow(type)
-    const local=session.report.locals[key]
-    const given=key.startsWith('s')&&session.task.given[+key.slice(1)]
-    const term=local?.name||(given&&session.lesson.presentation.mode==='proof'?given.term:'')
-    if(arrow||term||/[∀∃]/.test(type)){
-      const text=(term?term+' : ':'')+displayType(type)+(arrow?' ≡ '+arrow:'')
-      const explanation=terms?terms.slots(view.full(text)):view.full(text)
-      if(arrow)button.dataset.negation='true'
-      const label=button.parentElement.closest('.is-source,.is-sink')||button.parentElement.querySelector('.readout,.premise > b')
-      for(const el of [button,label]){
-        if(!el)continue
-        el.dataset.typeTip=explanation
-        el.removeAttribute('title')
-      }
-      button.setAttribute('aria-description',explanation)
+    const src=isIn(key)?session.board.links[key]:key
+    const value=invalid.has(key)?null:session.report.values[src]
+    const {text:explanation,negation}=portDetail(value,type,expected[key],view.full,slots,faces[key])
+    const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
+    label.dataset.typeTip=explanation
+    if(negation){
+      button.dataset.negation='true'
+      button.dataset.typeTip=explanation
+      button.removeAttribute('title')
     }
+    button.setAttribute('aria-description',explanation)
     const anchor=document.createElement('span')
     anchor.className=button.className+' port-anchor'
     anchor.style.cssText=button.style.cssText
     anchor.setAttribute('aria-hidden','true')
-    const result=button.parentElement.querySelector(':scope > .readout')
-    if(result&&!button.dataset.typeTip)button.setAttribute('aria-description',result.title||result.textContent)
     button.replaceWith(anchor)
     layer.append(button)
     return {anchor,button,owner:anchor.closest('.node')}
