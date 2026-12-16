@@ -4,14 +4,14 @@ import {proofPackage} from '../core/proof-package.js'
 import {nextMain,migrateCircuit,taskStatus} from '../course/progress.js'
 import {starter,validate} from '../core/proof.js'
 import {restoreAudio,toggleAudio,cue} from '../assets/sound.js'
-import {$,all,esc,btn,textBtn,toast} from './dom.js'
+import {$,all,esc,btn,textBtn,toast,slotFormula} from './dom.js'
 import {lessons,number,archive,profileId,data,session,canAdvance,slot,save,canPlace,unavailable} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {arrange,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
 import {matchingPorts} from '../board/port-display.js'
-import {fit,nodeOf,boardFormula,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
+import {fit,nodeOf,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
 import {locateNode,showObligations,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
@@ -144,7 +144,7 @@ function action(act,el){
       dialog('选择另一端','<div class="stack">'+list.map(key=>{
         const e=$('port-'+key)
         const name=e.getAttribute('aria-label')
-        return btn('join:'+e.dataset.port,name,'wire','btn','','<span>'+boardFormula(e.dataset.label)+'</span>')
+        return btn('join:'+e.dataset.port,name,'wire','btn','','<span>'+slotFormula(e.dataset.label)+'</span>')
       }).join('')+'</div>');break}
     case 'join':close();pick(k);break
     case 'slots':slots(el);break

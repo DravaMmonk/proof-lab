@@ -1,3 +1,4 @@
+import {notation,compact} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
 import {taskStatus,solved} from '../course/progress.js'
 import {parts} from '../core/components.js'
@@ -25,18 +26,27 @@ function taskSwitcher(){
 }
 function mission(){
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
-  const goals=session.task.goals.map(displayType)
-  const premises=session.task.given.map(({type})=>displayType(type))
-  const formula=session.lesson.presentation.mode==='proof'
-    ?[...premises.map((type,i)=>type+(i<premises.length-1?',':'')),'⊢ '+goals.join('、')]
-    :[goals.join('、')]
+  const {full}=notation(session.task)
+  const goals=session.task.goals.map(g=>full(displayType(g)))
+  const proof=session.lesson.presentation.mode==='proof'
+  const prefix=proof?'⊢ ':''
+  const formula=[],short=[]
+  if(proof)for(const {term,type} of session.task.given){
+    const value=full(displayType(type))
+    const comma=formula.length+1<session.task.given.length?',':''
+    formula.push(full(term)+' : '+value+comma)
+    short.push(compact(value)+comma)
+  }
+  formula.push(prefix+goals.join('、'))
+  short.push(prefix+goals.map(compact).join('、'))
+  const detail=short.join(' ')!==formula.join(' ')?' data-type-tip="'+esc(formula.join(' '))+'" tabindex="0"':''
   $('mission').classList.toggle('shut',workspace.phone&&workspace.closed)
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     '<div class="brief-text">'+taskSwitcher()+
-    '<p class="objective">'+esc(session.lesson.task)+restriction()+'</p>'+
+    '<p class="objective">'+esc(full(session.lesson.task))+restriction()+'</p>'+
     (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(displayType(diagram.type))+'</b><small>类型</small></span></div>':
-    '<div class="formula'+(formula.join(' ').length>48?' long':'')+'">'+formula.map(code).join(' ')+'</div>')+
+    '<div class="formula'+(short.join(' ').length>48?' long':'')+'"'+detail+'>'+short.map(code).join(' ')+'</div>')+
     '</div>'
   alignTools()
 }
@@ -47,7 +57,7 @@ function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
     ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
-    ['wire','端口符号',slotFormula('输入端显示需要的类型，输出端显示得到的类型。f、g 表示待定函数，x、y 表示普通项，□1 表示类型，◇1 表示命题。同一元件里，相同的字母或相同形状和编号的符号表示同一项或类型。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查、待证和详情共用一套名称和编号，方便跨元件追踪。')],
+    ['wire','端口符号',slotFormula('输入端显示需要的类型，输出端显示得到的类型。悬停或长按已知和局部输入卡片可查看项名和类型。f、g 表示待定函数，x、y 表示普通项，□1 表示类型，◇1 表示命题。同一元件里，相同的字母或相同形状和编号的符号表示同一项或类型。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查、待证和详情共用一套名称和编号，方便跨元件追踪。')],
     ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。长按画布上的元件也可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。'+(workspace.phone?'用底部按钮切换浮窗，再点一次收起。':'左侧栏显示任务和已解锁的类型检查。拖动底部托盘的顶部把手可以移动托盘，双击把手归位。')],
     ['scroll','查看前言',(workspace.phone?'点任务旁的卷轴':'点右上角的「前言」')+'重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
@@ -147,7 +157,8 @@ function book(){
   renderGlossary()
 }
 function hint(){
-  dialog('提示','<ol>'+session.lesson.hints.slice(0,session.tipCount).map(h=>'<li><div>'+esc(h.replace('所有案例共用一套接线。',''))+'</div></li>').join('')+'</ol>'+
+  const {full}=notation(session.task)
+  dialog('提示','<ol>'+session.lesson.hints.slice(0,session.tipCount).map(h=>'<li><div>'+esc(full(h.replace('所有案例共用一套接线。','')))+'</div></li>').join('')+'</ol>'+
     actionBar(textBtn('book','查看百科','book','btn aux'),session.tipCount<session.lesson.hints.length?primary('more','下一条提示'):primary('close','继续拼装')),'play-hints')
 }
 

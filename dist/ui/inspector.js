@@ -1,3 +1,4 @@
+import {notation} from '../board/notation.js'
 import {pathPanel} from './summary.js'
 import {entries,insertSketch} from './notebook.js'
 import {component,parts} from '../core/components.js'
@@ -12,7 +13,9 @@ import {dialog,actionBar,primary} from './dialogs.js'
 import {origin} from './tray.js'
 
 function choosePositions(){
-  const id=workspace.sel,sites=session.report.values[id].sites
+  const id=workspace.sel,raw=session.report.values[id].sites
+  const {full}=notation(session.task,session.report)
+  const sites=raw&&{from:full(raw.from),to:full(raw.to),template:full(raw.template),selected:raw.selected}
   const chosen=new Set(sites?.selected?.filter(i=>i<sites.count)||[])
   const tokens=sites?.template.split(/§(\d+)§/)||[]
   const d=dialog('替换位置',sites?'<p>点选要把 '+code(sites.from)+' 换成 '+code(sites.to)+' 的位置，可多选。</p>'+

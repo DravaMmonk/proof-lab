@@ -1,6 +1,7 @@
+import {notation,compact} from '../dist/board/notation.js'
 import {lessons} from './helpers/course.mjs'
 import {parts} from '../dist/core/components.js'
-import {portSymbols,socketLabels} from '../dist/board/port-display.js'
+import {portSymbols,inputLabel,socketLabels} from '../dist/board/port-display.js'
 import assert from 'node:assert/strict'
 import {assess,displayType} from '../dist/core/proof.js'
 import {termIndex,slotIndex} from '../dist/board/term-index.js'
@@ -78,6 +79,31 @@ const task=identity.cases[0]
 const index=termIndex(task,apps,assess(apps,task))
 assert.deepEqual(['p0.0','p1.0','t0.0'].map(id=>index.slots(index.names[id])),['f','g','f₁'])
 
+const order=lessons.find(l=>l.id==='04-order').tasks[0]
+const proof=assess(order.config.referenceAnswer,order.cases[0])
+const notationForOrder=notation(order.cases[0],proof)
+assert.equal(compact(notationForOrder.full(proof.values.s0.type)),'∀x → ∀y → P x')
+assert.equal(compact(notationForOrder.full(proof.values.p0.type)),'∀y → ∀x → P x')
+assert.equal(notationForOrder.full(proof.locals.l0.name),'y')
+assert.equal(notationForOrder.full(proof.locals.l1.name),'x')
+assert.equal(notationForOrder.full('∀ y : A, P x'),'∀ x : A, P y')
+assert.equal(notationForOrder.full('P x₂'),'P x')
+assert.match(proof.code,/fun \(x : A\) => fun \(x₂ : A\) => h x₂ x$/)
+const witnesses=notation(lessons.find(l=>l.id==='04-02').cases[0])
+assert.equal(witnesses.full('P m ∧ P n'),'P a ∧ P b')
+assert.equal(compact(witnesses.full('∃ n : Nat, P n')),'∃x → P x')
+assert.equal(compact('¬(∃ x : A, P x)'),'¬(∃x → P x)')
+assert.equal(portSymbols('witness')[0],'∃x → ◇1')
+const objects=notation(lessons.find(l=>l.id==='05-congr').cases[0])
+const universal=lessons.find(l=>l.id==='04-01').cases[0]
+const applyAll=assess({...wrong,links:{'p0.0':'s0'}},universal)
+assert.equal(inputLabel(applyAll,'p0.1',applyAll.ports['p0.1'].type),'?:Nat')
+assert.equal(inputLabel(expected,'p0.1','A'),'A')
+assert.equal(inputLabel(expected,'t0.0','B'),'B')
+assert.equal(inputLabel(proof,'p2.1','A'),'?:A')
+assert.equal(objects.full('f x = f y'),'f a = f b')
+assert.equal(objects.full('(∀ x : A, P x) → P x'),'(∀ x : A, P x) → P a')
+
 const levels=lessons.filter(l=>l.features.named)
 assert.equal(levels[0].id,'02-01')
 let count=0
@@ -95,6 +121,9 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
     for(const row of rows)assert(row.term&&row.type&&!row.term.includes('undefined'))
     for(const id of Object.keys(r.ports))assert(names[id])
     for(const [key,source] of Object.entries(board.links))if(!key.startsWith('t'))assert.equal(names[key],names[source])
+    const view=notation(task,r)
+    const rendered=socketLabels(r,r.ports,view.full)
+    for(const label of Object.values(rendered))assert.doesNotMatch(compact(label),/[∀∃] \S+ :/)
     const labels=socketLabels(r)
     for(const [key,v] of Object.entries({...r.values,...r.ports})){
       assert(labels[key]&&!labels[key].includes('?'),level.id+' '+key+' '+labels[key])

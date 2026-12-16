@@ -18,20 +18,20 @@ export function matchingPorts(board,task,selected,candidates){
 // Output first, then inputs in socket order. IDs are local to a component.
 // Repeated IDs of the same shape share a constraint, not necessarily a wire.
 const fn='□1 → □2',rule='◇1 → ◇2',both='◇1 ∧ ◇2',either='◇1 ∨ ◇2'
-const eq='x = y',le='x ≤ y',allNat='∀ x, ◇1'
+const eq='x = y',le='x ≤ y',allNat='∀x → ◇1'
 const signatures={
   app:['□2',fn,'□1'],bind:[fn,'□2'],twice:['□1 → □1','□1 → □1'],
   pair:[both,'◇1','◇2'],left:['◇1',both],right:['◇2',both],andSwap:['◇2 ∧ ◇1',both],
   split:['◇3',both,'◇1 → ◇2 → ◇3'],inl:[either,'◇1'],inr:[either,'◇2'],
   either:['◇1 ∨ ◇2 → ◇3','◇1 → ◇3','◇2 → ◇3'],absurd:['◇1','⊥'],em:['◇1 ∨ ¬◇1'],
   contra:['¬◇1',rule,'¬◇2'],dne:['◇1','¬¬◇1'],
-  witness:['∃ x, ◇1','x','◇1'],unpack:['◇2','∃ x, ◇1','∀ x, ◇1 → ◇2'],
+  witness:['∃x → ◇1','x','◇1'],unpack:['◇2','∃x → ◇1','∀x → ◇1 → ◇2'],
   refl:['x = x','x'],symm:['y = x',eq],trans:['x = z',eq,'y = z'],
   congr:['f x = f y','f',eq],subst:['◇2',eq,'◇1'],
   addEq:['x + z = y + w',eq,'z = w'],mulEq:['x × z = y × w',eq,'z = w'],
   succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['x ≤ z',le,'y ≤ z'],leAnti:[eq,le,'y ≤ x'],
   choose:['Bool → □1','⊥:□1','⊤:□1'],recur:['ℕ → □1','□1','ℕ → □1 → □1'],
-  induction:[allNat,'◇1(0)','◇1(x) → ◇1(x+1)'],strong:[allNat,'∀ x, ◇1']
+  induction:[allNat,'◇1(0)','◇1(x) → ◇1(x+1)'],strong:[allNat,'∀x → ◇1']
 }
 export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
 
@@ -54,20 +54,25 @@ function requirement(text,symbol){
   if(symbol&&(shape.length>24||(!shape.includes('¬')&&tokens.every(t=>t.startsWith('?')))))return symbol
   return shape
 }
-export function socketLabels(report,expected=report.ports){
+// Only universal instantiation asks the player to choose an arbitrary object.
+export function inputLabel(report,key,text){
+  const [id,index]=key.split('.')
+  return index==='1'&&report.values[id]?.rule==='代入特例'?'?:'+text:text
+}
+export function socketLabels(report,expected=report.ports,rename=text=>text){
   const labels={}
-  report.ir.given.forEach((_,i)=>labels['s'+i]=displayType(report.values['s'+i].type))
-  for(const [id,v] of Object.entries(report.locals))labels[id]=requirement(v.type)
+  report.ir.given.forEach((_,i)=>labels['s'+i]=rename(displayType(report.values['s'+i].type)))
+  for(const [id,v] of Object.entries(report.locals))labels[id]=requirement(rename(v.type))
   // Keep the catalog pattern until a wire constrains the component.
   const {nodes,goals}=report.ir
   const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
     const [output,...inputs]=portSymbols(op)
     const fresh=!sources.has(id)&&!args.some(Boolean)
-    labels[id]=fresh?output:requirement(report.values[id].type,output)
+    labels[id]=fresh?output:requirement(rename(report.values[id].type),output)
     args.forEach((_,i)=>{
       const key=id+'.'+i
-      labels[key]=fresh?inputs[i]:requirement(expected[key].type,inputs[i])
+      labels[key]=fresh?inputs[i]:requirement(rename(expected[key].type),inputs[i])
     })
   }
   return labels

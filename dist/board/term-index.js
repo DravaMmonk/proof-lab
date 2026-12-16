@@ -21,7 +21,7 @@ export function slotIndex(reserved=[],functions=new Set()){
     return ids.get(key)
   })
 }
-export function termIndex(task,board,res){
+export function termIndex(task,board,res,rename=text=>text){
   const rows=new Map(),names={},aliases=new Map()
   const add=(term,type,port,local=false,full=term)=>{
     type=displayType(type)
@@ -83,7 +83,7 @@ export function termIndex(task,board,res){
       for(const k of other.ports)r.ports.add(k)
     for(const g of goals)if(includesName(g.type,r.term))r.ports.add(g.id)
   }
-  const slots=slotIndex(entries.map(row=>row.term),functions)
+  const slots=slotIndex(entries.map(row=>rename(row.term)),functions)
   for(const row of rows.values())slots(row.term+' : '+row.type)
   return {names,slots,rows:[...rows.values()].sort((a,b)=>Number(a.local)-Number(b.local))}
 }

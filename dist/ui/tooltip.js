@@ -7,7 +7,7 @@ tooltip.className='icon-tooltip'
 tooltip.setAttribute('role','tooltip')
 let tipTarget,tipTimer
 function tooltipTarget(target){
-  const formula=target.closest?.('[data-negation]')
+  const formula=target.closest?.('[data-type-tip]')
   if(formula)return formula
   const mark=target.closest?.('.task-marks [data-mark],.course-switch .brief-id')
   if(mark)return mark
@@ -30,14 +30,14 @@ function showTooltip(el){
   tipTarget=el
   const showTask=el.dataset.mark&&(el.parentElement.childElementCount>1||!el.classList.contains('done'))
   const detail=showTask?el.dataset.mark:button.dataset.objective
-  tooltip.textContent=el.dataset.negation||(detail?name+' · '+detail:name)
-  tooltip.classList.toggle('negation-tip',!!el.dataset.negation)
+  tooltip.textContent=el.dataset.typeTip||(detail?name+' · '+detail:name)
+  tooltip.classList.toggle('type-tip',!!el.dataset.typeTip)
   const rect=el.getBoundingClientRect()
   const host=el.closest('dialog')||document.body
   host.append(tooltip)
   const w=tooltip.offsetWidth,h=tooltip.offsetHeight
   tooltip.style.left=clamp(rect.left+(rect.width-w)/2,8,innerWidth-w-8)+'px'
-  tooltip.style.top=(rect.top>=h+20?rect.top-h-12:rect.bottom+12)+'px'
+  tooltip.style.top=clamp(rect.top>=h+20?rect.top-h-12:rect.bottom+12,8,innerHeight-h-8)+'px'
 }
 document.addEventListener('pointerover',e=>{
   if(e.pointerType!=='mouse'||e.buttons||workspace.gesture)return

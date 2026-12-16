@@ -1,5 +1,6 @@
+import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
-import {portSymbols,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
+import {portSymbols,inputLabel,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
 import {termIndex} from './term-index.js'
 import {obligations} from '../ui/notebook.js'
 import {component,parts} from '../core/components.js'
@@ -54,12 +55,15 @@ const nodeOf=k=>k.split('.')[0]
 const portEl=k=>$('port-'+k)
 const portName=k=>portEl(k)?.getAttribute('aria-label')
 function boardFormula(value,plain=false){
+  value=view.full(value)
   return slotFormula(terms?terms.slots(value):value,plain)
 }
 function socket(k,title,i=0,n=1){
   const input=isIn(k)
   const pos=(i+.5)/n*100
-  return '<button class="port '+(input?'in':'out')+'" data-label="'+esc(title)+'" aria-label="'+boardFormula(title,true)+'" data-port="'+k+'" id="port-'+k+'" style="--offset:'+pos+'%" title="'+boardFormula(title,true)+'"></button>'
+  if(terms)title=terms.slots(title)
+  const plain=slotFormula(title,true)
+  return '<button class="port '+(input?'in':'out')+'" data-label="'+esc(title)+'" aria-label="'+plain+'" data-port="'+k+'" id="port-'+k+'" style="--offset:'+pos+'%" title="'+plain+'"></button>'
 }
 function tile(id,html,attr='',cls=''){
   const [x,y]=position(id)
@@ -67,10 +71,11 @@ function tile(id,html,attr='',cls=''){
 }
 const chinese={Nat:'自然数',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
 function portFormula(value){
+  value=compact(value)
   if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+esc(value)+'</span>'
   return slotFormula(value)
 }
-let terms,faces
+let terms,faces,view
 function paintTerms(){
   const pane=$('term-panel')
   pane.hidden=!terms||(workspace.phone&&!workspace.phoneTermsOpen)
@@ -102,18 +107,18 @@ function terminals(){
   return session.task.given.map(({term,type,local,label},i)=>{
     if(label)term=label
     const id='s'+i,role=local?'局部':intro?'项':'已知'
-    const tag=terms&&session.task.given.some((g,j)=>j!==i&&g.type===type)?role+' '+term:role
     type=displayType(type)
-    const desc=term+' : '+type
-    return tile(id,'<span class="io-badge">'+esc(tag)+'</span>'+
-      (intro?termArt(term,type):'')+'<div class="terminal-text">'+
-      ('<b>'+(intro?esc(term):portFormula(terms?faces[id]:term))+'</b>'+(match||terms?'':'<span> : '+(intro?esc(type):portFormula(type))+'</span>'))+'</div>'+
+    const desc=view.full(term+' : '+type)
+    const face=intro?'<b>'+esc(term)+'</b>'+(match?'':'<span> : '+esc(type)+'</span>'):'<b>'+portFormula(faces[id])+'</b>'
+    return tile(id,'<span class="io-badge">'+role+'</span>'+
+      (intro?termArt(term,type):'')+'<div class="terminal-text">'+face+'</div>'+
       socket(id,role+' '+(match?term:desc)+' 的输出端口'),'data-io="in" aria-label="'+esc(match?term:desc)+'"','is-source'+(local?' local':''))
   }).join('')+session.task.goals.map(displayType).map((g,i)=>{
+    g=view.full(g)
     const id='t'+i,tag=intro?'类型':'目标',r=session.report.results[i]
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(g):portFormula(g))+'</b>'+
       (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
-      socket(id+'.0',tag+' '+(terms?.names[id+'.0']?terms.names[id+'.0']+' : ':'')+g+' 的输入端口')+(session.checked?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
+      socket(id+'.0',tag+' '+(terms?.names[id+'.0']?view.full(terms.names[id+'.0'])+' : ':'')+g+' 的输入端口')+(session.checked?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
       'data-io="out" data-goals="'+session.task.goals.length+'" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(session.checked?(r.pass?' pass':' fail'):''))
   }).join('')
 }
@@ -157,9 +162,10 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],title=''){
     if(!id)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
     const key=id+'.'+j
     const expanded=kind==='app'&&j===0&&session.report.values[id].rule==='导出矛盾'
-    const short=expanded?negationArrow(session.report.ports[key].type):faces[key],text=s+' · '+short
-    return '<span class="premise"><b title="'+boardFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
+    const short=expanded?view.full(negationArrow(session.report.ports[key].type)):inputLabel(session.report,key,faces[key]),text=s+' · '+short
+    return '<span class="premise"><b title="'+slotFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
+  preview=compact(preview)
   const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
   const output='<span class="readout" title="'+boardFormula(title,true)+'">'+
     portFormula(display)+'</span>'+portAt(0)
@@ -176,13 +182,16 @@ function renderBoard(priority){
   const links={...session.board.links}
   for(const key of invalid)if(session.report.ports[key])delete links[key]
   const expected=invalid.size?probe(links).ports:session.report.ports
-  terms=session.lesson.features.named?termIndex(session.task,session.board,session.report):null
-  faces=socketLabels(session.report,expected)
+  view=notation(session.task,session.report)
+  terms=session.lesson.features.named?termIndex(session.task,session.board,session.report,view.full):null
+  faces=socketLabels(session.report,expected,view.full)
   labels=componentLabels(session.board.nodes,session.task)
   cards.layoutNodes=session.board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
   cards.localEntries=Object.entries(session.report.locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(session.board.links).includes(key))
   scopePalette=scopeColors(session.board.nodes,cards.localEntries,scopePalette.byOwner)
-  for(const [,l] of cards.localEntries)labels.set(l.owner,({parameter:'函数抽象',assumption:'假设',arbitrary:'任取'})[l.role]+' '+l.name)
+  for(const [,l] of cards.localEntries){
+    if(l.role!=='parameter')labels.set(l.owner,(l.role==='assumption'?'假设 ':'任取 ')+view.full(l.name))
+  }
   const grouped=new Map()
   for(const {id,kind} of session.board.nodes)if(kind==='app'){
     const name=session.report.values[id].rule||parts.app[0]
@@ -195,12 +204,12 @@ function renderBoard(priority){
   $('board').style.setProperty('--num',Math.max(workspace.phone?Math.ceil((session.task.given.length+cards.localEntries.length)/inputRows()):session.task.given.length+cards.localEntries.length,session.task.goals.length))
   rowOffsets.clear()
   const localCards=cards.localEntries.map(([id,l])=>{
-    const desc=l.name+' : '+displayType(l.type),tag=(l.role==='assumption'?'假设':localTag(l))+' '+l.name
+    const desc=view.full(l.name+' : '+displayType(l.type)),tag=l.role==='assumption'?'假设 '+l.name:localTag(l)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(faces[id])+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')
-  mountPorts()
+  mountPorts(expected)
   workspace.invalidInputs=invalid
   for(const key of invalid)portEl(key)?.setAttribute('aria-invalid','true')
   markScopes()
@@ -215,7 +224,7 @@ function renderBoard(priority){
 // A transformed card creates its own stacking context. Keep the responsive
 // layout anchors on the cards, with interactive sockets in a separate layer.
 let sockets=[]
-function mountPorts(){
+function mountPorts(expected){
   const layer=$('ports')
   layer.replaceChildren()
   sockets=all('button.port',$('pieces')).map(button=>{
@@ -228,24 +237,29 @@ function mountPorts(){
     const premise=session.report.ports[key]
     if(premise&&!premise.connected&&!/[?…]/u.test(premise.type)&&!/[□◇…]/u.test(faces[key]))button.classList.add('awaiting')
     const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:
-      isIn(key)?premise.type:session.report.values[key].type
+      isIn(key)?expected[key].type:session.report.values[key].type
     const arrow=negationArrow(type)
-    if(arrow){
-      const explanation=displayType(type)+' ≡ '+arrow
-      button.dataset.negation=explanation
-      button.removeAttribute('title')
-      const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
-      if(label){
-        label.dataset.negation=explanation
-        label.removeAttribute('title')
+    const local=session.report.locals[key]
+    const given=key.startsWith('s')&&session.task.given[+key.slice(1)]
+    const term=local?.name||(given&&session.lesson.presentation.mode==='proof'?given.term:'')
+    if(arrow||term||/[∀∃]/.test(type)){
+      const text=(term?term+' : ':'')+displayType(type)+(arrow?' ≡ '+arrow:'')
+      const explanation=terms?terms.slots(view.full(text)):view.full(text)
+      if(arrow)button.dataset.negation='true'
+      const label=button.parentElement.closest('.is-source,.is-sink')||button.parentElement.querySelector('.readout,.premise > b')
+      for(const el of [button,label]){
+        if(!el)continue
+        el.dataset.typeTip=explanation
+        el.removeAttribute('title')
       }
+      button.setAttribute('aria-description',explanation)
     }
     const anchor=document.createElement('span')
     anchor.className=button.className+' port-anchor'
     anchor.style.cssText=button.style.cssText
     anchor.setAttribute('aria-hidden','true')
     const result=button.parentElement.querySelector(':scope > .readout')
-    if(result)button.setAttribute('aria-description',result.title||result.textContent)
+    if(result&&!button.dataset.typeTip)button.setAttribute('aria-description',result.title||result.textContent)
     button.replaceWith(anchor)
     layer.append(button)
     return {anchor,button,owner:anchor.closest('.node')}
@@ -344,7 +358,7 @@ function refresh(){
   const node=session.board.nodes.find(n=>n.id===workspace.sel)
   if(!node||workspace.moveTarget!==workspace.sel)workspace.moveTarget=null
   $('board').classList.toggle('placing',!!workspace.moveTarget)
-  $('selection').innerHTML=workspace.phone&&workspace.port?'<div class="choice"><span>'+boardFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>':
+  $('selection').innerHTML=workspace.phone&&workspace.port?'<div class="choice"><span>'+slotFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>':
     node?'<div class="choice inspect-choice">'+textBtn('inspect','详情','info','')+'</div><div class="choice"><b>'+esc(labels.get(workspace.sel))+'</b>'+(node.kind==='subst'&&(session.report.values[workspace.sel].sites?.count>1||node.positions)?textBtn('positions','替换位置','replace',''):'')+textBtn('move','移动','move','','aria-pressed="'+!!workspace.moveTarget+'"')+(session.lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>':''
 }
 
