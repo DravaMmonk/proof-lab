@@ -116,7 +116,7 @@
         "pos": {}
       },
       "presentation": {
-        "mode": "judgment",
+        "mode": "match",
         "layout": "auto"
       },
       "hints": [

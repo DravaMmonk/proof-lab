@@ -101,16 +101,16 @@ function highlightTerms(){
   })
 }
 function terminals(){
-  const intro=session.lesson.presentation.mode!=='proof',match=session.lesson.presentation.mode==='match'
+  const intro=session.lesson.presentation.mode==='match'
   return session.task.given.map(({term,type,local,label},i)=>{
     if(label)term=label
     const id='s'+i,role=local?'局部':intro?'项':'已知'
     type=displayType(type)
-    const desc=view.full(term+' : '+type)
-    const face=intro?'<b>'+esc(term)+'</b>'+(match?'':'<span> : '+esc(type)+'</span>'):'<b>'+portFormula(view.givenLabel(i,faces[id]))+'</b>'
+    const desc=intro?term:view.full(term+' : '+type)
+    const face=intro?'<b>'+esc(term)+'</b>':'<b>'+portFormula(view.givenLabel(i,faces[id]))+'</b>'
     return tile(id,'<span class="io-badge">'+role+'</span>'+
       (intro?termArt(term,type):'')+'<div class="terminal-text">'+face+'</div>'+
-      socket(id,role+' '+(match?term:desc)+' 的输出端口'),'data-io="in" aria-label="'+esc(match?term:desc)+'"','is-source'+(local?' local':''))
+      socket(id,role+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source'+(local?' local':''))
   }).join('')+session.task.goals.map(displayType).map((g,i)=>{
     g=view.full(g)
     const id='t'+i,tag=intro?'类型':'目标',r=session.report.results[i]
@@ -200,7 +200,7 @@ function renderBoard(priority){
   }
   for(const [name,ids] of grouped)ids.forEach((id,i)=>labels.set(id,ids.length>1?name+' '+(i+1):name))
   measure()
-  $('board').className='kit-board'+(session.lesson.presentation.mode!=='proof'?' intro':'')+(session.lesson.presentation.mode==='match'?' first':'')
+  $('board').className='kit-board'+(session.lesson.presentation.mode==='match'?' intro':'')
   $('board').style.setProperty('--num',Math.max(workspace.phone?Math.ceil((session.task.given.length+cards.localEntries.length)/inputRows()):session.task.given.length+cards.localEntries.length,session.task.goals.length))
   rowOffsets.clear()
   const localCards=cards.localEntries.map(([id,l])=>{

@@ -270,10 +270,9 @@
  .play-phone .io-badge{font-size:.74rem;left:6px;padding:1px 6px;border-radius:5px;top:-10px}
  .play-phone .is-sink .io-badge{bottom:-11px;top:auto;left:auto;right:5px}
  .play-phone .picture{width:32px;height:32px}
- .play-phone .first .picture{width:37px;height:37px}
+ .play-phone .intro .picture{width:37px;height:37px}
  .play-phone .terminal-text{font-size:.93rem;display:block!important}
- .play-phone .intro .terminal-text b{font-size:1rem}
- .play-phone .first .terminal-text b{font-size:1.18rem}
+ .play-phone .intro .terminal-text b{font-size:1.18rem}
  .play-phone .terminal-text small{display:block;margin:1px 0 0;font-size:.83rem}
  .play-phone .node .port,.play-phone .node.is-part .labels .port{top:0;left:var(--offset)}
  .play-phone .node .port.out{top:100%}

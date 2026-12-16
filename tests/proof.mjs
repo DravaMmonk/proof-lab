@@ -213,9 +213,9 @@ console.log('Behavior checks, alternative iteration, classical boundaries and st
 }
 
 // The first case alone suffices to determine all three connections.
-for(const [number,mode] of [['1-2','judgment'],['1-3','match']]){
+for(const number of ['1-2','1-3']){
   const l=atNumber(number)
-  assert.equal(l.presentation.mode,mode)
+  assert.equal(l.presentation.mode,'match')
   for(const c of l.cases){
     assert.equal(c.given.length,3)
     assert.equal(c.goals.length,3)
