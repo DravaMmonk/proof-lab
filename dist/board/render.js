@@ -196,7 +196,7 @@ function renderBoard(priority){
   return true
 }
 // A transformed card creates its own stacking context. Keep the responsive
-// layout anchors on the cards, but put the interactive sockets above the SVG.
+// layout anchors on the cards, with interactive sockets in a separate layer.
 let sockets=[]
 function mountPorts(){
   const layer=$('ports')
@@ -241,6 +241,15 @@ function wireColor(id){
   const hue=scopePalette.byLocal.get(id)
   return hue==null?'var(--w'+tone(id)+')':'hsl('+hue+' 55% var(--scope-light))'
 }
+// The curve stays within its endpoints' bounds. Include half the widest halo
+// and cut out only the 22px sockets this wire actually connects to.
+function maskedWire(index,[x,y],[u,v],content,snapped=true){
+  const id='wire-mask-'+index
+  const bounds=`x="${Math.min(x,u)-6}" y="${Math.min(y,v)-6}" width="${Math.abs(x-u)+12}" height="${Math.abs(y-v)+12}"`
+  const hole=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="black"/>`
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" ${bounds}><rect ${bounds} fill="white"/>${hole(x,y)}${snapped?hole(u,v):''}</mask>`+
+    `<g mask="url(#${id})">${content}</g>`
+}
 function draw(ghost=null,hover=''){
   const centers=positionPorts()
   const svg=[]
@@ -249,12 +258,17 @@ function draw(ghost=null,hover=''){
   for(const [input,output] of pairs){
     const active=(!workspace.port&&workspace.sel&&(workspace.sel===output||workspace.sel===nodeOf(input)))||hover===output||hover===input||workspace.port===output||workspace.port===input
     if(active){lit.add(input);lit.add(output)}
-    const d=curve(centers.get(output),centers.get(input))
+    const start=centers.get(output),end=centers.get(input),d=curve(start,end)
     const fail=session.checked&&input.startsWith('t')&&!session.report.results[+input[1]].pass
     const c=fail?'var(--fail)':wireColor(output)
-    svg.push('<g class="wire '+(active?'lit':'')+'" style="color:'+c+'"><path class="halo" d="'+d+'"/><path class="lead" d="'+d+'"/></g>')
+    svg.push(maskedWire(svg.length,start,end,
+      `<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`))
   }
-  if(ghost&&workspace.port)svg.push('<path class="ghost" d="'+curve(...(isIn(workspace.port)?[ghost,centers.get(workspace.port)]:[centers.get(workspace.port),ghost]))+'"/>')
+  if(ghost&&workspace.port){
+    const start=centers.get(workspace.port)
+    const d=isIn(workspace.port)?curve(ghost,start):curve(start,ghost)
+    svg.push(maskedWire(svg.length,start,ghost,`<path class="ghost" d="${d}"/>`,!!hover))
+  }
   $('wires').classList.toggle('focus-wires',lit.size>0)
   $('wires').innerHTML=svg.join('')
   for(const el of all('.port',$('ports'))){

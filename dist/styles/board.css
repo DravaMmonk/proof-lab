@@ -6,15 +6,13 @@
 [data-theme=night] .kit-board{background-image:radial-gradient(circle,#283134 1.1px,transparent 1.4px)}
 .kit-board:active{cursor:grabbing}
 .board-layer,.board-wires{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0;overflow:visible}
-/* The cards and detached ports share the world's stacking context. Only the
-   dragged card and its own ports rise above the normal card / wire / port order. */
-.board-wires{z-index:4}
+/* Wires pass over unrelated sockets. Endpoint masks expose their own sockets. */
 #ports{position:absolute;inset:0;pointer-events:none}
 #ports .port{z-index:5;pointer-events:auto}
 #pieces .node.moving{z-index:6;cursor:grabbing}
 #ports .port.moving{z-index:7}
 .kit-board .port-anchor{visibility:hidden;pointer-events:none}
-.board-wires{width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.board-wires{z-index:8;width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .halo{stroke:var(--play-canvas);stroke-width:10}
 .lead{stroke:currentColor;stroke-width:4}
 .lit .lead{stroke-width:5.5}
@@ -48,7 +46,7 @@
 .port.in{left:0}
 .port.out{left:100%}
 .port:before,.port:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
-.port:before{width:18px;height:18px;border:2.4px solid var(--play-outline);background:var(--play-panel);box-shadow:0 1px 0 var(--play-outline)}
+.port:before{box-sizing:border-box;width:22px;height:22px;border:2.4px solid var(--play-outline);background:var(--play-panel)}
 .port:after{width:8px;height:8px;background:var(--port-mark)}
 .port.out:after{background:var(--wire)}
 .port.connected:after{width:12px;height:12px;background:var(--wire)}
