@@ -150,6 +150,17 @@ assert.equal(inputLabel(expected,'p0.1','A'),'A')
 assert.equal(inputLabel(expected,'t0.0','B'),'B')
 assert.equal(inputLabel(proof,'p2.1','A',notationForOrder.full),'y : A')
 assert.equal(inputLabel(proof,'p3.1','A',notationForOrder.full),'x : A')
+// The argument can be wired first, before application becomes specialization.
+const pending=structuredClone(order.config.referenceAnswer)
+delete pending.links['p2.0']
+for(const [source,label] of [['l0','y : A'],['l1','x : A']]){
+  pending.links['p2.1']=source
+  const r=assess(pending,order.cases[0]),view=notation(order.cases[0],r)
+  assert.notEqual(r.values.p2.rule,'代入特例')
+  const face=socketLabels(r,r.ports,view.full)['p2.1']
+  assert.equal(inputLabel(r,'p2.1',face,view.full),label)
+  assert.equal(inputLabel(r,'p2.1','B',view.full),'B')
+}
 assert.equal(notation(example).givenLabel(1,'A'),'A')
 const special=notation(universal)
 assert.equal(special.givenLabel(1,'Nat'),'a : Nat')

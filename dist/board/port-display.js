@@ -58,7 +58,12 @@ function requirement(text,symbol){
 export function inputLabel(report,key,text,rename=name=>name){
   const [id,index]=key.split('.')
   const port=report.ports[key]
-  const op=report.ir.nodes.find(n=>n.id===id)?.op
+  const node=report.ir.nodes.find(n=>n.id===id)
+  const op=node?.op
+  // Preserve the chosen object even before the function input determines the rule.
+  const local=report.locals[node?.args[index]]
+  if(local?.role==='arbitrary'&&port.filled&&rename(displayType(local.type))===text)
+    return rename(local.name)+' : '+text
   if(op==='witness'&&index==='1'){
     if(port.type.includes('?x'))return rename(displayType(port.type)).replace(/\?x[₀-₉]+/gu,'○1')
     return text
