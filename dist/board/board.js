@@ -84,16 +84,20 @@ function history(back){
   session.board=from.pop()
   workspace.port=workspace.sel=null;session.checked=session.checked&&JSON.stringify(previous.links)===JSON.stringify(session.board.links)&&JSON.stringify(previous.nodes)===JSON.stringify(session.board.nodes);stopRun();toast('');cue('undo');save();render(false,true)
 }
+function selectPort(k){
+  workspace.port=k
+  $('announcement').textContent='已选中'+portName(k)+'，请选择另一端。'
+}
 function pick(k){
   workspace.sel=null
   if(session.busy){stopRun();controls()}
   if(workspace.port===k)workspace.port=null
   else if(!workspace.port&&session.board.links[k]){
-    const next=structuredClone(session.board)
+    const next=structuredClone(session.board),src=next.links[k]
     delete next.links[k];edit(next);cue('undo')
+    if(!workspace.phone&&session.board===next)selectPort(src)
   }else if(!workspace.port||isIn(workspace.port)===isIn(k)){
-    workspace.port=k;cue('tap')
-    $('announcement').textContent='已选中'+portName(k)+'，请选择另一端。'
+    selectPort(k);cue('tap')
   }else{
     const input=isIn(k)?k:workspace.port,src=isIn(k)?workspace.port:k
     if(loop(session.board.links,src,nodeOf(input))){cue('blocked');return toast('不能把输出接回它自己的输入。')}
