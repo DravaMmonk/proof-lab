@@ -343,11 +343,17 @@ function solve(task,conflictsOnly){
       default:pending.push(d)
     }
   }
-  for(const {id,inputs} of defs.values())for(const input of inputs){
+  // Let the goal and the consumer constrain both ends before checking local uses.
+  const localUses=[]
+  function connect(input,id){
     const src=input.src
-    if(!src)continue
     constrain(input.ty,output(src),id)
     if(input.item&&values[src])constrain(input.item,parse(values[src].term),id)
+  }
+  for(const {id,inputs} of defs.values())for(const input of inputs){
+    if(!input.src)continue
+    if(locals[input.src])localUses.push({input,id})
+    else connect(input,id)
   }
   goals.forEach((g,i)=>{
     const src=task.goals[i].root
@@ -425,10 +431,15 @@ function solve(task,conflictsOnly){
     }
     return true
   }
-  while(pending.length){
+  while(pending.length||localUses.length){
     const n=pending.length
     for(let i=pending.length-1;i>=0;i--)if(resolve(pending[i],false))pending.splice(i,1)
     if(pending.length===n){
+      if(localUses.length){
+        for(const {input,id} of localUses)connect(input,id)
+        localUses.length=0
+        continue
+      }
       let i=pending.findIndex(d=>d.local)
       if(i<0)i=pending.findIndex(d=>d.kind==='app')
       resolve(pending.splice(Math.max(0,i),1)[0],true)

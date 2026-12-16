@@ -95,6 +95,21 @@ assert.deepEqual(matchingPorts(chain,composition,'p1',['p0.1']),[])
 assert.deepEqual(matchingPorts(chain,composition,'l1',['t0.0']),[])
 const incomplete={nodes:[{id:'p0',kind:'pair'}],links:{}}
 assert.deepEqual(matchingPorts(incomplete,task,'p0',['t0.0']),[])
+// A local assumption is fixed by the goal even if the wrong branch consumes it.
+const morgan=lessons.find(l=>l.id==='03-morgan').tasks[0]
+const wrongBranch=structuredClone(morgan.config.referenceAnswer)
+wrongBranch.nodes.find(n=>n.id==='p6').kind='inl'
+for(const nodes of [wrongBranch.nodes,wrongBranch.nodes.toReversed()]){
+  const board={...wrongBranch,nodes},task=morgan.cases[0]
+  const proof=assess(board,task)
+  assert.equal(proof.locals.l4.type,'Q')
+  assert.equal(proof.ports['p6.0'].type,'P')
+  assert.equal(proof.first.msg,'类型不匹配，需要 P，收到 Q。')
+  assert.deepEqual(check(board,task),['p6.0'])
+  const open=structuredClone(board)
+  delete open.links['p6.0']
+  assert.deepEqual(matchingPorts(open,task,'l4',['p6.0']),[])
+}
 let cases=0
 for(const level of lessons){
   for(const lesson of level.tasks)for(const example of lesson.cases){
