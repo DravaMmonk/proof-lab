@@ -194,6 +194,7 @@ function renderBoard(priority){
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')
   mountPorts()
+  workspace.invalidInputs=invalid
   for(const key of invalid)portEl(key)?.setAttribute('aria-invalid','true')
   markScopes()
   paintTerms()
@@ -212,7 +213,9 @@ function mountPorts(){
   layer.replaceChildren()
   sockets=all('button.port',$('pieces')).map(button=>{
     if(!workspace.phone&&session.board.links[button.dataset.port]){
-      button.innerHTML='<span class="detach-hint" aria-hidden="true">'+icon('detach',17)+'取下</span>'
+      button.removeAttribute('title')
+      button.classList.add('detachable')
+      button.innerHTML=icon('detach',19)
     }
     const anchor=document.createElement('span')
     anchor.className=button.className+' port-anchor'
