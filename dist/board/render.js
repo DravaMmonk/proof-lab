@@ -150,10 +150,10 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],title=''){
     '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
   function premise(s,j){
     if(!id)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
-    const key=id+'.'+j,p=session.report.ports[key]
+    const key=id+'.'+j
     const expanded=kind==='app'&&j===0&&session.report.values[id].rule==='导出矛盾'
-    const short=expanded?negationArrow(p.type):faces[key],text=s+' · '+short
-    return '<span class="premise '+(p.connected?'filled':'open')+'"><b title="'+boardFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
+    const short=expanded?negationArrow(session.report.ports[key].type):faces[key],text=s+' · '+short
+    return '<span class="premise"><b title="'+boardFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
   const output='<span class="readout" title="'+boardFormula(title,true)+'">'+
@@ -220,8 +220,10 @@ function mountPorts(){
       button.innerHTML=icon('detach',19)
     }
     const key=button.dataset.port
+    const premise=session.report.ports[key]
+    if(premise&&!premise.connected&&!/[□○◇?…]/u.test(faces[key]))button.classList.add('awaiting')
     const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:
-      isIn(key)?session.report.ports[key].type:session.report.values[key].type
+      isIn(key)?premise.type:session.report.values[key].type
     const arrow=negationArrow(type)
     if(arrow){
       const explanation=displayType(type)+' ≡ '+arrow

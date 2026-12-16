@@ -51,6 +51,17 @@
 .port:after{width:8px;height:8px;background:var(--port-mark)}
 .port.out:after{background:var(--wire)}
 .port.connected:after{width:12px;height:12px;background:var(--wire)}
+#ports:not(:has(.armed)) .port.awaiting:not(:hover,:focus-visible,.lit,.term-lit,.moving){
+  z-index:9;
+  &::before{
+    box-shadow:0 0 0 4px color-mix(in srgb,var(--play-link) 30%,transparent);
+    @media(prefers-reduced-motion:no-preference){animation:socket-breathe 2.2s ease-in-out infinite}
+  }
+}
+@keyframes socket-breathe{
+  0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--play-link) 10%,transparent)}
+  50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--play-link) 42%,transparent)}
+}
 .port.possible:before{box-shadow:0 0 0 5px color-mix(in srgb,var(--play-key-top) 32%,transparent);border-color:var(--play-link)}
 .port:not(:where(.unmatched)):is(:hover,.lit,.armed,:focus-visible):before{box-shadow:0 0 0 6px color-mix(in srgb,var(--play-gold) 60%,transparent);background:var(--play-gold);border-color:var(--play-outline)}
 .port.armed:after{background:var(--play-outline)}
