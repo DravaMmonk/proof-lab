@@ -271,19 +271,23 @@ function point(k){
   return [(el.left+el.width/2-origin.left)/workspace.camera.z,(el.top+el.height/2-origin.top)/workspace.camera.z]
 }
 function curve([x,y],[u,v]){
-  const dx=Math.abs(x-u)*.51,dy=Math.abs(y-v)*.51
-  return 'M'+x+' '+y+' C'+(workspace.phone?[x,y+dy,u,v-dy,u,v]:[x+dx,y,u-dx,v,u,v]).join(' ')
+  const dx=workspace.phone?0:Math.abs(x-u)*.51
+  const dy=workspace.phone?Math.abs(y-v)*.51:0
+  const d='M'+x+' '+y+' C'+[x+dx,y+dy,u-dx,v-dy,u,v].join(' ')
+  // Reverse wires bend past both sockets. Bound the full control polygon plus the halo.
+  const left=Math.min(x,u-dx)-6,top=Math.min(y,v-dy)-6
+  const right=Math.max(u,x+dx)+6,bottom=Math.max(v,y+dy)+6
+  const bounds=`x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"`
+  return {d,bounds}
 }
 const tone=id=>id[0]==='s'?(+id.slice(1)%6):(+id.slice(1)+3)%6
 function wireColor(id){
   const hue=scopePalette.byLocal.get(id)
   return hue==null?'var(--w'+tone(id)+')':'hsl('+hue+' 55% var(--scope-light))'
 }
-// The curve stays within its endpoints' bounds. Include half the widest halo
-// and cut out only the 22px sockets this wire actually connects to.
-function maskedWire(index,[x,y],[u,v],content,snapped=true){
+// Cut out only the 22px sockets this wire actually connects to.
+function maskedWire(index,[x,y],[u,v],bounds,content,snapped=true){
   const id='wire-mask-'+index
-  const bounds=`x="${Math.min(x,u)-6}" y="${Math.min(y,v)-6}" width="${Math.abs(x-u)+12}" height="${Math.abs(y-v)+12}"`
   const hole=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="black"/>`
   return `<mask id="${id}" maskUnits="userSpaceOnUse" ${bounds}><rect ${bounds} fill="white"/>${hole(x,y)}${snapped?hole(u,v):''}</mask>`+
     `<g mask="url(#${id})">${content}</g>`
@@ -296,16 +300,16 @@ function draw(ghost=null,hover=''){
   for(const [input,output] of pairs){
     const active=(!workspace.port&&workspace.sel&&(workspace.sel===output||workspace.sel===nodeOf(input)))||hover===output||hover===input||workspace.port===output||workspace.port===input
     if(active){lit.add(input);lit.add(output)}
-    const start=centers.get(output),end=centers.get(input),d=curve(start,end)
+    const start=centers.get(output),end=centers.get(input),{d,bounds}=curve(start,end)
     const fail=session.checked&&input.startsWith('t')&&!session.report.results[+input[1]].pass
     const c=fail?'var(--fail)':wireColor(output)
-    svg.push(maskedWire(svg.length,start,end,
+    svg.push(maskedWire(svg.length,start,end,bounds,
       `<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`))
   }
   if(ghost&&workspace.port){
     const start=centers.get(workspace.port)
-    const d=isIn(workspace.port)?curve(ghost,start):curve(start,ghost)
-    svg.push(maskedWire(svg.length,start,ghost,`<path class="ghost" d="${d}"/>`,!!hover))
+    const {d,bounds}=isIn(workspace.port)?curve(ghost,start):curve(start,ghost)
+    svg.push(maskedWire(svg.length,start,ghost,bounds,`<path class="ghost" d="${d}"/>`,!!hover))
   }
   $('wires').classList.toggle('focus-wires',lit.size>0)
   $('wires').innerHTML=svg.join('')
