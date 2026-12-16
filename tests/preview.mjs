@@ -1,3 +1,4 @@
+import {remoteAccess} from '../tools/preview/remote-access.mjs'
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
@@ -42,4 +43,28 @@ try{
   console.log('Preview assets, course paths, release markers and separate profile keys passed.')
 }finally{
   server.close()
+}
+
+const remote=createServer(remoteAccess('test-session','test-probe')).listen(0,'127.0.0.1')
+await once(remote,'listening')
+try{
+  const url='http://127.0.0.1:'+remote.address().port
+  for(const path of ['/phone','/old-session','/mobile/']){
+    const response=await fetch(url+path,{headers:{Cookie:'__Host-preview=expired'}})
+    assert.equal(response.status,404)
+    assert.equal(response.headers.get('cache-control'),'no-store')
+    assert.match(response.headers.get('content-type'),/text\/html/)
+    const html=await response.text()
+    assert.match(html,/请重新扫码/)
+    assert(!html.includes('test-session'))
+  }
+  const link=await fetch(url+'/test-session',{redirect:'manual'})
+  assert.equal(link.status,303)
+  assert.equal(link.headers.get('location'),'/phone')
+  const cookie=link.headers.get('set-cookie').split(';')[0]
+  const view=await fetch(url+'/phone',{headers:{Cookie:cookie}})
+  assert.equal(view.status,200)
+  assert.match(await view.text(),/id="mobile"/)
+}finally{
+  remote.close()
 }

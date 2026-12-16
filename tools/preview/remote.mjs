@@ -5,28 +5,11 @@ import {createServer} from 'node:http'
 import {homedir} from 'node:os'
 import {join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
-import {handle} from './preview.mjs'
+import {remoteAccess} from './remote-access.mjs'
 
 const key=randomBytes(24).toString('base64url')
 const probe=randomBytes(16).toString('hex')
-const cookie='__Host-preview='+key
-const server=createServer((req,res)=>{
-  res.setHeader('Cache-Control','no-store')
-  res.setHeader('Referrer-Policy','no-referrer')
-  if(req.url==='/ready'){
-    res.writeHead(204,{'X-Preview':probe})
-    return res.end()
-  }
-  if(req.url==='/'+key){
-    res.writeHead(303,{'Set-Cookie':cookie+'; Secure; HttpOnly; SameSite=Lax; Path=/',Location:'/phone'})
-    return res.end()
-  }
-  if(!req.headers.cookie?.split(/;\s*/).includes(cookie)){
-    res.writeHead(404)
-    return res.end()
-  }
-  return handle(req,res)
-})
+const server=createServer(remoteAccess(key,probe))
 
 // Keep the QR display off the tunnel, even when the LAN preview is already running.
 const page='http://127.0.0.1:8962'
@@ -45,7 +28,7 @@ const display=createServer((req,res)=>{
   res.end(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>证明完毕 · 远程预览</title>
     <style>body{font:17px system-ui;text-align:center;background:#f5f5ef;color:#163830;margin:6vh auto}
     img{width:min(54vh,90vw);border-radius:20px}p{line-height:1.7}a{color:inherit}</style>
-    <h1>证明完毕</h1><p>用 iPhone 相机扫码，打开手机预览</p>
+    <h1>证明完毕</h1><p>用 iPhone 相机扫码，在同一浏览器打开预览。请勿单独复制 /phone 地址。</p>
     <img alt="手机预览二维码" src="data:image/png;base64,${png}">
     <p><a href="${url}" rel="noreferrer">打开预览</a> · 持码者可访问，请勿公开分享<br>保持终端开启，按 Control+C 停止预览</p></html>`)
 })
