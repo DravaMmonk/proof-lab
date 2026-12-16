@@ -206,6 +206,9 @@ function mountPorts(){
   const layer=$('ports')
   layer.replaceChildren()
   sockets=all('button.port',$('pieces')).map(button=>{
+    if(!workspace.phone&&session.board.links[button.dataset.port]){
+      button.innerHTML='<span class="detach-hint" aria-hidden="true">'+icon('detach',17)+'取下</span>'
+    }
     const anchor=document.createElement('span')
     anchor.className=button.className+' port-anchor'
     anchor.style.cssText=button.style.cssText

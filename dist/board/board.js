@@ -94,8 +94,10 @@ function pick(k){
   if(workspace.port===k)workspace.port=null
   else if(!workspace.port&&session.board.links[k]){
     const next=structuredClone(session.board),src=next.links[k]
-    delete next.links[k];edit(next);cue('undo')
-    if(!workspace.phone&&session.board===next)selectPort(src)
+    delete next.links[k];edit(next)
+    if(session.board!==next)return
+    if(!workspace.phone)selectPort(src)
+    cue(workspace.phone?'undo':'detach')
   }else if(!workspace.port||isIn(workspace.port)===isIn(k)){
     selectPort(k);cue('tap')
   }else{
