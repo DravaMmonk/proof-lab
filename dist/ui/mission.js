@@ -26,16 +26,16 @@ function taskSwitcher(){
 }
 function mission(){
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
-  const {full}=notation(session.task)
+  const {full,givenLabel}=notation(session.task)
   const goals=session.task.goals.map(g=>full(displayType(g)))
   const proof=session.lesson.presentation.mode==='proof'
   const prefix=proof?'⊢ ':''
   const formula=[],short=[]
-  if(proof)for(const {term,type} of session.task.given){
+  if(proof)for(const [i,{term,type}] of session.task.given.entries()){
     const value=full(displayType(type))
-    const comma=formula.length+1<session.task.given.length?',':''
+    const comma=i+1<session.task.given.length?',':''
     formula.push(full(term)+' : '+value+comma)
-    short.push(compact(value)+comma)
+    short.push(compact(givenLabel(i,value))+comma)
   }
   formula.push(prefix+goals.join('、'))
   short.push(prefix+goals.map(compact).join('、'))

@@ -58,6 +58,17 @@ export function notation(task,report){
       return names.get(token)??token
     })
   }
-  return {full}
+  // Keep simple type matching uncluttered. A term matters when another
+  // object has the same type or a formula refers to the object itself.
+  function givenLabel(index,type){
+    const given=task.given[index]
+    if(!objectType(given.type))return type
+    const other=task.given.filter((_,i)=>i!==index)
+    const formulas=[...task.goals,...other.map(g=>g.type)]
+    const named=other.some(g=>g.type===given.type)||formulas.some(text=>
+      text.match(identifier)?.includes(given.term)||[...text.matchAll(binder)].some(m=>m[3]===given.type))
+    return named?full(given.label||given.term)+' : '+type:type
+  }
+  return {full,givenLabel}
 }
 export const compact=text=>text.replace(binder,'$1$2 →')

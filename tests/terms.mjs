@@ -97,10 +97,20 @@ assert.equal(portSymbols('witness')[0],'∃x → ◇1')
 const objects=notation(lessons.find(l=>l.id==='05-congr').cases[0])
 const universal=lessons.find(l=>l.id==='04-01').cases[0]
 const applyAll=assess({...wrong,links:{'p0.0':'s0'}},universal)
-assert.equal(inputLabel(applyAll,'p0.1',applyAll.ports['p0.1'].type),'?:Nat')
+assert.equal(inputLabel(applyAll,'p0.1',applyAll.ports['p0.1'].type),'? : Nat')
 assert.equal(inputLabel(expected,'p0.1','A'),'A')
 assert.equal(inputLabel(expected,'t0.0','B'),'B')
-assert.equal(inputLabel(proof,'p2.1','A'),'?:A')
+assert.equal(inputLabel(proof,'p2.1','A',notationForOrder.full),'y : A')
+assert.equal(inputLabel(proof,'p3.1','A',notationForOrder.full),'x : A')
+assert.equal(notation(example).givenLabel(1,'A'),'A')
+const special=notation(universal)
+assert.equal(special.givenLabel(1,'Nat'),'a : Nat')
+assert.equal(special.givenLabel(2,'Nat'),'b : Nat')
+for(const [src,name] of [['s1','a'],['s2','b']]){
+  const result=assess({...wrong,links:{'p0.0':'s0','p0.1':src}},universal)
+  assert.equal(inputLabel(result,'p0.1','Nat',special.full),name+' : Nat')
+  assert.equal(special.full(result.values.p0.type),'P '+name)
+}
 assert.equal(objects.full('f x = f y'),'f a = f b')
 assert.equal(objects.full('(∀ x : A, P x) → P x'),'(∀ x : A, P x) → P a')
 

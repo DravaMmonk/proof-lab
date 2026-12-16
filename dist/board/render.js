@@ -109,7 +109,7 @@ function terminals(){
     const id='s'+i,role=local?'局部':intro?'项':'已知'
     type=displayType(type)
     const desc=view.full(term+' : '+type)
-    const face=intro?'<b>'+esc(term)+'</b>'+(match?'':'<span> : '+esc(type)+'</span>'):'<b>'+portFormula(faces[id])+'</b>'
+    const face=intro?'<b>'+esc(term)+'</b>'+(match?'':'<span> : '+esc(type)+'</span>'):'<b>'+portFormula(view.givenLabel(i,faces[id]))+'</b>'
     return tile(id,'<span class="io-badge">'+role+'</span>'+
       (intro?termArt(term,type):'')+'<div class="terminal-text">'+face+'</div>'+
       socket(id,role+' '+(match?term:desc)+' 的输出端口'),'data-io="in" aria-label="'+esc(match?term:desc)+'"','is-source'+(local?' local':''))
@@ -162,7 +162,7 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],title=''){
     if(!id)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
     const key=id+'.'+j
     const expanded=kind==='app'&&j===0&&session.report.values[id].rule==='导出矛盾'
-    const short=expanded?view.full(negationArrow(session.report.ports[key].type)):inputLabel(session.report,key,faces[key]),text=s+' · '+short
+    const short=expanded?view.full(negationArrow(session.report.ports[key].type)):inputLabel(session.report,key,faces[key],view.full),text=s+' · '+short
     return '<span class="premise"><b title="'+slotFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   preview=compact(preview)
@@ -205,7 +205,7 @@ function renderBoard(priority){
   rowOffsets.clear()
   const localCards=cards.localEntries.map(([id,l])=>{
     const desc=view.full(l.name+' : '+displayType(l.type)),tag=l.role==='assumption'?'假设 '+l.name:localTag(l)
-    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(faces[id])+'</div>'+
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='arbitrary'?desc:faces[id])+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')

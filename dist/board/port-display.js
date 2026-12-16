@@ -55,9 +55,12 @@ function requirement(text,symbol){
   return shape
 }
 // Only universal instantiation asks the player to choose an arbitrary object.
-export function inputLabel(report,key,text){
+export function inputLabel(report,key,text,rename=name=>name){
   const [id,index]=key.split('.')
-  return index==='1'&&report.values[id]?.rule==='代入特例'?'?:'+text:text
+  if(index!=='1'||report.values[id]?.rule!=='代入特例')return text
+  const port=report.ports[key]
+  const term=port.filled&&rename(displayType(port.type))===text?rename(port.name):'?'
+  return term+' : '+text
 }
 export function socketLabels(report,expected=report.ports,rename=text=>text){
   const labels={}
