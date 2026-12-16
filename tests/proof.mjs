@@ -278,7 +278,12 @@ console.log('Type annotations and independent matching cases passed.')
 
 const negation=lessons.find(l=>l.id==='03-neg')
 const [applyNegation,explode,combined]=negation.tasks
-assert.deepEqual(applyNegation.tools,['app'])
+assert.deepEqual(applyNegation.tray,['app'])
+assert.match(applyNegation.task,/仅需使用函数应用/)
+for(const task of [applyNegation,explode]){
+  assert.equal(task.restriction,'')
+  assert.deepEqual(task.tools,combined.tools)
+}
 assert.equal(combined.taskId,'1')
 assert.deepEqual(explode.start.links,{'p0.0':'s1','p0.1':'s0'})
 const half=assess({...applyNegation.config.referenceAnswer,links:{'p0.0':'s1'}},applyNegation.cases[0])

@@ -56,10 +56,8 @@ level('03-false','不可能的前提','真与假','True.intro ∶ ⊤','⊤ 表�
  task(prop,[('True.intro','True'),('h','P')],'P ∧ True',pair(1,0),'证明两个条件同时成立。','⊤ 的证明已经给出。','用「合并条件」，注意两份证明的顺序。'),
  task(prop,[],'False → P',b(no('0')),'证明给定条件句。','「爆炸定理」需要一份矛盾的证明。','把假设 ⊥ 接到「爆炸定理」，再把输出接到函数体。','absurd'))
 facts=[('hp','P'),('hn','P → False')]
-warmup=task(prop,facts,'False',a(1,0),'用函数应用从 P 和 ¬P 推出矛盾。','看一看 ¬P 展开后需要什么输入。','把 ¬P 接到函数端，把 P 接到参数端。')
-warmup['components']['only']=['app']
-explode=task(prop,facts,'Q',no(a(1,0)),'用刚才得到的矛盾证明 Q。','哪个元件能接受 ⊥？','把「导出矛盾」的输出接入「爆炸定理」，再接到目标。')
-explode['components']['only']=['app','absurd']
+warmup=task(prop,facts,'False',a(1,0),'从 P 和 ¬P 推出矛盾，仅需使用函数应用。','看一看 ¬P 展开后需要什么输入。','把 ¬P 接到函数端，把 P 接到参数端。')
+explode=task(prop,facts,'Q',no(a(1,0)),'用刚才得到的矛盾证明 Q，仅需再接一个「爆炸定理」。','哪个元件能接受 ⊥？','把「导出矛盾」的输出接入「爆炸定理」，再接到目标。')
 explode['initialBoard']=circuit(a(1,0))
 del explode['initialBoard']['links']['t0.0']
 level('03-neg','自相矛盾','否定','¬P ≡ P → ⊥','¬P 读作“非 P”。证明 ¬P，就是给出一个函数，它接收 P 的证明，返回矛盾 ⊥。把 ¬P 接到「函数应用」的函数端，看看另一个输入端需要什么。','没有找到 P 的证明，和已经证明 ¬P，是两件不同的事。',

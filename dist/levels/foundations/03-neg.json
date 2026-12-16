@@ -67,9 +67,6 @@
         "unlock": [],
         "recommended": [
           "app"
-        ],
-        "only": [
-          "app"
         ]
       },
       "initialBoard": {
@@ -93,7 +90,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "用函数应用从 P 和 ¬P 推出矛盾。",
+      "objective": "从 P 和 ¬P 推出矛盾，仅需使用函数应用。",
       "hints": [
         "看一看 ¬P 展开后需要什么输入。",
         "把 ¬P 接到函数端，把 P 接到参数端。"
@@ -179,10 +176,6 @@
         "recommended": [
           "absurd",
           "app"
-        ],
-        "only": [
-          "app",
-          "absurd"
         ]
       },
       "initialBoard": {
@@ -219,7 +212,7 @@
         "uid": 2,
         "pos": {}
       },
-      "objective": "用刚才得到的矛盾证明 Q。",
+      "objective": "用刚才得到的矛盾证明 Q，仅需再接一个「爆炸定理」。",
       "hints": [
         "哪个元件能接受 ⊥？",
         "把「导出矛盾」的输出接入「爆炸定理」，再接到目标。"
