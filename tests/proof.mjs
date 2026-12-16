@@ -7,20 +7,20 @@ import {flowLayout} from '../dist/board/flow.js'
 
 const foundationsTask=id=>lessons.find(l=>l.id===id).tasks[0]
 
-assert.deepEqual(atNumber('1-6').features,{})
+assert.deepEqual(atNumber('1-5').features,{})
 const early={abstraction:true,named:true}
 assert.deepEqual(atNumber('2-1').features,early)
 assert.deepEqual(atNumber('3-2').features,early)
 assert.deepEqual(atNumber('3-7').features,{...early,backward:true,metas:true})
 assert.deepEqual(atNumber('3-3').features,{...early,backward:true})
 assert.deepEqual(atNumber('4-3').features,{...early,metas:true,backward:true,scope:true})
-assert(!validate(puzzle(['pair']),atNumber('1-4')))
+assert(!validate(puzzle(['pair']),atNumber('2-3')))
 assert(validate(puzzle(['bind']),atNumber('2-1')))
 assert(!validate(puzzle(['bind0']),atNumber('2-1')))
 assert(!validate(puzzle(['refl']),atNumber('3-3')))
 assert(!validate(puzzle(['trans']),atNumber('4-4')))
 assert.throws(()=>course([{...lessons[0].config,requires:['no-such-level']}]))
-const branch=course([lessons[0].config,{...atNumber('1-4').config,requires:['01-01']},{...atNumber('3-1').config,requires:['01-01']}])
+const branch=course([lessons[0].config,{...atNumber('2-3').config,requires:['01-01']},{...atNumber('3-1').config,requires:['01-01']}])
 assert.deepEqual(branch.lessons[2].known,['pair'])
 for(const l of lessons){
   for(const t of l.tasks){
@@ -47,7 +47,7 @@ assert.equal(infer(deep,back.tasks[1].cases[1]).ports['p1.1'].type,'C')
 delete deep.links['t0.0']
 assert(infer(deep,back.tasks[1].cases[0]).ports['p1.1'].type.startsWith('?'))
 const backwardApp=puzzle(['app'],{'t0.0':'p0','p0.1':'s1'})
-r=infer(backwardApp,atNumber('1-4').cases[0])
+r=infer(backwardApp,atNumber('2-3').cases[0])
 assert.equal(r.ports['p0.0'].type,'A → B')
 assert(!r.pass)
 const trans=puzzle(['trans'],{'t0.0':'p0'})
@@ -79,7 +79,7 @@ const oldBoard=puzzle(['refl','bind0'],{'t0.0':'p1','p1.0':'p0','p0.0':'s0'})
 const upgraded=migrateCircuit(oldBoard,scoped)
 assert(validate(upgraded,scoped)&&infer(upgraded,sc).pass)
 const legacy={board:puzzle(['app','trans'],{'p0.0':'s0','p0.1':'s1','t0.0':'p0'})}
-restoreBoard(legacy,atNumber('1-4'))
+restoreBoard(legacy,atNumber('2-3'))
 assert.equal(legacy.board.nodes.length,1)
 assert.equal(legacy.legacyBoard.nodes.length,2)
 console.log('Dependency isolation, missing proofs, reverse inference, nesting, scope escape and legacy circuits passed.')
@@ -151,9 +151,9 @@ console.log('Early abstraction, typed locals, constant inputs and nested project
 
 assert.equal(targetCase('1-2').goals[2],'Type 1')
 assert.equal(infer(reference('2-1'),targetCase('2-1')).locals.l0.role,'parameter')
-assert.equal(infer(reference('2-5'),targetCase('2-5')).locals.l2.role,'assumption')
-assert.equal(infer(reference('2-5'),targetCase('2-5')).locals.l2.name,'h')
-assert.equal(infer(reference('2-3'),targetCase('2-3')).values.p0.rule,'应用条件')
+assert.equal(infer(reference('2-10'),targetCase('2-10')).locals.l2.role,'assumption')
+assert.equal(infer(reference('2-10'),targetCase('2-10')).locals.l2.name,'h')
+assert.equal(infer(reference('2-4'),targetCase('2-4')).values.p0.rule,'应用条件')
 assert.equal(infer(reference('4-1'),targetCase('4-1')).values.p0.rule,'代入特例')
 assert.equal(infer(reference('4-3'),targetCase('4-3')).locals.l1.role,'arbitrary')
 for(const [num,correct] of [['5-2',0],['5-6',1]]){

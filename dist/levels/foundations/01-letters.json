@@ -1,0 +1,158 @@
+{
+  "version": 2,
+  "id": "01-letters",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "类型与项"
+  },
+  "title": "字母代表什么",
+  "encyclopedia": {
+    "title": "类型与变量",
+    "formula": "A : Type　　a : A　　n : Nat",
+    "definition": "变量的类型由声明指定。A、B 常用作类型名，a、b 或 x、y 常用作项的名字。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "A、B 可以代表任意类型。比如 A 代表书，a 就是其中一本书。这里用 a、b 分别代表类型 A、B 的项，用自然数 n、m 表示数量。",
+      "objective": "给类型名、物品和数量分别连上它们的类型。",
+      "example": "B : Type　　b : B　　m : Nat",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "A",
+          "type": "Type",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "n",
+          "type": "Nat",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "A"
+        },
+        {
+          "id": "t1",
+          "type": "Type"
+        },
+        {
+          "id": "t2",
+          "type": "Nat"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "B",
+              "type": "Type",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "m",
+              "type": "Nat",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "b",
+              "type": "B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "B"
+            },
+            {
+              "id": "t1",
+              "type": "Type"
+            },
+            {
+              "id": "t2",
+              "type": "Nat"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": []
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [],
+        "links": {
+          "t0.0": "s2",
+          "t1.0": "s0",
+          "t2.0": "s1"
+        },
+        "pos": {},
+        "uid": 0
+      },
+      "presentation": {
+        "mode": "match",
+        "layout": "auto"
+      },
+      "hints": [
+        "先找出表示数量的字母。",
+        "读一遍 a : A 和 A : Type。A 在两句话里各出现在哪一边？"
+      ],
+      "outro": "大小写只是命名习惯。以后遇到 x : A，就知道 x 的类型是 A，即使两个字母看起来毫不相像。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "B",
+            "description": "某种类型"
+          },
+          {
+            "icon": "prop",
+            "label": "b",
+            "description": "这种类型的项"
+          },
+          {
+            "icon": "num",
+            "label": "m",
+            "description": "数量"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "B : Type　　b : B　　m : Nat"
+      },
+      "introHeading": "类型与变量"
+    }
+  ],
+  "requires": [
+    "01-03"
+  ],
+  "teaches": []
+}

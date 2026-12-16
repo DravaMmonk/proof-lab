@@ -101,7 +101,7 @@ function preface(){
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
       (index?textBtn('intro-back','上一页'):'')+
-      (page?primary('intro-next','下一页'):primary('close','开始拼装'))
+      (page?primary('intro-next','下一页'):primary('close',session.lesson.presentation.mode==='match'?'开始连线':'开始拼装'))
     body.scrollTop=0
     if(focus)body.focus({preventScroll:true})
   }

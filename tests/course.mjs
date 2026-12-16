@@ -66,7 +66,13 @@ console.log('Shared circuits passed every case. Duplicate naming and deletion pa
 
 const knownAt=(level,last)=>inventory(lessons,lessons[level],i=>i<=last)
 assert.deepEqual(knownAt(0,0),[])
-assert.deepEqual(knownAt(3,3),[{kind:'app',reason:''}])
+for(const level of lessons.filter(l=>l.number.startsWith('1-'))){
+  assert.equal(level.presentation.mode,'match')
+  assert.deepEqual(inventory(lessons,level),[])
+  assert.deepEqual(level.config.tasks[0].referenceAnswer.nodes,[])
+}
+assert.deepEqual(lessons.find(l=>l.number==='2-1').known,['bind'])
+assert.deepEqual(lessons.find(l=>l.number==='2-3').known,['bind','app'])
 assert.deepEqual(knownAt(0,3),[])
 assert.equal(knownAt(9,24).find(e=>e.kind==='bind').reason,'')
 assert(knownAt(8,8).some(e=>e.kind==='bind'&&!e.reason))

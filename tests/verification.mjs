@@ -20,7 +20,7 @@ for(const level of lessons)for(const t of level.tasks){
     assert(exercisePassed)
     const kind=summaryKind(t,original)
     if(judgments.length)assert.equal(kind,'subgoals')
-    else if(c.behavior||['1-1','1-2','1-3'].includes(level.number))assert.equal(kind,'construction')
+    else if(c.behavior||t.presentation.mode==='match')assert.equal(kind,'construction')
     else assert.equal(kind,'proof')
     assert.equal(ir.version,1)
     assert.equal(ir.verification.lean,'unchecked')

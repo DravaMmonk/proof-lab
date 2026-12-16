@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "id": "02-pass-id",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "原样交给下一步",
+  "encyclopedia": {
+    "title": "函数作为参数",
+    "formula": "k : (A → A) → B",
+    "definition": "函数也可以作为另一个函数的参数。括号里的 A → A 是一个完整的输入类型。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "照片打印机开机前要先选一个滤镜。要保留原图，也得交给它一条处理规则。这里，(A → A) → B 就是打印机的类型。括号里的 A → A 表示它接收的滤镜。",
+      "objective": "把恒等函数作为参数，求出给定函数的结果。",
+      "example": "k : (A → A) → B",
+      "context": "(A B : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "k",
+          "type": "(A → A) → B",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "B"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(X Y : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "k",
+              "type": "(X → X) → Y",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Y"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "l0",
+          "p1.0": "s0",
+          "p1.1": "p0",
+          "t0.0": "p1"
+        },
+        "pos": {},
+        "uid": 2
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "括号里的箭头表示一个完整的参数类型。",
+        "把局部输入原样接回函数体，再把函数抽象的输出接到函数应用的参数口。"
+      ],
+      "outro": "恒等函数可以充当“保持原样”的选项。这里没有给出照片，依然可以先把处理规则交给打印机。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "A → A",
+            "description": "原样返回"
+          },
+          {
+            "icon": "app",
+            "label": "k",
+            "description": "接收函数"
+          },
+          {
+            "icon": "type",
+            "label": "B",
+            "description": "结果"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "k : (A → A) → B"
+      },
+      "introHeading": "函数作为参数"
+    }
+  ],
+  "requires": [
+    "01-06"
+  ],
+  "teaches": []
+}

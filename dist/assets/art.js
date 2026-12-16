@@ -55,8 +55,10 @@ const art={
 export function picture(key){
   return '<svg aria-hidden="true" class="picture" viewBox="0 0 50 50" fill="none" stroke="#233f4d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">'+art[key]+'</svg>'
 }
-export function termArt(term,type){
-  const key=term==='true'?'bool':term==='false'?'off':type.startsWith('Type')?'type':type==='Prop'?'prop':type==='Nat'?'num':'proof'
-  return picture(key)
+export function termArt(term,type,given){
+  if(term==='true'||term==='false')return picture(term==='true'?'bool':'off')
+  if(type.startsWith('Type'))return picture('type')
+  if(type==='Nat'||type==='Int')return picture('num')
+  return picture(given.some(v=>v.term===type&&v.type==='Prop')?'proof':'prop')
 }
 export {partArt} from './part-icons.js'

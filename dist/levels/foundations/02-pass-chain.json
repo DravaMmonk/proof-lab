@@ -1,0 +1,167 @@
+{
+  "version": 2,
+  "id": "02-pass-chain",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "交出整条规则",
+  "encyclopedia": {
+    "title": "传递复合函数",
+    "formula": "k (fun x => g (f x))",
+    "definition": "若 f : A → B 且 g : B → C，则复合函数的类型是 A → C，可以作为整体传给 k : (A → C) → D。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "这次打印机需要一条从原图到成品的规则。手边有两个步骤，一个裁剪，一个调色。打印机只接收一条规则，之后会用它处理每张照片。",
+      "objective": "把两个步骤合成一条规则，交给接收函数的卡片。",
+      "example": "打印机需要一条从原图到成品的规则。",
+      "context": "(A B C D : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "g",
+          "type": "B → C",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "(A → C) → D",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "f",
+          "type": "A → B",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "D"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(X Y Z W : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "g",
+              "type": "Y → Z",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "k",
+              "type": "(X → Z) → W",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "f",
+              "type": "X → Y",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "W"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "p2",
+          "p1.0": "s2",
+          "p1.1": "l0",
+          "p2.0": "s0",
+          "p2.1": "p1",
+          "p3.0": "s1",
+          "p3.1": "p0",
+          "t0.0": "p3"
+        },
+        "pos": {},
+        "uid": 4
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "哪张卡片接收的是一整个函数？括号里给出了这条规则的起点和终点。",
+        "在函数体内先从 A 得到 B，再从 B 得到 C。把抽象得到的函数交给 (A → C) → D。"
+      ],
+      "outro": "局部输入只在函数体里使用。把复合函数交出去，接收它的一方就能自行提供输入。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "A",
+            "description": "原图"
+          },
+          {
+            "icon": "app",
+            "label": "B",
+            "description": "裁剪后"
+          },
+          {
+            "icon": "type",
+            "label": "C",
+            "description": "成品"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "打印机需要一条从原图到成品的规则。"
+      },
+      "introHeading": "传递复合函数"
+    }
+  ],
+  "requires": [
+    "02-pass-id"
+  ],
+  "teaches": []
+}

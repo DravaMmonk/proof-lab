@@ -79,15 +79,15 @@ function partial(number,kinds,links){
   const report=assess(board,task)
   return socketLabels(report)
 }
-const applied=partial('1-4',['app'],{'p0.0':'s0','p0.1':'s1'})
+const applied=partial('2-3',['app'],{'p0.0':'s0','p0.1':'s1'})
 assert.deepEqual([applied['p0.0'],applied['p0.1'],applied.p0],['A → B','A','B'])
-assert.equal(partial('1-4',['app'],{'p0.1':'s1'})['p0.0'],'A → □2')
-assert.equal(partial('1-4',['app'],{'p0.0':'s0'}).p0,'B')
+assert.equal(partial('2-3',['app'],{'p0.1':'s1'})['p0.0'],'A → □2')
+assert.equal(partial('2-3',['app'],{'p0.0':'s0'}).p0,'B')
 const wrong={nodes:[{id:'p0',kind:'app'}],links:{'p0.0':'s0','p0.1':'s0'}}
-const example=lessons.find(l=>l.number==='1-4').tasks[0].cases[0]
+const example=lessons.find(l=>l.number==='2-3').tasks[0].cases[0]
 const expected=assess({...wrong,links:{'p0.0':'s0'}},example)
 assert.equal(socketLabels(assess(wrong,example),expected.ports)['p0.1'],'A')
-const chain=partial('2-4',['app','app'],{'p1.1':'p0'})
+const chain=partial('2-5',['app','app'],{'p1.1':'p0'})
 assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
 assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
 const trans=partial('5-5',['trans'],{'p0.0':'s0'})

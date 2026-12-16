@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "f619013a493e8b5cc57964f47db1406823a4234068d992df11eab39b5af35565",
-  "sourceSHA256": "e9b312aed393aa0459343a9726a3b1d372db78478d7d8ed483c8e98e9bff3b3f",
-  "referencesSHA256": "05f66dc8aa65846eb3b7b9750306617f77e6c1ba74802a610972c6e6dbd77e73",
-  "levels": 121,
-  "tasks": 154,
-  "cases": 240,
+  "inputsSHA256": "c95c78b749476dca5cb7117d86f92664ce4cfa84ad726068b5d05b1cdacc6de0",
+  "sourceSHA256": "3481aa4f715bdce57fe683fb78f4052cfef155959a1437bec659f663f4c42b21",
+  "referencesSHA256": "ebe396f29ec4214ee865180b6e0f875085b18891c55505de29021b5a2a6f67e5",
+  "levels": 125,
+  "tasks": 158,
+  "cases": 248,
   "subgoals": 0,
-  "declarations": 277,
+  "declarations": 293,
   "rows": [
     {
       "level": "01-01",
@@ -76,57 +76,47 @@
       ]
     },
     {
-      "level": "01-04",
+      "level": "01-letters",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_01_04_1_0_0"
+        "q_01_letters_1_0_0",
+        "q_01_letters_1_0_1",
+        "q_01_letters_1_0_2"
       ]
     },
     {
-      "level": "01-04",
+      "level": "01-letters",
       "task": "1",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_01_04_1_1_0"
+        "q_01_letters_1_1_0",
+        "q_01_letters_1_1_1",
+        "q_01_letters_1_1_2"
       ]
     },
     {
-      "level": "01-05",
+      "level": "01-numbers",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_01_05_1_0_0"
+        "q_01_numbers_1_0_0",
+        "q_01_numbers_1_0_1",
+        "q_01_numbers_1_0_2"
       ]
     },
     {
-      "level": "01-05",
+      "level": "01-numbers",
       "task": "1",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_01_05_1_1_0"
-      ]
-    },
-    {
-      "level": "01-06",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_01_06_1_0_0"
-      ]
-    },
-    {
-      "level": "01-06",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_01_06_1_1_0"
+        "q_01_numbers_1_1_0",
+        "q_01_numbers_1_1_1",
+        "q_01_numbers_1_1_2"
       ]
     },
     {
@@ -166,6 +156,24 @@
       ]
     },
     {
+      "level": "01-04",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_01_04_1_0_0"
+      ]
+    },
+    {
+      "level": "01-04",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_01_04_1_1_0"
+      ]
+    },
+    {
       "level": "02-04",
       "task": "1",
       "case": 1,
@@ -199,6 +207,78 @@
       "kind": "proof",
       "checks": [
         "q_02_03_1_1_0"
+      ]
+    },
+    {
+      "level": "01-05",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_01_05_1_0_0"
+      ]
+    },
+    {
+      "level": "01-05",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_01_05_1_1_0"
+      ]
+    },
+    {
+      "level": "01-06",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_01_06_1_0_0"
+      ]
+    },
+    {
+      "level": "01-06",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_01_06_1_1_0"
+      ]
+    },
+    {
+      "level": "02-pass-id",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_02_pass_id_1_0_0"
+      ]
+    },
+    {
+      "level": "02-pass-id",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_02_pass_id_1_1_0"
+      ]
+    },
+    {
+      "level": "02-pass-chain",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_02_pass_chain_1_0_0"
+      ]
+    },
+    {
+      "level": "02-pass-chain",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_02_pass_chain_1_1_0"
       ]
     },
     {
@@ -2226,20 +2306,36 @@
     "q_01_03_1_1_0": [],
     "q_01_03_1_1_1": [],
     "q_01_03_1_1_2": [],
-    "q_01_04_1_0_0": [],
-    "q_01_04_1_1_0": [],
-    "q_01_05_1_0_0": [],
-    "q_01_05_1_1_0": [],
-    "q_01_06_1_0_0": [],
-    "q_01_06_1_1_0": [],
+    "q_01_letters_1_0_0": [],
+    "q_01_letters_1_0_1": [],
+    "q_01_letters_1_0_2": [],
+    "q_01_letters_1_1_0": [],
+    "q_01_letters_1_1_1": [],
+    "q_01_letters_1_1_2": [],
+    "q_01_numbers_1_0_0": [],
+    "q_01_numbers_1_0_1": [],
+    "q_01_numbers_1_0_2": [],
+    "q_01_numbers_1_1_0": [],
+    "q_01_numbers_1_1_1": [],
+    "q_01_numbers_1_1_2": [],
     "q_02_01_1_0_0": [],
     "q_02_01_1_1_0": [],
     "q_02_02_1_0_0": [],
     "q_02_02_1_1_0": [],
+    "q_01_04_1_0_0": [],
+    "q_01_04_1_1_0": [],
     "q_02_04_1_0_0": [],
     "q_02_04_1_1_0": [],
     "q_02_03_1_0_0": [],
     "q_02_03_1_1_0": [],
+    "q_01_05_1_0_0": [],
+    "q_01_05_1_1_0": [],
+    "q_01_06_1_0_0": [],
+    "q_01_06_1_1_0": [],
+    "q_02_pass_id_1_0_0": [],
+    "q_02_pass_id_1_1_0": [],
+    "q_02_pass_chain_1_0_0": [],
+    "q_02_pass_chain_1_1_0": [],
     "q_02_05_1_0_0": [],
     "q_02_05_1_1_0": [],
     "q_02_06_1_0_0": [],

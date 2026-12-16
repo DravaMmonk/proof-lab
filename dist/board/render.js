@@ -69,7 +69,7 @@ function tile(id,html,attr='',cls=''){
   const [x,y]=position(id)
   return '<div class="node '+cls+'" id="node-'+id+'" data-id="'+id+'" tabindex="0" style="left:'+x+'px;top:'+y+'px" '+attr+'>'+html+'</div>'
 }
-const chinese={Nat:'自然数',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
+const chinese={Nat:'自然数',Int:'整数',String:'字符串',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
 function portFormula(value){
   value=compact(value)
   if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+esc(value)+'</span>'
@@ -109,7 +109,7 @@ function terminals(){
     const desc=intro?term:view.full(term+' : '+type)
     const face=intro?'<b>'+esc(term)+'</b>':'<b>'+portFormula(view.givenLabel(i,faces[id]))+'</b>'
     return tile(id,'<span class="io-badge">'+role+'</span>'+
-      (intro?termArt(term,type):'')+'<div class="terminal-text">'+face+'</div>'+
+      (intro?termArt(term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
       socket(id,role+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source'+(local?' local':''))
   }).join('')+session.task.goals.map(displayType).map((g,i)=>{
     g=view.full(g)

@@ -102,7 +102,7 @@ assert.deepEqual(app({'t0.0':'s1'}),['t0.0'])
 assert.deepEqual(check({nodes:[{id:'p0',kind:'succ'},{id:'p1',kind:'succ'}],
   links:{'p0.0':'s1','p1.0':'p0','t0.0':'p1'}},task),['p0.0'])
 // A mismatch propagated through a lambda belongs only to the function input.
-const composition=lessons.find(l=>l.number==='2-4').tasks[0].cases[0]
+const composition=lessons.find(l=>l.id==='02-03').tasks[0].cases[0]
 const chain={nodes:[{id:'p0',kind:'app'},{id:'p1',kind:'bind'}],
   links:{'t0.0':'p1','p1.0':'p0','p0.0':'s0'}}
 assert.deepEqual(check(chain,composition),['p0.0'])

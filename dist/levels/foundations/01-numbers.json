@@ -1,0 +1,158 @@
+{
+  "version": 2,
+  "id": "01-numbers",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "类型与项"
+  },
+  "title": "数字和文字",
+  "encyclopedia": {
+    "title": "自然数、整数与字符串",
+    "formula": "0 : Nat　　-2 : Int　　\"02\" : String",
+    "definition": "自然数 Nat 包含零和正整数。整数 Int 还包含负整数。字符串 String 用双引号标出文字内容。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "电梯里有 3 个人，正停在地下 3 层，门上印着编号“3”。本关用自然数 Nat 记录人数，用整数 Int 记录楼层，用字符串 String 记录编号。",
+      "objective": "分清人数、楼层和编号，给三张卡片匹配类型。",
+      "example": "0 : Nat　　-2 : Int　　\"02\" : String",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "-3",
+          "type": "Int",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "\"3\"",
+          "type": "String",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "3",
+          "type": "Nat",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "String"
+        },
+        {
+          "id": "t1",
+          "type": "Int"
+        },
+        {
+          "id": "t2",
+          "type": "Nat"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "-7",
+              "type": "Int",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "\"7\"",
+              "type": "String",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "7",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "String"
+            },
+            {
+              "id": "t1",
+              "type": "Int"
+            },
+            {
+              "id": "t2",
+              "type": "Nat"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": []
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [],
+        "links": {
+          "t0.0": "s1",
+          "t1.0": "s0",
+          "t2.0": "s2"
+        },
+        "pos": {},
+        "uid": 0
+      },
+      "presentation": {
+        "mode": "match",
+        "layout": "auto"
+      },
+      "hints": [
+        "数字外面有双引号时，里面的内容按文字读。",
+        "地下楼层用负数表示。哪种数可以小于零？"
+      ],
+      "outro": "3 也可以用作整数。本关把人数记作自然数，因为人数可以是零，却不会是负数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "0",
+            "description": "人数"
+          },
+          {
+            "icon": "num",
+            "label": "-2",
+            "description": "楼层"
+          },
+          {
+            "icon": "prop",
+            "label": "\"02\"",
+            "description": "编号"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "0 : Nat　　-2 : Int　　\"02\" : String"
+      },
+      "introHeading": "自然数、整数与字符串"
+    }
+  ],
+  "requires": [
+    "01-letters"
+  ],
+  "teaches": []
+}
