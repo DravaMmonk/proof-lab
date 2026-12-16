@@ -1,3 +1,4 @@
+import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
 import {portSymbols,inputLabel,portDetail,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
@@ -212,6 +213,7 @@ function renderBoard(priority){
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')
   mountPorts(expected,invalid)
+  if(!workspace.phone&&document.documentElement.dataset.mathFont==='qed')drawPortFormulas($('pieces'))
   workspace.invalidInputs=invalid
   for(const key of invalid)portEl(key)?.setAttribute('aria-invalid','true')
   markScopes()

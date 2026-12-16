@@ -5,6 +5,7 @@ import {portSymbols,inputLabel,portDetail,socketLabels} from '../dist/board/port
 import assert from 'node:assert/strict'
 import {assess,displayType} from '../dist/core/proof.js'
 import {termIndex,slotIndex} from '../dist/board/term-index.js'
+import {portRun} from '../dist/board/port-glyphs.js'
 import {slotFormula} from '../dist/ui/dom.js'
 
 for(const [type,expected] of [
@@ -14,6 +15,13 @@ for(const [type,expected] of [
   ['true = false → False','¬(true = false)'],['True.intro','True.intro'],['False.elim h','False.elim h']
 ])assert.equal(displayType(type),expected)
 assert.equal(parts.absurd[0],'爆炸定理')
+
+const run=portRun('∀x → P x → R')
+assert.equal(run.match(/<svg /g).length,1)
+assert.equal(run.match(/<path /g).length,7)
+assert.match(run,/∀x → P x → R<svg aria-hidden="true"/)
+assert.match(portRun('x < y'),/x &lt; y/)
+assert.equal(portRun('自然数'),'自然数')
 
 const slots=slotIndex()
 assert.equal(slots('?h₁ : ?A₂ → A₂'),'x : □1 → A₂')

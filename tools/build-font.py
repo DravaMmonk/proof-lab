@@ -1,5 +1,6 @@
 """Rebuild with Python, fonttools[woff], and Debian fonts-dejavu-core."""
 from pathlib import Path
+from port_glyphs import export_glyphs
 from math import hypot
 from fontTools.fontBuilder import FontBuilder
 from fontTools.ttLib import TTFont
@@ -82,3 +83,5 @@ for bold in [False,True]:
     fb.font.flavor='woff2'
     dest=out/('QEDMath-'+style+'.woff2');fb.save(dest)
     print(style,len(cmap),dest.stat().st_size,'missing',set(chars)-set(map(chr,cmap)))
+
+export_glyphs(out)
