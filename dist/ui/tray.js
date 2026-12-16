@@ -76,7 +76,7 @@ function drawCatalog(d,compact){
   grid.classList.toggle('assembly-tray-scroll',compact)
   grid.innerHTML=available().map(({kind,reason})=>{
     const def=component(kind,session.task)
-    const content=compact?trayFace(def):gateFace(def,def[0],null,'?')
+    const content=compact?trayFace(def):gateFace(kind,def[0],null)
     const item=btn('browse:'+kind,def[0],null,compact?'tray-item':'node is-part',
       'data-choice="'+kind+'" data-assembly-part="'+(compact?'tray':'gate')+'"'+(reason?' aria-description="'+esc(reason)+'"':''),content)
     return '<div class="sample">'+item+(reason?'<small>'+esc(reason)+'</small>':'')+'</div>'

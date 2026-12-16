@@ -76,6 +76,10 @@
   padding:.12em .34em;border-radius:.38em;pointer-events:none;
   -webkit-user-select:none;user-select:none
 }
+.slot-symbol{
+  display:inline-block;font:700 1.18em/1 system-ui,sans-serif;
+  vertical-align:baseline;pointer-events:none
+}
 .pending-symbol{
   display:inline-block;white-space:nowrap;letter-spacing:normal;
   font-style:italic;color:var(--play-link);padding-inline:.08em

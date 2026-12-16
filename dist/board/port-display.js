@@ -45,15 +45,57 @@ export function portDisplay(report,names){
   return display
 }
 
-// Keep connected faces identical to their source. For an empty socket prefer
-// a concrete requirement, then a short role with the inferred type.
-export function inputLabel(role,port,face){
-  if(port.connected)return face
-  if(!face.includes('?'))return face.length<=12?face:role
-  const type=port.type
-  if(type.includes('?')||role.length>=4||role==='自然数')return role
-  if(type.length<=3)return role+' '+type
-  return type.length<=9?type:role
+// Output first, then inputs in socket order. Shapes describe roles, not
+// identifiers: two squares need not stand for the same term or type.
+const fn='□ → □',rule='◇ → ◇',both='◇ ∧ ◇',either='◇ ∨ ◇',eq='□ = □',le='□ ≤ □'
+const signatures={
+  app:['□',fn,'□'],bind:[fn,'□'],twice:[fn,fn],
+  pair:[both,'◇','◇'],left:['◇',both],right:['◇',both],andSwap:[both,both],
+  split:['◇',both,'◇ → ◇ → ◇'],inl:[either,'◇'],inr:[either,'◇'],
+  either:['◇ ∨ ◇ → ◇',rule,rule],absurd:['◇','⊥'],em:['◇ ∨ ¬◇'],
+  contra:['¬◇',rule,'¬◇'],dne:['◇','¬¬◇'],
+  witness:['∃ □, ◇','□','◇'],unpack:['◇','∃ □, ◇','∀ □, ◇ → ◇'],
+  refl:[eq,'□'],symm:[eq,eq],trans:[eq,eq,eq],congr:[eq,fn,eq],
+  subst:['◇',eq,'◇'],addEq:[eq,eq,eq],mulEq:[eq,eq,eq],
+  succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:[le,le,le],leAnti:[eq,le,le],
+  choose:[fn,'□₀','□₁'],recur:['ℕ → □','□','ℕ → □ → □'],
+  induction:['∀ □, ◇','◇₀','◇ → ◇'],strong:['∀ □, ◇','◇ → ◇']
+}
+export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
+
+// Keep partial constraints visible, without exposing the solver's serials.
+function requirement(text,symbol){
+  if(!text.includes('?'))return text
+  const shape=text.replace(/\?([APBxfh])[₀-₉]+/gu,(_,letter)=>letter==='P'?'◇':'□')
+  if(symbol&&(shape.length>16||!/[\p{L}\d]/u.test(shape)))return symbol
+  return shape
+}
+export function socketLabels(report,names){
+  const {nodes,goals}=report.ir
+  if(!names)return Object.fromEntries(nodes.map(({id,op})=>{
+    const value=report.values[id]
+    return [id,value.empty?portSymbols(op)[0]:value.type]
+  }))
+  const labels=portDisplay(report,names)
+  for(const id of Object.keys(report.locals))labels[id]=requirement(labels[id])
+  // Untouched components use exactly the same symbols as the catalog.
+  const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
+  for(const {id,op,args} of nodes){
+    const [output,...inputs]=portSymbols(op),v=report.values[id]
+    const fresh=!sources.has(id)&&!args.some(Boolean)
+    labels[id]=fresh?output:requirement(v.term?labels[id]:v.type,output)
+    args.forEach((src,i)=>{
+      if(src)return
+      const key=id+'.'+i
+      const face=labels[key].includes('?')?report.ports[key].type:labels[key]
+      labels[key]=fresh||face.length>12||op==='choose'?inputs[i]:requirement(face,inputs[i])
+    })
+  }
+  // A source may be placed after the component that consumes it.
+  for(const {id,args} of nodes)args.forEach((src,i)=>{
+    if(src)labels[id+'.'+i]=labels[src]
+  })
+  return labels
 }
 
 // Diagnose only the component that introduced a conflict. An incomplete

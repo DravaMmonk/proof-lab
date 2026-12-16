@@ -1,5 +1,5 @@
 import {scopeColors} from './scope-colors.js'
-import {portDisplay,inputLabel,invalidInputs} from './port-display.js'
+import {portSymbols,socketLabels,invalidInputs} from './port-display.js'
 import {termIndex} from './term-index.js'
 import {obligations} from '../ui/notebook.js'
 import {component,parts} from '../core/components.js'
@@ -59,7 +59,7 @@ function tile(id,html,attr='',cls=''){
 const chinese={Nat:'自然数',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
 function portFormula(value){
   if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+esc(value)+'</span>'
-  return pendingFormula(value)
+  return pendingFormula(value).replace(/[□◇]/gu,s=>'<span class="slot-symbol">'+s+'</span>')
 }
 let terms,faces
 function paintTerms(){
@@ -131,25 +131,26 @@ function markScopes(){
   }
 }
 function unit(node){
-  const {id,kind}=node,d=component(kind,session.task),v=session.report.values[id],bad=v.msg&&!v.empty
+  const {id,kind}=node,v=session.report.values[id],bad=v.msg&&!v.empty
   const reverse=session.lesson.features.named
   const name=labels.get(id)
-  const preview=bad?'×':terms?faces[id]:!reverse&&(v.empty||v.type?.includes('?'))?'?':v.type||'?'
+  const preview=bad?'×':faces[id]
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
   const wide=preview.length>7
-  return tile(id,gateFace(d,name,id,preview,bad,v.msg?'':v.term+' : '+v.type),
+  return tile(id,gateFace(kind,name,id,preview,bad,v.msg?'':v.term+' : '+v.type),
     'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+(reverse?' dynamic':'')+(wide||reverse?' long':''))
 }
-function gateFace(d,name,id,preview,bad=false,title=''){
+function gateFace(kind,name,id,preview=portSymbols(kind)[0],bad=false,title=''){
+  const d=component(kind,session.task)
   const portAt=(j,s)=>id?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
     '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
   function premise(s,j){
-    if(!id||!session.lesson.features.named)return '<span>'+esc(s)+portAt(j,s)+'</span>'
+    if(!id||!terms)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
     const key=id+'.'+j,p=session.report.ports[key]
-    const short=inputLabel(s,p,faces[key]),text=s+' · '+terms.names[key]+' : '+p.type
+    const short=faces[key],text=s+' · '+terms.names[key]+' : '+p.type
     return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+pendingFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
-  const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview||'?'
+  const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
   const output='<span class="readout '+(bad?'bad':'')+'" title="'+pendingFormula(title,true)+'">'+
     portFormula(display)+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
@@ -161,7 +162,7 @@ function renderBoard(priority){
   settled.clear()
   const invalid=invalidInputs(session.board,session.report,links=>assess({...session.board,links},session.task))
   terms=session.lesson.features.named?termIndex(session.task,session.board,session.report):null
-  faces=terms?portDisplay(session.report,terms.names):null
+  faces=socketLabels(session.report,terms?.names)
   labels=componentLabels(session.board.nodes,session.task)
   cards.layoutNodes=session.board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
   cards.localEntries=Object.entries(session.report.locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(session.board.links).includes(key))
