@@ -26,7 +26,7 @@ function edited(cwd){
 // A push closes a batch at its existing number. The first edit of the
 // next batch starts at 0.(b+1).0, even before the first commit is made.
 export function changelog(snapshot,cwd=project){
-  const entries=snapshot.entries.filter(e=>!e.pending||e.commit)
+  const entries=snapshot.entries.filter(e=>!e.pending)
   const draft=snapshot.entries.find(e=>e.pending&&e.changes.some(s=>s!==placeholder))
   const base=entries[0]
   if(!base||entries.some(e=>!/^0\.\d+\.\d+$/.test(e.version)))throw Error('测试版号必须为 0.b.c')
@@ -55,15 +55,6 @@ export function changelog(snapshot,cwd=project){
   let batch=[]
   function record(published){
     const last=batch.at(-1)
-    // A published entry marked pending extends that version through one more push.
-    if(base.pending&&entries[0]===base){
-      if(published){
-        const {pending,...entry}=base
-        entries[0]={...entry,commit:last.sha,date:pushes.get(last.sha)||last.date}
-      }
-      batch=[]
-      return
-    }
     const notes=entries[0]===base?draft:null
     // Commit subjects are internal. Player-facing summaries are reviewed per push.
     entries.unshift({
