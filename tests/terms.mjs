@@ -98,6 +98,11 @@ const task=identity.cases[0]
 const index=termIndex(task,apps,assess(apps,task))
 assert.deepEqual(['p0.0','p1.0','t0.0'].map(id=>index.slots(index.names[id])),['f','g','f₁'])
 
+const assumptionTask=lessons.find(l=>l.id==='04-none').tasks[0]
+const assumption=assess(assumptionTask.config.referenceAnswer,assumptionTask.cases[0])
+assert.equal(inputLabel(assumption,'p3.1',socketLabels(assumption)['p3.1']),'h₂ : P x')
+assert.equal(inputLabel(assumption,'p3.1','P y'),'P y')
+
 const order=lessons.find(l=>l.id==='04-order').tasks[0]
 const proof=assess(order.config.referenceAnswer,order.cases[0])
 const notationForOrder=notation(order.cases[0],proof)

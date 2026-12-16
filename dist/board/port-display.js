@@ -60,9 +60,9 @@ export function inputLabel(report,key,text,rename=name=>name){
   const port=report.ports[key]
   const node=report.ir.nodes.find(n=>n.id===id)
   const op=node?.op
-  // Preserve the chosen object even before the function input determines the rule.
+  // Keep named objects and assumptions visible at matching inputs.
   const local=report.locals[node?.args[index]]
-  if(local?.role==='arbitrary'&&port.filled&&rename(displayType(local.type))===text)
+  if(local&&local.role!=='parameter'&&port.filled&&rename(displayType(local.type))===text)
     return rename(local.name)+' : '+text
   if(op==='witness'&&index==='1'){
     if(port.type.includes('?x'))return rename(displayType(port.type)).replace(/\?x[₀-₉]+/gu,'○1')

@@ -172,7 +172,7 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0]){
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
     (id?'<span class="gate-output">'+output+'</span>':output)
 }
-const localTag=l=>({parameter:'局部输入',assumption:'局部假设',arbitrary:'任取对象'})[l.role]
+const localTag=l=>({parameter:'局部输入',assumption:'假设',arbitrary:'任取对象'})[l.role]
 function renderBoard(priority){
   settled.clear()
   const probe=links=>assess({...session.board,links},session.task)
@@ -204,8 +204,8 @@ function renderBoard(priority){
   $('board').style.setProperty('--num',Math.max(workspace.phone?Math.ceil((session.task.given.length+cards.localEntries.length)/inputRows()):session.task.given.length+cards.localEntries.length,session.task.goals.length))
   rowOffsets.clear()
   const localCards=cards.localEntries.map(([id,l])=>{
-    const desc=view.full(l.name+' : '+displayType(l.type)),tag=l.role==='assumption'?'假设 '+l.name:localTag(l)
-    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='arbitrary'?desc:faces[id])+'</div>'+
+    const desc=view.full(l.name+' : '+displayType(l.type)),tag=localTag(l)
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='parameter'?faces[id]:desc)+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')
