@@ -306,10 +306,6 @@
  .play-phone .choice .sep{margin:0}
  .play-phone .choice button{min-width:40px;height:44px}
  .play-phone .choice>b,.play-phone .choice>span{display:none}
- .atlas .chapters{grid-template-columns:1fr}
- .hero{padding:10px;gap:12px}
- .hero p{font-size:.84rem}
- .hero h3{font-size:1.21rem}
 }
 @media(prefers-reduced-motion:no-preference){.node:not(.moving),.port:before,button{transition:box-shadow .13s,background-color .15s}.scene-flight{animation:float 4s infinite ease-in-out alternate}@keyframes float{to{translate:0 6px}}}
 .brief-text b{white-space:nowrap}
@@ -329,15 +325,6 @@
  .game .play-header .course-switch.long-title strong{white-space:normal;text-wrap:balance;line-height:1.25;text-align:left}
 }
 .node.tracing{outline:4px solid var(--play-gold);outline-offset:4px;z-index:3}
-.atlas .maplist{gap:14px}
-.atlas .maprow{position:relative;background:var(--play-panel);border:1.5px solid var(--play-outline);box-shadow:0 2px var(--play-outline);margin:0 5px;isolation:isolate}
-.atlas .maprow:not(:last-child):after{content:"";position:absolute;width:3px;top:calc(100% + 3px);height:12px;left:32px;background:var(--rule)}
-.atlas .maprow.solved:after{background:var(--play-key-top)}
-.atlas .maprow.solved{background:var(--play-mint);color:var(--play-link)}
-.atlas .maprow[aria-disabled]{box-shadow:0 1px var(--play-hair);border-color:var(--play-hair)}
-.atlas .maprow:hover{border-color:var(--play-link)}
-.atlas .maprow[aria-current]{background:var(--play-gold);color:var(--play-on-gold)}
-.atlas .maprow[aria-current] .brief-id{background:transparent;border-color:currentColor}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .play-desk .node[data-io]{width:max-content}
 .play-desk .node.is-sink .terminal-text{font-size:1.04rem;text-wrap:balance}

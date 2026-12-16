@@ -185,12 +185,11 @@ function manageProgress(){
 function confirmProgress(){
   const d=topDialog(),choice=d.querySelector('input:checked')?.value
   if(!choice)return
-  const full=!!document.querySelector('dialog.atlas[open]')
   try{
     const count=applyProgress(data,lessons,lessons[session.at],choice)
     if(choice.startsWith('finish'))go(session.at,true)
     else{closeAll();save();render(true)}
-    showMap(full)
+    showMap()
     const note=document.createElement('p')
     note.className='progress-note'
     note.setAttribute('role','status')
@@ -201,7 +200,7 @@ function confirmProgress(){
 }
 function settings(){
   const audio=soundSettings.read()
-  dialog('设置','<div class="quick-tools">'+(session.lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+textBtn('fullmap','完整地图','map')+'</div><h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
+  dialog('设置','<div class="quick-tools">'+(session.lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+textBtn('map','地图','map')+'</div><h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
     btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
     '</div><h3>公式字体</h3><div class="play-themes math-fonts">'+['qed','mono'].map((id,i)=>
       btn('math-font:'+id,i?'原版等宽':'QED Math',null,'','aria-pressed="'+((data.mathFont||'qed')===id)+'"','<b aria-hidden="true">∀ x : A₂, P x → Q</b>'+(i?'原版等宽':'QED Math'))).join('')+

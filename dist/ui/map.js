@@ -44,7 +44,7 @@ function header(){
   const audio=audible(soundSettings.read())
   const chapter=chapters[session.lesson.chapterIndex]
   const title=workspace.phone?session.lesson.name:'证明完毕'
-  $('header').innerHTML=btn('map',workspace.phone?'关卡地图 · '+levelName(session.at):'证明完毕 · 关卡地图',null,'course-switch'+(title.length>7?' long-title':''),'aria-haspopup="dialog"',
+  $('header').innerHTML=btn('map',workspace.phone?'地图 · '+levelName(session.at):'证明完毕 · 地图',null,'course-switch'+(title.length>7?' long-title':''),'aria-haspopup="dialog"',
     logo+(workspace.phone?badge(session.at,data.done.includes(session.at)):'')+'<strong>'+(workspace.phone?levelTitle(session.lesson):esc(title))+'</strong>'+icon('down',16))+
     (workspace.phone?'':'<nav class="play-stops" aria-label="关卡导航">'+adjacentStops(-1)+
       '<span class="chapter-stops">'+Array.from({length:chapter.count},(_,j)=>levelStop(chapter.start+j,chapter)).join('')+'</span>'+
@@ -100,26 +100,32 @@ function taskMarks(l,i){
     return '<i class="'+status+'" data-mark="任务'+(j+1)+' '+labels[status]+'">'+(status==='locked'?icon('lock',16):status==='done'?icon('check',14):'')+'</i>'
   }).join('')+'</span>'
 }
-function mapRows(j,expanded){
-  const {start,count,title}=chapters[j]
-  return '<details class="chapter" '+(expanded?'open':'')+'><summary><span class="ordinal">'+chapters[j].id+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
+function mapRows({id,start,count,title}){
+  return '<details class="chapter" open><summary><span class="ordinal">'+id+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
     lessons.slice(start,start+count).map((l,k)=>{
       const i=start+k
       return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
 }
-function showMap(full=false){
-  const hero=full?'<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>从数学基础到算术 · Lean 风格形式化证明</p>'+primary('continue','继续游玩','flag')+'</div></div>':''
+function showMap(){
+  const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>从数学基础到算术 · Lean 风格形式化证明</p>'+primary('continue','继续游玩','flag')+'</div></div>'
   const series=[...new Set(chapters.map(c=>c.series.id))].map(id=>{
     const cs=chapters.filter(c=>c.series.id===id),start=cs[0].start,n=cs.reduce((acc,c)=>acc+c.count,0)
     const required=lessons.slice(start,start+n).filter(l=>!l.optional).length
     const passed=data.done.filter(i=>i>=start&&i<start+n&&!lessons[i].optional).length
-    return '<div class="series"><b>'+String(id).padStart(2,'0')+'　'+esc(cs[0].series.title)+'</b>'+progress(start,n)+'</div><progress max="'+required+'" value="'+passed+'"></progress>'+
-      '<div class="chapters">'+cs.map(c=>mapRows(chapters.indexOf(c),full||c===chapters[session.lesson.chapterIndex])).join('')+'</div>'
+    return '<div class="series"><b>'+String(id).padStart(2,'0')+' '+esc(cs[0].series.title)+'</b>'+progress(start,n)+'</div><progress max="'+required+'" value="'+passed+'"></progress>'+
+      '<div class="chapters">'+cs.map(mapRows).join('')+'</div>'
   }).join('')
-  const d=dialog(full?'完整地图':'关卡地图',hero+(!full?textBtn('fullmap','完整地图','map','btn overview'):'')+'<p class="route-key"><span>'+circle+'普通关</span><span>'+star+'挑战关可跳过</span><span>✓ 已通关</span></p>'+series+
-    actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')),(full?'atlas':'drawer'))
-  if(!full)d.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+  const key='<div class="route-key"><span>'+circle+'普通关</span><span>'+star+'挑战关可跳过</span><span>✓ 已通关</span></div>'
+  const d=dialog('地图',hero+key+series,'atlas',
+    actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
+  d.querySelector('h2').insertAdjacentHTML('afterend',textBtn('locate','定位当前 '+number(session.at),'flag','locate'))
+}
+function locateLevel(d){
+  const current=d.querySelector('[aria-current]')
+  current.closest('details').open=true
+  current.scrollIntoView({block:'center'})
+  current.focus({preventScroll:true})
 }
 function locked(i){
   const previous=lessons[i].ancestors.find(j=>!data.done.includes(j))??i-1
@@ -127,4 +133,4 @@ function locked(i){
     actionBar(textBtn('close','返回'),primary('continue','继续挑战')))
 }
 
-export {levelTitle,circle,badge,art,header,fitHeader,showMap,locked}
+export {levelTitle,circle,badge,art,header,fitHeader,showMap,locateLevel,locked}

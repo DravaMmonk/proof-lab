@@ -15,7 +15,7 @@ import {fit,nodeOf,boardFormula,terms,paintTerms,highlightTerms,renderBoard,refr
 import {locateNode,showObligations,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
-import {showMap} from './map.js'
+import {showMap,locateLevel} from './map.js'
 import {exportConfig,showVerification,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
 import {catalog,drawCatalog,inspectPart} from './tray.js'
 import {choosePositions,detail,notebook} from './inspector.js'
@@ -35,12 +35,12 @@ function action(act,el){
   if(el.closest('.quick-tools'))close()
   switch(cmd){
     case 'close':close();break
-    case 'map':showMap();break
+    case 'map':closeAll();showMap();break
+    case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
     case 'task':
       if(lessons[session.at].tasks[i]&&taskStatus(data,lessons[session.at],i,true)!=='locked')go(session.at,false,i)
       break
-    case 'fullmap':closeAll();showMap(true);break
     case 'continue':{const next=nextMain(data,lessons);go(next<0?session.at:next);break}
     case 'nextTask':if(canAdvance())go(session.at,false,session.taskIndex+1);break
     case 'unlock':if(data.developer)manageProgress();break

@@ -1,12 +1,12 @@
 import {all,btn,textBtn} from './dom.js'
 import {hideTooltip} from './tooltip.js'
 
-function dialog(title,content,cls=''){
+function dialog(title,content,cls='',footer=''){
   hideTooltip()
   const d=document.createElement('dialog')
   d.className='play-dialog '+cls
   d.setAttribute('aria-label',title)
-  d.innerHTML='<div><header><h2>'+title+'</h2>'+btn('close','关闭','close','dialog-back')+'</header><section>'+content+'</section></div>'
+  d.innerHTML='<div><header><h2>'+title+'</h2>'+btn('close','关闭','close','dialog-back')+'</header><section>'+content+'</section>'+footer+'</div>'
   document.body.append(d)
   d.addEventListener('click',e=>{if(e.target===d)d.close()})
   d.addEventListener('close',()=>d.remove())

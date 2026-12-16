@@ -30,7 +30,7 @@ function summaryAdvance(){
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
   // Follow map availability even when earlier tasks were skipped.
   const next=lessons[session.at+1]
-  if(!next||!unlocked(session.at+1))return primary('fullmap','完整地图')
+  if(!next||!unlocked(session.at+1))return primary('map','地图')
   const title=next.config.series.id!==session.lesson.config.series.id?'下一系列':next.chapterIndex!==session.lesson.chapterIndex?'下一章':'下一关'
   return primary('level:'+(session.at+1),title)
 }

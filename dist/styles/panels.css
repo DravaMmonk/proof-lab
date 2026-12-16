@@ -48,8 +48,6 @@
 .book-search button[hidden]{display:none}
 .play-dialog .btn,.preface-link,.play-dialog .dialog-back{min-height:clamp(44px,5.4dvh,50px)}
 .play-dialog .dialog-back{width:44px}
-:root dialog.drawer>div>header{padding-top:calc(10px + env(safe-area-inset-top))}
-:root dialog.drawer>div>section{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 :root dialog.play-dialog{overflow-wrap:anywhere}
 .play-dialog :is(.form-part){min-width:0}
 .play-dialog :is(.form-part code){overflow-wrap:anywhere}
