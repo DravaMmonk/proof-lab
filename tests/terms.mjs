@@ -1,6 +1,6 @@
 import {lessons} from './helpers/course.mjs'
 import {parts} from '../dist/core/components.js'
-import {portDisplay,portSymbols,socketLabels} from '../dist/board/port-display.js'
+import {portSymbols,socketLabels} from '../dist/board/port-display.js'
 import assert from 'node:assert/strict'
 import {assess} from '../dist/core/proof.js'
 import {termIndex,slotIndex} from '../dist/board/term-index.js'
@@ -34,19 +34,27 @@ for(const [shape,role] of [['○','项'],['□','类型'],['◇','命题']]){
 const identity=lessons.find(l=>l.id==='02-01').tasks[0]
 function labelsFor(links){
   const task=identity.cases[0],board={...identity.start,links},r=assess(board,task)
-  const labels=socketLabels(r,termIndex(task,board,r).names)
+  const labels=socketLabels(r)
   return [labels['p0.0'],labels.p0]
 }
 assert.deepEqual(labelsFor({}),['□2','□1 → □2'])
 assert.deepEqual(labelsFor({'t0.0':'p0'}),['A','A → A'])
-assert.deepEqual(labelsFor({'t0.0':'p0','p0.0':'l0'}),['x','λ x. x'])
+assert.deepEqual(labelsFor({'t0.0':'p0','p0.0':'l0'}),['A','A → A'])
 
 function partial(number,kinds,links){
   const task=lessons.find(l=>l.number===number).tasks[0].cases[0]
   const board={nodes:kinds.map((kind,i)=>({id:'p'+i,kind})),links}
   const report=assess(board,task)
-  return socketLabels(report,termIndex(task,board,report).names)
+  return socketLabels(report)
 }
+const applied=partial('1-4',['app'],{'p0.0':'s0','p0.1':'s1'})
+assert.deepEqual([applied['p0.0'],applied['p0.1'],applied.p0],['A → B','A','B'])
+assert.equal(partial('1-4',['app'],{'p0.1':'s1'})['p0.0'],'A → □2')
+assert.equal(partial('1-4',['app'],{'p0.0':'s0'}).p0,'B')
+const wrong={nodes:[{id:'p0',kind:'app'}],links:{'p0.0':'s0','p0.1':'s0'}}
+const example=lessons.find(l=>l.number==='1-4').tasks[0].cases[0]
+const expected=assess({...wrong,links:{'p0.0':'s0'}},example)
+assert.equal(socketLabels(assess(wrong,example),expected.ports)['p0.1'],'A')
 const chain=partial('2-4',['app','app'],{'p1.1':'p0'})
 assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
 assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
@@ -70,21 +78,13 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
     for(const row of rows)assert(row.term&&row.type&&!row.term.includes('undefined'))
     for(const id of Object.keys(r.ports))assert(names[id])
     for(const [key,source] of Object.entries(board.links))if(!key.startsWith('t'))assert.equal(names[key],names[source])
-    const faces=portDisplay(r,Object.freeze(names))
-    const labels=socketLabels(r,names)
-    for(const key of [...board.nodes.map(n=>n.id),...Object.keys(r.ports)]){
-      assert(labels[key]&&!labels[key].includes('?'),level.id+' '+key+' '+labels[key])
-      if(board.links[key]&&!/[□◇○]/u.test(labels[board.links[key]]))assert.equal(labels[key],labels[board.links[key]])
-    }
-    for(const [key,source] of Object.entries(board.links))if(!key.startsWith('t')&&board===ref)assert.equal(faces[key],faces[source],level.id+' '+key)
+    const labels=socketLabels(r)
     for(const [key,v] of Object.entries({...r.values,...r.ports})){
-      if(['Nat','Bool','Int','Rat','Prop','Nat → Nat','Q.Body','Q.Shrinks → Q.Body'].includes(v.type))assert.equal(faces[key],names[key])
-      if(['P','Q','P x','P 0','P []','Q.Shrinks','Q.FieldLaws','True','False'].includes(v.type))assert.equal(faces[key],v.type)
-      if(v.type==='A'&&task.context.includes('(A B : Prop)'))assert.equal(faces[key],'A')
-      if(v.type==='A'&&task.context.includes('(A B : Type)'))assert.equal(faces[key],names[key])
+      assert(labels[key]&&!labels[key].includes('?'),level.id+' '+key+' '+labels[key])
+      if(board===ref&&!v.type.includes('?'))assert.equal(labels[key],v.type,level.id+' '+key)
     }
     if(level.number==='3-3'&&lesson===level.tasks[0]&&task===lesson.cases[0]&&board===lesson.start){
-      assert.deepEqual([faces.s0,faces.s1,faces['p0.0'],faces['p0.1'],faces.p0],['Q','P','P','Q','P ∧ Q'])
+      assert.deepEqual([labels.s0,labels.s1,labels['p0.0'],labels['p0.1'],labels.p0],['Q','P','P','Q','P ∧ Q'])
       assert.equal(names['p0.0'],'?h₁')
     }
     count++
