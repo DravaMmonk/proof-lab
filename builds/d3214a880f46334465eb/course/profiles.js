@@ -1,0 +1,49 @@
+// Browser preferences are shared. Everything else belongs to one playthrough.
+export const archiveKey='qed.profiles.v1'
+const legacyKey='qed.terms.v2'
+export function splitState({theme='cartoon',mathFont='qed',wiresFront=true,developer=false,...play}={}){
+  return {preferences:{theme,mathFont,wiresFront,developer},play}
+}
+export function readArchive(storage){
+  const raw=storage.getItem(archiveKey)
+  if(raw)return JSON.parse(raw)
+  const {preferences,play}=splitState(JSON.parse(storage.getItem(legacyKey)||'{}'))
+  if(!preferences.developer)play.open=false
+  return {active:1,serial:1,preferences,profiles:[{id:1,name:'档案 1',play}]}
+}
+export function loadPlayer(archive,id=archive.active){
+  const entry=archive.profiles.find(p=>p.id===id)
+  if(!entry)throw Error('该档案已被删除，请刷新页面。')
+  return {at:'',done:[],sets:{},grants:[],open:false,...structuredClone(entry.play),...archive.preferences}
+}
+export function changeProfile(archive,action,id,name){
+  const entry=archive.profiles.find(p=>p.id===id)
+  if(action!=='create'&&!entry)throw Error('未找到档案。')
+  if(action==='create'||action==='rename'){
+    name=name.trim()
+    if(!name||name.length>20||archive.profiles.some(p=>(action==='create'||p!==entry)&&p.name===name))
+      throw Error('请填写未使用的档案名称，最多 20 个字符。')
+  }
+  if(action==='create'){
+    archive.active=++archive.serial
+    archive.profiles.push({id:archive.active,name,play:{}})
+  }else if(action==='rename')entry.name=name
+  else if(action==='switch')archive.active=id
+  else if(action==='delete'){
+    if(id===archive.active)throw Error('请先切换到其他档案。')
+    archive.profiles=archive.profiles.filter(p=>p!==entry)
+  }else throw Error('无效的档案操作。')
+}
+export function writePlayer(storage,id,state,operation){
+  // Re-read other profiles so a tab open on another playthrough cannot overwrite them.
+  const archive=readArchive(storage)
+  const entry=archive.profiles.find(p=>p.id===id)
+  if(!entry)throw Error('该档案已被删除，请刷新页面。')
+  const {preferences,play}=splitState(state)
+  entry.play=play
+  archive.preferences=preferences
+  if(operation)changeProfile(archive,...operation)
+  storage.setItem(archiveKey,JSON.stringify(archive))
+  if(storage.getItem(legacyKey)!==null)storage.removeItem(legacyKey)
+  return archive
+}

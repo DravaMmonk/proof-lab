@@ -1,0 +1,166 @@
+import {parts,derived,component} from '../core/components.js'
+const family=k=>/^bind\d+$/.test(k)?'bind':k
+
+export function inventory(lessons,lesson){
+  const known=lesson.known||lesson.unlock
+  return known.flatMap(k=>k==='bind'&&lesson.local.length?lesson.local:[k]).map(kind=>{
+    const reason=!lesson.canAdd?'本关不可添加元件':
+      kind==='bind'&&!lesson.features?.abstraction?'需要先学习函数抽象':
+      !lesson.tools.includes(kind)?'本关限制使用':''
+    return {kind,reason}
+  })
+}
+
+// Each JSON file contains a complete puzzle. The manifest only decides play order.
+export function compile(config){
+  const {tasks:defs,version,...common}=config
+  const entries=version===1?[{taskId:'1'}]:defs
+  if(![1,2].includes(version)||!Array.isArray(entries)||!entries.length)throw Error('无效的任务配置 '+common.id)
+  const seen=new Set()
+  const tasks=entries.map(def=>{
+    if(!/^[a-zA-Z0-9_-]+$/.test(def.taskId||'')||seen.has(def.taskId))throw Error('无效或重复的任务编号 '+common.id)
+    seen.add(def.taskId)
+    return {...compileTask({...def,...common}),taskId:def.taskId}
+  })
+  return {...tasks[0],config,tasks,unlock:[...new Set(tasks.flatMap(t=>t.unlock))]}
+}
+function compileTask(config){
+  const {id,chapter,components,initialBoard,presentation}=config
+  const fail=msg=>{throw Error(id+' · '+msg)}
+  if(!/^[\w-]+$/.test(id)||!chapter?.title)fail('无效的关卡标识')
+  for(const field of ['title','objective']){
+    if(!config[field]?.trim())fail('缺少 '+field)
+  }
+  const assessment=config.assessment||'proof'
+  if(!['proof','subgoals'].includes(assessment))fail('未知的任务验收方式')
+  const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context})=>{
+    if(inputs.length!==config.inputs.length||outputs.length!==config.outputs.length||!outputs.length)fail('案例端口数不同')
+    const given=inputs.map(({id,term,type,role,label},i)=>{
+      if(id!=='s'+i||!term||!type||!['local','constant','given'].includes(role))fail('输入端口无效')
+      return {term,type,...(label?{label}:{}),local:role==='local',constant:role==='constant'}
+    })
+    const goals=outputs.map(({id,type},i)=>{
+      if(id!=='t'+i||!type)fail('输出端口无效')
+      return type
+    })
+    if(assessment==='subgoals'&&goals.some(g=>!g.startsWith('∀ ')))fail('局部子目标练习需要全称目标')
+    return {given,goals,assessment,behavior:config.behavior,context:context||''}
+  })
+  const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
+  const kinds=Object.keys(parts).concat(local)
+  // Older configurations described the quick tray as a delta.
+  const legacy=[...new Set([...(components.base||[]),...(components.add||[])])].filter(k=>!components.remove?.includes(k))
+  const recommended=components.recommended??legacy
+  const unlock=components.unlock??recommended.map(family)
+  const {only,disabled=[],canAdd=true,canDelete=true}=components
+  for(const k of [...unlock,...(only||[]),...disabled])if(!Object.hasOwn(parts,k))fail('未知元件 '+k)
+  for(const k of recommended)if(!kinds.includes(k))fail('无效的推荐元件 '+k)
+  const rules=[]
+  const names=ids=>ids.map(k=>parts[k][0]).join('、')
+  if(!canAdd||only?.length===0)rules.push('不可添加元件')
+  else if(only)rules.push('仅可使用'+names(only))
+  if(disabled.length)rules.push('禁用'+names(disabled))
+  if(!canDelete)rules.push('不可删除元件')
+  const tools=kinds.filter(k=>(!only||only.includes(family(k)))&&!disabled.includes(family(k)))
+  const restriction=rules.length?'本关'+rules.join('，')+'。':''
+  return {config,id,chapter,presentation,cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
+    tray:canAdd?recommended.filter(k=>tools.includes(k)):[],deletable:canDelete,
+    name:config.title,task:config.objective,text:config.intro||'',formula:config.example||'',
+    hints:config.hints||[],outro:config.outro?.trim()||''}
+}
+// Reference answers and recommended trays use only the guaranteed toolkit.
+export function playableTask(task,done){
+  const earned=task.bonuses.filter(b=>done.includes(b.index))
+  return {...task,known:[...task.known,...earned.map(b=>b.kind)],
+    tools:[...task.tools,...earned.filter(b=>b.allowed).map(b=>b.kind)]}
+}
+export function course(configs){
+  const bonuses=[]
+  const lessons=configs.map(compile)
+  const chapters=[],ids=new Set(),byId=new Map()
+  for(const [i,l] of lessons.entries()){
+    if(ids.has(l.id))throw Error('重复关卡 '+l.id)
+    ids.add(l.id)
+    const requirements=l.config.requires??(i?[lessons[i-1].id]:[])
+    if(!Array.isArray(requirements)||requirements.some(k=>!byId.has(k)))throw Error('前置关卡缺失或顺序错误 '+l.id)
+    l.requires=requirements.map(k=>byId.get(k))
+    const deps=l.requires.map(j=>lessons[j])
+    l.optional=l.config.optional===true
+    if(!l.optional&&deps.some(d=>d.optional))throw Error('主线不能依赖挑战关 '+l.id)
+    l.ancestors=[...new Set(deps.flatMap(d=>[...d.ancestors,byId.get(d.id)]))]
+    const inherited=[...new Set(deps.flatMap(d=>[...d.known,...d.rewards]))]
+    l.rewards=l.config.proves||[]
+    if(l.unlock.some(k=>derived.includes(k))||l.rewards.some(k=>!derived.includes(k)||inherited.includes(k))||
+      (l.rewards.length&&l.tasks.some(t=>t.config.assessment==='subgoals')))throw Error('定理来源无效 '+l.id)
+    const known=[...new Set([...inherited,...l.unlock])]
+    const features=Object.assign({},...deps.map(d=>d.features))
+    for(const name of l.config.teaches||[])features[name]=true
+    const introduced=new Set(inherited)
+    for(const t of l.tasks){
+      for(const k of t.unlock)introduced.add(k)
+      t.features=features
+      t.known=[...introduced]
+      t.bonuses=bonuses.filter(b=>!introduced.has(b.kind)).map(b=>({...b,allowed:t.tools.includes(b.kind)}))
+      t.tools=t.tools.filter(k=>introduced.has(family(k))&&(k!=='bind'||features.abstraction))
+      if(t.tray.some(k=>!t.tools.includes(k)))throw Error('推荐元件尚未引入 '+l.id)
+      for(const c of t.cases)c.features=features
+    }
+    if(l.optional)for(const kind of l.rewards)bonuses.push({kind,index:i})
+    Object.assign(l,{known,features,tools:l.tasks[0].tools,bonuses:l.tasks[0].bonuses})
+    byId.set(l.id,i)
+    const series=l.config.series||{id:1,title:'数学基础'}
+    if(chapters.at(-1)?.series.id!==series.id||chapters.at(-1)?.id!==l.chapter.id)chapters.push({...l.chapter,series,start:i,count:0})
+    l.chapterIndex=chapters.length-1
+    const chapter=chapters.at(-1)
+    l.number=(series.id===1?'':series.id+'·')+chapter.id+'-'+(++chapter.count)
+  }
+  return {lessons,chapters,number:i=>lessons[i].number}
+}
+export async function loadCourse(){
+  const response=await fetch(new URL('../generated/course.json',import.meta.url))
+  if(!response.ok)throw Error('无法读取关卡数据')
+  return course(await response.json())
+}
+
+// Preserve the course order and the full chapter path, including in filtered results.
+function normalise(s){
+  return s.normalize('NFKC').toLowerCase().replace(/->/g,'→').replace(/\bforall\b/g,'∀')
+    .replace(/\bexists\b(?!\.)/g,'∃').replace(/\s+/g,'')
+}
+export function findEntries(lessons,query){
+  const term=normalise(query)
+  const seriesMap=new Map()
+  let total=0
+  for(const l of lessons){
+    const entry=l.config.encyclopedia
+    if(!entry)continue
+    const series=l.config.series||{id:1,title:'数学基础'}
+    const {chapter}=l
+    const fields=[entry.title,entry.formula,entry.definition,l.name,l.number,series.title,chapter.title]
+    if(term&&!fields.some(s=>normalise(s).includes(term)))continue
+    if(!seriesMap.has(series.id))seriesMap.set(series.id,{...series,chapters:[]})
+    const group=seriesMap.get(series.id)
+    let section=group.chapters.find(c=>c.id===chapter.id)
+    if(!section){
+      section={id:chapter.id,title:chapter.title,entries:[]}
+      group.chapters.push(section)
+    }
+    section.entries.push(l)
+    total++
+  }
+  return {groups:[...seriesMap.values()],total,searching:!!term}
+}
+
+// Labels are derived from placement order and never stored in a circuit.
+export function componentLabels(nodes,task){
+  const groups=new Map(),labels=new Map()
+  for(const {kind,id} of nodes){
+    const name=component(kind,task)[0]
+    if(!groups.has(name))groups.set(name,[])
+    groups.get(name).push(id)
+  }
+  for(const [name,ids] of groups){
+    ids.forEach((id,i)=>labels.set(id,ids.length===1?name:name+' '+(i+1)))
+  }
+  return labels
+}
