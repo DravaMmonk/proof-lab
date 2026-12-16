@@ -6,7 +6,7 @@ const paths={
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  move:'M3 12h18M12 3v18M6 9l-3 3 3 3m12-6 3 3-3 3M9 6l3-3 3 3M9 18l3 3 3-3',
  map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16m6-14v16',
- taskBack:'M15 5l-7 7 7 7',taskNext:'M9 5l7 7-7 7',
+ taskNext:'M9 5l7 7-7 7',
  down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',check:'M4 12l5 5L20 6',close:'M6 6l12 12M18 6L6 18',
  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
  guide:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0zM9 9a3 3 0 1 1 4.2 2.75Q12 12.3 12 14m0 3h.01',

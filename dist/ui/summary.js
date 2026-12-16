@@ -28,8 +28,7 @@ function pathPanel(res,preview=false){
 }
 function summaryAdvance(){
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
-  if(!data.done.includes(session.at))return primary('prevTask','上一任务','taskBack')
-  // Replaying a solved level follows the map, including optional challenges.
+  // Follow map availability even when earlier tasks were skipped.
   const next=lessons[session.at+1]
   if(!next||!unlocked(session.at+1))return primary('fullmap','完整地图')
   const title=next.config.series.id!==session.lesson.config.series.id?'下一系列':next.chapterIndex!==session.lesson.chapterIndex?'下一章':'下一关'

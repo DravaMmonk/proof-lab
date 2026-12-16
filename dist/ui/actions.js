@@ -42,7 +42,6 @@ function action(act,el){
       break
     case 'fullmap':closeAll();showMap(true);break
     case 'continue':{const next=nextMain(data,lessons);go(next<0?session.at:next);break}
-    case 'prevTask':if(session.taskIndex)go(session.at,false,session.taskIndex-1);break
     case 'nextTask':if(canAdvance())go(session.at,false,session.taskIndex+1);break
     case 'unlock':if(data.developer)manageProgress();break
     case 'apply-progress':if(data.developer)confirmProgress();break
