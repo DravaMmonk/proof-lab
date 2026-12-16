@@ -4,7 +4,7 @@ import {portDisplay,portSymbols,socketLabels} from '../dist/board/port-display.j
 import assert from 'node:assert/strict'
 import {assess} from '../dist/core/proof.js'
 import {termIndex} from '../dist/board/term-index.js'
-import {pendingFormula} from '../dist/ui/dom.js'
+import {pendingFormula,slotFormula} from '../dist/ui/dom.js'
 
 const formula=pendingFormula('?h₁ : ?A₂ → A₂')
 assert.equal(formula.replace(/<[^>]+>/g,''),'h₁ : A₂ → A₂')
@@ -19,18 +19,38 @@ for(const [kind,def] of Object.entries(parts)){
   assert.equal(symbols.length,def[3].length+1,kind)
   for(const symbol of symbols)assert(!/[?一-龥]|\b[APQxyfh]\b/u.test(symbol),symbol)
 }
-assert.deepEqual(portSymbols('bind'),['□ → □','□'])
-assert.deepEqual(portSymbols('app'),['□','□ → □','□'])
-assert.deepEqual(portSymbols('pair'),['◇ ∧ ◇','◇','◇'])
+assert.deepEqual(portSymbols('bind'),['□1 → □2','□2'])
+assert.deepEqual(portSymbols('app'),['□2','□1 → □2','□1'])
+assert.deepEqual(portSymbols('pair'),['◇1 ∧ ◇2','◇1','◇2'])
+assert.deepEqual(portSymbols('trans'),['○1 = ○3','○1 = ○2','○2 = ○3'])
+assert.deepEqual(portSymbols('refl'),['○1 = ○1','○1'])
+assert.equal(slotFormula('A₁ → A₂'),'A₁ → A₂')
+assert.equal(slotFormula('□1 → □2').match(/<svg /g).length,2)
+for(const [shape,role] of [['○','项'],['□','类型'],['◇','命题']]){
+  const html=slotFormula(shape+'2')
+  assert(html.includes('aria-label="'+role+' 2"')&&html.includes('>2</text>'))
+}
 const identity=lessons.find(l=>l.id==='02-01').tasks[0]
 function labelsFor(links){
   const task=identity.cases[0],board={...identity.start,links},r=assess(board,task)
   const labels=socketLabels(r,termIndex(task,board,r).names)
   return [labels['p0.0'],labels.p0]
 }
-assert.deepEqual(labelsFor({}),['□','□ → □'])
+assert.deepEqual(labelsFor({}),['□2','□1 → □2'])
 assert.deepEqual(labelsFor({'t0.0':'p0'}),['A','A → A'])
 assert.deepEqual(labelsFor({'t0.0':'p0','p0.0':'l0'}),['x','λ x. x'])
+
+function partial(number,kinds,links){
+  const task=lessons.find(l=>l.number===number).tasks[0].cases[0]
+  const board={nodes:kinds.map((kind,i)=>({id:'p'+i,kind})),links}
+  const report=assess(board,task)
+  return socketLabels(report,termIndex(task,board,report).names)
+}
+const chain=partial('2-4',['app','app'],{'p1.1':'p0'})
+assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
+assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
+const trans=partial('5-5',['trans'],{'p0.0':'s0'})
+assert.deepEqual([trans['p0.1'],trans.p0],['y = ○3','x = ○3'])
 
 const levels=lessons.filter(l=>l.features.named)
 assert.equal(levels[0].id,'02-01')
@@ -52,7 +72,7 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
     const labels=socketLabels(r,names)
     for(const key of [...board.nodes.map(n=>n.id),...Object.keys(r.ports)]){
       assert(labels[key]&&!labels[key].includes('?'),level.id+' '+key+' '+labels[key])
-      if(board.links[key])assert.equal(labels[key],labels[board.links[key]])
+      if(board.links[key]&&!/[□◇○]/u.test(labels[board.links[key]]))assert.equal(labels[key],labels[board.links[key]])
     }
     for(const [key,source] of Object.entries(board.links))if(!key.startsWith('t')&&board===ref)assert.equal(faces[key],faces[source],level.id+' '+key)
     for(const [key,v] of Object.entries({...r.values,...r.ports})){

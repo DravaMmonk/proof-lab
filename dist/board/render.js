@@ -6,7 +6,7 @@ import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
 import {assess} from '../core/proof.js'
 import {icon,termArt,partArt} from '../assets/art.js'
-import {$,all,esc,pendingFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
+import {$,all,esc,pendingFormula,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {measure,mobileTop,inputRows,overlayHeight,settled,settleBoard,rowOffsets,cards,spaceRows,spaceTerminals,position,applyView,deskSpace} from './layout.js'
@@ -59,7 +59,7 @@ function tile(id,html,attr='',cls=''){
 const chinese={Nat:'自然数',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
 function portFormula(value){
   if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+esc(value)+'</span>'
-  return pendingFormula(value).replace(/[□◇]/gu,s=>'<span class="slot-symbol">'+s+'</span>')
+  return slotFormula(value)
 }
 let terms,faces
 function paintTerms(){

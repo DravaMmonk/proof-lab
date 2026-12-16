@@ -45,29 +45,43 @@ export function portDisplay(report,names){
   return display
 }
 
-// Output first, then inputs in socket order. Shapes describe roles, not
-// identifiers: two squares need not stand for the same term or type.
-const fn='□ → □',rule='◇ → ◇',both='◇ ∧ ◇',either='◇ ∨ ◇',eq='□ = □',le='□ ≤ □'
+// Output first, then inputs in socket order. IDs are local to a component.
+// Repeated IDs of the same shape share a constraint, not necessarily a wire.
+const fn='□1 → □2',rule='◇1 → ◇2',both='◇1 ∧ ◇2',either='◇1 ∨ ◇2'
+const eq='○1 = ○2',le='○1 ≤ ○2',allNat='∀ ○1, ◇1'
 const signatures={
-  app:['□',fn,'□'],bind:[fn,'□'],twice:[fn,fn],
-  pair:[both,'◇','◇'],left:['◇',both],right:['◇',both],andSwap:[both,both],
-  split:['◇',both,'◇ → ◇ → ◇'],inl:[either,'◇'],inr:[either,'◇'],
-  either:['◇ ∨ ◇ → ◇',rule,rule],absurd:['◇','⊥'],em:['◇ ∨ ¬◇'],
-  contra:['¬◇',rule,'¬◇'],dne:['◇','¬¬◇'],
-  witness:['∃ □, ◇','□','◇'],unpack:['◇','∃ □, ◇','∀ □, ◇ → ◇'],
-  refl:[eq,'□'],symm:[eq,eq],trans:[eq,eq,eq],congr:[eq,fn,eq],
-  subst:['◇',eq,'◇'],addEq:[eq,eq,eq],mulEq:[eq,eq,eq],
-  succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:[le,le,le],leAnti:[eq,le,le],
-  choose:[fn,'□₀','□₁'],recur:['ℕ → □','□','ℕ → □ → □'],
-  induction:['∀ □, ◇','◇₀','◇ → ◇'],strong:['∀ □, ◇','◇ → ◇']
+  app:['□2',fn,'□1'],bind:[fn,'□2'],twice:['□1 → □1','□1 → □1'],
+  pair:[both,'◇1','◇2'],left:['◇1',both],right:['◇2',both],andSwap:['◇2 ∧ ◇1',both],
+  split:['◇3',both,'◇1 → ◇2 → ◇3'],inl:[either,'◇1'],inr:[either,'◇2'],
+  either:['◇1 ∨ ◇2 → ◇3','◇1 → ◇3','◇2 → ◇3'],absurd:['◇1','⊥'],em:['◇1 ∨ ¬◇1'],
+  contra:['¬◇1',rule,'¬◇2'],dne:['◇1','¬¬◇1'],
+  witness:['∃ ○1, ◇1','○1','◇1'],unpack:['◇2','∃ ○1, ◇1','∀ ○1, ◇1 → ◇2'],
+  refl:['○1 = ○1','○1'],symm:['○2 = ○1',eq],trans:['○1 = ○3',eq,'○2 = ○3'],
+  congr:['○3 ○1 = ○3 ○2','○3',eq],subst:['◇2',eq,'◇1'],
+  addEq:['○1 + ○3 = ○2 + ○4',eq,'○3 = ○4'],mulEq:['○1 × ○3 = ○2 × ○4',eq,'○3 = ○4'],
+  succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['○1 ≤ ○3',le,'○2 ≤ ○3'],leAnti:[eq,le,'○2 ≤ ○1'],
+  choose:['Bool → □1','⊥:□1','⊤:□1'],recur:['ℕ → □1','□1','ℕ → □1 → □1'],
+  induction:[allNat,'◇1(0)','◇1(○1) → ◇1(○1+1)'],strong:[allNat,'∀ ○1, ◇1']
 }
 export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
 
-// Keep partial constraints visible, without exposing the solver's serials.
+// Preserve the index of a remaining hole when a neighbouring slot resolves.
+// For example, substituting A in □1 → □2 must leave A → □2.
 function requirement(text,symbol){
   if(!text.includes('?'))return text
-  const shape=text.replace(/\?([APBxfh])[₀-₉]+/gu,(_,letter)=>letter==='P'?'◇':'□')
-  if(symbol&&(shape.length>16||!/[\p{L}\d]/u.test(shape)))return symbol
+  const slots=symbol?.match(/[□◇○]\d+/gu)??[]
+  const atom=/\?[APBxfh][₀-₉]+|[\p{L}\p{N}_.]+/gu
+  const tokens=text.match(atom)??[]
+  const ids=new Map()
+  let index=0
+  const shape=text.replace(atom,token=>{
+    const slot=slots[index++]
+    if(!token.startsWith('?'))return token
+    const kind=token[1]==='P'?'◇':'xf'.includes(token[1])?'○':'□'
+    if(!ids.has(token))ids.set(token,tokens.length===slots.length?slot:kind+(ids.size+1))
+    return ids.get(token)
+  })
+  if(symbol&&(shape.length>24||tokens.every(t=>t.startsWith('?'))))return symbol
   return shape
 }
 export function socketLabels(report,names){
@@ -91,9 +105,13 @@ export function socketLabels(report,names){
       labels[key]=fresh||face.length>12||op==='choose'?inputs[i]:requirement(face,inputs[i])
     })
   }
-  // A source may be placed after the component that consumes it.
-  for(const {id,args} of nodes)args.forEach((src,i)=>{
-    if(src)labels[id+'.'+i]=labels[src]
+  // Only concrete case names travel over a wire. Unresolved numbers belong
+  // to the receiving component, even if the source was placed later.
+  for(const {id,op,args} of nodes)args.forEach((src,i)=>{
+    if(!src)return
+    const key=id+'.'+i
+    labels[key]=/[□◇○]/u.test(labels[src])
+      ?requirement(report.ports[key].type,portSymbols(op)[i+1]):labels[src]
   })
   return labels
 }

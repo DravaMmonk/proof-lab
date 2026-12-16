@@ -76,10 +76,27 @@
   padding:.12em .34em;border-radius:.38em;pointer-events:none;
   -webkit-user-select:none;user-select:none
 }
-.slot-symbol{
-  display:inline-block;font:700 1.18em/1 system-ui,sans-serif;
-  vertical-align:baseline;pointer-events:none
+svg.slot-symbol{
+  display:inline-block;vertical-align:middle;pointer-events:none;
+  width:clamp(18px,1.45em,24px);height:auto;aspect-ratio:1;
+  fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;
+  color:var(--play-ink)
 }
+.slot-symbol[data-slot="1"]{color:#174e81}
+.slot-symbol[data-slot="2"]{color:#83335d}
+.slot-symbol[data-slot="3"]{color:#125b49}
+.slot-symbol[data-slot="4"]{color:#713d12}
+[data-theme=night] .slot-symbol[data-slot="1"]{color:#96d5ff}
+[data-theme=night] .slot-symbol[data-slot="2"]{color:#ffb5d5}
+[data-theme=night] .slot-symbol[data-slot="3"]{color:#8de2bf}
+[data-theme=night] .slot-symbol[data-slot="4"]{color:#ffd191}
+.slot-symbol text{
+  fill:currentColor;stroke:none;font:750 14px system-ui,sans-serif;
+  letter-spacing:0;font-variant-numeric:tabular-nums
+}
+:root[data-math-font="mono"] .slot-symbol text{font-family:var(--mono)}
+svg.slot-symbol:has(path){width:clamp(20px,1.55em,25px)}
+.slot-symbol:has(path) text{font-size:13px}
 .pending-symbol{
   display:inline-block;white-space:nowrap;letter-spacing:normal;
   font-style:italic;color:var(--play-link);padding-inline:.08em
