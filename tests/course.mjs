@@ -15,6 +15,10 @@ for(const [width,height,layout,short] of [
   [1133,600,'desk'], [1133,599,'rotate'], [1280,720,'desk'], [1920,1080,'desk']
 ])assert.equal(layoutFor(width,height,short),layout,width+' × '+height)
 
+const icons=Object.values(parts).map(part=>partArt(part).split('<path').slice(1).join())
+assert(icons.every(icon=>icon&&!icon.includes('undefined')))
+assert.equal(new Set(icons).size,icons.length)
+
 let pages=0,cases=0
 for(const level of lessons)for(const lesson of level.tasks){
   assert(validate(lesson.start,lesson),lesson.id)
