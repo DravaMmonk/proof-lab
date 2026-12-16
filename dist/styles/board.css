@@ -6,11 +6,12 @@
 [data-theme=night] .kit-board{background-image:radial-gradient(circle,#283134 1.1px,transparent 1.4px)}
 .kit-board:active{cursor:grabbing}
 .board-layer,.board-wires{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0;overflow:visible}
-/* Only the dragged card and its sockets rise above the masked wires. */
+/* Highlighted sockets sit above wires and below the dragged card. */
 #ports{position:absolute;inset:0;pointer-events:none}
 #ports .port{z-index:5;pointer-events:auto}
-#pieces .node.moving{z-index:9;cursor:grabbing}
-#ports .port.moving{z-index:10}
+#ports .port:is(:hover,:focus-visible,.lit,.armed,.possible,.term-lit){z-index:9}
+#pieces .node.moving{z-index:10;cursor:grabbing}
+#ports .port.moving{z-index:11}
 .kit-board .port-anchor{visibility:hidden;pointer-events:none}
 .board-wires{z-index:8;width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .halo{stroke:var(--play-canvas);stroke-width:10}
