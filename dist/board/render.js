@@ -135,15 +135,14 @@ function markScopes(){
   }
 }
 function unit(node){
-  const {id,kind}=node,v=session.report.values[id],bad=v.msg&&!v.empty
+  const {id,kind}=node,v=session.report.values[id]
   const reverse=session.lesson.features.named
   const name=labels.get(id)
-  const preview=bad?'×':faces[id]
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
-  return tile(id,gateFace(kind,name,id,preview,bad,v.msg?'':v.term+' : '+v.type),
+  return tile(id,gateFace(kind,name,id,faces[id],v.msg?'':v.term+' : '+v.type),
     'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long')
 }
-function gateFace(kind,name,id,preview=portSymbols(kind)[0],bad=false,title=''){
+function gateFace(kind,name,id,preview=portSymbols(kind)[0],title=''){
   const d=component(kind,session.task)
   const portAt=(j,s)=>id?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
     '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
@@ -154,7 +153,7 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],bad=false,title=''){
     return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+boardFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
-  const output='<span class="readout '+(bad?'bad':'')+'" title="'+boardFormula(title,true)+'">'+
+  const output='<span class="readout" title="'+boardFormula(title,true)+'">'+
     portFormula(display)+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+

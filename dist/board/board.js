@@ -108,11 +108,9 @@ function pick(k){
       toast('局部变量只能用于所属抽象的函数体。')
       cue('blocked');return
     }
-    const previous=workspace.invalidInputs
     edit(next)
     if(session.board!==next)return
-    const conflict=workspace.invalidInputs.has(input)||[...workspace.invalidInputs].some(key=>!previous.has(key))
-    cue(conflict?'blocked':'connect')
+    cue(workspace.invalidInputs.has(input)?'blocked':'connect')
   }
   refresh()
 }
