@@ -1,4 +1,4 @@
-import {escapesScope,loop,typeConflicts} from '../core/proof.js'
+import {displayType,escapesScope,loop,typeConflicts} from '../core/proof.js'
 
 export function matchingPorts(board,task,selected,candidates){
   const fromInput=selected.includes('.')
@@ -37,6 +37,7 @@ export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
 // Preserve the index of a remaining hole when a neighbouring slot resolves.
 // For example, substituting A in □1 → □2 must leave A → □2.
 function requirement(text,symbol){
+  text=displayType(text)
   if(!text.includes('?'))return text
   const slots=symbol?.match(/[□◇○]\d+/gu)??[]
   const atom=/\?[APBxfh][₀-₉]+|[\p{L}\p{N}_.]+/gu
@@ -50,12 +51,12 @@ function requirement(text,symbol){
     if(!ids.has(token))ids.set(token,tokens.length===slots.length?slot:kind+(ids.size+1))
     return ids.get(token)
   })
-  if(symbol&&(shape.length>24||tokens.every(t=>t.startsWith('?'))))return symbol
+  if(symbol&&(shape.length>24||(!shape.includes('¬')&&tokens.every(t=>t.startsWith('?')))))return symbol
   return shape
 }
 export function socketLabels(report,expected=report.ports){
   const labels={}
-  report.ir.given.forEach((_,i)=>labels['s'+i]=report.values['s'+i].type)
+  report.ir.given.forEach((_,i)=>labels['s'+i]=displayType(report.values['s'+i].type))
   for(const [id,v] of Object.entries(report.locals))labels[id]=requirement(v.type)
   // Keep the catalog pattern until a wire constrains the component.
   const {nodes,goals}=report.ir

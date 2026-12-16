@@ -57,7 +57,7 @@ const detached=infer(unused,targetCase('2-1')).ir
 assert(!detached.rules.includes('em'))
 assert(!proofPath(infer(unused,targetCase('2-1'))).steps.some(s=>s.id==='p99'))
 const reversal=proofPath(assess(reference('3-6'),targetCase('3-6')))
-assert.deepEqual(reversal.steps.map(s=>s.title),['引入假设','取右','取左','合取引入','引入蕴含'])
+assert.deepEqual(reversal.steps.map(s=>s.title),['引入假设','取右','取左','合并条件','引入蕴含'])
 assert.deepEqual(reversal.steps.map(s=>s.refs),[[],[1],[1],[2,3],[1,4]])
 assert.equal(proofPath(assess(reference('4-3'),targetCase('4-3'))).steps.at(-1).title,'写出子目标')
 const forged=structuredClone(detached)

@@ -37,6 +37,8 @@ assert.equal(all.groups.flatMap(s=>s.chapters).length,chapters.length)
 assert.equal(findEntries(lessons,'eQ. syMm').groups[0].chapters[0].entries[0].id,'04-04')
 assert.equal(findEntries(lessons,'A -> B').total,findEntries(lessons,'A → B').total)
 assert(findEntries(lessons,'见证').total)
+assert(findEntries(lessons,'¬(c < a)').total)
+assert(findEntries(lessons,'爆炸定理').total)
 assert.equal(findEntries(lessons,'无匹配的词条').total,0)
 const extra=structuredClone(lessons[0])
 extra.config.series={id:3,title:'Another series'}

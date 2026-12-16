@@ -1,7 +1,7 @@
 import {pathPanel} from './summary.js'
 import {entries,insertSketch} from './notebook.js'
 import {component,parts} from '../core/components.js'
-import {localId} from '../core/proof.js'
+import {displayType,localId} from '../core/proof.js'
 import {partArt} from '../assets/art.js'
 import {esc,code} from './dom.js'
 import {lessons,data,session} from '../course/session.js'
@@ -45,16 +45,16 @@ function choosePositions(){
 function detail(k){
   const d=component(k,session.task),v=session.report.values[workspace.sel]
   const local=session.report.locals[localId(workspace.sel)]
-  const reading=local?.role==='assumption'?'暂时假设 '+local.type+' 成立。在这条假设下得到结论，就能证明对应的条件句。':
-    local?.role==='arbitrary'?'任取一个 '+local.type+' 类型的对象。论证必须适用于这个类型的每一个对象。':
+  const reading=local?.role==='assumption'?'暂时假设 '+displayType(local.type)+' 成立。在这条假设下得到结论，就能证明对应的条件句。':
+    local?.role==='arbitrary'?'任取一个 '+displayType(local.type)+' 类型的对象。论证必须适用于这个类型的每一个对象。':
     v.rule==='应用条件'?'前提成立时，可以使用条件句得到结论。这与函数应用共用一个元件。':
     v.rule==='代入特例'?'把一个具体对象代入已知的全称命题，得到关于它的结论。':d[4]
   const premises=session.lesson.features.named?d[3].map((role,i)=>{
     const p=session.report.ports[workspace.sel+'.'+i]
-    return '<p>'+esc(role)+' · '+(p.filled?'已有':'待满足')+' <code>'+boardFormula(session.lesson.features.backward?p.name+' : '+p.type:p.type)+'</code></p>'
+    return '<p>'+esc(role)+' · '+(p.filled?'已有':'待满足')+' <code>'+boardFormula((session.lesson.features.backward?p.name+' : ':'')+displayType(p.type))+'</code></p>'
   }).join(''):''
   dialog(esc(labels.get(workspace.sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+boardFormula(reading)+'</p>'+
-    origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))
+    origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(v.term+' : '+displayType(v.type))+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))
 }
 function notebook(){
   const list=entries(data,lessons,session.at)
@@ -68,9 +68,10 @@ function notebook(){
       const {level:l,t,shape,check}=e,c=t.cases[0]
       const name=l.number+'　'+l.name+(l.tasks.length>1?' · 任务 '+(e.i+1):'')
       const rules=[...new Set(shape.nodes.map(n=>parts[n.kind]?.[0]||'函数抽象'))]
-      if(![name,e.name,...rules,...c.goals].join(' ').toLowerCase().includes(query))return ''
+      const goals=c.goals.map(displayType)
+      if(![name,e.name,...rules,...goals].join(' ').toLowerCase().includes(query))return ''
       const {reason}=insertSketch(session.board,session.lesson,e,session.at)
-      return '<details class="origin"><summary>'+esc(name)+'<code>'+esc(c.goals.join('，'))+'</code></summary>'+
+      return '<details class="origin"><summary>'+esc(name)+'<code>'+esc(goals.join('，'))+'</code></summary>'+
         '<p>'+esc(e.name)+' · '+shape.nodes.length+' 个元件</p><p>'+esc(rules.join(' · '))+'</p>'+
         actionBar(reason?'<small>'+esc(reason)+'</small>':primary('reuse:'+i,'放入工作台','tray'))+
         '<details><summary>展开原证明</summary>'+pathPanel(check)+'</details></details>'

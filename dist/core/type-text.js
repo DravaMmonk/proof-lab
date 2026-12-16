@@ -3,6 +3,16 @@ const prec={pred:8,meta:9,'→':1,'∨':2,'∧':3,'=':4,'≤':4,'<':4,atom:9,'�
 export function show(t,p=0,limit={left:1600}){
   if(--limit.left<0)return '…'
   if(t.link)return show(t.link,p,limit)
+  if(limit.logic){
+    if(t.text==='True')return '⊤'
+    if(t.text==='False')return '⊥'
+    let target=t.right
+    while(target?.link)target=target.link
+    if(t.op==='→'&&target.text==='False'){
+      const negation='¬'+show(t.left,8,limit)
+      return p>8?'('+negation+')':negation
+    }
+  }
   if(Object.hasOwn(arithmetic,t.op)){
     const n=arithmetic[t.op],right=t.op==='^'
     const text=show(t.left,n+Number(right),limit)+' '+t.op+' '+show(t.right,n+Number(!right),limit)

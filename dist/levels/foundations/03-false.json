@@ -12,8 +12,8 @@
   "title": "不可能的前提",
   "encyclopedia": {
     "title": "真与假",
-    "formula": "True.intro ∶ True",
-    "definition": "True 有一个标准证明。False 没有构造器。把一个条件作为假设，只是在讨论它成立时会怎样。 从 False 可以推出任何命题，称为爆炸原理。一个从 False 出发的函数本身并不证明 False。"
+    "formula": "True.intro ∶ ⊤",
+    "definition": "⊤ 表示恒真，有一个标准证明。⊥ 表示恒假，没有构造器。把一个条件作为假设，只是在讨论它成立时会怎样。 爆炸定理说，从矛盾 ⊥ 可以推出任意命题 P。证明 ⊥ → P 并不意味着已经证明了 ⊥。"
   },
   "tasks": [
     {
@@ -92,8 +92,8 @@
       },
       "objective": "证明两个条件同时成立。",
       "hints": [
-        "True 的证据已经给出。",
-        "使用合取引入，注意顺序。"
+        "⊤ 的证明已经给出。",
+        "用「合并条件」，注意两份证明的顺序。"
       ],
       "presentation": {
         "mode": "proof",
@@ -101,8 +101,8 @@
       },
       "taskId": "1",
       "introHeading": "真与假",
-      "intro": "True 有一个标准证明。False 没有构造器。把一个条件作为假设，只是在讨论它成立时会怎样。",
-      "example": "True.intro ∶ True",
+      "intro": "⊤ 表示恒真，有一个标准证明。⊥ 表示恒假，没有构造器。把一个条件作为假设，只是在讨论它成立时会怎样。",
+      "example": "True.intro ∶ ⊤",
       "outro": "",
       "introFigure": {
         "items": [
@@ -113,7 +113,7 @@
           }
         ],
         "links": [],
-        "caption": "True.intro ∶ True"
+        "caption": "True.intro ∶ ⊤"
       }
     },
     {
@@ -173,8 +173,8 @@
       },
       "objective": "证明给定条件句。",
       "hints": [
-        "假消去需要真正的矛盾证据。",
-        "在假设下对 False 使用假消去。"
+        "「爆炸定理」需要一份矛盾的证明。",
+        "把假设 ⊥ 接到「爆炸定理」，再把输出接到函数体。"
       ],
       "presentation": {
         "mode": "proof",
@@ -183,8 +183,8 @@
       "taskId": "2",
       "introHeading": "真与假",
       "intro": "",
-      "example": "True.intro ∶ True",
-      "outro": "从 False 可以推出任何命题，称为爆炸原理。一个从 False 出发的函数本身并不证明 False。",
+      "example": "True.intro ∶ ⊤",
+      "outro": "爆炸定理说，从矛盾 ⊥ 可以推出任意命题 P。证明 ⊥ → P 并不意味着已经证明了 ⊥。",
       "introFigure": {
         "items": [
           {
@@ -194,7 +194,7 @@
           }
         ],
         "links": [],
-        "caption": "True.intro ∶ True"
+        "caption": "True.intro ∶ ⊤"
       }
     }
   ],

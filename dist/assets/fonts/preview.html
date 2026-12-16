@@ -28,7 +28,7 @@ footer{margin:24px 0}
 <footer><a href="LICENSE.txt">字形来源与许可</a></footer>
 <script>
 const main=document.querySelector('main'),control=document.querySelector('#size'),button=document.querySelector('#weight')
-for(const example of ['P ∧ (P → Q) → Q','∀ x : Nat, P x → Q x','<i>?A₂</i> → <i>?B₁</i>　　<i>?P₁</i> ∨ Q','(a + b) × (c + d) = (x + b) × (c + y)','¬P ∨ Q ↔ (P → Q)','x ≠ 0 → x × x⁻¹ = 1','I l 1　 O 0　 x ×　 v ∨　 λ α β　 ℕ ℤ ℚ']){
+for(const example of ['⊤　⊥　¬P　¬¬P　¬(P ∧ Q)　⊥ → P','P ∧ (P → Q) → Q','∀ x : Nat, P x → Q x','<i>?A₂</i> → <i>?B₁</i>　　<i>?P₁</i> ∨ Q','(a + b) × (c + d) = (x + b) × (c + y)','¬P ∨ Q ↔ (P → Q)','x ≠ 0 → x × x⁻¹ = 1','I l 1　 O 0　 x ×　 v ∨　 λ α β　 ℕ ℤ ℚ']){
  const row=document.createElement('section')
  row.innerHTML='<small>原版等宽</small><p>'+example+'</p><small>QED Math</small><p>'+example+'</p>'
  main.append(row)

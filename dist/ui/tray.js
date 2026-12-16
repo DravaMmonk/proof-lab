@@ -2,7 +2,7 @@ import {trayLocation} from '../board/flow.js'
 import {taskKey} from '../course/progress.js'
 import {playableTask,componentLabels} from '../course/lessons.js'
 import {component,parts} from '../core/components.js'
-import {assess,validate} from '../core/proof.js'
+import {displayType,assess,validate} from '../core/proof.js'
 import {icon,partArt} from '../assets/art.js'
 import {$,all,esc,slotFormula,btn,textBtn,code} from './dom.js'
 import {lessons,data,session,available,canPlace,hasCatalog} from '../course/session.js'
@@ -108,7 +108,7 @@ function origin(kind,limit=session.at){
     const inputs=component(n.kind,c)[3].map((_,a)=>b.links[id+'.'+a])
     inputs.forEach(follow)
     const label=x=>esc(names.get(x)||result.values[x]?.term||'')
-    steps.push('<li>'+inputs.map(label).join('、')+' → <b>'+label(id)+'</b> · '+code(result.values[id].type)+'</li>')
+    steps.push('<li>'+inputs.map(label).join('、')+' → <b>'+label(id)+'</b> · '+code(displayType(result.values[id].type))+'</li>')
     used.add(n.kind.replace(/^bind\d+$/,'bind'))
   }
   c.goals.forEach((_,j)=>follow(b.links['t'+j+'.0']))

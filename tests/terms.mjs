@@ -2,9 +2,17 @@ import {lessons} from './helpers/course.mjs'
 import {parts} from '../dist/core/components.js'
 import {portSymbols,socketLabels} from '../dist/board/port-display.js'
 import assert from 'node:assert/strict'
-import {assess} from '../dist/core/proof.js'
+import {assess,displayType} from '../dist/core/proof.js'
 import {termIndex,slotIndex} from '../dist/board/term-index.js'
 import {slotFormula} from '../dist/ui/dom.js'
+
+for(const [type,expected] of [
+  ['True','⊤'],['False → P','⊥ → P'],['P → False','¬P'],['(P → False) → False','¬¬P'],
+  ['P ∨ Q → False','¬(P ∨ Q)'],['(P → Q) → False','¬(P → Q)'],['P → Q → False','P → ¬Q'],
+  ['∀ x : A, P x → False','∀ x : A, ¬P x'],['(∃ x : A, P x) → False','¬(∃ x : A, P x)'],
+  ['true = false → False','¬(true = false)'],['True.intro','True.intro'],['False.elim h','False.elim h']
+])assert.equal(displayType(type),expected)
+assert.equal(parts.absurd[0],'爆炸定理')
 
 const slots=slotIndex()
 assert.equal(slots('?h₁ : ?A₂ → A₂'),'○1 : □1 → A₂')
@@ -81,7 +89,7 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
     const labels=socketLabels(r)
     for(const [key,v] of Object.entries({...r.values,...r.ports})){
       assert(labels[key]&&!labels[key].includes('?'),level.id+' '+key+' '+labels[key])
-      if(board===ref&&!v.type.includes('?'))assert.equal(labels[key],v.type,level.id+' '+key)
+      if(board===ref&&!v.type.includes('?'))assert.equal(labels[key],displayType(v.type),level.id+' '+key)
     }
     if(level.number==='3-3'&&lesson===level.tasks[0]&&task===lesson.cases[0]&&board===lesson.start){
       assert.deepEqual([labels.s0,labels.s1,labels['p0.0'],labels['p0.1'],labels.p0],['Q','P','P','Q','P ∧ Q'])

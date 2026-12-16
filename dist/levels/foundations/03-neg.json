@@ -12,8 +12,8 @@
   "title": "不相容",
   "encyclopedia": {
     "title": "否定",
-    "formula": "¬P ≡ P → False",
-    "definition": "否定一个命题，意味着一旦接受它，就会产生矛盾。画布把否定写成目标为 False 的条件句。 没有找到证据和证明不存在证据是两种不同的状态。"
+    "formula": "¬P ≡ P → ⊥",
+    "definition": "否定一个命题，意味着一旦接受它，就会产生矛盾。画布把 P → ⊥ 简写为 ¬P，读作“非 P”。 没有找到证据和证明不存在证据是两种不同的状态。"
   },
   "tasks": [
     {
@@ -101,8 +101,8 @@
       },
       "taskId": "1",
       "introHeading": "否定",
-      "intro": "否定一个命题，意味着一旦接受它，就会产生矛盾。画布把否定写成目标为 False 的条件句。",
-      "example": "¬P ≡ P → False",
+      "intro": "否定一个命题，意味着一旦接受它，就会产生矛盾。画布把 P → ⊥ 简写为 ¬P，读作“非 P”。",
+      "example": "¬P ≡ P → ⊥",
       "outro": "没有找到证据和证明不存在证据是两种不同的状态。",
       "introFigure": {
         "items": [
@@ -113,7 +113,7 @@
           }
         ],
         "links": [],
-        "caption": "¬P ≡ P → False"
+        "caption": "¬P ≡ P → ⊥"
       }
     }
   ],

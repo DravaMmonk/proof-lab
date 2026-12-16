@@ -1,3 +1,4 @@
+import {displayType} from '../core/proof.js'
 import {taskStatus,solved} from '../course/progress.js'
 import {parts} from '../core/components.js'
 import {findEntries} from '../course/lessons.js'
@@ -24,13 +25,14 @@ function taskSwitcher(){
 }
 function mission(){
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
-  const formula=session.task.goals.length===1?'⊢ '+session.task.goals[0]:session.task.goals.join('、')
+  const goals=session.task.goals.map(displayType)
+  const formula=goals.length===1?'⊢ '+goals[0]:goals.join('、')
   $('mission').classList.toggle('shut',workspace.phone&&workspace.closed)
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     '<div class="brief-text">'+taskSwitcher()+
     '<p class="objective">'+esc(session.lesson.task)+restriction()+'</p>'+
     (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
-    (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(diagram.type)+'</b><small>类型</small></span></div>':
+    (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(displayType(diagram.type))+'</b><small>类型</small></span></div>':
     '<div class="formula">'+code(formula)+'</div>')+
     '</div>'
   alignTools()
@@ -63,7 +65,7 @@ function illustration(figure){
     const link=i?'<em>'+esc(figure.links[i-1])+'</em>':''
     return link+'<div>'+art+'<strong>'+slotFormula(label)+'</strong><small>'+esc(description)+'</small></div>'
   })
-  return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(figure.caption)+'</figcaption></figure>'
+  return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(displayType(figure.caption))+'</figcaption></figure>'
 }
 function preface(){
   const pages=session.lesson.config.introPages||[]
@@ -77,7 +79,7 @@ function preface(){
     const page=pages[index]
     if(page){
       const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
-      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+slotFormula(page.formula.replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+slotFormula(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
+      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+slotFormula(displayType(page.formula).replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+slotFormula(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
     }else{
       const heading=session.lesson.config.introHeading
       body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
@@ -130,7 +132,7 @@ function book(){
             const active=session.lesson.id===l.id
             return '<details class="book-entry" '+((searching?total<=4:active)?'open':'')+'><summary>'+
               '<span>'+esc(l.number)+'</span><strong>'+esc(title)+'</strong>'+(active?'<small>本关</small>':'')+icon('down',16)+
-              '</summary>'+code(formula)+'<p>'+slotFormula(definition)+'</p></details>'
+              '</summary>'+code(displayType(formula))+'<p>'+slotFormula(definition)+'</p></details>'
           }).join('')+'</details>'
       }).join('')+'</details>').join('')+
       '<p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>'

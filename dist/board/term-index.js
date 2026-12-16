@@ -1,3 +1,4 @@
+import {displayType} from '../core/proof.js'
 // Display names only. Neither the proof graph nor the Lean printer uses them.
 const sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
 const includesName=(s,n)=>s.split(/[^\p{L}\p{N}_?']+/u).includes(n)
@@ -14,6 +15,7 @@ export function slotIndex(){
 export function termIndex(task,board,res){
   const rows=new Map(),names={},aliases=new Map()
   const add=(term,type,port,local=false,full=term)=>{
+    type=displayType(type)
     const key=JSON.stringify([term,type])
     if(!rows.has(key))rows.set(key,{term,type,full,local,ports:new Set()})
     const row=rows.get(key)

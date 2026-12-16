@@ -1,3 +1,4 @@
+import {displayType} from '../core/proof.js'
 import {proofPath,formatLean,summaryKind} from './proof-summary.js'
 import {parts} from '../core/components.js'
 import {icon} from '../assets/art.js'
@@ -9,10 +10,10 @@ import {dialog,actionBar,primary} from './dialogs.js'
 
 function pathPanel(res,preview=false){
   const {given,steps}=proofPath(res)
-  const goals=res.ir.goals.map(g=>code(g.statement)).join('、')
-  const facts=given.map(g=>code(g.term+' : '+g.type)).join('')
+  const goals=res.ir.goals.map(g=>code(displayType(g.statement))).join('、')
+  const facts=given.map(g=>code(g.term+' : '+displayType(g.type))).join('')
   const rows=steps.map(({title,text,refs},i)=>{
-    const body=text.map(fragment=>typeof fragment==='string'?esc(fragment):code(fragment.math)).join('')
+    const body=text.map(fragment=>typeof fragment==='string'?esc(fragment):code(displayType(fragment.math))).join('')
     return '<li><span class="proof-ordinal" aria-hidden="true">'+(i+1)+'</span><div><strong>'+esc(title)+'</strong>'+
       (refs.length?'<small>由第 '+refs.join('、')+' 步</small>':'')+'<p>'+body+'</p></div></li>'
   }).join('')

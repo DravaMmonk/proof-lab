@@ -1,3 +1,4 @@
+import {displayType} from '../core/proof.js'
 import {obligations} from '../ui/notebook.js'
 import {recordTask} from '../course/progress.js'
 import {component} from '../core/components.js'
@@ -54,10 +55,10 @@ function showObligations(){
     const id=nodeOf(port),n=+port.split('.')[1]
     const name=labels.get(id)
     const header=name?name+' · 输入 '+(n+1):'目标 '+(+id.slice(1)+1)
-    const context=locals.map(k=>r.values[k].term+' : '+r.values[k].type)
+    const context=locals.map(k=>r.values[k].term+' : '+displayType(r.values[k].type))
     return '<button class="goal-card" data-do="find-hole:'+i+'"><strong>'+esc(header)+'</strong>'+
       (context.length?'<small>可用局部条件</small><code>'+boardFormula(context.join('，'))+'</code>':'')+
-      '<code class="goal-target">⊢ '+boardFormula(type)+'</code></button>'
+      '<code class="goal-target">⊢ '+boardFormula(displayType(type))+'</code></button>'
   }).join('')
   dialog('待证目标','<p class="sub">点选目标定位到空端口。图形内标与类型检查中的待定内容对应。</p>'+html,'reading goal-sheet')
 }

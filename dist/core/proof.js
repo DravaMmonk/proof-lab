@@ -17,6 +17,12 @@ const strip=s=>{
   }
   return s
 }
+// Keep the checker and Lean source in canonical notation.
+const logicText=t=>show(t,0,{left:1600,logic:true})
+export function displayType(text){
+  if(!/\b(?:True|False)\b(?!\.)/.test(text))return text
+  return logicText(parse(text))
+}
 function parse(s){
   s=strip(s)
   if(/^id [a-z]\w*$/.test(s))return parse(s.slice(3))
@@ -227,7 +233,7 @@ function solve(task,conflictsOnly){
   }
   const bad=(msg,id,empty=false)=>({msg,id,empty})
   function constrain(a,b,id){
-    if(!unify(a,b,isProp))errors[id]??=bad('类型不匹配，需要 '+show(a)+'，收到 '+show(b)+'。',id)
+    if(!unify(a,b,isProp))errors[id]??=bad('类型不匹配，需要 '+logicText(a)+'，收到 '+logicText(b)+'。',id)
   }
   function source(id,term,ty,local){
     values[id]={term,ty,scope:new Set(local?[id]:[])}
@@ -388,7 +394,7 @@ function solve(task,conflictsOnly){
     }else if(kind==='witness'){
       if(t.op==='meta'&&!fallback)return false
       if(t.op!=='∃'){
-        errors[id]=bad('存在引入需要一个确定的存在命题。',id,t.op==='meta')
+        errors[id]=bad('请先为「给出见证」指定要证明的存在命题。',id,t.op==='meta')
       }else{
         constrain(t.dom,a.ty,id)
         const x=values[a.src]

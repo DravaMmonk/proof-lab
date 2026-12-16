@@ -1,3 +1,4 @@
+import {displayType} from '../core/proof.js'
 import {parts,derived,component} from '../core/components.js'
 const family=k=>/^bind\d+$/.test(k)?'bind':k
 
@@ -136,7 +137,7 @@ export function findEntries(lessons,query){
     if(!entry)continue
     const series=l.config.series||{id:1,title:'数学基础'}
     const {chapter}=l
-    const fields=[entry.title,entry.formula,entry.definition,l.name,l.number,series.title,chapter.title]
+    const fields=[entry.title,entry.formula,displayType(entry.formula),entry.definition,l.name,l.number,series.title,chapter.title]
     if(term&&!fields.some(s=>normalise(s).includes(term)))continue
     if(!seriesMap.has(series.id))seriesMap.set(series.id,{...series,chapters:[]})
     const group=seriesMap.get(series.id)
