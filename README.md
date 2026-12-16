@@ -10,6 +10,7 @@ Run commands from the repository root with Node.js 22.12 or later.
 - On macOS, open `preview.command` for local and LAN previews. The desktop and phone views use separate browser saves. For private remote access, point Tailscale Serve at `http://127.0.0.1:8961` and open `/phone` on the phone.
 - On the configured Mac, double-click `remote-preview.command` and scan the QR code. Keep the terminal open and press Control+C to stop. Reopening the launcher displays the active code. The hostname stays fixed for browser saves, but each launch requires a fresh scan. Anyone with the full link can access that session.
 - The remote launcher requires `cloudflared`, `qrencode` and a private tunnel token at `~/.cloudflared/proof-lab-preview.token` (mode 600). Never commit the token. The `proof-lab-preview` Worker uses `tools/preview/worker.mjs` with a `PREVIEW` VPC service binding to `127.0.0.1:8963` through the named tunnel. The QR display on port 8962 stays local. Deploy Worker changes separately from the static site.
+- Both preview launchers reload the game after changes in `dist/`. Reload waits for gestures and validation to finish and pauses if saving progress fails. The published site still asks before refreshing.
 - Run `node --test tests/*.mjs test-versions.mjs` for the full suite. The release workflow also calls `node test-versions.mjs` independently.
 
 ## Runtime

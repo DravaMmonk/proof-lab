@@ -1,3 +1,4 @@
+import {subscribe} from './events.mjs'
 import {buildRelease} from '../../stamp.mjs'
 import {createServer} from 'node:http'
 import {networkInterfaces} from 'node:os'
@@ -16,10 +17,12 @@ export async function handle(req,res){
   if(!['GET','HEAD'].includes(req.method))return send(405)
   try{
     const path=decodeURIComponent(req.url.split('?')[0])
+    if(path==='/events'&&req.method==='GET')return subscribe(root,res)
     if(path==='/'||path==='/phone'||path==='/desktop')return send(200,await readFile(new URL('preview.html',import.meta.url)),types['.html'])
     const match=path.match(/^\/(desk|mobile)\/(.*)$/)
     if(!match)return send(404)
     const relative=match[2]||'index.html'
+    if(relative==='ui/release.js')return send(200,await readFile(new URL('reload.js',import.meta.url)),types['.js'])
     const file=await realpath(resolve(root,relative))
     if(!file.startsWith(root+sep)||!types[extname(file)])return send(404)
     let data=['index.html','changelog.json','release.json'].includes(relative)
