@@ -1,6 +1,6 @@
 import {lessons} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {separateCards,trayLocation} from '../dist/board/flow.js'
+import {trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
 import {invalidInputs,matchingPorts} from '../dist/board/port-display.js'
 import {assess} from '../dist/core/proof.js'
 
@@ -44,6 +44,24 @@ for(const width of [390,430,768,1280]){
     }
   }
 }
+// A tray tap fills the first available row without moving the downstream proof.
+{
+  const part={id:'p1',w:120,h:90,top:-450,bottom:4800,left:-132,right:132,gapX:8,gapY:28}
+  const input={...part,id:'s0',x:0,y:-210,w:80,h:60}
+  const goal={...input,id:'t0',y:160}
+  const later={...part,id:'p0',x:0,y:30}
+  const place=(...others)=>trayLayout([...others,part],part.id,-292)
+  const layout=place(input,later,goal)
+  assert.deepEqual(layout.get('p1'),[0,-107])
+  for(const c of [input,later,goal])assert.deepEqual(layout.get(c.id),[c.x,c.y])
+  assert.deepEqual(place(input,{...later,x:-16,y:-107},goal).get('p1'),[112,-107])
+  const full=place(input,{...goal,y:-70})
+  assert.deepEqual(full.get('p1'),[0,-107])
+  assert.deepEqual(full.get('t0'),[0,-4])
+  assert.deepEqual(place(goal).get('p1'),[0,-247])
+  assert.deepEqual(place({...input,x:-125,y:-50},{...input,id:'l0'},goal).get('p1'),[0,-107])
+}
+
 function check(board,task){
   const probe=links=>assess({...board,links},task)
   return [...invalidInputs(board,probe(board.links),probe)]

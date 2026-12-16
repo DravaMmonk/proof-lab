@@ -49,6 +49,23 @@ export function flowLayout(cards,links,phone,width,top){
   return positions
 }
 
+// Fill a gap before the goals. If none fits, let the goals move down.
+export function trayLayout(cards,id,defaultTop){
+  const added=cards.find(c=>c.id===id)
+  const inputs=cards.filter(c=>/^[sl]/.test(c.id))
+  const goals=cards.filter(c=>c.id.startsWith('t'))
+  const existing=cards.filter(c=>c!==added)
+  const start=inputs.length?Math.min(...inputs.map(c=>c.y+Math.ceil((c.h+added.h)/2)+added.gapY)):defaultTop+Math.ceil(added.h/2)
+  const top=Math.max(added.top,start)
+  const bottom=Math.min(added.bottom,...goals.map(c=>Math.floor(c.y-added.h/2)))
+  const part={...added,x:0,y:top,top,firstRow:true}
+  const layout=placeCards([...existing,{...part,bottom}],null,false)
+  if(layout)return layout
+  const upstream=existing.filter(c=>!goals.includes(c))
+  const downstream=goals.map(c=>({...c,top:c.y,after:id,offset:Math.ceil((c.h+added.h)/2)+c.gapY}))
+  return separateCards([...upstream,part,...downstream])
+}
+
 // Reserve the drop first. Search the edges of occupied rectangles for
 // the closest free centre; every candidate respects the mobile side rails.
 export function separateCards(cards,priority){
@@ -60,7 +77,8 @@ function placeCards(cards,priority,compact){
   const fixed=[],result=new Map()
   const order=cards.slice().sort((a,b)=>Number(b.id===priority)-Number(a.id===priority))
   for(const card of order){
-    const {id,w,h,left,right,top,bottom}=card
+    const {id,w,h,left,right,bottom}=card
+    const top=card.after?Math.max(card.top,result.get(card.after)[1]+card.offset):card.top
     const pack=compact&&id!==priority
     const x=pack?left:Math.max(left,Math.min(right,card.x))
     const y=pack?top:Math.max(top,Math.min(bottom,card.y))
@@ -70,13 +88,15 @@ function placeCards(cards,priority,compact){
     })
     let best=null,distance=Infinity
     function consider(u,v){
+      if(v<top||v>bottom)return
       const d=(u-x)**2+(v-y)**2
-      if(d<distance&&v>=top&&v<=bottom){best=[u,v];distance=d}
+      const compareRows=card.firstRow&&best&&v!==best[1]
+      if(compareRows?v<best[1]:d<distance){best=[u,v];distance=d}
     }
     const columns=new Set([x])
     for(const b of blocks){columns.add(b.r);columns.add(b.l)}
     for(const u of columns){
-      if(u<left||u>right||(u-x)**2>=distance)continue
+      if(u<left||u>right||(!card.firstRow&&(u-x)**2>=distance))continue
       const spans=blocks.filter(b=>b.l<u&&u<b.r).sort((a,b)=>a.t-b.t)
       let low=top
       for(const b of spans){

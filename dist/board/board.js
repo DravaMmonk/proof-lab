@@ -121,14 +121,15 @@ function add(kind,xy){
   const next=structuredClone(session.board)
   next.uid++;next.nodes.push({kind,id})
   const manual=!!xy||!!session.spot
-  if(manual){
+  const insert=workspace.phone&&!manual
+  if(manual||insert){
     const positions=next.pos[workspace.phone?'phone':'desk']??={}
-    // A manual drop should not trigger a new default grid for existing parts.
+    // Keep the existing proof in place while finding room for the new part.
     for(const [key,point] of settled)positions[key]=[...point]
-    positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
+    if(manual)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
   }
   session.spot=null
-  edit(next,!manual,manual?id:null,id)
+  edit(next,!manual,manual?id:null,insert?{insert:id}:id)
   cue('place')
 }
 function remove(id){
