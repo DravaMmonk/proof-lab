@@ -64,36 +64,3 @@ export function insertSketch(board,lesson,entry,current){
   if(!validate(next,lesson))return {reason:'该结构不适用于本关'}
   return {next,focus:ids.get(nodes.at(-1).id)}
 }
-
-// A shared subproof can use a local only if every consumer is inside its scope.
-// Propagate intersections until stable. Each update removes at least one local.
-export function obligations(result){
-  const {ir,ports}=result
-  const graph=new Map(ir.nodes.map(n=>[n.id,n])),scope=new Map(),queue=[],holes=[]
-  function send(id,env){
-    if(!graph.has(id))return
-    const old=scope.get(id)
-    const next=old?old.filter(k=>env.includes(k)):env
-    if(old&&old.length===next.length)return
-    scope.set(id,next)
-    queue.push(id)
-  }
-  for(const goal of ir.goals){
-    if(goal.root)send(goal.root,[])
-    else holes.push({port:goal.id+'.0',type:goal.statement,locals:[]})
-  }
-  const inside=(n,env)=>n.binds?[...env,n.binds]:env
-  for(let i=0;i<queue.length;i++){
-    const id=queue[i],n=graph.get(id)
-    for(const src of n.args)send(src,inside(n,scope.get(id)))
-  }
-  for(const [id,env] of scope){
-    const n=graph.get(id)
-    n.args.forEach((src,j)=>{
-      if(src)return
-      const port=id+'.'+j
-      holes.push({port,type:ports[port].type,locals:inside(n,env)})
-    })
-  }
-  return holes
-}

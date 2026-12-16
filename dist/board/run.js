@@ -1,20 +1,16 @@
-import {inputLabel} from './port-display.js'
 import {notation} from './notation.js'
-import {displayType} from '../core/proof.js'
-import {obligations} from '../ui/notebook.js'
 import {recordTask} from '../course/progress.js'
 import {component} from '../core/components.js'
 import {cue} from '../assets/sound.js'
-import {$,all,esc,clamp,toast} from '../ui/dom.js'
+import {$,all,clamp,toast} from '../ui/dom.js'
 import {lessons,data,session,slot,save,unavailable} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {mission} from '../ui/mission.js'
 import {shelf} from '../ui/tray.js'
 import {position,applyView,deskSpace} from './layout.js'
-import {nodeOf,boardFormula,paintTerms,labels,refresh} from './render.js'
+import {paintTerms,labels,refresh} from './render.js'
 import {controls} from '../ui/toolbar.js'
 import {render,stopRun} from './board.js'
-import {dialog} from '../ui/dialogs.js'
 import {summary} from '../ui/summary.js'
 
 // Walk only the submitted circuit, in dependency order. No stored solutions are needed.
@@ -50,19 +46,6 @@ function locateNode(id){
   workspace.camera.x=-x*workspace.camera.z
   workspace.camera.y=-y*workspace.camera.z+(workspace.phone?-workspace.size.h*.09:(top+bottom)/2-workspace.size.cy)
   applyView();refresh()
-}
-function showObligations(){
-  const r=session.report,items=obligations(r)
-  const html=items.map(({port,type,locals},i)=>{
-    const id=nodeOf(port),n=+port.split('.')[1]
-    const name=labels.get(id)
-    const header=name?name+' · 输入 '+(n+1):'目标 '+(+id.slice(1)+1)
-    const context=locals.map(k=>r.values[k].term+' : '+displayType(r.values[k].type))
-    return '<button class="goal-card" data-do="find-hole:'+i+'"><strong>'+esc(header)+'</strong>'+
-      (context.length?'<small>可用局部条件</small><code>'+boardFormula(context.join('，'))+'</code>':'')+
-      '<code class="goal-target">⊢ '+boardFormula(inputLabel(r,port,displayType(type)))+'</code></button>'
-  }).join('')
-  dialog('待证目标','<p class="sub">点选目标定位到空端口。图形内标与类型检查中的待定内容对应。</p>'+html,'reading goal-sheet')
 }
 function submit(){
   workspace.closed=false
@@ -102,4 +85,4 @@ function finish(){
   }
 }
 
-export {locateNode,showObligations,submit}
+export {locateNode,submit}

@@ -75,9 +75,6 @@
   rx:calc(var(--play-curve) - var(--play-step) / 2);
   stroke:var(--scope-color);stroke-width:var(--play-step)
 }
-.goal-card small{color:var(--muted)}
-.goal-card code{white-space:normal;overflow-wrap:anywhere;min-width:0}
-.goal-target{font-weight:700;color:var(--play-link)}
 
 /* Compact inline variables, independent of the draggable socket hit area. */
 .game .port-symbol{
@@ -130,7 +127,7 @@ svg.slot-symbol:has(polygon){
 .game .play-phone .kit-board .readout{min-height:22px;align-content:center}
 
 /* The face has its own narrow space. Keep the old mono tracking only in mono mode. */
-:root[data-math-font="qed"] :is(.kit-board .terminal-text,.kit-board .node.is-part .readout,.kit-board .premise b,.formula code,.proof-path code,.judgment b,.judgment em,.goal-card code,.intro-example code,.replace-line,.replacement output,.book-entry>summary span,.preface-figure strong,.preface-figure em){
+:root[data-math-font="qed"] :is(.kit-board .terminal-text,.kit-board .node.is-part .readout,.kit-board .premise b,.formula code,.proof-path code,.judgment b,.judgment em,.intro-example code,.replace-line,.replacement output,.book-entry>summary span,.preface-figure strong,.preface-figure em){
   font-family:"QED Math",var(--mono);
   word-spacing:normal;letter-spacing:normal
 }

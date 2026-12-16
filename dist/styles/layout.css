@@ -176,24 +176,6 @@
 }
 .game .play-desk .play-shelf.drop { background: color-mix(in srgb, var(--fail) 23%, var(--play-panel)); }
 
-.type-head {
-  display: flex;
-  flex: none;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-#term-panel .goal-list-btn {
-  border: var(--edge);
-  background: var(--play-panel);
-  min-height: 34px;
-  font-weight: 700;
-  font-size: .9rem;
-  border-radius: 10px;
-  padding-inline: 9px;
-}
-#term-panel .goal-list-btn:hover { background: var(--work-tint); }
-.play-phone #term-panel .goal-list-btn { margin: 4px 6px; min-height: 42px; }
 .game .play-desk > .play-console {
   position: absolute;
   right: 16px;

@@ -5,7 +5,7 @@ import {course,compile,playableTask,inventory} from '../dist/course/lessons.js'
 import {assess,infer,validate} from '../dist/core/proof.js'
 import {derived} from '../dist/core/components.js'
 import {loadPlayer,readArchive,writePlayer,archiveKey} from '../dist/course/profiles.js'
-import {entries as personalEntries,insertSketch,obligations} from '../dist/ui/notebook.js'
+import {entries as personalEntries,insertSketch} from '../dist/ui/notebook.js'
 
 assert.throws(()=>applyProgress({...player(),developer:false},lessons,current,'unlockAll'))
 const other=structuredClone(lessons[0])
@@ -274,21 +274,10 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
  assert(copy.next,copy.reason)
  assert.deepEqual(copy.next.links,{'p10.0':'l10'})
  assert.equal(work.nodes.length,0)
- const holes=(board,goal)=>obligations(infer(board,{given:[],context:'(P Q R : Prop)',goals:[goal]}))
- assert.deepEqual(holes(puzzle(['bind','bind'],{'t0.0':'p0','p0.0':'p1'}),'P → Q → P')[0].locals,['l0','l1'])
- const shared=puzzle(['pair','bind','bind','app'],{'t0.0':'p0','p0.0':'p1','p0.1':'p2','p1.0':'p3','p2.0':'p3'})
- assert.deepEqual(holes(shared,'(P → R) ∧ (Q → R)').map(h=>h.locals),[[],[]])
- for(const l of lessons)for(const t of l.tasks)for(const c of t.cases){
-   const r=infer(t.start,c)
-   for(const h of obligations(r)){
-     assert(h.type,l.id)
-     for(const k of h.locals)assert(r.values[k],l.id)
-   }
- }
  const ix=id=>lessons.findIndex(l=>l.id==='s2-2-'+id)
  const frame=lessons[ix('frame')].tasks[0],alt=frame.config.alternativeAnswer
  assert(!validate(alt,playableTask(frame,[])))
  assert(validate(alt,playableTask(frame,[ix('addEq'),ix('mulEq')])))
  assert(frame.cases.every(c=>assess(alt,c).pass))
- console.log('Personal proof reuse, local scope, open goals and optional arithmetic routes passed.')
+ console.log('Personal proof reuse and optional arithmetic routes passed.')
 }

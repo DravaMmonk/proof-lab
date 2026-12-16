@@ -1,5 +1,5 @@
 import {applyTheme} from './theme.js'
-import {insertSketch,obligations} from './notebook.js'
+import {insertSketch} from './notebook.js'
 import {proofPackage} from '../core/proof-package.js'
 import {nextMain,migrateCircuit,taskStatus} from '../course/progress.js'
 import {starter,validate} from '../core/proof.js'
@@ -11,8 +11,8 @@ import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {arrange,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
 import {matchingPorts} from '../board/port-display.js'
-import {fit,nodeOf,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
-import {locateNode,showObligations,submit} from '../board/run.js'
+import {fit,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
+import {locateNode,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
 import {showMap,locateLevel} from './map.js'
@@ -106,15 +106,6 @@ function action(act,el){
     case 'fit':fit(true);break
     case 'minus':case 'plus':zoom(cmd==='minus'?.85:1/.85);break
     case 'add':add(k);break
-    case 'obligations':showObligations();break
-    case 'find-hole':{
-      const hole=obligations(session.report)[i]
-      if(!hole)return
-      close();workspace.port=hole.port;workspace.sel=workspace.moveTarget=null
-      if(workspace.phone){workspace.phoneTermsOpen=false;paintTerms();controls()}
-      locateNode(nodeOf(workspace.port))
-      break
-    }
     case 'notebook':notebook();break
     case 'reuse':{
       const e=topDialog()?.proofEntries?.[i]

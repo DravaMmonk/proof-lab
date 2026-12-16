@@ -3,7 +3,6 @@ import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
 import {portSymbols,inputLabel,portDetail,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
 import {termIndex,slotIndex} from './term-index.js'
-import {obligations} from '../ui/notebook.js'
 import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
 import {displayType,negationArrow,assess} from '../core/proof.js'
@@ -85,10 +84,8 @@ function paintTerms(){
   const rows=!pane.hidden?terms.rows.map((r,i)=>
     '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+boardFormula(r.full+' : '+r.type,true)+'"><b>'+boardFormula(r.term)+'</b><span>:</span><span>'+boardFormula(r.type)+'</span></button>'
   ).join(''):''
-  const count=!pane.hidden&&session.lesson.features.backward&&!session.report.pass?obligations(session.report).length:0
-  const goals=count?textBtn('obligations','待证 '+count,'wire','goal-list-btn'):''
-  pane.innerHTML=workspace.phone||!terms?goals+rows:
-    '<div class="type-head">'+sidebarHeading('类型检查','terms')+goals+'</div>'+
+  pane.innerHTML=workspace.phone||!terms?rows:
+    sidebarHeading('类型检查','terms')+
     '<div id="term-list" class="term-list">'+rows+'</div>'
   const list=pane.querySelector('.term-list')||pane
   list.scrollTop=top
