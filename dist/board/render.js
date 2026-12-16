@@ -35,7 +35,7 @@ function fit(reset=false){
       const available=trayTop-start-10
       if(available>0)workspace.camera.z=Math.min(workspace.camera.z,Math.max(.8,available/(y2-mobileTop+13)))
     }
-    workspace.camera.y=overlayHeight(true)-workspace.size.cy-Math.min(y1,mobileTop)*workspace.camera.z
+    workspace.camera.y=overlayHeight()-workspace.size.cy-mobileTop*workspace.camera.z
   }else{
     workspace.camera={x:-(x1+x2)*z/2,y:(top+bottom)/2-workspace.size.cy-(y1+y2)*z/2,z}
   }

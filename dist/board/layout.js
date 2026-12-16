@@ -7,7 +7,7 @@ function measure(){
   const w=$('board').clientWidth,h=$('board').clientHeight
   workspace.size={w,h,cx:w/2,cy:h/2+(workspace.phone?15:18)}
 }
-// Keep the upper edge in world coordinates, independent of the highest saved card.
+// Anchor the default rows below the opening overlays.
 const mobileTop=-292
 const maxZoom=()=>workspace.phone?1.8:2.4
 
@@ -21,21 +21,21 @@ function mobileOrigin(){
   const gap=rows?228+(rows-1)*mobileRowGap:session.lesson.tray.length?144:164
   return mobileTop+50+inputSpace()+gap/2
 }
-function overlayHeight(initial=false){
+function overlayHeight(){
   const toolbar=$('tools').querySelector('.board-zoom')
   const inset=toolbar.getBoundingClientRect().bottom-$('board').getBoundingClientRect().top+24
   // Keep pan bounds stable when only the floating task is toggled.
-  const extra=workspace.closed&&!initial?$('mission').offsetHeight+10:0
+  const extra=workspace.closed?$('mission').offsetHeight+10:0
   return inset+extra
 }
 // The toolbar sets the opening camera, not the edge of the dotted canvas.
 let canvasTop=mobileTop,settled=new Map()
 function boundY(y,height){
-  return workspace.phone?Math.max(y,canvasTop+Math.ceil(height/2)):y
+  return workspace.phone?Math.max(y,Math.ceil(canvasTop+height/2)):y
 }
 function settleBoard(priority){
   settled.clear()
-  if(workspace.phone)canvasTop=mobileTop-Math.ceil(overlayHeight()/workspace.minZoom)
+  if(workspace.phone)canvasTop=mobileTop-overlayHeight()/workspace.minZoom
   const cards=all('.node',$('pieces')).map(el=>{
     const id=el.dataset.id,w=el.offsetWidth,h=el.offsetHeight
     const [x,y]=position(id),side=boundX(4800,w)
@@ -164,9 +164,9 @@ function applyView(){
     }
     // Allow panning past floating controls without resizing or refitting the board.
     const clearance=$('controls').offsetHeight+$('shelf').offsetHeight+48
-    const top=overlayHeight()-workspace.size.cy-canvasTop*workspace.camera.z
-    const limit=Math.min(overlayHeight(true)-workspace.size.cy-mobileTop*workspace.camera.z,workspace.size.h-workspace.size.cy-bottom*workspace.camera.z-clearance)
-    workspace.camera.y=clamp(workspace.camera.y,limit,top)
+    const top=-workspace.size.cy-canvasTop*workspace.camera.z
+    const limit=workspace.size.h-workspace.size.cy-bottom*workspace.camera.z-clearance
+    workspace.camera.y=clamp(workspace.camera.y,Math.min(limit,top),top)
   }
   const {x,y,z}=workspace.camera
   $('world').style.transform='translate('+(workspace.size.cx+x)+'px,'+(workspace.size.cy+y)+'px) scale('+z+')'
