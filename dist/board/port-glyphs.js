@@ -19,7 +19,7 @@ export function portRun(text){
 export function drawPortFormulas(board){
   const range=document.createRange(),runs=[]
   // Measure before replacing any text. Keep break opportunities in wrapped labels.
-  for(const label of board.querySelectorAll('[data-type-tip]')){
+  for(const label of board.querySelectorAll('.terminal-text,.readout,.premise > b')){
     const walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT)
     while(walker.nextNode()){
       const node=walker.currentNode

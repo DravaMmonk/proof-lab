@@ -43,7 +43,7 @@ function showCardTypes(card){
     return row
   }
   const inputs=makeRow('.premise b[data-type-tip],.is-sink .terminal-text')
-  const output=makeRow('.readout[data-type-tip],.is-source .terminal-text')
+  const output=makeRow('.readout[data-type-tip],.is-source .terminal-text[data-type-tip]')
   const above=rect.top-16-(inputs?.offsetHeight||0),below=rect.bottom+16
   let top=above
   if(inputs&&above<8)top=below

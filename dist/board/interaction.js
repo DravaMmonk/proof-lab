@@ -77,6 +77,7 @@ document.addEventListener('pointerdown',e=>{
   const jack=e.target.closest('.port')
   const card=workspace.phone&&(e.target.closest('#pieces .node')||
     (jack?.dataset.port&&$('node-'+nodeOf(jack.dataset.port))))
+  if(card&&!card.querySelector('[data-type-tip]'))return
   const tip=!card&&e.pointerType!=='mouse'&&tooltipTarget(e.target)
   const el=card||tip||(!jack&&e.target.closest(holdSelector))
   if(!el)return

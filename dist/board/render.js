@@ -238,19 +238,21 @@ function mountPorts(expected,invalid){
     const key=button.dataset.port
     const premise=session.report.ports[key]
     if(premise&&!premise.connected&&!/[?…]/u.test(premise.type)&&!/[□◇…]/u.test(faces[key]))button.classList.add('awaiting')
-    const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:
-      isIn(key)?expected[key].type:session.report.values[key].type
-    const src=isIn(key)?session.board.links[key]:key
-    const value=invalid.has(key)?null:session.report.values[src]
-    const {text:explanation,negation}=portDetail(value,type,expected[key],view.full,slots,faces[key])
-    const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
-    label.dataset.typeTip=explanation
-    if(negation){
-      button.dataset.negation='true'
-      button.dataset.typeTip=explanation
-      button.removeAttribute('title')
+    if(session.lesson.presentation.mode!=='match'||!key.startsWith('s')){
+      const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:
+        isIn(key)?expected[key].type:session.report.values[key].type
+      const src=isIn(key)?session.board.links[key]:key
+      const value=invalid.has(key)?null:session.report.values[src]
+      const {text:explanation,negation}=portDetail(value,type,expected[key],view.full,slots,faces[key])
+      const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
+      label.dataset.typeTip=explanation
+      if(negation){
+        button.dataset.negation='true'
+        button.dataset.typeTip=explanation
+        button.removeAttribute('title')
+      }
+      button.setAttribute('aria-description',explanation)
     }
-    button.setAttribute('aria-description',explanation)
     const anchor=document.createElement('span')
     anchor.className=button.className+' port-anchor'
     anchor.style.cssText=button.style.cssText
