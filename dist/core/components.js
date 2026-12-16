@@ -18,7 +18,7 @@ export const parts = {
   induction:['自然数归纳','lilac','chain',['基础情形','归纳步骤'],'证明关于 0 的命题，并从任意前驱的证据推出后继情形。本系列使用一元谓词。','Nat.rec base step'],
   em:['排中律','berry','split',[],'经典原则。给定命题的类型约束后，提供该命题或其否定的证明。','Classical.em _'],
   dne:['双重否定律','berry','swap',['双重否定'],'在经典逻辑中，由 ¬¬P 推出 P。这一步依赖排中律。','Classical.byContradiction h'],
-  split: ['拆分条件','lilac','split',['合取','处理规则'],'一份合取证据同时包含两项条件。凡是需要这两项条件的规则，都能使用这份证据。','And.rec k h'],
+  split: ['合取消去','lilac','split',['合取','处理规则'],'把 P ∧ Q 中的两份证据依次交给规则 P → Q → R，得到 R。','And.rec k h'],
   andSwap: ['交换合取','mint','swap',['合取'],'将 P ∧ Q 的证明转换成 Q ∧ P 的证明。','And.intro h.right h.left'],
   subst: ['等量代换','gold','subst',['等式','原证明'],'由 x = y 和关于 x 的已知事实，可以得到关于 y 的事实。同一项出现多次时，可选择替换位置。形式上这叫等式消去。','x = y → P x → P y'],
   congr: ['函数保等','berry','congr',['函数','等式'],'把同一个函数作用到等式两端。函数不必可逆。','congrArg f h'],

@@ -27,7 +27,7 @@ function reasoning(node,values,local){
     case 'pair':return line`已分别证明 ${a.type} 和 ${b.type}。把两份证明按顺序合在一起，得到 ${goal}。`
     case 'left':return line`从 ${a.type} 中取出左边的证明，得到 ${goal}。`
     case 'right':return line`从 ${a.type} 中取出右边的证明，得到 ${goal}。`
-    case 'split':return line`拆开 ${a.type}，把两个条件依次交给 ${b.type}，推出 ${goal}。`
+    case 'split':return line`把 ${a.type} 中的两份证据依次交给规则 ${b.type}，推出 ${goal}。`
     case 'andSwap':return line`将 ${a.type} 的左右两份证明交换顺序，得到 ${goal}。`
     case 'inl':return line`已有左侧 ${a.type} 的证明。析取式只需一侧成立，因此 ${goal} 成立。`
     case 'inr':return line`已有右侧 ${a.type} 的证明。析取式只需一侧成立，因此 ${goal} 成立。`
