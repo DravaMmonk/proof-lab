@@ -28,6 +28,17 @@ function near(x,y){
   }
   return target
 }
+function previewWire(e){
+  if(workspace.phone||workspace.gesture||!workspace.port||isIn(workspace.port))return false
+  const k=e.target.closest('.port')?.dataset.port
+  if(k&&isIn(k))draw(point(k),k)
+  else draw(localXY(e.clientX,e.clientY))
+  return true
+}
+$('board').addEventListener('pointermove',previewWire)
+$('board').addEventListener('pointerleave',()=>{
+  if(!workspace.phone&&!workspace.gesture&&workspace.port)draw()
+})
 const points=new Map()
 function pinchState(){
   const [[x,y],[u,v]]=points.values(),r=$('board').getBoundingClientRect()
@@ -212,7 +223,11 @@ document.addEventListener('click',e=>{
   const t=e.target,el=t.closest('[data-do]'),jack=t.closest('.port'),card=t.closest('.node')
   if(el){action(el.dataset.do,el);return}
   if(topDialog())return
-  if(jack){pick(jack.dataset.port);return}
+  if(jack){
+    pick(jack.dataset.port)
+    if(e.detail&&workspace.port&&isIn(jack.dataset.port))previewWire(e)
+    return
+  }
   if(workspace.moveTarget&&workspace.sel===workspace.moveTarget&&t.closest('#board')){
     const id=workspace.sel,old=session.board
     session.board=structuredClone(old)
@@ -233,7 +248,7 @@ $('board').addEventListener('wheel',e=>{
   if(workspace.phone&&!e.ctrlKey){workspace.camera.y-=e.deltaY;applyView();return}
   zoom(Math.exp(-clamp(e.deltaY,-180,180)*.0016),e.clientX-r.left-workspace.size.cx,e.clientY-r.top-workspace.size.cy)
 },{passive:false})
-$('board').addEventListener('pointerover',e=>{if(!workspace.gesture&&e.target.classList.contains('port'))draw(null,e.target.dataset.port)})
+$('board').addEventListener('pointerover',e=>{if(!workspace.gesture&&e.target.classList.contains('port')&&!previewWire(e))draw(null,e.target.dataset.port)})
 $('board').addEventListener('pointerout',e=>{if(!workspace.gesture&&e.target.classList.contains('port'))draw()})
 $('board').addEventListener('focusin',e=>{if(e.target.dataset.port)draw(null,e.target.dataset.port)})
 $('board').addEventListener('focusout',()=>{if(!workspace.gesture)draw()})

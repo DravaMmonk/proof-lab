@@ -206,6 +206,13 @@ export function infer(board,task){
 // Internal graph from trusted course data and the validated workbench only.
 // Exported annotations are never loaded as evidence.
 export function checkGraph(task){
+  return solve(task,false)
+}
+// Include conflicts hidden by unfinished inputs, but skip proof rendering and behavioural checks.
+export function typeConflicts(board,task){
+  return solve(lower(board,task),true)
+}
+function solve(task,conflictsOnly){
   if(task.format!=='qed.proof'||task.version!==1)throw Error('Unsupported proof format')
   const values={},ports={},locals={},counts={},defs=new Map(),errors={},pending=[]
   const goals=task.goals.map(g=>parse(g.statement))
@@ -571,6 +578,7 @@ export function checkGraph(task){
     return values[id]=v
   }
   for(const id of defs.keys())read(id)
+  if(conflictsOnly)return Object.keys(errors).filter(id=>!errors[id].empty)
   for(const [id,v] of Object.entries(values)){
     v.type=show(v.ty)
     if(locals[id])locals[id].type=v.type

@@ -1,12 +1,12 @@
 import {scopeColors} from './scope-colors.js'
-import {portDisplay,invalidInputs} from './port-display.js'
+import {portSymbols,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
 import {termIndex} from './term-index.js'
 import {obligations} from '../ui/notebook.js'
 import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
 import {assess} from '../core/proof.js'
 import {icon,termArt,partArt} from '../assets/art.js'
-import {$,all,esc,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
+import {$,all,esc,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {measure,mobileTop,inputRows,overlayHeight,settled,settleBoard,rowOffsets,cards,spaceRows,spaceTerminals,position,applyView,deskSpace} from './layout.js'
@@ -47,22 +47,22 @@ const isIn=k=>k.includes('.')
 const nodeOf=k=>k.split('.')[0]
 const portEl=k=>$('port-'+k)
 const portName=k=>portEl(k)?.getAttribute('aria-label')
+function boardFormula(value,plain=false){
+  return slotFormula(terms?terms.slots(value):value,plain)
+}
 function socket(k,title,i=0,n=1){
   const input=isIn(k)
   const pos=(i+.5)/n*100
-  return '<button class="port '+(input?'in':'out')+'" aria-label="'+esc(title)+'" data-port="'+k+'" id="port-'+k+'" style="--offset:'+pos+'%" title="'+esc(title)+'"></button>'
+  return '<button class="port '+(input?'in':'out')+'" data-label="'+esc(title)+'" aria-label="'+boardFormula(title,true)+'" data-port="'+k+'" id="port-'+k+'" style="--offset:'+pos+'%" title="'+boardFormula(title,true)+'"></button>'
 }
 function tile(id,html,attr='',cls=''){
   const [x,y]=position(id)
   return '<div class="node '+cls+'" id="node-'+id+'" data-id="'+id+'" tabindex="0" style="left:'+x+'px;top:'+y+'px" '+attr+'>'+html+'</div>'
 }
 const chinese={Nat:'自然数',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
-// Keep solver notation and accessible port names intact. Wrap whole tokens
-// so a subscript never breaks onto the next line on a narrow phone.
 function portFormula(value){
-  const text=esc(value)
-  if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(text))return '<i class="port-symbol">'+text+'</i>'
-  return text.replace(/\?(?:[APBxfh]?[₀-₉]+)?/gu,token=>'<i class="port-symbol pending-symbol">'+token+'</i>')
+  if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+esc(value)+'</span>'
+  return slotFormula(value)
 }
 let terms,faces
 function paintTerms(){
@@ -71,7 +71,7 @@ function paintTerms(){
   pane.setAttribute('aria-label',workspace.phone?'类型速查':'类型检查')
   const top=(pane.querySelector('.term-list')||pane).scrollTop
   const rows=!pane.hidden?terms.rows.map((r,i)=>
-    '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+esc(r.full+' : '+r.type)+'"><b>'+esc(r.term)+'</b><span>:</span><span>'+esc(r.type)+'</span></button>'
+    '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+boardFormula(r.full+' : '+r.type,true)+'"><b>'+boardFormula(r.term)+'</b><span>:</span><span>'+boardFormula(r.type)+'</span></button>'
   ).join(''):''
   const count=!pane.hidden&&session.lesson.features.backward&&!session.report.pass?obligations(session.report).length:0
   const goals=count?textBtn('obligations','待证 '+count,'wire','goal-list-btn'):''
@@ -95,12 +95,13 @@ function terminals(){
   const intro=session.lesson.presentation.mode!=='proof',match=session.lesson.presentation.mode==='match'
   return session.task.given.map(({term,type,local,label},i)=>{
     if(label)term=label
-    const id='s'+i,tag=local?'局部':intro?'项':'已知'
+    const id='s'+i,role=local?'局部':intro?'项':'已知'
+    const tag=terms&&session.task.given.some((g,j)=>j!==i&&g.type===type)?role+' '+term:role
     const desc=term+' : '+type
-    return tile(id,'<span class="io-badge">'+tag+'</span>'+
+    return tile(id,'<span class="io-badge">'+esc(tag)+'</span>'+
       (intro?termArt(term,type):'')+'<div class="terminal-text">'+
-      ('<b>'+(intro?esc(term):portFormula(faces?.[id]??term))+'</b>'+(match||terms?'':'<span> : '+(intro?esc(type):portFormula(type))+'</span>'))+'</div>'+
-      socket(id,tag+' '+(faces?.[id]??term)+' 的输出端口'),'data-io="in" aria-label="'+esc(match?term:desc)+'"','is-source'+(local?' local':''))
+      ('<b>'+(intro?esc(term):portFormula(terms?faces[id]:term))+'</b>'+(match||terms?'':'<span> : '+(intro?esc(type):portFormula(type))+'</span>'))+'</div>'+
+      socket(id,role+' '+(match?term:desc)+' 的输出端口'),'data-io="in" aria-label="'+esc(match?term:desc)+'"','is-source'+(local?' local':''))
   }).join('')+session.task.goals.map((g,i)=>{
     const id='t'+i,tag=intro?'类型':'目标',r=session.report.results[i]
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(g):portFormula(g))+'</b>'+
@@ -134,27 +135,26 @@ function markScopes(){
   }
 }
 function unit(node){
-  const {id,kind}=node,d=component(kind,session.task),v=session.report.values[id],bad=v.msg&&!v.empty
+  const {id,kind}=node,v=session.report.values[id]
   const reverse=session.lesson.features.named
   const name=labels.get(id)
-  const preview=bad?'×':terms?faces[id]:!reverse&&(v.empty||v.type?.includes('?'))?'?':v.type||'?'
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
-  const wide=preview.length>7
-  return tile(id,gateFace(d,name,id,preview,bad,v.msg?'':v.term+' : '+v.type),
-    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+(reverse?' dynamic':'')+(wide||reverse?' long':''))
+  return tile(id,gateFace(kind,name,id,faces[id],v.msg?'':v.term+' : '+v.type),
+    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long')
 }
-function gateFace(d,name,id,preview,bad=false,title=''){
+function gateFace(kind,name,id,preview=portSymbols(kind)[0],title=''){
+  const d=component(kind,session.task)
   const portAt=(j,s)=>id?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
     '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
   function premise(s,j){
-    if(!id||!session.lesson.features.named)return '<span>'+esc(s)+portAt(j,s)+'</span>'
-    const p=session.report.ports[id+'.'+j]
-    const short=faces[id+'.'+j],text=terms.names[id+'.'+j]+' : '+p.type
-    return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+esc(text)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
+    if(!id)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
+    const key=id+'.'+j,p=session.report.ports[key]
+    const short=faces[key],text=s+' · '+short
+    return '<span class="premise '+(p.connected?'filled':'open')+'"><b title="'+boardFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
-  const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview||'?'
-  const output='<span class="readout '+(bad?'bad':'')+'" title="'+esc(title)+'">'+
-    (id?portFormula(display):esc(display))+'</span>'+portAt(0)
+  const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
+  const output='<span class="readout" title="'+boardFormula(title,true)+'">'+
+    portFormula(display)+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
     (id?'<span class="gate-output">'+output+'</span>':output)
@@ -162,9 +162,14 @@ function gateFace(d,name,id,preview,bad=false,title=''){
 const localTag=l=>({parameter:'局部输入',assumption:'局部假设',arbitrary:'任取对象'})[l.role]
 function renderBoard(priority){
   settled.clear()
-  const invalid=invalidInputs(session.board,session.report,links=>assess({...session.board,links},session.task))
+  const probe=links=>assess({...session.board,links},session.task)
+  const invalid=invalidInputs(session.board,session.report,probe)
+  // A wrong argument can bind a type variable before its function constrains it.
+  const links={...session.board.links}
+  for(const key of invalid)if(session.report.ports[key])delete links[key]
+  const expected=invalid.size?probe(links).ports:session.report.ports
   terms=session.lesson.features.named?termIndex(session.task,session.board,session.report):null
-  faces=terms?portDisplay(session.report,terms.names):null
+  faces=socketLabels(session.report,expected)
   labels=componentLabels(session.board.nodes,session.task)
   cards.layoutNodes=session.board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
   cards.localEntries=Object.entries(session.report.locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(session.board.links).includes(key))
@@ -182,12 +187,13 @@ function renderBoard(priority){
   $('board').style.setProperty('--num',Math.max(workspace.phone?Math.ceil((session.task.given.length+cards.localEntries.length)/inputRows()):session.task.given.length+cards.localEntries.length,session.task.goals.length))
   rowOffsets.clear()
   const localCards=cards.localEntries.map(([id,l])=>{
-    const desc=l.name+' : '+l.type,tag=(l.role==='assumption'?'假设':localTag(l))+(faces?.[id]===l.name?'':' '+l.name)
-    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(faces?.[id]??desc)+'</div>'+
+    const desc=l.name+' : '+l.type,tag=(l.role==='assumption'?'假设':localTag(l))+' '+l.name
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(faces[id])+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')
   mountPorts()
+  workspace.invalidInputs=invalid
   for(const key of invalid)portEl(key)?.setAttribute('aria-invalid','true')
   markScopes()
   paintTerms()
@@ -199,12 +205,17 @@ function renderBoard(priority){
   return true
 }
 // A transformed card creates its own stacking context. Keep the responsive
-// layout anchors on the cards, but put the interactive sockets above the SVG.
+// layout anchors on the cards, with interactive sockets in a separate layer.
 let sockets=[]
 function mountPorts(){
   const layer=$('ports')
   layer.replaceChildren()
   sockets=all('button.port',$('pieces')).map(button=>{
+    if(!workspace.phone&&session.board.links[button.dataset.port]){
+      button.removeAttribute('title')
+      button.classList.add('detachable')
+      button.innerHTML=icon('detach',19)
+    }
     const anchor=document.createElement('span')
     anchor.className=button.className+' port-anchor'
     anchor.style.cssText=button.style.cssText
@@ -244,6 +255,15 @@ function wireColor(id){
   const hue=scopePalette.byLocal.get(id)
   return hue==null?'var(--w'+tone(id)+')':'hsl('+hue+' 55% var(--scope-light))'
 }
+// The curve stays within its endpoints' bounds. Include half the widest halo
+// and cut out only the 22px sockets this wire actually connects to.
+function maskedWire(index,[x,y],[u,v],content,snapped=true){
+  const id='wire-mask-'+index
+  const bounds=`x="${Math.min(x,u)-6}" y="${Math.min(y,v)-6}" width="${Math.abs(x-u)+12}" height="${Math.abs(y-v)+12}"`
+  const hole=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="black"/>`
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" ${bounds}><rect ${bounds} fill="white"/>${hole(x,y)}${snapped?hole(u,v):''}</mask>`+
+    `<g mask="url(#${id})">${content}</g>`
+}
 function draw(ghost=null,hover=''){
   const centers=positionPorts()
   const svg=[]
@@ -252,12 +272,17 @@ function draw(ghost=null,hover=''){
   for(const [input,output] of pairs){
     const active=(!workspace.port&&workspace.sel&&(workspace.sel===output||workspace.sel===nodeOf(input)))||hover===output||hover===input||workspace.port===output||workspace.port===input
     if(active){lit.add(input);lit.add(output)}
-    const d=curve(centers.get(output),centers.get(input))
+    const start=centers.get(output),end=centers.get(input),d=curve(start,end)
     const fail=session.checked&&input.startsWith('t')&&!session.report.results[+input[1]].pass
     const c=fail?'var(--fail)':wireColor(output)
-    svg.push('<g class="wire '+(active?'lit':'')+'" style="color:'+c+'"><path class="halo" d="'+d+'"/><path class="lead" d="'+d+'"/></g>')
+    svg.push(maskedWire(svg.length,start,end,
+      `<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`))
   }
-  if(ghost&&workspace.port)svg.push('<path class="ghost" d="'+curve(...(isIn(workspace.port)?[ghost,centers.get(workspace.port)]:[centers.get(workspace.port),ghost]))+'"/>')
+  if(ghost&&workspace.port){
+    const start=centers.get(workspace.port)
+    const d=isIn(workspace.port)?curve(ghost,start):curve(start,ghost)
+    svg.push(maskedWire(svg.length,start,ghost,`<path class="ghost" d="${d}"/>`,!!hover))
+  }
   $('wires').classList.toggle('focus-wires',lit.size>0)
   $('wires').innerHTML=svg.join('')
   for(const el of all('.port',$('ports'))){
@@ -265,8 +290,7 @@ function draw(ghost=null,hover=''){
     el.style.setProperty('--wire',src?wireColor(src):'var(--w0)')
     el.classList.toggle('connected',isIn(k)?!!src:pairs.some(([,s])=>s===k))
     el.classList.toggle('armed',k===workspace.port)
-    el.classList.toggle('possible',!!workspace.port&&isIn(k)!==isIn(workspace.port)&&nodeOf(k)!==nodeOf(workspace.port))
-    el.classList.toggle('lit',lit.has(k))
+    el.classList.toggle('lit',lit.has(k)&&!el.classList.contains('unmatched'))
     el.setAttribute('aria-pressed',String(k===workspace.port))
   }
 }
@@ -274,12 +298,23 @@ function refresh(){
   if(workspace.port&&!portEl(workspace.port))workspace.port=null
   if(workspace.sel&&!$('node-'+workspace.sel))workspace.sel=null
   for(const n of all('.node',$('pieces')))n.classList.toggle('selected',n.dataset.id===workspace.sel)
+  // Resolve candidates once per selection, outside pointer-move redraws.
+  const selected=workspace.port
+  const matches=selected&&!workspace.phone
+    ?new Set(matchingPorts(session.board,session.task,selected,sockets.map(({button})=>button.dataset.port)))
+    :null
+  for(const {button} of sockets){
+    const k=button.dataset.port
+    const possible=matches?matches.has(k):!!selected&&isIn(k)!==isIn(selected)&&nodeOf(k)!==nodeOf(selected)
+    button.classList.toggle('possible',possible)
+    button.classList.toggle('unmatched',!!matches&&k!==selected&&!possible)
+  }
   draw()
   const node=session.board.nodes.find(n=>n.id===workspace.sel)
   if(!node||workspace.moveTarget!==workspace.sel)workspace.moveTarget=null
   $('board').classList.toggle('placing',!!workspace.moveTarget)
-  $('selection').innerHTML=workspace.port?'<div class="choice"><span>'+esc(portName(workspace.port))+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>':
+  $('selection').innerHTML=workspace.phone&&workspace.port?'<div class="choice"><span>'+boardFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>':
     node?'<div class="choice inspect-choice">'+textBtn('inspect','详情','info','')+'</div><div class="choice"><b>'+esc(labels.get(workspace.sel))+'</b>'+(node.kind==='subst'&&(session.report.values[workspace.sel].sites?.count>1||node.positions)?textBtn('positions','替换位置','replace',''):'')+textBtn('move','移动','move','','aria-pressed="'+!!workspace.moveTarget+'"')+(session.lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>':''
 }
 
-export {fit,isIn,nodeOf,portName,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,localTag,renderBoard,point,draw,refresh}
+export {fit,isIn,nodeOf,portName,boardFormula,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,renderBoard,point,draw,refresh}

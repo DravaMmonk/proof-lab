@@ -28,7 +28,6 @@ function arrange(){
 }
 function render(full=false,reset=false,priority){
   hideTooltip()
-  session.blockedWire=false
   session.report=assess(session.board,session.task)
   $('level').className='level '+(workspace.phone?'play-phone cl-phone':'play-desk cl-level')
   if(full){header();mission()}
@@ -85,25 +84,33 @@ function history(back){
   session.board=from.pop()
   workspace.port=workspace.sel=null;session.checked=session.checked&&JSON.stringify(previous.links)===JSON.stringify(session.board.links)&&JSON.stringify(previous.nodes)===JSON.stringify(session.board.nodes);stopRun();toast('');cue('undo');save();render(false,true)
 }
+function selectPort(k){
+  workspace.port=k
+  $('announcement').textContent='已选中'+portName(k)+'，请选择另一端。'
+}
 function pick(k){
   workspace.sel=null
   if(session.busy){stopRun();controls()}
   if(workspace.port===k)workspace.port=null
   else if(!workspace.port&&session.board.links[k]){
-    const next=structuredClone(session.board)
-    delete next.links[k];edit(next);cue('undo')
+    const next=structuredClone(session.board),src=next.links[k]
+    delete next.links[k];edit(next)
+    if(session.board!==next)return
+    if(!workspace.phone)selectPort(src)
+    cue(workspace.phone?'undo':'detach')
   }else if(!workspace.port||isIn(workspace.port)===isIn(k)){
-    workspace.port=k;cue('tap')
-    $('announcement').textContent='已选中'+portName(k)+'，请选择另一端。'
+    selectPort(k);cue('tap')
   }else{
     const input=isIn(k)?k:workspace.port,src=isIn(k)?workspace.port:k
-    if(loop(session.board.links,src,nodeOf(input))){session.blockedWire=true;cue('blocked');return}
+    if(loop(session.board.links,src,nodeOf(input))){cue('blocked');return toast('不能把输出接回它自己的输入。')}
     const next=structuredClone(session.board);next.links[input]=src
     if(escapesScope(next)){
-      session.blockedWire='局部变量只能用于所属抽象的函数体。'
+      toast('局部变量只能用于所属抽象的函数体。')
       cue('blocked');return
     }
-    edit(next);cue('connect')
+    edit(next)
+    if(session.board!==next)return
+    cue(workspace.invalidInputs.has(input)?'blocked':'connect')
   }
   refresh()
 }

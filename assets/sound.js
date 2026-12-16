@@ -185,6 +185,12 @@ export function cue(kind) {
     const now = ctx.currentTime
     const toy = document.documentElement.dataset.theme === 'cartoon'
     if (kind === 'miss' || kind === 'blocked') return rejection(kind, now, toy)
+    if (kind === 'detach') {
+      // A latch click followed by the spring release.
+      note(1480, now + 0.006, 0.032, 0.72, 'triangle', 0.11)
+      note(780, now + 0.024, 0.125, 0.43, 'sine', 0.25)
+      return
+    }
     if (!score[kind]) return
     if ((kind === 'tap' || kind === 'place') && now - last < 0.045) return
     last = now

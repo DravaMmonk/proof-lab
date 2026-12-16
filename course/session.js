@@ -3,10 +3,13 @@ import {nextMain,canEnter,resumeTasks,taskStatus} from './progress.js'
 import {inventory} from './lessons.js'
 
 let lessons,chapters,number,archive,profileId,data,notify
+export function restorePreferences(){
+  try{archive=readArchive(localStorage)}catch{archive=readArchive({getItem:()=>null})}
+  return archive.preferences
+}
 function startSession(course,onMessage){
   ;({lessons,chapters,number}=course)
   notify=onMessage
-  try{archive=readArchive(localStorage)}catch{archive=readArchive({getItem:()=>null})}
   activatePlayer()
   const index=Math.max(0,locate(data.at))
   session.at=unlocked(index)?index:nextOpen()
@@ -20,7 +23,7 @@ function activatePlayer(){
 }
 const session={
   at:0,taskIndex:0,lesson:null,group:null,board:null,task:null,
-  checked:false,report:null,undo:[],redo:[],busy:null,blockedWire:false,tipCount:1,spot:null
+  checked:false,report:null,undo:[],redo:[],busy:null,tipCount:1,spot:null
 }
 const taskLabel=()=>lessons[session.at].tasks.length>1?'任务'+(session.taskIndex+1):'任务'
 const canAdvance=()=>hasNextTask()&&taskStatus(data,lessons[session.at],session.taskIndex+1,true)!=='locked'

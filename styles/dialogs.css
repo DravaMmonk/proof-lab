@@ -4,11 +4,11 @@ dialog p+h3,.play-themes+h3{margin-top:18px}
 dialog p+p,dialog p+a{margin-top:12px}
 dialog pre{background:var(--play-canvas);font-size:.96rem;padding:14px;color:var(--play-link);border:var(--thin);border-radius:12px}
 dialog .sub{font-size:.9rem;margin-top:16px;color:var(--muted)}
-:root dialog.reading{width:min(94vw,620px)}
+:root dialog.reading{width:min(94vw,clamp(620px,50vw,740px))}
 .btn{font-size:.95rem;font-weight:650;min-height:42px;border-radius:11px;padding:6px 13px;border:1.4px solid var(--play-outline);gap:7px;background:var(--play-paper)}
 .btn svg{width:18px}
 .btn:hover,.btn[aria-pressed=true],.maprow:hover,.chapter summary:hover,.gloss summary:hover{background:var(--play-mint)}
-.dialog-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:20px}
+.dialog-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:clamp(12px,2.2dvh,20px)}
 .volume,.form-part,.series{display:flex;gap:10px;align-items:center}
 .volume>input{flex:1;min-width:0;accent-color:var(--play-link)}
 .volume-btn{width:36px;height:36px}

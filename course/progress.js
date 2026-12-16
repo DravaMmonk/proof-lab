@@ -63,6 +63,7 @@ export function taskStatus(state,level,index,available){
 }
 
 export const actions=[
+  ['finishLevel','仅通关当前关卡'],
   ['unlockChapter','解锁本章所有关卡'],
   ['finishChapter','通关本章'],
   ['unlockSeries','解锁本系列'],
@@ -72,6 +73,7 @@ export const actions=[
 
 export function targets(lessons,current,choice){
   if(!actions.some(([key])=>key===choice))throw Error('请选择操作。')
+  if(choice==='finishLevel')return lessons.filter(l=>l.id===current.id)
   const series=l=>l.config.series?.id??1
   return lessons.filter(l=>choice==='unlockAll'||(series(l)===series(current)&&
     (!choice.endsWith('Chapter')||l.chapterIndex===current.chapterIndex)))

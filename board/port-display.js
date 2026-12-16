@@ -1,48 +1,75 @@
-// Proposition-valued declarations from the course prelude, indexed by arity.
-// In particular Q.Body is data, even though Q.Shrinks is a proposition.
-const prelude=new Map([
-  ...'True False Q.AddLaws Q.MulLaws Q.Distrib Q.RingLaws Q.Inverses Q.FieldLaws Q.EvenRule Q.Shrinks'.split(' ').map(n=>[n,0]),
-  ...'Q.Step Q.Least Q.Falls Q.Root Q.Smaller Q.ConsStep Q.BitSpec'.split(' ').map(n=>[n,1])
-])
-export function portDisplay(report,names){
-  const {context,types,facts,given}=report.ir
-  const predicates=new Map(prelude)
-  function declare(vars,type){
-    if(!/(^|→\s*)Prop$/.test(type))return
-    const arity=type.split('→').length-1
-    for(const v of vars.split(/\s+/))predicates.set(v,arity)
-  }
-  for(const [,vars,type] of context.matchAll(/\(([^():]+) : ([^()]+)\)/g))declare(vars,type)
-  for(const g of given)declare(g.term,g.type)
-  const memo=new Map()
-  function proposition(index){
-    if(memo.has(index))return memo.get(index)
-    let t=types[index],answer=false
-    // A dependent function into a proposition is itself a proof type.
-    if(t.op==='∀'||t.op==='→')answer=proposition(t.body??t.right)
-    else if(t.op==='meta')answer=t.prop
-    else if(['∧','∨','∃','=','≤','<'].includes(t.op))answer=true
-    else{
-      let args=0
-      while(t.op==='pred'){args++;t=types[t.left]}
-      if(t.op==='atom'){
-        // The course parser keeps e.g. P 0 and P [] as atoms.
-        const [head,...tail]=t.text.split(/\s+/)
-        answer=t.text.includes(' ≠ ')||predicates.get(head)===args+tail.length
-      }
-    }
-    memo.set(index,answer)
-    return answer
-  }
-  const display={...names}
-  for(const [id,f] of Object.entries(facts)){
-    if(proposition(f.type))display[id]=report.values[id].type
-    f.inputs?.forEach((type,i)=>{
+import {escapesScope,loop,typeConflicts} from '../core/proof.js'
+
+export function matchingPorts(board,task,selected,candidates){
+  const fromInput=selected.includes('.')
+  const existing=new Set(typeConflicts(board,task))
+  return candidates.filter(key=>{
+    if(key.includes('.')===fromInput)return false
+    const [input,src]=fromInput?[selected,key]:[key,selected]
+    const owner=input.split('.')[0]
+    if(board.links[input]===src||loop(board.links,src,owner))return false
+    const next={...board,links:{...board.links,[input]:src}}
+    if(escapesScope(next))return false
+    return typeConflicts(next,task).every(id=>id!==owner&&id!==src&&existing.has(id))
+  })
+}
+
+// Output first, then inputs in socket order. IDs are local to a component.
+// Repeated IDs of the same shape share a constraint, not necessarily a wire.
+const fn='□1 → □2',rule='◇1 → ◇2',both='◇1 ∧ ◇2',either='◇1 ∨ ◇2'
+const eq='○1 = ○2',le='○1 ≤ ○2',allNat='∀ ○1, ◇1'
+const signatures={
+  app:['□2',fn,'□1'],bind:[fn,'□2'],twice:['□1 → □1','□1 → □1'],
+  pair:[both,'◇1','◇2'],left:['◇1',both],right:['◇2',both],andSwap:['◇2 ∧ ◇1',both],
+  split:['◇3',both,'◇1 → ◇2 → ◇3'],inl:[either,'◇1'],inr:[either,'◇2'],
+  either:['◇1 ∨ ◇2 → ◇3','◇1 → ◇3','◇2 → ◇3'],absurd:['◇1','⊥'],em:['◇1 ∨ ¬◇1'],
+  contra:['¬◇1',rule,'¬◇2'],dne:['◇1','¬¬◇1'],
+  witness:['∃ ○1, ◇1','○1','◇1'],unpack:['◇2','∃ ○1, ◇1','∀ ○1, ◇1 → ◇2'],
+  refl:['○1 = ○1','○1'],symm:['○2 = ○1',eq],trans:['○1 = ○3',eq,'○2 = ○3'],
+  congr:['○3 ○1 = ○3 ○2','○3',eq],subst:['◇2',eq,'◇1'],
+  addEq:['○1 + ○3 = ○2 + ○4',eq,'○3 = ○4'],mulEq:['○1 × ○3 = ○2 × ○4',eq,'○3 = ○4'],
+  succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['○1 ≤ ○3',le,'○2 ≤ ○3'],leAnti:[eq,le,'○2 ≤ ○1'],
+  choose:['Bool → □1','⊥:□1','⊤:□1'],recur:['ℕ → □1','□1','ℕ → □1 → □1'],
+  induction:[allNat,'◇1(0)','◇1(○1) → ◇1(○1+1)'],strong:[allNat,'∀ ○1, ◇1']
+}
+export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
+
+// Preserve the index of a remaining hole when a neighbouring slot resolves.
+// For example, substituting A in □1 → □2 must leave A → □2.
+function requirement(text,symbol){
+  if(!text.includes('?'))return text
+  const slots=symbol?.match(/[□◇○]\d+/gu)??[]
+  const atom=/\?[APBxfh][₀-₉]+|[\p{L}\p{N}_.]+/gu
+  const tokens=text.match(atom)??[]
+  const ids=new Map()
+  let index=0
+  const shape=text.replace(atom,token=>{
+    const slot=slots[index++]
+    if(!token.startsWith('?'))return token
+    const kind=token[1]==='P'?'◇':'xf'.includes(token[1])?'○':'□'
+    if(!ids.has(token))ids.set(token,tokens.length===slots.length?slot:kind+(ids.size+1))
+    return ids.get(token)
+  })
+  if(symbol&&(shape.length>24||tokens.every(t=>t.startsWith('?'))))return symbol
+  return shape
+}
+export function socketLabels(report,expected=report.ports){
+  const labels={}
+  report.ir.given.forEach((_,i)=>labels['s'+i]=report.values['s'+i].type)
+  for(const [id,v] of Object.entries(report.locals))labels[id]=requirement(v.type)
+  // Keep the catalog pattern until a wire constrains the component.
+  const {nodes,goals}=report.ir
+  const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
+  for(const {id,op,args} of nodes){
+    const [output,...inputs]=portSymbols(op)
+    const fresh=!sources.has(id)&&!args.some(Boolean)
+    labels[id]=fresh?output:requirement(report.values[id].type,output)
+    args.forEach((_,i)=>{
       const key=id+'.'+i
-      if(proposition(type))display[key]=report.ports[key].type
+      labels[key]=fresh?inputs[i]:requirement(expected[key].type,inputs[i])
     })
   }
-  return display
+  return labels
 }
 
 // Diagnose only the component that introduced a conflict. An incomplete

@@ -2,10 +2,10 @@ import {taskStatus,solved} from '../course/progress.js'
 import {parts} from '../core/components.js'
 import {findEntries} from '../course/lessons.js'
 import {icon,picture,partArt} from '../assets/art.js'
-import {$,esc,clamp,btn,textBtn,code} from './dom.js'
+import {$,esc,slotFormula,clamp,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,session,taskLabel} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
-import {badge} from './map.js'
+import {badge,levelTitle} from './map.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 
 const restriction=()=>session.lesson.restriction?'<span class="restriction">'+esc(session.lesson.restriction)+'</span>':''
@@ -26,7 +26,7 @@ function mission(){
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
   const formula=session.task.goals.length===1?'⊢ '+session.task.goals[0]:session.task.goals.join('、')
   $('mission').classList.toggle('shut',workspace.phone&&workspace.closed)
-  $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+esc(session.lesson.name)+'</h1></div>'+
+  $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     '<div class="brief-text">'+taskSwitcher()+
     '<p class="objective">'+esc(session.lesson.task)+restriction()+'</p>'+
     (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
@@ -40,15 +40,14 @@ function alignTools(){
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
-    ['wire','接线','先点一个圆形端口，再点另一端。也可以直接拖线。一个输出能接多处。点已连接的输入端可断开这一支。'],
+    ['wire','接线','先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
     ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
-    ['wire','接线','接线从元件上方经过，端口始终显示在接线上方。'],
+    ['wire','端口符号',slotFormula('输入端显示需要的类型，输出端显示得到的类型。○1 表示项，□1 表示类型，◇1 表示命题。每个元件单独编号，形状和编号都相同的地方要一致。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查、待证和详情共用一套编号，方便跨元件追踪。')],
     ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。长按画布上的元件也可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。'+(workspace.phone?'用底部按钮切换浮窗，再点一次收起。':'左侧栏显示任务和已解锁的类型检查。拖动底部托盘的顶部把手可以移动托盘，双击把手归位。')],
     ['scroll','查看前言',(workspace.phone?'点任务旁的卷轴':'点右上角的「前言」')+'重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
-    ['code','查看证明','点 Lean 查看当前接线的推导步骤和表达式。问号表示缺少输入或类型仍待确定。'],
     ...(session.lesson.known.includes('subst')?[['replace','等量代换','先给出等式和原证明。同一个项出现多次时，可以选中元件，点“替换位置”指定一处或多处。默认由接线推断。']]:[]),
-    ...(session.lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会显示待补的项及其类型。在'+(workspace.phone?'类型速查':'类型检查')+'中点「待证」可以逐项查看局部条件并定位到对应端口。']]:[]),
+    ...(session.lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会提示需要接入的内容。点选元件后，可在「详情」查看完整类型。在'+(workspace.phone?'类型速查':'类型检查')+'中点「待证」可以逐项查看局部条件并定位到对应端口。']]:[]),
     ...(session.lesson.features.abstraction&&!session.lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。与抽象元件同色的卡片代表函数的输入。']]:[]),
     ...(session.lesson.features.scope?[['tray','局部作用域','抽象元件与它生成的局部变量使用同色实线框。依赖局部变量的元件用同色虚线框，同时依赖多个变量时，边框上的颜色交替出现。局部变量只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
     ['flag','提交验证','点旗子验证当前任务。点任务左侧的圆形编号切换已解锁的任务。通过后，点 ✓ 重看通关小结。完成本关全部任务后解锁下一关。'],
@@ -62,7 +61,7 @@ function illustration(figure){
   const tiles=figure.items.map(({icon:key,label,description},i)=>{
     const art=Object.hasOwn(parts,key)?partArt(parts[key]):picture(key)
     const link=i?'<em>'+esc(figure.links[i-1])+'</em>':''
-    return link+'<div>'+art+'<strong>'+esc(label)+'</strong><small>'+esc(description)+'</small></div>'
+    return link+'<div>'+art+'<strong>'+slotFormula(label)+'</strong><small>'+esc(description)+'</small></div>'
   })
   return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(figure.caption)+'</figcaption></figure>'
 }
@@ -78,11 +77,11 @@ function preface(){
     const page=pages[index]
     if(page){
       const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
-      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+code(page.formula.replace(/([∀∃]) /g,'$1\u00a0'))+'</div><figcaption>'+esc(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
+      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+slotFormula(page.formula.replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+slotFormula(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
     }else{
       const heading=session.lesson.config.introHeading
       body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
-        illustration(session.lesson.config.introFigure)+'<p>'+esc(session.lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'
+        illustration(session.lesson.config.introFigure)+'<p>'+slotFormula(session.lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
@@ -131,7 +130,7 @@ function book(){
             const active=session.lesson.id===l.id
             return '<details class="book-entry" '+((searching?total<=4:active)?'open':'')+'><summary>'+
               '<span>'+esc(l.number)+'</span><strong>'+esc(title)+'</strong>'+(active?'<small>本关</small>':'')+icon('down',16)+
-              '</summary>'+code(formula)+'<p>'+esc(definition)+'</p></details>'
+              '</summary>'+code(formula)+'<p>'+slotFormula(definition)+'</p></details>'
           }).join('')+'</details>'
       }).join('')+'</details>').join('')+
       '<p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>'

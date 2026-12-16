@@ -32,6 +32,7 @@ const paths={
  mouse:'M5 10V9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0zM5 10h14m-7 0V2',
  tray:'M2 14l4-9h12l4 9v6H2zM2 14h6l1 3h6l1-3h6',
  pin:'M9 3h9l-2 8 3 4H5l3-4zM12 15v7',info:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0zM12 11v5m0-9v.3',
+ detach:'M2 12h3m0-4h3a4 4 0 0 1 0 8H5zM18 8v8h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2zM18 10h-3m3 4h-3M10 3l2 2m3 0 2-2',
  wire:'M3 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 7c8 0 2 10 10 10',
  save:'M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8',
  wireFront:'M6 8V5h12v3M6 16v3h12v-3M2 12h20',

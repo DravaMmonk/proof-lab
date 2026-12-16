@@ -4,7 +4,7 @@ import {playableTask,componentLabels} from '../course/lessons.js'
 import {component,parts} from '../core/components.js'
 import {assess,validate} from '../core/proof.js'
 import {icon,partArt} from '../assets/art.js'
-import {$,all,esc,btn,textBtn,code} from './dom.js'
+import {$,all,esc,slotFormula,btn,textBtn,code} from './dom.js'
 import {lessons,data,session,available,canPlace,hasCatalog} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {restriction} from './mission.js'
@@ -13,19 +13,16 @@ import {gateFace} from '../board/render.js'
 function trayFace(def){
   return '<span class="assembly-icon">'+partArt(def)+'</span><span class="assembly-label">'+esc(def[0])+'</span>'
 }
-function mobileToggle(action,title,glyph,id,open){
-  return textBtn(action,title,glyph,'mobile-key','aria-controls="'+id+'" aria-expanded="'+open+'" aria-pressed="'+open+'"')
-}
-
 function shelf(){
   const tray=$('shelf')
-  tray.classList.toggle('open',workspace.phone&&workspace.trayOpen)
-  if(!hasCatalog()){tray.replaceChildren();return}
+  const availableHere=hasCatalog()
+  tray.classList.toggle('open',availableHere&&workspace.phone&&workspace.trayOpen)
+  if(!availableHere){tray.replaceChildren();return}
   const items=session.lesson.tray.filter(canPlace).map(k=>{
     const d=component(k,session.task)
     return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"',trayFace(d))
   }).join('')
-  const more=btn('parts','全部元件','plus','catalog-slot','data-tray-slot','<span>全部元件</span>')
+  const more=textBtn('parts','全部元件','plus','catalog-slot','data-tray-slot')
   const handle=workspace.phone?'':'<button type="button" class="tray-handle" aria-label="移动元件托盘" title="拖动或用方向键移动，双击或按 Home 归位" data-silent></button>'
   tray.innerHTML=handle+'<div id="palette" class="assembly-tray-scroll palette">'+items+(workspace.phone?more:'')+'</div>'+(workspace.phone?'':more)
 }
@@ -79,7 +76,7 @@ function drawCatalog(d,compact){
   grid.classList.toggle('assembly-tray-scroll',compact)
   grid.innerHTML=available().map(({kind,reason})=>{
     const def=component(kind,session.task)
-    const content=compact?trayFace(def):gateFace(def,def[0],null,'?')
+    const content=compact?trayFace(def):gateFace(kind,def[0],null)
     const item=btn('browse:'+kind,def[0],null,compact?'tray-item':'node is-part',
       'data-choice="'+kind+'" data-assembly-part="'+(compact?'tray':'gate')+'"'+(reason?' aria-description="'+esc(reason)+'"':''),content)
     return '<div class="sample">'+item+(reason?'<small>'+esc(reason)+'</small>':'')+'</div>'
@@ -116,7 +113,7 @@ function origin(kind,limit=session.at){
   }
   c.goals.forEach((_,j)=>follow(b.links['t'+j+'.0']))
   return '<details class="origin"><summary>'+category+' · '+source+'</summary>'+
-    '<small>'+(b===saved?'通关线路':'参考线路')+'</small><ol>'+steps.join('')+'</ol>'+code(result.code)+
+    '<small>'+(b===saved?'通关线路':'参考线路')+'</small><ol>'+steps.join('')+'</ol>'+
     [...used].map(u=>'<div class="dependency"><strong>'+esc(parts[u][0])+'</strong>'+origin(u,i-1)+'</div>').join('')+'</details>'
 }
 const partDescription=def=>def[4].replace('紫色卡片','与抽象元件同色的卡片')
@@ -126,7 +123,7 @@ function inspectPart(d,k){
   const panel=d.querySelector('.part-sheet')
   panel.hidden=false
   panel.innerHTML='<header>'+partArt(def)+'<h2>'+esc(def[0])+'</h2>'+btn('close','关闭详情','close','dialog-back')+
-    '</header><div class="part-copy">'+code(def[5])+'<p>'+esc(partDescription(def))+'</p>'+
+    '</header><div class="part-copy">'+code(def[5])+'<p>'+slotFormula(partDescription(def))+'</p>'+
     origin(k)+(reason?'<p class="part-reason">'+esc(reason)+'</p>':'')+'</div>'
   panel.scrollTop=0
   const tip=d.querySelector('.picker-tip')
@@ -159,4 +156,4 @@ function inspectTray(k){
   revealPart(d)
 }
 
-export {mobileToggle,shelf,positionTray,fitTray,catalog,drawCatalog,origin,inspectPart,inspectTray}
+export {shelf,positionTray,fitTray,catalog,drawCatalog,origin,inspectPart,inspectTray}

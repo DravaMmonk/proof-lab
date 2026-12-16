@@ -5,16 +5,10 @@
   font:650 .88rem/1.45 var(--play-font);text-align:center;overflow-wrap:anywhere;
   box-shadow:0 3px 10px #142a3d26
 }
-.task-controls{display:flex;align-items:stretch;flex:none}
 :is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,[role=heading],button),
 :is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.maprow,[role=heading],button) *{
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 }
-@media(max-width:360px){
-  .game .play-phone .wb-rail{gap:5px;padding-inline:7px}
-  .game .play-phone .wb-rail :is(.mobile-key,.run-go){width:44px;min-width:44px;padding-inline:0}
-}
-
 /* Size proof cards from the rendered formula, including padding and borders. */
 .game .kit-board .node.is-part{
   --card-width:172px;
@@ -43,7 +37,11 @@
 
 /* A premise keeps its full type in the accessible port name and detail sheet. */
 .kit-board .premise b{font:650 .82rem/1.3 var(--mono);letter-spacing:-.02em;word-spacing:-.2em;overflow-wrap:anywhere}
-.kit-board .premise.open b{color:var(--play-link)}
+.kit-board .premise.open b{
+  color:var(--play-link);background:var(--play-panel);font-weight:800;
+  min-width:1.85em;text-align:center;padding:2px .36em;border-radius:6px;
+  box-shadow:inset 0 0 0 1.5px currentColor
+}
 .kit-board .premise.filled b{color:var(--play-ink)}
 .game .play-phone .kit-board .dynamic .labels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
 .game .play-phone .kit-board .dynamic .premise{justify-content:center;padding:0 3px;text-align:center;min-width:0}
@@ -82,10 +80,28 @@
   padding:.12em .34em;border-radius:.38em;pointer-events:none;
   -webkit-user-select:none;user-select:none
 }
-.game .pending-symbol{
-  border:1px dashed currentColor;color:var(--play-link);
-  background:color-mix(in srgb,var(--play-mint) 65%,transparent)
+svg.slot-symbol{
+  display:inline-block;vertical-align:middle;pointer-events:none;
+  width:clamp(18px,1.45em,24px);height:auto;aspect-ratio:1;
+  fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;
+  color:var(--play-ink)
 }
+.slot-symbol[data-slot="1"]{color:#174e81}
+.slot-symbol[data-slot="2"]{color:#83335d}
+.slot-symbol[data-slot="3"]{color:#125b49}
+.slot-symbol[data-slot="4"]{color:#713d12}
+[data-theme=night] .slot-symbol[data-slot="1"]{color:#96d5ff}
+[data-theme=night] .slot-symbol[data-slot="2"]{color:#ffb5d5}
+[data-theme=night] .slot-symbol[data-slot="3"]{color:#8de2bf}
+[data-theme=night] .slot-symbol[data-slot="4"]{color:#ffd191}
+.slot-symbol text{
+  fill:currentColor;stroke:none;font:750 14px system-ui,sans-serif;
+  letter-spacing:0;font-variant-numeric:tabular-nums
+}
+:root[data-math-font="mono"] .slot-symbol text{font-family:var(--mono)}
+svg.slot-symbol:has(path){width:clamp(20px,1.55em,25px)}
+.slot-symbol:has(path) text{font-size:13px}
+.slot-symbol[data-compact] text{font-size:10px}
 .game .play-phone .port-symbol{padding:.1em .26em}
 .game .kit-board .premise b:has(.port-symbol){padding-block:2px}
 .game .kit-board .readout:has(.port-symbol){padding-block:4px}
@@ -159,10 +175,8 @@
 #term-panel .scoped b{color:var(--dev-fg)}
 #term-panel :not(.scoped)+.scoped{border-top:1px solid var(--work-tint)}
 #term-panel .term-line[aria-pressed=true]{background:var(--work-tint);box-shadow:inset 3px 0 var(--play-gold)}
-.game .kit-board .port.term-lit:before{background:var(--play-gold);box-shadow:0 0 0 6px color-mix(in srgb,var(--play-gold) 55%,transparent)}
-@media(max-width:740px){.game .play-phone .wb-rail [data-do=terms] span{display:none}}
+.game .kit-board .port.term-lit:not(.unmatched):before{background:var(--play-gold);box-shadow:0 0 0 6px color-mix(in srgb,var(--play-gold) 55%,transparent)}
 
-.game .readout .pending-symbol{background:none;border:0;padding:0}
 .game #ports .port.in[aria-invalid=true]::before{border-color:var(--fail);background:var(--play-panel)}
 .game #ports .port.in[aria-invalid=true]::after{
   width:12px;height:12px;border-radius:0;transform:rotate(45deg);
