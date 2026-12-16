@@ -38,7 +38,7 @@ function render(full=false,reset=false,priority){
 }
 function resetPanels(){
   workspace.closed=false
-  workspace.trayOpen=workspace.phone&&session.lesson.tray.length>0
+  workspace.trayOpen=workspace.phone&&session.lesson.tray.length>0&&!session.lesson.start.pos.phone
   workspace.phoneTermsOpen=false
   workspace.termFocus=''
 }

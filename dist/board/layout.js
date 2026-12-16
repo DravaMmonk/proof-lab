@@ -59,13 +59,16 @@ function settleBoard(priority){
 // Keep automatically paired cards apart when a formula expands.
 const rowOffsets=new Map()
 const cards={layoutNodes:[],localEntries:[]}
+function placedPosition(id){
+  const mode=workspace.phone?'phone':'desk'
+  return session.board.pos[mode]?.[id]??session.lesson.start.pos[mode]?.[id]
+}
 function spaceRows(){
   if(session.board.nodes.length<(workspace.phone?3:4))return
-  const placed=session.board.pos[workspace.phone?'phone':'desk']||{}
   const pairs=[]
   for(let i=0;i+1<session.board.nodes.length;i+=2){
     const a=cards.layoutNodes[i].id,b=cards.layoutNodes[i+1].id
-    if(placed[a]||placed[b])continue
+    if(placedPosition(a)||placedPosition(b))continue
     const left=$('node-'+a),right=$('node-'+b)
     pairs.push({a,b,left,right,w:left.offsetWidth,v:right.offsetWidth})
   }
@@ -90,14 +93,14 @@ function spaceTerminals(){
   if(workspace.phone||!session.board.nodes.length)return
   let left=0,right=0
   for(const {id} of session.board.nodes){
-    if(session.board.pos.desk?.[id])continue
+    if(placedPosition(id))continue
     const [x]=position(id),half=$('node-'+id).offsetWidth/2
     left=Math.min(left,x-half)
     right=Math.max(right,x+half)
   }
   for(const el of all('.node[data-io]',$('pieces'))){
     const {id}=el.dataset
-    if(session.board.pos.desk?.[id])continue
+    if(placedPosition(id))continue
     const [x]=position(id),margin=el.offsetWidth/2+46
     const target=/^[sl]/.test(id)?Math.min(x,left-margin):Math.max(x,right+margin)
     rowOffsets.set(id,target)
@@ -106,7 +109,7 @@ function spaceTerminals(){
 }
 function position(id){
   if(settled.has(id))return settled.get(id)
-  const stored=session.board.pos[workspace.phone?'phone':'desk']?.[id]
+  const stored=placedPosition(id)
   if(stored)return stored
   const src=/^[sl]/.test(id),end=id[0]==='t'
   const {w,h}=workspace.size

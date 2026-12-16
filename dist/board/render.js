@@ -27,8 +27,13 @@ function fit(reset=false){
   const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.22,2)
   if(workspace.phone){
     workspace.camera.z=clamp(Math.min(z,(workspace.size.h-104)/(y2-mobileTop)),.9,1)
-    // Fit a single starter row above the tray on short screens. Opening or
-    // closing panels later never changes the player's zoom.
+    // Keep a prearranged circuit visible above the bottom controls.
+    const preset=session.lesson.start.pos.phone
+    if(preset&&nodes.every(el=>preset[el.dataset.id])){
+      const available=workspace.size.h-$('controls').offsetHeight-overlayHeight()-14
+      workspace.camera.z=Math.min(workspace.camera.z,Math.max(.7,available/(y2-mobileTop)))
+    }
+    // Fit a single starter row above the tray on short screens.
     if(workspace.trayOpen&&session.board.nodes.length===1&&!Object.keys(session.board.pos.phone||{}).length){
       const trayTop=$('shelf').getBoundingClientRect().top
       const start=$('tools').querySelector('.board-zoom').getBoundingClientRect().bottom+24
