@@ -251,7 +251,10 @@ $('board').addEventListener('wheel',e=>{
 $('board').addEventListener('pointerover',e=>{if(!workspace.gesture&&e.target.classList.contains('port')&&!previewWire(e))draw(null,e.target.dataset.port)})
 $('board').addEventListener('pointerout',e=>{if(!workspace.gesture&&e.target.classList.contains('port'))draw()})
 $('board').addEventListener('focusin',e=>{if(e.target.dataset.port)draw(null,e.target.dataset.port)})
-$('board').addEventListener('focusout',()=>{if(!workspace.gesture)draw()})
+$('board').addEventListener('focusout',e=>{
+  // A board rebuild removes the focused socket before mounting its replacement.
+  if(e.target.dataset.port)queueMicrotask(()=>{if(e.target.isConnected&&!workspace.gesture)draw()})
+})
 document.addEventListener('input',e=>{
   if(e.target.id==='volume')soundSettings.set({volume:+e.target.value,muted:false})
 })

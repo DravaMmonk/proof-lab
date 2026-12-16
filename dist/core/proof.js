@@ -18,10 +18,16 @@ const strip=s=>{
   return s
 }
 // Keep the checker and Lean source in canonical notation.
-const logicText=t=>show(t,0,{left:1600,logic:true})
+const logicText=(t,precedence=0)=>show(t,precedence,{left:1600,logic:true})
 export function displayType(text){
   if(!/\b(?:True|False)\b(?!\.)/.test(text))return text
   return logicText(parse(text))
+}
+// Unfold only the outer negation, preserving nested negations and grouping.
+export function negationArrow(text){
+  if(!text?.endsWith('→ False'))return ''
+  const t=parse(text)
+  return t.op==='→'&&t.right.text==='False'?logicText(t.left,2)+' → ⊥':''
 }
 function parse(s){
   s=strip(s)
@@ -444,7 +450,9 @@ function solve(task,conflictsOnly){
     if(d.kind==='app'){
       const f=deref(d.inputs[0].ty)
       if(f.op==='∀')d.rule='代入特例'
-      else if(f.op==='→'&&!show(f).includes('?')&&isProp(f))d.rule='应用条件'
+      else if(f.op==='→'&&!show(f).includes('?')&&isProp(f)){
+        d.rule=d.inputs[0].src&&deref(f.right).text==='False'?'导出矛盾':'应用条件'
+      }
     }
   }
   // Infer a single motive from the actual changes. Only corresponding subterms

@@ -156,7 +156,9 @@ const library=new Set()
 for(const [i,l] of lessons.entries()){
   assert(canEnter(pathState,lessons,i))
   for(const t of l.tasks){
-    assert.deepEqual(new Set(playableTask(t,pathState.done).tools.filter(k=>derived.includes(k))),new Set([...library].filter(k=>!t.config.components.disabled?.includes(k))),l.number)
+    const {only,disabled=[]}=t.config.components
+    const allowed=[...library].filter(k=>(!only||only.includes(k))&&!disabled.includes(k))
+    assert.deepEqual(new Set(playableTask(t,pathState.done).tools.filter(k=>derived.includes(k))),new Set(allowed),l.number)
     for(const k of l.rewards)assert(!validate(puzzle([k]),t))
     if(lessons[i+1]?.requires.includes(i))assert(!canEnter(pathState,lessons,i+1))
     recordTask(pathState,l,i,t,t.config.referenceAnswer)

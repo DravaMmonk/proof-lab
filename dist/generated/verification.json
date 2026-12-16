@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "f585f27939387fd87eb495bff09c260ec1bbb045fec2b1e0972c527bf5faad21",
-  "sourceSHA256": "5911c5cc96fb96978cf6aac00d007ba30f7274143e27aa9f88757687c6ad15b2",
-  "referencesSHA256": "d68bcef0b55d1e4ccb6f4d8bd0b62e9683849d23566b6ec943204ba6a14b9fc8",
+  "inputsSHA256": "47c7cf4847bb7a9d73e947890b96dc2566723dd452d2006868bcab17a9d7fa62",
+  "sourceSHA256": "3a0e8bde651bb1dbce021ef0fa793ddb525a7a57b5adf8f3bbd96c7478fbaee9",
+  "referencesSHA256": "57c3581b9111970863dffb272e3cf6021a94f8d91cdbd783638925faa683f32b",
   "levels": 121,
-  "tasks": 153,
-  "cases": 238,
+  "tasks": 155,
+  "cases": 242,
   "subgoals": 2,
-  "declarations": 275,
+  "declarations": 279,
   "rows": [
     {
       "level": "01-01",
@@ -543,6 +543,42 @@
       "kind": "proof",
       "checks": [
         "q_03_false_2_1_0"
+      ]
+    },
+    {
+      "level": "03-neg",
+      "task": "warmup",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_03_neg_warmup_0_0"
+      ]
+    },
+    {
+      "level": "03-neg",
+      "task": "warmup",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_03_neg_warmup_1_0"
+      ]
+    },
+    {
+      "level": "03-neg",
+      "task": "explode",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_03_neg_explode_0_0"
+      ]
+    },
+    {
+      "level": "03-neg",
+      "task": "explode",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_03_neg_explode_1_0"
       ]
     },
     {
@@ -2262,6 +2298,10 @@
     "q_03_false_1_1_0": [],
     "q_03_false_2_0_0": [],
     "q_03_false_2_1_0": [],
+    "q_03_neg_warmup_0_0": [],
+    "q_03_neg_warmup_1_0": [],
+    "q_03_neg_explode_0_0": [],
+    "q_03_neg_explode_1_0": [],
     "q_03_neg_1_0_0": [],
     "q_03_neg_1_1_0": [],
     "q_03_contra_1_0_0": [],

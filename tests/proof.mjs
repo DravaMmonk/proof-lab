@@ -1,7 +1,7 @@
 import {lessons,atNumber,targetCase,reference,puzzle,player} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
 import {course,inventory} from '../dist/course/lessons.js'
-import {validate,assess,infer,escapesScope} from '../dist/core/proof.js'
+import {validate,assess,infer,escapesScope,negationArrow} from '../dist/core/proof.js'
 import {migrateCircuit,restoreBoard,resumeTasks,taskKey,taskStatus} from '../dist/course/progress.js'
 import {flowLayout} from '../dist/board/flow.js'
 
@@ -275,3 +275,22 @@ console.log('Type annotations and independent matching cases passed.')
   }
   console.log('Boolean branches, older saves and '+checks+' measured-card layout simulations passed.')
 }
+
+const negation=lessons.find(l=>l.id==='03-neg')
+const [applyNegation,explode,combined]=negation.tasks
+assert.deepEqual(applyNegation.tools,['app'])
+assert.equal(combined.taskId,'1')
+assert.deepEqual(explode.start.links,{'p0.0':'s1','p0.1':'s0'})
+const half=assess({...applyNegation.config.referenceAnswer,links:{'p0.0':'s1'}},applyNegation.cases[0])
+assert.equal(half.values.p0.rule,'导出矛盾')
+assert.equal(half.ports['p0.1'].type,'P')
+assert.equal(half.values.p0.type,'False')
+assert.equal(negationArrow('P → False'),'P → ⊥')
+assert.equal(negationArrow('(P → False) → False'),'¬P → ⊥')
+assert.equal(negationArrow('(P → Q) → False'),'(P → Q) → ⊥')
+assert.equal(negationArrow('P → Q → False'),'')
+assert.equal(negationArrow('∀ x : A, P x → False'),'')
+const oldNegation={done:[lessons.indexOf(negation)],taskDone:[negation.id]}
+resumeTasks(oldNegation,lessons)
+assert.equal(oldNegation.done.length,1)
+assert(negation.tasks.every(t=>oldNegation.taskDone.includes(taskKey(negation,t))))

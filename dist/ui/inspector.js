@@ -47,6 +47,7 @@ function detail(k){
   const local=session.report.locals[localId(workspace.sel)]
   const reading=local?.role==='assumption'?'暂时假设 '+displayType(local.type)+' 成立。在这条假设下得到结论，就能证明对应的条件句。':
     local?.role==='arbitrary'?'任取一个 '+displayType(local.type)+' 类型的对象。论证必须适用于这个类型的每一个对象。':
+    v.rule==='导出矛盾'?'否定是一种函数。把它所否定的命题的证明作为参数，就得到矛盾 ⊥。这里用的仍是函数应用。':
     v.rule==='应用条件'?'前提成立时，可以使用条件句得到结论。这与函数应用共用一个元件。':
     v.rule==='代入特例'?'把一个具体对象代入已知的全称命题，得到关于它的结论。':d[4]
   const premises=session.lesson.features.named?d[3].map((role,i)=>{

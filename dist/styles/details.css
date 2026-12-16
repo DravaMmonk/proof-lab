@@ -5,6 +5,9 @@
   font:650 .88rem/1.45 var(--play-font);text-align:center;overflow-wrap:anywhere;
   box-shadow:0 3px 10px #142a3d26
 }
+.icon-tooltip.negation-tip{font:700 1rem/1.4 var(--mono)}
+:root[data-math-font="qed"] .negation-tip{font-family:"QED Math",var(--mono)}
+.kit-board .node [data-negation]{pointer-events:auto}
 :is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,[role=heading],button),
 :is(h1,h2,h3,h4,h5,h6,summary,.course-switch,.maprow,[role=heading],button) *{
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none

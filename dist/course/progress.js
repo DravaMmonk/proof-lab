@@ -14,11 +14,12 @@ export function resumeTasks(state,lessons){
   // A previously completed full proof already discharged the new preparatory exercise.
   for(const i of state.done){
     const level=lessons[i]
-    const first=level.tasks[0]
-    if((first.config.assessment==='subgoals'||first.config.preparation)&&!solved(state,level,first)&&
-      level.tasks.slice(1).some(t=>solved(state,level,t))){
-      state.taskDone.push(taskKey(level,first))
-      if(!first.config.preparation)state.taskAt[level.id]=first.taskId
+    if(!level.tasks.some(t=>!t.config.preparation&&t.config.assessment!=='subgoals'&&solved(state,level,t)))continue
+    for(const task of level.tasks){
+      if(!task.config.preparation&&task.config.assessment!=='subgoals')break
+      if(solved(state,level,task))continue
+      state.taskDone.push(taskKey(level,task))
+      if(!task.config.preparation)state.taskAt[level.id]=task.taskId
     }
   }
   const retained=new Set(state.retained||[])

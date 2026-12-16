@@ -70,7 +70,9 @@ assert.equal(inventory(lessons,playableTask(lessons.at(-1),lessons.map((_,i)=>i)
 for(const [i,l] of lessons.entries()){
   const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)
   assert(l.tray.every(k=>available.includes(k)),l.id)
-  if(l.id!=='08-equivalence')assert.equal(l.restriction,'')
+  if(l.id==='03-neg'){
+    assert.deepEqual(l.tasks.map(t=>t.restriction),['本关仅可使用函数应用。','本关仅可使用函数应用、爆炸定理。',''])
+  }else if(l.id!=='08-equivalence')assert.equal(l.restriction,'')
   for(const {kind,reason} of knownAt(i,23)){
     if(reason)continue
     const count=componentLabels([{kind,id:'p0'}],l.cases[0]).size

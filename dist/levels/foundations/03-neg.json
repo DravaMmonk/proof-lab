@@ -9,13 +9,243 @@
     "id": 3,
     "title": "命题逻辑"
   },
-  "title": "不相容",
+  "title": "自相矛盾",
   "encyclopedia": {
     "title": "否定",
     "formula": "¬P ≡ P → ⊥",
-    "definition": "否定一个命题，意味着一旦接受它，就会产生矛盾。画布把 P → ⊥ 简写为 ¬P，读作“非 P”。 没有找到证据和证明不存在证据是两种不同的状态。"
+    "definition": "¬P 读作“非 P”。证明 ¬P，就是给出一个函数，它接收 P 的证明，返回矛盾 ⊥。把 ¬P 接到「函数应用」的函数端，看看另一个输入端需要什么。 没有找到 P 的证明，和已经证明 ¬P，是两件不同的事。"
   },
   "tasks": [
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "hp",
+          "type": "P",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "hn",
+          "type": "P → False",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "False"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "hp",
+              "type": "U",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "hn",
+              "type": "U → False",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "False"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ],
+        "only": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "用函数应用从 P 和 ¬P 推出矛盾。",
+      "hints": [
+        "看一看 ¬P 展开后需要什么输入。",
+        "把 ¬P 接到函数端，把 P 接到参数端。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "warmup",
+      "introHeading": "否定",
+      "intro": "¬P 读作“非 P”。证明 ¬P，就是给出一个函数，它接收 P 的证明，返回矛盾 ⊥。把 ¬P 接到「函数应用」的函数端，看看另一个输入端需要什么。",
+      "example": "¬P ≡ P → ⊥",
+      "outro": "你把 ¬P 当作函数，把 P 的证明当作参数，得到了 ⊥。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "¬P",
+            "description": "否定"
+          },
+          {
+            "icon": "app",
+            "label": "P → ⊥",
+            "description": "函数"
+          }
+        ],
+        "links": [
+          "≡"
+        ],
+        "caption": "给它 P 的证明，就会得到矛盾。"
+      },
+      "preparation": true
+    },
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "hp",
+          "type": "P",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "hn",
+          "type": "P → False",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "hp",
+              "type": "U",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "hn",
+              "type": "U → False",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "V"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "absurd",
+          "app"
+        ],
+        "only": [
+          "app",
+          "absurd"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "absurd"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "用刚才得到的矛盾证明 Q。",
+      "hints": [
+        "哪个元件能接受 ⊥？",
+        "把「导出矛盾」的输出接入「爆炸定理」，再接到目标。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "explode",
+      "introHeading": "否定",
+      "intro": "",
+      "example": "¬P ≡ P → ⊥",
+      "outro": "函数应用得到矛盾，爆炸定理再从矛盾推出 Q。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "否定",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "¬P ≡ P → ⊥"
+      },
+      "preparation": true
+    },
     {
       "context": "(P Q R : Prop)",
       "inputs": [
@@ -90,7 +320,7 @@
         "uid": 3,
         "pos": {}
       },
-      "objective": "从现有条件推出矛盾。",
+      "objective": "从一份合取中找出相互矛盾的两个条件。",
       "hints": [
         "同一份合取可以重复使用。",
         "把右边的规则应用到左边的事实。"
@@ -101,9 +331,9 @@
       },
       "taskId": "1",
       "introHeading": "否定",
-      "intro": "否定一个命题，意味着一旦接受它，就会产生矛盾。画布把 P → ⊥ 简写为 ¬P，读作“非 P”。",
+      "intro": "",
       "example": "¬P ≡ P → ⊥",
-      "outro": "没有找到证据和证明不存在证据是两种不同的状态。",
+      "outro": "没有找到 P 的证明，和已经证明 ¬P，是两件不同的事。",
       "introFigure": {
         "items": [
           {

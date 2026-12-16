@@ -17,6 +17,7 @@ function reasoning(node,values,local){
   switch(node.op){
     case 'app':
       if(result.rule==='代入特例')return line`在 ${a.type} 中取 ${b.term}，得到 ${goal}。`
+      if(result.rule==='导出矛盾')return line`把 ${a.type} 的证明当作函数，传入 ${b.type} 的证明，得到矛盾 ${goal}。`
       if(result.rule==='应用条件')return line`我们有 ${a.type}，又已得到 ${b.type}，因此可推出 ${goal}。`
       return line`把 ${b.term} 作为参数传给类型为 ${a.type} 的函数，得到 ${result.term}，类型为 ${goal}。`
     case 'bind':

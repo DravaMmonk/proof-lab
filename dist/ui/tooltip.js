@@ -7,6 +7,8 @@ tooltip.className='icon-tooltip'
 tooltip.setAttribute('role','tooltip')
 let tipTarget,tipTimer
 function tooltipTarget(target){
+  const formula=target.closest?.('[data-negation]')
+  if(formula)return formula
   const mark=target.closest?.('.task-marks [data-mark],.course-switch .brief-id')
   if(mark)return mark
   const button=target.closest?.('#game button[data-do][aria-label]:not([data-piece])')
@@ -21,14 +23,15 @@ function hideTooltip(){
 function showTooltip(el){
   hideTooltip()
   if(!el.isConnected||!el.getClientRects().length)return
-  const button=el.closest('button')
+  const button=el.closest('button')||el
   const name=button.getAttribute('aria-label')
   // The button keeps its accessible name without a second browser tooltip.
   button.removeAttribute('title')
   tipTarget=el
   const showTask=el.dataset.mark&&(el.parentElement.childElementCount>1||!el.classList.contains('done'))
   const detail=showTask?el.dataset.mark:button.dataset.objective
-  tooltip.textContent=detail?name+' · '+detail:name
+  tooltip.textContent=el.dataset.negation||(detail?name+' · '+detail:name)
+  tooltip.classList.toggle('negation-tip',!!el.dataset.negation)
   const rect=el.getBoundingClientRect()
   const host=el.closest('dialog')||document.body
   host.append(tooltip)
@@ -45,6 +48,7 @@ document.addEventListener('pointerover',e=>{
   tipTimer=setTimeout(()=>showTooltip(el),220)
 })
 document.addEventListener('pointerout',e=>{
+  if(tipTarget?.dataset.negation&&tipTarget.dataset.port===workspace.port)return
   if(e.pointerType==='mouse'&&tipTarget?.contains(e.target)&&!tipTarget.contains(e.relatedTarget))hideTooltip()
 })
 document.addEventListener('focusin',e=>{
@@ -54,7 +58,7 @@ document.addEventListener('focusin',e=>{
 document.addEventListener('focusout',e=>{if(e.target===tipTarget)hideTooltip()})
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&tipTarget){
-    if(tooltip.isConnected){e.preventDefault();e.stopImmediatePropagation()}
+    if(tooltip.isConnected&&!tipTarget.dataset.negation){e.preventDefault();e.stopImmediatePropagation()}
     hideTooltip()
   }
 })

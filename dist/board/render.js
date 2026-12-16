@@ -4,10 +4,11 @@ import {termIndex} from './term-index.js'
 import {obligations} from '../ui/notebook.js'
 import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
-import {displayType,assess} from '../core/proof.js'
+import {displayType,negationArrow,assess} from '../core/proof.js'
 import {icon,termArt,partArt} from '../assets/art.js'
 import {$,all,esc,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session} from '../course/session.js'
+import {showTooltip,hideTooltip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
 import {measure,mobileTop,inputRows,overlayHeight,settled,settleBoard,rowOffsets,cards,spaceRows,spaceTerminals,position,applyView,deskSpace} from './layout.js'
 
@@ -150,7 +151,8 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],title=''){
   function premise(s,j){
     if(!id)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
     const key=id+'.'+j,p=session.report.ports[key]
-    const short=faces[key],text=s+' · '+short
+    const expanded=kind==='app'&&j===0&&session.report.values[id].rule==='导出矛盾'
+    const short=expanded?negationArrow(p.type):faces[key],text=s+' · '+short
     return '<span class="premise '+(p.connected?'filled':'open')+'"><b title="'+boardFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
@@ -216,6 +218,20 @@ function mountPorts(){
       button.removeAttribute('title')
       button.classList.add('detachable')
       button.innerHTML=icon('detach',19)
+    }
+    const key=button.dataset.port
+    const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:
+      isIn(key)?session.report.ports[key].type:session.report.values[key].type
+    const arrow=negationArrow(type)
+    if(arrow){
+      const explanation=displayType(type)+' ≡ '+arrow
+      button.dataset.negation=explanation
+      button.removeAttribute('title')
+      const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
+      if(label){
+        label.dataset.negation=explanation
+        label.removeAttribute('title')
+      }
     }
     const anchor=document.createElement('span')
     anchor.className=button.className+' port-anchor'
@@ -301,6 +317,9 @@ function refresh(){
   for(const n of all('.node',$('pieces')))n.classList.toggle('selected',n.dataset.id===workspace.sel)
   // Resolve candidates once per selection, outside pointer-move redraws.
   const selected=workspace.port
+  const source=selected&&portEl(selected)
+  if(source?.dataset.negation)showTooltip(source)
+  else hideTooltip()
   const matches=selected&&!workspace.phone
     ?new Set(matchingPorts(session.board,session.task,selected,sockets.map(({button})=>button.dataset.port)))
     :null

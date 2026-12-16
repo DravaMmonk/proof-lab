@@ -414,6 +414,22 @@ noncomputable def q_03_false_2_0_0 (P Q R : Prop) : False → P := fun (h : Fals
 noncomputable def q_03_false_2_1_0 (U V W : Prop) : False → U := fun (h : False) => False.elim h
 #print axioms q_03_false_2_1_0
 
+-- q_03_neg_warmup_0
+noncomputable def q_03_neg_warmup_0_0 (P Q R : Prop) (hp : P) (hn : P → False) : False := hn hp
+#print axioms q_03_neg_warmup_0_0
+
+-- q_03_neg_warmup_1
+noncomputable def q_03_neg_warmup_1_0 (U V W : Prop) (hp : U) (hn : U → False) : False := hn hp
+#print axioms q_03_neg_warmup_1_0
+
+-- q_03_neg_explode_0
+noncomputable def q_03_neg_explode_0_0 (P Q R : Prop) (hp : P) (hn : P → False) : Q := False.elim (hn hp)
+#print axioms q_03_neg_explode_0_0
+
+-- q_03_neg_explode_1
+noncomputable def q_03_neg_explode_1_0 (U V W : Prop) (hp : U) (hn : U → False) : V := False.elim (hn hp)
+#print axioms q_03_neg_explode_1_0
+
 -- q_03_neg_1_0
 noncomputable def q_03_neg_1_0_0 (P Q R : Prop) (h : P ∧ (P → False)) : False := And.right h (And.left h)
 #print axioms q_03_neg_1_0_0

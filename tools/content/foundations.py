@@ -55,8 +55,23 @@ level('03-cases','殊途同归','析取消去','(P → R) → (Q → R) → (P �
 level('03-false','不可能的前提','真与假','True.intro ∶ ⊤','⊤ 表示恒真，有一个标准证明。⊥ 表示恒假，没有构造器。把一个条件作为假设，只是在讨论它成立时会怎样。','爆炸定理说，从矛盾 ⊥ 可以推出任意命题 P。证明 ⊥ → P 并不意味着已经证明了 ⊥。',
  task(prop,[('True.intro','True'),('h','P')],'P ∧ True',pair(1,0),'证明两个条件同时成立。','⊤ 的证明已经给出。','用「合并条件」，注意两份证明的顺序。'),
  task(prop,[],'False → P',b(no('0')),'证明给定条件句。','「爆炸定理」需要一份矛盾的证明。','把假设 ⊥ 接到「爆炸定理」，再把输出接到函数体。','absurd'))
-level('03-neg','不相容','否定','¬P ≡ P → ⊥','否定一个命题，意味着一旦接受它，就会产生矛盾。画布把 P → ⊥ 简写为 ¬P，读作“非 P”。','没有找到证据和证明不存在证据是两种不同的状态。',
- task(prop,[('h','P ∧ (P → False)')],'False',a(('right',0),('left',0)),'从现有条件推出矛盾。','同一份合取可以重复使用。','把右边的规则应用到左边的事实。'))
+facts=[('hp','P'),('hn','P → False')]
+warmup=task(prop,facts,'False',a(1,0),'用函数应用从 P 和 ¬P 推出矛盾。','看一看 ¬P 展开后需要什么输入。','把 ¬P 接到函数端，把 P 接到参数端。')
+warmup['components']['only']=['app']
+explode=task(prop,facts,'Q',no(a(1,0)),'用刚才得到的矛盾证明 Q。','哪个元件能接受 ⊥？','把「导出矛盾」的输出接入「爆炸定理」，再接到目标。')
+explode['components']['only']=['app','absurd']
+explode['initialBoard']=circuit(a(1,0))
+del explode['initialBoard']['links']['t0.0']
+level('03-neg','自相矛盾','否定','¬P ≡ P → ⊥','¬P 读作“非 P”。证明 ¬P，就是给出一个函数，它接收 P 的证明，返回矛盾 ⊥。把 ¬P 接到「函数应用」的函数端，看看另一个输入端需要什么。','没有找到 P 的证明，和已经证明 ¬P，是两件不同的事。',
+ warmup,explode,
+ task(prop,[('h','P ∧ (P → False)')],'False',a(('right',0),('left',0)),'从一份合取中找出相互矛盾的两个条件。','同一份合取可以重复使用。','把右边的规则应用到左边的事实。'))
+d=read('03-neg')
+warmup,explode,original=d['tasks']
+warmup.update(taskId='warmup',preparation=True,outro='你把 ¬P 当作函数，把 P 的证明当作参数，得到了 ⊥。',
+ introFigure=dict(items=[dict(icon='type',label='¬P',description='否定'),dict(icon='app',label='P → ⊥',description='函数')],links=['≡'],caption='给它 P 的证明，就会得到矛盾。'))
+explode.update(taskId='explode',preparation=True,outro='函数应用得到矛盾，爆炸定理再从矛盾推出 Q。')
+original['taskId']='1'
+save('03-neg',d)
 level('03-contra','逆向的否定','逆否推理','(P → Q) → (¬Q → ¬P)','下雨会让露天石阶变湿。如果石阶干燥，这个现象能够告诉我们什么？','逆否推理的这个方向无需经典公理。反向一般涉及双重否定律。',
  task(prop,[('f','P → Q'),('nq','Q → False')],'P → False',b(a(1,a(0,'0'))),'证明前提不成立。','把否定看成一条普通规则。','在局部假设下依次应用两条规则。'),reward='contra')
 level('03-iff','来回两条路','逻辑等价','P ↔ Q ≡ (P → Q) ∧ (Q → P)','两种入场标准等价，意味着任何符合其中一种的人也符合另一种。这里用两条方向相反的规则表示等价。','等价允许在两个方向传递证明。单向蕴含通常无法反转。',
