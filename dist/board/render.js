@@ -1,5 +1,5 @@
 import {scopeColors} from './scope-colors.js'
-import {portSymbols,socketLabels,invalidInputs} from './port-display.js'
+import {portSymbols,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
 import {termIndex} from './term-index.js'
 import {obligations} from '../ui/notebook.js'
 import {component,parts} from '../core/components.js'
@@ -290,8 +290,7 @@ function draw(ghost=null,hover=''){
     el.style.setProperty('--wire',src?wireColor(src):'var(--w0)')
     el.classList.toggle('connected',isIn(k)?!!src:pairs.some(([,s])=>s===k))
     el.classList.toggle('armed',k===workspace.port)
-    el.classList.toggle('possible',!!workspace.port&&isIn(k)!==isIn(workspace.port)&&nodeOf(k)!==nodeOf(workspace.port))
-    el.classList.toggle('lit',lit.has(k))
+    el.classList.toggle('lit',lit.has(k)&&!el.classList.contains('unmatched'))
     el.setAttribute('aria-pressed',String(k===workspace.port))
   }
 }
@@ -299,6 +298,17 @@ function refresh(){
   if(workspace.port&&!portEl(workspace.port))workspace.port=null
   if(workspace.sel&&!$('node-'+workspace.sel))workspace.sel=null
   for(const n of all('.node',$('pieces')))n.classList.toggle('selected',n.dataset.id===workspace.sel)
+  // Resolve candidates once per selection, outside pointer-move redraws.
+  const selected=workspace.port
+  const matches=selected&&!workspace.phone
+    ?new Set(matchingPorts(session.board,session.task,selected,sockets.map(({button})=>button.dataset.port)))
+    :null
+  for(const {button} of sockets){
+    const k=button.dataset.port
+    const possible=matches?matches.has(k):!!selected&&isIn(k)!==isIn(selected)&&nodeOf(k)!==nodeOf(selected)
+    button.classList.toggle('possible',possible)
+    button.classList.toggle('unmatched',!!matches&&k!==selected&&!possible)
+  }
   draw()
   const node=session.board.nodes.find(n=>n.id===workspace.sel)
   if(!node||workspace.moveTarget!==workspace.sel)workspace.moveTarget=null

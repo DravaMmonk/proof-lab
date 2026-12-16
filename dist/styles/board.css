@@ -9,7 +9,7 @@
 /* Highlighted sockets sit above wires and below the dragged card. */
 #ports{position:absolute;inset:0;pointer-events:none}
 #ports .port{z-index:5;pointer-events:auto}
-#ports .port:is(:hover,:focus-visible,.lit,.armed,.possible,.term-lit){z-index:9}
+#ports .port:not(:where(.unmatched)):is(:hover,:focus-visible,.lit,.armed,.possible,.term-lit){z-index:9}
 #pieces .node.moving{z-index:10;cursor:grabbing}
 #ports .port.moving{z-index:11}
 .kit-board .port-anchor{visibility:hidden;pointer-events:none}
@@ -52,7 +52,7 @@
 .port.out:after{background:var(--wire)}
 .port.connected:after{width:12px;height:12px;background:var(--wire)}
 .port.possible:before{box-shadow:0 0 0 5px color-mix(in srgb,var(--play-key-top) 32%,transparent);border-color:var(--play-link)}
-.port:hover:before,.port.lit:before,.port.armed:before,.port:focus-visible:before{box-shadow:0 0 0 6px color-mix(in srgb,var(--play-gold) 60%,transparent);background:var(--play-gold);border-color:var(--play-outline)}
+.port:not(:where(.unmatched)):is(:hover,.lit,.armed,:focus-visible):before{box-shadow:0 0 0 6px color-mix(in srgb,var(--play-gold) 60%,transparent);background:var(--play-gold);border-color:var(--play-outline)}
 .port.armed:after{background:var(--play-outline)}
 .detachable svg{display:none;pointer-events:none}
 #ports:not(:has(.armed)) .detachable:is(:hover,:focus-visible){
