@@ -45,7 +45,8 @@ try{
   server.close()
 }
 
-const remote=createServer(remoteAccess('test-session','test-probe')).listen(0,'127.0.0.1')
+const invite={code:'test-invite',until:Date.now()+60000}
+const remote=createServer(remoteAccess('test-session','test-probe',invite)).listen(0,'127.0.0.1')
 await once(remote,'listening')
 try{
   const url='http://127.0.0.1:'+remote.address().port
@@ -58,9 +59,17 @@ try{
     assert.match(html,/请重新扫码/)
     assert(!html.includes('test-session'))
   }
+  const temporary=await fetch(url+'/test-invite',{redirect:'manual'})
+  assert.equal(temporary.status,303)
+  const guest=temporary.headers.get('set-cookie').split(';')[0]
+  assert(!guest.includes('test-session'))
+  invite.until=0
+  assert.equal((await fetch(url+'/test-invite',{redirect:'manual'})).status,404)
+  assert.equal((await fetch(url+'/phone',{headers:{Cookie:guest}})).status,200)
   const link=await fetch(url+'/test-session',{redirect:'manual'})
   assert.equal(link.status,303)
   assert.equal(link.headers.get('location'),'/phone')
+  assert.match(link.headers.get('set-cookie'),/Secure; HttpOnly; SameSite=Lax; Path=\/; Max-Age=86400/)
   const cookie=link.headers.get('set-cookie').split(';')[0]
   const view=await fetch(url+'/phone',{headers:{Cookie:cookie}})
   assert.equal(view.status,200)

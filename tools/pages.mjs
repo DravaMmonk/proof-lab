@@ -10,6 +10,7 @@ export function stagePages(target){
     .replaceAll('href="styles/','href="'+prefix+'styles/')
     .replaceAll('href="assets/','href="'+prefix+'assets/')
     .replaceAll('src="assets/','src="'+prefix+'assets/')
+    .replace("fetch('./generated/course.json')","fetch('./"+prefix+"generated/course.json')")
     .replace("import('./game.js')","import('./"+prefix+"game.js')")
   mkdirSync(target,{recursive:true})
   writeFileSync(join(target,'index.html'),html)

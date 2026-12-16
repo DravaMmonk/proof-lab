@@ -117,11 +117,6 @@ export function course(configs){
   }
   return {lessons,chapters,number:i=>lessons[i].number}
 }
-export async function loadCourse(){
-  const response=await fetch(new URL('../generated/course.json',import.meta.url))
-  if(!response.ok)throw Error('无法读取关卡数据')
-  return course(await response.json())
-}
 
 // Preserve the course order and the full chapter path, including in filtered results.
 function normalise(s){

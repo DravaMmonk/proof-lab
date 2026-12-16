@@ -9,7 +9,8 @@ import {remoteAccess} from './remote-access.mjs'
 
 const key=randomBytes(24).toString('base64url')
 const probe=randomBytes(16).toString('hex')
-const server=createServer(remoteAccess(key,probe))
+const invite=process.argv.includes('--invite')?{code:randomBytes(24).toString('base64url'),until:Date.now()+30*60000}:null
+const server=createServer(remoteAccess(key,probe,invite))
 
 // Keep the QR display off the tunnel, even when the LAN preview is already running.
 const page='http://127.0.0.1:8962'
@@ -82,4 +83,5 @@ async function checkAddress(host){
     }
   }
   showCode(host+'/'+key)
+  if(invite)console.log('临时链接（30 分钟内打开）  '+host+'/'+invite.code)
 }

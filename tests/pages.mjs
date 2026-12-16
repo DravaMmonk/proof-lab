@@ -12,6 +12,7 @@ try{
   const html=read(join(site,'index.html'))
   const prefix='builds/'+release+'/'
   assert(html.includes("import('./"+prefix+"game.js')"))
+  assert(html.includes("fetch('./"+prefix+"generated/course.json')"))
   for(const [,path] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
     assert(path.startsWith(prefix),path)
     assert(read(join(site,path)).length)

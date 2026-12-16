@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-version="0.5.7" data-release="f39cf3d38cb899852544" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.5.8" data-release="bff819601d85261174bd" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -107,7 +107,12 @@
     link.onerror=()=>reject(Error('样式加载失败'))
   }))
   document.head.append(styles)
-  Promise.all(ready).then(()=>import('./game.js')).then(()=>{
+  const levels=fetch('./generated/course.json').then(response=>{
+    if(!response.ok)throw Error('无法读取关卡数据')
+    return response.json()
+  })
+  Promise.all([import('./game.js'),levels,...ready]).then(([game,configs])=>{
+    game.start(configs)
     panel.remove()
   }).catch(error=>{
     console.error(error)
