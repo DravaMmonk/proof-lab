@@ -253,12 +253,24 @@
 .picker .view-mode{font-size:.92rem;font-weight:700;gap:6px;padding:0 10px;min-height:40px;border-radius:10px;background:var(--play-panel);border:var(--thin)}
 .picker .picker-tip{padding:10px 16px 0;margin:0;font-size:.92rem;color:var(--muted)}
 .picker .part-grid{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));align-items:start;gap:clamp(16px,3dvh,26px) 14px;
+  display:grid;align-items:start;
   padding:20px 16px 26px;overflow:auto;overscroll-behavior:contain;min-height:0;flex:0 1 auto
 }
+.picker:not(.compact) .part-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:20px 28px}
+.picker:not(.compact) .sample{flex:none;zoom:.8;gap:8px}
+.picker:not(.compact) .sample small{max-width:150px}
 .picker .sample{display:grid;justify-items:center;gap:12px;min-width:0}
 .picker .sample small{font-size:.85rem;line-height:1.3;text-align:center;color:var(--muted)}
-.game .picker .sample .node{position:relative;inset:auto;transform:none;touch-action:pan-y;cursor:pointer;white-space:normal}
+.game .picker .sample .node{position:relative;inset:auto;transform:none;touch-action:pan-y;cursor:pointer;
+  width:max-content;min-width:132px;grid-template-columns:auto auto;gap:4px 12px;white-space:nowrap;--slot-size:17px
+}
+.play-desk .picker .sample .labels>span{position:relative;min-height:29px}
+.play-desk .picker .sample .node .labels .port{top:50%}
+.play-desk .picker .sample .port.out{grid-area:2/2}
+.play-desk .picker .sample .readout{padding:0}
+.game .play-phone .picker .sample .node{min-width:122px;padding:16px 10px}
+.play-phone .picker .sample .labels{gap:10px}
+.play-phone .picker:not(.compact) .part-grid{gap:26px 14px;padding:16px 12px 22px}
 .picker .sample .port{display:grid;place-items:center;pointer-events:none;touch-action:auto}
 .picker .sample .node>*{pointer-events:none}
 .picker .part-grid.assembly-tray-scroll{grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:16px 10px;padding:18px 14px 22px}
@@ -275,7 +287,6 @@
 .level:has(.tray-browser[open]) #shelf{visibility:hidden}
 @media(max-width:1132px){
  :root dialog.picker.tray-browser{inset:auto 0 calc(12px + env(safe-area-inset-bottom));margin-inline:auto}
- .picker .part-grid{grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:34px 12px;padding:21px 10px 26px}
  .picker .part-grid.assembly-tray-scroll{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
  .picker .sample small{margin-top:5px}
  .picker .part-sheet>header,.picker .picker-main>header{gap:6px;padding:5px 6px 5px 12px}
