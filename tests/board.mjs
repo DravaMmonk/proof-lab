@@ -1,6 +1,6 @@
 import {lessons} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
+import {freePosition,desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
 import {invalidInputs,matchingPorts} from '../dist/board/port-display.js'
 import {assess} from '../dist/core/proof.js'
 
@@ -76,6 +76,16 @@ for(const width of [390,430,768,1280]){
   assert.deepEqual(desktopTrayLayout([input,occupied,goal,part],part.id,400).get(part.id),[-235,110])
   assert.deepEqual(desktopTrayLayout([input,occupied,goal,part],part.id,180).get(part.id),[-35,0])
   assert.deepEqual(desktopTrayLayout([goal,part],part.id,400).get(part.id),[0,0])
+}
+
+// New local cards stay inside the visible bounds without moving other cards.
+{
+  const local={id:'l1',x:-480,y:0,w:80,h:60,left:-100,right:100,top:-70,bottom:70,gapX:10,gapY:20}
+  const fixed=[{x:-100,y:0,w:80,h:60}]
+  assert.deepEqual(freePosition(local,[]),[-100,0])
+  assert.deepEqual(freePosition(local,fixed),[-10,0])
+  assert.equal(fixed.length,1)
+  assert.equal(freePosition({...local,right:-20},fixed),undefined)
 }
 
 function check(board,task){

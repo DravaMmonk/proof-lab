@@ -10,7 +10,7 @@ import {header,locked} from '../ui/map.js'
 import {mission,preface} from '../ui/mission.js'
 import {shelf,fitTray} from '../ui/tray.js'
 import {tools,controls} from '../ui/toolbar.js'
-import {mobileTop,settled} from './layout.js'
+import {mobileTop,settled,cards,revealAssumption} from './layout.js'
 import {fit,isIn,nodeOf,portName,scopePalette,renderBoard,refresh} from './render.js'
 import {closeAll} from '../ui/dialogs.js'
 import {hideTooltip} from '../ui/tooltip.js'
@@ -68,12 +68,16 @@ function go(i,keep=false,requested){
   save()
 }
 function edit(next,refit=false,chosen=null,priority=chosen){
+  const previousLocals=cards.localEntries
   session.undo.push(session.board)
   if(session.undo.length>100)session.undo.shift()
   session.redo=[];session.board=next;workspace.sel=chosen;workspace.port=null;session.checked=false;stopRun();toast('')
   if(!render(false,refit,priority)){
     session.board=session.undo.pop();render();toast('画布空间不足，请先整理元件。');return
   }
+  const revealed=cards.localEntries.filter(([id])=>!previousLocals.some(([key])=>key===id))
+  for(const [id] of revealed)revealAssumption(id)
+  if(revealed.length)refresh()
   save()
 }
 function history(back){

@@ -1,4 +1,4 @@
-import {desktopTrayLayout,trayLayout,separateCards} from './flow.js'
+import {freePosition,desktopTrayLayout,trayLayout,separateCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
@@ -61,6 +61,47 @@ function settleBoard(priority){
     }
   }
   return true
+}
+// Resolve the visible rectangle after wiring has removed the port picker.
+export function revealAssumption(id){
+  const el=$('node-'+id),w=el.offsetWidth,h=el.offsetHeight
+  const board=$('board').getBoundingClientRect(),world=$('world').getBoundingClientRect()
+  const {z}=workspace.camera,[x,y]=position(id)
+  const upper=$('tools').querySelector('.board-zoom').getBoundingClientRect().bottom
+  const side=boundX(4800,w)
+  const left=Math.max(-side,Math.ceil((board.left-world.left)/z+w/2+8))
+  const right=Math.min(side,Math.floor((board.right-world.left)/z-w/2-14))
+  const top=Math.max(boundY(-4800,h),Math.ceil((upper-world.top)/z+h/2+22))
+  const bottom=Math.floor((lowerPanelsTop()-world.top)/z-h/2-18)
+  const occupied=[]
+  for(const [key,[u,v]] of settled){
+    if(key===id)continue
+    const node=$('node-'+key)
+    occupied.push({x:u,y:v,w:node.offsetWidth,h:node.offsetHeight})
+  }
+  const obstacles=[...occupied]
+  for(const panel of [$('shelf'),$('term-panel')]){
+    const r=panel.getBoundingClientRect()
+    if(!r.height||r.right<=board.left)continue
+    obstacles.push({x:(r.left+r.width/2-world.left)/z,y:(r.top+r.height/2-world.top)/z,w:r.width/z,h:r.height/z})
+  }
+  const card={id,w,h,x,y,left,right,top,bottom,gapX:workspace.phone?8:28,gapY:workspace.phone?28:18}
+  const visible=freePosition(card,obstacles)
+  // When the viewport is full, find the closest gap just beyond its edge.
+  const point=visible??freePosition({...card,x:clamp(x,left,right),y:clamp(y,top,bottom),
+    left:-side,right:side,top:boundY(-4800,h),bottom:4800},occupied)??[x,y]
+  const [u,v]=point
+  if(u!==x||v!==y){
+    setPosition(id,u,v)
+    settled.set(id,point)
+    el.style.left=u+'px'
+    el.style.top=v+'px'
+  }
+  if(!visible){
+    workspace.camera.x+=(clamp(u,left,right)-u)*z
+    workspace.camera.y+=(clamp(v,top,bottom)-v)*z
+    applyView()
+  }
 }
 // Keep automatically paired cards apart when a formula expands.
 const rowOffsets=new Map()

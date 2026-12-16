@@ -86,8 +86,13 @@ export function separateCards(cards,priority){
   // the board, pack from one edge, keeping the requested drop fixed.
   return placeCards(cards,priority,false)??placeCards(cards,priority,true)
 }
-function placeCards(cards,priority,compact){
-  const fixed=[],result=new Map()
+// A newly revealed assumption must fit without displacing the existing proof.
+export function freePosition(card,occupied){
+  if(card.left>card.right||card.top>card.bottom)return null
+  return placeCards([card],null,false,[...occupied])?.get(card.id)
+}
+function placeCards(cards,priority,compact,fixed=[]){
+  const result=new Map()
   const order=cards.slice().sort((a,b)=>Number(b.id===priority)-Number(a.id===priority))
   for(const card of order){
     const {id,w,h,left,right,bottom}=card
