@@ -150,7 +150,7 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],title=''){
     if(!id)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
     const key=id+'.'+j,p=session.report.ports[key]
     const short=faces[key],text=s+' · '+short
-    return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+boardFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
+    return '<span class="premise '+(p.connected?'filled':'open')+'"><b title="'+boardFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
   const output='<span class="readout" title="'+boardFormula(title,true)+'">'+
