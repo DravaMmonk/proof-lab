@@ -104,7 +104,7 @@ svg.slot-symbol:has(path){width:clamp(20px,1.55em,25px)}
 .game .kit-board .readout:has(.port-symbol){padding-block:4px}
 
 /* The face has its own narrow space. Keep the old mono tracking only in mono mode. */
-:root[data-math-font="qed"] :is(.kit-board .terminal-text,.kit-board .node.is-part .readout,.kit-board .premise b,.formula code,.judgment b,.judgment em,.goal-card code,.intro-example code,.replace-line,.replacement output,.book-entry>summary span,.preface-figure strong,.preface-figure em){
+:root[data-math-font="qed"] :is(.kit-board .terminal-text,.kit-board .node.is-part .readout,.kit-board .premise b,.formula code,.proof-path code,.judgment b,.judgment em,.goal-card code,.intro-example code,.replace-line,.replacement output,.book-entry>summary span,.preface-figure strong,.preface-figure em){
   font-family:"QED Math",var(--mono);
   word-spacing:normal;letter-spacing:normal
 }
