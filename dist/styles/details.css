@@ -82,20 +82,21 @@
   padding:.12em .34em;border-radius:.38em;pointer-events:none;
   -webkit-user-select:none;user-select:none
 }
-:root{--slot-size:clamp(18px,1.45em,24px)}
+:root{--slot-size:clamp(16px,1.2em,21px)}
+.play-desk .kit-board .node.is-part{--slot-size:17px}
+.play-phone .kit-board .node.is-part{--slot-size:16px}
+/* Align the SVG digit's baseline with the surrounding formula. */
 svg.slot-symbol{
-  display:inline-block;vertical-align:middle;pointer-events:none;
-  width:var(--slot-size);height:auto;aspect-ratio:1;
-  fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;
+  display:inline-block;vertical-align:calc(-.25 * var(--slot-size));pointer-events:none;
+  width:var(--slot-size);height:var(--slot-size);
+  fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;
   color:var(--play-ink)
 }
-.predicate-application{
-  display:inline-block;vertical-align:baseline;white-space:nowrap;
-  font:inherit;word-spacing:normal;letter-spacing:normal
-}
-.predicate-index{
-  display:inline-block;vertical-align:baseline;min-width:1.35em;line-height:1.17;margin-right:.1em;
-  border:1.35px solid currentColor;border-radius:.2em;text-align:center
+svg.slot-symbol.predicate-application{width:calc(var(--slot-size) * 41 / 24)}
+span.predicate-application{white-space:nowrap;word-spacing:-.1em;letter-spacing:normal}
+.game .play-phone .kit-board .node.is-part{padding-top:15px;gap:1.5px}
+.game .play-desk .kit-board .node.is-part .readout:has(>svg.slot-symbol:nth-of-type(4)){
+  font-size:.8rem;word-spacing:-.15em
 }
 .slot-symbol[data-slot="1"]{color:#174e81}
 .slot-symbol[data-slot="2"]{color:#83335d}
@@ -106,20 +107,23 @@ svg.slot-symbol{
 [data-theme=night] .slot-symbol[data-slot="3"]{color:#8de2bf}
 [data-theme=night] .slot-symbol[data-slot="4"]{color:#ffd191}
 .slot-symbol text{
-  fill:currentColor;stroke:none;font:750 14px system-ui,sans-serif;
+  fill:currentColor;stroke:none;font:750 15.5px system-ui,sans-serif;
   letter-spacing:0;font-variant-numeric:tabular-nums
 }
 :root[data-math-font="mono"] .slot-symbol text{font-family:var(--mono)}
 .icon-tooltip.type-tip .slot-symbol{color:inherit}
-svg.slot-symbol:has(path){width:clamp(20px,1.55em,25px)}
-.slot-symbol:has(path) text{font-size:13px}
-.slot-symbol[data-compact] text{font-size:10px}
+svg.slot-symbol:has(polygon){
+  width:calc(var(--slot-size) + 2px);height:auto;aspect-ratio:1;
+  vertical-align:calc(-.3 * (var(--slot-size) + 2px))
+}
+.slot-symbol:has(polygon) text{font-size:13px}
+.slot-symbol text[data-compact]{font-size:10px}
 .game .play-phone .port-symbol{padding:.1em .26em}
 .game .play-desk .kit-board .premise b:has(.port-symbol){padding-block:2px}
 .game .play-desk .kit-board .readout:has(.port-symbol){padding-block:4px}
 /* Reserve the same single line for a slot and its resolved type. */
-.game .play-phone .kit-board .premise b{min-height:var(--slot-size);align-content:center}
-.game .play-phone .kit-board .readout{min-height:calc(var(--slot-size) + 4px);align-content:center}
+.game .play-phone .kit-board .premise b{min-height:18px;align-content:center}
+.game .play-phone .kit-board .readout{min-height:22px;align-content:center}
 
 /* The face has its own narrow space. Keep the old mono tracking only in mono mode. */
 :root[data-math-font="qed"] :is(.kit-board .terminal-text,.kit-board .node.is-part .readout,.kit-board .premise b,.formula code,.proof-path code,.judgment b,.judgment em,.goal-card code,.intro-example code,.replace-line,.replacement output,.book-entry>summary span,.preface-figure strong,.preface-figure em){

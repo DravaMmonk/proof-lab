@@ -162,7 +162,8 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0]){
     if(!id)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
     const key=id+'.'+j
     const expanded=kind==='app'&&j===0&&session.report.values[id].rule==='导出矛盾'
-    const short=expanded?view.full(negationArrow(session.report.ports[key].type)):inputLabel(session.report,key,faces[key],view.full),text=s+' · '+short
+    const short=expanded?view.full(negationArrow(session.report.ports[key].type)):faces[key]
+    const text=s+' · '+short
     return '<span class="premise"><b>'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   preview=compact(preview)
@@ -185,6 +186,7 @@ function renderBoard(priority){
   view=notation(session.task,session.report)
   terms=session.lesson.features.named?termIndex(session.task,session.board,session.report,view.full):null
   faces=socketLabels(session.report,expected,view.full)
+  for(const key of Object.keys(expected))faces[key]=inputLabel(session.report,key,faces[key],view.full)
   labels=componentLabels(session.board.nodes,session.task)
   cards.layoutNodes=session.board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
   cards.localEntries=Object.entries(session.report.locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(session.board.links).includes(key))

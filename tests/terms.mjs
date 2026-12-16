@@ -31,19 +31,27 @@ for(const [kind,def] of Object.entries(parts)){
   const symbols=portSymbols(kind)
   assert.equal(symbols.length,def[3].length+1,kind)
   for(const symbol of symbols){
-    assert(!/[○一-龥]|\b[APQh]\b/u.test(symbol),symbol)
-    if(symbol.includes('?'))assert.equal(kind,'witness')
+    assert(!/[?一-龥]|\b[APQh]\b/u.test(symbol),symbol)
   }
 }
 assert.deepEqual(portSymbols('bind'),['□1 → □2','□2'])
 assert.deepEqual(portSymbols('app'),['□2','□1 → □2','□1'])
 assert.deepEqual(portSymbols('pair'),['◇1 ∧ ◇2','◇1','◇2'])
-assert.deepEqual(portSymbols('trans'),['x = z','x = y','y = z'])
-assert.deepEqual(portSymbols('congr'),['f x = f y','f','x = y'])
-assert.deepEqual(portSymbols('refl'),['x = x','x'])
+assert.deepEqual(portSymbols('trans'),['○1 = ○3','○1 = ○2','○2 = ○3'])
+assert.deepEqual(portSymbols('congr'),['f ○1 = f ○2','f','○1 = ○2'])
+assert.deepEqual(portSymbols('refl'),['○1 = ○1','○1'])
+function reflexivityLabels(links){
+  const task=lessons.find(l=>l.id==='04-03').cases[0]
+  const report=assess({nodes:[{id:'p0',kind:'bind'},{id:'p1',kind:'refl'}],links:{'t0.0':'p0',...links}},task)
+  const labels=socketLabels(report)
+  return [inputLabel(report,'p1.0',labels['p1.0']),labels.p1]
+}
+assert.deepEqual(reflexivityLabels({}),['○1','○1 = ○1'])
+assert.deepEqual(reflexivityLabels({'p1.0':'l0'}),['x : Nat','x = x'])
+assert.deepEqual(reflexivityLabels({'p0.0':'p1'}),['x : Nat','x = x'])
 assert.equal(slotFormula('A₁ → A₂'),'A₁ → A₂')
 assert.equal(slotFormula('□1 → □2').match(/<svg /g).length,2)
-for(const [shape,role] of [['□','类型'],['◇','命题']]){
+for(const [shape,role] of [['□','类型'],['◇','命题'],['○','项']]){
   const html=slotFormula(shape+'2')
   assert(html.includes('aria-label="'+role+' 2"')&&html.includes('>2</text>'))
 }
@@ -75,7 +83,7 @@ const chain=partial('2-4',['app','app'],{'p1.1':'p0'})
 assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
 assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
 const trans=partial('5-5',['trans'],{'p0.0':'s0'})
-assert.deepEqual([trans['p0.1'],trans.p0],['y = z','x = z'])
+assert.deepEqual([trans['p0.1'],trans.p0],['y = ○3','x = ○3'])
 
 const apps={nodes:[{id:'p0',kind:'app'},{id:'p1',kind:'app'}],links:{}}
 const task=identity.cases[0]
@@ -96,34 +104,40 @@ const detail=(v,type,port)=>portDetail(v,type,port,notationForOrder.full,slotInd
 assert.equal(detail(proof.values.l1,'A'),'x : A')
 assert.equal(detail(proof.values.s0,proof.values.s0.type),'h : ∀ x : A, ∀ y : A, P x')
 assert.equal(detail(null,'Nat'),'? : Nat')
+assert.equal(portDetail(null,'Nat',{name:'?x₁'},w=>w,slotIndex(),'○1 : Nat').text,'○1 : Nat')
 assert.equal(detail(null,'A',{name:'x₂',connected:false}),'x : A')
 assert.equal(detail({term:'hn'},'P → False'),'hn : ¬P ≡ P → ⊥')
 const witnesses=notation(lessons.find(l=>l.id==='04-02').cases[0])
 assert.equal(witnesses.full('P m ∧ P n'),'P a ∧ P b')
 assert.equal(compact(witnesses.full('∃ n : Nat, P n')),'∃x → P x')
 assert.equal(compact('¬(∃ x : A, P x)'),'¬(∃x → P x)')
-assert.deepEqual(portSymbols('witness'),['∃x → [□1 x]','?','[□1 ?]'])
-assert.match(slotFormula('[□1 x]'),/predicate-application.*predicate-index.*>1<\/span>\(x\)<\/span>/)
-assert.equal(slotFormula('[□1 x]',true),'待定谓词 1(x)')
+assert.deepEqual(portSymbols('witness'),['∃x → [□1 x]','○1','[□1 ○1]'])
+assert.match(slotFormula('[□1 x]'),/predicate-application.*<path.*<\/svg> x<\/span>/)
+assert.equal(slotFormula('[□1 x]',true),'待定谓词 1 作用于 x')
 assert.equal(slotFormula('P x ∧ R x y'),'P x ∧ R x y')
 assert.equal(slotFormula('P ?'),'P ?')
-assert.match(slotFormula(portSymbols('induction')[2]),/\(x\)<\/span> → .*\(x\+1\)<\/span>$/)
+assert.match(slotFormula(portSymbols('induction')[2]),/ x<\/span> → .*\(x\+1\)<\/span>$/)
 const existential=lessons.find(l=>l.id==='04-02').cases[0]
 function witnessInputs(links){
   const report=assess({nodes:[{id:'p0',kind:'witness'}],links},existential)
   const labels=socketLabels(report,report.ports,witnesses.full)
   return ['p0.0','p0.1'].map(key=>inputLabel(report,key,labels[key],witnesses.full))
 }
-assert.deepEqual(witnessInputs({}),['?','[□1 ?]'])
-assert.match(slotFormula('[□1 ?]'),/\(\?\)<\/span>$/)
+assert.deepEqual(witnessInputs({}),['○1','[□1 ○1]'])
+const joined=slotFormula('[□1 ○1]')
+assert.equal(joined.match(/<svg /g).length,1)
+assert.match(joined,/<path .*<circle /s)
+assert.equal(joined.match(/<path d="([^"]+)/)[1]+' Z',slotFormula('□1').match(/<path d="([^"]+)/)[1])
+assert.equal(slotFormula('[□1 ○1]',true),'待定谓词 1 作用于 待定项 1')
+assert.doesNotMatch(slotFormula('[□1 a]'),/<circle/)
 assert.deepEqual(witnessInputs({'p0.0':'s0'}),['a : Nat','[□1 a]'])
-assert.deepEqual(witnessInputs({'t0.0':'p0'}),['? : Nat','P ?'])
+assert.deepEqual(witnessInputs({'t0.0':'p0'}),['○1 : Nat','P ○1'])
 assert.deepEqual(witnessInputs({'t0.0':'p0','p0.0':'s0'}),['a : Nat','P a'])
 assert.deepEqual(witnessInputs({'t0.0':'p0','p0.1':'s2'}),['b : Nat','P b'])
 const objects=notation(lessons.find(l=>l.id==='05-congr').cases[0])
 const universal=lessons.find(l=>l.id==='04-01').cases[0]
 const applyAll=assess({...wrong,links:{'p0.0':'s0'}},universal)
-assert.equal(inputLabel(applyAll,'p0.1',applyAll.ports['p0.1'].type),'? : Nat')
+assert.equal(inputLabel(applyAll,'p0.1',applyAll.ports['p0.1'].type),'○1 : Nat')
 assert.equal(inputLabel(expected,'p0.1','A'),'A')
 assert.equal(inputLabel(expected,'t0.0','B'),'B')
 assert.equal(inputLabel(proof,'p2.1','A',notationForOrder.full),'y : A')
@@ -163,11 +177,7 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
     const labels=socketLabels(r)
     for(const [key,v] of Object.entries({...r.values,...r.ports})){
       assert(labels[key],level.id+' '+key)
-      if(labels[key].includes('?')){
-        const [id,index]=key.split('.')
-        assert.equal(r.ir.nodes.find(n=>n.id===id)?.op,'witness')
-        assert.equal(labels[key],portSymbols('witness')[1+Number(index)])
-      }
+      assert(!labels[key].includes('?'),level.id+' '+key+' '+labels[key])
       if(board===ref&&!v.type.includes('?'))assert.equal(labels[key],displayType(v.type),level.id+' '+key)
     }
     if(level.number==='3-3'&&lesson===level.tasks[0]&&task===lesson.cases[0]&&board===lesson.start){

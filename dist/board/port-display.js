@@ -18,18 +18,18 @@ export function matchingPorts(board,task,selected,candidates){
 // Output first, then inputs in socket order. IDs are local to a component.
 // Repeated IDs of the same shape share a constraint, not necessarily a wire.
 const fn='□1 → □2',rule='◇1 → ◇2',both='◇1 ∧ ◇2',either='◇1 ∨ ◇2'
-const eq='x = y',le='x ≤ y',allNat='∀x → [□1 x]'
+const eq='○1 = ○2',le='○1 ≤ ○2',allNat='∀x → [□1 x]'
 const signatures={
   app:['□2',fn,'□1'],bind:[fn,'□2'],twice:['□1 → □1','□1 → □1'],
   pair:[both,'◇1','◇2'],left:['◇1',both],right:['◇2',both],andSwap:['◇2 ∧ ◇1',both],
   split:['◇3',both,'◇1 → ◇2 → ◇3'],inl:[either,'◇1'],inr:[either,'◇2'],
   either:['◇1 ∨ ◇2 → ◇3','◇1 → ◇3','◇2 → ◇3'],absurd:['◇1','⊥'],em:['◇1 ∨ ¬◇1'],
   contra:['¬◇1',rule,'¬◇2'],dne:['◇1','¬¬◇1'],
-  witness:['∃x → [□1 x]','?','[□1 ?]'],unpack:['◇2','∃x → [□1 x]','∀x → [□1 x] → ◇2'],
-  refl:['x = x','x'],symm:['y = x',eq],trans:['x = z',eq,'y = z'],
-  congr:['f x = f y','f',eq],subst:['◇2',eq,'◇1'],
-  addEq:['x + z = y + w',eq,'z = w'],mulEq:['x × z = y × w',eq,'z = w'],
-  succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['x ≤ z',le,'y ≤ z'],leAnti:[eq,le,'y ≤ x'],
+  witness:['∃x → [□1 x]','○1','[□1 ○1]'],unpack:['◇2','∃x → [□1 x]','∀x → [□1 x] → ◇2'],
+  refl:['○1 = ○1','○1'],symm:['○2 = ○1',eq],trans:['○1 = ○3',eq,'○2 = ○3'],
+  congr:['f ○1 = f ○2','f',eq],subst:['◇2',eq,'◇1'],
+  addEq:['○1 + ○3 = ○2 + ○4',eq,'○3 = ○4'],mulEq:['○1 × ○3 = ○2 × ○4',eq,'○3 = ○4'],
+  succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['○1 ≤ ○3',le,'○2 ≤ ○3'],leAnti:[eq,le,'○2 ≤ ○1'],
   choose:['Bool → □1','⊥:□1','⊤:□1'],recur:['ℕ → □1','□1','ℕ → □1 → □1'],
   induction:[allNat,'[□1 0]','[□1 x] → [□1 x+1]'],strong:[allNat,allNat]
 }
@@ -40,7 +40,7 @@ export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
 function requirement(text,symbol){
   text=displayType(text)
   if(!text.includes('?'))return text
-  const slots=symbol?.match(/[□◇]\d+|\b[fxyzw]\b/gu)??[]
+  const slots=symbol?.match(/[□◇○]\d+|\bf\b/gu)??[]
   const atom=/\?[APBxfh][₀-₉]+|[\p{L}\p{N}_.]+/gu
   const tokens=text.match(atom)??[]
   const ids=new Map(),resolve=slotIndex()
@@ -58,22 +58,24 @@ function requirement(text,symbol){
 export function inputLabel(report,key,text,rename=name=>name){
   const [id,index]=key.split('.')
   const port=report.ports[key]
-  const witness=report.ir.nodes.find(n=>n.id===id)?.op==='witness'
-  if(witness&&index==='1'){
-    if(port.type.includes('?x'))return rename(displayType(port.type)).replace(/\?x[₀-₉]+/gu,'?')
+  const op=report.ir.nodes.find(n=>n.id===id)?.op
+  if(op==='witness'&&index==='1'){
+    if(port.type.includes('?x'))return rename(displayType(port.type)).replace(/\?x[₀-₉]+/gu,'○1')
     return text
   }
   const instantiate=index==='1'&&report.values[id]?.rule==='代入特例'
-  if(!instantiate&&!(witness&&index==='0'&&text!=='?'))return text
-  const resolved=port.filled||witness&&!port.name.startsWith('?')
-  const term=resolved&&rename(displayType(port.type))===text?rename(port.name):'?'
+  const item=(op==='witness'||op==='refl')&&index==='0'
+  if(!instantiate&&(!item||text==='○1'))return text
+  const resolved=port.filled||item&&!port.name.startsWith('?')
+  const term=resolved&&rename(displayType(port.type))===text?rename(port.name):'○1'
   return term+' : '+text
 }
 export function portDetail(value,type,port,rename,slots,face){
   const inferred=port&&!port.connected&&!port.name.startsWith('?')&&port.name
-  const term=value&&!value.msg&&value.term||inferred||'?'
+  const item=port&&face?.match(/^(○\d+)(?: : |$)/u)?.[1]
+  const term=value&&!value.msg&&value.term||inferred||item||'?'
   const arrow=negationArrow(type)
-  const fullType=type.includes('?')&&/[□◇]/.test(face)?face:rename(displayType(type))
+  const fullType=type.includes('?')&&!item&&/[□◇○]/.test(face)?face:rename(displayType(type))
   const text=rename(term)+' : '+fullType+(arrow?' ≡ '+rename(arrow):'')
   return {text:slots(text),negation:!!arrow}
 }
@@ -87,7 +89,8 @@ export function socketLabels(report,expected=report.ports,rename=text=>text){
   const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
     const [output,...inputs]=portSymbols(op)
-    const fresh=!sources.has(id)&&!args.some(Boolean)
+    const unresolvedItem=op==='refl'&&expected[id+'.0'].name.startsWith('?')
+    const fresh=unresolvedItem||(!sources.has(id)&&!args.some(Boolean))
     labels[id]=fresh?output:requirement(rename(report.values[id].type),output)
     args.forEach((_,i)=>{
       const key=id+'.'+i
