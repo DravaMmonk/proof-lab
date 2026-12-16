@@ -45,6 +45,17 @@ export function portDisplay(report,names){
   return display
 }
 
+// Keep connected faces identical to their source. For an empty socket prefer
+// a concrete requirement, then a short role with the inferred type.
+export function inputLabel(role,port,face){
+  if(port.connected)return face
+  if(!face.includes('?'))return face.length<=12?face:role
+  const type=port.type
+  if(type.includes('?')||role.length>=4||role==='自然数')return role
+  if(type.length<=3)return role+' '+type
+  return type.length<=9?type:role
+}
+
 // Diagnose only the component that introduced a conflict. An incomplete
 // proof or a failing behavioural example is not a malformed input.
 export function invalidInputs(board,report,probe){

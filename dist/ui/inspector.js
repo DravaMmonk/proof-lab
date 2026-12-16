@@ -49,9 +49,9 @@ function detail(k){
     local?.role==='arbitrary'?'任取一个 '+local.type+' 类型的对象。论证必须适用于这个类型的每一个对象。':
     v.rule==='应用条件'?'前提成立时，可以使用条件句得到结论。这与函数应用共用一个元件。':
     v.rule==='代入特例'?'把一个具体对象代入已知的全称命题，得到关于它的结论。':d[4]
-  const premises=session.lesson.features.named?d[3].map((_,i)=>{
+  const premises=session.lesson.features.named?d[3].map((role,i)=>{
     const p=session.report.ports[workspace.sel+'.'+i]
-    return '<p>'+(p.filled?'已有':'待满足')+' <code>'+pendingFormula(session.lesson.features.backward?p.name+' : '+p.type:p.type)+'</code></p>'
+    return '<p>'+esc(role)+' · '+(p.filled?'已有':'待满足')+' <code>'+pendingFormula(session.lesson.features.backward?p.name+' : '+p.type:p.type)+'</code></p>'
   }).join(''):''
   dialog(esc(labels.get(workspace.sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+pendingFormula(reading)+'</p>'+
     origin(k)+premises+(v&&!v.msg?'<pre>'+pendingFormula(v.term+' : '+v.type)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))

@@ -1,5 +1,5 @@
 import {scopeColors} from './scope-colors.js'
-import {portDisplay,invalidInputs} from './port-display.js'
+import {portDisplay,inputLabel,invalidInputs} from './port-display.js'
 import {termIndex} from './term-index.js'
 import {obligations} from '../ui/notebook.js'
 import {component,parts} from '../core/components.js'
@@ -145,8 +145,8 @@ function gateFace(d,name,id,preview,bad=false,title=''){
     '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
   function premise(s,j){
     if(!id||!session.lesson.features.named)return '<span>'+esc(s)+portAt(j,s)+'</span>'
-    const p=session.report.ports[id+'.'+j]
-    const short=faces[id+'.'+j],text=terms.names[id+'.'+j]+' : '+p.type
+    const key=id+'.'+j,p=session.report.ports[key]
+    const short=inputLabel(s,p,faces[key]),text=s+' · '+terms.names[key]+' : '+p.type
     return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+pendingFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview||'?'

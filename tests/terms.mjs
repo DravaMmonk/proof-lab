@@ -1,5 +1,5 @@
 import {lessons} from './helpers/course.mjs'
-import {portDisplay} from '../dist/board/port-display.js'
+import {portDisplay,inputLabel} from '../dist/board/port-display.js'
 import assert from 'node:assert/strict'
 import {assess} from '../dist/core/proof.js'
 import {termIndex} from '../dist/board/term-index.js'
@@ -12,6 +12,18 @@ assert.equal(pendingFormula('?₁₂ : ?'),'?₁₂ : ?')
 assert.equal(pendingFormula('?'),'?')
 assert.equal(pendingFormula('?₁ : ?A₂',true),'?₁ : 待定 A₂')
 assert.equal(pendingFormula('P < Q?'),'P &lt; Q?')
+
+const open=(role,type,face='?h₁')=>inputLabel(role,{type,connected:false},face)
+assert.equal(open('函数体','?B₁'),'函数体')
+assert.equal(open('函数体','A'),'函数体 A')
+assert.equal(open('函数','?A₁ → ?B₁','?f₁'),'函数')
+assert.equal(open('参数','Nat','?x₁'),'参数 Nat')
+assert.equal(open('左证据','P ∧ Q','P ∧ Q'),'P ∧ Q')
+assert.equal(open('见证','Nat','n'),'n')
+assert.equal(open('假值分支','Bool'),'假值分支')
+assert.equal(open('真值分支','Bool'),'真值分支')
+assert.equal(open('归纳步骤','∀ n : Nat, P n → P (n + 1)','∀ n : Nat, P n → P (n + 1)'),'归纳步骤')
+assert.equal(inputLabel('函数体',{connected:true,type:'A'},'x'),'x')
 
 const levels=lessons.filter(l=>l.features.named)
 assert.equal(levels[0].id,'02-01')
