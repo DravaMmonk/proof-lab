@@ -18,20 +18,20 @@ export function matchingPorts(board,task,selected,candidates){
 // Output first, then inputs in socket order. IDs are local to a component.
 // Repeated IDs of the same shape share a constraint, not necessarily a wire.
 const fn='□1 → □2',rule='◇1 → ◇2',both='◇1 ∧ ◇2',either='◇1 ∨ ◇2'
-const eq='x = y',le='x ≤ y',allNat='∀x → ◇1'
+const eq='x = y',le='x ≤ y',allNat='∀x → [□1 x]'
 const signatures={
   app:['□2',fn,'□1'],bind:[fn,'□2'],twice:['□1 → □1','□1 → □1'],
   pair:[both,'◇1','◇2'],left:['◇1',both],right:['◇2',both],andSwap:['◇2 ∧ ◇1',both],
   split:['◇3',both,'◇1 → ◇2 → ◇3'],inl:[either,'◇1'],inr:[either,'◇2'],
   either:['◇1 ∨ ◇2 → ◇3','◇1 → ◇3','◇2 → ◇3'],absurd:['◇1','⊥'],em:['◇1 ∨ ¬◇1'],
   contra:['¬◇1',rule,'¬◇2'],dne:['◇1','¬¬◇1'],
-  witness:['∃x → ◇1','x','◇1'],unpack:['◇2','∃x → ◇1','∀x → ◇1 → ◇2'],
+  witness:['∃x → [□1 x]','x','[□1 x]'],unpack:['◇2','∃x → [□1 x]','∀x → [□1 x] → ◇2'],
   refl:['x = x','x'],symm:['y = x',eq],trans:['x = z',eq,'y = z'],
   congr:['f x = f y','f',eq],subst:['◇2',eq,'◇1'],
   addEq:['x + z = y + w',eq,'z = w'],mulEq:['x × z = y × w',eq,'z = w'],
   succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['x ≤ z',le,'y ≤ z'],leAnti:[eq,le,'y ≤ x'],
   choose:['Bool → □1','⊥:□1','⊤:□1'],recur:['ℕ → □1','□1','ℕ → □1 → □1'],
-  induction:[allNat,'◇1(0)','◇1(x) → ◇1(x+1)'],strong:[allNat,'∀x → ◇1']
+  induction:[allNat,'[□1 0]','[□1 x] → [□1 (x+1)]'],strong:[allNat,allNat]
 }
 export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
 
@@ -54,12 +54,21 @@ function requirement(text,symbol){
   if(symbol&&(shape.length>24||(!shape.includes('¬')&&tokens.every(t=>t.startsWith('?')))))return symbol
   return shape
 }
-// Only universal instantiation asks the player to choose an arbitrary object.
+// A proof of P b can constrain the witness before the object is wired.
 export function inputLabel(report,key,text,rename=name=>name){
   const [id,index]=key.split('.')
-  if(index!=='1'||report.values[id]?.rule!=='代入特例')return text
   const port=report.ports[key]
-  const term=port.filled&&rename(displayType(port.type))===text?rename(port.name):'?'
+  const witness=report.ir.nodes.find(n=>n.id===id)?.op==='witness'
+  if(witness&&index==='1'){
+    const item=report.ports[id+'.0']
+    if(text==='[□1 x]'&&item.filled)return '[□1 '+rename(item.name)+']'
+    if(port.type.includes('?x'))return rename(displayType(port.type)).replace(/\?x[₀-₉]+/gu,'?')
+    return text
+  }
+  const instantiate=index==='1'&&report.values[id]?.rule==='代入特例'
+  if(!instantiate&&!(witness&&index==='0'&&text!=='x'))return text
+  const resolved=port.filled||witness&&!port.name.startsWith('?')
+  const term=resolved&&rename(displayType(port.type))===text?rename(port.name):'?'
   return term+' : '+text
 }
 export function socketLabels(report,expected=report.ports,rename=text=>text){

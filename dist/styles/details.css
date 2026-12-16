@@ -84,6 +84,13 @@ svg.slot-symbol{
   fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;
   color:var(--play-ink)
 }
+.predicate-application{
+  display:inline-block;vertical-align:middle;max-width:100%;overflow-wrap:anywhere;
+  padding:.04em .32em;border:1.35px solid currentColor;border-radius:.42em;
+  background:color-mix(in srgb,var(--play-panel) 48%,transparent);line-height:1.22;
+  word-spacing:normal;letter-spacing:normal
+}
+.predicate-application .slot-symbol{width:1.23em;vertical-align:-.22em;margin-left:-.16em}
 .slot-symbol[data-slot="1"]{color:#174e81}
 .slot-symbol[data-slot="2"]{color:#83335d}
 .slot-symbol[data-slot="3"]{color:#125b49}

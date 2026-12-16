@@ -93,7 +93,22 @@ const witnesses=notation(lessons.find(l=>l.id==='04-02').cases[0])
 assert.equal(witnesses.full('P m ∧ P n'),'P a ∧ P b')
 assert.equal(compact(witnesses.full('∃ n : Nat, P n')),'∃x → P x')
 assert.equal(compact('¬(∃ x : A, P x)'),'¬(∃x → P x)')
-assert.equal(portSymbols('witness')[0],'∃x → ◇1')
+assert.deepEqual(portSymbols('witness'),['∃x → [□1 x]','x','[□1 x]'])
+assert.match(slotFormula('[□1 x]'),/predicate-application.*<rect.*<\/svg> x<\/span>/)
+assert.equal(slotFormula('[□1 x]',true),'待定谓词 1 x')
+assert.equal(slotFormula('P x ∧ R x y'),'P x ∧ R x y')
+assert.equal(slotFormula('P ?'),'P ?')
+assert.equal(slotFormula('[□1 x] → [□1 (x+1)]').match(/predicate-application/g).length,2)
+const existential=lessons.find(l=>l.id==='04-02').cases[0]
+function witnessInputs(links){
+  const report=assess({nodes:[{id:'p0',kind:'witness'}],links},existential)
+  const labels=socketLabels(report,report.ports,witnesses.full)
+  return ['p0.0','p0.1'].map(key=>inputLabel(report,key,labels[key],witnesses.full))
+}
+assert.deepEqual(witnessInputs({}),['x','[□1 x]'])
+assert.deepEqual(witnessInputs({'t0.0':'p0'}),['? : Nat','P ?'])
+assert.deepEqual(witnessInputs({'t0.0':'p0','p0.0':'s0'}),['a : Nat','P a'])
+assert.deepEqual(witnessInputs({'t0.0':'p0','p0.1':'s2'}),['b : Nat','P b'])
 const objects=notation(lessons.find(l=>l.id==='05-congr').cases[0])
 const universal=lessons.find(l=>l.id==='04-01').cases[0]
 const applyAll=assess({...wrong,links:{'p0.0':'s0'}},universal)
