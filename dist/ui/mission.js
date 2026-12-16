@@ -5,7 +5,7 @@ import {icon,picture,partArt} from '../assets/art.js'
 import {$,esc,pendingFormula,clamp,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,session,taskLabel} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
-import {badge} from './map.js'
+import {badge,levelTitle} from './map.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 
 const restriction=()=>session.lesson.restriction?'<span class="restriction">'+esc(session.lesson.restriction)+'</span>':''
@@ -26,7 +26,7 @@ function mission(){
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
   const formula=session.task.goals.length===1?'⊢ '+session.task.goals[0]:session.task.goals.join('、')
   $('mission').classList.toggle('shut',workspace.phone&&workspace.closed)
-  $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+esc(session.lesson.name)+'</h1></div>'+
+  $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     '<div class="brief-text">'+taskSwitcher()+
     '<p class="objective">'+esc(session.lesson.task)+restriction()+'</p>'+
     (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+

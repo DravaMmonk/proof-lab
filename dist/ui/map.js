@@ -12,9 +12,9 @@ const star='<span class="level-star" aria-hidden="true">★</span>'
 const circle='<i class="route-circle" aria-hidden="true"></i>'
 function badge(i,done=false){
   const style=(lessons[i].optional?' challenge':'')+(done?' done':'')
-  return '<span class="brief-id'+style+'">'+(done?icon('check',15):'')+number(i)+(lessons[i].optional?star:'')+'</span>'
+  return '<span class="brief-id'+style+'">'+(done?icon('check',15):'')+number(i)+'</span>'
 }
-const mapBadge=i=>'<span class="map-number"><span class="brief-id">'+number(i)+'</span>'+(lessons[i].optional?star:'')+'</span>'
+const levelTitle=lesson=>esc(lesson.name)+(lesson.optional?'&#8239;'+star:'')
 // The outer button keeps the same hit area and keyboard order for both shapes.
 const challengeShape='<svg class="stop-star" aria-hidden="true" viewBox="0 0 44 44">'+
   '<path d="M20 4.6Q22 .6 24 4.6L29.2 14L39.7 16Q43 16.6 40.6 19.2L33.1 27L34.5 37.4Q35 40.8 31.8 39.3L22 34.8L12.2 39.3Q9 40.8 9.5 37.4L10.9 27L3.4 19.2Q1 16.6 4.3 16L14.8 14Z"/></svg>'
@@ -46,7 +46,7 @@ function header(){
   const start=Math.max(chapter.start,Math.min(session.at-3,chapter.start+chapter.count-7))
   const title=workspace.phone?session.lesson.name:'证明完毕'
   $('header').innerHTML=btn('map',workspace.phone?'关卡地图 · '+levelName(session.at):'证明完毕 · 关卡地图',null,'course-switch'+(title.length>7?' long-title':''),'aria-haspopup="dialog"',
-    logo+(workspace.phone?badge(session.at,data.done.includes(session.at)):'')+'<strong>'+esc(title)+'</strong>'+icon('down',16))+
+    logo+(workspace.phone?badge(session.at,data.done.includes(session.at)):'')+'<strong>'+(workspace.phone?levelTitle(session.lesson):esc(title))+'</strong>'+icon('down',16))+
     (workspace.phone?'':'<nav class="play-stops" aria-label="关卡导航">'+adjacentStops(-1)+
       '<span class="chapter-stops">'+Array.from({length:Math.min(7,chapter.count)},(_,j)=>levelStop(start+j,chapter)).join('')+'</span>'+
       adjacentStops(1)+'</nav>')+
@@ -101,7 +101,7 @@ function mapRows(j,expanded){
   return '<details class="chapter" '+(expanded?'open':'')+'><summary><span class="ordinal">'+chapters[j].id+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
     lessons.slice(start,start+count).map((l,k)=>{
       const i=start+k
-      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),mapBadge(i)+'<span>'+esc(l.name)+'</span>'+taskMarks(l,i))
+      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
 }
 function showMap(full=false){
@@ -123,4 +123,4 @@ function locked(i){
     actionBar(textBtn('close','返回'),primary('continue','继续挑战')))
 }
 
-export {star,circle,badge,art,header,fitHeader,showMap,locked}
+export {levelTitle,circle,badge,art,header,fitHeader,showMap,locked}

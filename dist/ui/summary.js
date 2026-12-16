@@ -4,7 +4,7 @@ import {icon} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
 import {esc,textBtn,code} from './dom.js'
 import {lessons,number,data,taskLabel,hasNextTask,session,unlocked} from '../course/session.js'
-import {star} from './map.js'
+import {levelTitle} from './map.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 
 function pathPanel(res,preview=false){
@@ -43,7 +43,7 @@ function summary(){
   const kind=summaryKind(session.lesson,session.report)
   const heading={subgoals:'子目标推导',construction:'构造过程',proof:'证明过程'}[kind]
   const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':session.lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':'验证通过'
-  dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+(session.lesson.optional?star:'')+'　'+esc(session.lesson.name)+'</h3>'+
+  dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+'　'+levelTitle(session.lesson)+'</h3>'+
     (session.lesson.outro?'<p>'+esc(session.lesson.outro)+'</p>':'')+'</div>'+
     prize+'<div class="proof-heading"><h3>'+heading+'</h3></div>'+pathPanel(session.report,kind==='proof')+
     actionBar(textBtn('close','留在本关'),summaryAdvance()),'success bottom-sheet')
