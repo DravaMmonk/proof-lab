@@ -66,16 +66,19 @@ function fitHeader(){
   const bar=$('header'),title=bar.querySelector('.course-switch'),tools=bar.querySelector('.head-tools')
   if(!tools||!bar.clientWidth)return
   if(!workspace.phone){
-    // Prioritize the full current chapter over neighboring previews and labels.
-    const route=bar.querySelector('.play-stops')
-    route.classList.remove('chapter-only','compact')
+    // Keep both chapter shortcuts ahead of tool labels when space is tight.
+    const route=bar.querySelector('.play-stops'),brand=title.querySelector('strong')
+    brand.hidden=false
+    route.classList.remove('chapter-only','compact','nearest')
     const labels=all('button span',tools)
     for(const label of labels)label.hidden=false
     const right=bar.getBoundingClientRect().right-parseFloat(getComputedStyle(bar).paddingRight)
     const crowded=()=>tools.getBoundingClientRect().right>right+.5
-    if(crowded())route.classList.add('chapter-only')
-    if(crowded())route.classList.add('compact')
     while(labels.length&&crowded())labels.pop().hidden=true
+    if(crowded())route.classList.add('compact')
+    if(crowded())route.classList.add('nearest')
+    if(crowded())brand.hidden=true
+    if(crowded())route.classList.add('chapter-only')
     return
   }
   const extras=all('button:not([data-do=settings])',tools)
