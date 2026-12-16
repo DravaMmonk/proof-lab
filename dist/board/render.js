@@ -6,7 +6,7 @@ import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
 import {assess} from '../core/proof.js'
 import {icon,termArt,partArt} from '../assets/art.js'
-import {$,all,esc,pendingFormula,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
+import {$,all,esc,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {measure,mobileTop,inputRows,overlayHeight,settled,settleBoard,rowOffsets,cards,spaceRows,spaceTerminals,position,applyView,deskSpace} from './layout.js'
@@ -47,10 +47,13 @@ const isIn=k=>k.includes('.')
 const nodeOf=k=>k.split('.')[0]
 const portEl=k=>$('port-'+k)
 const portName=k=>portEl(k)?.getAttribute('aria-label')
+function boardFormula(value,plain=false){
+  return slotFormula(terms?terms.slots(value):value,plain)
+}
 function socket(k,title,i=0,n=1){
   const input=isIn(k)
   const pos=(i+.5)/n*100
-  return '<button class="port '+(input?'in':'out')+'" aria-label="'+esc(title)+'" data-port="'+k+'" id="port-'+k+'" style="--offset:'+pos+'%" title="'+pendingFormula(title,true)+'"></button>'
+  return '<button class="port '+(input?'in':'out')+'" data-label="'+esc(title)+'" aria-label="'+boardFormula(title,true)+'" data-port="'+k+'" id="port-'+k+'" style="--offset:'+pos+'%" title="'+boardFormula(title,true)+'"></button>'
 }
 function tile(id,html,attr='',cls=''){
   const [x,y]=position(id)
@@ -68,7 +71,7 @@ function paintTerms(){
   pane.setAttribute('aria-label',workspace.phone?'类型速查':'类型检查')
   const top=(pane.querySelector('.term-list')||pane).scrollTop
   const rows=!pane.hidden?terms.rows.map((r,i)=>
-    '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+pendingFormula(r.full+' : '+r.type,true)+'"><b>'+pendingFormula(r.term)+'</b><span>:</span><span>'+pendingFormula(r.type)+'</span></button>'
+    '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+boardFormula(r.full+' : '+r.type,true)+'"><b>'+boardFormula(r.term)+'</b><span>:</span><span>'+boardFormula(r.type)+'</span></button>'
   ).join(''):''
   const count=!pane.hidden&&session.lesson.features.backward&&!session.report.pass?obligations(session.report).length:0
   const goals=count?textBtn('obligations','待证 '+count,'wire','goal-list-btn'):''
@@ -148,10 +151,10 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],bad=false,title=''){
     if(!id||!terms)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
     const key=id+'.'+j,p=session.report.ports[key]
     const short=faces[key],text=s+' · '+terms.names[key]+' : '+p.type
-    return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+pendingFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
+    return '<span class="premise '+(p.filled?'filled':'open')+'"><b title="'+boardFormula(text,true)+'">'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
-  const output='<span class="readout '+(bad?'bad':'')+'" title="'+pendingFormula(title,true)+'">'+
+  const output='<span class="readout '+(bad?'bad':'')+'" title="'+boardFormula(title,true)+'">'+
     portFormula(display)+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
@@ -290,8 +293,8 @@ function refresh(){
   const node=session.board.nodes.find(n=>n.id===workspace.sel)
   if(!node||workspace.moveTarget!==workspace.sel)workspace.moveTarget=null
   $('board').classList.toggle('placing',!!workspace.moveTarget)
-  $('selection').innerHTML=workspace.port?'<div class="choice"><span>'+pendingFormula(portName(workspace.port))+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>':
+  $('selection').innerHTML=workspace.port?'<div class="choice"><span>'+boardFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>':
     node?'<div class="choice inspect-choice">'+textBtn('inspect','详情','info','')+'</div><div class="choice"><b>'+esc(labels.get(workspace.sel))+'</b>'+(node.kind==='subst'&&(session.report.values[workspace.sel].sites?.count>1||node.positions)?textBtn('positions','替换位置','replace',''):'')+textBtn('move','移动','move','','aria-pressed="'+!!workspace.moveTarget+'"')+(session.lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>':''
 }
 
-export {fit,isIn,nodeOf,portName,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,renderBoard,point,draw,refresh}
+export {fit,isIn,nodeOf,portName,boardFormula,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,renderBoard,point,draw,refresh}

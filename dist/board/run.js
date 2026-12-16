@@ -8,7 +8,7 @@ import {workspace} from './workspace.js'
 import {mission} from '../ui/mission.js'
 import {shelf} from '../ui/tray.js'
 import {position,applyView,deskSpace} from './layout.js'
-import {nodeOf,portFormula,paintTerms,labels,refresh} from './render.js'
+import {nodeOf,boardFormula,paintTerms,labels,refresh} from './render.js'
 import {controls} from '../ui/toolbar.js'
 import {render,stopRun} from './board.js'
 import {dialog} from '../ui/dialogs.js'
@@ -56,10 +56,10 @@ function showObligations(){
     const header=name?name+' · 输入 '+(n+1):'目标 '+(+id.slice(1)+1)
     const context=locals.map(k=>r.values[k].term+' : '+r.values[k].type)
     return '<button class="goal-card" data-do="find-hole:'+i+'"><strong>'+esc(header)+'</strong>'+
-      (context.length?'<small>可用局部条件</small><code>'+portFormula(context.join('，'))+'</code>':'')+
-      '<code class="goal-target">⊢ '+portFormula(type)+'</code></button>'
+      (context.length?'<small>可用局部条件</small><code>'+boardFormula(context.join('，'))+'</code>':'')+
+      '<code class="goal-target">⊢ '+boardFormula(type)+'</code></button>'
   }).join('')
-  dialog('待证目标','<p class="sub">点选目标定位到空端口。问号和斜体字母表示尚未确定的部分。</p>'+html,'reading goal-sheet')
+  dialog('待证目标','<p class="sub">点选目标定位到空端口。图形内标与类型检查中的待定内容对应。</p>'+html,'reading goal-sheet')
 }
 function submit(){
   workspace.closed=false

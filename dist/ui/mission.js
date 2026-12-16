@@ -2,7 +2,7 @@ import {taskStatus,solved} from '../course/progress.js'
 import {parts} from '../core/components.js'
 import {findEntries} from '../course/lessons.js'
 import {icon,picture,partArt} from '../assets/art.js'
-import {$,esc,pendingFormula,slotFormula,clamp,btn,textBtn,code} from './dom.js'
+import {$,esc,slotFormula,clamp,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,session,taskLabel} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {badge,levelTitle} from './map.js'
@@ -42,7 +42,7 @@ function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['wire','接线','先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
     ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
-    ['wire','端口符号',slotFormula('○1 表示项，□1 表示类型，◇1 表示命题。每个元件单独编号，形状和编号都相同的地方要一致。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。')],
+    ['wire','端口符号',slotFormula('○1 表示项，□1 表示类型，◇1 表示命题。每个元件单独编号，形状和编号都相同的地方要一致。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查、待证和详情共用一套编号，方便跨元件追踪。')],
     ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。长按画布上的元件也可查看详情。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。'+(workspace.phone?'用底部按钮切换浮窗，再点一次收起。':'左侧栏显示任务和已解锁的类型检查。拖动底部托盘的顶部把手可以移动托盘，双击把手归位。')],
     ['scroll','查看前言',(workspace.phone?'点任务旁的卷轴':'点右上角的「前言」')+'重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
@@ -61,7 +61,7 @@ function illustration(figure){
   const tiles=figure.items.map(({icon:key,label,description},i)=>{
     const art=Object.hasOwn(parts,key)?partArt(parts[key]):picture(key)
     const link=i?'<em>'+esc(figure.links[i-1])+'</em>':''
-    return link+'<div>'+art+'<strong>'+pendingFormula(label)+'</strong><small>'+esc(description)+'</small></div>'
+    return link+'<div>'+art+'<strong>'+slotFormula(label)+'</strong><small>'+esc(description)+'</small></div>'
   })
   return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(figure.caption)+'</figcaption></figure>'
 }
@@ -77,7 +77,7 @@ function preface(){
     const page=pages[index]
     if(page){
       const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
-      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+pendingFormula(page.formula.replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+pendingFormula(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
+      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+slotFormula(page.formula.replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+slotFormula(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
     }else{
       const heading=session.lesson.config.introHeading
       body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
@@ -130,7 +130,7 @@ function book(){
             const active=session.lesson.id===l.id
             return '<details class="book-entry" '+((searching?total<=4:active)?'open':'')+'><summary>'+
               '<span>'+esc(l.number)+'</span><strong>'+esc(title)+'</strong>'+(active?'<small>本关</small>':'')+icon('down',16)+
-              '</summary>'+code(formula)+'<p>'+pendingFormula(definition)+'</p></details>'
+              '</summary>'+code(formula)+'<p>'+slotFormula(definition)+'</p></details>'
           }).join('')+'</details>'
       }).join('')+'</details>').join('')+
       '<p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>'

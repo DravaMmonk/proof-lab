@@ -1,6 +1,16 @@
 // Display names only. Neither the proof graph nor the Lean printer uses them.
 const sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
 const includesName=(s,n)=>s.split(/[^\p{L}\p{N}_?']+/u).includes(n)
+// Give each solver variable one identity across the board's full formulas.
+// Different prefixes can have the same subscript, even within one shape.
+export function slotIndex(){
+  const ids=new Map(),counts={'○':0,'□':0,'◇':0}
+  return value=>String(value).replace(/\?([APBxfh]?)[₀-₉]+/gu,(key,prefix)=>{
+    const shape=prefix==='P'?'◇':prefix==='A'||prefix==='B'?'□':'○'
+    if(!ids.has(key))ids.set(key,shape+(++counts[shape]))
+    return ids.get(key)
+  })
+}
 export function termIndex(task,board,res){
   const rows=new Map(),names={},aliases=new Map()
   const add=(term,type,port,local=false,full=term)=>{
@@ -56,5 +66,7 @@ export function termIndex(task,board,res){
       for(const k of other.ports)r.ports.add(k)
     for(const g of goals)if(includesName(g.type,r.term))r.ports.add(g.id)
   }
-  return {names,rows:[...rows.values()].sort((a,b)=>Number(a.local)-Number(b.local))}
+  const slots=slotIndex()
+  for(const row of rows.values())slots(row.term+' : '+row.type)
+  return {names,slots,rows:[...rows.values()].sort((a,b)=>Number(a.local)-Number(b.local))}
 }

@@ -97,11 +97,7 @@ svg.slot-symbol{
 :root[data-math-font="mono"] .slot-symbol text{font-family:var(--mono)}
 svg.slot-symbol:has(path){width:clamp(20px,1.55em,25px)}
 .slot-symbol:has(path) text{font-size:13px}
-.pending-symbol{
-  display:inline-block;white-space:nowrap;letter-spacing:normal;
-  font-style:italic;color:var(--play-link);padding-inline:.08em
-}
-.kit-board :is(.premise,.readout) .pending-symbol{font-size:1.18em;font-weight:700}
+.slot-symbol[data-compact] text{font-size:10px}
 .game .play-phone .port-symbol{padding:.1em .26em}
 .game .kit-board .premise b:has(.port-symbol){padding-block:2px}
 .game .kit-board .readout:has(.port-symbol){padding-block:4px}

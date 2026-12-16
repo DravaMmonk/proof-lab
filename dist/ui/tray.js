@@ -4,7 +4,7 @@ import {playableTask,componentLabels} from '../course/lessons.js'
 import {component,parts} from '../core/components.js'
 import {assess,validate} from '../core/proof.js'
 import {icon,partArt} from '../assets/art.js'
-import {$,all,esc,pendingFormula,btn,textBtn,code} from './dom.js'
+import {$,all,esc,slotFormula,btn,textBtn,code} from './dom.js'
 import {lessons,data,session,available,canPlace,hasCatalog} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {restriction} from './mission.js'
@@ -123,7 +123,7 @@ function inspectPart(d,k){
   const panel=d.querySelector('.part-sheet')
   panel.hidden=false
   panel.innerHTML='<header>'+partArt(def)+'<h2>'+esc(def[0])+'</h2>'+btn('close','关闭详情','close','dialog-back')+
-    '</header><div class="part-copy">'+code(def[5])+'<p>'+pendingFormula(partDescription(def))+'</p>'+
+    '</header><div class="part-copy">'+code(def[5])+'<p>'+slotFormula(partDescription(def))+'</p>'+
     origin(k)+(reason?'<p class="part-reason">'+esc(reason)+'</p>':'')+'</div>'
   panel.scrollTop=0
   const tip=d.querySelector('.picker-tip')

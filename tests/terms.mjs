@@ -3,16 +3,17 @@ import {parts} from '../dist/core/components.js'
 import {portDisplay,portSymbols,socketLabels} from '../dist/board/port-display.js'
 import assert from 'node:assert/strict'
 import {assess} from '../dist/core/proof.js'
-import {termIndex} from '../dist/board/term-index.js'
-import {pendingFormula,slotFormula} from '../dist/ui/dom.js'
+import {termIndex,slotIndex} from '../dist/board/term-index.js'
+import {slotFormula} from '../dist/ui/dom.js'
 
-const formula=pendingFormula('?h₁ : ?A₂ → A₂')
-assert.equal(formula.replace(/<[^>]+>/g,''),'h₁ : A₂ → A₂')
-assert.equal(formula.match(/class="pending-symbol"/g).length,2)
-assert.equal(pendingFormula('?₁₂ : ?'),'?₁₂ : ?')
-assert.equal(pendingFormula('?'),'?')
-assert.equal(pendingFormula('?₁ : ?A₂',true),'?₁ : 待定 A₂')
-assert.equal(pendingFormula('P < Q?'),'P &lt; Q?')
+const slots=slotIndex()
+assert.equal(slots('?h₁ : ?A₂ → A₂'),'○1 : □1 → A₂')
+assert.equal(slots('?₁ : ?B₂ → ?A₂'),'○2 : □2 → □1')
+assert.equal(slots('?x₁ = ?f₁ ?h₁'),'○3 = ○4 ○1')
+assert.equal(slots('?P₁ ∨ ?P₁'),'◇1 ∨ ◇1')
+assert.equal(slotFormula(slots('?₁ : ?A₂'),true),'待定项 2 : 待定类型 1')
+assert.equal(slotFormula(slots('P < Q?')),'P &lt; Q?')
+assert.match(slotFormula('○12'),/data-compact/)
 
 for(const [kind,def] of Object.entries(parts)){
   const symbols=portSymbols(kind)
@@ -60,11 +61,12 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
   for(const board of [lesson.start,ref,...Object.keys(ref.links).map(key=>{
     const links={...ref.links};delete links[key];return {...ref,links}
   })]){
-    const r=assess(board,task),{rows,names}=termIndex(task,board,r)
+    const r=assess(board,task),{rows,names,slots}=termIndex(task,board,r)
     assert.equal(new Set(rows.map(row=>row.term+' : '+row.type)).size,rows.length)
     if(count===0)assert(rows.some(row=>row.term==='A'&&row.type==='Type'&&row.ports.has('t0.0')))
     if(count===1)assert(rows.some(row=>row.term==='x'&&row.local&&row.ports.has('p0.0')))
     assert(rows.length)
+    for(const row of rows)assert(!slots(row.term+row.type).includes("?"))
     for(const row of rows)assert(row.term&&row.type&&!row.term.includes('undefined'))
     for(const id of Object.keys(r.ports))assert(names[id])
     for(const [key,source] of Object.entries(board.links))if(!key.startsWith('t'))assert.equal(names[key],names[source])
