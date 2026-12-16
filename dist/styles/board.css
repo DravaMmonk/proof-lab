@@ -19,7 +19,9 @@
 .lit .lead{stroke-width:5.5}
 .ghost{stroke:var(--play-key-top);stroke-width:3;stroke-dasharray:7 6}
 .node{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:12px;cursor:grab;touch-action:none;font-weight:700;line-height:1.38;--wire:var(--w0)}
-.node:hover{z-index:2}
+/* Keep scaled desktop cards on a stable layer while inspecting formulas. */
+.play-desk #pieces .node{transform:translate3d(-50%,-50%,0)}
+.play-desk #pieces [data-type-tip]{text-rendering:geometricPrecision}
 .node.selected,.node.error{outline:3px solid var(--play-key-top);outline-offset:4px}
 .node.error{outline-color:var(--fail)}
 .node[data-io]{padding:19px 19px 18px;min-width:138px;max-width:224px;min-height:78px;--io:#a8670d}
