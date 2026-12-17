@@ -212,6 +212,11 @@ for(const [source,label] of [['l0','y : A'],['l1','x : A']]){
   assert.equal(inputLabel(r,'p2.1','B',view.full),'B')
 }
 assert.equal(notation(example).givenLabel(1,'A'),'A')
+for(const [id,label] of [['05-congr','f : A → B'],['05-chain','f : A → B'],['06-embed','g : B → A'],['09-chain','k : B → C']]){
+  const task=lessons.find(l=>l.id===id).cases[0]
+  assert.equal(notation(task).givenLabel(0,task.given[0].type),label)
+}
+assert.equal(notation({context:'',given:[{term:'f',type:'A → B'}],goals:['foo x = foo y']}).givenLabel(0,'A → B'),'A → B')
 const special=notation(universal)
 assert.equal(special.givenLabel(1,'Nat'),'a : Nat')
 assert.equal(special.givenLabel(2,'Nat'),'b : Nat')

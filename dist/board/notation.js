@@ -104,9 +104,13 @@ export function notation(task,report){
   // object has the same type or a formula refers to the object itself.
   function givenLabel(index,type){
     const given=task.given[index]
-    if(!objectType(given.type))return type
     const other=task.given.filter((_,i)=>i!==index)
     const formulas=[...task.goals,...other.map(g=>g.type)]
+    // Use the exact function symbol players see in the formula.
+    if(!objectType(given.type)){
+      const referenced=given.type.includes('→')&&formulas.some(text=>text.match(identifier)?.includes(given.term))
+      return referenced?full(given.term)+' : '+type:type
+    }
     const named=other.some(g=>g.type===given.type)||formulas.some(text=>
       text.match(identifier)?.includes(given.term)||[...text.matchAll(binder)].some(m=>m[3]===given.type))
     return named?full(given.label||given.term)+' : '+type:type
