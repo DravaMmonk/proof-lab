@@ -167,8 +167,8 @@ svg.slot-symbol:has(polygon){
 .play-desk #term-panel:not([hidden]) {
   display: flex;
   flex-direction: column;
-  flex: 1 1 130px;
-  min-height: 120px;
+  flex: 0 1 auto;
+  min-height: min(100px, 32%);
   border-top: var(--thin);
   padding: 6px calc(var(--gutter) - 7px);
   overflow: hidden;

@@ -27,7 +27,7 @@ function shelf(){
   tray.innerHTML=handle+'<div id="palette" class="assembly-tray-scroll palette">'+items+(workspace.phone?more:'')+'</div>'+(workspace.phone?'':more)
 }
 function trayArea(){
-  const work=$('board').getBoundingClientRect(),run=$('dock').getBoundingClientRect()
+  const work=$('stage').getBoundingClientRect(),run=$('dock').getBoundingClientRect()
   return {w:work.width,h:work.height,top:$('tools').getBoundingClientRect().bottom-work.top+12,
     runLeft:run.left-work.left,runTop:run.top-work.top}
 }

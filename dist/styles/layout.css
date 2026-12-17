@@ -6,12 +6,13 @@
  .judgment,.formula{margin-top:8px;padding:10px 6px}
  .brief-text p{margin-bottom:10px}
 }
-/* The sidebar and canvas occupy separate columns throughout a level. */
+/* Reserve the opening view beside the card, but allow panning below it. */
 .game .level.play-desk {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: clamp(300px, 24vw, 368px) minmax(0, 1fr);
+  --sidebar-width: clamp(300px, 24vw, 368px);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
@@ -19,19 +20,26 @@
 }
 .play-desk #sidebar {
   grid-area: 1 / 1;
+  align-self: start;
+  margin: 14px 0 16px 14px;
+  max-height: calc(100% - 30px);
+  z-index: 6;
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border-right: var(--edge);
+  border: var(--edge);
+  border-radius: 16px;
+  box-shadow: var(--float-shadow);
   background: var(--play-panel);
   --gutter: clamp(14px, 1.25vw, 22px);
 }
-.play-desk > .stage-pane { grid-area: 1 / 2; }
+.play-desk > .stage-pane { grid-area: 1 / 2; overflow: visible; }
+.play-desk #board { left: calc(-1 * var(--sidebar-width)); }
 .play-phone #sidebar { display: contents; }
 /* The task and type list scroll independently on short screens. */
 .play-desk .play-mission {
-  flex: 0 1 auto;
+  flex: none;
   max-height: 56%;
   min-height: 0;
   overflow-y: auto;
@@ -69,7 +77,6 @@
 }
 .play-phone #sidebar-art { display: none; }
 .play-desk #sidebar-art {
-  margin-top: auto;
   position: relative;
   flex: none;
   height: clamp(58px, 10dvh, 94px);
