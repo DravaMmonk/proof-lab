@@ -49,7 +49,10 @@ export function notation(task,report){
     taken.add(alias)
   }
   // Rename only binders introduced by the rule, leaving its conclusion intact.
+  const consumers=new Set([...(report?.ir.goals||[]).map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
+    // Evidence fixes the predicate and witness, not the goal's binder name.
+    if(op==='witness'&&!consumers.has(id))binders.set(id,['○2'])
     if(!['unpack','induction','strong'].includes(op))continue
     const index=op==='strong'?0:1
     const handler=args[index]

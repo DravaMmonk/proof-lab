@@ -62,7 +62,7 @@ function parse(s){
   if(binary)return {op:'pred',left:parse(binary[1]+' '+binary[2]),right:parse(binary[3])}
   const nested=s.match(/^([A-Za-z][.\w]*) (\(.+\))$/)
   if(nested)return {op:'pred',name:nested[1],left:parse(nested[1]),right:parse(nested[2])}
-  const pred=s.match(/^([A-Za-z][.\w]*) ([a-z][.\w]*[₀-₉]*)$/)
+  const pred=s.match(/^([A-Za-z][.\w]*) ([a-z][.\w]*[₀-₉]*|0)$/)
   if(pred)return {op:'pred',name:pred[1],left:parse(pred[1]),right:parse(pred[2])}
   return {op:'atom',text:s}
 }
@@ -359,14 +359,57 @@ function solve(task,conflictsOnly){
     const src=task.goals[i].root
     if(src)constrain(g,output(src),'t'+i)
   })
-  // Quantifiers use the expected family from the connected consumer only.
+  // Objects in predicates and equalities must respect the function domain even when
+  // their declarations live in the implicit context rather than on the canvas.
+  const env=new Map()
+  for(const [,ids,ty] of contextText.matchAll(/\(([^():]+) : ([^()]+)\)/g))
+    for(const id of ids.split(' '))env.set(id,parse(ty))
+  for(const v of Object.values(values))env.set(v.term,v.ty)
+  function termType(t){
+    t=deref(t)
+    if(t.op==='atom')return env.get(t.text)
+    if(['+','-','*','/','%','^'].includes(t.op))return termType(t.left)||termType(t.right)
+    if(t.op==='pred'){
+      const f=termType(t.left)
+      if(f&&deref(f).op==='→')return deref(f).right
+    }
+  }
   // Defer unknown signatures so nesting and node placement order are independent.
   function abstractionType(d){
     const local=values[d.local],body=deref(d.inputs[0].ty)
     return occurs(body,local.term)?{op:'∀',name:local.term,dom:local.ty,body}:join('→',local.ty,body)
   }
+  function dependsOn(t,name,seen=new Set()){
+    t=deref(t)
+    if(seen.has(t))return false
+    seen.add(t)
+    if(t.text)return t.text===name
+    if(t.body)return dependsOn(t.dom,name,seen)||t.name!==name&&dependsOn(t.body,name,seen)
+    return dependsOn(t.left,name,seen)||dependsOn(t.right,name,seen)
+  }
+  // A step or base case can determine the family before the goal is wired.
+  function inductionGoal(kind,a,b){
+    const step=deref(kind==='strong'?a.ty:b.ty)
+    if(step.op==='∀'&&show(step.dom)==='Nat'){
+      const body=deref(step.body)
+      if(body.op==='→')return {...step,body:deref(kind==='strong'?body.right:body.left)}
+    }
+    const base=deref(a.ty)
+    if(kind==='induction'&&base.op==='pred'&&show(base.right)==='0'){
+      const name=occurs(base.left,'n')?'m':'n'
+      return {op:'∀',name,dom:parse('Nat'),body:join('pred',base.left,parse(name))}
+    }
+  }
   function resolve(d,fallback){
-    const {id,kind,inputs,out}=d,[a,b]=inputs,t=deref(out)
+    const {id,kind,inputs,out}=d,[a,b]=inputs
+    let t=deref(out)
+    if(fallback&&t.op==='meta'&&(kind==='induction'||kind==='strong')){
+      const goal=inductionGoal(kind,a,b)
+      if(goal&&goal.body.op==='pred'&&show(goal.body.right)===goal.name){
+        constrain(out,goal,id)
+        t=deref(out)
+      }
+    }
     if(kind==='app'){
       const f=deref(a.ty)
       if(f.op==='∀'){
@@ -383,8 +426,18 @@ function solve(task,conflictsOnly){
         constrain(join('→',b.ty,out),f,id)
       }
     }else if(kind==='unpack'){
-      const e=deref(a.ty)
+      let e=deref(a.ty)
       if(e.op==='meta'&&!fallback)return false
+      if(e.op==='meta'){
+        const rule=deref(b.ty)
+        if(rule.op==='∀'){
+          const body=deref(rule.body)
+          if(body.op==='→'&&!dependsOn(body.right,rule.name)){
+            constrain(a.ty,{...rule,op:'∃',body:body.left},id)
+            e=deref(a.ty)
+          }
+        }
+      }
       if(e.op!=='∃')errors[id]=bad('需要存在命题的证明。',id,e.op==='meta')
       else{
         constrain(out,prop(),id)
@@ -409,6 +462,19 @@ function solve(task,conflictsOnly){
       }
     }else if(kind==='witness'){
       if(t.op==='meta'&&!fallback)return false
+      // Infer a unary family from P a only when no consumer supplied one.
+      if(t.op==='meta'){
+        const proof=deref(b.ty)
+        if(proof.op==='pred'&&proof.left.op==='atom'){
+          const family=termType(proof.left)
+          const dom=termType(proof.right)||(family?.op==='→'&&family.left)
+          if(dom&&(!a.src||values[a.src]?.term===show(proof.right))){
+            const name=occurs(proof.left,'x')?'y':'x'
+            constrain(out,{op:'∃',name,dom,body:join('pred',proof.left,parse(name))},id)
+            t=deref(out)
+          }
+        }
+      }
       if(t.op!=='∃'){
         errors[id]=bad('请先为「给出见证」指定要证明的存在命题。',id,t.op==='meta')
       }else{
@@ -523,21 +589,6 @@ function solve(task,conflictsOnly){
     const m=motive(proof.ty,d.out)
     if(!m||!changed)errors[d.id]=bad('只有沿已知等式方向替换的部分可以改变。',d.id)
     else d.motive={name,body:m}
-  }
-  // Terms in equality endpoints must respect the function domain even when
-  // their declarations live in the implicit context rather than on the canvas.
-  const env=new Map()
-  for(const [,ids,ty] of contextText.matchAll(/\(([^():]+) : ([^()]+)\)/g))
-    for(const id of ids.split(' '))env.set(id,parse(ty))
-  for(const v of Object.values(values))env.set(v.term,v.ty)
-  function termType(t){
-    t=deref(t)
-    if(t.op==='atom')return env.get(t.text)
-    if(['+','-','*','/','%','^'].includes(t.op))return termType(t.left)||termType(t.right)
-    if(t.op==='pred'){
-      const f=termType(t.left)
-      if(f&&deref(f).op==='→')return deref(f).right
-    }
   }
   for(const d of defs.values())if(['addEq','mulEq'].includes(d.kind)){
     const domain=type()

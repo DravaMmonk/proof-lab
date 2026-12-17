@@ -3,8 +3,9 @@ import {displayType} from '../core/proof.js'
 const sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
 const includesName=(s,n)=>s.split(/[^\p{L}\p{N}_?']+/u).includes(n)
 // Give each solver variable one identity across the board's full formulas.
-export function slotIndex(){
-  const ids=new Map(),counts={'○':0,'□':0,'◇':0}
+export function slotIndex(ids=new Map()){
+  const counts={'○':0,'□':0,'◇':0}
+  for(const slot of ids.values())counts[slot[0]]=Math.max(counts[slot[0]],Number(slot.slice(1)))
   return value=>String(value).replace(/\?([APBxfh]?)[₀-₉]+/gu,(key,prefix)=>{
     const kind=prefix==='P'?'◇':prefix==='A'||prefix==='B'?'□':'○'
     if(!ids.has(key))ids.set(key,kind+(++counts[kind]))

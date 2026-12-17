@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import {parts} from '../dist/core/components.js'
+import {assess} from '../dist/core/proof.js'
+import {compact,notation} from '../dist/board/notation.js'
+import {inputLabel,portSymbols,socketLabels} from '../dist/board/port-display.js'
+import {lessons} from './helpers/course.mjs'
+
+function faces(task,board,id='p0'){
+  const report=assess(board,task),view=notation(task,report)
+  const labels=socketLabels(report,report.ports,view.full)
+  const args=report.ir.nodes.find(node=>node.id===id).args
+  return [labels[id],...args.map((_,i)=>{
+    const key=id+'.'+i
+    return inputLabel(report,key,labels[key],view.full)
+  })].map(compact)
+}
+
+// Supply every subset of each component's sockets, including output-only
+// and each individual input. A settled slot must vanish from every face.
+const instantiations={
+  addEq:['a + c = b + d','a = b','c = d'],mulEq:['a * c = b * d','a = b','c = d'],
+  leChain:['a ≤ c','a ≤ b','b ≤ c'],leAnti:['a = b','a ≤ b','b ≤ a'],
+  strong:['∀ n : Nat, P n','∀ n : Nat, (∀ m : Nat, m < n → P m) → P n'],
+  either:['P ∨ Q → R','P → R','Q → R'],contra:['P → False','P → Q','Q → False'],
+  unpack:['R','∃ x : Nat, P x','∀ x : Nat, P x → R'],
+  twice:['A → A','A → A'],choose:['Bool → A','A','A'],recur:['Nat → A','A','Nat → A → A'],
+  induction:['∀ n : Nat, P n','P 0','∀ n : Nat, P n → P (Nat.succ n)'],
+  em:['P ∨ (P → False)'],dne:['P','(P → False) → False'],
+  split:['R','P ∧ Q','P → Q → R'],andSwap:['Q ∧ P','P ∧ Q'],
+  congr:['f a = f b','Nat → Nat','a = b'],app:['B','A → B','A'],bind:['A → B','B'],
+  pair:['P ∧ Q','P','Q'],left:['P','P ∧ Q'],right:['Q','P ∧ Q'],
+  inl:['P ∨ Q','P'],inr:['P ∨ Q','Q'],refl:['a = a','Nat'],
+  symm:['b = a','a = b'],trans:['a = c','a = b','b = c'],
+  witness:['∃ x : Nat, P x','Nat','P a']
+}
+const slots=text=>text.match(/[□○◇]\d+/gu)||[]
+let count=0
+for(const kind of Object.keys(parts)){
+  const patterns=portSymbols(kind),all=patterns.flatMap(slots)
+  if(new Set(all).size===all.length)continue
+  const [goal,...inputs]=instantiations[kind]
+  assert.equal(inputs.length+1,patterns.length)
+  const given=inputs.map((type,i)=>({type,term:i?'k':kind==='congr'?'f':['witness','refl'].includes(kind)?'a':'h'}))
+  const task={context:'(A B : Type) (a b c d : Nat)',given,goals:[goal]}
+  for(let mask=1;mask<2**patterns.length;mask++){
+    const links={},resolved=new Set()
+    patterns.forEach((pattern,i)=>{
+      if(!(mask&(1<<i)))return
+      if(i)links['p0.'+(i-1)]='s'+(i-1)
+      else links['t0.0']='p0'
+      for(const slot of slots(pattern))resolved.add(slot)
+    })
+    const labels=faces(task,{nodes:[{id:'p0',kind}],links})
+    for(const label of labels)for(const slot of slots(label))
+      assert(!resolved.has(slot),kind+' '+JSON.stringify(links)+' '+labels.join(' | '))
+    count++
+  }
+}
+
+// The evidence comes from another component under the witness handler.
+const carry=lessons.find(l=>l.id==='04-carry')
+const board=structuredClone(carry.tasks[0].config.referenceAnswer)
+delete board.links['p2.0']
+delete board.links['p3.0']
+assert.deepEqual(faces(carry.cases[0],board,'p3'),['∃○2 → Q ○2','y : A','Q y'])
+board.links['p2.0']='p3'
+assert.deepEqual(faces(carry.cases[0],board,'p3'),['∃x → Q x','y : A','Q y'])
+delete board.links['p2.0']
+delete board.links['p3.1']
+assert.deepEqual(faces(carry.cases[0],board,'p3'),portSymbols('witness'))
+
+const long='(A → B) → (C → D) → (E → F) → G'
+const task={context:'',given:[{term:'h',type:long}],goals:['H']}
+assert.deepEqual(faces(task,{nodes:[{id:'p0',kind:'app'}],links:{'p0.1':'s0'}}),
+  ['□2','('+long+') → □2',long])
+
+const handler={nodes:[{id:'p0',kind:'unpack'}],links:{'p0.1':'s0'}}
+const fromRule=type=>faces({context:'(A : Type)',given:[{term:'h',type}],goals:['R']},handler)
+assert.deepEqual(fromRule('∀ x : A, P x → (∃ x : A, Q x)'),
+  ['∃x → Q x','∃z → P z','∀z → P z → (∃x → Q x)'])
+assert.equal(fromRule('∀ x : A, P x → Q x')[0],'◇2')
+
+const complex={context:'',given:[{term:'h',type:'P a → (∃ x : A, Q x)'}],goals:['R']}
+assert.deepEqual(faces(complex,{nodes:[{id:'p0',kind:'either'}],links:{'p0.0':'s0'}}),
+  ['P a ∨ ◇2 → (∃x → Q x)','P a → (∃x → Q x)','◇2 → (∃x → Q x)'])
+console.log(count+' component wiring combinations checked')

@@ -35,24 +35,34 @@ const signatures={
 }
 export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
 
-// Preserve the index of a remaining hole when a neighbouring slot resolves.
-// For example, substituting A in □1 → □2 must leave A → □2.
-function requirement(text,symbol){
+// Match template positions against the type tree once per component. A
+// compound substitution occupies one slot, regardless of its printed length.
+function componentSlots({facts,types},id,symbols){
+  const ids=new Map()
+  function bind(pattern,index){
+    const t=types[index]
+    if(t.op==='meta'){
+      if(/^[□◇○]\d+$/.test(pattern)&&!ids.has(t.text))ids.set(t.text,pattern)
+      return
+    }
+    if(t.op==='→'&&pattern.startsWith('¬'))return bind(pattern.slice(1),t.left)
+    const separator=t.op==='pred'?' ':' '+(t.op==='*'?'×':t.op)+' '
+    const cut=pattern.indexOf(separator)
+    if(cut<0||t.left==null)return
+    bind(pattern.slice(0,cut),t.left)
+    bind(pattern.slice(cut+separator.length),t.right)
+  }
+  const fact=facts[id]
+  bind(symbols[0],fact.type)
+  fact.inputs.forEach((type,i)=>bind(symbols[i+1],type))
+  return slotIndex(ids)
+}
+function requirement(text,symbol,slots){
   text=displayType(text)
   if(!text.includes('?'))return text
-  const slots=symbol?.match(/[□◇○]\d+/gu)??[]
-  const atom=/\?[APBxfh][₀-₉]+|[\p{L}\p{N}_.]+/gu
-  const tokens=text.match(atom)??[]
-  const ids=new Map(),resolve=slotIndex()
-  let index=0
-  const shape=text.replace(atom,token=>{
-    const slot=slots[index++]
-    if(!token.startsWith('?'))return token
-    if(!ids.has(token))ids.set(token,tokens.length===slots.length?slot:resolve(token))
-    return ids.get(token)
-  })
-  if(symbol&&(shape.length>24||(!shape.includes('¬')&&tokens.every(t=>t.startsWith('?')))))return symbol
-  return shape
+  if(/^\?\w[₀-₉]+$/u.test(text))return symbol
+  if(/^○\d+$/.test(symbol)&&/^\?\w[₀-₉]+ → \?\w[₀-₉]+$/u.test(text))return symbol
+  return slots(text)
 }
 // A proof of P b can constrain the witness before the object is wired.
 export function inputLabel(report,key,text,rename=name=>name){
@@ -89,25 +99,26 @@ export function portDetail(value,type,port,rename,slots,face){
 export function socketLabels(report,expected=report.ports,rename=text=>text){
   const labels={}
   report.ir.given.forEach((_,i)=>labels['s'+i]=rename(displayType(report.values['s'+i].type)))
-  for(const [id,v] of Object.entries(report.locals))labels[id]=requirement(rename(v.type))
+  for(const [id,v] of Object.entries(report.locals))labels[id]=slotIndex()(displayType(rename(v.type)))
   // Keep the catalog pattern until a wire constrains the component.
   const {nodes,goals}=report.ir
   const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
-    const [output,...inputs]=portSymbols(op)
+    const symbols=portSymbols(op),[output,...inputs]=symbols
+    const slots=componentSlots(report.ir,id,symbols)
     const unresolvedItem=op==='refl'&&expected[id+'.0'].name.startsWith('?')
     const fresh=unresolvedItem||(!sources.has(id)&&!args.some(Boolean))
-    labels[id]=fresh?output:requirement(rename(report.values[id].type,id),output)
+    labels[id]=fresh?output:requirement(rename(report.values[id].type,id),output,slots)
     args.forEach((_,i)=>{
       const key=id+'.'+i
-      let symbol=inputs[i],type=rename(expected[key].type,key)
+      let symbol=inputs[i]
+      const type=rename(expected[key].type,key)
       if(op==='unpack'&&i===1){
         // The conclusion is shared even before the existential premise is known.
-        const result=labels[id],meta=report.values[id].type
+        const result=labels[id]
         symbol=symbol.replace(output,/^[∀∃]/.test(result)?'('+result+')':result)
-        if(meta.startsWith('?')&&type.endsWith(' → '+meta))type=type.slice(0,-meta.length)+result
       }
-      labels[key]=fresh?symbol:requirement(type,symbol)
+      labels[key]=fresh?symbol:requirement(type,symbol,slots)
     })
     if(op==='witness'){
       const item=expected[id+'.0']
