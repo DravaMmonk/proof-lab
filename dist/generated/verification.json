@@ -1,8 +1,8 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "685d31616372a6993da1e1e6e1c23dc44c6fbd2e53ce136a1ffcf7a317846840",
-  "sourceSHA256": "ccba68d0474288f81fc8969799927c550a814ded43195a50b89ecaae8b96a3af",
-  "referencesSHA256": "10220979df56b61a037bac75cf5035fedb407c2c4780533ae9d8938aadffbd05",
+  "inputsSHA256": "7d8b6aadc3cc1f9553505798f715b04f61699aabef045c4364918d4449b2a791",
+  "sourceSHA256": "5b449972a1089e7dfabac1df172c42ca44ffc9b9def53d01196ededb5f84e87b",
+  "referencesSHA256": "8616a8143cc5149e11d660c8de48e71db86b1e2abe150bb1c5e38ac2209c5c62",
   "levels": 121,
   "tasks": 165,
   "cases": 261,
@@ -1298,21 +1298,21 @@
       ]
     },
     {
-      "level": "08-cases",
+      "level": "08-conflict",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_08_cases_1_0_0"
+        "q_08_conflict_1_0_0"
       ]
     },
     {
-      "level": "08-cases",
+      "level": "08-conflict",
       "task": "1",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_08_cases_1_1_0"
+        "q_08_conflict_1_1_0"
       ]
     },
     {
@@ -1334,21 +1334,21 @@
       ]
     },
     {
-      "level": "08-conflict",
+      "level": "08-cases",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_08_conflict_1_0_0"
+        "q_08_cases_1_0_0"
       ]
     },
     {
-      "level": "08-conflict",
+      "level": "08-cases",
       "task": "1",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_08_conflict_1_1_0"
+        "q_08_cases_1_1_0"
       ]
     },
     {
@@ -2581,6 +2581,10 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_08_conflict_1_0_0": [],
+    "q_08_conflict_1_1_0": [],
+    "q_08_intro_1_0_0": [],
+    "q_08_intro_1_1_0": [],
     "q_08_cases_1_0_0": [
       "propext",
       "Classical.choice",
@@ -2591,10 +2595,6 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_08_intro_1_0_0": [],
-    "q_08_intro_1_1_0": [],
-    "q_08_conflict_1_0_0": [],
-    "q_08_conflict_1_1_0": [],
     "q_08_branch_1_0_0": [],
     "q_08_branch_1_1_0": [],
     "q_08_dne_1_0_0": [
