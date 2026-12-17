@@ -10,7 +10,7 @@ import {header,locked} from '../ui/map.js'
 import {mission,preface} from '../ui/mission.js'
 import {shelf,fitTray} from '../ui/tray.js'
 import {tools,controls} from '../ui/toolbar.js'
-import {mobileTop,settled,cards,revealAssumption} from './layout.js'
+import {mobileTop,settled,cards,revealAssumption,setPosition} from './layout.js'
 import {fit,isIn,nodeOf,portName,scopePalette,renderBoard,refresh} from './render.js'
 import {closeAll} from '../ui/dialogs.js'
 import {hideTooltip} from '../ui/tooltip.js'
@@ -120,16 +120,25 @@ function pick(k){
   }
   refresh()
 }
+function positionedBoard(){
+  const next=structuredClone(session.board)
+  const positions=next.pos[workspace.phone?'phone':'desk']??={}
+  for(const [key,point] of settled)positions[key]=[...point]
+  return next
+}
+export function move(id,x,y){
+  const next=positionedBoard()
+  setPosition(id,x,y,next)
+  edit(next,false,null,id)
+}
 function add(kind,xy){
   if(!canPlace(kind))return
   if(session.board.nodes.length>=48)return toast('工作台最多放 48 个元件。')
   const id='p'+session.board.uid
-  const next=structuredClone(session.board)
+  const next=positionedBoard()
   next.uid++;next.nodes.push({kind,id})
   const manual=!!xy||!!session.spot
-  // Keep the existing proof in place while finding room for the new part.
-  const positions=next.pos[workspace.phone?'phone':'desk']??={}
-  for(const [key,point] of settled)positions[key]=[...point]
+  const positions=next.pos[workspace.phone?'phone':'desk']
   if(manual)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
   session.spot=null
   edit(next,!manual,manual?id:null,manual?id:{insert:id})

@@ -5,10 +5,11 @@ import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {header} from '../ui/map.js'
 import {positionTray,inspectPart,inspectTray} from '../ui/tray.js'
-import {maxZoom,boundY,position,boundX,setPosition,applyView,zoom} from './layout.js'
+import {maxZoom,boundY,position,boundX,applyView,zoom} from './layout.js'
 import {isIn,nodeOf,renderBoard,point,draw,refresh} from './render.js'
 import {alignSelection} from '../ui/toolbar.js'
-import {edit,history,pick,add,remove} from './board.js'
+import {beginPreview} from './drop-preview.js'
+import {history,pick,add,remove,move} from './board.js'
 import {submit} from './run.js'
 import {topDialog} from '../ui/dialogs.js'
 import {closeSlots} from '../ui/slots.js'
@@ -104,6 +105,7 @@ document.addEventListener('keydown',e=>{
   }
 })
 
+const canDrop=over=>!over?.closest('#shelf')&&over?.closest(workspace.phone?'.stage-pane, #mission':'.stage-pane')
 function stopDrag(){
   clearHold()
   if(workspace.gesture?.type==='tray'){
@@ -137,6 +139,8 @@ document.addEventListener('pointerdown',e=>{
   const x=e.clientX,y=e.clientY
   points.set(e.pointerId,[x,y])
   if(points.size===2){
+    $('floating')?.remove()
+    $('shelf').classList.remove('drop')
     workspace.gesture={type:'pinch',z:workspace.camera.z,...pinchState(),camera:{...workspace.camera},moved:true};workspace.port=null;renderBoard();return
   }
   if(points.size>2)return
@@ -167,6 +171,7 @@ document.addEventListener('pointermove',e=>{
   if(!g.moved){
     g.moved=true
     try{g.target.setPointerCapture(e.pointerId)}catch{}
+    if(g.type==='move'||g.type==='add')g.preview=beginPreview(g.id,g.kind)
     if(g.type==='wire'){workspace.port=g.jack;workspace.sel=null;refresh()}
     else if(g.type==='add'){
       const f=g.target.cloneNode(true)
@@ -177,13 +182,17 @@ document.addEventListener('pointermove',e=>{
     workspace.camera.x=g.camera.x+dx;workspace.camera.y=g.camera.y+dy;applyView()
   }else if(g.type==='move'){
     const n=$('node-'+g.id)
-    n.style.left=boundX(g.loc[0]+dx/workspace.camera.z,n.offsetWidth)+'px';n.style.top=boundY(g.loc[1]+dy/workspace.camera.z,n.offsetHeight)+'px'
+    const u=boundX(g.loc[0]+dx/workspace.camera.z,n.offsetWidth),v=boundY(g.loc[1]+dy/workspace.camera.z,n.offsetHeight)
+    n.style.left=u+'px';n.style.top=v+'px'
     n.classList.add('moving')
-    if(g.id.startsWith('p'))$('shelf').classList.toggle('drop',!!document.elementFromPoint(x,y)?.closest('#shelf'))
-    draw()
+    const over=document.elementFromPoint(x,y)
+    const deleting=g.id.startsWith('p')&&!!over?.closest('#shelf')
+    $('shelf').classList.toggle('drop',deleting)
+    g.preview(!deleting&&(workspace.phone||!over?.closest('#sidebar'))?[u,v]:null)
   }else if(g.type==='add'){
     const margin=$('floating').offsetWidth/2+8
     const px=workspace.phone?clamp(x,margin,workspace.size.w-margin):x
+    g.preview(canDrop(document.elementFromPoint(x,y))?localXY(x,y):null)
     $('floating').style.cssText='pointer-events:none;left:'+px+'px;top:'+y+'px'
   }else if(g.type==='wire'){
     const k=near(x,y)
@@ -194,6 +203,7 @@ document.addEventListener('pointerup',e=>{
   const g=workspace.gesture
   if(!g||!points.has(e.pointerId))return
   if(g.type==='pinch'){stopDrag();return}
+  if(g.type==='add')g.preview?.(null)
   points.delete(e.pointerId);workspace.gesture=null
   if(!g.moved)return
   workspace.ignoreClick=performance.now()+300
@@ -208,15 +218,12 @@ document.addEventListener('pointerup',e=>{
   if(g.type==='move'){
     if(!workspace.phone&&over?.closest('#sidebar'))return renderBoard()
     if(g.id.startsWith('p')&&over?.closest('#shelf'))return remove(g.id)
-    const old=session.board
-    session.board=structuredClone(old)
-    setPosition(g.id,g.loc[0]+(x-g.x)/workspace.camera.z,g.loc[1]+(y-g.y)/workspace.camera.z)
-    const next=session.board;session.board=old;edit(next,false,null,g.id)
+    move(g.id,g.loc[0]+(x-g.x)/workspace.camera.z,g.loc[1]+(y-g.y)/workspace.camera.z)
   }else if(g.type==='wire'){
     const k=near(x,y)
     if(k)pick(k)
     else{workspace.port=null;refresh()}
-  }else if(g.type==='add'&&!over?.closest('#shelf')&&over?.closest(workspace.phone?'.stage-pane, #mission':'.stage-pane'))add(g.kind,localXY(x,y))
+  }else if(g.type==='add'&&canDrop(over))add(g.kind,localXY(x,y))
 })
 document.addEventListener('pointercancel',stopDrag)
 window.addEventListener('blur',stopDrag)
@@ -234,10 +241,7 @@ document.addEventListener('click',e=>{
     return
   }
   if(workspace.moveTarget&&workspace.sel===workspace.moveTarget&&t.closest('#board')){
-    const id=workspace.sel,old=session.board
-    session.board=structuredClone(old)
-    setPosition(id,...localXY(e.clientX,e.clientY))
-    const next=session.board;session.board=old;edit(next,false,null,id)
+    move(workspace.sel,...localXY(e.clientX,e.clientY))
     return
   }
   if(card){
@@ -310,8 +314,8 @@ document.addEventListener('keydown',e=>{
     if(['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
     else if(moves[e.key]){
       e.preventDefault()
-      const old=session.board,xy=position(id).map((v,i)=>v+moves[e.key][i]*(e.shiftKey?30:10))
-      session.board=structuredClone(old);setPosition(id,...xy);const next=session.board;session.board=old;edit(next,false,null,id)
+      const xy=position(id).map((v,i)=>v+moves[e.key][i]*(e.shiftKey?30:10))
+      move(id,...xy)
       $('node-'+id).focus({preventScroll:true})
     }
   }

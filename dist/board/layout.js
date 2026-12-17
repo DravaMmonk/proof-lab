@@ -33,15 +33,23 @@ let canvasTop=mobileTop,settled=new Map()
 function boundY(y,height){
   return workspace.phone?Math.max(y,Math.ceil(canvasTop+height/2)):y
 }
+export function cardBox(el,id,x,y){
+  const w=el.offsetWidth,h=el.offsetHeight,side=boundX(4800,w)
+  return {id,el,w,h,x,y,left:-side,right:side,top:workspace.phone?boundY(-4800,h):-4800,
+    bottom:4800,gapX:workspace.phone?8:28,gapY:workspace.phone?28:18}
+}
+export function boardCards(){
+  return all('.node',$('pieces')).map(el=>cardBox(el,el.dataset.id,...position(el.dataset.id)))
+}
 function settleBoard(priority){
   settled.clear()
   if(workspace.phone)canvasTop=mobileTop-overlayHeight()/workspace.minZoom
-  const cards=all('.node',$('pieces')).map(el=>{
-    const id=el.dataset.id,w=el.offsetWidth,h=el.offsetHeight
-    const [x,y]=position(id),side=boundX(4800,w)
-    return {id,el,w,h,x,y,left:-side,right:side,top:workspace.phone?boundY(-4800,h):-4800,
-      bottom:4800,gapX:workspace.phone?8:28,gapY:workspace.phone?28:18}
-  })
+  const cards=boardCards()
+  // A new local is placed in the remaining space after the manual drop.
+  if(typeof priority==='string'&&priority.startsWith('p')){
+    const local=cards.findIndex(c=>c.id==='l'+priority.slice(1)&&!placedPosition(c.id))
+    if(local>=0)cards.push(...cards.splice(local,1))
+  }
   let result
   if(!priority?.insert)result=separateCards(cards,priority)
   else if(workspace.phone)result=trayLayout(cards,priority.insert,mobileTop)
@@ -195,11 +203,11 @@ function boundX(x,width){
   const edge=Math.max(0,Math.floor((workspace.size.w/2-8)/workspace.minZoom-width/2))
   return clamp(x,-edge,edge)
 }
-function setPosition(id,x,y){
+function setPosition(id,x,y,board=session.board){
   const node=$('node-'+id)
   x=boundX(x,node.offsetWidth)
   y=boundY(y,node.offsetHeight)
-  const pos=session.board.pos[workspace.phone?'phone':'desk']??={}
+  const pos=board.pos[workspace.phone?'phone':'desk']??={}
   pos[id]=[Math.round(clamp(x,-4800,4800)),Math.round(clamp(y,-4800,4800))]
 }
 function applyView(){
