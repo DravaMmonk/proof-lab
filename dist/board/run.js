@@ -77,9 +77,7 @@ function finish(){
   if(!session.report.pass){
     render()
     const err=session.report.first
-    const input=Array.from(workspace.wiring.invalid).find(k=>session.board.links[k]===err.id)
-    const owner=input&&session.report.values[err.id]?.outputConflict?input.split('.')[0]:err.id
-    $('node-'+owner)?.classList.add('error')
+    if(!workspace.wiring.invalid.size)$('node-'+err.id)?.classList.add('error')
     const message=notation(session.task,session.report).full(err.msg||'验证未通过，请检查接线。')
     toast(session.report.values[err.id]?.outputConflict?slotIndex()(message):message)
     cue('miss')

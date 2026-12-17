@@ -116,10 +116,11 @@ function terminals(){
   }).join('')+session.task.goals.map(displayType).map((g,i)=>{
     g=view.full(g)
     const id='t'+i,tag=intro?'类型':'目标',r=session.report.results[i]
+    const showResult=session.checked&&(r.pass||!workspace.wiring.invalid.size)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(g):portFormula(g))+'</b>'+
       (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
-      socket(id+'.0',tag+' '+(terms?.names[id+'.0']?view.full(terms.names[id+'.0'])+' : ':'')+g+' 的输入端口')+(session.checked?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
-      'data-io="out" data-goals="'+session.task.goals.length+'" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(session.checked?(r.pass?' pass':' fail'):''))
+      socket(id+'.0',tag+' '+(terms?.names[id+'.0']?view.full(terms.names[id+'.0'])+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
+      'data-io="out" data-goals="'+session.task.goals.length+'" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(showResult?(r.pass?' pass':' fail'):''))
   }).join('')
 }
 let labels,scopePalette={byOwner:new Map(),byLocal:new Map()}
@@ -312,8 +313,7 @@ function draw(ghost=null,hover=''){
     const active=(!workspace.port&&workspace.sel&&(workspace.sel===output||workspace.sel===nodeOf(input)))||hover===output||hover===input||workspace.port===output||workspace.port===input
     if(active){lit.add(input);lit.add(output)}
     const start=centers.get(output),end=centers.get(input),{d,bounds}=curve(start,end)
-    const fail=workspace.wiring.invalid.has(input)
-    const c=fail?'var(--fail)':wireColor(output)
+    const c=wireColor(output)
     svg.push(maskedWire(svg.length,start,end,bounds,
       `<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`))
   }
