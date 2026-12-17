@@ -137,7 +137,7 @@
     }
   ],
   "requires": [
-    "08-intro"
+    "08-branch"
   ],
   "teaches": []
 }
