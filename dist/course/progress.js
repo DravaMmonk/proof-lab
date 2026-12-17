@@ -1,7 +1,25 @@
 import {validate,assess} from '../core/proof.js'
 
-// Keep legacy circuit keys for task 1, even when tasks are reordered.
-export const taskKey=(level,task)=>task.taskId==='1'?level.id:level.id+'@'+task.taskId
+// Keep the original key for boards, notebook entries and completed tasks.
+export const taskKey=(level,task)=>task.config?.formerLevel??(task.taskId==='1'?level.id:level.id+'@'+task.taskId)
+
+export function restoreLevelIds(state,lessons){
+  state.taskDone??=[...state.done]
+  state.taskAt??={}
+  const done=new Set(state.done)
+  for(const level of lessons)for(const task of level.tasks){
+    const previous=task.config.formerLevel
+    if(!previous)continue
+    if(state.at===previous){
+      state.at=level.id
+      state.taskAt[level.id]=task.taskId
+    }
+    if(state.grants.includes(previous)&&!state.grants.includes(level.id))state.grants.push(level.id)
+    if(done.has(level.id)&&!state.taskDone.includes(previous))
+      state.taskAt[level.id]=task.taskId
+  }
+  state.done=lessons.flatMap((l,i)=>done.has(l.id)?[i]:[])
+}
 export const solved=(state,level,task)=>state.taskDone.includes(taskKey(level,task))
 export function resumeTasks(state,lessons){
   // Earlier saves completed only the original task. Preserve access to later levels.
@@ -144,7 +162,7 @@ const previousLocals={
   '03-project':[1,2],'03-03':[0],'03-06':[0],'04-03':[0],'04-06':[0]
 }
 export function migrateCircuit(board,lesson){
-  const indices=previousLocals[lesson.id]
+  const indices=previousLocals[lesson.config?.formerLevel??lesson.id]
   if(!indices||!Array.isArray(board?.nodes)||!board.links||!board.pos)return board
   if(board.nodes.some(n=>n?.kind==='bind'))return board
   const count=lesson.cases[0].given.length
@@ -169,7 +187,7 @@ export function migrateCircuit(board,lesson){
 
 // Upgrade only untouched developer examples that still contain retired inputs.
 const retiredExamples={
-  '01-06@1':{"nodes":[{"kind":"app","id":"p0"},{"kind":"app","id":"p1"}],"links":{"p0.0":"s0","p0.1":"s2","p1.0":"p0","p1.1":"s1","t0.0":"p1"},"uid":2,"pos":{}},
+  '01-05@2':{"nodes":[{"kind":"app","id":"p0"},{"kind":"app","id":"p1"}],"links":{"p0.0":"s0","p0.1":"s2","p1.0":"p0","p1.1":"s1","t0.0":"p1"},"uid":2,"pos":{}},
   's2-6-shrink@1':{"nodes":[{"id":"p0","kind":"app"}],"links":{"p0.0":"s1","p0.1":"s0","t0.0":"p0"},"uid":1,"pos":{}},
   's2-4-times@1':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"symm"}],"links":{"p0.0":"s1","p1.0":"s0","p0.1":"p1","t0.0":"p0"},"uid":2,"pos":{}},
   's2-4-difference@2':{"nodes":[{"id":"p0","kind":"symm"},{"id":"p1","kind":"trans"}],"links":{"p1.0":"s0","p1.1":"s1","p0.0":"p1","t0.0":"p0"},"uid":2,"pos":{}},

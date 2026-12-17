@@ -52,10 +52,10 @@ for(const level of lessons)for(const t of level.tasks){
   }
 }
 assert.equal(replays,cases)
-const unused={...reference('2-6'),nodes:[...reference('2-6').nodes,{id:'p99',kind:'em'}]}
-const detached=infer(unused,targetCase('2-6')).ir
+const unused={...reference('2-4'),nodes:[...reference('2-4').nodes,{id:'p99',kind:'em'}]}
+const detached=infer(unused,targetCase('2-4')).ir
 assert(!detached.rules.includes('em'))
-assert(!proofPath(infer(unused,targetCase('2-6'))).steps.some(s=>s.id==='p99'))
+assert(!proofPath(infer(unused,targetCase('2-4'))).steps.some(s=>s.id==='p99'))
 const reversal=proofPath(assess(reference('3-6'),targetCase('3-6')))
 assert.deepEqual(reversal.steps.map(s=>s.title),['引入假设','取右','取左','合并条件','引入蕴含'])
 assert.deepEqual(reversal.steps.map(s=>s.refs),[[],[1],[1],[2,3],[1,4]])

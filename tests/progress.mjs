@@ -1,6 +1,6 @@
 import {lessons,atNumber,puzzle,current,player} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {applyProgress,actions,targets,taskKey,aboutGesture,resumeTasks,taskStatus,recordTask,resetProgress,canEnter,nextMain} from '../dist/course/progress.js'
+import {applyProgress,actions,targets,restoreLevelIds,taskKey,aboutGesture,resumeTasks,taskStatus,recordTask,resetProgress,canEnter,nextMain} from '../dist/course/progress.js'
 import {course,compile,playableTask,inventory} from '../dist/course/lessons.js'
 import {assess,infer,validate} from '../dist/core/proof.js'
 import {derived} from '../dist/core/components.js'
@@ -15,7 +15,7 @@ const expanded=[...lessons,other]
 for(const [choice] of actions){
   const state=player(),batch=targets(expanded,current,choice)
   if(choice==='finishLevel')assert.deepEqual(batch,[current])
-  else assert.equal(batch.length,choice.endsWith('Chapter')?16:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
+  else assert.equal(batch.length,choice.endsWith('Chapter')?10:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
   applyProgress(state,expanded,current,choice)
   applyProgress(state,expanded,current,choice)
   assert.equal(state.open,choice==='unlockAll')
@@ -108,6 +108,8 @@ assert.equal(taskStatus(fresh,level,1,true),'locked')
 recordTask(fresh,level,idx,right)
 assert.deepEqual(fresh.done,[])
 recordTask(fresh,level,idx,left)
+assert.deepEqual(fresh.done,[])
+recordTask(fresh,level,idx,level.tasks[2])
 assert.deepEqual(fresh.done,[idx])
 console.log('Metavariable inference, rollback, fan-out, task progress and save migration passed.')
 for(const choice of ['unlockChapter','unlockSeries','unlockAll']){
@@ -180,7 +182,7 @@ const mainPlayer={...player(),developer:false,taskDone:[]}
 const challenges=lessons.filter(l=>l.optional)
 assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','03-mirror','04-06','04-dependent','04-carry','05-chain','05-counter','05-places','08-equivalence','08-morgan','06-embed','09-chain','07-invariant','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
 const swap=lessons.indexOf(atNumber('3-6'))
-const route=atNumber('3-8')
+const route=atNumber('3-7').tasks[2]
 const alternate=puzzle(['andSwap','left','inl'],{'p0.0':'s0','p1.0':'p0','p2.0':'p1','t0.0':'p2'})
 const granted=player()
 applyProgress(granted,lessons,current,'unlockAll')
@@ -199,7 +201,7 @@ for(const [i,l] of lessons.entries()){
   }
   if(l.id==='03-02'){
     assert(canEnter(mainPlayer,lessons,swap))
-    assert(canEnter(mainPlayer,lessons,lessons.indexOf(atNumber('3-9'))))
+    assert(canEnter(mainPlayer,lessons,lessons.indexOf(atNumber('3-8'))))
     assert.equal(nextMain(mainPlayer,lessons,swap),lessons.indexOf(atNumber('3-7')))
   }
   previous=i
@@ -213,14 +215,14 @@ assert(!playableTask(reward,mainPlayer.done).tools.includes('andSwap'))
 assert(!playableTask(atNumber('3-5'),mainPlayer.done).tools.includes('andSwap'))
 const active=playableTask(route,mainPlayer.done)
 assert(inventory(lessons,active).some(e=>e.kind==='andSwap'&&!e.reason))
-for(const b of [alternate,route.tasks[0].config.referenceAnswer]){
+for(const b of [alternate,route.config.referenceAnswer]){
   assert(validate(b,active))
   assert(active.cases.every(c=>assess(b,c).pass))
 }
 const invalidCourse=lessons.map(l=>l.config)
 invalidCourse[swap+1]={...invalidCourse[swap+1],requires:[reward.id]}
 assert.throws(()=>course(invalidCourse),/主线不能依赖挑战关/)
-console.log('All main levels cleared without challenges. Both proofs passed all 3-8 cases. Grant and reward boundaries passed.')
+console.log('All main levels cleared without challenges. Both proofs passed all 3-7 task 3 cases. Grant and reward boundaries passed.')
 
 const memory=new Map()
 const storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
@@ -254,7 +256,7 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
 
 {
  const journal={...player(),developer:false,taskDone:[],sets:{}}
- const src=atNumber('2-6'),n=lessons.indexOf(src),t=src.tasks[0],a=t.config.referenceAnswer
+ const src=atNumber('2-4'),n=lessons.indexOf(src),t=src.tasks[0],a=t.config.referenceAnswer
  recordTask(journal,src,n,t,a)
  journal.sets[taskKey(src,t)]={saves:[{name:'参考答案',reference:true,board:a}]}
  assert.equal(personalEntries(journal,lessons,n+1).length,0)
@@ -268,7 +270,7 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
  const proofCount=cases=>personalEntries(journal,[{...src,tasks:[{...t,cases}]}],0).length
  assert.equal(proofCount([t.cases[0],other]),1)
  assert.equal(proofCount([other,t.cases[0]]),0)
- const work={...puzzle([]),uid:10},dest=atNumber('2-7').tasks[0]
+ const work={...puzzle([]),uid:10},dest=atNumber('2-5').tasks[0]
  assert(insertSketch(work,dest,e,n).reason)
  const copy=insertSketch(work,dest,e,n+1)
  assert(copy.next,copy.reason)
@@ -297,4 +299,26 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
   assert.deepEqual(atNumber('5-1').config.requires,['04-none'])
   assert.deepEqual(atNumber('3-1').tasks.map(t=>t.taskId),['1'])
   assert(!atNumber('4-10')&&!atNumber('2-17'))
+}
+
+// Each merged task retains its own work and the old level's completion key.
+for(const [i,level] of lessons.entries())for(const [j,t] of level.tasks.entries()){
+  const old=t.config.formerLevel
+  if(!old)continue
+  const previous=level.tasks.slice(0,j).map(u=>taskKey(level,u))
+  const group={index:0,saves:[{board:t.config.referenceAnswer}]}
+  const state={at:old,done:[level.id],grants:[],taskDone:previous,sets:{[old]:group}}
+  restoreLevelIds(state,lessons)
+  resumeTasks(state,lessons)
+  assert(!state.done.includes(i))
+  assert.equal(state.at,level.id)
+  assert.equal(state.taskAt[level.id],t.taskId)
+  assert.equal(taskStatus(state,level,j,true),'ready')
+  assert.equal(state.sets[taskKey(level,t)],group)
+  recordTask(state,level,i,t)
+  assert(state.done.includes(i))
+  const complete={done:[level.id,old],taskDone:[...level.tasks.map(u=>taskKey(level,u))],grants:[]}
+  restoreLevelIds(complete,lessons)
+  resumeTasks(complete,lessons)
+  assert.deepEqual(complete.done,[i])
 }

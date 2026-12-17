@@ -1,5 +1,5 @@
 import {readArchive,loadPlayer,writePlayer} from './profiles.js'
-import {nextMain,canEnter,resumeTasks,taskStatus} from './progress.js'
+import {nextMain,canEnter,restoreLevelIds,resumeTasks,taskStatus} from './progress.js'
 import {inventory} from './lessons.js'
 
 let lessons,chapters,number,archive,profileId,data,notify
@@ -17,9 +17,13 @@ function startSession(course,onMessage){
 const locate=id=>lessons.findIndex(l=>l.id===id)
 function activatePlayer(){
   profileId=archive.active
-  data=loadPlayer(archive)
-  data.done=data.done.map(locate).filter(i=>i>=0)
-  resumeTasks(data,lessons)
+  data=playerProgress(profileId)
+}
+export function playerProgress(id){
+  const player=loadPlayer(archive,id)
+  restoreLevelIds(player,lessons)
+  resumeTasks(player,lessons)
+  return player
 }
 const session={
   at:0,taskIndex:0,lesson:null,group:null,board:null,task:null,

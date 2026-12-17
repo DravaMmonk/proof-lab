@@ -60,6 +60,10 @@ requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普�
 | hints | 从浅到深的提示列表 |
 | outro | 可选的知识总结、拓展或百科阅读建议 |
 
+### Merging levels
+
+When moving a single-task level into another level, set the moved task’s `formerLevel` to its old level ID and give it a unique `taskId` within the new level. The old ID remains its save key. Keep its prerequisites available before the merged level.
+
 ### Term display
 
 Set `presentation.showTerms` to `true` when the task distinguishes concrete objects or functions. Given cards and component ports then show the term and its type. For construction targets, set `outputs[].term` to the name of the requested object, such as `iterate f a`, in each case. Proof targets show the proposition itself. Omit the flag for type-only tasks. These fields affect presentation only and never supply a proof or a solution.

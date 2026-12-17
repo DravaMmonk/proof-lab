@@ -3,7 +3,7 @@ import {taskStatus,actions,targets,applyProgress,aboutGesture} from '../course/p
 import {icon} from '../assets/art.js'
 import {soundSettings,audible} from '../assets/sound.js'
 import {all,esc,btn,textBtn} from './dom.js'
-import {lessons,chapters,number,archive,profileId,data,locate,session,persist,save,unlocked,nextOpen,activatePlayer} from '../course/session.js'
+import {lessons,chapters,number,archive,profileId,data,locate,session,persist,save,unlocked,nextOpen,activatePlayer,playerProgress} from '../course/session.js'
 import {levelTitle,circle,art,showMap} from './map.js'
 import {render,go} from '../board/board.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
@@ -122,10 +122,10 @@ function showAbout(){
 }
 function manageProfiles(){
   save()
-  const rows=archive.profiles.map(({id,name,play})=>{
+  const rows=archive.profiles.map(({id,name})=>{
     const current=id===profileId
-    const done=new Set(play.done||[])
-    const wins=lessons.filter(l=>done.has(l.id))
+    const play=current?data:playerProgress(id)
+    const wins=play.done.map(i=>lessons[i])
     const stars=wins.filter(l=>l.optional).length
     const last=lessons[locate(play.at)]||lessons[0]
     return '<article class="profile-row'+(current?' current':'')+'"><h3>'+esc(name)+(current?' <small>当前档案</small>':'')+'</h3>'+

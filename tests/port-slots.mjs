@@ -167,7 +167,7 @@ for(const [eq,term,original] of [['s2','s0','a = a'],['s3','s1','b = b']]){
   const complete={nodes:[...previewBoard.nodes,{id:'p1',kind:'refl'}],links:{...links,'p0.1':'p1','p1.0':term}}
   assert(assess(complete,choices).pass)
 }
-const underFunction=lessons.find(l=>l.number==='5-7').cases[0]
+const underFunction=lessons.find(l=>l.number==='5-6').cases[0]
 assert.deepEqual(faces(underFunction,previewBoard),['f a = f b','○1 = a / ○1 = b','f ○1 = f b / f a = f ○1'])
 
 const forwardBoard={...previewBoard,links:{'p0.1':'s2'}}

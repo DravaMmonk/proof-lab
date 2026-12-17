@@ -133,7 +133,7 @@ assert.deepEqual(check({nodes:[{id:'p0',kind:'succ'},{id:'p1',kind:'succ'}],
 }
 // A lambda used as an ordinary object must keep its own output type.
 {
-  const level=lessons.find(l=>l.id==='04-order')
+  const level=lessons.find(l=>l.id==='04-03').tasks[1]
   const nodes=['bind','bind','app'].map((kind,i)=>({kind,id:'p'+i}))
   const links={'t0.0':'p0','p0.0':'p2','p2.0':'s0','p2.1':'p1','p1.0':'l0'}
   for(const c of level.cases){
@@ -150,7 +150,7 @@ assert.deepEqual(check({nodes:[{id:'p0',kind:'succ'},{id:'p1',kind:'succ'}],
     assert.deepEqual(check(shared,c),['p2.1'])
     delete shared.links['p2.1']
     assert.deepEqual(check(shared,c),['p0.0'])
-    const correct=level.tasks[0].config.referenceAnswer
+    const correct=level.config.referenceAnswer
     assert.deepEqual(check(correct,c),[])
     assert(assess(correct,c).pass)
   }

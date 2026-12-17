@@ -1,7 +1,7 @@
 """Select exercises that track objects, including local parameters and witnesses."""
 named = set("""
-04-01 04-02 04-03 04-06 04-open 04-order 04-none 04-dependent 04-carry
-05-refl 05-symm 04-04 05-congr 05-chain 05-def 05-counter
+04-01 04-02 04-03 04-06 04-open 04-none 04-dependent 04-carry
+05-refl 05-symm 04-04:1 05-congr 05-chain 05-def 05-counter
 06-inj 06-embed
 07-option 07-bool 07-select 07-rec 07-iterate 07-induct 07-invariant
 09-member 09-meet 09-map 09-relation:1 09-quot 09-chain 09-final

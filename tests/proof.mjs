@@ -14,7 +14,7 @@ const foundationsTask=id=>lessons.find(l=>l.id===id).tasks[0]
   assert.equal(level.tasks.length,1)
   assert.deepEqual(level.cases[0].goals,['a = a','P = P','f a = f a'])
   assert.equal(next.id,'05-symm')
-  assert.equal(atNumber('5-11').id,'05-places')
+  assert.equal(atNumber('5-10').id,'05-places')
   const state={done:[...level.ancestors],taskDone:level.ancestors.flatMap(i=>lessons[i].tasks.map(t=>taskKey(lessons[i],t)))}
   resumeTasks(state,lessons)
   assert(canEnter(state,lessons,lessons.indexOf(level)))
@@ -23,16 +23,16 @@ const foundationsTask=id=>lessons.find(l=>l.id===id).tasks[0]
   assert(canEnter(state,lessons,lessons.indexOf(next)))
 }
 
-assert.deepEqual(atNumber('1-5').features,{})
+assert.deepEqual(atNumber('1-4').features,{})
 const early={abstraction:true,named:true}
-assert.deepEqual(atNumber('2-6').features,early)
+assert.deepEqual(atNumber('2-4').features,early)
 assert.deepEqual(atNumber('3-2').features,early)
 assert.deepEqual(atNumber('3-7').features,{...early,backward:true,metas:true})
 assert.deepEqual(atNumber('3-3').features,{...early,backward:true})
 assert.deepEqual(atNumber('4-3').features,{...early,metas:true,backward:true,scope:true})
 assert(!validate(puzzle(['pair']),atNumber('2-1')))
-assert(validate(puzzle(['bind']),atNumber('2-6')))
-assert(!validate(puzzle(['bind0']),atNumber('2-6')))
+assert(validate(puzzle(['bind']),atNumber('2-4')))
+assert(!validate(puzzle(['bind0']),atNumber('2-4')))
 assert(!validate(puzzle(['refl']),atNumber('3-3')))
 assert(!validate(puzzle(['trans']),atNumber('4-4')))
 assert.throws(()=>course([{...lessons[0].config,requires:['no-such-level']}]))
@@ -67,11 +67,11 @@ r=infer(backwardApp,atNumber('2-1').cases[0])
 assert.equal(r.ports['p0.0'].type,'A → B')
 assert(!r.pass)
 const trans=puzzle(['trans'],{'t0.0':'p0'})
-r=infer(trans,atNumber('5-6').cases[0])
+r=infer(trans,atNumber('5-5').tasks[1].cases[0])
 assert.equal(r.ports['p0.0'].type.split(' = ')[1],r.ports['p0.1'].type.split(' = ')[0])
 trans.links['p0.0']='s0'
-assert.equal(infer(trans,atNumber('5-6').cases[0]).ports['p0.1'].type,'y = z')
-assert.deepEqual(atNumber('4-3').tasks.map(t=>t.taskId),['1'])
+assert.equal(infer(trans,atNumber('5-5').tasks[1].cases[0]).ports['p0.1'].type,'y = z')
+assert.deepEqual(atNumber('4-3').tasks.map(t=>t.taskId),['1','2'])
 const [scoped]=atNumber('4-3').tasks,sc=scoped.cases[0]
 assert.equal(sc.given.length,0)
 const openScope=puzzle(['bind','refl'],{'t0.0':'p0','p0.0':'p1'})
@@ -116,13 +116,13 @@ for(const c of scoped.cases){
 }
 const previousProof={done:[lessons.indexOf(atNumber('4-3'))]}
 resumeTasks(previousProof,lessons)
-assert.equal(previousProof.done.length,1)
+assert.equal(previousProof.done.length,0)
 assert.deepEqual(previousProof.taskDone,['04-03'])
 const partialProof={done:[],taskDone:['04-03@scope']}
 resumeTasks(partialProof,lessons)
 assert(!partialProof.taskDone.includes('04-03'))
 
-for(const [num,invalid] of [['5-1','S y'],['5-3','y = z'],['5-5','z = x'],['5-7','g x = f y'],['5-8','f z = f x']]){
+for(const [num,invalid] of [['5-1','S y'],['5-3','y = z'],['5-4','z = x'],['5-6','g x = f y'],['5-7','f z = f x']]){
   const c=targetCase(num)
   assert(!infer(reference(num),{...c,goals:[invalid]}).pass,num)
 }
@@ -138,15 +138,15 @@ console.log('Proof rewards, prior saves, rule provenance, projection scope and s
 const primitive=structuredClone(reference('5-1'))
 delete primitive.links['t0.0']
 assert.equal(infer(primitive,targetCase('5-1')).values.p0.type,'P y')
-const wrongDomain=structuredClone(targetCase('5-8'))
+const wrongDomain=structuredClone(targetCase('5-7'))
 wrongDomain.given[0].type='Bool → B'
-assert(!infer(reference('5-8'),wrongDomain).pass)
+assert(!infer(reference('5-7'),wrongDomain).pass)
 
 for(const l of lessons)for(const t of l.tasks){
   assert(!t.tools.some(k=>/^bind\d+$/.test(k)))
   assert(t.cases.every(c=>c.given.every(v=>!v.local)))
 }
-const identity=atNumber('2-6'),blank=infer(identity.start,identity.cases[0])
+const identity=atNumber('2-4'),blank=infer(identity.start,identity.cases[0])
 assert.equal(blank.values.p0.type,'?A₁ → ?B₁')
 assert.equal(blank.ports['p0.0'].type,'?B₁')
 for(const [i,c] of identity.cases.entries()){
@@ -157,22 +157,22 @@ for(const [i,c] of identity.cases.entries()){
 }
 const oldConstant=puzzle(['bind0'],{'p0.0':'s1','t0.0':'p0'})
 oldConstant.pos.phone={s0:[17,0],s1:[26,2]}
-const migratedConstant=migrateCircuit(oldConstant,atNumber('2-7'))
+const migratedConstant=migrateCircuit(oldConstant,atNumber('2-4').tasks[1])
 assert.deepEqual(migratedConstant.pos.phone,{l0:[17,0],s0:[26,2]})
-assert.deepEqual(migrateCircuit(migratedConstant,atNumber('2-7')),migratedConstant)
-assert(atNumber('2-7').cases.every(c=>infer(migratedConstant,c).pass))
+assert.deepEqual(migrateCircuit(migratedConstant,atNumber('2-4').tasks[1]),migratedConstant)
+assert(atNumber('2-4').tasks[1].cases.every(c=>infer(migratedConstant,c).pass))
 const oldProjection=puzzle(['bind2','bind1','split'],{'p0.0':'s1','p1.0':'p0','p2.0':'s0','p2.1':'p1','t0.0':'p2'})
 assert.deepEqual(migrateCircuit(oldProjection,atNumber('3-4')),reference('3-4'))
 console.log('Early abstraction, typed locals, constant inputs and nested projections passed.')
 
 assert.equal(targetCase('1-2').goals[2],'Type 1')
-assert.equal(infer(reference('2-6'),targetCase('2-6')).locals.l0.role,'parameter')
-assert.equal(infer(reference('2-13'),targetCase('2-13')).locals.l2.role,'assumption')
-assert.equal(infer(reference('2-13'),targetCase('2-13')).locals.l2.name,'h')
-assert.equal(infer(reference('2-2'),targetCase('2-2')).values.p0.rule,'应用条件')
+assert.equal(infer(reference('2-4'),targetCase('2-4')).locals.l0.role,'parameter')
+assert.equal(infer(reference('2-8'),targetCase('2-8')).locals.l2.role,'assumption')
+assert.equal(infer(reference('2-8'),targetCase('2-8')).locals.l2.name,'h')
+assert.equal(infer(reference('2-1',1),targetCase('2-1',1)).values.p0.rule,'应用条件')
 assert.equal(infer(reference('4-1'),targetCase('4-1')).values.p0.rule,'代入特例')
 assert.equal(infer(reference('4-3'),targetCase('4-3')).locals.l1.role,'arbitrary')
-for(const [num,correct] of [['5-3',0],['5-7',1]]){
+for(const [num,correct] of [['5-3',0],['5-6',1]]){
   const level=atNumber(num),ref=reference(num)
   for(const c of level.cases){
     const id=ref.links['t0.0'],v=infer(ref,c).values[id]
@@ -334,9 +334,9 @@ assert(negation.tasks.every(t=>oldNegation.taskDone.includes(taskKey(negation,t)
 
 // Keep the intermediate function as a second output in the curried application exercise.
 {
-  const t=atNumber('2-4').tasks[0],board=reference('2-4')
-  assert.deepEqual(targetCase('2-3').goals,['C'])
-  assert.deepEqual(targetCase('2-4').goals,['C','B → C'])
+  const t=atNumber('2-2').tasks[1],board=reference('2-2',1)
+  assert.deepEqual(targetCase('2-2').goals,['C'])
+  assert.deepEqual(targetCase('2-2',1).goals,['C','B → C'])
   assert.equal(board.links['t1.0'],board.links['p1.0'])
   const old=structuredClone(board)
   delete old.links['t1.0']

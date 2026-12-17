@@ -227,7 +227,7 @@
     }
   ],
   "requires": [
-    "04-order"
+    "04-open"
   ],
   "teaches": []
 }

@@ -164,7 +164,9 @@ function action(act,el){
         if($('transfer').value.length>80000)throw Error()
         const obj=JSON.parse($('transfer').value)
         obj.board=migrateCircuit(obj.board,session.lesson)
-        if(obj.version!==1||obj.level!==session.lesson.id||(obj.taskId??'1')!==session.lesson.taskId||!validate(obj.board,session.lesson))throw Error()
+        const same=obj.level===session.lesson.id&&(obj.taskId??'1')===session.lesson.taskId
+        const moved=session.lesson.config.formerLevel&&obj.level===session.lesson.config.formerLevel&&(obj.taskId??'1')==='1'
+        if(obj.version!==1||!(same||moved)||!validate(obj.board,session.lesson))throw Error()
         if(unavailable(obj.board)){topDialog().querySelector('.form-error').textContent='方案含有尚未解锁的元件。';return}
         const {nodes,links,pos,uid}=obj.board
         addSlot('导入方案 '+(session.group.saves.length+1),{nodes:nodes.map(({id,kind,positions})=>positions?{id,kind,positions}:{id,kind}),links,pos,uid})

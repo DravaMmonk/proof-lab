@@ -9,11 +9,11 @@
     "id": 3,
     "title": "命题逻辑"
   },
-  "title": "至少一侧成立",
+  "title": "引入析取",
   "encyclopedia": {
     "title": "析取引入",
     "formula": "Or.inl hp : P ∨ Q　　Or.inr hq : P ∨ Q",
-    "definition": "析取 P ∨ Q 表示至少一个分支成立。有 P 的证明时用「补充右支」，有 Q 的证明时用「补充左支」。名称指新补上的那一侧，只需已有一侧的证明，另一侧是真是假都可以。尚未确定的命题用元变量表示，如 ◇1。接线时，系统将输出类型与接收端要求的类型逐项匹配，确定元变量的取值。"
+    "definition": "析取 P ∨ Q 表示至少一个分支成立。有 P 的证明时用「补充右支」，有 Q 的证明时用「补充左支」。名称指新补上的那一侧，只需已有一侧的证明，另一侧是真是假都可以。尚未确定的命题用元变量表示，如 ◇1。接线时，系统将输出类型与接收端要求的类型逐项匹配，确定元变量的取值。 自然演绎中的引入规则说明如何构造某个逻辑联结词的证明，消去规则说明如何使用已有证明。一个推导可以连续使用不同联结词的规则。"
   },
   "tasks": [
     {
@@ -256,6 +256,115 @@
           "body": "函数元件上的方形内标也代表元变量。在同一个元件中，相同标记共享一个答案。一处确定为 Nat，其他相同标记也随之确定。不同标记可以恰好得到同一个答案。"
         }
       ]
+    },
+    {
+      "taskId": "3",
+      "intro": "如果 P 和 Q 同时成立，就能推出其中至少一个成立。反向推理一般不成立。",
+      "objective": "证明目标析取命题。",
+      "example": "P ∧ Q 比 P ∨ Q 要求更强。",
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "P ∧ Q",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q ∨ R"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B C : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "h",
+              "type": "A ∧ B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "B ∨ C"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "inl",
+          "inr",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "right",
+            "id": "p0"
+          },
+          {
+            "kind": "inl",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "找出同时出现在已知合取和目标析取中的命题。",
+        "用「取右」得到共有命题的证明，再用「补充右支」构造析取。"
+      ],
+      "outro": "如果 A 蕴含 B，通常称 A 至少与 B 一样强。若 B 也蕴含 A，就称它们逻辑等价。百科「引入与消去」介绍了描述这些关系的证明规则。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "P",
+            "description": "条件一"
+          },
+          {
+            "icon": "prop",
+            "label": "Q",
+            "description": "条件二"
+          },
+          {
+            "icon": "prop",
+            "label": "P ∨ Q",
+            "description": "析取"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "P ∧ Q 比 P ∨ Q 要求更强。"
+      },
+      "introHeading": "条件的强弱",
+      "formerLevel": "03-05"
     }
   ],
   "requires": [

@@ -9,11 +9,11 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "在内层使用外层假设",
+  "title": "两层函数抽象",
   "encyclopedia": {
-    "title": "嵌套抽象",
+    "title": "嵌套抽象与返回恒等函数",
     "formula": "P → (Q → R)",
-    "definition": "箭头向右结合。在两层假设下证明 R 时，可以使用外层的假设，也可以使用内层的假设。一个证明不必用到所有假设。"
+    "definition": "箭头向右结合。在两层假设下证明 R 时，可以使用外层的假设，也可以使用内层的假设。一个证明不必用到所有假设。 恒等函数也能作为常值函数的固定结果。外层函数忽略自己的输入，内层函数原样返回自己的输入。"
   },
   "tasks": [
     {
@@ -122,10 +122,119 @@
           "body": "引入第二个假设 Q 后，外层的假设 P 仍然有效，可以直接用来证明内层的目标 P。"
         }
       ]
+    },
+    {
+      "taskId": "2",
+      "intro": "B → A → A 可以读作 B → (A → A)。外层函数接收类型为 B 的输入，返回一个恒等函数。",
+      "objective": "构造 B → (A → A)，对任意输入都返回恒等函数。",
+      "example": "外层接收 B，内层接收 A。",
+      "context": "(A B : Type)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "B → A → A"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat → String → String"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "t0.0": "p0",
+          "p0.0": "p1",
+          "p1.0": "l1"
+        },
+        "pos": {
+          "phone": {
+            "l0": [
+              -68,
+              -195
+            ],
+            "l1": [
+              68,
+              -195
+            ],
+            "p1": [
+              68,
+              -80
+            ],
+            "p0": [
+              25,
+              52
+            ],
+            "t0": [
+              25,
+              164
+            ]
+          }
+        },
+        "uid": 2
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "把 B → A → A 读作 B → (A → A)。哪一层接收类型为 A 的输入？",
+        "用两个函数抽象。内层原样返回自己的输入，外层把整个内层函数作为结果。"
+      ],
+      "outro": "外层是常值函数，每次都返回同一个恒等函数。内层返回自己的输入。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "B",
+            "description": "输入类型"
+          },
+          {
+            "icon": "bind",
+            "label": "A → A",
+            "description": "恒等函数"
+          }
+        ],
+        "links": [
+          "→"
+        ],
+        "caption": "外层接收 B，内层接收 A。"
+      },
+      "introHeading": "返回恒等函数",
+      "formerLevel": "02-fixed-id"
     }
   ],
   "requires": [
-    "02-02"
+    "02-01"
   ],
   "teaches": []
 }

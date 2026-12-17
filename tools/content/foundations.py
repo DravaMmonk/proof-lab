@@ -3,7 +3,7 @@ import json,re
 from pathlib import Path
 from bundle import save,read,publish
 chapters=['','类型与项','函数与证明','命题逻辑','谓词与量词','等式与代换','经典逻辑','集合与关系','归纳类型与数学归纳法']
-old=['01-01','01-02','01-03','01-letters','01-numbers','01-04','02-04','01-05','01-06','02-06','02-01','02-02','02-nested','02-fixed-id','02-pass-id','02-pass-constant','02-fixed','02-05','02-03','02-pass-chain','02-two-modes']
+old=['01-01','01-02','01-03','01-letters','01-04','01-05','02-06','02-01','02-nested','02-pass-id','02-fixed','02-05','02-03','02-two-modes']
 ids=[]
 def keep(k,req=None):
  d=read(k);d['chapter']['title']=chapters[d['chapter']['id']]
@@ -56,8 +56,8 @@ def level(k,title,concept,formula,intro,outro,*tasks,optional=False,reward=None,
  if reward:d['proves']=[reward]
  ids.append(k);save(k,d)
 chapter=3
-for k in ['03-01','03-elim','04-03-reverse','03-project','03-02','03-03','03-04','03-05','03-06']:keep(k)
-prev='03-05'
+for k in ['03-01','03-elim','04-03-reverse','03-project','03-02','03-03','03-04','03-06']:keep(k)
+prev='03-04'
 level('03-cases','殊途同归','析取消去','(P → R) → (Q → R) → (P ∨ Q → R)','已知 P ∨ Q。若从 P 能推出 R，从 Q 也能推出 R，就可以分类讨论，证明 R。','分类讨论要求覆盖每种可能。两个分支的假设各自独立，结论必须相同。',
  task(prop,[('f','P → R'),('gq','Q → R')],'P ∨ Q → R',('either',0,1),'构造从析取到共同结论的规则。','比较两条规则的返回类型。','分类讨论的两个输入分别接收左、右分支规则。','either'),
  task(prop,[('h','Q ∨ P'),('f','P → R'),('gq','Q → R')],'R',el(2,1,0),'证明共同结论。','观察两侧的排列顺序。','把分类讨论产生的函数应用于给定的析取。'))
@@ -95,8 +95,6 @@ for k in ['04-02','04-03','04-06']:keep(k)
 prev='04-03'
 level('04-open','匿名的见证','使用见证','(∃ x, P x) → (∀ x, P x → R) → R','已知 ∃ x, P x。若对任意满足 P 的 x 都能推出同一个结论 R，就能证明 R。','处理见证时可以使用它满足条件的证据。离开局部讨论后，结论不能偷偷引用那位匿名对象。',
  task(pred,[('e','∃ x : A, P x'),('rule','∀ x : A, P x → R')],'R',('unpack',0,1),'证明与见证身份无关的结论。','一条规则对所有见证都有效。','把存在证明和通用处理规则分别接到「使用见证」。','unpack'))
-level('04-order','任意两次','嵌套全称量词','∀ x, ∀ y, P x','两个全称量词可以交换顺序。交换时，每个变量仍然指向原来的对象。','同类全称量词可以交换次序。存在与全称混合时，见证是否依赖先前的选择至关重要。',
- task(pred,[('h','∀ x : A, ∀ y : A, P x')],'∀ y : A, ∀ x : A, P x',b(b(a(a(0,'0'),'1'))),'交换两个全称量词的次序。','比较目标中谓词使用的是哪一层对象。','在两层抽象内，先代入内层对象，再代入外层对象。',start=1))
 level('04-none','无人例外','量词与否定','¬(∃ x, P x) ↔ ∀ x, ¬P x','不存在满足 P 的对象，等价于每个对象都不满足 P。','这里的等价不要求对象类型非空，也无需排中律。',
  task(pred,[('h','(∃ x : A, P x) → False')],'∀ x : A, P x → False',b(b(a(0,('witness','1','0')))),'证明每个对象都不满足条件。','一个反例需要对象和证据。','把两层局部输入交给「给出见证」，再应用已知规则。',start=1),
  task(pred,[('h','∀ x : A, P x → False')],'(∃ x : A, P x) → False',b(('unpack','0',0)),'证明不存在满足条件的对象。','结论是在否定整个存在命题。','假设存在证明，再以给定规则消去见证。'))
@@ -108,7 +106,7 @@ level('04-carry','匿名的接力','存在量词的单调性','(∃ x, P x) → 
  task('(A : Type) (P Q : A → Prop)',[('e','∃ x : A, P x'),('f','∀ x : A, P x → Q x')],'∃ x : A, Q x',('unpack',0,b(b(('witness','1',a(a(1,'1'),'0'))))),'证明存在满足 Q 的对象。','两份名单中的人可以是同一个。','关注见证有效的局部范围，在它离开之前把新的证据和见证放在一起。'),optional=True)
 chapter=5
 keep('05-subst',prev)
-for k in ['05-refl','05-symm','04-04','05-trans','04-05','05-congr','05-chain']:keep(k)
+for k in ['05-refl','05-symm','05-trans','04-04','05-congr','05-chain']:keep(k)
 prev='05-congr'
 level('05-def','算出来的相同','定义等价','id x ≡ x','恒等函数满足 id x 按定义计算为 x。画布保留原目标，检查时会展开这个基本定义。','可以计算到同一形式的表达式能直接使用自反性。一般的命题等式则需要证据。',
  task(types,[('a','A')],'id a = a',('refl',0),'证明目标等式。','先在心里计算左端。','计算后两边都是给定对象。'),

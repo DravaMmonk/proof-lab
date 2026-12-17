@@ -218,21 +218,21 @@ noncomputable def q_01_letters_1_1_1 (B : Type) (m : Nat) (b : B) : Type := B
 noncomputable def q_01_letters_1_1_2 (B : Type) (m : Nat) (b : B) : Nat := m
 #print axioms q_01_letters_1_1_2
 
--- q_01_numbers_1_0
-noncomputable def q_01_numbers_1_0_0  : String := "3"
-#print axioms q_01_numbers_1_0_0
-noncomputable def q_01_numbers_1_0_1  : Int := -3
-#print axioms q_01_numbers_1_0_1
-noncomputable def q_01_numbers_1_0_2  : Nat := 3
-#print axioms q_01_numbers_1_0_2
+-- q_01_letters_2_0
+noncomputable def q_01_letters_2_0_0  : String := "3"
+#print axioms q_01_letters_2_0_0
+noncomputable def q_01_letters_2_0_1  : Int := -3
+#print axioms q_01_letters_2_0_1
+noncomputable def q_01_letters_2_0_2  : Nat := 3
+#print axioms q_01_letters_2_0_2
 
--- q_01_numbers_1_1
-noncomputable def q_01_numbers_1_1_0  : String := "7"
-#print axioms q_01_numbers_1_1_0
-noncomputable def q_01_numbers_1_1_1  : Int := -7
-#print axioms q_01_numbers_1_1_1
-noncomputable def q_01_numbers_1_1_2  : Nat := 7
-#print axioms q_01_numbers_1_1_2
+-- q_01_letters_2_1
+noncomputable def q_01_letters_2_1_0  : String := "7"
+#print axioms q_01_letters_2_1_0
+noncomputable def q_01_letters_2_1_1  : Int := -7
+#print axioms q_01_letters_2_1_1
+noncomputable def q_01_letters_2_1_2  : Nat := 7
+#print axioms q_01_letters_2_1_2
 
 -- q_01_04_1_0
 noncomputable def q_01_04_1_0_0 (A B : Type) (f : A → B) (a : A) : B := f a
@@ -242,13 +242,13 @@ noncomputable def q_01_04_1_0_0 (A B : Type) (f : A → B) (a : A) : B := f a
 noncomputable def q_01_04_1_1_0 (g : Nat → Bool) (n : Nat) : Bool := g n
 #print axioms q_01_04_1_1_0
 
--- q_02_04_1_0
-noncomputable def q_02_04_1_0_0 (P Q : Prop) (hp : P) (h : P → Q) : Q := h hp
-#print axioms q_02_04_1_0_0
+-- q_01_04_2_0
+noncomputable def q_01_04_2_0_0 (P Q : Prop) (hp : P) (h : P → Q) : Q := h hp
+#print axioms q_01_04_2_0_0
 
--- q_02_04_1_1
-noncomputable def q_02_04_1_1_0 (A B : Prop) (ha : A) (k : A → B) : B := k ha
-#print axioms q_02_04_1_1_0
+-- q_01_04_2_1
+noncomputable def q_01_04_2_1_0 (A B : Prop) (ha : A) (k : A → B) : B := k ha
+#print axioms q_01_04_2_1_0
 
 -- q_01_05_1_0
 noncomputable def q_01_05_1_0_0 (A B C : Type) (a : A) (f : A → B) (g : B → C) : C := g (f a)
@@ -258,17 +258,17 @@ noncomputable def q_01_05_1_0_0 (A B C : Type) (a : A) (f : A → B) (g : B → 
 noncomputable def q_01_05_1_1_0 (x : Nat) (f : Nat → Bool) (g : Bool → String) : String := g (f x)
 #print axioms q_01_05_1_1_0
 
--- q_01_06_1_0
-noncomputable def q_01_06_1_0_0 (A B C : Type) (f : A → B → C) (b : B) (a : A) : C := f a b
-#print axioms q_01_06_1_0_0
-noncomputable def q_01_06_1_0_1 (A B C : Type) (f : A → B → C) (b : B) (a : A) : B → C := f a
-#print axioms q_01_06_1_0_1
+-- q_01_05_2_0
+noncomputable def q_01_05_2_0_0 (A B C : Type) (f : A → B → C) (b : B) (a : A) : C := f a b
+#print axioms q_01_05_2_0_0
+noncomputable def q_01_05_2_0_1 (A B C : Type) (f : A → B → C) (b : B) (a : A) : B → C := f a
+#print axioms q_01_05_2_0_1
 
--- q_01_06_1_1
-noncomputable def q_01_06_1_1_0 (k : Bool → Nat → String) (n : Nat) (b : Bool) : String := k b n
-#print axioms q_01_06_1_1_0
-noncomputable def q_01_06_1_1_1 (k : Bool → Nat → String) (n : Nat) (b : Bool) : Nat → String := k b
-#print axioms q_01_06_1_1_1
+-- q_01_05_2_1
+noncomputable def q_01_05_2_1_0 (k : Bool → Nat → String) (n : Nat) (b : Bool) : String := k b n
+#print axioms q_01_05_2_1_0
+noncomputable def q_01_05_2_1_1 (k : Bool → Nat → String) (n : Nat) (b : Bool) : Nat → String := k b
+#print axioms q_01_05_2_1_1
 
 -- q_02_06_1_0
 noncomputable def q_02_06_1_0_0 (P Q R : Prop) (f : P → Q → R) (hp : P) (g : P → Q) : R := f hp (g hp)
@@ -286,13 +286,13 @@ noncomputable def q_02_01_1_0_0 (A : Type) : A → A := fun (x : A) => x
 noncomputable def q_02_01_1_1_0  : Nat → Nat := fun (x : Nat) => x
 #print axioms q_02_01_1_1_0
 
--- q_02_02_1_0
-noncomputable def q_02_02_1_0_0 (A B : Type) (b : B) : A → B := fun (x : A) => b
-#print axioms q_02_02_1_0_0
+-- q_02_01_2_0
+noncomputable def q_02_01_2_0_0 (A B : Type) (b : B) : A → B := fun (x : A) => b
+#print axioms q_02_01_2_0_0
 
--- q_02_02_1_1
-noncomputable def q_02_02_1_1_0 (s : String) : Nat → String := fun (x : Nat) => s
-#print axioms q_02_02_1_1_0
+-- q_02_01_2_1
+noncomputable def q_02_01_2_1_0 (s : String) : Nat → String := fun (x : Nat) => s
+#print axioms q_02_01_2_1_0
 
 -- q_02_nested_1_0
 noncomputable def q_02_nested_1_0_0 (P Q : Prop) : P → Q → P := fun (h : P) => fun (h₂ : Q) => h
@@ -302,13 +302,13 @@ noncomputable def q_02_nested_1_0_0 (P Q : Prop) : P → Q → P := fun (h : P) 
 noncomputable def q_02_nested_1_1_0 (A B : Prop) : A → B → A := fun (h : A) => fun (h₂ : B) => h
 #print axioms q_02_nested_1_1_0
 
--- q_02_fixed_id_1_0
-noncomputable def q_02_fixed_id_1_0_0 (A B : Type) : B → A → A := fun (x : B) => fun (x₂ : A) => x₂
-#print axioms q_02_fixed_id_1_0_0
+-- q_02_nested_2_0
+noncomputable def q_02_nested_2_0_0 (A B : Type) : B → A → A := fun (x : B) => fun (x₂ : A) => x₂
+#print axioms q_02_nested_2_0_0
 
--- q_02_fixed_id_1_1
-noncomputable def q_02_fixed_id_1_1_0  : Nat → String → String := fun (x : Nat) => fun (x₂ : String) => x₂
-#print axioms q_02_fixed_id_1_1_0
+-- q_02_nested_2_1
+noncomputable def q_02_nested_2_1_0  : Nat → String → String := fun (x : Nat) => fun (x₂ : String) => x₂
+#print axioms q_02_nested_2_1_0
 
 -- q_02_pass_id_1_0
 noncomputable def q_02_pass_id_1_0_0 (A B : Type) (k : (A → A) → B) : B := k (fun (x : A) => x)
@@ -318,13 +318,13 @@ noncomputable def q_02_pass_id_1_0_0 (A B : Type) (k : (A → A) → B) : B := k
 noncomputable def q_02_pass_id_1_1_0 (X Y : Type) (k : (X → X) → Y) : Y := k (fun (x : X) => x)
 #print axioms q_02_pass_id_1_1_0
 
--- q_02_pass_constant_1_0
-noncomputable def q_02_pass_constant_1_0_0 (A B C : Type) (k : (A → B) → C) (b : B) : C := k (fun (x : A) => b)
-#print axioms q_02_pass_constant_1_0_0
+-- q_02_pass_id_2_0
+noncomputable def q_02_pass_id_2_0_0 (A B C : Type) (k : (A → B) → C) (b : B) : C := k (fun (x : A) => b)
+#print axioms q_02_pass_id_2_0_0
 
--- q_02_pass_constant_1_1
-noncomputable def q_02_pass_constant_1_1_0 (printJob : (Nat → String) → Bool) (s : String) : Bool := printJob (fun (x : Nat) => s)
-#print axioms q_02_pass_constant_1_1_0
+-- q_02_pass_id_2_1
+noncomputable def q_02_pass_id_2_1_0 (printJob : (Nat → String) → Bool) (s : String) : Bool := printJob (fun (x : Nat) => s)
+#print axioms q_02_pass_id_2_1_0
 
 -- q_02_fixed_1_0
 noncomputable def q_02_fixed_1_0_0 (A B C : Type) (a : A) (f : A → B) : C → B := fun (x : C) => f a
@@ -350,13 +350,13 @@ noncomputable def q_02_03_1_0_0 (A B C : Type) (f : A → B) (g : B → C) : A �
 noncomputable def q_02_03_1_1_0 (f : Nat → Bool) (g : Bool → String) : Nat → String := fun (x : Nat) => g (f x)
 #print axioms q_02_03_1_1_0
 
--- q_02_pass_chain_1_0
-noncomputable def q_02_pass_chain_1_0_0 (A B C D : Type) (g : B → C) (k : (A → C) → D) (f : A → B) : D := k (fun (x : A) => g (f x))
-#print axioms q_02_pass_chain_1_0_0
+-- q_02_03_2_0
+noncomputable def q_02_03_2_0_0 (A B C D : Type) (g : B → C) (k : (A → C) → D) (f : A → B) : D := k (fun (x : A) => g (f x))
+#print axioms q_02_03_2_0_0
 
--- q_02_pass_chain_1_1
-noncomputable def q_02_pass_chain_1_1_0 (X Y Z W : Type) (g : Y → Z) (k : (X → Z) → W) (f : X → Y) : W := k (fun (x : X) => g (f x))
-#print axioms q_02_pass_chain_1_1_0
+-- q_02_03_2_1
+noncomputable def q_02_03_2_1_0 (X Y Z W : Type) (g : Y → Z) (k : (X → Z) → W) (f : X → Y) : W := k (fun (x : X) => g (f x))
+#print axioms q_02_03_2_1_0
 
 -- q_02_two_modes_1_0
 noncomputable def q_02_two_modes_1_0_0 (A B C D : Type) (c : C) (k : (A → A) → (B → C) → D) : D := k (fun (x : A) => x) (fun (x₂ : B) => c)
@@ -450,13 +450,13 @@ noncomputable def q_03_04_2_0_0 (P Q R : Prop) (hp : P) (f : (P ∨ Q) → R) : 
 noncomputable def q_03_04_2_1_0 (A B C : Prop) (ha : A) (f : (A ∨ B) → C) : C := f (Or.inl ha)
 #print axioms q_03_04_2_1_0
 
--- q_03_05_1_0
-noncomputable def q_03_05_1_0_0 (P Q R : Prop) (h : P ∧ Q) : Q ∨ R := Or.inl (And.right h)
-#print axioms q_03_05_1_0_0
+-- q_03_04_3_0
+noncomputable def q_03_04_3_0_0 (P Q R : Prop) (h : P ∧ Q) : Q ∨ R := Or.inl (And.right h)
+#print axioms q_03_04_3_0_0
 
--- q_03_05_1_1
-noncomputable def q_03_05_1_1_0 (A B C : Prop) (h : A ∧ B) : B ∨ C := Or.inl (And.right h)
-#print axioms q_03_05_1_1_0
+-- q_03_04_3_1
+noncomputable def q_03_04_3_1_0 (A B C : Prop) (h : A ∧ B) : B ∨ C := Or.inl (And.right h)
+#print axioms q_03_04_3_1_0
 
 -- q_03_06_1_0
 noncomputable def q_03_06_1_0_0 (P Q : Prop) : P ∧ (P → Q) → Q := fun (h : P ∧ (P → Q)) => And.right h (And.left h)
@@ -598,6 +598,14 @@ noncomputable def q_04_03_1_0_0  : ∀ x : Nat, x = x := fun (x : Nat) => Eq.ref
 noncomputable def q_04_03_1_1_0  : ∀ b : Bool, b = b := fun (x : Bool) => Eq.refl x
 #print axioms q_04_03_1_1_0
 
+-- q_04_03_2_0
+noncomputable def q_04_03_2_0_0 (A : Type) (P : A → Prop) (R : Prop) (h : ∀ x : A, ∀ y : A, P x) : ∀ y : A, ∀ x : A, P x := fun (x : A) => fun (x₂ : A) => h x₂ x
+#print axioms q_04_03_2_0_0
+
+-- q_04_03_2_1
+noncomputable def q_04_03_2_1_0 (D : Type) (U : D → Prop) (W : Prop) (h : ∀ u : D, ∀ v : D, U u) : ∀ v : D, ∀ u : D, U u := fun (x : D) => fun (x₂ : D) => h x₂ x
+#print axioms q_04_03_2_1_0
+
 -- q_04_06_1_0
 noncomputable def q_04_06_1_0_0  : ∀ x : Nat, ∃ y : Nat, x = y := fun (x : Nat) => Exists.intro x (Eq.refl x)
 #print axioms q_04_06_1_0_0
@@ -613,14 +621,6 @@ noncomputable def q_04_open_1_0_0 (A : Type) (P : A → Prop) (R : Prop) (e : �
 -- q_04_open_1_1
 noncomputable def q_04_open_1_1_0 (D : Type) (U : D → Prop) (W : Prop) (e : ∃ u : D, U u) (rule : ∀ u : D, U u → W) : W := Exists.elim e rule
 #print axioms q_04_open_1_1_0
-
--- q_04_order_1_0
-noncomputable def q_04_order_1_0_0 (A : Type) (P : A → Prop) (R : Prop) (h : ∀ x : A, ∀ y : A, P x) : ∀ y : A, ∀ x : A, P x := fun (x : A) => fun (x₂ : A) => h x₂ x
-#print axioms q_04_order_1_0_0
-
--- q_04_order_1_1
-noncomputable def q_04_order_1_1_0 (D : Type) (U : D → Prop) (W : Prop) (h : ∀ u : D, ∀ v : D, U u) : ∀ v : D, ∀ u : D, U u := fun (x : D) => fun (x₂ : D) => h x₂ x
-#print axioms q_04_order_1_1_0
 
 -- q_04_none_1_0
 noncomputable def q_04_none_1_0_0 (A : Type) (P : A → Prop) (R : Prop) (h : (∃ x : A, P x) → False) : ∀ x : A, P x → False := fun (x : A) => fun (h₂ : P x) => h (Exists.intro x h₂)
@@ -682,14 +682,6 @@ noncomputable def q_05_symm_1_0_0 (A : Type) (x : A) (y : A) (h : x = y) : y = x
 noncomputable def q_05_symm_1_1_0 (A : Type) (a : A) (b : A) (h : a = b) : b = a := Eq.rec (motive := fun w _ => w = a) (Eq.refl a) h
 #print axioms q_05_symm_1_1_0
 
--- q_04_04_1_0
-noncomputable def q_04_04_1_0_0 (x : Nat) (y : Nat) (h : x = y) : y = x := Eq.symm h
-#print axioms q_04_04_1_0_0
-
--- q_04_04_1_1
-noncomputable def q_04_04_1_1_0 (a : Bool) (b : Bool) (h : a = b) : b = a := Eq.symm h
-#print axioms q_04_04_1_1_0
-
 -- q_05_trans_1_0
 noncomputable def q_05_trans_1_0_0 (A : Type) (x y z : A) (h : x = y) (k : y = z) : x = z := Eq.rec (motive := fun w _ => x = w) h k
 #print axioms q_05_trans_1_0_0
@@ -698,13 +690,21 @@ noncomputable def q_05_trans_1_0_0 (A : Type) (x y z : A) (h : x = y) (k : y = z
 noncomputable def q_05_trans_1_1_0 (A : Type) (a b c : A) (h : a = b) (k : b = c) : a = c := Eq.rec (motive := fun w _ => a = w) h k
 #print axioms q_05_trans_1_1_0
 
--- q_04_05_1_0
-noncomputable def q_04_05_1_0_0 (x y z : Nat) (h : x = y) (k : z = y) : x = z := Eq.trans h (Eq.symm k)
-#print axioms q_04_05_1_0_0
+-- q_04_04_1_0
+noncomputable def q_04_04_1_0_0 (x : Nat) (y : Nat) (h : x = y) : y = x := Eq.symm h
+#print axioms q_04_04_1_0_0
 
--- q_04_05_1_1
-noncomputable def q_04_05_1_1_0 (a b c : Bool) (h : a = b) (k : c = b) : a = c := Eq.trans h (Eq.symm k)
-#print axioms q_04_05_1_1_0
+-- q_04_04_1_1
+noncomputable def q_04_04_1_1_0 (a : Bool) (b : Bool) (h : a = b) : b = a := Eq.symm h
+#print axioms q_04_04_1_1_0
+
+-- q_04_04_2_0
+noncomputable def q_04_04_2_0_0 (x y z : Nat) (h : x = y) (k : z = y) : x = z := Eq.trans h (Eq.symm k)
+#print axioms q_04_04_2_0_0
+
+-- q_04_04_2_1
+noncomputable def q_04_04_2_1_0 (a b c : Bool) (h : a = b) (k : c = b) : a = c := Eq.trans h (Eq.symm k)
+#print axioms q_04_04_2_1_0
 
 -- q_05_congr_1_0
 noncomputable def q_05_congr_1_0_0 (A B : Type) (y : A) (f : A → B) (x : A) (h : x = y) : f x = f y := Eq.rec (motive := fun w _ => f x = f w) (Eq.refl (f x)) h

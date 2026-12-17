@@ -9,11 +9,11 @@
     "id": 1,
     "title": "类型与项"
   },
-  "title": "字母与类型",
+  "title": "字母与数值的类型",
   "encyclopedia": {
-    "title": "类型与变量",
+    "title": "变量与字面量的类型",
     "formula": "A : Type　　a : A　　n : Nat",
-    "definition": "变量的类型由声明指定。A、B 常用作类型名，a、b 或 x、y 常用作项的名字。"
+    "definition": "变量的类型由声明指定。A、B 常用作类型名，a、b 或 x、y 常用作项的名字。 自然数 Nat 包含零和正整数。整数 Int 还包含负整数。字符串 String 用双引号标出文字内容。"
   },
   "tasks": [
     {
@@ -149,6 +149,141 @@
         "caption": "B : Type　　b : B　　m : Nat"
       },
       "introHeading": "字母可以代表什么"
+    },
+    {
+      "taskId": "2",
+      "intro": "本关把 3 看作自然数，把 −3 看作整数。加上双引号的 \"3\" 是字符串。",
+      "objective": "将自然数、整数和字符串分别连到对应的类型。",
+      "example": "数值与表示数字的字符串有不同的类型。",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "-3",
+          "type": "Int",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "\"3\"",
+          "type": "String",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "3",
+          "type": "Nat",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "String"
+        },
+        {
+          "id": "t1",
+          "type": "Int"
+        },
+        {
+          "id": "t2",
+          "type": "Nat"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "-7",
+              "type": "Int",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "\"7\"",
+              "type": "String",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "7",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "String"
+            },
+            {
+              "id": "t1",
+              "type": "Int"
+            },
+            {
+              "id": "t2",
+              "type": "Nat"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": []
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [],
+        "links": {
+          "t0.0": "s1",
+          "t1.0": "s0",
+          "t2.0": "s2"
+        },
+        "pos": {},
+        "uid": 0
+      },
+      "presentation": {
+        "mode": "match",
+        "layout": "auto"
+      },
+      "hints": [
+        "数字外面有双引号时，里面的内容按文字读。",
+        "哪种数可以小于零？"
+      ],
+      "outro": "3 也可以表示整数。一个数的类型有时需要根据上下文确定。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "3",
+            "description": "自然数"
+          },
+          {
+            "icon": "num",
+            "label": "−3",
+            "description": "负整数"
+          },
+          {
+            "icon": "prop",
+            "label": "\"3\"",
+            "description": "字符串"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "数值与表示数字的字符串有不同的类型。"
+      },
+      "introHeading": "三个 3 各指什么",
+      "formerLevel": "01-numbers"
     }
   ],
   "requires": [

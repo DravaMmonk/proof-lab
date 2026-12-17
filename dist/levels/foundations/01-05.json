@@ -9,11 +9,11 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "连续应用两个函数",
+  "title": "连续两次应用",
   "encyclopedia": {
-    "title": "嵌套应用",
+    "title": "连续应用与柯里化",
     "formula": "g (f a) : C",
-    "definition": "若 f : A → B、g : B → C 且 a : A，则 f a : B，因而 g (f a) : C。函数应用按左结合解析，括号指定内部表达式作为一个完整参数。"
+    "definition": "若 f : A → B、g : B → C 且 a : A，则 f a : B，因而 g (f a) : C。函数应用按左结合解析，括号指定内部表达式作为一个完整参数。 柯里化把接受一对参数的函数表示为逐次接受单个参数的函数。函数类型的箭头向右结合，应用向左结合，因此 f a b 表示 (f a) b。"
   },
   "tasks": [
     {
@@ -146,10 +146,151 @@
         "caption": "中间结果 B 是第一步的输出，也是第二步的输入。"
       },
       "introHeading": "连续应用两个函数"
+    },
+    {
+      "taskId": "2",
+      "intro": "函数 A → B → C 接收一个类型为 A 的参数后，返回一个函数 B → C。这个中间函数既可以作为目标，也可以继续接收参数。",
+      "objective": "依次传入 A 和 B，同时给出中间函数 B → C 和最终结果 C。",
+      "example": "A → B → C 读作 A → (B → C)。",
+      "context": "(A B C : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "A → B → C",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "b",
+          "type": "B",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "C"
+        },
+        {
+          "id": "t1",
+          "type": "B → C"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "k",
+              "type": "Bool → Nat → String",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "n",
+              "type": "Nat",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "b",
+              "type": "Bool",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "String"
+            },
+            {
+              "id": "t1",
+              "type": "Nat → String"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          },
+          {
+            "kind": "app",
+            "id": "p1"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s2",
+          "p1.0": "p0",
+          "p1.1": "s1",
+          "t0.0": "p1",
+          "t1.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "第一次应用的结果对应哪个目标？",
+        "把 B → C 同时接到目标和第二个「函数应用」的函数输入口。"
+      ],
+      "outro": "第一次应用得到的函数可以同时接到目标和第二个「函数应用」的输入口。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "A",
+            "description": "首个参数类型"
+          },
+          {
+            "icon": "app",
+            "label": "B → C",
+            "description": "中间函数"
+          },
+          {
+            "icon": "num",
+            "label": "C",
+            "description": "结果类型"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "A → B → C 读作 A → (B → C)。"
+      },
+      "introHeading": "第一次应用的结果",
+      "formerLevel": "01-06"
     }
   ],
   "requires": [
-    "02-04"
+    "01-04"
   ],
   "teaches": []
 }

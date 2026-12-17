@@ -73,8 +73,8 @@ assert.deepEqual(labelsFor({}),['□2','□1 → □2'])
 assert.deepEqual(labelsFor({'t0.0':'p0'}),['A','A → A'])
 assert.deepEqual(labelsFor({'t0.0':'p0','p0.0':'l0'}),['A','A → A'])
 
-function partial(number,kinds,links){
-  const task=lessons.find(l=>l.number===number).tasks[0].cases[0]
+function partial(number,kinds,links,index=0){
+  const task=lessons.find(l=>l.number===number).tasks[index].cases[0]
   const board={nodes:kinds.map((kind,i)=>({id:'p'+i,kind})),links}
   const report=assess(board,task)
   return socketLabels(report)
@@ -87,10 +87,10 @@ const wrong={nodes:[{id:'p0',kind:'app'}],links:{'p0.0':'s0','p0.1':'s0'}}
 const example=lessons.find(l=>l.number==='2-1').tasks[0].cases[0]
 const {expected}=portState(wrong,example)
 assert.equal(socketLabels(expected)['p0.1'],'A')
-const chain=partial('2-14',['app','app'],{'p1.1':'p0'})
+const chain=partial('2-9',['app','app'],{'p1.1':'p0'})
 assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
 assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
-const trans=partial('5-6',['trans'],{'p0.0':'s0'})
+const trans=partial('5-5',['trans'],{'p0.0':'s0'},1)
 assert.deepEqual([trans['p0.1'],trans.p0],['y = ○3','x = ○3'])
 
 const apps={nodes:[{id:'p0',kind:'app'},{id:'p1',kind:'app'}],links:{}}
@@ -148,7 +148,7 @@ assert.deepEqual(congrLabels({'p0.1':'s1'}),['○3 : A → □1','○3 a = ○3 
 assert.deepEqual(congrLabels({'p0.0':'s0'}),['f : A → B','f ○1 = f ○2'])
 assert.deepEqual(congrLabels({'t0.0':'p0'}),['f : A → B','f a = f c'])
 
-const order=lessons.find(l=>l.id==='04-order').tasks[0]
+const order=lessons.find(l=>l.id==='04-03').tasks[1]
 const proof=assess(order.config.referenceAnswer,order.cases[0])
 const notationForOrder=notation(order.cases[0],proof)
 assert.equal(compact(notationForOrder.full(proof.values.s0.type)),'∀x → ∀y → P x')

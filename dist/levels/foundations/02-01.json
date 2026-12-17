@@ -9,11 +9,11 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "恒等函数",
+  "title": "恒等函数与常值函数",
   "encyclopedia": {
-    "title": "函数抽象",
+    "title": "恒等函数与常值函数",
     "formula": "fun (x : A) => x",
-    "definition": "函数抽象在函数体中绑定变量。若在假设 x : A 下有 t : B 且 B 不依赖 x，则 fun x => t 具有类型 A → B。函数体为 x 时得到恒等函数。"
+    "definition": "函数抽象在函数体中绑定变量。若在假设 x : A 下有 t : B 且 B 不依赖 x，则 fun x => t 具有类型 A → B。函数体为 x 时得到恒等函数。 若 b : B，则映射每个 x : A 到 b 的函数称为常值函数。绑定变量可以不在函数体中出现。下划线表示无需引用该参数。"
   },
   "tasks": [
     {
@@ -117,10 +117,111 @@
           "body": "之前我们用已有的函数求结果。现在试着自己定义一条规则。把「函数抽象」的输出接到目标，同色卡片就代表将来收到的输入。接到函数体入口的内容决定每次返回什么。"
         }
       ]
+    },
+    {
+      "taskId": "2",
+      "intro": "常值函数对所有输入都返回同一个值。给定 b : B，就能构造一个从 A 到 B 的常值函数。",
+      "objective": "构造一个无论收到什么输入都返回已知值的函数。",
+      "example": "已知值可以直接用作函数体。",
+      "context": "(A B : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "b",
+          "type": "B",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "A → B"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "s",
+              "type": "String",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat → String"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "bind",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "给定的固定值不依赖局部变量。",
+        "把固定值接入抽象元件的函数体，局部变量可以不接线。"
+      ],
+      "outro": "恒等函数返回这次的输入，常值函数返回事先选好的值。常值函数的局部输入可以不接线。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "x",
+            "description": "任意输入"
+          },
+          {
+            "icon": "bind",
+            "label": "A → B",
+            "description": "常值函数"
+          },
+          {
+            "icon": "prop",
+            "label": "b",
+            "description": "固定输出"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "已知值可以直接用作函数体。"
+      },
+      "introHeading": "固定返回一个值",
+      "formerLevel": "02-02"
     }
   ],
   "requires": [
-    "01-06"
+    "01-05"
   ],
   "teaches": [
     "abstraction"
