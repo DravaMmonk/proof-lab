@@ -27,7 +27,7 @@ const instantiations={
   induction:['∀ n : Nat, P n','P 0','∀ n : Nat, P n → P (Nat.succ n)'],
   em:['P ∨ (P → False)'],dne:['P','(P → False) → False'],
   split:['R','P ∧ Q','P → Q → R'],andSwap:['Q ∧ P','P ∧ Q'],
-  congr:['f a = f b','Nat → Nat','a = b'],app:['B','A → B','A'],bind:['A → B','B'],
+  subst:['P b','a = b','P a'],congr:['f a = f b','Nat → Nat','a = b'],app:['B','A → B','A'],bind:['A → B','B'],
   pair:['P ∧ Q','P','Q'],left:['P','P ∧ Q'],right:['Q','P ∧ Q'],
   inl:['P ∨ Q','P'],inr:['P ∨ Q','Q'],refl:['a = a','Nat'],
   symm:['b = a','a = b'],trans:['a = c','a = b','b = c'],
@@ -109,3 +109,17 @@ assert.deepEqual(chain(['witness','unpack'],bridge)[0],portSymbols('witness'))
 assert.equal(chain(['induction','app'],{'p0.0':'s2','p1.0':'p0','p1.1':'s3'})[1][0],'P a')
 assert.equal(chain(['witness','succ'],{'p0.0':'p1','p1.0':'s3','t0.0':'p0'},
   {...chainTask,goals:['∃ x : Nat, P x']})[0][2],'P (Nat.succ a)')
+
+const rewriteTask={context:'(a b : Nat) (P : Nat → Prop)',given:[
+  {term:'e',type:'a = b'},{term:'h',type:'P a'}
+],goals:['P b']}
+const subst=links=>chain(['subst'],links,rewriteTask)[0]
+assert.deepEqual(subst({}),['[□1 ○2]','○1 = ○2','[□1 ○1]'])
+assert.deepEqual(subst({'p0.0':'s0'}),['[□1 b]','a = b','[□1 a]'])
+assert.deepEqual(subst({'p0.1':'s1'}),['P ○2','a = ○2','P a'])
+assert.deepEqual(subst({'t0.0':'p0'}),['P b','○1 = b','P ○1'])
+assert.deepEqual(subst({'p0.1':'s1','t0.0':'p0'}),['P b','a = b','P a'])
+const reversed=chain(['subst','symm'],{'p0.0':'p1','p0.1':'s1','t0.0':'p0'},rewriteTask)
+assert.deepEqual(reversed[1],['a = b','b = a'])
+const transported=chain(['subst','witness'],{'p0.0':'s0','p0.1':'s1','p1.1':'p0'},rewriteTask)
+assert.deepEqual(transported[1],['∃○2 → P ○2','b : Nat','P b'])

@@ -20,7 +20,7 @@ export const parts = {
   dne:['双重否定律','berry','dne',['双重否定'],'在经典逻辑中，由 ¬¬P 推出 P。这一步依赖排中律。','Classical.byContradiction h'],
   split: ['合取消去','lilac','split',['合取','处理规则'],'把 P ∧ Q 中的两份证据依次交给规则 P → Q → R，得到 R。','And.rec k h'],
   andSwap: ['交换合取','mint','andSwap',['合取'],'将 P ∧ Q 的证明转换成 Q ∧ P 的证明。','And.intro h.right h.left'],
-  subst: ['等量代换','gold','subst',['等式','原证明'],'由 x = y 和关于 x 的已知事实，可以得到关于 y 的事实。同一项出现多次时，可选择替换位置。形式上这叫等式消去。','x = y → P x → P y'],
+  subst: ['等量代换','gold','subst',['等式','原证明'],'由 x = y 和 P x 得到 P y。输入和输出共用同一个谓词 P。同一项出现多次时，可选择替换位置。','x = y → P x → P y'],
   congr: ['函数保等','berry','congr',['函数','等式'],'把同一个函数作用到等式两端。函数不必可逆。','congrArg f h'],
   app: ['函数应用','sand','app',['函数','参数'],'把 f : A → B 和 a : A 接进来，输出 f a : B。函数本身也是一个项。','f a'],
   bind: ['函数抽象','sky','bind',['函数体'],'用指定的局部变量构造函数。把结果接入函数体，输出的函数就不再依赖这个局部变量。','fun x => t'],

@@ -27,7 +27,7 @@ const signatures={
   contra:['¬◇1',rule,'¬◇2'],dne:['◇1','¬¬◇1'],
   witness:['∃○2 → [□1 ○2]','○1','[□1 ○1]'],unpack:['◇2','∃○1 → [□1 ○1]','∀○1 → [□1 ○1] → ◇2'],
   refl:['○1 = ○1','○1'],symm:['○2 = ○1',eq],trans:['○1 = ○3',eq,'○2 = ○3'],
-  congr:['○3 ○1 = ○3 ○2','○3',eq],subst:['◇2',eq,'◇1'],
+  congr:['○3 ○1 = ○3 ○2','○3',eq],subst:['[□1 ○2]',eq,'[□1 ○1]'],
   addEq:['○1 + ○3 = ○2 + ○4',eq,'○3 = ○4'],mulEq:['○1 × ○3 = ○2 × ○4',eq,'○3 = ○4'],
   succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['○1 ≤ ○3',le,'○2 ≤ ○3'],leAnti:[eq,le,'○2 ≤ ○1'],
   choose:['Bool → □1','⊥:□1','⊤:□1'],recur:['ℕ → □1','□1','ℕ → □1 → □1'],
@@ -120,6 +120,11 @@ export function socketLabels(report,expected=report.ports,rename=text=>text){
       }
       labels[key]=fresh?symbol:requirement(type,symbol,slots)
     })
+    if(op==='subst'){
+      const [from,to]=labels[id+'.0'].split(' = ')
+      if(labels[id]===output)labels[id]='[□1 '+to+']'
+      if(labels[id+'.1']===inputs[1])labels[id+'.1']='[□1 '+from+']'
+    }
     if(op==='witness'){
       const item=expected[id+'.0']
       if(item.filled&&labels[id+'.1']===inputs[1])labels[id+'.1']='[□1 '+rename(item.name)+']'

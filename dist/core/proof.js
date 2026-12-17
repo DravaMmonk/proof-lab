@@ -506,7 +506,29 @@ function solve(task,conflictsOnly){
     }
     return true
   }
-  while(pending.length||localUses.length){
+  // For a unary predicate on a single variable the argument identifies
+  // the equality endpoint. Complex motives still use structural replacement.
+  const substitutions=[...defs.values()].filter(d=>d.kind==='subst')
+  function propagateSubstitution(d){
+    const [eq,proof]=d.inputs,rel=deref(eq.ty)
+    const endpoints=[rel.left,rel.right],sides=[proof.ty,d.out]
+    const unknown=[...endpoints,...sides].filter(t=>deref(t).op==='meta')
+    if(!unknown.length)return false
+    if(!show(rel).includes('?')&&deref(d.out).op==='meta'&&!show(proof.ty).includes('?')){
+      transport(d)
+      return deref(d.out).op!=='meta'
+    }
+    for(const i of [0,1]){
+      const source=deref(sides[i])
+      if(source.op!=='pred'||deref(source.left).op!=='atom'||deref(source.right).op!=='atom')continue
+      const arg=deref(source.right)
+      if(deref(endpoints[i]).op==='meta')constrain(endpoints[i],arg,d.id)
+      if(show(endpoints[i])===show(arg)&&deref(sides[1-i]).op==='meta')
+        constrain(sides[1-i],join('pred',source.left,endpoints[1-i]),d.id)
+    }
+    return unknown.some(t=>deref(t).op!=='meta')
+  }
+  while(pending.length||localUses.length||substitutions.length){
     const n=pending.length
     for(let i=pending.length-1;i>=0;i--)if(resolve(pending[i],false))pending.splice(i,1)
     if(pending.length===n){
@@ -515,6 +537,8 @@ function solve(task,conflictsOnly){
         localUses.length=0
         continue
       }
+      if(substitutions.some(propagateSubstitution))continue
+      if(!pending.length)break
       // An explicit handler supplies a binder name that a witness cannot infer.
       if(pending.some(d=>d.kind==='unpack'&&inferFromInputs(d))||pending.some(inferFromInputs))continue
       // The handler's conclusion is fixed even if its witness type is still open.
