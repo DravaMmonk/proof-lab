@@ -13,13 +13,136 @@
   "encyclopedia": {
     "title": "合并条件",
     "formula": "And.intro hp hq : P ∧ Q",
-    "definition": "合取 P ∧ Q 表示两个命题同时成立。其引入规则从 hp : P 与 hq : Q 构造 P ∧ Q 的证明，两个参数的位置分别对应左、右分量。 在类型论中，And.intro 是合取的构造器。"
+    "definition": "And P Q 表示合取命题 P ∧ Q。合取 P ∧ Q 表示两个命题同时成立。其引入规则从 hp : P 与 hq : Q 构造 P ∧ Q 的证明，两个参数的位置分别对应左、右分量。 在类型论中，And.intro 是合取的构造器。"
   },
   "tasks": [
     {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "P",
+          "type": "Prop",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Q",
+          "type": "Prop",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "And",
+          "type": "Prop → Prop → Prop",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Prop",
+          "term": "P ∧ Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "U",
+              "type": "Prop",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "V",
+              "type": "Prop",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "And",
+              "type": "Prop → Prop → Prop",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Prop",
+              "term": "U ∧ V"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "构造命题 P 和 Q 的合取。",
+      "hints": [
+        "And P 的类型是 Prop → Prop。它还在等什么？",
+        "用两次函数应用，先传入 P，再把 Q 交给得到的函数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskId": "warmup",
+      "introHeading": "构造合取命题",
+      "intro": "P ∧ Q 读作“P 并且 Q”。先用 And 构造这个命题，再用 P 和 Q 的证明来证明它。",
+      "example": "And P Q ≡ P ∧ Q",
+      "outro": "And 接收两个命题，返回一个命题。下一步要给出这个命题的证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "构造合取命题",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "And P Q ≡ P ∧ Q"
+      },
+      "behavior": "conjunction",
+      "preparation": true
+    },
+    {
       "taskId": "1",
       "intro": "P ∧ Q 读作“P 并且 Q”。证明这个合取命题需要分别给出 P 和 Q 的证明。",
-      "objective": "证明两个命题同时成立。",
+      "objective": "已知 P 和 Q，证明 P ∧ Q。",
       "example": "两个判断可以分别核实。",
       "context": "(P Q : Prop)",
       "inputs": [

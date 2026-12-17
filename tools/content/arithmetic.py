@@ -1,8 +1,7 @@
 """Build both series and the complete portable configuration archive."""
-from foundations import b,a,pair,el,no,circuit,ids
+from foundations import b,a,pair,el,no,circuit,ids,prev
 from bundle import read,save,publish
 names=['','自然数','算术运算','序关系','整数','有理数','高级归纳']
-prev=ids[-1]
 def sym(x):return ('symm',x)
 def tr(x,y):return ('trans',x,y)
 def call(f,*xs):

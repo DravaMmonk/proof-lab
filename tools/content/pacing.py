@@ -23,6 +23,8 @@ def polish(read,save,t,circuit):
  change('04-dependent',0,t('(A : Type) (P : A → Prop)',[('allP','∀ z : A, P z')],'∀ x : A, ∃ y : A, x = y ∧ P y',
   bind(('witness','0',pair(('refl','0'),app(0,'0')))),'证明每个对象都等于某个满足 P 的对象。','读一遍见证必须满足的两项条件。','等式约束了见证的选择。已知性质对哪些对象成立？'))
  d=read('04-dependent');d['encyclopedia']['formula']=d['tasks'][0]['example'];save(d['id'],d)
+ before('09-meet',t('(A : Type) (S T : A → Prop)',[],'∀ x : A, Both S T x → S x',bind(bind(('left','0'))),'证明 S ∩ T ⊆ S。','任取 x，展开 x 属于交集的定义。','假设 Both S T x，使用「取左」得到 S x。',start=1),
+  '交集的成员同时属于两个集合。接下来把取出的成员证明用于并集。')
  before('09-quot',t('(A B : Type) (R : A → A → Prop) (f : A → B) (x y : A)',[('h','R x y'),('rule','∀ u : A, ∀ v : A, R u v → f v = f u'),('x','A','x'),('y','A','y')],'f x = f y',('symm',app(1,2,3,0)),'证明这两个代表具有相同的函数值。','关系证据中的两个对象有先后顺序。','比较函数值等式的方向。'),
   '这一对代表已经有名字。要让函数值成为整个等价类的属性，还需要对任意一对相关代表作出保证。')
  before('s2-1-all',t('(P Q : Nat → Prop)',[('n','Nat'),('now','P n'),('first','∀ n : Nat, P n → Q n'),('last','∀ n : Nat, Q n → P (Nat.succ n)')],'P (Nat.succ n)',app(3,0,app(2,0,1)),'证明下一格也满足 P。','此时已知的是哪一格的性质？','两条规则中出现的 n 可以指同一格。'),

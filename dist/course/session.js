@@ -11,7 +11,7 @@ function startSession(course,onMessage){
   ;({lessons,chapters,number}=course)
   notify=onMessage
   activatePlayer()
-  const index=Math.max(0,locate(data.at))
+  const index=locate(data.at)
   session.at=unlocked(index)?index:nextOpen()
 }
 const locate=id=>lessons.findIndex(l=>l.id===id)

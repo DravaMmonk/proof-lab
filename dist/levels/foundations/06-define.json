@@ -6,10 +6,10 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 6,
-    "title": "定义与复用"
+    "id": 4,
+    "title": "谓词与量词"
   },
-  "title": "谓词工厂",
+  "title": "定义合取谓词",
   "encyclopedia": {
     "title": "定义谓词",
     "formula": "Both p q x ≔ p x ∧ q x",
@@ -148,7 +148,7 @@
           {
             "icon": "type",
             "label": "定义谓词",
-            "description": "定义与复用"
+            "description": "谓词与量词"
           }
         ],
         "links": [],

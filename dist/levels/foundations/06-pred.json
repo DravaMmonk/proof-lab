@@ -6,14 +6,14 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 6,
-    "title": "定义与复用"
+    "id": 4,
+    "title": "谓词与量词"
   },
   "title": "证明全称命题",
   "encyclopedia": {
     "title": "逐点证明",
     "formula": "∀ x : A, Both p q x",
-    "definition": "已知每个对象都满足 p，也都满足 q。要证明每个对象都满足 Both p q，可以先固定任意一个 x。 两条全称规则都作用在同一个 x 上，分别给出 p x 和 q x 的证明。"
+    "definition": "要证明每个对象都满足 Both p q，先任取 x。展开定义后，目标 Both p q x 就是 p x ∧ q x。 两条全称规则都作用在同一个 x 上，分别给出 p x 和 q x 的证明。"
   },
   "tasks": [
     {
@@ -121,7 +121,7 @@
       },
       "taskId": "1",
       "introHeading": "逐点证明",
-      "intro": "已知每个对象都满足 p，也都满足 q。要证明每个对象都满足 Both p q，可以先固定任意一个 x。",
+      "intro": "要证明每个对象都满足 Both p q，先任取 x。展开定义后，目标 Both p q x 就是 p x ∧ q x。",
       "example": "∀ x : A, Both p q x",
       "outro": "两条全称规则都作用在同一个 x 上，分别给出 p x 和 q x 的证明。",
       "introFigure": {
@@ -129,7 +129,7 @@
           {
             "icon": "type",
             "label": "逐点证明",
-            "description": "定义与复用"
+            "description": "谓词与量词"
           }
         ],
         "links": [],
@@ -138,7 +138,7 @@
     }
   ],
   "requires": [
-    "06-check"
+    "06-define"
   ],
   "teaches": []
 }

@@ -6,16 +6,96 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 9,
-    "title": "基础集合与关系"
+    "id": 7,
+    "title": "集合与关系"
   },
   "title": "共同的成员",
   "encyclopedia": {
     "title": "交集与并集",
     "formula": "(S ∩ T) x ≡ S x ∧ T x",
-    "definition": "把逻辑运算逐点用于成员条件，就得到了集合运算。属于并集表示至少满足一个条件。 把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。"
+    "definition": "交集的成员条件就是第四章定义的 Both S T。展开 Both S T x，得到 S x ∧ T x。并集的成员条件是 S x ∨ T x。 把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。"
   },
   "tasks": [
+    {
+      "context": "(A : Type) (S T : A → Prop)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ x : A, Both S T x → S x"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          }
+        ],
+        "links": {},
+        "uid": 1,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p2.0": "l1",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明 S ∩ T ⊆ S。",
+      "hints": [
+        "任取 x，展开 x 属于交集的定义。",
+        "假设 Both S T x，使用「取左」得到 S x。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskId": "warmup",
+      "preparation": true,
+      "intro": "交集的成员条件就是第四章定义的 Both S T。展开 Both S T x，得到 S x ∧ T x。并集的成员条件是 S x ∨ T x。",
+      "introHeading": "交集与并集",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "交集与并集",
+            "description": "集合与关系"
+          }
+        ],
+        "links": [],
+        "caption": "证明 S ∩ T ⊆ S。"
+      },
+      "example": "∀ x : A, Both S T x → S x",
+      "outro": "交集的成员同时属于两个集合。接下来把取出的成员证明用于并集。"
+    },
     {
       "context": "(A : Type) (S T : A → Prop)",
       "inputs": [],
@@ -99,7 +179,7 @@
       },
       "taskId": "1",
       "introHeading": "交集与并集",
-      "intro": "把逻辑运算逐点用于成员条件，就得到了集合运算。属于并集表示至少满足一个条件。",
+      "intro": "",
       "example": "(S ∩ T) x ≡ S x ∧ T x",
       "outro": "把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。",
       "introFigure": {
@@ -107,7 +187,7 @@
           {
             "icon": "type",
             "label": "交集与并集",
-            "description": "基础集合与关系"
+            "description": "集合与关系"
           }
         ],
         "links": [],

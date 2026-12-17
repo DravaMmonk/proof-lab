@@ -6,8 +6,8 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 7,
-    "title": "归纳类型"
+    "id": 8,
+    "title": "归纳类型与数学归纳法"
   },
   "title": "两种可能",
   "encyclopedia": {
@@ -114,7 +114,7 @@
           {
             "icon": "type",
             "label": "数据构造器",
-            "description": "归纳类型"
+            "description": "归纳类型与数学归纳法"
           }
         ],
         "links": [],

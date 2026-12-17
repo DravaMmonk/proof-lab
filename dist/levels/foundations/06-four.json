@@ -6,10 +6,10 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 6,
-    "title": "定义与复用"
+    "id": 2,
+    "title": "函数与证明"
   },
-  "title": "第四次出发",
+  "title": "四次应用",
   "encyclopedia": {
     "title": "高阶函数",
     "formula": "twice (twice f)",
@@ -87,7 +87,7 @@
       "objective": "构造函数 four f，对输入连续应用四次 f。",
       "hints": [
         "区分自映射和一次应用的结果。",
-        "用抽象引入输入再反复应用函数，也可以复用已证的封装。"
+        "用抽象引入输入再反复应用函数，也可以复用上一关的 twice。"
       ],
       "presentation": {
         "mode": "proof",
@@ -104,7 +104,7 @@
           {
             "icon": "type",
             "label": "高阶函数",
-            "description": "定义与复用"
+            "description": "函数与证明"
           }
         ],
         "links": [],
@@ -116,5 +116,6 @@
   "requires": [
     "06-twice"
   ],
-  "teaches": []
+  "teaches": [],
+  "optional": true
 }

@@ -6,8 +6,8 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 6,
-    "title": "定义与复用"
+    "id": 2,
+    "title": "函数与证明"
   },
   "title": "再做一次",
   "encyclopedia": {
@@ -112,7 +112,7 @@
           {
             "icon": "type",
             "label": "定义与参数",
-            "description": "定义与复用"
+            "description": "函数与证明"
           }
         ],
         "links": [],
@@ -122,9 +122,10 @@
     }
   ],
   "requires": [
-    "05-def"
+    "02-two-modes"
   ],
   "teaches": [],
+  "optional": true,
   "proves": [
     "twice"
   ]

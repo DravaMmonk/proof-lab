@@ -36,7 +36,7 @@ assert(!validate(puzzle(['bind0']),atNumber('2-6')))
 assert(!validate(puzzle(['refl']),atNumber('3-3')))
 assert(!validate(puzzle(['trans']),atNumber('4-4')))
 assert.throws(()=>course([{...lessons[0].config,requires:['no-such-level']}]))
-const branch=course([lessons[0].config,{...atNumber('2-1').config,requires:['01-01']},{...atNumber('3-1').config,requires:['01-01']}])
+const branch=course([lessons[0].config,{...atNumber('2-1').config,requires:['01-01']},{...atNumber('3-1').config,tasks:[atNumber('3-1').config.tasks[1]],requires:['01-01']}])
 assert.deepEqual(branch.lessons[2].known,['pair'])
 for(const l of lessons){
   for(const t of l.tasks){
@@ -214,7 +214,7 @@ assert(foundationsTask('06-four').cases.every(c=>assess(fourth,c).pass))
 assert(!foundationsTask('08-equivalence').tools.includes('em'))
 assert(!foundationsTask('08-equivalence').tools.includes('dne'))
 for(const l of lessons)for(const t of l.tasks){
- if(l.config.series.id===1&&l.chapter.id<8)assert(!t.tools.includes('em')&&!t.tools.includes('dne'))
+ if(l.config.series.id===1&&l.chapter.id<6)assert(!t.tools.includes('em')&&!t.tools.includes('dne'))
  assert(!assess(t.start,t.cases[0]).pass,l.id+' task '+t.taskId+' starts solved')
 }
 console.log('Behavior checks, alternative iteration, classical boundaries and starter states passed.')
@@ -329,15 +329,15 @@ assert(negation.tasks.every(t=>oldNegation.taskDone.includes(taskKey(negation,t)
 
 // A proposition of the right type can still describe the wrong condition.
 for(const [number,wrong] of [
-  ['6-4',puzzle([],{'t0.0':'s0'})],
-  ['6-5',puzzle(['app'],{'p0.0':'s0','p0.1':'s2','t0.0':'p0'})]
+  ['3-1',puzzle([],{'t0.0':'s0'})],
+  ['4-10',puzzle(['app'],{'p0.0':'s0','p0.1':'s2','t0.0':'p0'})]
 ]){
   for(const c of atNumber(number).cases){
     assert(assess(wrong,{...c,behavior:null}).pass)
     assert.match(assess(wrong,c).first.msg,/构造的命题/)
   }
 }
-for(const n of ['6-7','6-8']){
+for(const n of ['4-12','7-2']){
   const board=reference(n)
   for(const c of atNumber(n).cases){
     const result=assess(board,c)
@@ -345,13 +345,18 @@ for(const n of ['6-7','6-8']){
     assert.match(c.goals[0],/Both /)
     assert.match(result.code,/def Both /)
     const wrong=structuredClone(board)
-    const pair=board.nodes.find(node=>node.kind==='pair').id
-    wrong.links[pair+'.1']=wrong.links[pair+'.0']
+    if(n==='7-2'){
+      assert.equal(c.goals[0],'∀ x : A, Both S T x → S x')
+      wrong.nodes.find(node=>node.kind==='left').kind='right'
+    }else{
+      const pair=board.nodes.find(node=>node.kind==='pair').id
+      wrong.links[pair+'.1']=wrong.links[pair+'.0']
+    }
     assert(!assess(wrong,c).pass)
   }
 }
 
-// Keep the intermediate function as a second output in the fare exercise.
+// Keep the intermediate function as a second output in the curried application exercise.
 {
   const t=atNumber('2-4').tasks[0],board=reference('2-4')
   assert.deepEqual(targetCase('2-3').goals,['C'])

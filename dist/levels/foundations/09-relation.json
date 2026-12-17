@@ -6,8 +6,8 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 9,
-    "title": "基础集合与关系"
+    "id": 7,
+    "title": "集合与关系"
   },
   "title": "相同的函数值",
   "encyclopedia": {
@@ -116,7 +116,7 @@
           {
             "icon": "type",
             "label": "等价关系",
-            "description": "基础集合与关系"
+            "description": "集合与关系"
           }
         ],
         "links": [],
@@ -203,7 +203,7 @@
           {
             "icon": "type",
             "label": "等价关系",
-            "description": "基础集合与关系"
+            "description": "集合与关系"
           }
         ],
         "links": [],
@@ -303,7 +303,7 @@
           {
             "icon": "type",
             "label": "等价关系",
-            "description": "基础集合与关系"
+            "description": "集合与关系"
           }
         ],
         "links": [],

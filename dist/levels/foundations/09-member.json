@@ -6,8 +6,8 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 9,
-    "title": "基础集合与关系"
+    "id": 7,
+    "title": "集合与关系"
   },
   "title": "属于",
   "encyclopedia": {
@@ -128,7 +128,7 @@
           {
             "icon": "type",
             "label": "集合与谓词",
-            "description": "基础集合与关系"
+            "description": "集合与关系"
           }
         ],
         "links": [],

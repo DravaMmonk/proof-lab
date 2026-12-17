@@ -6,8 +6,8 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 9,
-    "title": "基础集合与关系"
+    "id": 7,
+    "title": "集合与关系"
   },
   "title": "换一个代表",
   "encyclopedia": {
@@ -117,7 +117,7 @@
           {
             "icon": "type",
             "label": "商类型与良定义",
-            "description": "基础集合与关系"
+            "description": "集合与关系"
           }
         ],
         "links": [],
@@ -254,7 +254,7 @@
           {
             "icon": "type",
             "label": "商类型与良定义",
-            "description": "基础集合与关系"
+            "description": "集合与关系"
           }
         ],
         "links": [],
@@ -357,7 +357,7 @@
           {
             "icon": "type",
             "label": "商类型与良定义",
-            "description": "基础集合与关系"
+            "description": "集合与关系"
           }
         ],
         "links": [],

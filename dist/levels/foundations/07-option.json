@@ -6,8 +6,8 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 7,
-    "title": "归纳类型"
+    "id": 8,
+    "title": "归纳类型与数学归纳法"
   },
   "title": "有与无",
   "encyclopedia": {
@@ -112,7 +112,7 @@
           {
             "icon": "type",
             "label": "类型构造器",
-            "description": "归纳类型"
+            "description": "归纳类型与数学归纳法"
           }
         ],
         "links": [],
@@ -121,7 +121,7 @@
     }
   ],
   "requires": [
-    "06-pred"
+    "09-final"
   ],
   "teaches": []
 }

@@ -6,8 +6,8 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 7,
-    "title": "归纳类型"
+    "id": 8,
+    "title": "归纳类型与数学归纳法"
   },
   "title": "无限多份证据",
   "encyclopedia": {
@@ -112,7 +112,7 @@
           {
             "icon": "type",
             "label": "归纳原理",
-            "description": "归纳类型"
+            "description": "归纳类型与数学归纳法"
           }
         ],
         "links": [],

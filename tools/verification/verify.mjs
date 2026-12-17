@@ -31,7 +31,6 @@ function behavior(ir,name,ctx){
       for(let i=0;i<(ir.behavior==='twice'?2:4);i++)rhs=a+' ('+rhs+')'
       law(1,'∀ z : '+A+', '+fn+' z = '+rhs,'fun _ => rfl');break
     }
-    case 'predicateAt':law(1,fn+' = '+a+' '+f);break
     case 'conjunction':law(1,fn+' = ('+a+' ∧ '+f+')');break
     case 'bothAt':law(1,fn+' = ('+a+' '+vars[2]+' ∧ '+f+' '+vars[2]+')');break
     case 'both':law(1,'∀ z : '+A+', '+fn+' z ↔ '+a+' z ∧ '+f+' z','fun _ => Iff.rfl');break

@@ -6,7 +6,7 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 8,
+    "id": 6,
     "title": "经典逻辑"
   },
   "title": "两种立场",
@@ -92,7 +92,7 @@
     }
   ],
   "requires": [
-    "07-induct"
+    "05-def"
   ],
   "teaches": []
 }
