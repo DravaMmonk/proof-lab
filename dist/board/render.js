@@ -312,7 +312,7 @@ function draw(ghost=null,hover=''){
     const active=(!workspace.port&&workspace.sel&&(workspace.sel===output||workspace.sel===nodeOf(input)))||hover===output||hover===input||workspace.port===output||workspace.port===input
     if(active){lit.add(input);lit.add(output)}
     const start=centers.get(output),end=centers.get(input),{d,bounds}=curve(start,end)
-    const fail=session.checked&&input.startsWith('t')&&!session.report.results[+input[1]].pass
+    const fail=workspace.invalidInputs.has(input)||(!workspace.invalidInputs.size&&session.checked&&input.startsWith('t')&&!session.report.results[+input[1]].pass)
     const c=fail?'var(--fail)':wireColor(output)
     svg.push(maskedWire(svg.length,start,end,bounds,
       `<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`))

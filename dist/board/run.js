@@ -1,3 +1,4 @@
+import {slotIndex} from './term-index.js'
 import {notation} from './notation.js'
 import {recordTask} from '../course/progress.js'
 import {component} from '../core/components.js'
@@ -76,8 +77,11 @@ function finish(){
   if(!session.report.pass){
     render()
     const err=session.report.first
-    $('node-'+err.id)?.classList.add('error')
-    toast(notation(session.task,session.report).full(err.msg||'验证未通过，请检查接线。'))
+    const input=Array.from(workspace.invalidInputs).find(k=>session.board.links[k]===err.id)
+    const owner=input&&session.report.values[err.id]?.outputConflict?input.split('.')[0]:err.id
+    $('node-'+owner)?.classList.add('error')
+    const message=notation(session.task,session.report).full(err.msg||'验证未通过，请检查接线。')
+    toast(session.report.values[err.id]?.outputConflict?slotIndex()(message):message)
     cue('miss')
   }else{
     recordTask(data,lessons[session.at],session.at,session.lesson,session.board,slot().reference?null:slot().name)

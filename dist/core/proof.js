@@ -361,6 +361,10 @@ function solve(task,conflictsOnly){
   })
   // Quantifiers use the expected family from the connected consumer only.
   // Defer unknown signatures so nesting and node placement order are independent.
+  function abstractionType(d){
+    const local=values[d.local],body=deref(d.inputs[0].ty)
+    return occurs(body,local.term)?{op:'∀',name:local.term,dom:local.ty,body}:join('→',local.ty,body)
+  }
   function resolve(d,fallback){
     const {id,kind,inputs,out}=d,[a,b]=inputs,t=deref(out)
     if(kind==='app'){
@@ -421,13 +425,12 @@ function solve(task,conflictsOnly){
       const local=values[d.local]
       if(t.op==='meta'){
         if(!fallback)return false
-        const body=deref(a.ty)
-        constrain(out,occurs(body,local.term)?{op:'∀',name:local.term,dom:local.ty,body}:join('→',local.ty,a.ty),id)
+        constrain(out,abstractionType(d),id)
       }else if(t.op==='∀'||t.op==='→'){
         constrain(t.dom||t.left,local.ty,id)
         const body=t.body?substitute(t.body,t.name,local.term):t.right
         constrain(body,a.ty,id)
-      }else errors[id]=bad('抽象的结果需要是函数或全称命题。',id)
+      }else d.rejectedType=t
     }
     return true
   }
@@ -447,6 +450,12 @@ function solve(task,conflictsOnly){
   }
   // Derive the mathematical reading from the settled signature, not the level.
   for(const d of defs.values()){
+    // Keep the consumer's requirement separate from the function it rejected.
+    // Local inputs have settled now, so the body can supply the result type.
+    if(d.rejectedType){
+      d.out=abstractionType(d)
+      errors[d.id]=bad('类型不匹配，需要 '+logicText(d.rejectedType)+'，收到 '+logicText(d.out)+'。',d.id)
+    }
     const ty=deref(d.out)
     if(d.kind==='bind'){
       const l=locals[d.local],local=values[d.local],domain=deref(local.ty)
@@ -597,6 +606,7 @@ function solve(task,conflictsOnly){
       issue=errors[id]
       if(v.cost>1600||show(out).length>750)issue=bad('表达式太长，请减少重复嵌套。',id)
     }
+    if(d.rejectedType)v.outputConflict=true
     if(d.sites)v.sites=d.sites
     if(issue)Object.assign(v,bad(issue.msg,issue.id,issue.empty))
     active.delete(id)

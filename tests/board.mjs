@@ -1,7 +1,7 @@
 import {lessons} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
 import {freePosition,desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
-import {invalidInputs,matchingPorts} from '../dist/board/port-display.js'
+import {invalidInputs,matchingPorts,socketLabels} from '../dist/board/port-display.js'
 import {assess} from '../dist/core/proof.js'
 
 // Both auto-placement and dragging must leave the toolbar and run button reachable.
@@ -101,6 +101,30 @@ assert.deepEqual(app({'p0.0':'s0','p0.1':'s2'}),[])
 assert.deepEqual(app({'t0.0':'s1'}),['t0.0'])
 assert.deepEqual(check({nodes:[{id:'p0',kind:'succ'},{id:'p1',kind:'succ'}],
   links:{'p0.0':'s1','p1.0':'p0','t0.0':'p1'}},task),['p0.0'])
+// A lambda used as an ordinary object must keep its own output type.
+{
+  const level=lessons.find(l=>l.id==='04-order')
+  const nodes=['bind','bind','app'].map((kind,i)=>({kind,id:'p'+i}))
+  const links={'t0.0':'p0','p0.0':'p2','p2.0':'s0','p2.1':'p1','p1.0':'l0'}
+  for(const c of level.cases){
+    const domain=c.given[0].type.match(/: (\w+),/)[1]
+    for(const order of [nodes,[...nodes].reverse()]){
+      const board={nodes:order,links},report=assess(board,c)
+      assert(!report.pass)
+      assert.equal(socketLabels(report).p1,'□1 → '+domain)
+      assert.equal(report.ports['p2.1'].type,domain)
+      assert(report.first.msg.includes('需要 '+domain+'，收到 '))
+      assert.deepEqual(check(board,c),['p2.1'])
+    }
+    const shared={nodes:[...nodes,{id:'p3',kind:'app'}],links:{...links,'p3.0':'p1'}}
+    assert.deepEqual(check(shared,c),['p2.1'])
+    delete shared.links['p2.1']
+    assert.deepEqual(check(shared,c),['p0.0'])
+    const correct=level.tasks[0].config.referenceAnswer
+    assert.deepEqual(check(correct,c),[])
+    assert(assess(correct,c).pass)
+  }
+}
 // A mismatch propagated through a lambda belongs only to the function input.
 const composition=lessons.find(l=>l.id==='02-03').tasks[0].cases[0]
 const chain={nodes:[{id:'p0',kind:'app'},{id:'p1',kind:'bind'}],

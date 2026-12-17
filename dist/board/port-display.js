@@ -134,6 +134,16 @@ export function invalidInputs(board,report,probe){
   })
   for(const {id} of board.nodes){
     if(!failed(report.values[id],id))continue
+    if(report.values[id].outputConflict){
+      // Check each consumer independently when the same function fans out.
+      const outputs=Object.keys(board.links).filter(k=>board.links[k]===id)
+      const links={...board.links}
+      for(const k of outputs)delete links[k]
+      for(const k of outputs){
+        if(outputs.length===1||probe({...links,[k]:id}).values[id].outputConflict)invalid.add(k)
+      }
+      continue
+    }
     const keys=Object.keys(board.links).filter(k=>k.startsWith(id+'.')).sort()
     if(!keys.length)continue
     // Isolate each input using the same type checker as the live board.
