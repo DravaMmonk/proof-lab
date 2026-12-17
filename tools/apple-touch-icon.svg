@@ -1,0 +1,36 @@
+<!-- Export with rsvg-convert -w 180 tools/apple-touch-icon.svg -o dist/assets/apple-touch-icon.png -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke="#20394a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#a4f3da"/>
+      <stop offset=".55" stop-color="#58d5bd"/>
+      <stop offset="1" stop-color="#159687"/>
+    </linearGradient>
+    <linearGradient id="page" x2=".18" y2="1">
+      <stop stop-color="#fffef0"/>
+      <stop offset="1" stop-color="#ffefc6"/>
+    </linearGradient>
+    <linearGradient id="plume" x2=".4" y2="1">
+      <stop stop-color="#e4aaff"/>
+      <stop offset="1" stop-color="#8858de"/>
+    </linearGradient>
+    <path id="star" d="M0-20Q3-4 18 0Q3 4 0 20Q-3 4-18 0Q-3-4 0-20Z" fill="#ffe071" stroke-width="5"/>
+  </defs>
+  <path stroke="none" fill="url(#sky)" d="M0 0H256V256H0Z"/>
+  <ellipse cx="128" cy="213" rx="89" ry="11" fill="#13675e" opacity=".44" stroke="none"/>
+  <use href="#star" transform="translate(85 53)"/>
+  <use href="#star" transform="translate(121 36) scale(.62)"/>
+  <use href="#star" transform="translate(52 61) scale(.5)"/>
+  <path fill="#9574e8" d="M47 157H206L219 187Q221 204 205 204H147Q128 219 109 204H49Q34 201 37 184Z"/>
+  <path fill="#fff2c3" stroke-width="6" d="M45 168H211V192H146Q128 205 110 192H45Z"/>
+  <path fill="#8363dc" d="M42 109Q87 101 128 119Q162 92 212 95L232 175Q174 171 129 193Q80 173 24 182Z"/>
+  <path fill="#e8ba78" stroke-width="6" d="M40 92L33 170Q85 165 128 186Q169 162 223 163L208 88L127 108Z"/>
+  <path fill="url(#page)" d="M40 89Q84 76 127 104Q166 75 205 79L215 151Q170 150 128 178Q84 151 42 160Z"/>
+  <path fill="none" stroke-width="6" d="M127 105L128 176"/>
+  <path fill="#ff7848" stroke-width="6" d="M62 159L60 214L75 203L89 216L88 162Z"/>
+  <path fill="none" stroke="#11806c" stroke-width="12" d="M63 122L78 138L105 107"/>
+  <path fill="none" stroke="#c6955a" stroke-width="6" d="M153 144Q173 134 192 132"/>
+  <path fill="url(#plume)" d="M154 124Q145 48 221 31L217 62L201 71L214 72L201 95L183 100L190 105Z"/>
+  <path fill="none" stroke="#edc9ff" stroke-width="5" d="M162 92Q168 60 205 43"/>
+  <path fill="none" d="M146 145Q161 101 195 63"/>
+</svg>
