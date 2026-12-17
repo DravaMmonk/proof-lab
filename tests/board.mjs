@@ -101,6 +101,22 @@ assert.deepEqual(app({'p0.0':'s0','p0.1':'s2'}),[])
 assert.deepEqual(app({'t0.0':'s1'}),['t0.0'])
 assert.deepEqual(check({nodes:[{id:'p0',kind:'succ'},{id:'p1',kind:'succ'}],
   links:{'p0.0':'s1','p1.0':'p0','t0.0':'p1'}},task),['p0.0'])
+// Reflexive transport is valid independently of the requested goal.
+{
+  const c=lessons.find(l=>l.number==='5-2').cases[0]
+  const nodes=[{id:'p0',kind:'refl'},{id:'p1',kind:'subst'}]
+  const links={'p0.0':'s1','p1.0':'p0','p1.1':'s2'}
+  const board={nodes,links}
+  assert.deepEqual(check(board,c),[])
+  assert.equal(assess(board,c).values.p1.type,'x = y')
+  assert.deepEqual(matchingPorts({...board,links:{'p0.0':'s1','p1.0':'p0'}},c,'s2',['p1.1']),['p1.1'])
+  links['t0.0']='p1'
+  assert.deepEqual(check(board,c),['t0.0'])
+  assert.equal(assess(board,c).values.p1.type,'x = y')
+  const same={...c,goals:['x = y']}
+  assert.deepEqual(check(board,same),[])
+  assert(assess(board,same).pass)
+}
 // A lambda used as an ordinary object must keep its own output type.
 {
   const level=lessons.find(l=>l.id==='04-order')

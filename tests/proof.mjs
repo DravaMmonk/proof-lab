@@ -293,3 +293,20 @@ const oldNegation={done:[lessons.indexOf(negation)],taskDone:[negation.id]}
 resumeTasks(oldNegation,lessons)
 assert.equal(oldNegation.done.length,1)
 assert(negation.tasks.every(t=>oldNegation.taskDone.includes(taskKey(negation,t))))
+
+// A reflexive equality can replace one or more occurrences without altering the result.
+{
+  const t=targetCase('5-2')
+  const task={...t,given:[...t.given,{term:'k',type:'y = y'}],goals:['y = y']}
+  const board=puzzle(['refl','subst'],{'p0.0':'s1','p1.0':'p0','p1.1':'s3','t0.0':'p1'})
+  for(const [positions,body] of [[[0],'w = y'],[[1],'y = w'],[[0,1],'w = w']]){
+    board.nodes[1].positions=positions
+    const r=infer(board,task)
+    assert(r.pass)
+    assert(r.code.includes('fun w _ => '+body+')'))
+  }
+  board.nodes[1].positions=[2]
+  assert(!infer(board,task).pass)
+  const constant=puzzle(['subst'],{'p0.0':'s2','p0.1':'s3','t0.0':'p0'})
+  assert(infer(constant,task).pass)
+}

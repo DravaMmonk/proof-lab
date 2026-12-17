@@ -580,53 +580,64 @@ function solve(task,conflictsOnly){
       }
     }
   }
-  // Infer a single motive from the actual changes. Only corresponding subterms
-  // can vary, always in the direction of the supplied equality. Do not cross binders.
+  // Infer one motive for both propositions. Substitution never crosses a binder.
   function transport(d){
     const [eq,proof]=d.inputs,rel=deref(eq.ty)
     const from=show(rel.left),to=show(rel.right)
     if(from.includes('?')||to.includes('?'))return
+    const selected=d.positions
+    let name='w'
+    while(occurs(proof.ty,name)||occurs(d.out,name)||names.has(name))name+='1'
     if(!show(proof.ty).includes('?')){
       // Number matching subterms in reading order. Occurrences are structural,
       // so x never matches x₂ and replacement never crosses a binder.
-      const selected=d.positions
       let count=0
-      function rewrite(node,mark){
+      function rewrite(node,replacement){
         const t=deref(node)
         if(show(t)===from){
           const i=count++
-          if(mark)return {op:'atom',text:'§'+i+'§'}
-          return !selected||selected.includes(i)?rel.right:t
+          if(!replacement)return {op:'atom',text:'§'+i+'§'}
+          return !selected||selected.includes(i)?replacement:t
         }
         if(t.text||t.body)return t
-        return {...t,left:rewrite(t.left,mark),right:rewrite(t.right,mark)}
+        return {...t,left:rewrite(t.left,replacement),right:rewrite(t.right,replacement)}
       }
-      const template=show(rewrite(proof.ty,true))
-      if(count>0&&count<=128){
-        d.sites={from,to,count,template,selected}
-        if(selected?.some(i=>i>=count))errors[d.id]=bad('原命题已变化，请重新选择替换位置。',d.id)
-        if(selected||deref(d.out).op==='meta'){
-          count=0
-          constrain(d.out,rewrite(proof.ty,false),d.id)
+      const template=show(rewrite(proof.ty))
+      if(count>0&&count<=128)d.sites={from,to,count,template,selected}
+      if(selected?.some(i=>i>=count)){
+        errors[d.id]=bad('原命题已变化，请重新选择替换位置。',d.id)
+        return
+      }
+      // Replacing a term by itself leaves no visible difference to infer from.
+      // Use the selected sites directly and keep the actual result on the output.
+      if(from===to){
+        if(!unify(d.out,proof.ty,isProp)){
+          errors[d.id]=bad('类型不匹配，需要 '+logicText(d.out)+'，收到 '+logicText(proof.ty)+'。',d.id)
+          d.actualOutput=proof.ty
+          return
         }
+        count=0
+        d.motive={name,body:rewrite(proof.ty,parse(name))}
+        return
+      }
+      if(d.sites&&(selected||deref(d.out).op==='meta')){
+        count=0
+        constrain(d.out,rewrite(proof.ty,rel.right),d.id)
       }
     }
     if(!proof.src&&!show(d.out).includes('?')&&deref(rel.right).op==='atom')
       constrain(proof.ty,substitute(d.out,to,rel.left),d.id)
     if([proof.ty,d.out].some(t=>show(t).includes('?')))return
-    let name='w'
-    while(occurs(proof.ty,name)||occurs(d.out,name)||names.has(name))name+='1'
-    let changed=false
     function motive(a,b){
       a=deref(a);b=deref(b)
       if(show(a)===show(b))return a
-      if(show(a)===from&&show(b)===to){changed=true;return parse(name)}
+      if(show(a)===from&&show(b)===to)return parse(name)
       if(a.op!==b.op||a.body||a.text)return null
       const l=motive(a.left,b.left),r=motive(a.right,b.right)
       return l&&r?join(a.op,l,r):null
     }
     const m=motive(proof.ty,d.out)
-    if(!m||!changed)errors[d.id]=bad('只有沿已知等式方向替换的部分可以改变。',d.id)
+    if(!m)errors[d.id]=bad('只有沿已知等式方向替换的部分可以改变。',d.id)
     else d.motive={name,body:m}
   }
   for(const d of defs.values())if(['addEq','mulEq'].includes(d.kind)){
@@ -683,7 +694,8 @@ function solve(task,conflictsOnly){
       issue=errors[id]
       if(v.cost>1600||show(out).length>750)issue=bad('表达式太长，请减少重复嵌套。',id)
     }
-    if(d.rejectedType)v.outputConflict=true
+    if(d.actualOutput)v.ty=d.actualOutput
+    if(d.rejectedType||d.actualOutput)v.outputConflict=true
     if(d.sites)v.sites=d.sites
     if(issue)Object.assign(v,bad(issue.msg,issue.id,issue.empty))
     active.delete(id)
