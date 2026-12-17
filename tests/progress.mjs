@@ -322,3 +322,17 @@ for(const [i,level] of lessons.entries())for(const [j,t] of level.tasks.entries(
   resumeTasks(complete,lessons)
   assert.deepEqual(complete.done,[i])
 }
+
+{
+  const chapter=lessons.filter(l=>l.number.startsWith('6-'))
+  assert.deepEqual(chapter.map(l=>l.id),['08-em','08-cases','08-intro','08-conflict','08-branch','08-dne','08-refute','08-deny','08-equivalence','08-morgan'])
+  const first=lessons.indexOf(atNumber('7-1'))
+  const state={...player(),developer:false,done:[...lessons.slice(0,lessons.indexOf(chapter[0])).map(l=>l.id),'08-em','08-dne','08-refute','09-member']}
+  state.taskDone=lessons.filter(l=>state.done.includes(l.id)).flatMap(l=>l.tasks.map(t=>taskKey(l,t)))
+  restoreLevelIds(state,lessons)
+  resumeTasks(state,lessons)
+  assert(canEnter(state,lessons,first+1))
+  assert(!state.taskDone.includes('08-deny'))
+  resetProgress(state,lessons)
+  assert.deepEqual(state.waived,[])
+}

@@ -18,6 +18,11 @@ export function restoreLevelIds(state,lessons){
     if(done.has(level.id)&&!state.taskDone.includes(previous))
       state.taskAt[level.id]=task.taskId
   }
+  // Keep later chapters accessible without awarding the new exercises.
+  const waived=new Set()
+  if(done.has('08-dne'))for(const id of ['08-cases','08-intro','08-conflict','08-branch'])waived.add(id)
+  if(done.has('08-refute')&&(done.has('09-member')||done.has('08-equivalence')||done.has('08-morgan')))waived.add('08-deny')
+  state.waived=[...waived].filter(id=>!done.has(id))
   state.done=lessons.flatMap((l,i)=>done.has(l.id)?[i]:[])
 }
 export const solved=(state,level,task)=>state.taskDone.includes(taskKey(level,task))
@@ -67,7 +72,7 @@ export function recordTask(state,level,index,task,board,personalName){
 export const hasGrant=(state,level)=>state.developer&&(state.open||state.grants.includes(level.id))
 export function canEnter(state,lessons,i){
   const l=lessons[i]
-  return !!l&&(hasGrant(state,l)||l.ancestors.every(j=>state.done.includes(j)))
+  return !!l&&(hasGrant(state,l)||l.ancestors.every(j=>state.done.includes(j)||state.waived?.includes(lessons[j].id)))
 }
 export function nextMain(state,lessons,after=-1){
   const ready=(l,i)=>!l.optional&&!state.done.includes(i)&&canEnter(state,lessons,i)
@@ -129,7 +134,7 @@ export function applyProgress(state,lessons,current,choice){
 
 // Completed reference slots are retained, but a fresh run opens a personal board.
 export function resetProgress(state,lessons){
-  Object.assign(state,{done:[],taskDone:[],taskAt:{},proofs:{},notebook:{},retained:[],grants:[],open:false})
+  Object.assign(state,{done:[],taskDone:[],taskAt:{},proofs:{},notebook:{},retained:[],waived:[],grants:[],open:false})
   for(const level of lessons)for(const task of level.tasks){
     const group=state.sets[taskKey(level,task)]
     if(!group?.saves[group.index]?.reference)continue

@@ -1,0 +1,143 @@
+{
+  "version": 2,
+  "id": "08-cases",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "经典逻辑"
+  },
+  "title": "无论真假",
+  "encyclopedia": {
+    "title": "用排中律分类讨论",
+    "formula": "(P → Q) → (¬P → Q) → Q",
+    "definition": "如果 P 成立，你能推出 Q。如果 P 不成立，你也能推出 Q。怎样把这两条规则合起来，直接得到 Q？ 分类讨论把两条规则合成 P ∨ ¬P → Q。排中律恰好提供了这条规则需要的输入。"
+  },
+  "tasks": [
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "P → Q",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "g",
+          "type": "(P → False) → Q",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "fn",
+              "type": "U → V",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "g",
+              "type": "(U → False) → V",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "V"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "either",
+          "em"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          }
+        ],
+        "uid": 1,
+        "pos": {},
+        "links": {
+          "t0.0": "p0"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "either"
+          },
+          {
+            "id": "p2",
+            "kind": "em"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "用两条规则证明 Q。",
+      "hints": [
+        "分类讨论的两个分支分别处理 P 和 ¬P。",
+        "用函数应用把排中律的输出交给分类讨论产生的函数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "用排中律分类讨论",
+      "intro": "如果 P 成立，你能推出 Q。如果 P 不成立，你也能推出 Q。怎样把这两条规则合起来，直接得到 Q？",
+      "example": "(P → Q) → (¬P → Q) → Q",
+      "outro": "分类讨论把两条规则合成 P ∨ ¬P → Q。排中律恰好提供了这条规则需要的输入。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "用排中律分类讨论",
+            "description": "经典逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "(P → Q) → (¬P → Q) → Q"
+      }
+    }
+  ],
+  "requires": [
+    "08-em"
+  ],
+  "teaches": []
+}

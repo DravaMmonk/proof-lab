@@ -82,7 +82,8 @@ assert.equal(inventory(lessons,playableTask(lessons.at(-1),lessons.map((_,i)=>i)
 for(const [i,l] of lessons.entries()){
   const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)
   assert(l.tray.every(k=>available.includes(k)),l.id)
-  if(l.id!=='08-equivalence')assert.equal(l.restriction,'')
+  if(['08-deny','08-equivalence'].includes(l.id))assert(!l.tools.includes('em')&&!l.tools.includes('dne'))
+  else assert.equal(l.restriction,'')
   for(const {kind,reason} of knownAt(i,23)){
     if(reason)continue
     const count=componentLabels([{kind,id:'p0'}],l.cases[0]).size

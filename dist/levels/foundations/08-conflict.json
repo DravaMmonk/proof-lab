@@ -1,0 +1,124 @@
+{
+  "version": 2,
+  "id": "08-conflict",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "经典逻辑"
+  },
+  "title": "不能同时成立",
+  "encyclopedia": {
+    "title": "使用双重否定",
+    "formula": "¬¬P → ¬P → ⊥",
+    "definition": "刚才你构造了 ¬¬P。现在把它当作已知条件，看看它能接收什么。 ¬¬P 接收 ¬P，输出 ⊥。下一关要在一个分支里用到这一步。"
+  },
+  "tasks": [
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "nn",
+          "type": "(P → False) → False",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "np",
+          "type": "P → False",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "False"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "nn",
+              "type": "(U → False) → False",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "np",
+              "type": "U → False",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "False"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "用 ¬¬P 和 ¬P 导出矛盾。",
+      "hints": [
+        "两条规则都能输出 ⊥，哪条接收 ¬P？",
+        "用函数应用，把 ¬¬P 当作函数，¬P 当作参数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "使用双重否定",
+      "intro": "刚才你构造了 ¬¬P。现在把它当作已知条件，看看它能接收什么。",
+      "example": "¬¬P → ¬P → ⊥",
+      "outro": "¬¬P 接收 ¬P，输出 ⊥。下一关要在一个分支里用到这一步。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "使用双重否定",
+            "description": "经典逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "¬¬P → ¬P → ⊥"
+      }
+    }
+  ],
+  "requires": [
+    "08-intro"
+  ],
+  "teaches": []
+}

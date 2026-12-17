@@ -1,0 +1,118 @@
+{
+  "version": 2,
+  "id": "08-intro",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "经典逻辑"
+  },
+  "title": "再否定一次",
+  "encyclopedia": {
+    "title": "双重否定引入",
+    "formula": "P → ¬¬P",
+    "definition": "¬¬P 可以读作「如果 ¬P 成立，就会产生矛盾」。手里已经有 P 的证明，试着构造这样一条规则。 从 P 推出 ¬¬P 只用到了函数抽象和函数应用。这个方向不需要排中律。"
+  },
+  "tasks": [
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "hp",
+          "type": "P",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(P → False) → False"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "hp",
+              "type": "U",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "(U → False) → False"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "已知 P，证明 ¬¬P。",
+      "hints": [
+        "把 ¬¬P 展开成 ¬P → ⊥，先假设 ¬P。",
+        "假设 ¬P 是一条从 P 到 ⊥ 的规则。把已知的 P 交给它。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "双重否定引入",
+      "intro": "¬¬P 可以读作「如果 ¬P 成立，就会产生矛盾」。手里已经有 P 的证明，试着构造这样一条规则。",
+      "example": "P → ¬¬P",
+      "outro": "从 P 推出 ¬¬P 只用到了函数抽象和函数应用。这个方向不需要排中律。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "双重否定引入",
+            "description": "经典逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "P → ¬¬P"
+      }
+    }
+  ],
+  "requires": [
+    "08-cases"
+  ],
+  "teaches": []
+}

@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "66acdf1834e0e5a60461ecd88ea55307a7660c6fd7797ee698b01b0bcbe83087",
-  "sourceSHA256": "9b707591c6f3134c699bfbb4bf0bc59ff78a37b383b5cd2368b44b892e81b6e0",
-  "referencesSHA256": "27bea5c20505240d5aaf8f3edf26ade9b12c01d2de196f00e6f78a8fc9ce3bd4",
-  "levels": 116,
-  "tasks": 160,
-  "cases": 251,
+  "inputsSHA256": "685d31616372a6993da1e1e6e1c23dc44c6fbd2e53ce136a1ffcf7a317846840",
+  "sourceSHA256": "ccba68d0474288f81fc8969799927c550a814ded43195a50b89ecaae8b96a3af",
+  "referencesSHA256": "10220979df56b61a037bac75cf5035fedb407c2c4780533ae9d8938aadffbd05",
+  "levels": 121,
+  "tasks": 165,
+  "cases": 261,
   "subgoals": 0,
-  "declarations": 296,
+  "declarations": 306,
   "rows": [
     {
       "level": "01-01",
@@ -1298,6 +1298,78 @@
       ]
     },
     {
+      "level": "08-cases",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_cases_1_0_0"
+      ]
+    },
+    {
+      "level": "08-cases",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_cases_1_1_0"
+      ]
+    },
+    {
+      "level": "08-intro",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_intro_1_0_0"
+      ]
+    },
+    {
+      "level": "08-intro",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_intro_1_1_0"
+      ]
+    },
+    {
+      "level": "08-conflict",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_conflict_1_0_0"
+      ]
+    },
+    {
+      "level": "08-conflict",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_conflict_1_1_0"
+      ]
+    },
+    {
+      "level": "08-branch",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_branch_1_0_0"
+      ]
+    },
+    {
+      "level": "08-branch",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_branch_1_1_0"
+      ]
+    },
+    {
       "level": "08-dne",
       "task": "1",
       "case": 1,
@@ -1331,6 +1403,24 @@
       "kind": "proof",
       "checks": [
         "q_08_refute_1_1_0"
+      ]
+    },
+    {
+      "level": "08-deny",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_deny_1_0_0"
+      ]
+    },
+    {
+      "level": "08-deny",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_deny_1_1_0"
       ]
     },
     {
@@ -2491,6 +2581,22 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_08_cases_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_08_cases_1_1_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_08_intro_1_0_0": [],
+    "q_08_intro_1_1_0": [],
+    "q_08_conflict_1_0_0": [],
+    "q_08_conflict_1_1_0": [],
+    "q_08_branch_1_0_0": [],
+    "q_08_branch_1_1_0": [],
     "q_08_dne_1_0_0": [
       "propext",
       "Classical.choice",
@@ -2511,6 +2617,8 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_08_deny_1_0_0": [],
+    "q_08_deny_1_1_0": [],
     "q_08_equivalence_1_0_0": [],
     "q_08_equivalence_1_1_0": [],
     "q_08_morgan_1_0_0": [

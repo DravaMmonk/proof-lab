@@ -1,0 +1,128 @@
+{
+  "version": 2,
+  "id": "08-deny",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "经典逻辑"
+  },
+  "title": "否定两种可能",
+  "encyclopedia": {
+    "title": "否定析取的一支",
+    "formula": "¬(P ∨ ¬P) → ¬P",
+    "definition": "接下来暂时不用排中律和双重否定律。假如有人否定了整个 P ∨ ¬P，单凭 P 就能与他的说法发生矛盾。 从否定整个析取的假设中，你得到了 ¬P。它恰好又是这个析取的另一支。"
+  },
+  "tasks": [
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "deny",
+          "type": "(P ∨ (P → False)) → False",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P → False"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "deny",
+              "type": "(U ∨ (U → False)) → False",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "U → False"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "inl"
+        ],
+        "disabled": [
+          "em",
+          "dne"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "inl"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p2.0": "l0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "从 ¬(P ∨ ¬P) 推出 ¬P。",
+      "hints": [
+        "先假设 P。要制造矛盾，已知的规则需要什么输入？",
+        "用「补充右支」把 P 扩成 P ∨ ¬P，再交给已知的规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "否定析取的一支",
+      "intro": "接下来暂时不用排中律和双重否定律。假如有人否定了整个 P ∨ ¬P，单凭 P 就能与他的说法发生矛盾。",
+      "example": "¬(P ∨ ¬P) → ¬P",
+      "outro": "从否定整个析取的假设中，你得到了 ¬P。它恰好又是这个析取的另一支。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "否定析取的一支",
+            "description": "经典逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "¬(P ∨ ¬P) → ¬P"
+      }
+    }
+  ],
+  "requires": [
+    "08-refute"
+  ],
+  "teaches": []
+}

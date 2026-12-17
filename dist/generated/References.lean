@@ -770,6 +770,38 @@ noncomputable def q_08_em_1_0_0 (P Q R : Prop) : P ∨ (P → False) := Classica
 noncomputable def q_08_em_1_1_0 (U V W : Prop) : U ∨ (U → False) := Classical.em (U)
 #print axioms q_08_em_1_1_0
 
+-- q_08_cases_1_0
+noncomputable def q_08_cases_1_0_0 (P Q R : Prop) (f : P → Q) (g : (P → False) → Q) : Q := (fun z₀ => Or.elim z₀ f g) (Classical.em (P))
+#print axioms q_08_cases_1_0_0
+
+-- q_08_cases_1_1
+noncomputable def q_08_cases_1_1_0 (U V W : Prop) (fn : U → V) (g : (U → False) → V) : V := (fun z₀ => Or.elim z₀ fn g) (Classical.em (U))
+#print axioms q_08_cases_1_1_0
+
+-- q_08_intro_1_0
+noncomputable def q_08_intro_1_0_0 (P Q R : Prop) (hp : P) : (P → False) → False := fun (h : P → False) => h hp
+#print axioms q_08_intro_1_0_0
+
+-- q_08_intro_1_1
+noncomputable def q_08_intro_1_1_0 (U V W : Prop) (hp : U) : (U → False) → False := fun (h : U → False) => h hp
+#print axioms q_08_intro_1_1_0
+
+-- q_08_conflict_1_0
+noncomputable def q_08_conflict_1_0_0 (P Q R : Prop) (nn : (P → False) → False) (np : P → False) : False := nn np
+#print axioms q_08_conflict_1_0_0
+
+-- q_08_conflict_1_1
+noncomputable def q_08_conflict_1_1_0 (U V W : Prop) (nn : (U → False) → False) (np : U → False) : False := nn np
+#print axioms q_08_conflict_1_1_0
+
+-- q_08_branch_1_0
+noncomputable def q_08_branch_1_0_0 (P Q R : Prop) (nn : (P → False) → False) : (P → False) → P := fun (h : P → False) => False.elim (nn h)
+#print axioms q_08_branch_1_0_0
+
+-- q_08_branch_1_1
+noncomputable def q_08_branch_1_1_0 (U V W : Prop) (nn : (U → False) → False) : (U → False) → U := fun (h : U → False) => False.elim (nn h)
+#print axioms q_08_branch_1_1_0
+
 -- q_08_dne_1_0
 noncomputable def q_08_dne_1_0_0 (P Q R : Prop) (nn : (P → False) → False) : P := (fun z₀ => Or.elim z₀ (fun (h : P) => h) (fun (h₂ : P → False) => False.elim (nn h₂))) (Classical.em (P))
 #print axioms q_08_dne_1_0_0
@@ -785,6 +817,14 @@ noncomputable def q_08_refute_1_0_0 (P Q R : Prop) (f : (P → False) → Q) (nq
 -- q_08_refute_1_1
 noncomputable def q_08_refute_1_1_0 (U V W : Prop) (fn : (U → False) → V) (nq : V → False) : U := Classical.byContradiction ((fun z₀ => nq (fn z₀)))
 #print axioms q_08_refute_1_1_0
+
+-- q_08_deny_1_0
+noncomputable def q_08_deny_1_0_0 (P Q R : Prop) (deny : (P ∨ (P → False)) → False) : P → False := fun (h : P) => deny (Or.inl h)
+#print axioms q_08_deny_1_0_0
+
+-- q_08_deny_1_1
+noncomputable def q_08_deny_1_1_0 (U V W : Prop) (deny : (U ∨ (U → False)) → False) : U → False := fun (h : U) => deny (Or.inl h)
+#print axioms q_08_deny_1_1_0
 
 -- q_08_equivalence_1_0
 noncomputable def q_08_equivalence_1_0_0 (P Q R : Prop) : ((P ∨ (P → False)) → False) → False := fun (h : P ∨ (P → False) → False) => h (Or.inr (fun (h₂ : P) => h (Or.inl h₂)))
