@@ -1,3 +1,4 @@
+import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
@@ -77,7 +78,7 @@ function paintTerms(){
     const key=r.ports.values().next().value
     // Reuse the unfinished expression shown on the card, including its argument numbers.
     const face=faces[key],suffix=' : '+view.full(displayType(r.type),key)
-    const pending=r.term.startsWith('?')&&face?.includes('○')&&face.endsWith(suffix)
+    const pending=r.term.startsWith('?')&&/[○◎]/u.test(face)&&face.endsWith(suffix)
     const term=pending?slotFormula(face.slice(0,-suffix.length)):boardFormula(r.term)
     const title=pending?slotFormula(face,true):boardFormula(r.full+' : '+r.type,true,key)
     return '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+title+'"><b>'+term+'</b><span>:</span><span>'+boardFormula(r.type,false,key)+'</span></button>'
@@ -193,7 +194,10 @@ function renderBoard(priority){
   cards.localEntries=visibleLocals(expected,session.board.links)
   terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected,view.visible,cards.localEntries):null
   faces=socketLabels(expected,view.full,view.visible,terms?.names)
-  if(session.task.showTerms)for(const key of Object.keys(expected.ports))faces[key]=inputLabel(expected,key,faces[key],view.full)
+  for(const [key,port] of Object.entries(expected.ports)){
+    if(session.task.showTerms||port.itemIndex&&portGlyph(expected.ir,...key.split('.'))==='◎')
+      faces[key]=inputLabel(expected,key,faces[key],view.full)
+  }
   labels=componentLabels(session.board.nodes,session.task)
   scopePalette=scopeColors(session.board.nodes,cards.localEntries,scopePalette.byOwner)
   for(const [,l] of cards.localEntries){
@@ -246,7 +250,7 @@ function mountPorts(expected,invalid){
       const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:faceType(port)
       const src=isIn(key)?session.board.links[key]:key
       const value=invalid.has(key)?null:expected.values[src]
-      const {text,negation}=portDetail(value,type,expected.ports[key],text=>view.full(text,key),slots,faces[key])
+      const {text,negation}=portDetail(value,type,expected.ports[key],text=>view.full(text,key),slots,faces[key],portGlyph(expected.ir,...key.split('.')))
       const status=stateLabels[state]||(port?.suggestions?'代换预览':'')
       const explanation=status?status+' · '+text:text
       const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
@@ -256,7 +260,7 @@ function mountPorts(expected,invalid){
         button.dataset.typeTip=explanation
         button.removeAttribute('title')
       }
-      button.setAttribute('aria-description',explanation)
+      button.setAttribute('aria-description',slotFormula(explanation,true))
     }
     const anchor=document.createElement('span')
     anchor.className=button.className+' port-anchor'

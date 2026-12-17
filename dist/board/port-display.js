@@ -3,7 +3,7 @@ import {slotIndex} from './term-index.js'
 import {typeReader} from '../core/proof-ir.js'
 import {show} from '../core/type-text.js'
 import {signature} from '../core/signatures.js'
-import {formula,portSymbols,slotSymbol} from './port-pattern.js'
+import {formula,portSymbols,slotSymbol,portGlyph} from './port-pattern.js'
 export {portSymbols}
 
 // Match tree positions directly, independent of spacing and notation.
@@ -32,7 +32,7 @@ function requirement(text,symbol,slots){
   text=displayType(text)
   if(!text.includes('?'))return text
   if(/^\?\w[₀-₉]+$/u.test(text))return symbol
-  if(/^○\d+$/.test(symbol)&&/^\?\w[₀-₉]+ → \?\w[₀-₉]+$/u.test(text))return symbol
+  if(/^[○◎]\d+$/.test(symbol)&&/^\?\w[₀-₉]+ → \?\w[₀-₉]+$/u.test(text))return symbol
   return slots(text)
 }
 // A proof of P b can constrain the witness before the object is wired.
@@ -48,19 +48,19 @@ export function inputLabel(report,key,text,rename=name=>name){
   if(local?.role==='arbitrary'&&port.filled&&rename(displayType(local.type))===text)
     return rename(local.name)+' : '+text
   if(!port.itemIndex)return text
-  const symbol='○'+port.itemIndex
+  const symbol=portGlyph(report.ir,id,index)+port.itemIndex
   if(text===symbol||text.startsWith(symbol+' : '))return text
   const resolved=port.filled||spec.item&&!port.name.startsWith('?')
   const term=resolved&&rename(displayType(port.type))===text?rename(port.name):symbol
   return term+' : '+text
 }
-export function portDetail(value,type,port,rename,slots,face){
-  if(port?.suggestions||/^○\d+ : /u.test(face)||face?.includes('○')&&face.endsWith(' : '+rename(displayType(type))))return {text:face,negation:false}
+export function portDetail(value,type,port,rename,slots,face,hole='○'){
+  if(port?.suggestions||/^[○◎]\d+ : /u.test(face)||/[○◎]/u.test(face)&&face.endsWith(' : '+rename(displayType(type))))return {text:face,negation:false}
   const inferred=port&&!port.connected&&!port.name.startsWith('?')&&port.name
-  const item=face?.match(/^(○\d+)(?: : |$)/u)?.[1]
-  const term=value&&!value.msg&&value.term||inferred||item||'?'
+  const item=face?.match(/^([○◎]\d+)(?: : |$)/u)?.[1]
+  const term=value&&!value.msg&&value.term||inferred||item||hole+(port?.itemIndex??'')
   const arrow=negationArrow(type)
-  const fullType=type.includes('?')&&!item&&/[□◇○]/.test(face)?face:rename(displayType(type))
+  const fullType=type.includes('?')&&!item&&/[□◇○◎]/.test(face)?face:rename(displayType(type))
   const text=rename(term)+' : '+fullType+(arrow?' ≡ '+rename(arrow):'')
   return {text:slots(text),negation:!!arrow}
 }
@@ -126,13 +126,13 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
       const key=id+'.'+i
       if(!visible.has(key))return
       if(src)return expression(src)
-      const hole='○'+(++next)
+      const hole=portGlyph(report.ir,id,i)+(++next)
       expressions.set(key,hole)
       return hole
     })
     const fn=op==='app'?inputs[0]:op==='succ'?'Nat.succ':op==='predNat'?'Nat.pred':null
     const arg=inputs.at(-1)
-    const term=fn&&arg?fn+' '+(arg.includes(' ')?'('+arg+')':arg):'○'+(++next)
+    const term=fn&&arg?fn+' '+(arg.includes(' ')?'('+arg+')':arg):portGlyph(report.ir,id)+(++next)
     expressions.set(id,term)
     return term
   }

@@ -1,15 +1,19 @@
+import {portGlyph} from './port-pattern.js'
 import {givenName,notation} from './notation.js'
 import {displayType} from '../core/proof.js'
 // Display names only. Neither the proof graph nor the Lean printer uses them.
 const sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
 const includesName=(s,n)=>s.split(/[^\p{L}\p{N}_?']+/u).includes(n)
 // Give each solver variable one identity across the board's full formulas.
-export function slotIndex(ids=new Map()){
+export function slotIndex(ids=new Map(),roles=new Map()){
   const counts={'○':0,'□':0,'◇':0}
-  for(const slot of ids.values())counts[slot[0]]=Math.max(counts[slot[0]],Number(slot.slice(1)))
+  for(const slot of ids.values()){
+    const kind=slot[0] in counts?slot[0]:'○'
+    counts[kind]=Math.max(counts[kind],Number(slot.slice(1)))
+  }
   return value=>String(value).replace(/\?([APBxfh]?)[₀-₉]+/gu,(key,prefix)=>{
     const kind=prefix==='P'?'◇':prefix==='A'||prefix==='B'?'□':'○'
-    if(!ids.has(key))ids.set(key,kind+(++counts[kind]))
+    if(!ids.has(key))ids.set(key,(roles.get(key)??(prefix==='f'?'◎':kind))+(++counts[kind]))
     return ids.get(key)
   })
 }
@@ -83,7 +87,14 @@ export function termIndex(task,board,res,visible=notation(task).visible,locals=v
       for(const k of other.ports)r.ports.add(k)
     for(const g of goals)if(includesName(g.type,r.term))r.ports.add(g.id)
   }
-  const slots=slotIndex()
+  const roles=new Map()
+  for(const [key,term] of Object.entries(names)){
+    if(!/^\?[fx]?[₀-₉]+$/u.test(term))continue
+    const [id,index]=key.split('.')
+    const glyph=portGlyph(res.ir,id,index)
+    if(glyph!=='○')roles.set(term,glyph)
+  }
+  const slots=slotIndex(new Map(),roles)
   for(const row of rows.values())slots(row.term+' : '+row.type)
   return {names,slots,rows:[...rows.values()].sort((a,b)=>Number(a.local)-Number(b.local))}
 }

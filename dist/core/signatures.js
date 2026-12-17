@@ -9,7 +9,7 @@ const arrow=binary('→'),and=binary('∧'),or=binary('∨'),eq=binary('='),le=b
 const not=p=>arrow(p,atom('False')),nat=atom('Nat')
 const fn=arrow(A,B),f=term(3,fn),x=term(1),y=term(2),z=term(3),w=term(4)
 const n=term(1,nat),m=term(2,nat),k=term(3,nat)
-const predicate=slot('predicate',1)
+const predicate=slot('predicate',3)
 const family=right=>({op:'family',left:predicate,right})
 const all=(variable,body,implicit=false)=>({op:'∀',variable,body,implicit})
 const exists=variable=>({op:'∃',variable,body:family(variable)})

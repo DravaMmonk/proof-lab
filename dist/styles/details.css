@@ -93,8 +93,9 @@ svg.slot-symbol{
   fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;
   color:var(--play-ink)
 }
-svg.slot-symbol.predicate-application{width:calc(var(--slot-size) * 41 / 24)}
-span.predicate-application{white-space:nowrap;word-spacing:-.1em;letter-spacing:normal}
+svg.slot-symbol.application{width:auto}
+.double-ring{stroke-width:1.55}
+.double-ring text{font-size:13px}
 .game .play-phone .kit-board .node.is-part{padding-top:15px;gap:1.5px}
 .game .play-desk .kit-board .node.is-part .readout:has(>svg.slot-symbol:nth-of-type(4)){
   font-size:.8rem;word-spacing:-.15em

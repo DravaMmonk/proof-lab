@@ -27,9 +27,9 @@ assert.equal(portRun('自然数'),'自然数')
 const slots=slotIndex()
 assert.equal(slots('?h₁ : ?A₂ → A₂'),'○1 : □1 → A₂')
 assert.equal(slots('?₁ : ?B₂ → ?A₂'),'○2 : □2 → □1')
-assert.equal(slots('?x₁ = ?f₁ ?h₁'),'○3 = ○4 ○1')
-assert.equal(slots('?f₂ ?x₁ = ?f₁ ?x₂'),'○5 ○3 = ○4 ○6')
-assert.equal(slotIndex()('?f₁ ?x₁ = ?f₂ ?x₂'),'○1 ○2 = ○3 ○4')
+assert.equal(slots('?x₁ = ?f₁ ?h₁'),'○3 = ◎4 ○1')
+assert.equal(slots('?f₂ ?x₁ = ?f₁ ?x₂'),'◎5 ○3 = ◎4 ○6')
+assert.equal(slotIndex()('?f₁ ?x₁ = ?f₂ ?x₂'),'◎1 ○2 = ◎3 ○4')
 assert.equal(slots('?P₁ ∨ ?P₁'),'◇1 ∨ ◇1')
 assert.equal(slotFormula(slots('?₁ : ?A₂'),true),'待定项 2 : 待定类型 1')
 assert.equal(slotFormula(slots('P < Q?')),'P &lt; Q?')
@@ -46,7 +46,7 @@ assert.deepEqual(portSymbols('bind'),['□1 → □2','□2'])
 assert.deepEqual(portSymbols('app'),['□2','□1 → □2','□1'])
 assert.deepEqual(portSymbols('pair'),['◇1 ∧ ◇2','◇1','◇2'])
 assert.deepEqual(portSymbols('trans'),['○1 = ○3','○1 = ○2','○2 = ○3'])
-assert.deepEqual(portSymbols('congr'),['○3 ○1 = ○3 ○2','○3 : □1 → □2','○1 = ○2'])
+assert.deepEqual(portSymbols('congr'),['◎3 ○1 = ◎3 ○2','◎3 : □1 → □2','○1 = ○2'])
 assert.deepEqual(portSymbols('refl'),['○1 = ○1','○1'])
 function reflexivityLabels(links){
   const task=lessons.find(l=>l.id==='04-03').cases[0]
@@ -59,7 +59,7 @@ assert.deepEqual(reflexivityLabels({'p1.0':'l0'}),['x : Nat','x = x'])
 assert.deepEqual(reflexivityLabels({'p0.0':'p1'}),['x : Nat','x = x'])
 assert.equal(slotFormula('A₁ → A₂'),'A₁ → A₂')
 assert.equal(slotFormula('□1 → □2').match(/<svg /g).length,2)
-for(const [shape,role] of [['□','类型'],['◇','命题'],['○','项']]){
+for(const [shape,role] of [['□','类型'],['◇','命题'],['○','项'],['◎','函数']]){
   const html=slotFormula(shape+'2')
   assert(html.includes('aria-label="'+role+' 2"')&&html.includes('>2</text>'))
 }
@@ -96,7 +96,11 @@ assert.deepEqual([trans['p0.1'],trans.p0],['y = ○3','x = ○3'])
 const apps={nodes:[{id:'p0',kind:'app'},{id:'p1',kind:'app'}],links:{}}
 const task=identity.cases[0]
 const index=termIndex(task,apps,assess(apps,task))
-assert.deepEqual(['p0.0','p1.0','t0.0'].map(id=>index.slots(index.names[id])),['○3','○5','○7'])
+assert.deepEqual(['p0.0','p1.0','t0.0'].map(id=>index.slots(index.names[id])),['◎3','◎5','◎7'])
+
+const predicateTask={...task,goals:['A → Prop']}
+const predicateIndex=termIndex(predicateTask,apps,assess(apps,predicateTask))
+assert.equal(predicateIndex.slots(predicateIndex.names['t0.0']),'◎7')
 
 const assumptionTask=lessons.find(l=>l.id==='04-none').tasks[0]
 const assumption=assess(assumptionTask.config.referenceAnswer,assumptionTask.cases[0])
@@ -109,7 +113,7 @@ for(const links of [{},{'t0.0':'p0'},{'p0.0':'s0'},{'p0.0':'s0','t0.0':'p0'}]){
   const view=notation(carry,report)
   const labels=socketLabels(report,view.full)
   const name=links['p0.0']?'y':'○1'
-  const predicate=links['p0.0']?'P y':'[□1 ○1]'
+  const predicate=links['p0.0']?'P y':'◎3 ○1'
   assert.equal(compact(labels['p0.0']),'∃'+name+' → '+predicate)
   const conclusion=links['t0.0']?'(∃x → Q x)':'◇2'
   assert.equal(compact(labels.p0),links['t0.0']?'∃x → Q x':'◇2')
@@ -117,10 +121,10 @@ for(const links of [{},{'t0.0':'p0'},{'p0.0':'s0'},{'p0.0':'s0','t0.0':'p0'}]){
   if(links['t0.0']&&!links['p0.0']){
     const port=report.ports['p0.1']
     const tip=portDetail(null,port.type,port,view.full,slotIndex(),labels['p0.1'])
-    assert.equal(compact(tip.text),'? : ∀○1 → [□1 ○1] → (∃x → Q x)')
+    assert.equal(compact(tip.text),'○ : ∀○1 → ◎3 ○1 → (∃x → Q x)')
   }
 }
-assert.equal(partial('4-5',['unpack'],{'t0.0':'p0'})['p0.1'],'∀○1 → [□1 ○1] → R')
+assert.equal(partial('4-5',['unpack'],{'t0.0':'p0'})['p0.1'],'∀○1 → ◎3 ○1 → R')
 
 function referenceLabels(id){
   const lesson=lessons.find(l=>l.id===id),task=lesson.cases[0]
@@ -143,11 +147,14 @@ function congrLabels(links){
   const view=notation(congrTask,r),labels=socketLabels(r,view.full)
   const face=inputLabel(r,'p0.0',labels['p0.0'],view.full)
   const port=r.ports['p0.0']
-  assert.equal(portDetail(r.values[links['p0.0']],port.type,port,view.full,slotIndex(),face).text,face)
+  const detail=portDetail(r.values[links['p0.0']],port.type,port,view.full,slotIndex(),face)
+  assert.equal(detail.text,face)
+  const visible=socketLabels(r,view.full,view.visible)
+  assert.equal(inputLabel(r,'p0.0',visible['p0.0'],view.full),face)
   return [face,labels.p0]
 }
-assert.deepEqual(congrLabels({}),['○3 : □1 → □2','○3 ○1 = ○3 ○2'])
-assert.deepEqual(congrLabels({'p0.1':'s1'}),['○3 : A → □2','○3 a = ○3 b'])
+assert.deepEqual(congrLabels({}),['◎3 : □1 → □2','◎3 ○1 = ◎3 ○2'])
+assert.deepEqual(congrLabels({'p0.1':'s1'}),['◎3 : A → □2','◎3 a = ◎3 b'])
 assert.deepEqual(congrLabels({'p0.0':'s0'}),['f : A → B','f ○1 = f ○2'])
 assert.deepEqual(congrLabels({'t0.0':'p0'}),['f : A → B','f a = f c'])
 
@@ -164,7 +171,7 @@ assert.match(proof.code,/fun \(x : A\) => fun \(x₂ : A\) => h x₂ x$/)
 const detail=(v,type,port)=>portDetail(v,type,port,notationForOrder.full,slotIndex()).text
 assert.equal(detail(proof.values.l1,'A'),'x : A')
 assert.equal(detail(proof.values.s0,proof.values.s0.type),'h : ∀ x : A, ∀ y : A, P x')
-assert.equal(detail(null,'Nat'),'? : Nat')
+assert.equal(detail(null,'Nat'),'○ : Nat')
 assert.equal(portDetail(null,'Nat',{name:'?x₁'},w=>w,slotIndex(),'○1 : Nat').text,'○1 : Nat')
 assert.equal(detail(null,'A',{name:'x₂',connected:false}),'x : A')
 assert.equal(detail({term:'hn'},'P → False'),'hn : ¬P ≡ P → ⊥')
@@ -172,12 +179,13 @@ const witnesses=notation(lessons.find(l=>l.id==='04-02').cases[0])
 assert.equal(witnesses.full('P m ∧ P n'),'P a ∧ P b')
 assert.equal(compact(witnesses.full('∃ n : Nat, P n')),'∃x → P x')
 assert.equal(compact('¬(∃ x : A, P x)'),'¬(∃x → P x)')
-assert.deepEqual(portSymbols('witness'),['∃○2 → [□1 ○2]','○1','[□1 ○1]'])
-assert.match(slotFormula('[□1 x]'),/predicate-application.*<path.*<\/svg> x<\/span>/)
-assert.equal(slotFormula('[□1 x]',true),'待定谓词 1 作用于 x')
+assert.deepEqual(portSymbols('witness'),['∃○2 → ◎3 ○2','○1','◎3 ○1'])
+assert.match(slotFormula('◎3 x'),/<circle.*<\/svg> x/)
+assert.equal(slotFormula('◎3 x',true),'待定函数 3 x')
 assert.equal(slotFormula('P x ∧ R x y'),'P x ∧ R x y')
 assert.equal(slotFormula('P ?'),'P ?')
-assert.equal(slotFormula(portSymbols('induction')[2],true),'待定谓词 1 作用于 待定项 1 → 待定谓词 1 作用于 待定项 1+1')
+assert.equal(slotFormula('○ : □1 → □2',true),'待定项 : 待定类型 1 → 待定类型 2')
+assert.equal(slotFormula(portSymbols('induction')[2],true),'待定函数 3 作用于 待定项 1 → 待定函数 3 (待定项 1+1)')
 assert.doesNotMatch(slotFormula(portSymbols('induction')[2]),/○/)
 const existential=lessons.find(l=>l.id==='04-02').cases[0]
 function witnessInputs(links){
@@ -185,14 +193,24 @@ function witnessInputs(links){
   const labels=socketLabels(report,witnesses.full)
   return ['p0.0','p0.1'].map(key=>inputLabel(report,key,labels[key],witnesses.full))
 }
-assert.deepEqual(witnessInputs({}),['○1','[□1 ○1]'])
-const joined=slotFormula('[□1 ○1]')
-assert.equal(joined.match(/<svg /g).length,1)
-assert.match(joined,/<path .*<circle /s)
-assert.equal(joined.match(/<path d="([^"]+)/)[1]+' Z',slotFormula('□1').match(/<path d="([^"]+)/)[1])
-assert.equal(slotFormula('[□1 ○1]',true),'待定谓词 1 作用于 待定项 1')
-assert.doesNotMatch(slotFormula('[□1 a]'),/<circle/)
-assert.deepEqual(witnessInputs({'p0.0':'s0'}),['a : Nat','[□1 a]'])
+assert.deepEqual(witnessInputs({}),['○1','◎3 ○1'])
+const application=slotFormula('◎3 ○1')
+assert.equal(application.match(/<svg /g).length,1)
+assert.equal(application.match(/<path /g).length,2)
+assert.equal(application.match(/<circle /g).length,1)
+for(const chain of ['○1 ○2','◎1 ◎2','◎1 ○2 ○3']){
+  const icon=slotFormula(chain)
+  assert.doesNotMatch(icon,/NaN|undefined/)
+  assert.equal(icon.match(/<circle /g).length,chain.endsWith('◎2')?2:1)
+}
+assert.match(application,/data-slot="3".*data-slot="1"/)
+assert.equal(slotFormula(portSymbols('witness')[2]),application)
+assert.equal(slotFormula(portSymbols('congr')[0]).split(' = ')[0],application)
+assert.equal(slotFormula('○3 = ○1').match(/<svg /g).length,2)
+assert.equal(slotFormula(portSymbols('congr')[1],true),'待定函数 3 : 待定类型 1 → 待定类型 2')
+assert.equal(slotFormula('◎3 ○1',true),'待定函数 3 作用于 待定项 1')
+assert.equal(slotFormula('◎3 a').match(/<circle/g).length,2)
+assert.deepEqual(witnessInputs({'p0.0':'s0'}),['a : Nat','◎3 a'])
 assert.deepEqual(witnessInputs({'t0.0':'p0'}),['○1 : Nat','P ○1'])
 assert.deepEqual(witnessInputs({'t0.0':'p0','p0.0':'s0'}),['a : Nat','P a'])
 assert.deepEqual(witnessInputs({'t0.0':'p0','p0.1':'s2'}),['b : Nat','P b'])
