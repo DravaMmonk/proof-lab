@@ -94,8 +94,7 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "taskId": "1",
       "introHeading": "交换律的归纳证明",

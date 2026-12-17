@@ -81,8 +81,7 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "taskId": "1",
       "introHeading": "整数减法",
@@ -159,8 +158,7 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "taskId": "2",
       "introHeading": "整数减法",

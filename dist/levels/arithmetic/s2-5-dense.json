@@ -87,8 +87,7 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "taskId": "1",
       "introHeading": "有理数的稠密性",
@@ -178,8 +177,7 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "taskId": "2",
       "introHeading": "有理数的稠密性",

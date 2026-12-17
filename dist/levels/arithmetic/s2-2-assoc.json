@@ -77,8 +77,7 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "taskId": "1",
       "introHeading": "加法结合律",

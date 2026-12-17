@@ -100,8 +100,7 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "taskId": "1",
       "introHeading": "代换的作用位置",
@@ -216,8 +215,7 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "taskId": "2",
       "introHeading": "代换的作用位置",

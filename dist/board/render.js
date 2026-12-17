@@ -107,9 +107,8 @@ function terminals(){
   return session.task.given.map(({term,type,local,label},i)=>{
     if(label)term=label
     const id='s'+i,role=local?'局部':intro?'项':'已知'
-    type=displayType(type)
-    const desc=intro?term:view.full(term+' : '+type)
-    const face=intro?'<b>'+esc(term)+'</b>':'<b>'+portFormula(view.givenLabel(i,faces[id]))+'</b>'
+    const desc=intro?term:view.givenLabel(i,faces[id])
+    const face=intro?'<b>'+esc(term)+'</b>':'<b>'+portFormula(desc)+'</b>'
     return tile(id,'<span class="io-badge">'+role+'</span>'+
       (intro?termArt(term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
       socket(id,role+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source'+(local?' local':''))
@@ -182,7 +181,7 @@ function renderBoard(priority){
   workspace.wiring=portState(session.board,session.task,session.report)
   const {expected,invalid,links}=workspace.wiring
   view=notation(session.task,expected)
-  terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected):null
+  terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected,view.visible):null
   faces=socketLabels(expected,view.full,view.visible,terms?.names)
   if(session.task.showTerms)for(const key of Object.keys(expected.ports))faces[key]=inputLabel(expected,key,faces[key],view.full)
   labels=componentLabels(session.board.nodes,session.task)

@@ -23,6 +23,11 @@ def save(key, data):
 
 
 def publish(ids):
+    from term_display import configure
+    for key in ids:
+        level = read(key)
+        configure(level)
+        save(key, level)
     save('index', [location(key).relative_to(levels).as_posix() for key in ids])
     bundle()
 

@@ -102,8 +102,7 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "hints": [
         "两条等式的右端相同。要使用传递性，第一条的右端应当等于第二条的左端。",

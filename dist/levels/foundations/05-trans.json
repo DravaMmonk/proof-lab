@@ -98,8 +98,7 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "hints": [
         "尝试固定第一个对象，让等式右边变化。",

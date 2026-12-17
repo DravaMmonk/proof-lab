@@ -1,4 +1,4 @@
-import {givenName} from './notation.js'
+import {givenName,notation} from './notation.js'
 import {displayType} from '../core/proof.js'
 // Display names only. Neither the proof graph nor the Lean printer uses them.
 const sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
@@ -13,7 +13,7 @@ export function slotIndex(ids=new Map()){
     return ids.get(key)
   })
 }
-export function termIndex(task,board,res){
+export function termIndex(task,board,res,visible=notation(task).visible){
   const rows=new Map(),names={},aliases=new Map()
   const add=(term,type,port,local=false,full=term)=>{
     type=displayType(type)
@@ -27,7 +27,7 @@ export function termIndex(task,board,res){
     for(const n of vars.trim().split(/\s+/))add(n,type)
   task.given.forEach((g,i)=>{
     const id='s'+i
-    names[id]=givenName(g,task.behavior)
+    names[id]=givenName(g,visible.has(id))
     add(names[id],g.type,id,g.local,g.term)
   })
   for(const [id,l] of Object.entries(res.locals)){

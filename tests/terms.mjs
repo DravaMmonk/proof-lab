@@ -247,6 +247,16 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
     for(const id of Object.keys(r.ports))assert(names[id])
     for(const [key,source] of Object.entries(board.links))if(!key.startsWith('t'))assert.equal(names[key],names[source])
     const view=notation(task,r)
+    if(board===ref){
+      const faces=socketLabels(r,view.full,view.visible,names)
+      for(const label of Object.values(faces))assert.doesNotMatch(label,/\bq_s2_/)
+      for(const [key,src] of Object.entries(board.links)){
+        if(!src.startsWith('s')||key.startsWith('t'))continue
+        const i=Number(src.slice(1)),given=view.givenLabel(i,faces[src])
+        // Rule binders may be alpha-renamed independently of the given.
+        if(view.visible.has(src)||!/[∀∃]/.test(given))assert.equal(faces[key],given,level.id+' '+key)
+      }
+    }
     const rendered=socketLabels(r,view.full)
     for(const label of Object.values(rendered))assert.doesNotMatch(compact(label),/[∀∃] \S+ :/)
     const labels=socketLabels(r,undefined,view.visible)
@@ -295,4 +305,18 @@ assert.equal(referenceLabels('04-01').p0,'P b')
   assert.deepEqual(render({...task,showTerms:false}),['A → A','A → A','A','A'])
   assert.equal(notation(level.cases[1]).goalLabel(0),'twice fn : D → D')
   assert.equal(notation(lessons.find(l=>l.id==='05-refl').cases[0]).goalLabel(2),'f a = f a')
+}
+
+// Exercises in the same level can switch from evidence to a concrete witness.
+for(const [id,step,i,expected] of [
+  ['01-04',0,0,'A → B'],['05-refl',0,2,'f : A → B'],
+  ['07-option',0,1,'Option.some : A → Option A'],
+  ['s2-2-addEq',0,2,'a + c : A'],['s2-2-mulEq',0,2,'a * c : A'],
+  ['s2-2-frame',0,2,'(a + b) * (c + d) : Nat'],
+  ['s2-5-dense',0,0,'a < b'],['s2-5-dense',2,1,'mid a b : Rat'],
+  ['s2-6-fix',0,1,'Q.bitsBody : Q.Shrinks → Q.Body'],
+  ['s2-6-fix',1,0,'bits : Nat → Nat'],['s2-6-sqrt',1,0,'q.den : Nat']
+]){
+  const c=lessons.find(l=>l.id===id).tasks[step].cases[0],view=notation(c)
+  assert.equal(view.givenLabel(i,view.full(displayType(c.given[i].type))),expected,id)
 }

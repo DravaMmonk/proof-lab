@@ -7,8 +7,6 @@ def polish(read,save,t,circuit):
  def pair(x,y):return ('pair',x,y)
  def before(key,step,insight):
   d=read(key);tasks=d['tasks'];old=tasks[0]
-  if old['presentation'].get('showTerms'):step['presentation']['showTerms']=True
-  else:step['presentation'].pop('showTerms',None)
   step.update(taskId='warmup',preparation=True,intro=old['intro'],introHeading=old['introHeading'],
     introFigure=dict(items=[dict(icon='type',label=old['introHeading'],description=d['chapter']['title'])],links=[],caption=step['objective']),
     example=step['outputs'][0]['type'],outro=insight)

@@ -1,6 +1,6 @@
 import {displayType} from '../core/proof.js'
 // Aliases belong to the display only. Proof terms and Lean keep their original names.
-const builtinTypes=['Nat','Bool','Int','Rat','String','Prop','Type','Type 1']
+const builtinTypes=['Nat','Bool','Int','Rat','String','Prop','Type','Type 1','Q.Body']
 const variable=/^[a-z][₀-₉]*$/u
 const identifier=/[?a-zA-Z0-9₀-₉_'.]+/gu
 const binder=/([∀∃]) (\S+) : ([^,]+),/gu
@@ -22,8 +22,8 @@ function objectTypes(declarations){
 const declarationsOf=context=>[...context.matchAll(/\(([^():]+) : ([^()]+)\)/g)]
 
 // Keep the expression shown in a formula, but never expose generated theorem IDs.
-export function givenName(given,behavior){
-  if(given.type.includes('→')&&!behavior&&!given.term.startsWith('q_'))return given.term
+export function givenName(given,named){
+  if(named&&!given.term.startsWith('q_'))return given.term
   return given.label||given.term
 }
 
@@ -41,6 +41,8 @@ export function notation(task,report){
     aliases.set(name,alias)
     used.add(alias)
   }
+  for(const {term,label} of task.given)
+    if(label&&/^q_\w+$/.test(term))aliases.set(term,label)
   const binders=new Map(),nodes=report?.ir.nodes||[]
   const problem=new Set(used)
   const goals=report?report.ir.goals.map(g=>g.statement):task.goals
@@ -116,7 +118,7 @@ export function notation(task,report){
   // remain hidden even when data and functions are named.
   const visible=new Set()
   if(task.showTerms){
-    const data=type=>!/[∀∃]/.test(type)&&objectType(type.split(' → ').at(-1))
+    const data=type=>!/^[∀∃]/.test(type)&&objectType(type.split(' → ').at(-1))
     task.given.forEach(({type},i)=>{if(data(type))visible.add('s'+i)})
     if(report)for(const [key,v] of Object.entries({...report.values,...report.ports})){
       if(!/[?…]/.test(v.type)&&data(v.type))visible.add(key)
@@ -130,7 +132,7 @@ export function notation(task,report){
   function givenLabel(index,type){
     const given=task.given[index]
     if(!visible.has('s'+index))return type
-    return full(givenName(given,task.behavior))+' : '+type
+    return full(givenName(given,true))+' : '+type
   }
   return {full,givenLabel,goalLabel,visible}
 }

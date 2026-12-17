@@ -35,7 +35,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "Option A"
+          "type": "Option A",
+          "term": "Option.some a"
         }
       ],
       "additionalCases": [
@@ -58,7 +59,8 @@
           "outputs": [
             {
               "id": "t0",
-              "type": "Option D"
+              "type": "Option D",
+              "term": "Option.some d"
             }
           ]
         }
@@ -97,7 +99,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "类型构造器",

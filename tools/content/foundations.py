@@ -43,7 +43,6 @@ def level(k,title,concept,formula,intro,outro,*tasks,optional=False,reward=None,
  global prev
  c=int(k[:2])
  for i,t in enumerate(tasks):
-  if c in (4,5,6,7,9) and k!='07-option':t['presentation']['showTerms']=True
   targets={'06-twice':'twice {0}','06-four':'four {0}','06-define':'Both {0} {1}',
            '07-bool':'choose {0} {1}','07-select':'not','07-rec':'rec {0} {1}','07-iterate':'iterate {1} {0}'}
   for case in [t,*t['additionalCases']]:

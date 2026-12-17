@@ -21,7 +21,7 @@ def t(ctx,ins,goal,expr,objective,h1,h2,unlock='',start=0):
   inputs.append(dict(id='s'+str(i),term=n,type=ty,role='constant' if label else 'given',**({'label':label[0]} if label else {})))
  ref=circuit(expr)
  init=dict(nodes=ref['nodes'][:start],links={},uid=start,pos={})
- return dict(context=ctx,inputs=inputs,outputs=[dict(id='t0',type=goal)],additionalCases=[],components=dict(unlock=unlock.split(),recommended=list(dict.fromkeys(n['kind'] for n in ref['nodes']))),initialBoard=init,referenceAnswer=ref,objective=objective,hints=[h1,h2],presentation=dict(mode='proof',layout='auto',showTerms=True))
+ return dict(context=ctx,inputs=inputs,outputs=[dict(id='t0',type=goal)],additionalCases=[],components=dict(unlock=unlock.split(),recommended=list(dict.fromkeys(n['kind'] for n in ref['nodes']))),initialBoard=init,referenceAnswer=ref,objective=objective,hints=[h1,h2],presentation=dict(mode='proof',layout='auto'))
 def L(key,title,concept,intro,end,*tasks,opt=False,req=None):
  global prev
  c=int(key[0]);k='s2-'+key

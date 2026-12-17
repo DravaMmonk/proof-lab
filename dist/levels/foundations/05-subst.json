@@ -98,8 +98,7 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "hints": [
         "比较两条性质中变化的位置。",

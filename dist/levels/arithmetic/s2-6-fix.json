@@ -118,7 +118,7 @@
           "term": "q_s2_6_fix_1_0_0",
           "type": "Nat → Nat",
           "role": "constant",
-          "label": "位数函数"
+          "label": "bits"
         },
         {
           "id": "s1",
