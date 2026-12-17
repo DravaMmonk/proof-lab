@@ -1,3 +1,4 @@
+import {typeReader} from './proof-ir.js'
 import {show} from './type-text.js'
 // Teaching syntax only. The printer has no authority to accept a proof.
 const paren=x=>x.includes(' ')?'('+x+')':x
@@ -33,14 +34,7 @@ function examples(graph,terms){
 
 // Can be run on a serialized graph without a board or live solver objects.
 export function preview(ir){
-  const {facts,types,nodes}=ir,terms={},cache=[]
-  function type(i){
-    if(cache[i])return cache[i]
-    const t=types[i],v=cache[i]={...t}
-    if(t.body!=null)Object.assign(v,{body:type(t.body),dom:type(t.dom)})
-    else if(t.left!=null)Object.assign(v,{left:type(t.left),right:type(t.right)})
-    return v
-  }
+  const {facts,types,nodes}=ir,terms={},type=typeReader(types)
   const byId=new Map(nodes.map(n=>[n.id,n]))
   function render(id){
     if(!id||!facts[id].valid)return

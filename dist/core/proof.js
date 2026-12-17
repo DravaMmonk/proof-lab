@@ -1,3 +1,4 @@
+import {signature,instantiate} from './signatures.js'
 import {lower,annotate,localId} from './proof-ir.js'
 import {show} from './type-text.js'
 import {preview} from './lean-preview.js'
@@ -265,80 +266,17 @@ function solve(task,conflictsOnly){
     }else if(kind.startsWith('bind'))d.local=binds
   }
   function output(id){return values[id]?.ty||defs.get(id)?.out}
-  // Assign one signature per component, sharing the same variables across ports.
   for(const d of defs.values()){
-    const {id,kind,inputs}=d
-    const set=(out,...args)=>{d.out=out;args.forEach((ty,i)=>inputs[i].ty=ty)}
-    const [p,q]=['pair','left','right','inl','inr'].includes(kind)?[prop(),prop()]:[]
-    switch(kind){
-      case 'succ':case 'predNat':set(parse('Nat'),parse('Nat'));break
-      case 'addEq':case 'mulEq':{
-        const op=kind==='addEq'?'+':'*',x=item(),y=item(),u=item(),v=item()
-        set(join('=',join(op,x,u),join(op,y,v)),join('=',x,y),join('=',u,v))
-        break
-      }
-      case 'leChain':case 'leAnti':{
-        const x=item(),y=item(),z=item()
-        if(kind==='leChain')set(join('≤',x,z),join('≤',x,y),join('≤',y,z))
-        else set(join('=',x,y),join('≤',x,y),join('≤',y,x))
-        break
-      }
-      case 'either':{
-        const a=prop(),b=prop(),r=prop()
-        set(join('→',join('∨',a,b),r),join('→',a,r),join('→',b,r));break
-      }
-      case 'absurd':set(prop(),parse('False'));break
-      case 'contra':{
-        const a=prop(),b=prop(),no=x=>join('→',x,parse('False'))
-        set(no(a),join('→',a,b),no(b));break
-      }
-      case 'em':case 'dne':{
-        const a=prop(),no=x=>join('→',x,parse('False'))
-        if(kind==='em')set(join('∨',a,no(a)))
-        else set(a,no(no(a)))
-        break
-      }
-      case 'choose':{
-        const a=type()
-        set(join('→',parse('Bool'),a),a,a);break
-      }
-      case 'recur':{
-        const a=type(),n=parse('Nat')
-        set(join('→',n,a),a,join('→',n,join('→',a,a)));break
-      }
-      case 'split':{
-        const a=prop(),b=prop(),r=prop()
-        set(r,join('∧',a,b),join('→',a,join('→',b,r)));break
-      }
-      case 'andSwap':{
-        const a=prop(),b=prop()
-        set(join('∧',b,a),join('∧',a,b));break
-      }
-      case 'subst':{
-        set(prop(),join('=',item(),item()),prop())
-        break
-      }
-      case 'congr':{
-        const x=item(),y=item(),f=inputs[0].item=fresh('f')
-        const apply=v=>join('pred',f,v)
-        set(join('=',apply(x),apply(y)),join('→',type(),type()),join('=',x,y))
-        break
-      }
-      case 'pair':set(join('∧',p,q),p,q);break
-      case 'left':case 'right':set(kind==='left'?p:q,join('∧',p,q));break
-      case 'inl':case 'inr':set(join('∨',p,q),kind==='inl'?p:q);break
-      case 'refl':{
-        const x=inputs[0].item=item()
-        set(join('=',x,x),type());break
-      }
-      case 'symm':case 'trans':{
-        const x=item(),y=item(),z=kind==='trans'?item():null
-        if(kind==='symm')set(join('=',y,x),join('=',x,y))
-        else set(join('=',x,z),join('=',x,y),join('=',y,z))
-        break
-      }
-      default:pending.push(d)
+    d.schema=signature(d.kind)
+    if(d.schema.deferred){
+      pending.push(d)
+      continue
     }
+    const instance=instantiate(d.schema,fresh)
+    d.out=instance.out
+    d.domains=instance.domains
+    d.domain=instance.domain
+    instance.inputs.forEach((p,i)=>Object.assign(d.inputs[i],p))
   }
   // First-order terms can constrain their consumers even with other sockets open.
   const objects=new Map()
@@ -391,7 +329,9 @@ function solve(task,conflictsOnly){
   // Defer unknown signatures so nesting and node placement order are independent.
   function abstractionType(d){
     const local=values[d.local],body=deref(d.inputs[0].ty)
-    return occurs(body,local.term)?{op:'∀',name:local.term,dom:local.ty,body}:join('→',local.ty,body)
+    if(occurs(body,local.term))return {op:'∀',name:local.term,dom:local.ty,body}
+    const bindings=new Map([[d.schema.out.left,local.ty],[d.schema.inputs[0].type,body]])
+    return instantiate(d.schema,fresh,bindings).out
   }
   function dependsOn(t,name,seen=new Set()){
     t=deref(t)
@@ -444,6 +384,14 @@ function solve(task,conflictsOnly){
     }
     return deref(out).op!=='meta'
   }
+  function existential(d,e,arg){
+    const {out,inputs}=d.schema
+    const variable=(out.op==='∃'?out:inputs[0].type).variable
+    const bindings=new Map([[variable,parse(e.name)],[variable.domain,e.dom]])
+    if(arg)bindings.set(inputs[0].item,arg)
+    else bindings.set(out,d.out)
+    return instantiate(d.schema,fresh,bindings,value=>substitute(e.body,e.name,value))
+  }
   function resolve(d,fallback){
     const {id,kind,inputs,out}=d,[a,b]=inputs,t=deref(out)
     if(kind==='app'){
@@ -458,7 +406,10 @@ function solve(task,conflictsOnly){
         // Its body cannot be recovered by guessing a nondependent arrow.
         if(f.op==='meta'&&!isProp(b.ty)&&isProp(out)&&(f.prop||locals[a.src]&&t.op!=='meta'))
           errors[id]=bad('还需要确定全称命题。',id,true)
-        else constrain(join('→',b.ty,out),f,id)
+        else{
+          const bindings=new Map([[d.schema.inputs[1].type,b.ty],[d.schema.out,out]])
+          constrain(instantiate(d.schema,fresh,bindings).inputs[0].ty,f,id)
+        }
       }
     }else if(kind==='unpack'){
       const e=deref(a.ty)
@@ -466,33 +417,25 @@ function solve(task,conflictsOnly){
       if(e.op!=='∃')errors[id]=bad('需要存在命题的证明。',id,e.op==='meta')
       else{
         constrain(out,prop(),id)
-        constrain(b.ty,{...e,op:'∀',body:join('→',e.body,out)},id)
+        constrain(b.ty,existential(d,e).inputs[1].ty,id)
       }
-    }else if(kind==='strong'){
+    }else if(kind==='strong'||kind==='induction'){
       if(t.op==='meta'&&!fallback)return false
       if(t.op!=='∀'||show(t.dom)!=='Nat'||t.body.op!=='pred'||show(t.body.right)!==t.name)
-        errors[id]=bad('强归纳需要自然数上的全称目标。',id,t.op==='meta')
+        errors[id]=bad(kind==='strong'?'强归纳需要自然数上的全称目标。':'需要形如 ∀ n : Nat, P n 的目标。',id,t.op==='meta')
       else{
-        const f=show(t.body.left),n=t.name,m=n==='m'?'j':'m'
-        constrain(a.ty,parse('∀ '+n+' : Nat, (∀ '+m+' : Nat, '+m+' < '+n+' → '+f+' '+m+') → '+f+' '+n),id)
-      }
-    }else if(kind==='induction'){
-      if(t.op==='meta'&&!fallback)return false
-      if(t.op!=='∀'||show(t.dom)!=='Nat'||t.body.op!=='pred'||show(t.body.right)!==t.name)
-        errors[id]=bad('需要形如 ∀ n : Nat, P n 的目标。',id,t.op==='meta')
-      else{
-        const f=show(t.body.left)
-        constrain(a.ty,parse(f+' 0'),id)
-        constrain(b.ty,parse('∀ '+t.name+' : Nat, '+f+' '+t.name+' → '+f+' (Nat.succ '+t.name+')'),id)
+        const bindings=new Map([[d.schema.out.variable,parse(t.name)]])
+        const step=instantiate(d.schema,fresh,bindings,arg=>join('pred',t.body.left,arg))
+        step.inputs.forEach((p,i)=>constrain(inputs[i].ty,p.ty,id))
       }
     }else if(kind==='witness'){
       if(t.op==='meta'&&!fallback)return false
       if(t.op!=='∃'){
         errors[id]=bad('请先为「给出见证」指定要证明的存在命题。',id,t.op==='meta')
       }else{
-        constrain(t.dom,a.ty,id)
         a.item=object(a.src)||item()
-        constrain(substitute(t.body,t.name,a.item),b.ty,id)
+        const proof=existential(d,t,a.item)
+        proof.inputs.forEach((p,i)=>constrain(p.ty,inputs[i].ty,id))
       }
     }else{
       const local=values[d.local]
@@ -560,7 +503,7 @@ function solve(task,conflictsOnly){
       const open=pending.find(d=>d.kind==='unpack'&&!d.inputs[0].src&&d.inputs[1].src&&deref(d.inputs[1].ty).op==='meta')
       if(open){
         const rule=open.inputs[1]
-        constrain(rule.ty,{op:'∀',name:'x',dom:type(),body:join('→',prop(),open.out)},open.id)
+        constrain(rule.ty,existential(open,{name:'x',dom:type(),body:prop()}).inputs[1].ty,open.id)
         if(deref(rule.ty).op!=='meta')continue
       }
       let i=pending.findIndex(d=>d.local)
@@ -672,36 +615,16 @@ function solve(task,conflictsOnly){
     if(!m)errors[d.id]=bad('只有沿已知等式方向替换的部分可以改变。',d.id)
     else d.motive={name,body:m}
   }
-  for(const d of defs.values())if(['addEq','mulEq'].includes(d.kind)){
-    const domain=type()
-    for(const input of d.inputs)for(const side of [input.ty.left,input.ty.right]){
-      const ty=termType(side)
+  for(const d of defs.values()){
+    for(const [term,domain] of d.domains||[]){
+      const ty=termType(term)
       if(ty)constrain(domain,ty,d.id)
     }
-    const settled=deref(domain)
-    if(settled.op!=='meta'&&!['Nat','Int','Rat'].includes(show(settled)))
-      errors[d.id]=bad('需要同一数系中的两条等式。',d.id)
-  }
-  for(const d of defs.values())if(['leChain','leAnti'].includes(d.kind)){
-    for(const p of d.inputs)for(const side of [p.ty.left,p.ty.right]){
-      const ty=termType(side)
-      if(ty)constrain(parse('Nat'),ty,d.id)
+    if(d.schema.allowed){
+      const settled=deref(d.domain)
+      if(settled.op!=='meta'&&!d.schema.allowed.includes(show(settled)))
+        errors[d.id]=bad(d.schema.error,d.id)
     }
-  }
-  for(const d of defs.values())if(d.kind==='congr'){
-    const [f,h]=d.inputs
-    for(const side of [h.ty.left,h.ty.right]){
-      const ty=termType(side)
-      if(ty)constrain(f.ty.left,ty,d.id)
-    }
-    const inferred=termType(f.item)
-    if(inferred)constrain(f.ty,inferred,d.id)
-  }
-  // When equality fixes the object, its declaration fixes the input type too.
-  for(const d of defs.values())if(d.kind==='refl'){
-    const input=d.inputs[0],expected=deref(input.item)
-    const ty=termType(expected)
-    if(ty)constrain(input.ty,ty,d.id)
   }
   const active=new Set()
   function read(id){
@@ -774,11 +697,13 @@ function solve(task,conflictsOnly){
     for(const [i,p] of d.inputs.entries()){
       const src=p.src,v=values[src]
       const expected=show(p.ty)
-      const fn=['→','∀'].includes(deref(p.ty).op)||d.kind==='app'&&!i
-      const prefix=fn?'f':d.kind==='witness'&&!i||!isProp(p.ty)?'x':'h'
+      const spec=d.schema.inputs[i]
+      const fn=['→','∀'].includes(deref(p.ty).op)||spec.type.op==='→'
+      const prefix=fn?'f':spec.item||!isProp(p.ty)?'x':'h'
       const serial=++hole
       const name=v?.term||(p.item?show(p.item):prefix==='h'?'?h'+sub(serial):show(fresh(prefix)))
       ports[p.key]={type:expected,name,filled:!!v?.term&&!v.msg,connected:!!src}
+      if(spec.item||p.item)ports[p.key].itemIndex=spec.item?.index??1
     }
   }
   // A formula can admit several motives. Preview distinct arguments on independent

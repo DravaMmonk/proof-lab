@@ -1,3 +1,5 @@
+import {signature} from '../core/signatures.js'
+import {formula,slotSymbol} from './port-pattern.js'
 import {displayType} from '../core/proof.js'
 // Aliases belong to the display only. Proof terms and Lean keep their original names.
 const builtinTypes=['Nat','Bool','Int','Rat','String','Prop','Type','Type 1','Q.Body']
@@ -66,9 +68,10 @@ export function notation(task,report){
   const consumers=new Set([...(report?.ir.goals||[]).map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
     // Evidence fixes the predicate and witness, not the goal's binder name.
-    if(op==='witness'&&!consumers.has(id))binders.set(id,['○2'])
-    if(!['unpack','induction','strong'].includes(op))continue
-    const index=op==='strong'?0:1
+    const schema=signature(op)
+    if(schema.out.op==='∃'&&!consumers.has(id))binders.set(id,[slotSymbol(schema.out.variable)])
+    const index=schema.inputs.findIndex(p=>p.type.op==='∀')
+    if(index<0)continue
     const handler=args[index]
     const local=report.locals[nodes.find(n=>n.id===handler)?.binds]
     const reserved=new Set(problem)
@@ -76,14 +79,17 @@ export function notation(task,report){
     const first=local?.role==='arbitrary'?aliases.get(local.name):available(alphabet,reserved)
     const names=[first]
     reserved.add(first)
-    if(op==='strong')names.push(available(alphabet,reserved))
-    if(op==='unpack'){
+    if(schema.inputs[index].type.body.left?.op==='∀')names.push(available(alphabet,reserved))
+    if(schema.inputs[0].type.op==='∃'){
       binders.set(id+'.0',names)
       // An open handler shares the existential premise's predicate application.
       const {types,facts}=report.ir
       const premise=types[facts[id].inputs[0]]
       const body=types[premise.body]
-      if(premise.op==='∃'&&body.op==='meta')aliases.set(body.text,'[□1 '+first+']')
+      if(premise.op==='∃'&&body.op==='meta'){
+        const {variable,body:family}=schema.inputs[0].type
+        aliases.set(body.text,formula(family,new Map([[variable,first]])))
+      }
       if(nodes.some(n=>n.id===args[0]&&n.op==='witness')&&!report.ir.goals.some(g=>g.root===args[0]))
         binders.set(args[0],names)
     }

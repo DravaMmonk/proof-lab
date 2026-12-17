@@ -16,6 +16,19 @@ function faces(task,board,id='p0'){
   })].map(compact)
 }
 
+// The function slot shares its domain with both equality operands. A term,
+// a function on the wrong domain and a proof are not interchangeable.
+function checkInputs(kind,first,second){
+  const given=[{term:'f',type:first},{term:'h',type:second}]
+  const task={context:'(A B : Type) (a b : A) (c : B)',given,goals:['P']}
+  const board={nodes:[{id:'p0',kind}],links:{'p0.0':'s0','p0.1':'s1'}}
+  return assess(board,task).values.p0
+}
+assert.equal(checkInputs('congr','A → B','a = b').msg,undefined)
+for(const type of ['A','B → A','a = b'])assert.match(checkInputs('congr',type,'a = b').msg,/类型不匹配/)
+assert.match(checkInputs('pair','A','B').msg,/类型不匹配/)
+assert.match(checkInputs('trans','a = b','b = c').msg,/类型不匹配/)
+
 // Supply every subset of each component's sockets, including output-only
 // and each individual input. A settled slot must vanish from every face.
 const instantiations={

@@ -53,3 +53,16 @@ export function annotate(graph,values,defs,goals,results){
   return {...graph,goals:targets,types,facts,rules,
     verification:{local:results.every(r=>r.pass),lean:'unchecked'}}
 }
+
+// Reconstruct immutable type trees on demand, sharing repeated subexpressions.
+export function typeReader(types){
+  const cache=[]
+  function type(i){
+    if(cache[i])return cache[i]
+    const t=types[i],v=cache[i]={...t}
+    if(t.body!=null)Object.assign(v,{body:type(t.body),dom:type(t.dom)})
+    else if(t.left!=null)Object.assign(v,{left:type(t.left),right:type(t.right)})
+    return v
+  }
+  return type
+}
