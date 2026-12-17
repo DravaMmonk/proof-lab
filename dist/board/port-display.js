@@ -56,6 +56,7 @@ export function inputLabel(report,key,text,rename=name=>name){
   const port=report.ports[key]
   const node=report.ir.nodes.find(n=>n.id===id)
   const op=node?.op
+  if(op==='refl'&&port.suggestions)return text
   // Keep named objects and assumptions visible at matching inputs.
   const local=report.locals[node?.args[index]]
   if(local&&local.role!=='parameter'&&port.filled&&rename(displayType(local.type))===text)
@@ -73,6 +74,7 @@ export function inputLabel(report,key,text,rename=name=>name){
   return term+' : '+text
 }
 export function portDetail(value,type,port,rename,slots,face){
+  if(port?.suggestions)return {text:face,negation:false}
   const inferred=port&&!port.connected&&!port.name.startsWith('?')&&port.name
   const item=port&&face?.match(/^(○\d+)(?: : |$)/u)?.[1]
   const term=value&&!value.msg&&value.term||inferred||item||'?'
@@ -95,7 +97,7 @@ export function socketLabels(report,rename=text=>text){
   for(const {id,op,args} of nodes){
     const symbols=portSymbols(op),[output,...inputs]=symbols
     const slots=componentSlots(report.ir,id,symbols)
-    const unresolvedItem=op==='refl'&&expected[id+'.0'].name.startsWith('?')
+    const unresolvedItem=op==='refl'&&!report.values[id].suggestions&&expected[id+'.0'].name.startsWith('?')
     const fresh=unresolvedItem||(!sources.has(id)&&!args.some(Boolean))
     labels[id]=fresh?output:faceType(report.values[id],text=>requirement(rename(text,id),output,slots))
     args.forEach((_,i)=>{

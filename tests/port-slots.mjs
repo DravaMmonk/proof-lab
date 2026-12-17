@@ -187,3 +187,14 @@ assert(!assess(build,underFunction).pass)
 assert(assess({...build,links:{...openApp,'p2.1':'s1'}},underFunction).pass)
 const predicateTask={context:'(A : Type) (P : A → Prop) (a : A)',given:[],goals:['P a = P a']}
 assert.deepEqual(chain(['refl'],{'t0.0':'p0'},predicateTask)[0],['P a = P a','P a : Prop'])
+
+// Both ends of an unfinished reflexivity wire preview the same alternatives.
+const openReflLinks={'t0.0':'p0','p0.1':'p1'}
+assert.deepEqual(chain(['subst','refl'],openReflLinks,underFunction),[
+  ['f a = f b','b = a / a = b','f b = f b / f a = f a'],
+  ['f b = f b / f a = f a','f b : B / f a : B']
+])
+assert.deepEqual(chain(['subst','refl'],openReflLinks,symmetry),[
+  ['b = a','a = b / b = a','a = a / b = b'],
+  ['a = a / b = b','a : A / b : A']
+])

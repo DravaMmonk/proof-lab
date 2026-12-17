@@ -152,7 +152,7 @@ function unit(node){
   const reverse=session.lesson.features.named
   const name=labels.get(id)
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
-  const dual=kind==='subst'&&workspace.wiring.expected.ports[id+'.0'].suggestions?.length===2
+  const dual=workspace.wiring.expected.ports[id+'.0']?.suggestions?.length===2
   return tile(id,gateFace(kind,name,id,faces[id]),
     'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long'+(dual?' dual-preview':''))
 }

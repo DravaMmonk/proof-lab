@@ -800,6 +800,7 @@ function solve(task,conflictsOnly){
     const reverse=!values[id].type.includes('?')
     const source=reverse?out:proof.ty,other=reverse?proof.ty:out
     if(/[?…]/.test(show(source)))continue
+    const refl=reverse&&defs.get(proof.src)?.kind==='refl'&&show(other).includes('?')
     const options=new Map()
     function tryArgument(node,rebuild){
       const t=deref(node)
@@ -815,14 +816,24 @@ function solve(task,conflictsOnly){
       if(options.has(variable)||options.size&&(!variable||options.has(null)))return
       const [rel,target]=structuredClone([deref(eq.ty),other])
       const endpoint=reverse?rel.right:rel.left,replacement=reverse?rel.left:rel.right
-      if(unify(join('=',endpoint,target),join('=',t,rebuild(replacement)),isProp))
-        options.set(variable,{eq:show(rel),target:show(target)})
+      if(!unify(join('=',endpoint,target),join('=',t,rebuild(replacement)),isProp))return
+      const option={eq:show(rel),target:show(target)}
+      if(refl){
+        const item=deref(target).left,domain=termType(item)
+        option.item=show(item)+(domain?' : '+show(domain):'')
+      }
+      options.set(variable,option)
     }
     tryArgument(source,x=>x)
     const result=reverse?ports[proof.key]:values[id]
     for(const [port,key] of [[ports[eq.key],'eq'],[result,'target']]){
       const suggestions=Array.from(options.values(),option=>option[key])
-      if(!port.connected&&suggestions.some(text=>text!==port.type))port.suggestions=suggestions
+      if(!port.filled&&suggestions.some(text=>text!==port.type))port.suggestions=suggestions
+    }
+    // A shared output must not inherit just one consumer's alternatives.
+    if(refl&&result.suggestions&&task.nodes.filter(n=>n.args.includes(proof.src)).length===1){
+      values[proof.src].suggestions=result.suggestions
+      ports[proof.src+'.0'].suggestions=Array.from(options.values(),option=>option.item)
     }
   }
   return {ir,values,ports,locals,results,conflicts,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}

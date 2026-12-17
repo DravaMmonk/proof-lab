@@ -39,8 +39,8 @@ export function portState(board,task,report=assess(board,task)){
   const states={}
   for(const [key,p] of Object.entries(expected.ports)){
     if(invalid.has(key))states[key]='invalid'
-    else if(p.connected)states[key]=p.filled&&!/[?…]/.test(p.type)?'filled':'pending'
     else if(p.suggestions)states[key]='preview'
+    else if(p.connected)states[key]=p.filled&&!/[?…]/.test(p.type)?'filled':'pending'
     else states[key]=/[?…]/.test(p.type)?'open':'awaiting'
   }
   return {invalid,links,expected,states}
