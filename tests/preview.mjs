@@ -12,6 +12,14 @@ async function read(path){
   return response.text()
 }
 try{
+  for(const path of ['','phone','desktop']){
+    const page=await read(path)
+    assert(page.includes('<meta name="apple-mobile-web-app-title" content="证明完毕">'))
+    assert(page.includes('<link rel="apple-touch-icon" sizes="180x180" href="/mobile/assets/apple-touch-icon.png">'))
+  }
+  const icon=await fetch('http://127.0.0.1:'+server.address().port+'/mobile/assets/apple-touch-icon.png')
+  assert.equal(icon.headers.get('content-type'),'image/png')
+  assert.equal(icon.status,200)
   const desktop=await read('desk/course/profiles.js')
   const mobile=await read('mobile/course/profiles.js')
   assert.match(desktop,/'qed\.profiles\.v1'/)

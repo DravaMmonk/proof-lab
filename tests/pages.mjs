@@ -18,6 +18,9 @@ try{
     assert(read(join(site,path)).length)
   }
   const build=join(site,prefix)
+  assert(html.includes('rel="apple-touch-icon" sizes="180x180" href="'+prefix+'assets/apple-touch-icon.png"'))
+  const png=readFileSync(join(build,'assets','apple-touch-icon.png'))
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[180,180])
   const seen=new Set()
   function checkModule(path){
     if(seen.has(path))return

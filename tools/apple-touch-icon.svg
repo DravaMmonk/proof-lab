@@ -1,11 +1,8 @@
-<!-- Export with rsvg-convert -w 180 tools/apple-touch-icon.svg -o dist/assets/apple-touch-icon.png -->
+<!--
+  rsvg-convert -w 180 -b '#faf8ee' tools/apple-touch-icon.svg -o dist/assets/apple-touch-icon.png
+-->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke="#20394a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
   <defs>
-    <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#a4f3da"/>
-      <stop offset=".55" stop-color="#58d5bd"/>
-      <stop offset="1" stop-color="#159687"/>
-    </linearGradient>
     <linearGradient id="page" x2=".18" y2="1">
       <stop stop-color="#fffef0"/>
       <stop offset="1" stop-color="#ffefc6"/>
@@ -16,8 +13,7 @@
     </linearGradient>
     <path id="star" d="M0-20Q3-4 18 0Q3 4 0 20Q-3 4-18 0Q-3-4 0-20Z" fill="#ffe071" stroke-width="5"/>
   </defs>
-  <path stroke="none" fill="url(#sky)" d="M0 0H256V256H0Z"/>
-  <ellipse cx="128" cy="213" rx="89" ry="11" fill="#13675e" opacity=".44" stroke="none"/>
+  <ellipse cx="128" cy="213" rx="89" ry="11" fill="#000000" opacity=".14" stroke="none"/>
   <use href="#star" transform="translate(85 53)"/>
   <use href="#star" transform="translate(121 36) scale(.62)"/>
   <use href="#star" transform="translate(52 61) scale(.5)"/>
