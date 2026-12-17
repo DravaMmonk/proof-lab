@@ -252,7 +252,13 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
     for(const [key,v] of Object.entries({...r.values,...r.ports})){
       assert(labels[key],level.id+' '+key)
       assert(!labels[key].includes('?'),level.id+' '+key+' '+labels[key])
-      if(board===ref&&!v.type.includes('?'))assert.equal(labels[key],displayType(v.type),level.id+' '+key)
+      if(board===ref&&!v.type.includes('?')){
+        const type=displayType(v.type)
+        const owner=r.ir.nodes.find(node=>node.id===key.split('.')[0])
+        const fn=owner?.op==='app'&&r.ir.given.find(g=>g.id===owner.args[0])
+        const named=fn&&fn.type.includes('→')&&view.givenLabel(r.ir.given.indexOf(fn),fn.type)!==fn.type
+        assert.equal(labels[key],named?(v.name??v.term)+' : '+type:type,level.id+' '+key)
+      }
     }
     if(level.number==='3-3'&&lesson===level.tasks[0]&&task===lesson.cases[0]&&board===lesson.start){
       assert.deepEqual([labels.s0,labels.s1,labels['p0.0'],labels['p0.1'],labels.p0],['Q','P','P','Q','P ∧ Q'])

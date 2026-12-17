@@ -198,3 +198,9 @@ assert.deepEqual(chain(['subst','refl'],openReflLinks,symmetry),[
   ['b = a','a = b / b = a','a = a / b = b'],
   ['a = a / b = b','a : A / b : A']
 ])
+
+// A type alone cannot distinguish two applications in an equality.
+const anyItem=lessons.find(l=>l.id==='05-refl').cases[0]
+assert.deepEqual(chain(['app'],{'p0.0':'s2','p0.1':'s0'},anyItem)[0],['f a : B','f : A → B','a : A'])
+assert.deepEqual(chain(['app'],{'p0.0':'s2'},anyItem)[0],['B','f : A → B','A'])
+assert.deepEqual(chain(['app'],{'p0.0':'s0','p0.1':'s1'},underFunction)[0],['f a : B','f : A → B','a : A'])

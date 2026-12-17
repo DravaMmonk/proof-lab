@@ -1,3 +1,4 @@
+import {referencedFunction} from './notation.js'
 import {displayType,negationArrow} from '../core/proof.js'
 import {slotIndex} from './term-index.js'
 
@@ -92,7 +93,9 @@ export function socketLabels(report,rename=text=>text){
   report.ir.given.forEach((_,i)=>labels['s'+i]=rename(displayType(report.values['s'+i].type)))
   for(const [id,v] of Object.entries(report.locals))labels[id]=slotIndex()(displayType(rename(v.type)))
   // Keep the catalog pattern until a wire constrains the component.
-  const {nodes,goals}=report.ir
+  const {nodes,goals,given}=report.ir
+  const formulas=[...goals.map(g=>g.statement),...given.map(g=>g.type)]
+  const namedFunctions=new Set(given.filter(g=>referencedFunction(g,formulas)).map(g=>g.id))
   const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
     const symbols=portSymbols(op),[output,...inputs]=symbols
@@ -110,6 +113,15 @@ export function socketLabels(report,rename=text=>text){
       }
       labels[key]=fresh?symbol:faceType(expected[key],text=>requirement(rename(text,key),symbol,slots))
     })
+    // Keep the term visible when the problem refers to the function by name.
+    if(op==='app'&&namedFunctions.has(args[0])){
+      for(const i of [0,1]){
+        const key=id+'.'+i,port=expected[key]
+        if(port.filled)labels[key]=rename(port.name)+' : '+labels[key]
+      }
+      const value=report.values[id]
+      if(value.term&&!value.msg)labels[id]=rename(value.term)+' : '+labels[id]
+    }
     if(op==='subst'){
       const [from,to]=labels[id+'.0'].split(' = ')
       if(labels[id]===output)labels[id]='[□1 '+to+']'

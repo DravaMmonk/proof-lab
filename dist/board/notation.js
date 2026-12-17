@@ -12,6 +12,10 @@ function available(letters,used){
   }
 }
 
+export function referencedFunction(given,formulas){
+  return given.type.includes('→')&&formulas.some(text=>text.match(identifier)?.includes(given.term))
+}
+
 export function notation(task,report){
   const known=new Set(),aliases=new Map(),types=new Set(builtinTypes)
   const declarations=[...task.context.matchAll(/\(([^():]+) : ([^()]+)\)/g)]
@@ -108,8 +112,7 @@ export function notation(task,report){
     const formulas=[...task.goals,...other.map(g=>g.type)]
     // Use the exact function symbol players see in the formula.
     if(!objectType(given.type)){
-      const referenced=given.type.includes('→')&&formulas.some(text=>text.match(identifier)?.includes(given.term))
-      return referenced?full(given.term)+' : '+type:type
+      return referencedFunction(given,formulas)?full(given.term)+' : '+type:type
     }
     const named=other.some(g=>g.type===given.type)||formulas.some(text=>
       text.match(identifier)?.includes(given.term)||[...text.matchAll(binder)].some(m=>m[3]===given.type))
