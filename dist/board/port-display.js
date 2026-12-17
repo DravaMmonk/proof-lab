@@ -13,7 +13,7 @@ const signatures={
   contra:['¬◇1',rule,'¬◇2'],dne:['◇1','¬¬◇1'],
   witness:['∃○2 → [□1 ○2]','○1','[□1 ○1]'],unpack:['◇2','∃○1 → [□1 ○1]','∀○1 → [□1 ○1] → ◇2'],
   refl:['○1 = ○1','○1'],symm:['○2 = ○1',eq],trans:['○1 = ○3',eq,'○2 = ○3'],
-  congr:['○3 ○1 = ○3 ○2','○3',eq],subst:['[□1 ○2]',eq,'[□1 ○1]'],
+  congr:['○3 ○1 = ○3 ○2','○3 : '+fn,eq],subst:['[□1 ○2]',eq,'[□1 ○1]'],
   addEq:['○1 + ○3 = ○2 + ○4',eq,'○3 = ○4'],mulEq:['○1 × ○3 = ○2 × ○4',eq,'○3 = ○4'],
   succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['○1 ≤ ○3',le,'○2 ≤ ○3'],leAnti:[eq,le,'○2 ≤ ○1'],
   choose:['Bool → □1','⊥:□1','⊤:□1'],recur:['ℕ → □1','□1','ℕ → □1 → □1'],
@@ -40,7 +40,8 @@ function componentSlots({facts,types},id,symbols){
   }
   const fact=facts[id]
   bind(symbols[0],fact.type)
-  fact.inputs.forEach((type,i)=>bind(symbols[i+1],type))
+  // A named input describes the type after the colon.
+  fact.inputs.forEach((type,i)=>bind(symbols[i+1].replace(/^○\d+ : /u,''),type))
   return slotIndex(ids)
 }
 function requirement(text,symbol,slots){
@@ -69,13 +70,13 @@ export function inputLabel(report,key,text,rename=name=>name){
   const instantiate=index==='1'&&report.values[id]?.rule==='代入特例'
   const item=['witness','refl','congr'].includes(op)&&index==='0'
   const symbol=op==='congr'?'○3':'○1'
-  if(!instantiate&&(!item||text===symbol))return text
+  if(!instantiate&&(!item||text===symbol||text.startsWith(symbol+' : ')))return text
   const resolved=port.filled||item&&!port.name.startsWith('?')
   const term=resolved&&rename(displayType(port.type))===text?rename(port.name):symbol
   return term+' : '+text
 }
 export function portDetail(value,type,port,rename,slots,face){
-  if(port?.suggestions||face?.includes('○')&&face.endsWith(' : '+rename(displayType(type))))return {text:face,negation:false}
+  if(port?.suggestions||/^○\d+ : /u.test(face)||face?.includes('○')&&face.endsWith(' : '+rename(displayType(type))))return {text:face,negation:false}
   const inferred=port&&!port.connected&&!port.name.startsWith('?')&&port.name
   const item=face?.match(/^(○\d+)(?: : |$)/u)?.[1]
   const term=value&&!value.msg&&value.term||inferred||item||'?'

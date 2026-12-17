@@ -46,7 +46,7 @@ assert.deepEqual(portSymbols('bind'),['□1 → □2','□2'])
 assert.deepEqual(portSymbols('app'),['□2','□1 → □2','□1'])
 assert.deepEqual(portSymbols('pair'),['◇1 ∧ ◇2','◇1','◇2'])
 assert.deepEqual(portSymbols('trans'),['○1 = ○3','○1 = ○2','○2 = ○3'])
-assert.deepEqual(portSymbols('congr'),['○3 ○1 = ○3 ○2','○3','○1 = ○2'])
+assert.deepEqual(portSymbols('congr'),['○3 ○1 = ○3 ○2','○3 : □1 → □2','○1 = ○2'])
 assert.deepEqual(portSymbols('refl'),['○1 = ○1','○1'])
 function reflexivityLabels(links){
   const task=lessons.find(l=>l.id==='04-03').cases[0]
@@ -141,10 +141,13 @@ const congrTask=lessons.find(l=>l.id==='05-chain').cases[0]
 function congrLabels(links){
   const r=assess({nodes:[{id:'p0',kind:'congr'}],links},congrTask)
   const view=notation(congrTask,r),labels=socketLabels(r,view.full)
-  return [inputLabel(r,'p0.0',labels['p0.0'],view.full),labels.p0]
+  const face=inputLabel(r,'p0.0',labels['p0.0'],view.full)
+  const port=r.ports['p0.0']
+  assert.equal(portDetail(r.values[links['p0.0']],port.type,port,view.full,slotIndex(),face).text,face)
+  return [face,labels.p0]
 }
-assert.deepEqual(congrLabels({}),['○3','○3 ○1 = ○3 ○2'])
-assert.deepEqual(congrLabels({'p0.1':'s1'}),['○3 : A → □1','○3 a = ○3 b'])
+assert.deepEqual(congrLabels({}),['○3 : □1 → □2','○3 ○1 = ○3 ○2'])
+assert.deepEqual(congrLabels({'p0.1':'s1'}),['○3 : A → □2','○3 a = ○3 b'])
 assert.deepEqual(congrLabels({'p0.0':'s0'}),['f : A → B','f ○1 = f ○2'])
 assert.deepEqual(congrLabels({'t0.0':'p0'}),['f : A → B','f a = f c'])
 
