@@ -13,7 +13,11 @@ export function slotIndex(ids=new Map()){
     return ids.get(key)
   })
 }
-export function termIndex(task,board,res,visible=notation(task).visible){
+export function connectedLocals(locals,links){
+  const outputs=new Set(Object.values(links))
+  return Object.entries(locals).filter(([id,{owner}])=>links[owner+'.0']||outputs.has(owner)||outputs.has(id))
+}
+export function termIndex(task,board,res,visible=notation(task).visible,locals=connectedLocals(res.locals,board.links)){
   const rows=new Map(),names={},aliases=new Map()
   const add=(term,type,port,local=false,full=term)=>{
     type=displayType(type)
@@ -30,9 +34,9 @@ export function termIndex(task,board,res,visible=notation(task).visible){
     names[id]=givenName(g,visible.has(id))
     add(names[id],g.type,id,g.local,g.term)
   })
-  for(const [id,l] of Object.entries(res.locals)){
+  for(const [id,l] of locals){
     names[id]=l.name
-    if(!l.type.startsWith('?')||Object.values(board.links).includes(id))add(l.name,l.type,id,true)
+    add(l.name,l.type,id,true)
   }
   let serial=0
   const hole=()=>'?'+sub(++serial)

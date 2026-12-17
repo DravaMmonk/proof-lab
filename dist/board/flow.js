@@ -73,8 +73,7 @@ export function desktopTrayLayout(cards,id,height,anchor){
 // Keep the same flow direction for a vertical board and a rotated desktop.
 export function trayLayout(cards,id,defaultTop,anchor){
   const added=cards.find(c=>c.id===id)
-  const local=cards.find(c=>c.id==='l'+id.slice(1))
-  const existing=cards.filter(c=>c!==added&&c!==local)
+  const existing=cards.filter(c=>c!==added)
   const inputs=existing.filter(c=>/^[sl]/.test(c.id))
   const goals=existing.filter(c=>c.id.startsWith('t'))
   const gap=c=>Math.ceil((c.h+added.h)/2)+added.gapY
@@ -111,15 +110,6 @@ export function trayLayout(cards,id,defaultTop,anchor){
     const earlier=existing.filter(c=>!goals.includes(c))
     const later=goals.map(c=>({...c,top:c.y,after:id,offset:gap(c)}))
     layout=placeCards([...earlier,part,...later],null,false)
-  }
-  if(layout&&local){
-    const occupied=[...existing,added].map(c=>{
-      const [x,y]=layout.get(c.id)
-      return {...c,x,y}
-    })
-    const pos=freePosition(local,occupied)
-    if(!pos)return null
-    layout.set(local.id,pos)
   }
   return layout
 }

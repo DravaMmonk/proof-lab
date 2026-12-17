@@ -1,3 +1,4 @@
+import {connectedLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts,trayAnchor} from '../dist/board/port-state.js'
 import {lessons} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
@@ -289,4 +290,16 @@ console.log('Floating tray, 48-card placement, mobile bounds, port mismatches an
     'p2',-292,{...anchor,cross:42,peer:'p1',side:1})
   assert.equal(pair.get('p1')[1],pair.get('p2')[1])
   assert(pair.get('p2')[0]-pair.get('p1')[0]>=148)
+}
+
+// Wiring either end reveals the local, even before the proposition is known.
+{
+  const locals={l0:{owner:'p0'},l1:{owner:'p1'}}
+  const visible=links=>connectedLocals(locals,links).map(([key])=>key)
+  assert.deepEqual(visible({}),[])
+  assert.deepEqual(visible({'p2.0':'p0'}),['l0'])
+  assert.deepEqual(visible({'p1.0':'s0'}),['l1'])
+  assert.deepEqual(visible({'p1.0':'p0'}),['l0','l1'])
+  assert.deepEqual(visible({'p2.0':'l1'}),['l1'])
+  assert.deepEqual(visible({}),[])
 }

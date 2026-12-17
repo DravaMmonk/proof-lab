@@ -45,11 +45,6 @@ function settleBoard(priority){
   settled.clear()
   if(workspace.phone)canvasTop=mobileTop-overlayHeight()/workspace.minZoom
   const cards=boardCards()
-  // A new local is placed in the remaining space after the manual drop.
-  if(typeof priority==='string'&&priority.startsWith('p')){
-    const local=cards.findIndex(c=>c.id==='l'+priority.slice(1)&&!placedPosition(c.id))
-    if(local>=0)cards.push(...cards.splice(local,1))
-  }
   let result
   if(!priority?.insert)result=separateCards(cards,priority)
   else if(workspace.phone)result=trayLayout(cards,priority.insert,mobileTop,priority.anchor)
