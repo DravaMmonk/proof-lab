@@ -65,6 +65,11 @@ export function notation(task,report){
     if(op==='strong')names.push(available(alphabet,reserved))
     if(op==='unpack'){
       binders.set(id+'.0',names)
+      // An open handler shares the existential premise's predicate application.
+      const {types,facts}=report.ir
+      const premise=types[facts[id].inputs[0]]
+      const body=types[premise.body]
+      if(premise.op==='∃'&&body.op==='meta')aliases.set(body.text,'[□1 '+first+']')
       if(nodes.some(n=>n.id===args[0]&&n.op==='witness')&&!report.ir.goals.some(g=>g.root===args[0]))
         binders.set(args[0],names)
     }

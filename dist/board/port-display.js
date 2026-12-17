@@ -31,7 +31,7 @@ const signatures={
   addEq:['○1 + ○3 = ○2 + ○4',eq,'○3 = ○4'],mulEq:['○1 × ○3 = ○2 × ○4',eq,'○3 = ○4'],
   succ:['ℕ','ℕ'],predNat:['ℕ','ℕ'],leChain:['○1 ≤ ○3',le,'○2 ≤ ○3'],leAnti:[eq,le,'○2 ≤ ○1'],
   choose:['Bool → □1','⊥:□1','⊤:□1'],recur:['ℕ → □1','□1','ℕ → □1 → □1'],
-  induction:[allNat,'[□1 0]','[□1 ○1] → [□1 ○1+1]'],strong:[allNat,allNat]
+  induction:[allNat,'[□1 0]','[□1 ○1] → [□1 ○1+1]'],strong:[allNat,'∀○1 → (∀○2 → ○2 < ○1 → [□1 ○2]) → [□1 ○1]']
 }
 export const portSymbols=kind=>signatures[kind.startsWith('bind')?'bind':kind]
 

@@ -123,3 +123,21 @@ const reversed=chain(['subst','symm'],{'p0.0':'p1','p0.1':'s1','t0.0':'p0'},rewr
 assert.deepEqual(reversed[1],['a = b','b = a'])
 const transported=chain(['subst','witness'],{'p0.0':'s0','p0.1':'s1','p1.1':'p0'},rewriteTask)
 assert.deepEqual(transported[1],['∃○2 → P ○2','b : Nat','P b'])
+
+// Only the premise depends on the witness. The conclusion remains a proposition.
+const openRule={nodes:['unpack','bind','bind'].map((kind,i)=>({id:'p'+i,kind})),
+  links:{'p0.1':'p1','p1.0':'p2','t0.0':'p0'}}
+const openFaces=faces(carry.cases[0],openRule)
+assert.deepEqual(openFaces,['∃x → Q x','∃y → [□1 y]','∀y → [□1 y] → (∃x → Q x)'])
+assert.equal(faces(carry.cases[0],openRule,'p1')[0],openFaces[2])
+assert.equal(faces(carry.cases[0],openRule,'p2')[0],'[□1 y] → (∃x → Q x)')
+openRule.links['p0.0']='s0'
+assert.equal(faces(carry.cases[0],openRule,'p2')[0],'P y → (∃x → Q x)')
+delete openRule.links['t0.0']
+assert.equal(faces(carry.cases[0],openRule)[2],'∀y → P y → ◇2')
+
+const counter=lessons.find(l=>l.id==='05-counter')
+const partialCounter=structuredClone(counter.tasks[0].config.referenceAnswer)
+delete partialCounter.links['p1.0']
+assert.deepEqual(faces(counter.cases[0],partialCounter,'p1'),['⊥','∃z → [□1 z]','∀z → ¬[□1 z]'])
+assert.deepEqual(portSymbols('strong'),['∀○1 → [□1 ○1]','∀○1 → (∀○2 → ○2 < ○1 → [□1 ○2]) → [□1 ○1]'])
