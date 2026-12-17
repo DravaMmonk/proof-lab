@@ -1,5 +1,5 @@
 """Build both series and the complete portable configuration archive."""
-from foundations import b,a,pair,el,no,circuit,ids,prev
+from foundations import b,a,pair,el,no,circuit,ids,prev,refutation,scaffold
 from bundle import read,save,publish
 names=['','自然数','算术运算','序关系','整数','有理数','高级归纳']
 def sym(x):return ('symm',x)
@@ -97,7 +97,7 @@ L('3-move','一起向右','加法单调性','平移数轴会改变位置，却�
 L('3-strict','不能绕回','严格序','严格小于不允许自身比较。若链条中有一处严格前进，就不可能绕回起点。','严格序的不可自反性是许多终止性证明的起点。',
  t(M,[('h','a ≤ b ∧ b ≤ c'),('Nat.not_le_of_lt','c < a → a ≤ c → False','严格序互斥')],'c < a → False',b(call(1,'0',le(left(0),right(0)))),'排除末项严格小于首项的可能。','什么样的比较与假设冲突？','两段非严格不等式可以合并。'),opt=True)
 L('3-min','最小的那一个','良序原理','非空自然数集合一定有最小元。记 Q.Least P 为存在满足 P 的最小数，Q.Falls P 表示每个满足 P 的数都有更小的同类。','良序、强归纳和无穷递降刻画了同一个事实。自然数不能沿严格下降的方向无限走下去。',
- t('(P : Nat → Prop)',[('e','∃ n : Nat, P n'),('Q.smaller P','(Q.Least P → False) → Q.Falls P','没有最小元时'),('Q.descent P','Q.Falls P → (∃ n : Nat, P n) → False','递降原理')],'Q.Least P',('dne',b(call(2,a(1,'0'),0))),'证明非空集合有最小元。','若不存在最小元，集合中的每个数会怎样？','假设不存在最小元，结合非空证据找出矛盾。'))
+ scaffold(t('(P : Nat → Prop)',[('e','∃ n : Nat, P n'),('Q.smaller P','(Q.Least P → False) → Q.Falls P','没有最小元时'),('Q.descent P','Q.Falls P → (∃ n : Nat, P n) → False','递降原理')],'Q.Least P',refutation(call(2,a(1,'0'),0)),'证明非空集合有最小元。','若不存在最小元，集合中的每个数会怎样？','把不存在最小元的假设交给「没有最小元时」，再用递降原理和非空证据导出矛盾。')))
 L('4-sign','零的另一侧','整数的构造','Int.ofNat n 表示非负整数。Int.negSucc n 表示负的 n + 1，即 −(n+1)。零只有一种表示。','负整数从 −1 开始计数。用后继偏移一格就避免了负零。',
  t('(n : Nat)',[('Q.sign n','Int.negSucc n = -Int.ofNat (Nat.succ n)','负数构造')],'-Int.ofNat (Nat.succ n) = Int.negSucc n',sym(0),'证明负后继与负数构造器表示同一个整数。','同一个数出现了两种记法。','检查构造等式的方向。'),
  t(I,[('h','-a = -b'),('Int.neg_neg a','Int.neg (-a) = a','左侧双负号'),('Int.neg_neg b','Int.neg (-b) = b','右侧双负号'),('Int.neg','Int → Int','取相反数')],'a = b',tr(sym(1),tr(('congr',3,0),2)),'证明相反数相等的两个整数相等。','取两次相反数会怎样？','在原来的等式两端再取一次相反数。'))

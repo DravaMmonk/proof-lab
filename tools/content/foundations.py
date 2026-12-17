@@ -22,10 +22,25 @@ def circuit(expr):
   if isinstance(x,int):return 's'+str(x)
   if isinstance(x,str):return env[int(x)]
   k,*args=x;i=str(len(nodes));nodes.append(dict(id='p'+i,kind=k))
-  for j,arg in enumerate(args):links['p'+i+'.'+str(j)]=go(arg,(['l'+i]+env) if k=='bind' else env)
+  for j,arg in enumerate(args):
+   if arg is not None:links['p'+i+'.'+str(j)]=go(arg,(['l'+i]+env) if k=='bind' else env)
   return 'p'+i
  links['t0.0']=go(expr,[])
  return dict(nodes=nodes,links=links,uid=len(nodes),pos={})
+# Leave the contradiction open so the optional theorem is never required.
+def refutation(contradiction=None):
+ return el(b('0'),b(no(contradiction)),('em',))
+def scaffold(t):
+ board=circuit(refutation())
+ n=len(t['inputs'])
+ phone={'s'+str(i):[(2*i-n+1)*65,-242] for i in range(n)}
+ phone.update(l2=[-98,-139],l3=[98,-139],p4=[98,-29],p2=[-98,97],p3=[98,97],
+              p1=[-98,228],p5=[98,228],p0=[0,360],t0=[0,475])
+ board['pos']['phone']=phone
+ t['initialBoard']=board
+ tools=t['components']['recommended']
+ tools.sort(key=lambda k:k not in ('app','contra'))
+ return t
 prop='(P Q R : Prop)'
 types='(A B : Type)'
 pred='(A : Type) (P : A → Prop) (R : Prop)'
@@ -127,9 +142,9 @@ level('08-branch','不可能的分支','从矛盾得到分支结论','¬¬P → 
 level('08-cases','无论真假','用排中律分类讨论','(P → Q) → (¬P → Q) → Q','如果 P 成立，你能推出 Q。如果 P 不成立，你也能推出 Q。怎样把这两条规则合起来，直接得到 Q？','分类讨论把两条规则合成 P ∨ ¬P → Q。排中律恰好提供了这条规则需要的输入。',
  task(prop,[('f','P → Q'),('g','(P → False) → Q')],'Q',el(0,1,('em',)),'用两条规则证明 Q。','分类讨论的两个分支分别处理 P 和 ¬P。','用函数应用把排中律的输出交给分类讨论产生的函数。',start=1))
 level('08-dne','无法否定','双重否定消去','¬¬P → P','上一关的两个分支都能推出 Q。这次要从 ¬¬P 推出 P。假设 P 时可以直接得到 P，假设 ¬P 时，想想「不可能的分支」里是怎么做的。','从 P 到 ¬¬P 无需排中律。反过来从 ¬¬P 得到 P，这次用到了排中律。以后可以直接使用双重否定律卡片。',
- task(prop,[('nn','(P → False) → False')],'P',el(b('0'),b(no(a(0,'0'))),('em',)),'从双重否定中证明原命题。','把排中律接到函数应用的参数端口。分类讨论需要 P → P 和 ¬P → P 两条规则。','用两张函数抽象卡片。假设 P 时直接返回它，假设 ¬P 时用 ¬¬P 导出矛盾，再用爆炸定理。',start=2),reward='dne')
-level('08-refute','反证法','经典反证','(¬P → Q) → ¬Q → P','反证法讨论结论不成立时会发生什么。普通的否定证明与经典反证，在最后一步有重要差别。','推出双重否定的部分是构造性的。最后消去双重否定才使用经典原则。',
- task(prop,[('f','(P → False) → Q'),('nq','Q → False')],'P',('dne',('contra',0,1)),'证明目标命题。','先看看否定目标会导致什么。','用逆否推理得到双重否定，再消去。'))
+ task(prop,[('nn','(P → False) → False')],'P',el(b('0'),b(no(a(0,'0'))),('em',)),'从双重否定中证明原命题。','把排中律接到函数应用的参数端口。分类讨论需要 P → P 和 ¬P → P 两条规则。','用两张函数抽象卡片。假设 P 时直接返回它，假设 ¬P 时用 ¬¬P 导出矛盾，再用爆炸定理。',start=2),optional=True,reward='dne')
+level('08-refute','反证法','经典反证','(¬P → Q) → ¬Q → P','已知假设 ¬P 会推出 Q，但手里又有 ¬Q。排中律的两个分支已经接好，试着在 ¬P 这一支导出矛盾。','假设 ¬P 会导出矛盾，所以 ¬¬P 成立。用排中律就能得到 P。完成「无法否定」挑战后，也可以直接用双重否定律卡片完成最后一步。',
+ scaffold(task(prop,[('f','(P → False) → Q'),('nq','Q → False')],'P',refutation(a(('contra',0,1),'0')),'用反证法证明 P。','把 ¬P → Q 和 ¬Q 交给逆否推理，可以得到什么？','用函数应用把假设 ¬P 交给 ¬¬P，将得到的矛盾接到爆炸定理。')))
 level('08-deny','否定两种可能','否定析取的一支','¬(P ∨ ¬P) → ¬P','接下来暂时不用排中律和双重否定律。假如有人否定了整个 P ∨ ¬P，单凭 P 就能与他的说法发生矛盾。','从否定整个析取的假设中，你得到了 ¬P。它恰好又是这个析取的另一支。',
  task(prop,[('deny','(P ∨ (P → False)) → False')],'P → False',b(a(0,('inl','0'))),'从 ¬(P ∨ ¬P) 推出 ¬P。','先假设 P。要制造矛盾，已知的规则需要什么输入？','用「补充右支」把 P 扩成 P ∨ ¬P，再交给已知的规则。'))
 level('08-equivalence','原则之间','经典原理的等价性','¬¬(P ∨ ¬P)','继续禁用这两张经典逻辑卡片。假设 P ∨ ¬P 不成立，上一关告诉你怎样得到 ¬P。能用它再构造一次 P ∨ ¬P 吗？','假如所有命题都能消去双重否定，就能恢复排中律。两个方向合起来说明了这两项原则作为一般规则的等价性。',

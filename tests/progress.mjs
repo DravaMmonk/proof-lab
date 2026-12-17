@@ -180,7 +180,7 @@ resetProgress(pathState,lessons)
 assert.deepEqual(pathState.proofs,{})
 const mainPlayer={...player(),developer:false,taskDone:[]}
 const challenges=lessons.filter(l=>l.optional)
-assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','03-mirror','04-06','04-dependent','04-carry','05-chain','05-counter','05-places','08-equivalence','08-morgan','06-embed','09-chain','07-invariant','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
+assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','03-mirror','04-06','04-dependent','04-carry','05-chain','05-counter','05-places','08-dne','08-equivalence','08-morgan','06-embed','09-chain','07-invariant','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
 const swap=lessons.indexOf(atNumber('3-6'))
 const route=atNumber('3-7').tasks[2]
 const alternate=puzzle(['andSwap','left','inl'],{'p0.0':'s0','p1.0':'p0','p2.0':'p1','t0.0':'p2'})
@@ -335,4 +335,13 @@ for(const [i,level] of lessons.entries())for(const [j,t] of level.tasks.entries(
   assert(!state.taskDone.includes('08-deny'))
   resetProgress(state,lessons)
   assert.deepEqual(state.waived,[])
+}
+
+{
+  const challenge=lessons.indexOf(atNumber('6-6'))
+  const refute=atNumber('6-7')
+  assert.equal(nextMain({done:atNumber('6-6').ancestors},lessons,challenge-1),challenge+1)
+  assert(!playableTask(refute,[]).tools.includes('dne'))
+  assert(playableTask(refute,[challenge]).tools.includes('dne'))
+  for(const n of ['6-8','6-9'])assert(!playableTask(atNumber(n),[challenge]).tools.includes('dne'))
 }

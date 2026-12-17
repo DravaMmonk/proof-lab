@@ -811,11 +811,11 @@ noncomputable def q_08_dne_1_1_0 (U V W : Prop) (nn : (U → False) → False) :
 #print axioms q_08_dne_1_1_0
 
 -- q_08_refute_1_0
-noncomputable def q_08_refute_1_0_0 (P Q R : Prop) (f : (P → False) → Q) (nq : Q → False) : P := Classical.byContradiction ((fun z₀ => nq (f z₀)))
+noncomputable def q_08_refute_1_0_0 (P Q R : Prop) (f : (P → False) → Q) (nq : Q → False) : P := (fun z₀ => Or.elim z₀ (fun (h : P) => h) (fun (h₂ : P → False) => False.elim ((fun z₀ => nq (f z₀)) h₂))) (Classical.em (P))
 #print axioms q_08_refute_1_0_0
 
 -- q_08_refute_1_1
-noncomputable def q_08_refute_1_1_0 (U V W : Prop) (fn : (U → False) → V) (nq : V → False) : U := Classical.byContradiction ((fun z₀ => nq (fn z₀)))
+noncomputable def q_08_refute_1_1_0 (U V W : Prop) (fn : (U → False) → V) (nq : V → False) : U := (fun z₀ => Or.elim z₀ (fun (h : U) => h) (fun (h₂ : U → False) => False.elim ((fun z₀ => nq (fn z₀)) h₂))) (Classical.em (U))
 #print axioms q_08_refute_1_1_0
 
 -- q_08_deny_1_0
@@ -1213,7 +1213,7 @@ noncomputable def q_s2_3_min_warmup_0_0 (P : Nat → Prop) (e : ∃ n : Nat, P n
 -- q_s2_3_min_1_0
 noncomputable example (P : Nat → Prop) (e : ∃ n : Nat, P n) : (Q.Least P → False) → Q.Falls P := Q.smaller P
 noncomputable example (P : Nat → Prop) (e : ∃ n : Nat, P n) : Q.Falls P → (∃ n : Nat, P n) → False := Q.descent P
-noncomputable def q_s2_3_min_1_0_0 (P : Nat → Prop) (e : ∃ n : Nat, P n) : Q.Least P := Classical.byContradiction (fun (h : Q.Least P → False) => Q.descent P (Q.smaller P h) e)
+noncomputable def q_s2_3_min_1_0_0 (P : Nat → Prop) (e : ∃ n : Nat, P n) : Q.Least P := (fun z₀ => Or.elim z₀ (fun (h : Q.Least P) => h) (fun (h₂ : Q.Least P → False) => False.elim (Q.descent P (Q.smaller P h₂) e))) (Classical.em (Q.Least P))
 #print axioms q_s2_3_min_1_0_0
 
 -- q_s2_4_sign_1_0
