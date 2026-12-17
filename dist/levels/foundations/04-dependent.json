@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "量词顺序",
     "formula": "∀ x : A, ∃ y : A, x = y ∧ P y",
-    "definition": "每个人都有自己的生日，不代表有一天是所有人的生日。 在 Bool 中，每个值都与自身相等，却没有一个值同时等于 true 和 false。这给出了交换混合量词失败的反例。"
+    "definition": "对每个 x 都能找到一个与它相等的 y。这个 y 可以随 x 改变。 在 Bool 中，每个值都与自身相等，却没有一个值同时等于 true 和 false。这给出了交换混合量词失败的反例。"
   },
   "tasks": [
     {
@@ -98,7 +98,7 @@
       },
       "taskId": "1",
       "introHeading": "量词顺序",
-      "intro": "每个人都有自己的生日，不代表有一天是所有人的生日。",
+      "intro": "对每个 x 都能找到一个与它相等的 y。这个 y 可以随 x 改变。",
       "example": "∀ x : A, ∃ y : A, x = y ∧ P y",
       "outro": "在 Bool 中，每个值都与自身相等，却没有一个值同时等于 true 和 false。这给出了交换混合量词失败的反例。",
       "introFigure": {

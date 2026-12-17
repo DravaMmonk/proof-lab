@@ -18,7 +18,7 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "两个人认识同一个朋友，不意味着他们彼此认识。对于一种关系，能否从前后相接的两段得到直接联系，是值得单独研究的性质。",
+      "intro": "给定 x = y 和 y = z，可以把第一个等式中的 y 换成 z，得到 x = z。",
       "objective": "证明首尾两个对象相等。",
       "example": "两个判断中有一个共同对象。",
       "context": "(A : Type) (x y z : A)",
@@ -110,12 +110,12 @@
         "items": [
           {
             "icon": "prop",
-            "label": "R a b",
+            "label": "R x y",
             "description": "第一段"
           },
           {
             "icon": "prop",
-            "label": "R b c",
+            "label": "R y z",
             "description": "第二段"
           }
         ],

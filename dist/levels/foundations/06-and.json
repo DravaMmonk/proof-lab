@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "构造合取命题",
     "formula": "And P Q ≡ P ∧ Q",
-    "definition": "设 P 表示“有插图”，Q 表示“有索引”。要写出一条同时要求两者的筛选条件，只需把两个命题交给 And。 And 接收两个命题，产生一个命题。合并条件元件接收两份证明，产生一份证明。"
+    "definition": "And 的类型是 Prop → Prop → Prop。依次传入命题 P 和 Q，得到它们的合取 P ∧ Q。 And 接收两个命题，产生一个命题。合并条件元件接收两份证明，产生一份证明。"
   },
   "tasks": [
     {
@@ -110,7 +110,7 @@
         "uid": 2,
         "pos": {}
       },
-      "objective": "用“并且”连接给定的两个命题。",
+      "objective": "构造命题 P 和 Q 的合取。",
       "hints": [
         "And P 的类型是 Prop → Prop。它还在等什么？",
         "用两次函数应用，先传入 P，再把 Q 交给得到的函数。"
@@ -122,7 +122,7 @@
       },
       "taskId": "1",
       "introHeading": "构造合取命题",
-      "intro": "设 P 表示“有插图”，Q 表示“有索引”。要写出一条同时要求两者的筛选条件，只需把两个命题交给 And。",
+      "intro": "And 的类型是 Prop → Prop → Prop。依次传入命题 P 和 Q，得到它们的合取 P ∧ Q。",
       "example": "And P Q ≡ P ∧ Q",
       "outro": "And 接收两个命题，产生一个命题。合并条件元件接收两份证明，产生一份证明。",
       "introFigure": {

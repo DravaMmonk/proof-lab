@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "日程上写着“会议在周一上午”。有人关心星期几，有人关心上下午。逻辑里的合取也有这种结构，一条陈述中包含两个可以独立讨论的命题。",
+      "intro": "一份 P ∧ Q 的证明包含两部分。取出左侧可以证明 P，取出右侧可以证明 Q。",
       "objective": "分别证明两个目标命题。",
-      "example": "一条完整的记录可以回答不同的问题。",
+      "example": "从 P ∧ Q 可以分别推出 P 和 Q。",
       "context": "(P Q : Prop)",
       "inputs": [
         {
@@ -109,25 +109,25 @@
         "items": [
           {
             "icon": "prop",
-            "label": "周一",
-            "description": "日期"
+            "label": "P",
+            "description": "左侧命题"
           },
           {
             "icon": "prop",
-            "label": "上午",
-            "description": "时段"
+            "label": "Q",
+            "description": "右侧命题"
           },
           {
             "icon": "prop",
-            "label": "周一上午",
-            "description": "完整描述"
+            "label": "P ∧ Q",
+            "description": "合取"
           }
         ],
         "links": [
           "·",
           "·"
         ],
-        "caption": "一条完整的记录可以回答不同的问题。"
+        "caption": "从 P ∧ Q 可以分别推出 P 和 Q。"
       },
       "introHeading": "复合命题包含多少信息"
     }

@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "还记得打印机的滤镜吗？现在要测试墨色。无论收到哪张照片，都要打印同一张测试图。照片的类型是 A，给定的测试图类型是 B。",
-      "objective": "让打印机对任何输入都打印同一张测试图。",
-      "example": "打印机接收 A → B，测试图本身只有类型 B。",
+      "intro": "给定 b : B，可以构造常值函数 A → B，再把整个函数作为参数传入。",
+      "objective": "构造始终返回给定值的常值函数 A → B，将它作为参数传入，得到 C。",
+      "example": "已知 b : B，需要构造 A → B。",
       "context": "(A B C : Type)",
       "inputs": [
         {
@@ -132,35 +132,35 @@
         "layout": "auto"
       },
       "hints": [
-        "打印机需要什么类型的处理规则？",
+        "函数 (A → B) → C 的参数是什么类型？",
         "用已知的 B 作为函数体，把整个 A → B 接到函数应用的参数口。"
       ],
-      "outro": "给打印机传入恒等函数，它就保留原图。传入常值函数，它就始终使用同一张测试图。",
+      "outro": "常值函数忽略自己的输入，但它仍然是一个从 A 到 B 的函数。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
             "label": "A",
-            "description": "任意照片"
+            "description": "输入类型"
           },
           {
             "icon": "prop",
             "label": "B",
-            "description": "测试图"
+            "description": "固定值的类型"
           },
           {
             "icon": "app",
             "label": "(A → B) → C",
-            "description": "打印机"
+            "description": "高阶函数"
           }
         ],
         "links": [
           "·",
           "·"
         ],
-        "caption": "打印机接收 A → B，测试图本身只有类型 B。"
+        "caption": "已知 b : B，需要构造 A → B。"
       },
-      "introHeading": "把原图换成测试图"
+      "introHeading": "常值函数作为参数"
     }
   ],
   "requires": [

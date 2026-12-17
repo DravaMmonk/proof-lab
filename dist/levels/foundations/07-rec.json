@@ -94,7 +94,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "从给定的初值出发，每一步用步数和上一步的结果递推。",
+      "objective": "定义递归函数，使 rec a step 0 = a，rec a step (n + 1) = step n (rec a step n)。",
       "hints": [
         "初值和递推规则的类型不同。",
         "把初值与递推规则交给自然数递归。"

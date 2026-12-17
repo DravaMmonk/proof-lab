@@ -18,7 +18,7 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "“猫”是一段文字，它的类型是 String。把 String 放到冒号前面，又可以问它属于什么类型。像 String 这样的类型属于 Type，Type 自己还要再往上一层。",
+      "intro": "String 是字符串的类型。把 String 放到冒号左边，可以继续问它属于什么类型。String 属于 Type，Type 又属于 Type 1。",
       "objective": "为每一项找到紧接着的上一层。",
       "example": "Type 后面的 1 表示层级。",
       "context": "",

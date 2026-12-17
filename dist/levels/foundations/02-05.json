@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "如果下雨，场地就会湿。如果场地湿，球场就会关闭。两步推理已经接好，但没有给出下雨的证据。怎样用一个临时假设证明整条条件句？",
-      "objective": "把两步推理合成一条规则。",
-      "example": "目标是说明“如果下雨，球场就会关闭”。",
+      "intro": "已知 P → Q 和 Q → R。要证明 P → R，可以先假设 P 成立，再在这个假设下推出 R。",
+      "objective": "给两步推理补上假设，证明 P → R。",
+      "example": "由 P → Q 和 Q → R 推出 P → R。",
       "context": "(P Q R : Prop)",
       "inputs": [
         {
@@ -178,24 +178,24 @@
           {
             "icon": "prop",
             "label": "P",
-            "description": "下雨"
+            "description": "假设"
           },
           {
             "icon": "prop",
             "label": "Q",
-            "description": "场地湿"
+            "description": "中间结论"
           },
           {
             "icon": "prop",
             "label": "R",
-            "description": "球场关闭"
+            "description": "结论"
           }
         ],
         "links": [
           "→",
           "→"
         ],
-        "caption": "目标是说明“如果下雨，球场就会关闭”。"
+        "caption": "由 P → Q 和 Q → R 推出 P → R。"
       },
       "introHeading": "没有现成的前提怎么办"
     }

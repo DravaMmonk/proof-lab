@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "定义谓词",
     "formula": "Both p q x ≔ p x ∧ q x",
-    "definition": "上一关的筛选条件只针对一本书。现在用函数抽象引入任意一本书 x，把同样的线路封装成谓词 Both p q。 以后看到 Both p q x，就可以按定义把它展开为 p x ∧ q x。"
+    "definition": "把上一关给定的 a 换成任意输入 x，就能将两个谓词的合取定义为新谓词 Both p q。 以后看到 Both p q x，就可以按定义把它展开为 p x ∧ q x。"
   },
   "tasks": [
     {
@@ -128,7 +128,7 @@
         "uid": 5,
         "pos": {}
       },
-      "objective": "定义一个谓词，要求输入的对象同时满足两个条件。",
+      "objective": "定义谓词 Both p q，表示同一个对象同时满足 p 和 q。",
       "hints": [
         "和上一关相比，已知卡里少了 a。怎样得到任意输入 x？",
         "用函数抽象引入 x，再把上一关的 a 换成 x，构造 And (p x) (q x)。"
@@ -140,7 +140,7 @@
       },
       "taskId": "1",
       "introHeading": "定义谓词",
-      "intro": "上一关的筛选条件只针对一本书。现在用函数抽象引入任意一本书 x，把同样的线路封装成谓词 Both p q。",
+      "intro": "把上一关给定的 a 换成任意输入 x，就能将两个谓词的合取定义为新谓词 Both p q。",
       "example": "Both p q x ≔ p x ∧ q x",
       "outro": "以后看到 Both p q x，就可以按定义把它展开为 p x ∧ q x。",
       "introFigure": {

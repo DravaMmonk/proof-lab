@@ -18,8 +18,8 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "手里有一篇文章。统计程序把文章变成字数，检查程序根据字数判断是否达标。两条规则之间传递的是同一个数。",
-      "objective": "先统计文章字数，再判断是否达标。",
+      "intro": "已知两个函数 A → B 和 B → C。第一个函数的输出类型正好是第二个函数的输入类型。",
+      "objective": "从给定的 A 出发，经过 B 得到 C。",
       "example": "中间结果 B 是第一步的输出，也是第二步的输入。",
       "context": "(A B C : Type)",
       "inputs": [
@@ -126,17 +126,17 @@
           {
             "icon": "prop",
             "label": "A",
-            "description": "文章"
+            "description": "输入类型"
           },
           {
             "icon": "num",
             "label": "B",
-            "description": "字数"
+            "description": "中间类型"
           },
           {
             "icon": "bool",
             "label": "C",
-            "description": "是否达标"
+            "description": "输出类型"
           }
         ],
         "links": [
@@ -145,7 +145,7 @@
         ],
         "caption": "中间结果 B 是第一步的输出，也是第二步的输入。"
       },
-      "introHeading": "先统计字数，再判断是否达标"
+      "introHeading": "连续应用两个函数"
     }
   ],
   "requires": [

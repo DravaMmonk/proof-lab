@@ -18,8 +18,8 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "电梯显示屏平时根据楼层编号显示楼层。检修时，无论收到哪个编号，都显示“暂停服务”。这样的函数叫常值函数。它接收输入，返回的值始终相同。",
-      "objective": "让函数对任何输入都返回给定值。",
+      "intro": "常值函数对所有输入都返回同一个值。给定 b : B，就能构造一个从 A 到 B 的常值函数。",
+      "objective": "构造一个无论收到什么输入都返回已知值的函数。",
       "example": "已知值可以直接用作函数体。",
       "context": "(A B : Type)",
       "inputs": [
@@ -94,18 +94,18 @@
         "items": [
           {
             "icon": "num",
-            "label": "0、5、9",
-            "description": "楼层编号"
+            "label": "x",
+            "description": "任意输入"
           },
           {
             "icon": "bind",
-            "label": "Nat → String",
-            "description": "显示规则"
+            "label": "A → B",
+            "description": "常值函数"
           },
           {
             "icon": "prop",
-            "label": "暂停服务",
-            "description": "固定文字"
+            "label": "b",
+            "description": "固定输出"
           }
         ],
         "links": [
@@ -114,7 +114,7 @@
         ],
         "caption": "已知值可以直接用作函数体。"
       },
-      "introHeading": "每次都显示同一句话"
+      "introHeading": "固定返回一个值"
     }
   ],
   "requires": [

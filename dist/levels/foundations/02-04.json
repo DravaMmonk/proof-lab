@@ -18,8 +18,8 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "设 P 表示“这个图形是正方形”，Q 表示“这个图形是矩形”。P → Q 表示如果 P 成立，Q 就成立。现在还有一份 P 的证明，能用它得到什么？",
-      "objective": "用已知前提推出结论。",
+      "intro": "P → Q 的证明可以看作一个函数。给它一份 P 的证明，就能得到一份 Q 的证明。",
+      "objective": "用 P 和 P → Q 的证明得到 Q 的证明。",
       "example": "条件句接收前提的证明，给出结论的证明。",
       "context": "(P Q : Prop)",
       "inputs": [
@@ -107,8 +107,8 @@
         "items": [
           {
             "icon": "prop",
-            "label": "是正方形",
-            "description": "条件"
+            "label": "P",
+            "description": "前提"
           },
           {
             "icon": "prop",
@@ -117,7 +117,7 @@
           },
           {
             "icon": "prop",
-            "label": "是矩形",
+            "label": "Q",
             "description": "结论"
           }
         ],

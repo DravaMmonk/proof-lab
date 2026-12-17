@@ -19,7 +19,7 @@
     {
       "taskId": "1",
       "intro": "给出 P → Q 的证明时，可以先假设 P 成立，再设法证明 Q。「函数抽象」在这里叫作「假设」。如果结论本身还有一个箭头，就可以再引入一层假设。",
-      "objective": "依次引入两个假设，返回第一个。",
+      "objective": "依次假设 P 和 Q，在内层证明 P。",
       "example": "P → Q → P 的结论是先前假设的 P。",
       "context": "(P Q : Prop)",
       "inputs": [],
@@ -93,17 +93,17 @@
           {
             "icon": "bind",
             "label": "P",
-            "description": "有车票"
+            "description": "外层假设"
           },
           {
             "icon": "bind",
             "label": "Q",
-            "description": "带了行李"
+            "description": "内层假设"
           },
           {
             "icon": "proof",
             "label": "P",
-            "description": "有车票"
+            "description": "结论"
           }
         ],
         "links": [
@@ -118,8 +118,8 @@
           "icon": "proof",
           "title": "在假设下推理",
           "formula": "P → (Q → P)",
-          "caption": "先假设有车票，再假设带了行李。",
-          "body": "用 P 表示“有车票”，Q 表示“带了行李”。假设你有车票，接着又假设你带了行李。多了第二个条件，先前那张车票还在手里。"
+          "caption": "先假设 P，再假设 Q。",
+          "body": "引入第二个假设 Q 后，外层的假设 P 仍然有效，可以直接用来证明内层的目标 P。"
         }
       ]
     }

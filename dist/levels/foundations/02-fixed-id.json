@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "刚才在两层假设里用到了外层的前提。这次每台相机都选同一个滤镜，编号 B 可以忽略。滤镜接收一张类型为 A 的照片，再把这张照片原样返回。",
-      "objective": "让每台相机都使用原样返回照片的滤镜。",
-      "example": "外层选择滤镜，内层处理照片。",
+      "intro": "B → A → A 可以读作 B → (A → A)。外层函数接收类型为 B 的输入，返回一个恒等函数。",
+      "objective": "构造 B → (A → A)，对任意输入都返回恒等函数。",
+      "example": "外层接收 B，内层接收 A。",
       "context": "(A B : Type)",
       "inputs": [],
       "outputs": [
@@ -100,29 +100,29 @@
         "layout": "auto"
       },
       "hints": [
-        "把 B → A → A 读作 B → (A → A)。哪一层接收照片？",
+        "把 B → A → A 读作 B → (A → A)。哪一层接收类型为 A 的输入？",
         "用两个函数抽象。内层原样返回自己的输入，外层把整个内层函数作为结果。"
       ],
-      "outro": "外层是常值函数，每次都返回同一个滤镜。内层是恒等函数，每张照片都会原样返回。",
+      "outro": "外层是常值函数，每次都返回同一个恒等函数。内层返回自己的输入。",
       "introFigure": {
         "items": [
           {
             "icon": "num",
             "label": "B",
-            "description": "相机编号"
+            "description": "输入类型"
           },
           {
             "icon": "bind",
             "label": "A → A",
-            "description": "恒等滤镜"
+            "description": "恒等函数"
           }
         ],
         "links": [
           "→"
         ],
-        "caption": "外层选择滤镜，内层处理照片。"
+        "caption": "外层接收 B，内层接收 A。"
       },
-      "introHeading": "相机不同，滤镜相同"
+      "introHeading": "返回恒等函数"
     }
   ],
   "requires": [

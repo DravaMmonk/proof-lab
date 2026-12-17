@@ -18,7 +18,7 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "“小林有车票”和“持票人可以入场”是两种不同的陈述。前者描述一个事实，后者规定一个条件。因为条件句本身也是命题，它也可以出现在更大的逻辑表达式里。",
+      "intro": "P 表示一个命题，P → Q 也是一个命题。两者可以组成合取命题 P ∧ (P → Q)。",
       "objective": "证明给定的前提和规则共同蕴含结论。",
       "example": "事实和规则都可以用命题表示。",
       "context": "(P Q : Prop)",
@@ -99,18 +99,18 @@
         "items": [
           {
             "icon": "prop",
-            "label": "有车票",
-            "description": "事实"
+            "label": "P",
+            "description": "前提"
           },
           {
             "icon": "prop",
             "label": "∧",
-            "description": "并且"
+            "description": "合取"
           },
           {
             "icon": "prop",
-            "label": "有票可入场",
-            "description": "规则"
+            "label": "(P → Q)",
+            "description": "蕴含"
           }
         ],
         "links": [

@@ -18,7 +18,7 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "“门已打开，并且灯已亮起”包含两个判断。即使我们确信其中一个判断，另一个也可能不成立。逻辑中用 ∧ 表示两者同时成立。",
+      "intro": "P ∧ Q 读作“P 并且 Q”。证明这个合取命题需要分别给出 P 和 Q 的证明。",
       "objective": "证明两个命题同时成立。",
       "example": "两个判断可以分别核实。",
       "context": "(P Q : Prop)",
@@ -110,12 +110,12 @@
           {
             "icon": "prop",
             "label": "P",
-            "description": "门已打开"
+            "description": "左侧命题"
           },
           {
             "icon": "prop",
             "label": "Q",
-            "description": "灯已亮起"
+            "description": "右侧命题"
           }
         ],
         "links": [

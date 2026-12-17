@@ -9,11 +9,11 @@
     "id": 6,
     "title": "定义与复用"
   },
-  "title": "通过筛选",
+  "title": "展开定义",
   "encyclopedia": {
     "title": "展开定义",
     "formula": "Both p q a ≡ p a ∧ q a",
-    "definition": "已经确认书 a 有插图，也有索引。现在要用这两份证据证明它符合刚才定义的筛选条件。 把 Both 展开后，合取证明就能直接交给目标。展开定义不需要额外的接线。"
+    "definition": "按定义，Both p q a 表示 p a 和 q a 同时成立。现在已知这两个命题各自的证明。 把 Both 展开后，合取证明就能直接交给目标。展开定义不需要额外的接线。"
   },
   "tasks": [
     {
@@ -90,7 +90,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "证明这本书满足两个筛选条件。",
+      "objective": "已知 p a 和 q a，证明 Both p q a。",
       "hints": [
         "按定义，Both p q a 就是 p a ∧ q a。",
         "这次给出的是两份证据，用「合并条件」把它们合起来。"
@@ -101,7 +101,7 @@
       },
       "taskId": "1",
       "introHeading": "展开定义",
-      "intro": "已经确认书 a 有插图，也有索引。现在要用这两份证据证明它符合刚才定义的筛选条件。",
+      "intro": "按定义，Both p q a 表示 p a 和 q a 同时成立。现在已知这两个命题各自的证明。",
       "example": "Both p q a ≡ p a ∧ q a",
       "outro": "把 Both 展开后，合取证明就能直接交给目标。展开定义不需要额外的接线。",
       "introFigure": {

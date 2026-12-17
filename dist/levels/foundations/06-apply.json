@@ -9,11 +9,11 @@
     "id": 6,
     "title": "定义与复用"
   },
-  "title": "提出一个问题",
+  "title": "应用谓词",
   "encyclopedia": {
     "title": "谓词应用",
     "formula": "p a : Prop",
-    "definition": "把 p 理解成“这本书有插图”，a 是手里的书。把 a 交给 p，就得到“这本书有插图”这个命题。即使还没翻开书，也可以提出这个问题。 p a 的类型是 Prop。要断言它成立，还需要一份类型为 p a 的证明。"
+    "definition": "谓词 p 的类型是 A → Prop。给它一个对象 a : A，就得到命题 p a。 p a 的类型是 Prop。要断言它成立，还需要一份类型为 p a 的证明。"
   },
   "tasks": [
     {
@@ -92,7 +92,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "把谓词应用到给定对象上，得到一个命题。",
+      "objective": "将谓词 p 应用于对象 a，得到一个命题。",
       "hints": [
         "看看 p 接收什么类型的输入。",
         "用一次函数应用，输出应为 p a : Prop。"
@@ -104,7 +104,7 @@
       },
       "taskId": "1",
       "introHeading": "谓词应用",
-      "intro": "把 p 理解成“这本书有插图”，a 是手里的书。把 a 交给 p，就得到“这本书有插图”这个命题。即使还没翻开书，也可以提出这个问题。",
+      "intro": "谓词 p 的类型是 A → Prop。给它一个对象 a : A，就得到命题 p a。",
       "example": "p a : Prop",
       "outro": "p a 的类型是 Prop。要断言它成立，还需要一份类型为 p a 的证明。",
       "introFigure": {

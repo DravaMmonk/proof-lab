@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "打印机只接收一个滤镜。现在有两道工序，先把原图裁成合适的尺寸，再给裁好的照片调色。怎样把两道工序交给只接收一条规则的打印机？",
-      "objective": "把先裁剪再调色的滤镜交给打印机。",
-      "example": "(A → C) → D 接收整个处理流程。",
+      "intro": "函数 (A → C) → D 需要一个从 A 到 C 的函数作为参数。已知的两个函数可以复合成这样的函数。",
+      "objective": "构造复合函数 A → C，将它作为参数传入，得到 D。",
+      "example": "(A → C) → D 的参数类型是 A → C。",
       "context": "(A B C D : Type)",
       "inputs": [
         {
@@ -185,26 +185,26 @@
           {
             "icon": "type",
             "label": "A",
-            "description": "原图"
+            "description": "输入类型"
           },
           {
             "icon": "app",
             "label": "B",
-            "description": "裁剪后"
+            "description": "中间类型"
           },
           {
             "icon": "type",
             "label": "C",
-            "description": "成品"
+            "description": "输出类型"
           }
         ],
         "links": [
           "→",
           "→"
         ],
-        "caption": "(A → C) → D 接收整个处理流程。"
+        "caption": "(A → C) → D 的参数类型是 A → C。"
       },
-      "introHeading": "两道工序，一个滤镜"
+      "introHeading": "复合函数作为参数"
     }
   ],
   "requires": [

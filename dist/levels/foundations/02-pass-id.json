@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "打印机要求先选滤镜。它的类型是 (A → A) → B，括号里的 A → A 就是它要接收的参数。这次要保留原图，怎样把刚学过的恒等函数交给打印机？",
-      "objective": "把原样返回照片的滤镜交给打印机。",
-      "example": "这里要交给打印机的是一条规则。",
+      "intro": "函数 (A → A) → B 的参数本身是一个函数。即使没有给出类型为 A 的项，也可以构造恒等函数 A → A。",
+      "objective": "构造恒等函数 A → A，将它作为参数传入，得到 B。",
+      "example": "参数的类型是 A → A。",
       "context": "(A B : Type)",
       "inputs": [
         {
@@ -126,30 +126,30 @@
         "函数应用还缺一个参数。括号里的 A → A 表示什么？",
         "把函数抽象的输出接到参数口，再把它的局部输入接回函数体。"
       ],
-      "outro": "恒等函数可以充当“保持原样”的选项。这里没有给出照片，依然可以先把处理规则交给打印机。",
+      "outro": "函数抽象构造的恒等函数可以直接作为参数使用。",
       "introFigure": {
         "items": [
           {
             "icon": "bind",
             "label": "A → A",
-            "description": "滤镜"
+            "description": "恒等函数"
           },
           {
             "icon": "app",
             "label": "(A → A) → B",
-            "description": "打印机"
+            "description": "高阶函数"
           },
           {
             "icon": "type",
             "label": "B",
-            "description": "结果"
+            "description": "结果类型"
           }
         ],
         "links": [
           "→",
           "→"
         ],
-        "caption": "这里要交给打印机的是一条规则。"
+        "caption": "参数的类型是 A → A。"
       },
       "introHeading": "把自己定义的函数交出去"
     }

@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "“比……高”和“与……相邻”都是两个对象之间的关系。如果小林比小周高，小周比小吴高，那么小林一定比小吴高。相邻关系却没有这样的保证。这一区别叫作传递性。",
+      "intro": "等式具有传递性。当两个等式首尾相接时，可以通过共同的中间项得到一个新等式。",
       "objective": "证明目标等式成立。",
-      "example": "甲乙相邻、乙丙相邻，甲丙未必相邻。",
+      "example": "两个等式通过共同的中间项衔接。",
       "context": "(x y z : Nat)",
       "inputs": [
         {
@@ -113,25 +113,25 @@
         "items": [
           {
             "icon": "prop",
-            "label": "甲站",
-            "description": "地点"
+            "label": "x",
+            "description": "首项"
           },
           {
             "icon": "prop",
-            "label": "乙站",
-            "description": "地点"
+            "label": "y",
+            "description": "中间项"
           },
           {
             "icon": "prop",
-            "label": "丙站",
-            "description": "地点"
+            "label": "z",
+            "description": "末项"
           }
         ],
         "links": [
           "—",
           "—"
         ],
-        "caption": "甲乙相邻、乙丙相邻，甲丙未必相邻。"
+        "caption": "两个等式通过共同的中间项衔接。"
       },
       "introHeading": "关系能传递多远"
     }

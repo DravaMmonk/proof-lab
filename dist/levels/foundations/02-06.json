@@ -18,8 +18,8 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "检票规则要求同时看到车票 P 和座位信息 Q，才能放行 R。你手里只有车票，但凭车票可以查到座位。查过座位后，车票还能出示给检票员。",
-      "objective": "用同一张车票查座位并通过检票。",
+      "intro": "已知 P、P → Q 和 P → Q → R。同一份 P 的证明可以用在两次推理中。",
+      "objective": "用同一份 P 的证明推出 Q，再用 P 和 Q 证明 R。",
       "example": "一份证明可以送到多个输入口。",
       "context": "(P Q R : Prop)",
       "inputs": [
@@ -132,17 +132,17 @@
           {
             "icon": "prop",
             "label": "P",
-            "description": "车票"
+            "description": "前提"
           },
           {
             "icon": "prop",
             "label": "Q",
-            "description": "座位信息"
+            "description": "中间结论"
           },
           {
             "icon": "proof",
             "label": "R",
-            "description": "放行"
+            "description": "结论"
           }
         ],
         "links": [
@@ -151,7 +151,7 @@
         ],
         "caption": "一份证明可以送到多个输入口。"
       },
-      "introHeading": "一张票能用几次"
+      "introHeading": "重复使用前提"
     }
   ],
   "requires": [

@@ -18,7 +18,7 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "小林给自己寄了一张明信片，寄件人和收件人是同一个人。如果小林还有一个笔名，可以只把寄件人一栏改成笔名，收件人一栏照旧。",
+      "intro": "从 x = x 出发，利用 x = y 只替换等号左侧的 x，就能得到 y = x。",
       "objective": "证明等式交换两端后仍成立。",
       "example": "同一对象可以在一句话里担任不同角色。",
       "context": "(A : Type)",
@@ -127,17 +127,17 @@
         "items": [
           {
             "icon": "prop",
-            "label": "R a a",
+            "label": "R x x",
             "description": "两个位置"
           },
           {
             "icon": "prop",
-            "label": "R b a",
+            "label": "R y x",
             "description": "只改第一处"
           },
           {
             "icon": "prop",
-            "label": "R a b",
+            "label": "R x y",
             "description": "只改第二处"
           }
         ],

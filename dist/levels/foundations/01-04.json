@@ -19,8 +19,8 @@
     {
       "taskId": "1",
       "intro": "交给函数的输入叫作参数。「函数应用」有两个输入口，□1 → □2 接函数，□1 接参数。相同编号表示同一种类型。函数已经接好，看看它还需要什么。",
-      "objective": "把给定的值传给函数，得到结果。",
-      "example": "String → Nat 接收字符串，返回自然数。",
+      "objective": "给函数传入一个参数，把结果接到目标。",
+      "example": "f : A → B　　a : A　　f a : B",
       "context": "(A B : Type)",
       "inputs": [
         {
@@ -116,17 +116,17 @@
         "items": [
           {
             "icon": "prop",
-            "label": "\"小猫\"",
+            "label": "a",
             "description": "参数"
           },
           {
             "icon": "app",
-            "label": "String → Nat",
-            "description": "统计字数"
+            "label": "A → B",
+            "description": "函数"
           },
           {
             "icon": "num",
-            "label": "2",
+            "label": "f a",
             "description": "结果"
           }
         ],
@@ -134,7 +134,7 @@
           "→",
           "→"
         ],
-        "caption": "String → Nat 接收字符串，返回自然数。"
+        "caption": "f : A → B　　a : A　　f a : B"
       },
       "introHeading": "把输入交给函数",
       "introPages": [
@@ -143,7 +143,7 @@
           "title": "读懂函数的箭头",
           "formula": "A → B",
           "caption": "输入的类型是 A，结果的类型是 B。",
-          "body": "函数是一条从输入得到结果的规则。比如，统计字数的函数接收一段文字，返回一个自然数。它的类型写作 String → Nat。"
+          "body": "函数 f : A → B 接收类型为 A 的参数 a，返回类型为 B 的项 f a。"
         }
       ]
     }

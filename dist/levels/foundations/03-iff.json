@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "逻辑等价",
     "formula": "P ↔ Q ≡ (P → Q) ∧ (Q → P)",
-    "definition": "两种入场标准等价，意味着任何符合其中一种的人也符合另一种。这里用两条方向相反的规则表示等价。 等价允许在两个方向传递证明。单向蕴含通常无法反转。"
+    "definition": "证明 P 和 Q 等价，需要分别证明 P → Q 和 Q → P。 等价允许在两个方向传递证明。单向蕴含通常无法反转。"
   },
   "tasks": [
     {
@@ -70,7 +70,7 @@
       },
       "taskId": "warmup",
       "preparation": true,
-      "intro": "两种入场标准等价，意味着任何符合其中一种的人也符合另一种。这里用两条方向相反的规则表示等价。",
+      "intro": "证明 P 和 Q 等价，需要分别证明 P → Q 和 Q → P。",
       "introHeading": "逻辑等价",
       "introFigure": {
         "items": [

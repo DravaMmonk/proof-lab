@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "给一箱积木贴标签时，“红且圆”和“圆且红”表达相同的筛选条件。形式语言还会记录书写顺序，因此含义相同的两种描述，写出来可以是不同的表达式。",
+      "intro": "P ∧ Q 和 Q ∧ P 逻辑等价。要交换两个命题的位置，证明的顺序也要随之调整。",
       "objective": "证明交换合取两侧后，合取仍然成立。",
-      "example": "两种描述选出了完全相同的一组物体。",
+      "example": "交换合取的两侧，命题的真假不变。",
       "context": "(P Q : Prop)",
       "inputs": [],
       "outputs": [
@@ -99,8 +99,8 @@
         "items": [
           {
             "icon": "prop",
-            "label": "红且圆",
-            "description": "描述甲"
+            "label": "P ∧ Q",
+            "description": "原命题"
           },
           {
             "icon": "prop",
@@ -109,15 +109,15 @@
           },
           {
             "icon": "prop",
-            "label": "圆且红",
-            "description": "描述乙"
+            "label": "Q ∧ P",
+            "description": "交换后"
           }
         ],
         "links": [
           "",
           ""
         ],
-        "caption": "两种描述选出了完全相同的一组物体。"
+        "caption": "交换合取的两侧，命题的真假不变。"
       },
       "introHeading": "顺序与含义"
     }

@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "“甲站与乙站相邻”和“甲站在乙站以北”都描述两个地点的关系。交换两站的位置后，前一句仍然成立，后一句的意思却变了。",
+      "intro": "等式具有对称性。已知 x = y，就能交换等号两边的项，得到 y = x。",
       "objective": "证明交换等式两端后的等式成立。",
-      "example": "两座车站相邻，换个说法仍然成立。",
+      "example": "x = y 和 y = x 可以互相推出。",
       "context": "",
       "inputs": [
         {
@@ -120,25 +120,25 @@
         "items": [
           {
             "icon": "prop",
-            "label": "甲",
-            "description": "车站"
+            "label": "x",
+            "description": "左项"
           },
           {
             "icon": "prop",
-            "label": "相邻",
-            "description": "关系"
+            "label": "=",
+            "description": "相等"
           },
           {
             "icon": "prop",
-            "label": "乙",
-            "description": "车站"
+            "label": "y",
+            "description": "右项"
           }
         ],
         "links": [
           "",
           ""
         ],
-        "caption": "两座车站相邻，换个说法仍然成立。"
+        "caption": "x = y 和 y = x 可以互相推出。"
       },
       "introHeading": "关系有方向吗"
     }
