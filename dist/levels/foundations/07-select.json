@@ -67,7 +67,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "定义交换两个布尔值的函数。",
+      "objective": "定义取反函数，使 not false = true，not true = false。",
       "hints": [
         "一个函数的类型并没有规定每种输入得到的值。",
         "判断这条规则是不是把两个布尔值原样送回了。"

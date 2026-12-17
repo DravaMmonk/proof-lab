@@ -12,7 +12,7 @@
   "title": "重复任意次",
   "encyclopedia": {
     "title": "迭代",
-    "formula": "iterate f a 0 = a",
+    "formula": "iterate f a 0 = a　·　iterate f a (n + 1) = f (iterate f a n)",
     "definition": "时钟每走一步就更新一次状态。经过多少步和当前处于什么状态是两类信息。 递归步骤可以忽略前驱编号，只更新状态。两层假设里学到的弱化在这里重新出现。"
   },
   "tasks": [
@@ -117,7 +117,7 @@
         "uid": 4,
         "pos": {}
       },
-      "objective": "构造从给定状态出发的迭代函数。",
+      "objective": "从 a 开始，每步应用一次 f。要求 iterate f a 0 = a，iterate f a (n + 1) = f (iterate f a n)。",
       "hints": [
         "递推步骤额外收到一个步数。",
         "在两层抽象中把状态交给更新函数，步数可以闲置。"
@@ -130,7 +130,7 @@
       "taskId": "1",
       "introHeading": "迭代",
       "intro": "时钟每走一步就更新一次状态。经过多少步和当前处于什么状态是两类信息。",
-      "example": "iterate f a 0 = a",
+      "example": "iterate f a 0 = a　·　iterate f a (n + 1) = f (iterate f a n)",
       "outro": "递归步骤可以忽略前驱编号，只更新状态。两层假设里学到的弱化在这里重新出现。",
       "introFigure": {
         "items": [
@@ -141,7 +141,7 @@
           }
         ],
         "links": [],
-        "caption": "iterate f a 0 = a"
+        "caption": "iterate f a 0 = a　·　iterate f a (n + 1) = f (iterate f a n)"
       },
       "behavior": "iterate"
     }

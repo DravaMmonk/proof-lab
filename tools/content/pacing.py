@@ -47,7 +47,6 @@ def polish(read,save,t,circuit):
  # Build a total function to a specification, then specialise it to negation.
  d=read('07-bool');q=d['tasks'][0]
  q['behavior']='branches'
- q['objective']='定义布尔函数。输入 false 时返回第一个给定值，输入 true 时返回第二个。'
  q['hints']=['想象一张只有两行的表。','即使两个结果的类型相同，也要看清每一行对应的输入。']
  save(d['id'],d)
  # Keep the induction's base and the shape of case analysis visible, not their bodies.
@@ -95,7 +94,6 @@ def polish(read,save,t,circuit):
  save(d['id'],d)
  # Refer to names rather than card positions, which are movable on the board.
  d=read('07-bool');q=d['tasks'][0]
- q['objective']='构造布尔函数。输入 false 时返回 a，输入 true 时返回 b。'
  for c in q['additionalCases']:
   for v,name in zip(c['inputs'],['a','b']):v['term']=name
  save(d['id'],d)

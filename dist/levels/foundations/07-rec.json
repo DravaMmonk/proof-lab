@@ -12,7 +12,7 @@
   "title": "从零开始",
   "encyclopedia": {
     "title": "自然数递归",
-    "formula": "r 0 = z　·　r (n+1) = s n (r n)",
+    "formula": "rec a step 0 = a　·　rec a step (n + 1) = step n (rec a step n)",
     "definition": "自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。 递归在这里由更小的前驱支撑。构造函数时无须列出无限个值。"
   },
   "tasks": [
@@ -94,7 +94,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "构造符合给定初值与递推规则的函数。",
+      "objective": "定义递归函数，使 rec a step 0 = a，rec a step (n + 1) = step n (rec a step n)。",
       "hints": [
         "初值和递推规则的类型不同。",
         "把初值与递推规则交给自然数递归。"
@@ -107,7 +107,7 @@
       "taskId": "1",
       "introHeading": "自然数递归",
       "intro": "自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。",
-      "example": "r 0 = z　·　r (n+1) = s n (r n)",
+      "example": "rec a step 0 = a　·　rec a step (n + 1) = step n (rec a step n)",
       "outro": "递归在这里由更小的前驱支撑。构造函数时无须列出无限个值。",
       "introFigure": {
         "items": [
@@ -118,7 +118,7 @@
           }
         ],
         "links": [],
-        "caption": "r 0 = z　·　r (n+1) = s n (r n)"
+        "caption": "rec a step 0 = a　·　rec a step (n + 1) = step n (rec a step n)"
       },
       "behavior": "rec"
     }

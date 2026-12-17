@@ -94,7 +94,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "构造布尔函数。输入 false 时返回 a，输入 true 时返回 b。",
+      "objective": "定义选择函数，使 choose a b false = a，choose a b true = b。",
       "hints": [
         "想象一张只有两行的表。",
         "即使两个结果的类型相同，也要看清每一行对应的输入。"

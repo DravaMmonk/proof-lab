@@ -12,7 +12,7 @@
   "title": "谓词工厂",
   "encyclopedia": {
     "title": "定义谓词",
-    "formula": "Both x ≔ P x ∧ Q x",
+    "formula": "Both p q x ≔ p x ∧ q x",
     "definition": "命题可以作为数据参与构造。谓词的输入是对象，输出是一个命题。构造命题和证明它是两件事。 And 接受两个命题，返回它们的合取。「合并条件」则接受两份证据，返回合取的证据。"
   },
   "tasks": [
@@ -128,7 +128,7 @@
         "uid": 5,
         "pos": {}
       },
-      "objective": "定义同时要求两个条件成立的谓词。",
+      "objective": "定义谓词 Both p q，使 Both p q x 当且仅当 p x 和 q x 同时成立。",
       "hints": [
         "目标是一个能产生新命题的函数。",
         "And 接受的是两个命题。对于同一个对象，两条谓词各给出了什么？"
@@ -141,7 +141,7 @@
       "taskId": "1",
       "introHeading": "定义谓词",
       "intro": "命题可以作为数据参与构造。谓词的输入是对象，输出是一个命题。构造命题和证明它是两件事。",
-      "example": "Both x ≔ P x ∧ Q x",
+      "example": "Both p q x ≔ p x ∧ q x",
       "outro": "And 接受两个命题，返回它们的合取。「合并条件」则接受两份证据，返回合取的证据。",
       "introFigure": {
         "items": [
@@ -152,7 +152,7 @@
           }
         ],
         "links": [],
-        "caption": "Both x ≔ P x ∧ Q x"
+        "caption": "Both p q x ≔ p x ∧ q x"
       },
       "behavior": "both"
     }
