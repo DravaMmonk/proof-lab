@@ -2,10 +2,26 @@ import {lessons,atNumber,targetCase,reference,puzzle,player} from './helpers/cou
 import assert from 'node:assert/strict'
 import {course,inventory} from '../dist/course/lessons.js'
 import {validate,assess,infer,escapesScope,negationArrow} from '../dist/core/proof.js'
-import {migrateCircuit,restoreBoard,resumeTasks,taskKey,taskStatus} from '../dist/course/progress.js'
+import {canEnter,recordTask,migrateCircuit,restoreBoard,resumeTasks,taskKey,taskStatus} from '../dist/course/progress.js'
 import {flowLayout} from '../dist/board/flow.js'
 
 const foundationsTask=id=>lessons.find(l=>l.id===id).tasks[0]
+
+// The three reflexivity goals are one task between substitution and symmetry.
+{
+  const level=atNumber('5-2'),next=atNumber('5-3')
+  assert.equal(level.id,'05-refl')
+  assert.equal(level.tasks.length,1)
+  assert.deepEqual(level.cases[0].goals,['a = a','P = P','f a = f a'])
+  assert.equal(next.id,'05-symm')
+  assert.equal(atNumber('5-11').id,'05-places')
+  const state={done:[...level.ancestors],taskDone:level.ancestors.flatMap(i=>lessons[i].tasks.map(t=>taskKey(lessons[i],t)))}
+  resumeTasks(state,lessons)
+  assert(canEnter(state,lessons,lessons.indexOf(level)))
+  assert(!canEnter(state,lessons,lessons.indexOf(next)))
+  recordTask(state,level,lessons.indexOf(level),level.tasks[0],reference('5-2'))
+  assert(canEnter(state,lessons,lessons.indexOf(next)))
+}
 
 assert.deepEqual(atNumber('1-5').features,{})
 const early={abstraction:true,named:true}
@@ -51,10 +67,10 @@ r=infer(backwardApp,atNumber('2-1').cases[0])
 assert.equal(r.ports['p0.0'].type,'A → B')
 assert(!r.pass)
 const trans=puzzle(['trans'],{'t0.0':'p0'})
-r=infer(trans,atNumber('5-5').cases[0])
+r=infer(trans,atNumber('5-6').cases[0])
 assert.equal(r.ports['p0.0'].type.split(' = ')[1],r.ports['p0.1'].type.split(' = ')[0])
 trans.links['p0.0']='s0'
-assert.equal(infer(trans,atNumber('5-5').cases[0]).ports['p0.1'].type,'y = z')
+assert.equal(infer(trans,atNumber('5-6').cases[0]).ports['p0.1'].type,'y = z')
 assert.deepEqual(atNumber('4-3').tasks.map(t=>t.taskId),['1'])
 const [scoped]=atNumber('4-3').tasks,sc=scoped.cases[0]
 assert.equal(sc.given.length,0)
@@ -106,13 +122,13 @@ const partialProof={done:[],taskDone:['04-03@scope']}
 resumeTasks(partialProof,lessons)
 assert(!partialProof.taskDone.includes('04-03'))
 
-for(const [num,invalid] of [['5-1','S y'],['5-2','y = z'],['5-4','z = x'],['5-6','g x = f y'],['5-7','f z = f x']]){
+for(const [num,invalid] of [['5-1','S y'],['5-3','y = z'],['5-5','z = x'],['5-7','g x = f y'],['5-8','f z = f x']]){
   const c=targetCase(num)
   assert(!infer(reference(num),{...c,goals:[invalid]}).pass,num)
 }
-const before=structuredClone(reference('5-2'))
+const before=structuredClone(reference('5-3'))
 delete before.links['p1.1']
-assert.equal(infer(before,targetCase('5-2')).ports['p1.1'].type,'x = x')
+assert.equal(infer(before,targetCase('5-3')).ports['p1.1'].type,'x = x')
 assert(!infer(puzzle(['subst'],{'p0.0':'s1','p0.1':'s0','t0.0':'p0'}),targetCase('5-1')).pass)
 const direct=structuredClone(reference('3-4'))
 direct.links['t0.0']='l1'
@@ -122,9 +138,9 @@ console.log('Proof rewards, prior saves, rule provenance, projection scope and s
 const primitive=structuredClone(reference('5-1'))
 delete primitive.links['t0.0']
 assert.equal(infer(primitive,targetCase('5-1')).values.p0.type,'P y')
-const wrongDomain=structuredClone(targetCase('5-7'))
+const wrongDomain=structuredClone(targetCase('5-8'))
 wrongDomain.given[0].type='Bool → B'
-assert(!infer(reference('5-7'),wrongDomain).pass)
+assert(!infer(reference('5-8'),wrongDomain).pass)
 
 for(const l of lessons)for(const t of l.tasks){
   assert(!t.tools.some(k=>/^bind\d+$/.test(k)))
@@ -156,7 +172,7 @@ assert.equal(infer(reference('2-13'),targetCase('2-13')).locals.l2.name,'h')
 assert.equal(infer(reference('2-2'),targetCase('2-2')).values.p0.rule,'应用条件')
 assert.equal(infer(reference('4-1'),targetCase('4-1')).values.p0.rule,'代入特例')
 assert.equal(infer(reference('4-3'),targetCase('4-3')).locals.l1.role,'arbitrary')
-for(const [num,correct] of [['5-2',0],['5-6',1]]){
+for(const [num,correct] of [['5-3',0],['5-7',1]]){
   const level=atNumber(num),ref=reference(num)
   for(const c of level.cases){
     const id=ref.links['t0.0'],v=infer(ref,c).values[id]
@@ -172,9 +188,9 @@ for(const [num,correct] of [['5-2',0],['5-6',1]]){
   }
 }
 for(const positions of [[],[1,1],[-1],['0'],0]){
-  const b=structuredClone(reference('5-2'))
+  const b=structuredClone(reference('5-3'))
   b.nodes[1].positions=positions
-  assert(!validate(b,atNumber('5-2')))
+  assert(!validate(b,atNumber('5-3')))
 }
 console.log('Contextual reasoning labels, Type 1 and explicit substitution sites passed.')
 
@@ -296,7 +312,7 @@ assert(negation.tasks.every(t=>oldNegation.taskDone.includes(taskKey(negation,t)
 
 // A reflexive equality can replace one or more occurrences without altering the result.
 {
-  const t=targetCase('5-2')
+  const t=targetCase('5-3')
   const task={...t,given:[...t.given,{term:'k',type:'y = y'}],goals:['y = y']}
   const board=puzzle(['refl','subst'],{'p0.0':'s1','p1.0':'p0','p1.1':'s3','t0.0':'p1'})
   for(const [positions,body] of [[[0],'w = y'],[[1],'y = w'],[[0,1],'w = w']]){

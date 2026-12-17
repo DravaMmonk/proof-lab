@@ -97,7 +97,7 @@ counter=task('',[('true','Bool'),('false','Bool'),('Bool.noConfusion','true = fa
 level('04-carry','匿名的接力','存在量词的单调性','(∃ x, P x) → ∃ x, Q x','一份匿名记录说有人符合条件 P。每个符合 P 的人也符合 Q。匿名会妨碍我们判断第二份名单是否为空吗？','见证只在局部出现。新的存在命题保留了“有人符合”的事实，外部仍然不知道是谁。',
  task('(A : Type) (P Q : A → Prop)',[('e','∃ x : A, P x'),('f','∀ x : A, P x → Q x')],'∃ x : A, Q x',('unpack',0,b(b(('witness','1',a(a(1,'1'),'0'))))),'证明存在满足 Q 的对象。','两份名单中的人可以是同一个。','关注见证有效的局部范围，在它离开之前把新的证据和见证放在一起。'),optional=True)
 keep('05-subst',prev)
-for k in ['05-symm','04-04','05-trans','04-05','05-congr','05-chain']:keep(k)
+for k in ['05-refl','05-symm','04-04','05-trans','04-05','05-congr','05-chain']:keep(k)
 prev='05-congr'
 level('05-def','算出来的相同','定义等价','id x ≡ x','恒等函数满足 id x 按定义计算为 x。画布保留原目标，检查时会展开这个基本定义。','可以计算到同一形式的表达式能直接使用自反性。一般的命题等式则需要证据。',
  task(types,[('a','A')],'id a = a',('refl',0),'证明目标等式。','先在心里计算左端。','计算后两边都是给定对象。'),

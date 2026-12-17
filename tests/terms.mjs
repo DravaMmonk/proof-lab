@@ -90,7 +90,7 @@ assert.equal(socketLabels(expected)['p0.1'],'A')
 const chain=partial('2-14',['app','app'],{'p1.1':'p0'})
 assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
 assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
-const trans=partial('5-5',['trans'],{'p0.0':'s0'})
+const trans=partial('5-6',['trans'],{'p0.0':'s0'})
 assert.deepEqual([trans['p0.1'],trans.p0],['y = ○3','x = ○3'])
 
 const apps={nodes:[{id:'p0',kind:'app'},{id:'p1',kind:'app'}],links:{}}

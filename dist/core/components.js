@@ -29,7 +29,7 @@ export const parts = {
   right: ['取右','lilac','right',['合取'],'从 P ∧ Q 的证明里取出 Q 的证明。','And.right h'],
   inl: ['补充右支','gold','inl',['左证据'],'接入 P 的证明，得到 P ∨ ◇2。接到 P ∨ Q 时，右支确定为 Q，无需证明 Q。','Or.inl hp'],
   inr: ['补充左支','berry','inr',['右证据'],'接入 Q 的证明，得到 ◇1 ∨ Q。接到 P ∨ Q 时，左支确定为 P，无需证明 P。','Or.inr hq'],
-  refl: ['自反性','lilac','refl',['项'],'同一个对象必定等于自身。这个基本规则直接来自等式的定义。','Eq.refl x'],
+  refl: ['自反性','lilac','refl',['项'],'圆框可以放入任意项。给出一个项，就能证明它等于自身。','Eq.refl x'],
   symm: ['对称性','sky','symm',['等式'],'把 x = y 的证明反转为 y = x 的证明。','Eq.symm h'],
   trans: ['传递性','mint','trans',['第一式','第二式'],'第一式的右端要与第二式的左端一致。由 x = y 和 y = z 得到 x = z。','Eq.trans h₁ h₂'],
   witness: ['给出见证','gold','witness',['见证','证据'],'给出具体的 x : A 和 P x 的证明，得到 ∃ x : A, P x 的证明。','Exists.intro x hx']

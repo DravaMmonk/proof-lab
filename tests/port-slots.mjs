@@ -143,7 +143,7 @@ delete partialCounter.links['p1.0']
 assert.deepEqual(faces(counter.cases[0],partialCounter,'p1'),['⊥','∃z → [□1 z]','∀z → ¬[□1 z]'])
 assert.deepEqual(portSymbols('strong'),['∀○1 → [□1 ○1]','∀○1 → (∀○2 → ○2 < ○1 → [□1 ○2]) → [□1 ○1]'])
 
-const symmetry=lessons.find(l=>l.number==='5-2').cases[0]
+const symmetry=lessons.find(l=>l.number==='5-3').cases[0]
 const backwardEq=links=>chain(['subst'],{'t0.0':'p0',...links},symmetry)[0]
 assert.deepEqual(backwardEq({}),['b = a','○1 = b / ○1 = a','○1 = a / b = ○1'])
 assert.deepEqual(backwardEq({'p0.0':'s2'}),['b = a','a = b','a = a'])
@@ -167,7 +167,7 @@ for(const [eq,term,original] of [['s2','s0','a = a'],['s3','s1','b = b']]){
   const complete={nodes:[...previewBoard.nodes,{id:'p1',kind:'refl'}],links:{...links,'p0.1':'p1','p1.0':term}}
   assert(assess(complete,choices).pass)
 }
-const underFunction=lessons.find(l=>l.number==='5-6').cases[0]
+const underFunction=lessons.find(l=>l.number==='5-7').cases[0]
 assert.deepEqual(faces(underFunction,previewBoard),['f a = f b','○1 = a / ○1 = b','f ○1 = f b / f a = f ○1'])
 
 const forwardBoard={...previewBoard,links:{'p0.1':'s2'}}

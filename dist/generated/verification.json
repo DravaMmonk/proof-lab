@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "07db6b371dbee598e0dcbb0d0249a1b4108943b5dadc10a6f1af5ed05c8a6e52",
-  "sourceSHA256": "1767a30409775adbe542ce5cf38c53ceb34a2f36012e91ae39d54358dcb88b22",
-  "referencesSHA256": "aa9d7d0ac607b4ae279a677cb53581a2d0f3b8f6d90f65ece98c8d44be7a19b1",
-  "levels": 129,
-  "tasks": 162,
-  "cases": 256,
+  "inputsSHA256": "01ef1b7a97db5ae71963c8b3e1b03ecb98df919423f5b41e45960fc8c5191ca8",
+  "sourceSHA256": "353794a254f53e03ac70e709a11d025f69ab82878b08220adfcdf657b519437b",
+  "referencesSHA256": "ea23a471f068a5d2222f96d73334c1a39525725ce9ac3946516433d84d5b8bc0",
+  "levels": 130,
+  "tasks": 163,
+  "cases": 258,
   "subgoals": 0,
-  "declarations": 301,
+  "declarations": 307,
   "rows": [
     {
       "level": "01-01",
@@ -1055,6 +1055,28 @@
       "kind": "proof",
       "checks": [
         "q_05_subst_1_1_0"
+      ]
+    },
+    {
+      "level": "05-refl",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_05_refl_1_0_0",
+        "q_05_refl_1_0_1",
+        "q_05_refl_1_0_2"
+      ]
+    },
+    {
+      "level": "05-refl",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_05_refl_1_1_0",
+        "q_05_refl_1_1_1",
+        "q_05_refl_1_1_2"
       ]
     },
     {
@@ -2496,6 +2518,12 @@
     "q_04_carry_1_1_0": [],
     "q_05_subst_1_0_0": [],
     "q_05_subst_1_1_0": [],
+    "q_05_refl_1_0_0": [],
+    "q_05_refl_1_0_1": [],
+    "q_05_refl_1_0_2": [],
+    "q_05_refl_1_1_0": [],
+    "q_05_refl_1_1_1": [],
+    "q_05_refl_1_1_2": [],
     "q_05_symm_1_0_0": [],
     "q_05_symm_1_1_0": [],
     "q_04_04_1_0_0": [],

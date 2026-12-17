@@ -153,6 +153,6 @@
     "symm"
   ],
   "requires": [
-    "05-subst"
+    "05-refl"
   ]
 }

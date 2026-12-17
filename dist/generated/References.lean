@@ -654,6 +654,22 @@ noncomputable def q_05_subst_1_0_0 (A : Type) (x y : A) (P : A → Prop) (h : x 
 noncomputable def q_05_subst_1_1_0 (A : Type) (a b : A) (S : A → Prop) (h : a = b) (u : S a) : S b := Eq.rec (motive := fun w _ => S w) u h
 #print axioms q_05_subst_1_1_0
 
+-- q_05_refl_1_0
+noncomputable def q_05_refl_1_0_0 (A B : Type) (a : A) (P : Prop) (f : A → B) : a = a := Eq.refl a
+#print axioms q_05_refl_1_0_0
+noncomputable def q_05_refl_1_0_1 (A B : Type) (a : A) (P : Prop) (f : A → B) : P = P := Eq.refl P
+#print axioms q_05_refl_1_0_1
+noncomputable def q_05_refl_1_0_2 (A B : Type) (a : A) (P : Prop) (f : A → B) : f a = f a := Eq.refl (f a)
+#print axioms q_05_refl_1_0_2
+
+-- q_05_refl_1_1
+noncomputable def q_05_refl_1_1_0 (A B : Type) (b : A) (Q : Prop) (g : A → B) : b = b := Eq.refl b
+#print axioms q_05_refl_1_1_0
+noncomputable def q_05_refl_1_1_1 (A B : Type) (b : A) (Q : Prop) (g : A → B) : Q = Q := Eq.refl Q
+#print axioms q_05_refl_1_1_1
+noncomputable def q_05_refl_1_1_2 (A B : Type) (b : A) (Q : Prop) (g : A → B) : g b = g b := Eq.refl (g b)
+#print axioms q_05_refl_1_1_2
+
 -- q_05_symm_1_0
 noncomputable def q_05_symm_1_0_0 (A : Type) (x : A) (y : A) (h : x = y) : y = x := Eq.rec (motive := fun w _ => w = x) (Eq.refl x) h
 #print axioms q_05_symm_1_0_0

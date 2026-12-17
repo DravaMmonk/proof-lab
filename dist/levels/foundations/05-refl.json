@@ -1,0 +1,184 @@
+{
+  "version": 2,
+  "id": "05-refl",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "等式与代换"
+  },
+  "title": "万物皆可自反",
+  "encyclopedia": {
+    "title": "项的自反性",
+    "formula": "Eq.refl t : t = t",
+    "definition": "给定任意项 t，自反性都能证明 t = t。命题 P 本身也是一个项，证明 P = P 并不需要先证明 P。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "把“明天会下雨”记作 P。即使还不知道明天的天气，也能确定 P 和它自己是同一个命题。证明 P = P 需要知道 P 的真假吗？",
+      "objective": "用自反性分别证明 a、P 和 f a 都等于自身。",
+      "example": "圆框可以放入一个完整的项。",
+      "context": "(A B : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "P",
+          "type": "Prop",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "f",
+          "type": "A → B",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a = a"
+        },
+        {
+          "id": "t1",
+          "type": "P = P"
+        },
+        {
+          "id": "t2",
+          "type": "f a = f a"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "b",
+              "type": "A",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "Q",
+              "type": "Prop",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "g",
+              "type": "A → B",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "b = b"
+            },
+            {
+              "id": "t1",
+              "type": "Q = Q"
+            },
+            {
+              "id": "t2",
+              "type": "g b = g b"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "refl"
+          },
+          {
+            "id": "p1",
+            "kind": "refl"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "refl"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0",
+          "p1.0": "s1",
+          "t1.0": "p1",
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p3.0": "p2",
+          "t2.0": "p3"
+        },
+        "pos": {},
+        "uid": 4
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "把三个目标分别接到三个「自反性」的输出，看看各自需要什么项。",
+        "把 a 和 P 分别接入前两个元件。再把 f 和 a 接入「函数应用」，将得到的 f a 接入第三个元件。"
+      ],
+      "outro": "圆框代表一个项。a 是 A 中的对象，P 是命题，f a 是函数的输出。无论项有多复杂，自反性都能证明它等于自身。",
+      "introHeading": "万物皆可自反",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "a : A",
+            "description": "对象"
+          },
+          {
+            "icon": "prop",
+            "label": "P : Prop",
+            "description": "命题"
+          },
+          {
+            "icon": "app",
+            "label": "f a : B",
+            "description": "函数的输出"
+          }
+        ],
+        "links": [
+          "",
+          ""
+        ],
+        "caption": "三种不同的项，都能放进「自反性」的圆框。"
+      }
+    }
+  ],
+  "teaches": [],
+  "proves": [],
+  "requires": [
+    "05-subst"
+  ]
+}
