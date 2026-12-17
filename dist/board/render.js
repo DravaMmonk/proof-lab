@@ -163,14 +163,13 @@ function unit(node){
 }
 function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
   const d=component(kind,session.task)
-  const portAt=(j,s)=>id?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
+  const portAt=(j,s)=>id&&!draft?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
     '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
   function premise(s,j){
     if(!id)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
-    if(draft)return '<span class="premise"><b>'+portFormula(portSymbols(kind)[j+1])+'</b></span>'
     const key=id+'.'+j
-    const expanded=kind==='app'&&j===0&&workspace.wiring.expected.values[id].rule==='导出矛盾'
-    const short=expanded?view.full(negationArrow(workspace.wiring.expected.ports[key].type)):faces[key]
+    const expanded=!draft&&kind==='app'&&j===0&&workspace.wiring.expected.values[id].rule==='导出矛盾'
+    const short=draft?portSymbols(kind)[j+1]:expanded?view.full(negationArrow(workspace.wiring.expected.ports[key].type)):faces[key]
     const text=s+' · '+short
     return '<span class="premise"><b>'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
@@ -186,9 +185,12 @@ export function draftGate(kind,id){
   const name=componentLabels([...session.board.nodes,{kind,id}],session.task).get(id)
   const el=document.createElement('div')
   el.className='node is-part dynamic long'
-  el.dataset.assemblyPart='gate';el.style.visibility='hidden'
+  el.id='floating'
+  el.dataset.assemblyPart='gate'
+  el.setAttribute('aria-hidden','true')
+  el.style.setProperty('--wire',wireColor(id))
   el.innerHTML=gateFace(kind,name,id,portSymbols(kind)[0],true)
-  $('world').append(el)
+  $('board').append(el)
   if(!workspace.phone&&document.documentElement.dataset.mathFont==='qed')drawPortFormulas(el)
   return el
 }

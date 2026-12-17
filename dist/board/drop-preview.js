@@ -1,3 +1,4 @@
+import {workspace} from './workspace.js'
 import {session} from '../course/session.js'
 import {separateCards} from './flow.js'
 import {boardCards,cardBox} from './layout.js'
@@ -10,15 +11,21 @@ export function beginPreview(id,kind){
     id='p'+session.board.uid
     const gate=draftGate(kind,id)
     cards.push(cardBox(gate,id,0,0))
-    gate.remove()
+    gate.style.transform='translate(-50%,-50%) scale('+workspace.camera.z+')'
   }
   const moving=cards.find(c=>c.id===id)
-  function show(point){
+  function show(point,cursor){
     let layout
     if(point){
       moving.x=Math.round(point[0])
       moving.y=Math.round(point[1])
       layout=separateCards(cards,id)
+    }
+    if(cursor){
+      const dest=layout?.get(id)
+      const [x,y]=dest?dest.map((v,i)=>cursor[i]+(v-point[i])*workspace.camera.z):cursor
+      moving.el.style.left=x+'px'
+      moving.el.style.top=y+'px'
     }
     for(const card of cards){
       if(card===moving)continue

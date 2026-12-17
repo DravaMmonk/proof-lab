@@ -173,10 +173,6 @@ document.addEventListener('pointermove',e=>{
     try{g.target.setPointerCapture(e.pointerId)}catch{}
     if(g.type==='move'||g.type==='add')g.preview=beginPreview(g.id,g.kind)
     if(g.type==='wire'){workspace.port=g.jack;workspace.sel=null;refresh()}
-    else if(g.type==='add'){
-      const f=g.target.cloneNode(true)
-      f.id='floating';f.style.pointerEvents='none';$('game').append(f)
-    }
   }
   if(g.type==='pan'){
     workspace.camera.x=g.camera.x+dx;workspace.camera.y=g.camera.y+dy;applyView()
@@ -190,10 +186,7 @@ document.addEventListener('pointermove',e=>{
     $('shelf').classList.toggle('drop',deleting)
     g.preview(!deleting&&(workspace.phone||!over?.closest('#sidebar'))?[u,v]:null)
   }else if(g.type==='add'){
-    const margin=$('floating').offsetWidth/2+8
-    const px=workspace.phone?clamp(x,margin,workspace.size.w-margin):x
-    g.preview(canDrop(document.elementFromPoint(x,y))?localXY(x,y):null)
-    $('floating').style.cssText='pointer-events:none;left:'+px+'px;top:'+y+'px'
+    g.preview(canDrop(document.elementFromPoint(x,y))?localXY(x,y):null,[x,y])
   }else if(g.type==='wire'){
     const k=near(x,y)
     draw(k?point(k):localXY(x,y),k)
