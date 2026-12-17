@@ -19,14 +19,14 @@ function slotIcon(shape,n,role=slotShapes[shape][0]){
 }
 function predicateIcon(n,arg,plain){
   const item=arg.match(/^○(\d+)$/u)?.[1]
-  const label=`待定谓词 ${n} 作用于 ${item?'待定项 '+item:arg}`
+  const label=`待定谓词 ${n} 作用于 ${arg.replace(/○(\d+)/gu,'待定项 $1')}`
   if(plain)return label
   // The circle supplies the right edge of the square, including on transparent cards.
   if(item)return `<svg class="slot-symbol predicate-application" data-slot="${n}" viewBox="0 0 41 24" role="img" aria-label="${label}">
     <path d="${square}"/>${slotDigit(n)}
     <g class="slot-symbol" data-slot="${item}" transform="translate(16.5 0)">${slotShapes['○'][1]}${slotDigit(item)}</g>
   </svg>`
-  const term=/[+×]/.test(arg)?'('+arg+')':arg
+  const term=/[+×]/.test(arg)?'('+arg.replace(/○(\d+)/gu,(_,i)=>slotIcon('○',i))+')':arg
   return `<span class="predicate-application">${slotIcon('□',n,'谓词')} ${term}</span>`
 }
 export function slotFormula(value,plain=false){

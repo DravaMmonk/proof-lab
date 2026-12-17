@@ -54,8 +54,8 @@ const isIn=k=>k.includes('.')
 const nodeOf=k=>k.split('.')[0]
 const portEl=k=>$('port-'+k)
 const portName=k=>portEl(k)?.getAttribute('aria-label')
-function boardFormula(value,plain=false){
-  value=view.full(value)
+function boardFormula(value,plain=false,key){
+  value=view.full(value,key)
   return slotFormula(terms?terms.slots(value):value,plain)
 }
 function socket(k,title,i=0,n=1){
@@ -81,9 +81,10 @@ function paintTerms(){
   pane.hidden=!terms||(workspace.phone&&!workspace.phoneTermsOpen)
   pane.setAttribute('aria-label',workspace.phone?'类型速查':'类型检查')
   const top=(pane.querySelector('.term-list')||pane).scrollTop
-  const rows=!pane.hidden?terms.rows.map((r,i)=>
-    '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+boardFormula(r.full+' : '+r.type,true)+'"><b>'+boardFormula(r.term)+'</b><span>:</span><span>'+boardFormula(r.type)+'</span></button>'
-  ).join(''):''
+  const rows=!pane.hidden?terms.rows.map((r,i)=>{
+    const key=r.ports.values().next().value
+    return '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+boardFormula(r.full+' : '+r.type,true,key)+'"><b>'+boardFormula(r.term)+'</b><span>:</span><span>'+boardFormula(r.type,false,key)+'</span></button>'
+  }).join(''):''
   pane.innerHTML=workspace.phone||!terms?rows:
     sidebarHeading('类型检查','terms')+
     '<div id="term-list" class="term-list">'+rows+'</div>'
@@ -182,7 +183,7 @@ function renderBoard(priority){
   for(const key of invalid)if(session.report.ports[key])delete links[key]
   const expected=invalid.size?probe(links).ports:session.report.ports
   view=notation(session.task,session.report)
-  terms=session.lesson.features.named?termIndex(session.task,session.board,session.report,view.full):null
+  terms=session.lesson.features.named?termIndex(session.task,session.board,session.report):null
   faces=socketLabels(session.report,expected,view.full)
   for(const key of Object.keys(expected))faces[key]=inputLabel(session.report,key,faces[key],view.full)
   labels=componentLabels(session.board.nodes,session.task)

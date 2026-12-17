@@ -24,14 +24,13 @@ assert.match(portRun('x < y'),/x &lt; y/)
 assert.equal(portRun('自然数'),'自然数')
 
 const slots=slotIndex()
-assert.equal(slots('?h₁ : ?A₂ → A₂'),'x : □1 → A₂')
-assert.equal(slots('?₁ : ?B₂ → ?A₂'),'y : □2 → □1')
-assert.equal(slots('?x₁ = ?f₁ ?h₁'),'z = f x')
-assert.equal(slots('?f₂ ?x₁ = ?f₁ ?x₂'),'g z = f w')
-assert.equal(slotIndex(['f','x'])('?f₁ ?x₁'),'g y')
-assert.equal(slotIndex()('?f₁ ?x₁ = ?f₂ ?x₂'),'f x = g y')
+assert.equal(slots('?h₁ : ?A₂ → A₂'),'○1 : □1 → A₂')
+assert.equal(slots('?₁ : ?B₂ → ?A₂'),'○2 : □2 → □1')
+assert.equal(slots('?x₁ = ?f₁ ?h₁'),'○3 = ○4 ○1')
+assert.equal(slots('?f₂ ?x₁ = ?f₁ ?x₂'),'○5 ○3 = ○4 ○6')
+assert.equal(slotIndex()('?f₁ ?x₁ = ?f₂ ?x₂'),'○1 ○2 = ○3 ○4')
 assert.equal(slots('?P₁ ∨ ?P₁'),'◇1 ∨ ◇1')
-assert.equal(slotFormula(slots('?₁ : ?A₂'),true),'y : 待定类型 1')
+assert.equal(slotFormula(slots('?₁ : ?A₂'),true),'待定项 2 : 待定类型 1')
 assert.equal(slotFormula(slots('P < Q?')),'P &lt; Q?')
 assert.match(slotFormula('□12'),/data-compact/)
 
@@ -39,14 +38,14 @@ for(const [kind,def] of Object.entries(parts)){
   const symbols=portSymbols(kind)
   assert.equal(symbols.length,def[3].length+1,kind)
   for(const symbol of symbols){
-    assert(!/[?一-龥]|\b[APQh]\b/u.test(symbol),symbol)
+    assert(!/[?一-龥a-zA-Z]/u.test(symbol.replaceAll('Bool','')),symbol)
   }
 }
 assert.deepEqual(portSymbols('bind'),['□1 → □2','□2'])
 assert.deepEqual(portSymbols('app'),['□2','□1 → □2','□1'])
 assert.deepEqual(portSymbols('pair'),['◇1 ∧ ◇2','◇1','◇2'])
 assert.deepEqual(portSymbols('trans'),['○1 = ○3','○1 = ○2','○2 = ○3'])
-assert.deepEqual(portSymbols('congr'),['f ○1 = f ○2','f','○1 = ○2'])
+assert.deepEqual(portSymbols('congr'),['○3 ○1 = ○3 ○2','○3','○1 = ○2'])
 assert.deepEqual(portSymbols('refl'),['○1 = ○1','○1'])
 function reflexivityLabels(links){
   const task=lessons.find(l=>l.id==='04-03').cases[0]
@@ -96,7 +95,7 @@ assert.deepEqual([trans['p0.1'],trans.p0],['y = ○3','x = ○3'])
 const apps={nodes:[{id:'p0',kind:'app'},{id:'p1',kind:'app'}],links:{}}
 const task=identity.cases[0]
 const index=termIndex(task,apps,assess(apps,task))
-assert.deepEqual(['p0.0','p1.0','t0.0'].map(id=>index.slots(index.names[id])),['f','g','f₁'])
+assert.deepEqual(['p0.0','p1.0','t0.0'].map(id=>index.slots(index.names[id])),['○3','○5','○7'])
 
 const assumptionTask=lessons.find(l=>l.id==='04-none').tasks[0]
 const assumption=assess(assumptionTask.config.referenceAnswer,assumptionTask.cases[0])
@@ -108,13 +107,39 @@ for(const links of [{},{'t0.0':'p0'},{'p0.0':'s0'},{'p0.0':'s0','t0.0':'p0'}]){
   const report=assess({nodes:[{id:'p0',kind:'unpack'}],links},carry)
   const view=notation(carry,report)
   const labels=socketLabels(report,report.ports,view.full)
-  const predicate=links['p0.0']?'P y':'[□1 y]'
-  assert.equal(compact(labels['p0.0']),'∃y → '+predicate)
-  assert.ok(compact(labels['p0.1']).startsWith('∀y → '+predicate+' → '))
+  const name=links['p0.0']?'y':'○1'
+  const predicate=links['p0.0']?'P y':'[□1 ○1]'
+  assert.equal(compact(labels['p0.0']),'∃'+name+' → '+predicate)
+  assert.ok(compact(labels['p0.1']).startsWith('∀'+name+' → '+predicate+' → '))
   if(links['t0.0'])assert.equal(compact(labels.p0),'∃x → Q x')
   if(links['t0.0']&&links['p0.0'])
     assert.equal(compact(labels['p0.1']),'∀y → P y → (∃x → Q x)')
 }
+
+function referenceLabels(id){
+  const lesson=lessons.find(l=>l.id===id),task=lesson.cases[0]
+  const r=assess(lesson.tasks[0].config.referenceAnswer,task)
+  return socketLabels(r,r.ports,notation(task,r).full)
+}
+const carried=referenceLabels('04-carry')
+assert.equal(carried.p1,carried['p0.1'])
+assert.equal(carried.l2,'P y')
+assert.equal(carried['p3.1'],'Q y')
+const induct=referenceLabels('07-induct')
+assert.equal(induct.p0,'∀ x : Nat, P x')
+assert.equal(induct['p0.1'],'∀ y : Nat, P y → P (Nat.succ y)')
+const strong=referenceLabels('s2-6-strong')
+assert.equal(strong['p0.0'],'∀ z : Nat, (∀ x₂ : Nat, x₂ < z → P x₂) → P z')
+const congrTask=lessons.find(l=>l.id==='05-chain').cases[0]
+function congrLabels(links){
+  const r=assess({nodes:[{id:'p0',kind:'congr'}],links},congrTask)
+  const view=notation(congrTask,r),labels=socketLabels(r,r.ports,view.full)
+  return [inputLabel(r,'p0.0',labels['p0.0'],view.full),labels.p0]
+}
+assert.deepEqual(congrLabels({}),['○3','○3 ○1 = ○3 ○2'])
+assert.deepEqual(congrLabels({'p0.1':'s1'}),['○3 : A → □1','○3 a = ○3 b'])
+assert.deepEqual(congrLabels({'p0.0':'s0'}),['f : A → B','f ○1 = f ○2'])
+assert.deepEqual(congrLabels({'t0.0':'p0'}),['f : A → B','f a = f c'])
 
 const order=lessons.find(l=>l.id==='04-order').tasks[0]
 const proof=assess(order.config.referenceAnswer,order.cases[0])
@@ -137,12 +162,13 @@ const witnesses=notation(lessons.find(l=>l.id==='04-02').cases[0])
 assert.equal(witnesses.full('P m ∧ P n'),'P a ∧ P b')
 assert.equal(compact(witnesses.full('∃ n : Nat, P n')),'∃x → P x')
 assert.equal(compact('¬(∃ x : A, P x)'),'¬(∃x → P x)')
-assert.deepEqual(portSymbols('witness'),['∃x → [□1 x]','○1','[□1 ○1]'])
+assert.deepEqual(portSymbols('witness'),['∃○2 → [□1 ○2]','○1','[□1 ○1]'])
 assert.match(slotFormula('[□1 x]'),/predicate-application.*<path.*<\/svg> x<\/span>/)
 assert.equal(slotFormula('[□1 x]',true),'待定谓词 1 作用于 x')
 assert.equal(slotFormula('P x ∧ R x y'),'P x ∧ R x y')
 assert.equal(slotFormula('P ?'),'P ?')
-assert.match(slotFormula(portSymbols('induction')[2]),/ x<\/span> → .*\(x\+1\)<\/span>$/)
+assert.equal(slotFormula(portSymbols('induction')[2],true),'待定谓词 1 作用于 待定项 1 → 待定谓词 1 作用于 待定项 1+1')
+assert.doesNotMatch(slotFormula(portSymbols('induction')[2]),/○/)
 const existential=lessons.find(l=>l.id==='04-02').cases[0]
 function witnessInputs(links){
   const report=assess({nodes:[{id:'p0',kind:'witness'}],links},existential)

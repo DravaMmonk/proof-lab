@@ -29,28 +29,44 @@ export function notation(task,report){
     aliases.set(name,alias)
     used.add(alias)
   }
+  const binders=new Map(),nodes=report?.ir.nodes||[]
+  const problem=new Set(used)
+  const goals=report?report.ir.goals.map(g=>g.statement):task.goals
+  for(const text of [task.context,...task.given.flatMap(g=>[g.label||g.term,g.type]),...goals]){
+    for(const name of (text+' '+full(text)).match(identifier)||[])problem.add(name)
+  }
+  // A quantified goal supplies its own parameter. Invented names must be fresh.
+  const handlers=new Set(nodes.flatMap(({op,args})=>
+    op==='unpack'||op==='induction'?[args[1]]:op==='strong'?[args[0]]:[]))
+  const taken=new Set(problem)
   for(const local of Object.values(report?.locals||{})){
     if(local.role==='assumption')continue
-    const preferred=report.values[local.owner].type.match(/^∀ ([xyz]) :/)?.[1]
+    const preferred=!handlers.has(local.owner)&&report.values[local.owner].type.match(/^∀ ([xyz]) :/)?.[1]
     const letters=local.role==='parameter'&&/→|^∀/.test(local.type)?'fg':alphabet
-    const alias=preferred&&!used.has(preferred)?preferred:available(letters,used)
+    const alias=preferred&&!used.has(preferred)?preferred:available(letters,taken)
     aliases.set(local.name,alias)
     used.add(alias)
+    taken.add(alias)
   }
-  // Both premises open the same witness. Keep the conclusion's names
-  // available inside the handler even before the output is connected.
-  const witnesses=new Map()
-  for(const {id,op} of report?.ir.nodes||[]){
-    if(op!=='unpack')continue
-    const formulas=report.ir.goals.map(g=>full(g.statement))
-    formulas.push(full(report.values[id].type))
-    const witness=available(alphabet,new Set(formulas.join(' ').match(identifier)))
-    witnesses.set(id+'.0',witness)
-    witnesses.set(id+'.1',witness)
+  // Rename only binders introduced by the rule, leaving its conclusion intact.
+  for(const {id,op,args} of nodes){
+    if(!['unpack','induction','strong'].includes(op))continue
+    const index=op==='strong'?0:1
+    const handler=args[index]
+    const local=report.locals[nodes.find(n=>n.id===handler)?.binds]
+    const reserved=new Set(problem)
+    for(const name of full(report.values[id].type).match(identifier)||[])reserved.add(name)
+    const first=local?.role==='arbitrary'?aliases.get(local.name):available(alphabet,reserved)
+    const names=[first]
+    reserved.add(first)
+    if(op==='strong')names.push(available(alphabet,reserved))
+    if(op==='unpack')binders.set(id+'.0',names)
+    binders.set(id+'.'+index,names)
+    if(local?.role==='arbitrary')binders.set(handler,names)
   }
   function full(text,key){
-    let witness=witnesses.get(key)
-    if(witness&&/^[∀∃]x →/.test(text))return text.replace(/\bx\b/g,witness)
+    const introduced=binders.get(key)
+    let index=0
     if(!/[∀∃]/.test(text))return text.replace(identifier,n=>aliases.get(n)??n)
     // A binder shadows aliases only to the end of its parenthesized expression.
     const reserved=new Set()
@@ -61,8 +77,7 @@ export function notation(task,report){
     return text.replace(tokenPattern,(token,op,name,domain)=>{
       const {names,used}=scopes.at(-1)
       if(op){
-        const preferred=witness??(/^[xyz]$/.test(name)?name:null)
-        witness=null
+        const preferred=introduced?.[index++]??(/^[xyz]$/.test(name)?name:null)
         const alias=preferred&&!used.has(preferred)?preferred:available(alphabet,used)
         used.add(alias)
         names.set(name,alias)

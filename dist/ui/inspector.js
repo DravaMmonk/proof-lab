@@ -54,11 +54,11 @@ function detail(k){
     v.rule==='应用条件'?'前提成立时，可以使用条件句得到结论。这与函数应用共用一个元件。':
     v.rule==='代入特例'?'把一个具体对象代入已知的全称命题，得到关于它的结论。':d[4]
   const premises=session.lesson.features.named?d[3].map((role,i)=>{
-    const p=session.report.ports[workspace.sel+'.'+i]
-    return '<p>'+esc(role)+' · '+(p.filled?'已有':'待满足')+' <code>'+boardFormula((session.lesson.features.backward?p.name+' : ':'')+displayType(p.type))+'</code></p>'
+    const key=workspace.sel+'.'+i,p=session.report.ports[key]
+    return '<p>'+esc(role)+' · '+(p.filled?'已有':'待满足')+' <code>'+boardFormula((session.lesson.features.backward?p.name+' : ':'')+displayType(p.type),false,key)+'</code></p>'
   }).join(''):''
   dialog(esc(labels.get(workspace.sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+boardFormula(reading)+'</p>'+
-    origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(v.term+' : '+displayType(v.type))+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))
+    origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(v.term+' : '+displayType(v.type),false,workspace.sel)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))
 }
 function notebook(){
   const list=entries(data,lessons,session.at)
