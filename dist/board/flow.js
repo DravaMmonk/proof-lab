@@ -1,6 +1,6 @@
 // Only inspect wires the player has already drawn. Each layer is a set of
 // independent cards, ordered by the input slots of the layer that uses them.
-export function flowLayout(cards,links,phone,width,top){
+function flowOrder(cards,links){
   const map=new Map(cards.map(c=>[c.id,c]))
   const inputs=new Map(cards.map(c=>[c.id,[]]))
   for(const [key,source] of Object.entries(links)){
@@ -16,6 +16,14 @@ export function flowLayout(cards,links,phone,width,top){
   }
   for(const {id} of cards)if(id.startsWith('t'))visit(id,0)
   for(const {id} of cards)if(id.startsWith('p')&&!levels.has(id))visit(id,1)
+  return {levels,order}
+}
+export function starterOrder(nodes,links){
+  const {levels}=flowOrder(nodes,links)
+  return nodes.slice().sort((a,b)=>levels.get(b.id)-levels.get(a.id)||Number(a.kind==='bind')-Number(b.kind==='bind'))
+}
+export function flowLayout(cards,links,phone,width,top){
+  const {levels,order}=flowOrder(cards,links)
   const first=1+Math.max(0,...cards.filter(c=>c.id.startsWith('p')).map(c=>levels.get(c.id)))
   const layers=Array.from({length:first+1},()=>[])
   for(const c of cards)layers[levels.get(c.id)??first].push(c)
@@ -50,33 +58,70 @@ export function flowLayout(cards,links,phone,width,top){
 }
 
 // Swap axes so both layouts search from the input side toward the goals.
-export function desktopTrayLayout(cards,id,height){
+export function desktopTrayLayout(cards,id,height,anchor){
   const rotated=cards.map(c=>{
     const edge=Math.max(0,Math.floor((height-c.h)/2))
     return {id:c.id,x:c.y,y:c.x,w:c.h,h:c.w,gapX:c.gapY,gapY:c.gapX,
       left:c.id===id?-edge:c.top,right:c.id===id?edge:c.bottom,top:c.left,bottom:c.right}
   })
   const part=rotated.find(c=>c.id===id)
-  const layout=trayLayout(rotated,id,-Math.ceil(part.h/2))
+  const layout=trayLayout(rotated,id,-Math.ceil(part.h/2),anchor)
   if(layout)for(const point of layout.values())point.reverse()
   return layout
 }
 
-// Fill a gap before the goals. If none fits, let the goals move down.
-export function trayLayout(cards,id,defaultTop){
+// Keep the same flow direction for a vertical board and a rotated desktop.
+export function trayLayout(cards,id,defaultTop,anchor){
   const added=cards.find(c=>c.id===id)
-  const inputs=cards.filter(c=>/^[sl]/.test(c.id))
-  const goals=cards.filter(c=>c.id.startsWith('t'))
-  const existing=cards.filter(c=>c!==added)
-  const start=inputs.length?Math.min(...inputs.map(c=>c.y+Math.ceil((c.h+added.h)/2)+added.gapY)):defaultTop+Math.ceil(added.h/2)
-  const top=Math.max(added.top,start)
-  const bottom=Math.min(added.bottom,...goals.map(c=>Math.floor(c.y-added.h/2)))
-  const part={...added,x:0,y:top,top,firstRow:true}
-  const layout=placeCards([...existing,{...part,bottom}],null,false)
-  if(layout)return layout
-  const upstream=existing.filter(c=>!goals.includes(c))
-  const downstream=goals.map(c=>({...c,top:c.y,after:id,offset:Math.ceil((c.h+added.h)/2)+c.gapY}))
-  return separateCards([...upstream,part,...downstream])
+  const local=cards.find(c=>c.id==='l'+id.slice(1))
+  const existing=cards.filter(c=>c!==added&&c!==local)
+  const inputs=existing.filter(c=>/^[sl]/.test(c.id))
+  const goals=existing.filter(c=>c.id.startsWith('t'))
+  const gap=c=>Math.ceil((c.h+added.h)/2)+added.gapY
+  const start=inputs.length?Math.min(...inputs.map(c=>c.y+gap(c))):defaultTop+Math.ceil(added.h/2)
+  const target=anchor&&existing.find(c=>c.id===anchor.id)
+  const before=target&&anchor.before
+  const top=Math.max(added.top,target&&!before?target.y+gap(target):start)
+  const bottom=before?target.y-gap(target):Math.min(added.bottom,...goals.map(c=>c.y-gap(c)))
+  let x=target?Math.round(anchor.cross):0
+  if(before&&anchor.side)x=anchor.side*Math.max(anchor.side*x,Math.ceil((added.w+added.gapX)/2))
+  const part={...added,x,y:before?Math.max(top,bottom):top,top,firstRow:!target}
+  let layout=placeCards([...existing,{...part,bottom}],null,false)
+  // Prefer sharing the other branch's row over opening an extra row.
+  const peer=before&&existing.find(c=>c.id===anchor.peer&&c.id.startsWith('p'))
+  if(!layout&&peer&&peer.y>=top&&peer.y<=bottom){
+    const dx=Math.ceil((peer.w+part.w)/2)+part.gapX
+    const u=Math.max(part.left,Math.min(part.right,x))
+    const v=u-anchor.side*dx
+    if(v>=peer.left&&v<=peer.right){
+      const rest=existing.filter(c=>c!==peer)
+      layout=placeCards([...rest,{...peer,left:v,right:v,top:peer.y,bottom:peer.y},
+        {...part,left:u,right:u,top:peer.y,bottom:peer.y}],null,false)
+    }
+  }
+  if(!layout&&before){
+    // Insert a row and preserve the relative positions of downstream cards.
+    const earlier=existing.filter(c=>inputs.includes(c)||c.y<target.y&&!goals.includes(c))
+    const slot=freePosition(part,earlier)
+    if(!slot)return null
+    const shift=Math.max(0,slot[1]+gap(target)-target.y)
+    const later=existing.filter(c=>!earlier.includes(c)).map(c=>({...c,y:c.y+shift,top:c.y+shift}))
+    layout=placeCards([...earlier,{...part,x:slot[0],y:slot[1]},...later],null,false)
+  }else if(!layout){
+    const earlier=existing.filter(c=>!goals.includes(c))
+    const later=goals.map(c=>({...c,top:c.y,after:id,offset:gap(c)}))
+    layout=placeCards([...earlier,part,...later],null,false)
+  }
+  if(layout&&local){
+    const occupied=[...existing,added].map(c=>{
+      const [x,y]=layout.get(c.id)
+      return {...c,x,y}
+    })
+    const pos=freePosition(local,occupied)
+    if(!pos)return null
+    layout.set(local.id,pos)
+  }
+  return layout
 }
 
 // Reserve the drop first. Search the edges of occupied rectangles for

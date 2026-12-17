@@ -1,7 +1,7 @@
-import {portState,matchingPorts} from '../dist/board/port-state.js'
+import {portState,matchingPorts,trayAnchor} from '../dist/board/port-state.js'
 import {lessons} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {freePosition,desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
+import {starterOrder,freePosition,desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
@@ -265,4 +265,28 @@ console.log('Floating tray, 48-card placement, mobile bounds, port mismatches an
     }
     assert(assess(board,task).pass)
   }
+}
+
+// An unfinished abstraction needs space between its assumption and its body.
+{
+  const lesson=lessons.find(l=>l.id==='08-equivalence')
+  const board=structuredClone(lesson.start),task=lesson.cases[0]
+  const {states}=portState(board,task)
+  board.nodes.push({id:'p1',kind:'app'})
+  assert.equal(trayAnchor(board,task,'p1',states,null,null),'p0.0')
+  assert.equal(trayAnchor(board,task,'p1',states,'l0',null),'l0')
+  const box={x:0,y:0,w:140,h:98,left:-117,right:117,top:-450,bottom:4800,gapX:8,gapY:28}
+  const cards=[{...box,id:'l0',y:-242,h:60},{...box,id:'p0',y:-128},{...box,id:'t0',y:-14,h:60},{...box,id:'p1'}]
+  const anchor={id:'p0',before:true,cross:0}
+  const placed=trayLayout(cards,'p1',-292,anchor)
+  const ys=['l0','p1','p0','t0'].map(k=>placed.get(k)[1])
+  assert(ys[1]-ys[0]>=107&&ys[2]-ys[1]>=126&&ys[3]-ys[2]>=107)
+  const desk=desktopTrayLayout(cards.map(c=>({...c,x:c.y,y:0,left:-4800,right:4800})), 'p1',500,anchor)
+  assert(desk.get('l0')[0]<desk.get('p1')[0]&&desk.get('p1')[0]<desk.get('p0')[0])
+  const {nodes,links}=lessons.find(l=>l.id==='08-dne').start
+  assert.deepEqual(starterOrder(nodes,links).map(n=>n.kind),['either','app'])
+  const pair=trayLayout([{...box,id:'p0',y:16},{...box,id:'p1',x:-28,y:-128},{...box,id:'p2'}],
+    'p2',-292,{...anchor,cross:42,peer:'p1',side:1})
+  assert.equal(pair.get('p1')[1],pair.get('p2')[1])
+  assert(pair.get('p2')[0]-pair.get('p1')[0]>=148)
 }

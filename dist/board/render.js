@@ -1,3 +1,4 @@
+import {starterOrder} from './flow.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
@@ -201,7 +202,7 @@ function renderBoard(priority){
   faces=socketLabels(expected,view.full,view.visible,terms?.names)
   if(session.task.showTerms)for(const key of Object.keys(expected.ports))faces[key]=inputLabel(expected,key,faces[key],view.full)
   labels=componentLabels(session.board.nodes,session.task)
-  cards.layoutNodes=session.board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
+  cards.layoutNodes=starterOrder(session.board.nodes,session.lesson.start.links)
   cards.localEntries=Object.entries(expected.locals)
   scopePalette=scopeColors(session.board.nodes,cards.localEntries,scopePalette.byOwner)
   for(const [,l] of cards.localEntries){

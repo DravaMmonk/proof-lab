@@ -1,3 +1,4 @@
+import {trayAnchor} from './port-state.js'
 import {flowLayout} from './flow.js'
 import {restoreBoard,taskKey,taskStatus,solved} from '../course/progress.js'
 import {playableTask} from '../course/lessons.js'
@@ -10,8 +11,8 @@ import {header,locked} from '../ui/map.js'
 import {mission,preface} from '../ui/mission.js'
 import {shelf,fitTray} from '../ui/tray.js'
 import {tools,controls} from '../ui/toolbar.js'
-import {mobileTop,settled,cards,revealAssumption,setPosition} from './layout.js'
-import {fit,isIn,nodeOf,portName,scopePalette,renderBoard,refresh} from './render.js'
+import {mobileTop,settled,cards,revealAssumption,revealInsertion,setPosition} from './layout.js'
+import {fit,isIn,nodeOf,point,portName,scopePalette,renderBoard,refresh} from './render.js'
 import {closeAll} from '../ui/dialogs.js'
 import {hideTooltip} from '../ui/tooltip.js'
 
@@ -34,6 +35,7 @@ function render(full=false,reset=false,priority){
   shelf();tools();controls();fitTray()
   if(!renderBoard(priority))return false
   if(reset)fit(true)
+  if(priority?.insert&&workspace.phone)revealInsertion(priority.insert)
   return true
 }
 function resetPanels(){
@@ -131,6 +133,13 @@ export function move(id,x,y){
   setPosition(id,x,y,next)
   edit(next,false,null,id)
 }
+function insertionAnchor(key){
+  const id=nodeOf(key),cross=point(key)[workspace.phone?0:1]
+  const inputs=Object.keys(workspace.wiring.states).filter(k=>nodeOf(k)===id)
+  const side=isIn(key)&&inputs.length===2?(key.endsWith('.0')?-1:1):0
+  const peer=side&&session.board.links[id+(side<0?'.1':'.0')]
+  return {id,cross,before:isIn(key),side,peer}
+}
 function add(kind,xy){
   if(!canPlace(kind))return
   if(session.board.nodes.length>=48)return toast('工作台最多放 48 个元件。')
@@ -141,7 +150,11 @@ function add(kind,xy){
   const positions=next.pos[workspace.phone?'phone':'desk']
   if(manual)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
   session.spot=null
-  edit(next,!manual,manual?id:null,manual?id:{insert:id})
+  if(manual)edit(next,false,id)
+  else{
+    const key=trayAnchor(next,session.task,id,workspace.wiring.states,workspace.port,workspace.sel)
+    edit(next,true,null,{insert:id,anchor:key&&insertionAnchor(key)})
+  }
   cue('place')
 }
 function remove(id){

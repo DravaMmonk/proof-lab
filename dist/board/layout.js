@@ -52,10 +52,10 @@ function settleBoard(priority){
   }
   let result
   if(!priority?.insert)result=separateCards(cards,priority)
-  else if(workspace.phone)result=trayLayout(cards,priority.insert,mobileTop)
+  else if(workspace.phone)result=trayLayout(cards,priority.insert,mobileTop,priority.anchor)
   else{
     const {top,bottom}=deskSpace()
-    result=desktopTrayLayout(cards,priority.insert,bottom-top)
+    result=desktopTrayLayout(cards,priority.insert,bottom-top,priority.anchor)
   }
   if(!result)return false
   settled=result
@@ -69,6 +69,14 @@ function settleBoard(priority){
     }
   }
   return true
+}
+// Keep the new card clear of the task and tray on tall proofs.
+export function revealInsertion(id){
+  const r=$('node-'+id).getBoundingClientRect()
+  const top=$('tools').querySelector('.board-zoom').getBoundingClientRect().bottom+20
+  const bottom=lowerPanelsTop()-18
+  const dy=Math.max(0,top-r.top)+Math.min(0,bottom-r.bottom)
+  if(dy){workspace.camera.y+=dy;applyView()}
 }
 // Resolve the visible rectangle after wiring has removed the port picker.
 export function revealAssumption(id){
