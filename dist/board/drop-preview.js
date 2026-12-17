@@ -20,7 +20,7 @@ export function beginPreview(id,kind){
     if(point){
       moving.x=Math.round(point[0])
       moving.y=Math.round(point[1])
-      layout=separateCards(cards,id)
+      layout=separateCards(cards,id,session.board.links)
     }
     if(cursor){
       const dest=layout?.get(id)

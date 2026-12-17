@@ -2,7 +2,7 @@ import {visibleLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts,trayAnchor} from '../dist/board/port-state.js'
 import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
+import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards,grownCards,groupInsertion,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
@@ -46,6 +46,43 @@ for(const width of [390,430,768,1280]){
       }
     }
   }
+}
+// A resized gate keeps its centre. Move a whole wired branch, even if only
+// one member touches the gate. The same geometry drives drag previews.
+{
+  const card=(id,x,y)=>({id,x,y,w:80,h:60,left:-500,right:500,top:-500,bottom:500,gapX:10,gapY:10})
+  const neighbours=[card('p0',90,0),card('s0',90,-100),card('p1',210,-100),card('t0',90,100)]
+  const links={'p0.0':'s0','p1.0':'s0','t0.0':'p0','p2.0':'p0'}
+  const gate=card('p2',0,0),other=card('p3',-180,0)
+  const previous=new Map([[gate.id,gate]])
+  const cards=[...neighbours,other,{...gate,w:120}]
+  const layout=separateCards(cards,grownCards(cards,previous),links)
+  assert.deepEqual(layout.get('p2'),[0,0])
+  for(const c of neighbours)assert.deepEqual(layout.get(c.id),[c.x+20,c.y])
+  assert.deepEqual(layout.get('p3'),[-180,0])
+  assert.deepEqual(separateCards(cards,'p2',links),layout)
+  const split=new Map(layout)
+  split.set('p1',[210,-100])
+  const existing={...links}
+  delete existing['p2.0']
+  assert.deepEqual(groupInsertion(cards,'p2',existing,split),layout)
+  const blocked=cards.map(c=>c.id==='p1'?{...c,right:210}:c)
+  const shifted=separateCards(blocked,'p2',links)
+  assert.equal(shifted.get('p1')[0],210)
+  assert.equal(Math.abs(shifted.get('p1')[1]+100),170)
+  assert.equal(shifted.get('p0')[1]-shifted.get('p1')[1],100)
+  const away=separateCards([...neighbours,{...gate,w:120,y:300}],'p2',links)
+  for(const c of neighbours)assert.deepEqual(away.get(c.id),[c.x,c.y])
+  const below=card('p0',0,70),edge={...card('s0',100,70),right:100}
+  const vertical=[below,edge,{...gate,h:110}]
+  const taller=separateCards(vertical,grownCards(vertical,previous),links)
+  assert.deepEqual(taller.get('p2'),[0,0])
+  assert.deepEqual(taller.get('p0'),[0,95])
+  assert.deepEqual(taller.get('s0'),[100,95])
+  // A gap between linked cards is still usable, even on a narrow canvas.
+  const gap=separateCards([card('s0',0,-100),card('p0',0,100),gate],'p2',links)
+  assert.deepEqual(gap.get('s0'),[0,-100])
+  assert.deepEqual(gap.get('p0'),[0,100])
 }
 // A tray tap fills the first available row without moving the downstream proof.
 {

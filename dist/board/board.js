@@ -72,6 +72,7 @@ function edit(next,refit=false,chosen=null,priority=chosen){
   session.undo.push(session.board)
   if(session.undo.length>100)session.undo.shift()
   session.redo=[];session.board=next;workspace.sel=chosen;workspace.port=null;session.checked=false;stopRun();toast('')
+  if(!priority&&!refit)priority={resize:true}
   if(!render(false,refit,priority)){
     session.board=session.undo.pop();render();toast('画布空间不足，请先整理元件。');return
   }

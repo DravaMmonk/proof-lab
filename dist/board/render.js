@@ -13,7 +13,7 @@ import {$,all,esc,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {showTooltip,hideTooltip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
-import {measure,mobileTop,inputRows,overlayHeight,settled,settleBoard,cards,position,applyView,deskSpace} from './layout.js'
+import {measure,mobileTop,inputRows,overlayHeight,settleBoard,cards,position,applyView,deskSpace} from './layout.js'
 
 function fit(reset=false){
   const nodes=all('.node',$('pieces'))
@@ -187,7 +187,6 @@ export function draftGate(kind,id){
 }
 const localTag=l=>({parameter:'局部输入',assumption:'假设',arbitrary:'任取对象'})[l.role]
 function renderBoard(priority){
-  settled.clear()
   workspace.wiring=portState(session.board,session.task,session.report)
   const {expected,invalid,links}=workspace.wiring
   view=notation(session.task,expected)

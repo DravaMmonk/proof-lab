@@ -81,7 +81,7 @@ export function trayLayout(cards,id,defaultTop,anchor){
   let x=target?Math.round(anchor.cross):0
   if(before&&anchor.side)x=anchor.side*Math.max(anchor.side*x,Math.ceil((added.w+added.gapX)/2))
   const part={...added,x,y:before?Math.max(top,bottom):top,top,firstRow:!target}
-  let layout=placeCards([...existing,{...part,bottom}],null,false)
+  let layout=placeCards([...existing,{...part,bottom}])
   // Prefer sharing the other branch's row over opening an extra row.
   const peer=before&&existing.find(c=>c.id===anchor.peer&&c.id.startsWith('p'))
   if(!layout&&peer&&peer.y>=top&&peer.y<=bottom){
@@ -91,7 +91,7 @@ export function trayLayout(cards,id,defaultTop,anchor){
     if(v>=peer.left&&v<=peer.right){
       const rest=existing.filter(c=>c!==peer)
       layout=placeCards([...rest,{...peer,left:v,right:v,top:peer.y,bottom:peer.y},
-        {...part,left:u,right:u,top:peer.y,bottom:peer.y}],null,false)
+        {...part,left:u,right:u,top:peer.y,bottom:peer.y}])
     }
   }
   if(!layout&&before){
@@ -101,40 +101,93 @@ export function trayLayout(cards,id,defaultTop,anchor){
     if(!slot)return null
     const shift=Math.max(0,slot[1]+gap(target)-target.y)
     const later=existing.filter(c=>!earlier.includes(c)).map(c=>({...c,y:c.y+shift,top:c.y+shift}))
-    layout=placeCards([...earlier,{...part,x:slot[0],y:slot[1]},...later],null,false)
+    layout=placeCards([...earlier,{...part,x:slot[0],y:slot[1]},...later])
   }else if(!layout){
     const earlier=existing.filter(c=>!goals.includes(c))
     const later=goals.map(c=>({...c,top:c.y,after:id,offset:gap(c)}))
-    layout=placeCards([...earlier,part,...later],null,false)
+    layout=placeCards([...earlier,part,...later])
   }
   return layout
 }
 
-// Reserve the drop first. Search the edges of occupied rectangles for
-// the closest free centre; every candidate respects the mobile side rails.
-export function separateCards(cards,priority){
-  // A centre column can block both sides on a narrow phone. When it fills
-  // the board, pack from one edge, keeping the requested drop fixed.
-  return placeCards(cards,priority,false)??placeCards(cards,priority,true)
+// The active card stays independent. Every other connected component moves
+// by one shared offset, including branches and wires to the board terminals.
+function linkedGroups(cards,links,anchors){
+  const groups=new Map(cards.map(c=>[c.id,[c]]))
+  for(const [socket,source] of Object.entries(links)){
+    const target=socket.split('.')[0]
+    if(anchors.has(source)||anchors.has(target))continue
+    const a=groups.get(source),b=groups.get(target)
+    if(!a||!b||a===b)continue
+    for(const c of b){a.push(c);groups.set(c.id,a)}
+  }
+  return [...new Set(cards.map(c=>groups.get(c.id)))]
+}
+
+// Tray placement can open a row by moving only part of a wired branch.
+// Keep the proposed slot, but resolve that displacement as a group.
+export function groupInsertion(cards,id,links,layout){
+  const byId=new Map(cards.map(c=>[c.id,c]))
+  for(const [socket,source] of Object.entries(links)){
+    const a=byId.get(source),b=byId.get(socket.split('.')[0])
+    if(!a||!b)continue
+    const [x,y]=layout.get(a.id),[u,v]=layout.get(b.id)
+    if(x-u===a.x-b.x&&y-v===a.y-b.y)continue
+    const [left,top]=layout.get(id)
+    const placed=cards.map(c=>c.id===id?{...c,x:left,y:top}:c)
+    return separateCards(placed,id,links)
+  }
+  return layout
+}
+
+export function grownCards(cards,previous){
+  const grown=new Set()
+  for(const {id,w,h} of cards){
+    const old=previous.get(id)
+    if(old&&(w>old.w||h>old.h))grown.add(id)
+  }
+  return grown
+}
+export function separateCards(cards,priority,links={}){
+  const anchors=priority instanceof Set?priority:new Set(priority?[priority]:[])
+  const groups=anchors.size?linkedGroups(cards,links,anchors):cards.map(c=>[c])
+  groups.sort(([a],[b])=>Number(anchors.has(b.id))-Number(anchors.has(a.id)))
+  // A narrow phone may need to pack from one edge to fit a long proof.
+  return placeGroups(groups,anchors,false)??placeGroups(groups,anchors,true)
 }
 // A newly revealed assumption must fit without displacing the existing proof.
 export function freePosition(card,occupied){
   if(card.left>card.right||card.top>card.bottom)return null
-  return placeCards([card],null,false,[...occupied])?.get(card.id)
+  return placeCards([card],[...occupied])?.get(card.id)
 }
-function placeCards(cards,priority,compact,fixed=[]){
+function placeCards(cards,fixed=[]){
+  return placeGroups(cards.map(c=>[c]),new Set(),false,fixed)
+}
+function placeGroups(groups,anchors,compact,fixed=[]){
   const result=new Map()
-  const order=cards.slice().sort((a,b)=>Number(b.id===priority)-Number(a.id===priority))
-  for(const card of order){
-    const {id,w,h,left,right,bottom}=card
-    const top=card.after?Math.max(card.top,result.get(card.after)[1]+card.offset):card.top
-    const pack=compact&&id!==priority
+  for(const group of groups){
+    const card=group[0]
+    let {left,right,top,bottom}=card
+    if(card.after)top=Math.max(top,result.get(card.after)[1]+card.offset)
+    // Search in the first member's coordinates. Intersect the movement
+    // limits of all members, but keep empty space between them available.
+    const blocks=[]
+    for(const c of group){
+      const ox=c.x-card.x,oy=c.y-card.y
+      left=Math.max(left,c.left-ox)
+      right=Math.min(right,c.right-ox)
+      top=Math.max(top,c.top-oy)
+      bottom=Math.min(bottom,c.bottom-oy)
+      for(const p of fixed){
+        const dx=Math.ceil((c.w+p.w)/2)+c.gapX,dy=Math.ceil((c.h+p.h)/2)+c.gapY
+        blocks.push({l:Math.floor(p.x-ox-dx),r:Math.ceil(p.x-ox+dx),
+          t:Math.floor(p.y-oy-dy),b:Math.ceil(p.y-oy+dy)})
+      }
+    }
+    if(left>right||top>bottom)return null
+    const pack=compact&&!anchors.has(card.id)
     const x=pack?left:Math.max(left,Math.min(right,card.x))
     const y=pack?top:Math.max(top,Math.min(bottom,card.y))
-    const blocks=fixed.map(p=>{
-      const dx=Math.ceil((w+p.w)/2)+card.gapX,dy=Math.ceil((h+p.h)/2)+card.gapY
-      return {l:Math.floor(p.x-dx),r:Math.ceil(p.x+dx),t:Math.floor(p.y-dy),b:Math.ceil(p.y+dy)}
-    })
     let best=null,distance=Infinity
     function consider(u,v){
       if(v<top||v>bottom)return
@@ -155,8 +208,11 @@ function placeCards(cards,priority,compact,fixed=[]){
       consider(u,Math.max(low,y))
     }
     if(!best)return null
-    result.set(id,best)
-    fixed.push({x:best[0],y:best[1],w,h})
+    for(const c of group){
+      const u=c.x+(best[0]-card.x),v=c.y+(best[1]-card.y)
+      result.set(c.id,[u,v])
+      fixed.push({x:u,y:v,w:c.w,h:c.h})
+    }
   }
   return result
 }

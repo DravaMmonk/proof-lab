@@ -1,4 +1,4 @@
-import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards} from './flow.js'
+import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards,groupInsertion,grownCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
@@ -22,7 +22,7 @@ function overlayHeight(){
   return inset+extra
 }
 // The toolbar sets the opening camera, not the edge of the dotted canvas.
-let canvasTop=mobileTop,settled=new Map()
+let canvasTop=mobileTop,settled=new Map(),measured
 function boundY(y,height){
   return workspace.phone?Math.max(y,Math.ceil(canvasTop+height/2)):y
 }
@@ -38,10 +38,16 @@ export function arrangedPositions(boxes=boardCards()){
   return flowLayout(boxes,session.board.links,workspace.phone,workspace.size.w,mobileTop)
 }
 function settleBoard(priority){
-  settled.clear()
   if(workspace.phone)canvasTop=mobileTop-overlayHeight()/workspace.minZoom
   const cards=boardCards()
-  const saved=session.board.pos[workspace.phone?'phone':'desk']??{}
+  const mode=workspace.phone?'phone':'desk'
+  const saved=session.board.pos[mode]??{}
+  // Font changes can resize a card without creating a new board edit.
+  const same=measured?.board===session.board&&measured.mode===mode
+  if(priority?.resize||(!priority&&same)){
+    const grown=grownCards(cards,measured.sizes)
+    priority=grown.size?grown:null
+  }
   const missing=cards.filter(c=>!saved[c.id])
   if(missing.length){
     const positions=arrangedPositions(cards)
@@ -52,20 +58,26 @@ function settleBoard(priority){
   }
   for(const c of cards)if(saved[c.id])[c.x,c.y]=saved[c.id]
   let result
-  if(!priority?.insert)result=separateCards(cards,priority)
-  else if(workspace.phone)result=trayLayout(cards,priority.insert,mobileTop,priority.anchor)
+  if(!priority?.insert){
+    if(priority instanceof Set)for(const c of cards){
+      if(settled.has(c.id))[c.x,c.y]=settled.get(c.id)
+    }
+    result=separateCards(cards,priority,session.board.links)
+  }else if(workspace.phone)result=trayLayout(cards,priority.insert,mobileTop,priority.anchor)
   else{
     const {top,bottom}=deskSpace()
     result=desktopTrayLayout(cards,priority.insert,bottom-top,priority.anchor)
   }
+  if(result&&priority?.insert)result=groupInsertion(cards,priority.insert,session.board.links,result)
   if(!result)return false
+  measured={board:session.board,mode,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
   settled=result
   for(const {id,el,x,y} of cards){
     const [u,v]=settled.get(id)
     el.style.left=u+'px'
     el.style.top=v+'px'
-    if(priority&&(id===priority.insert||u!==x||v!==y)){
-      const positions=session.board.pos[workspace.phone?'phone':'desk']??={}
+    if(priority&&(priority instanceof Set||id===priority.insert||u!==x||v!==y)){
+      const positions=session.board.pos[mode]??={}
       positions[id]=[u,v]
     }
   }
