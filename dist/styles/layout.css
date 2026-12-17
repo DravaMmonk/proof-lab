@@ -8,6 +8,7 @@
 }
 /* The sidebar and canvas occupy separate columns throughout a level. */
 .game .level.play-desk {
+  --bottom-inset: 16px;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -19,15 +20,15 @@
 }
 .play-desk #sidebar {
   grid-area: 1 / 1;
-  margin: 14px 0 0 14px;
+  margin: 14px 0 var(--bottom-inset) 14px;
   min-height: 0;
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
   border: var(--edge);
-  border-bottom: 0;
-  border-radius: 16px 16px 0 0;
+  border-radius: 16px;
+  box-shadow: var(--float-shadow);
   background: var(--play-panel);
   --gutter: clamp(14px, 1.25vw, 22px);
 }
@@ -183,7 +184,7 @@
 .game .play-desk > .play-console {
   position: absolute;
   right: 16px;
-  bottom: 16px;
+  bottom: var(--bottom-inset);
   z-index: 7;
   border: 0;
   background: none;
