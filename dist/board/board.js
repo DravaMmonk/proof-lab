@@ -1,5 +1,4 @@
 import {trayAnchor} from './port-state.js'
-import {flowLayout} from './flow.js'
 import {restoreBoard,taskKey,taskStatus,solved} from '../course/progress.js'
 import {playableTask} from '../course/lessons.js'
 import {escapesScope,localId,starter,assess,loop} from '../core/proof.js'
@@ -11,14 +10,13 @@ import {header,locked} from '../ui/map.js'
 import {mission,preface} from '../ui/mission.js'
 import {shelf,fitTray} from '../ui/tray.js'
 import {tools,controls} from '../ui/toolbar.js'
-import {mobileTop,settled,cards,revealAssumption,revealInsertion,setPosition} from './layout.js'
+import {arrangedPositions,settled,cards,revealAssumption,revealInsertion,setPosition} from './layout.js'
 import {fit,isIn,nodeOf,point,portName,scopePalette,renderBoard,refresh} from './render.js'
 import {closeAll} from '../ui/dialogs.js'
 import {hideTooltip} from '../ui/tooltip.js'
 
 function arrange(){
-  const cards=all('.node',$('pieces')).map(el=>({id:el.dataset.id,w:el.offsetWidth,h:el.offsetHeight}))
-  const pos=flowLayout(cards,session.board.links,workspace.phone,workspace.size.w,mobileTop)
+  const pos=arrangedPositions()
   if(!pos)return toast('画布太长，已保留当前布局。')
   const next=structuredClone(session.board)
   next.pos[workspace.phone?'phone':'desk']=pos
@@ -40,7 +38,7 @@ function render(full=false,reset=false,priority){
 }
 function resetPanels(){
   workspace.closed=false
-  workspace.trayOpen=workspace.phone&&session.lesson.tray.length>0&&!session.lesson.start.pos.phone
+  workspace.trayOpen=workspace.phone&&session.lesson.tray.length>0&&!session.lesson.presentation.trayClosed
   workspace.phoneTermsOpen=false
   workspace.termFocus=''
 }
@@ -99,7 +97,7 @@ function pick(k){
   if(session.busy){stopRun();controls()}
   if(workspace.port===k)workspace.port=null
   else if(!workspace.port&&session.board.links[k]){
-    const next=structuredClone(session.board),src=next.links[k]
+    const next=positionedBoard(),src=next.links[k]
     delete next.links[k];edit(next)
     if(session.board!==next)return
     if(!workspace.phone)selectPort(src)
@@ -109,7 +107,7 @@ function pick(k){
   }else{
     const input=isIn(k)?k:workspace.port,src=isIn(k)?workspace.port:k
     if(loop(session.board.links,src,nodeOf(input))){cue('blocked');return toast('不能把输出接回它自己的输入。')}
-    const next=structuredClone(session.board);next.links[input]=src
+    const next=positionedBoard();next.links[input]=src
     if(escapesScope(next)){
       toast('局部变量只能用于所属抽象的函数体。')
       cue('blocked');return

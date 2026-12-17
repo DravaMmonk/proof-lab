@@ -1,4 +1,3 @@
-import {starterOrder} from './flow.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
@@ -13,7 +12,7 @@ import {$,all,esc,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {showTooltip,hideTooltip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
-import {measure,mobileTop,inputRows,overlayHeight,settled,settleBoard,rowOffsets,cards,spaceRows,spaceTerminals,position,applyView,deskSpace} from './layout.js'
+import {measure,mobileTop,inputRows,overlayHeight,settled,settleBoard,cards,position,applyView,deskSpace} from './layout.js'
 
 function fit(reset=false){
   const nodes=all('.node',$('pieces'))
@@ -30,18 +29,10 @@ function fit(reset=false){
   const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.22,2)
   if(workspace.phone){
     workspace.camera.z=clamp(Math.min(z,(workspace.size.h-104)/(y2-mobileTop)),.9,1)
-    // Keep a prearranged circuit visible above the bottom controls.
-    const preset=session.lesson.start.pos.phone
-    if(preset&&nodes.every(el=>preset[el.dataset.id])){
-      const available=workspace.size.h-$('controls').offsetHeight-overlayHeight()-14
+    if(session.board.nodes.length){
+      const bottom=workspace.trayOpen?$('shelf').getBoundingClientRect().top-$('board').getBoundingClientRect().top:workspace.size.h-$('controls').offsetHeight
+      const available=bottom-overlayHeight()-14
       workspace.camera.z=Math.min(workspace.camera.z,Math.max(.7,available/(y2-mobileTop)))
-    }
-    // Fit a single starter row above the tray on short screens.
-    if(workspace.trayOpen&&session.board.nodes.length===1&&!Object.keys(session.board.pos.phone||{}).length){
-      const trayTop=$('shelf').getBoundingClientRect().top
-      const start=$('tools').querySelector('.board-zoom').getBoundingClientRect().bottom+24
-      const available=trayTop-start-10
-      if(available>0)workspace.camera.z=Math.min(workspace.camera.z,Math.max(.8,available/(y2-mobileTop+13)))
     }
     workspace.camera.y=overlayHeight()-workspace.size.cy-mobileTop*workspace.camera.z
   }else{
@@ -68,8 +59,7 @@ function socket(k,title,i=0,n=1){
   return '<button class="port '+(input?'in':'out')+'" data-label="'+esc(title)+'" aria-label="'+plain+'" data-port="'+k+'" id="port-'+k+'" style="--offset:'+pos+'%" title="'+plain+'"></button>'
 }
 function tile(id,html,attr='',cls=''){
-  const [x,y]=position(id)
-  return '<div class="node '+cls+'" id="node-'+id+'" data-id="'+id+'" tabindex="0" style="left:'+x+'px;top:'+y+'px" '+attr+'>'+html+'</div>'
+  return '<div class="node '+cls+'" id="node-'+id+'" data-id="'+id+'" tabindex="0" '+attr+'>'+html+'</div>'
 }
 const chinese={Nat:'自然数',Int:'整数',String:'字符串',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
 function portFormula(value){
@@ -205,7 +195,6 @@ function renderBoard(priority){
   faces=socketLabels(expected,view.full,view.visible,terms?.names)
   if(session.task.showTerms)for(const key of Object.keys(expected.ports))faces[key]=inputLabel(expected,key,faces[key],view.full)
   labels=componentLabels(session.board.nodes,session.task)
-  cards.layoutNodes=starterOrder(session.board.nodes,session.lesson.start.links)
   scopePalette=scopeColors(session.board.nodes,cards.localEntries,scopePalette.byOwner)
   for(const [,l] of cards.localEntries){
     if(l.role!=='parameter')labels.set(l.owner,(l.role==='assumption'?'假设 ':'任取 ')+view.full(l.name))
@@ -220,7 +209,6 @@ function renderBoard(priority){
   measure()
   $('board').className='kit-board'+(session.lesson.presentation.mode==='match'?' intro':'')
   $('board').style.setProperty('--num',Math.max(workspace.phone?Math.ceil((session.task.given.length+cards.localEntries.length)/inputRows()):session.task.given.length+cards.localEntries.length,session.task.goals.length))
-  rowOffsets.clear()
   const localCards=cards.localEntries.map(([id,l])=>{
     const desc=slotIndex()(view.full(l.name+' : '+displayType(l.type))),tag=localTag(l)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='parameter'?faces[id]:desc)+'</div>'+
@@ -232,8 +220,6 @@ function renderBoard(priority){
   for(const key of invalid)portEl(key)?.setAttribute('aria-invalid','true')
   markScopes()
   paintTerms()
-  spaceRows()
-  spaceTerminals()
   if(!settleBoard(priority))return false
   applyView()
   refresh()

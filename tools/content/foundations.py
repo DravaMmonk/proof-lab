@@ -31,13 +31,8 @@ def circuit(expr):
 def refutation(contradiction=None):
  return el(b('0'),b(no(contradiction)),('em',))
 def scaffold(t):
- board=circuit(refutation())
- n=len(t['inputs'])
- phone={'s'+str(i):[(2*i-n+1)*65,-242] for i in range(n)}
- phone.update(l2=[-98,-139],l3=[98,-139],p4=[98,-29],p2=[-98,97],p3=[98,97],
-              p1=[-98,228],p5=[98,228],p0=[0,360],t0=[0,475])
- board['pos']['phone']=phone
- t['initialBoard']=board
+ t['initialBoard']=circuit(refutation())
+ t['presentation']['trayClosed']=True
  tools=t['components']['recommended']
  tools.sort(key=lambda k:k not in ('app','contra'))
  return t

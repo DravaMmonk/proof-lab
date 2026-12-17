@@ -2,7 +2,7 @@ import {visibleLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts,trayAnchor} from '../dist/board/port-state.js'
 import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {starterOrder,freePosition,desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
+import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
@@ -268,6 +268,12 @@ console.log('Floating tray, 48-card placement, mobile bounds, port mismatches an
   }
 }
 
+// All built-in boards use the same measured flow layout as the arrange action.
+for(const level of lessons)for(const task of level.tasks){
+  assert.deepEqual(task.start.pos,{},level.id)
+  assert.deepEqual(task.config.referenceAnswer.pos,{},level.id)
+}
+
 // An unfinished abstraction needs space between its assumption and its body.
 {
   const lesson=lessons.find(l=>l.id==='08-equivalence')
@@ -285,7 +291,8 @@ console.log('Floating tray, 48-card placement, mobile bounds, port mismatches an
   const desk=desktopTrayLayout(cards.map(c=>({...c,x:c.y,y:0,left:-4800,right:4800})), 'p1',500,anchor)
   assert(desk.get('l0')[0]<desk.get('p1')[0]&&desk.get('p1')[0]<desk.get('p0')[0])
   const {nodes,links}=lessons.find(l=>l.id==='08-dne').start
-  assert.deepEqual(starterOrder(nodes,links).map(n=>n.kind),['either','app'])
+  const arranged=flowLayout(nodes.map(n=>({...box,id:n.id})),links,true,390,-292)
+  assert(arranged.p1[1]<arranged.p0[1])
   const pair=trayLayout([{...box,id:'p0',y:16},{...box,id:'p1',x:-28,y:-128},{...box,id:'p2'}],
     'p2',-292,{...anchor,cross:42,peer:'p1',side:1})
   assert.equal(pair.get('p1')[1],pair.get('p2')[1])

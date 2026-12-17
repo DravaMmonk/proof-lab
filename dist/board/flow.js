@@ -18,10 +18,6 @@ function flowOrder(cards,links){
   for(const {id} of cards)if(id.startsWith('p')&&!levels.has(id))visit(id,1)
   return {levels,order}
 }
-export function starterOrder(nodes,links){
-  const {levels}=flowOrder(nodes,links)
-  return nodes.slice().sort((a,b)=>levels.get(b.id)-levels.get(a.id)||Number(a.kind==='bind')-Number(b.kind==='bind'))
-}
 export function flowLayout(cards,links,phone,width,top){
   const {levels,order}=flowOrder(cards,links)
   const first=1+Math.max(0,...cards.filter(c=>c.id.startsWith('p')).map(c=>levels.get(c.id)))

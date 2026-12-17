@@ -1,12 +1,13 @@
 import {workspace} from './workspace.js'
 import {session} from '../course/session.js'
 import {separateCards} from './flow.js'
-import {boardCards,cardBox} from './layout.js'
+import {boardCards,cardBox,position} from './layout.js'
 import {draftGate,draw} from './render.js'
 
 // Measure once per gesture. Only the detached layout boxes follow the pointer.
 export function beginPreview(id,kind){
   const cards=boardCards()
+  for(const c of cards)[c.x,c.y]=position(c.id)
   if(!id){
     id='p'+session.board.uid
     const gate=draftGate(kind,id)
