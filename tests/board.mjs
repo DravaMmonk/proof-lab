@@ -1,7 +1,9 @@
+import {portState,matchingPorts} from '../dist/board/port-state.js'
 import {lessons} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
 import {freePosition,desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
-import {invalidInputs,matchingPorts,socketLabels} from '../dist/board/port-display.js'
+import {socketLabels} from '../dist/board/port-display.js'
+import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
 
 // Both auto-placement and dragging must leave the toolbar and run button reachable.
@@ -89,8 +91,7 @@ for(const width of [390,430,768,1280]){
 }
 
 function check(board,task){
-  const probe=links=>assess({...board,links},task)
-  return [...invalidInputs(board,probe(board.links),probe)]
+  return [...portState(board,task).invalid]
 }
 const task={given:['Nat → Nat','Bool','Nat'].map((type,i)=>({type,term:'x'+i})),goals:['Nat']}
 const app=links=>check({nodes:[{id:'p0',kind:'app'}],links},task)
@@ -189,6 +190,44 @@ for(const nodes of [wrongBranch.nodes,wrongBranch.nodes.toReversed()]){
   delete open.links['p6.0']
   assert.deepEqual(matchingPorts(open,task,'l4',['p6.0']),[])
 }
+// Renaming a bound variable must preserve free variables and nesting.
+{
+  const board={nodes:[],links:{'t0.0':'s0'}}
+  const goal='∀ x : Nat, ∃ y : Nat, x = y'
+  const proof=type=>assess(board,{given:[{term:'h',type}],goals:[goal]})
+  assert(proof('∀ a : Nat, ∃ b : Nat, a = b').pass)
+  assert(!proof('∀ a : Nat, ∃ b : Nat, b = a').pass)
+  assert(!proof('∀ a : Nat, ∃ a : Nat, a = a').pass)
+}
+// Every socket uses the same decision for live hints and actual wiring.
+for(const [kind,part] of Object.entries(parts)){
+  const board={nodes:[{id:'p0',kind}],links:{}}
+  const inputs=part[3].map((_,i)=>'p0.'+i)
+  for(const input of [...inputs,'t0.0']){
+    for(const src of input==='t0.0'?['p0']:['s0','s1','s2']){
+      const wired={...board,links:{[input]:src}}
+      const {invalid}=portState(wired,task)
+      const compatible=!invalid.has(input)
+      assert.equal(matchingPorts(board,task,input,[src]).length>0,compatible,kind+' '+input)
+      assert.equal(matchingPorts(board,task,src,[input]).length>0,compatible,kind+' '+src)
+    }
+  }
+}
+{
+  const c={given:[{term:'h',type:'Q'},{term:'g',type:'P'}],goals:['P ∧ Q']}
+  const board={...pair,links:{...pair.links,'p0.1':'s1'}}
+  const wrong=portState(board,c)
+  assert.deepEqual([...wrong.invalid],['p0.0','p0.1'])
+  assert.equal(wrong.states['p0.0'],'invalid')
+  assert.equal(socketLabels(wrong.expected).p0,'P ∧ Q')
+  assert.deepEqual(matchingPorts(board,c,'p0.0',['s1']),['s1'])
+  const open=portState({...board,links:{'t0.0':'p0'}},c)
+  assert.equal(open.states['p0.0'],'awaiting')
+  const partial=portState({...board,links:{'p0.0':'s1'}},c)
+  assert.deepEqual(partial.states,{'p0.0':'filled','p0.1':'open'})
+  const pending=portState({nodes:[...board.nodes,{id:'p1',kind:'left'}],links:{'p0.0':'p1'}},c)
+  assert.equal(pending.states['p0.0'],'pending')
+}
 let cases=0
 for(const level of lessons){
   for(const lesson of level.tasks)for(const example of lesson.cases){
@@ -198,6 +237,7 @@ for(const level of lessons){
     for(const [input,src] of Object.entries(ref.links)){
       const links={...ref.links}
       delete links[input]
+      assert.deepEqual(check({...ref,links},example),[],lesson.id+' disconnected '+input)
       assert.deepEqual(matchingPorts({...ref,links},example,input,[src]),[src],lesson.id+' '+input)
     }
     cases++

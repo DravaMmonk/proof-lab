@@ -1,11 +1,12 @@
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
-import {portSymbols,inputLabel,portDetail,faceType,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
+import {portSymbols,inputLabel,portDetail,faceType,socketLabels} from './port-display.js'
+import {portState,matchingPorts,stateLabels} from './port-state.js'
 import {termIndex,slotIndex} from './term-index.js'
 import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
-import {displayType,negationArrow,assess} from '../core/proof.js'
+import {displayType,negationArrow} from '../core/proof.js'
 import {icon,termArt,partArt} from '../assets/art.js'
 import {$,all,esc,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session} from '../course/session.js'
@@ -146,11 +147,11 @@ function markScopes(){
   }
 }
 function unit(node){
-  const {id,kind}=node,v=session.report.values[id]
+  const {id,kind}=node,v=workspace.wiring.expected.values[id]
   const reverse=session.lesson.features.named
   const name=labels.get(id)
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
-  const dual=kind==='subst'&&session.report.ports[id+'.0'].suggestions?.length===2
+  const dual=kind==='subst'&&workspace.wiring.expected.ports[id+'.0'].suggestions?.length===2
   return tile(id,gateFace(kind,name,id,faces[id]),
     'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long'+(dual?' dual-preview':''))
 }
@@ -161,8 +162,8 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0]){
   function premise(s,j){
     if(!id)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
     const key=id+'.'+j
-    const expanded=kind==='app'&&j===0&&session.report.values[id].rule==='导出矛盾'
-    const short=expanded?view.full(negationArrow(session.report.ports[key].type)):faces[key]
+    const expanded=kind==='app'&&j===0&&workspace.wiring.expected.values[id].rule==='导出矛盾'
+    const short=expanded?view.full(negationArrow(workspace.wiring.expected.ports[key].type)):faces[key]
     const text=s+' · '+short
     return '<span class="premise"><b>'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
@@ -177,26 +178,22 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0]){
 const localTag=l=>({parameter:'局部输入',assumption:'假设',arbitrary:'任取对象'})[l.role]
 function renderBoard(priority){
   settled.clear()
-  const probe=links=>assess({...session.board,links},session.task)
-  const invalid=invalidInputs(session.board,session.report,probe)
-  // A wrong argument can bind a type variable before its function constrains it.
-  const links={...session.board.links}
-  for(const key of invalid)if(session.report.ports[key])delete links[key]
-  const expected=invalid.size?probe(links).ports:session.report.ports
-  view=notation(session.task,session.report)
-  terms=session.lesson.features.named?termIndex(session.task,session.board,session.report):null
-  faces=socketLabels(session.report,expected,view.full)
-  for(const key of Object.keys(expected))faces[key]=inputLabel(session.report,key,faces[key],view.full)
+  workspace.wiring=portState(session.board,session.task,session.report)
+  const {expected,invalid,links}=workspace.wiring
+  view=notation(session.task,expected)
+  terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected):null
+  faces=socketLabels(expected,view.full)
+  for(const key of Object.keys(expected.ports))faces[key]=inputLabel(expected,key,faces[key],view.full)
   labels=componentLabels(session.board.nodes,session.task)
   cards.layoutNodes=session.board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
-  cards.localEntries=Object.entries(session.report.locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(session.board.links).includes(key))
+  cards.localEntries=Object.entries(expected.locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(session.board.links).includes(key))
   scopePalette=scopeColors(session.board.nodes,cards.localEntries,scopePalette.byOwner)
   for(const [,l] of cards.localEntries){
     if(l.role!=='parameter')labels.set(l.owner,(l.role==='assumption'?'假设 ':'任取 ')+view.full(l.name))
   }
   const grouped=new Map()
   for(const {id,kind} of session.board.nodes)if(kind==='app'){
-    const name=session.report.values[id].rule||parts.app[0]
+    const name=workspace.wiring.expected.values[id].rule||parts.app[0]
     if(!grouped.has(name))grouped.set(name,[])
     grouped.get(name).push(id)
   }
@@ -213,7 +210,6 @@ function renderBoard(priority){
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')
   mountPorts(expected,invalid)
   if(!workspace.phone&&document.documentElement.dataset.mathFont==='qed')drawPortFormulas($('pieces'))
-  workspace.invalidInputs=invalid
   for(const key of invalid)portEl(key)?.setAttribute('aria-invalid','true')
   markScopes()
   paintTerms()
@@ -238,15 +234,16 @@ function mountPorts(expected,invalid){
       button.innerHTML=icon('detach',19)
     }
     const key=button.dataset.port
-    const premise=session.report.ports[key]
-    if(premise&&!premise.connected&&!/[?…]/u.test(premise.type)&&!/[□◇…]/u.test(faces[key]))button.classList.add('awaiting')
+    const state=workspace.wiring.states[key]
+    if(state==='awaiting')button.classList.add('awaiting')
     if(session.lesson.presentation.mode!=='match'||!key.startsWith('s')){
-      const port=isIn(key)?expected[key]:session.report.values[key]
+      const port=isIn(key)?expected.ports[key]:expected.values[key]
       const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:faceType(port)
       const src=isIn(key)?session.board.links[key]:key
-      const value=invalid.has(key)?null:session.report.values[src]
-      const {text,negation}=portDetail(value,type,expected[key],text=>view.full(text,key),slots,faces[key])
-      const explanation=port?.suggestions?'预览 · '+text:text
+      const value=invalid.has(key)?null:expected.values[src]
+      const {text,negation}=portDetail(value,type,expected.ports[key],text=>view.full(text,key),slots,faces[key])
+      const status=stateLabels[state]||(port?.suggestions?'代换预览':'')
+      const explanation=status?status+' · '+text:text
       const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
       label.dataset.typeTip=explanation
       if(negation){
@@ -315,7 +312,7 @@ function draw(ghost=null,hover=''){
     const active=(!workspace.port&&workspace.sel&&(workspace.sel===output||workspace.sel===nodeOf(input)))||hover===output||hover===input||workspace.port===output||workspace.port===input
     if(active){lit.add(input);lit.add(output)}
     const start=centers.get(output),end=centers.get(input),{d,bounds}=curve(start,end)
-    const fail=workspace.invalidInputs.has(input)||(!workspace.invalidInputs.size&&session.checked&&input.startsWith('t')&&!session.report.results[+input[1]].pass)
+    const fail=workspace.wiring.invalid.has(input)
     const c=fail?'var(--fail)':wireColor(output)
     svg.push(maskedWire(svg.length,start,end,bounds,
       `<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`))
@@ -345,7 +342,7 @@ function refresh(){
   const source=selected&&portEl(selected)
   if(source?.dataset.negation)showTooltip(source)
   else hideTooltip()
-  const matches=selected&&!workspace.phone
+  const matches=selected
     ?new Set(matchingPorts(session.board,session.task,selected,sockets.map(({button})=>button.dataset.port)))
     :null
   for(const {button} of sockets){

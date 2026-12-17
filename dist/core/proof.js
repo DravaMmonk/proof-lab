@@ -90,7 +90,16 @@ function unify(a,b,isProp){
     if(y.op==='meta')return match(y,x)
     if(x.op!==y.op)return false
     if(x.text)return x.text===y.text
-    if(x.body)return x.name===y.name&&match(x.dom,y.dom)&&match(x.body,y.body)
+    if(x.body){
+      if(!match(x.dom,y.dom))return false
+      if(x.name===y.name)return match(x.body,y.body)
+      // Compare fully specified binders under the same fresh name. Do not
+      // let a temporary bound variable escape into an unresolved slot.
+      if(/[?…]/.test(show(x.body)+show(y.body)))return false
+      let name='bound'
+      while(occurs(x.body,name)||occurs(y.body,name))name+='1'
+      return match(substitute(x.body,x.name,name),substitute(y.body,y.name,name))
+    }
     return match(x.left,y.left)&&match(x.right,y.right)
   }
   if(match(a,b))return true
@@ -457,7 +466,11 @@ function solve(task,conflictsOnly){
         constrain(out,substitute(f.body,f.name,b.item),id)
       }else{
         if(f.op==='meta'&&!fallback)return false
-        constrain(join('→',b.ty,out),f,id)
+        // An unresolved proof applied to an object may be universal.
+        // Its body cannot be recovered by guessing a nondependent arrow.
+        if(f.op==='meta'&&!isProp(b.ty)&&isProp(out)&&(f.prop||locals[a.src]&&t.op!=='meta'))
+          errors[id]=bad('还需要确定全称命题。',id,true)
+        else constrain(join('→',b.ty,out),f,id)
       }
     }else if(kind==='unpack'){
       const e=deref(a.ty)
@@ -721,7 +734,14 @@ function solve(task,conflictsOnly){
     return values[id]=v
   }
   for(const id of defs.keys())read(id)
-  if(conflictsOnly)return Object.keys(errors).filter(id=>!errors[id].empty)
+  const conflicts={}
+  for(const [id,error] of Object.entries(errors)){
+    // A downstream error inherited from a broken premise belongs upstream.
+    const source=id.startsWith('t')?values[task.goals[+id.slice(1)].root]:values[id]
+    if(error.empty||source?.msg&&!source.empty&&source.id!==id)continue
+    conflicts[id]=values[id]?.outputConflict?'output':'input'
+  }
+  if(conflictsOnly)return conflicts
   for(const [id,v] of Object.entries(values)){
     v.type=show(v.ty)
     if(locals[id])locals[id].type=v.type
@@ -793,7 +813,7 @@ function solve(task,conflictsOnly){
       if(!port.connected&&suggestions.some(text=>text!==port.type))port.suggestions=suggestions
     }
   }
-  return {ir,values,ports,locals,results,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}
+  return {ir,values,ports,locals,results,conflicts,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}
 }
 
 // An exercise may ask for a proof state only. Keep infer().pass strict even then.

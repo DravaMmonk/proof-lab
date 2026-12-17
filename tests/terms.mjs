@@ -1,3 +1,4 @@
+import {portState} from '../dist/board/port-state.js'
 import {notation,compact} from '../dist/board/notation.js'
 import {lessons} from './helpers/course.mjs'
 import {parts} from '../dist/core/components.js'
@@ -84,8 +85,8 @@ assert.equal(partial('2-1',['app'],{'p0.1':'s1'})['p0.0'],'A → □2')
 assert.equal(partial('2-1',['app'],{'p0.0':'s0'}).p0,'B')
 const wrong={nodes:[{id:'p0',kind:'app'}],links:{'p0.0':'s0','p0.1':'s0'}}
 const example=lessons.find(l=>l.number==='2-1').tasks[0].cases[0]
-const expected=assess({...wrong,links:{'p0.0':'s0'}},example)
-assert.equal(socketLabels(assess(wrong,example),expected.ports)['p0.1'],'A')
+const {expected}=portState(wrong,example)
+assert.equal(socketLabels(expected)['p0.1'],'A')
 const chain=partial('2-14',['app','app'],{'p1.1':'p0'})
 assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
 assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
@@ -106,7 +107,7 @@ const carry=lessons.find(l=>l.id==='04-carry').cases[0]
 for(const links of [{},{'t0.0':'p0'},{'p0.0':'s0'},{'p0.0':'s0','t0.0':'p0'}]){
   const report=assess({nodes:[{id:'p0',kind:'unpack'}],links},carry)
   const view=notation(carry,report)
-  const labels=socketLabels(report,report.ports,view.full)
+  const labels=socketLabels(report,view.full)
   const name=links['p0.0']?'y':'○1'
   const predicate=links['p0.0']?'P y':'[□1 ○1]'
   assert.equal(compact(labels['p0.0']),'∃'+name+' → '+predicate)
@@ -124,7 +125,7 @@ assert.equal(partial('4-5',['unpack'],{'t0.0':'p0'})['p0.1'],'∀○1 → [□1 
 function referenceLabels(id){
   const lesson=lessons.find(l=>l.id===id),task=lesson.cases[0]
   const r=assess(lesson.tasks[0].config.referenceAnswer,task)
-  return socketLabels(r,r.ports,notation(task,r).full)
+  return socketLabels(r,notation(task,r).full)
 }
 const carried=referenceLabels('04-carry')
 assert.equal(carried.p1,carried['p0.1'])
@@ -138,7 +139,7 @@ assert.equal(strong['p0.0'],'∀ z : Nat, (∀ x₂ : Nat, x₂ < z → P x₂) 
 const congrTask=lessons.find(l=>l.id==='05-chain').cases[0]
 function congrLabels(links){
   const r=assess({nodes:[{id:'p0',kind:'congr'}],links},congrTask)
-  const view=notation(congrTask,r),labels=socketLabels(r,r.ports,view.full)
+  const view=notation(congrTask,r),labels=socketLabels(r,view.full)
   return [inputLabel(r,'p0.0',labels['p0.0'],view.full),labels.p0]
 }
 assert.deepEqual(congrLabels({}),['○3','○3 ○1 = ○3 ○2'])
@@ -177,7 +178,7 @@ assert.doesNotMatch(slotFormula(portSymbols('induction')[2]),/○/)
 const existential=lessons.find(l=>l.id==='04-02').cases[0]
 function witnessInputs(links){
   const report=assess({nodes:[{id:'p0',kind:'witness'}],links},existential)
-  const labels=socketLabels(report,report.ports,witnesses.full)
+  const labels=socketLabels(report,witnesses.full)
   return ['p0.0','p0.1'].map(key=>inputLabel(report,key,labels[key],witnesses.full))
 }
 assert.deepEqual(witnessInputs({}),['○1','[□1 ○1]'])
@@ -206,7 +207,7 @@ for(const [source,label] of [['l0','y : A'],['l1','x : A']]){
   pending.links['p2.1']=source
   const r=assess(pending,order.cases[0]),view=notation(order.cases[0],r)
   assert.notEqual(r.values.p2.rule,'代入特例')
-  const face=socketLabels(r,r.ports,view.full)['p2.1']
+  const face=socketLabels(r,view.full)['p2.1']
   assert.equal(inputLabel(r,'p2.1',face,view.full),label)
   assert.equal(inputLabel(r,'p2.1','B',view.full),'B')
 }
@@ -240,7 +241,7 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
     for(const id of Object.keys(r.ports))assert(names[id])
     for(const [key,source] of Object.entries(board.links))if(!key.startsWith('t'))assert.equal(names[key],names[source])
     const view=notation(task,r)
-    const rendered=socketLabels(r,r.ports,view.full)
+    const rendered=socketLabels(r,view.full)
     for(const label of Object.values(rendered))assert.doesNotMatch(compact(label),/[∀∃] \S+ :/)
     const labels=socketLabels(r)
     for(const [key,v] of Object.entries({...r.values,...r.ports})){

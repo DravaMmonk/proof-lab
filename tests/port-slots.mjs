@@ -1,13 +1,14 @@
+import {matchingPorts} from '../dist/board/port-state.js'
 import assert from 'node:assert/strict'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
 import {compact,notation} from '../dist/board/notation.js'
-import {inputLabel,matchingPorts,portSymbols,socketLabels} from '../dist/board/port-display.js'
+import {inputLabel,portSymbols,socketLabels} from '../dist/board/port-display.js'
 import {lessons} from './helpers/course.mjs'
 
 function faces(task,board,id='p0'){
   const report=assess(board,task),view=notation(task,report)
-  const labels=socketLabels(report,report.ports,view.full)
+  const labels=socketLabels(report,view.full)
   const args=report.ir.nodes.find(node=>node.id===id).args
   return [labels[id],...args.map((_,i)=>{
     const key=id+'.'+i
