@@ -4,8 +4,8 @@ import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
 
 function measure(){
-  const w=$('stage').clientWidth,h=$('stage').clientHeight
-  workspace.size={w,h,cx:$('board').clientWidth-w/2,cy:h/2+(workspace.phone?15:18)}
+  const w=$('board').clientWidth,h=$('board').clientHeight
+  workspace.size={w,h,cx:w/2,cy:h/2+(workspace.phone?15:18)}
 }
 // Anchor the default rows below the opening overlays.
 const mobileTop=-292
@@ -65,7 +65,7 @@ function settleBoard(priority){
 // Resolve the visible rectangle after wiring has removed the port picker.
 export function revealAssumption(id){
   const el=$('node-'+id),w=el.offsetWidth,h=el.offsetHeight
-  const board=$('stage').getBoundingClientRect(),world=$('world').getBoundingClientRect()
+  const board=$('board').getBoundingClientRect(),world=$('world').getBoundingClientRect()
   const {z}=workspace.camera,[x,y]=position(id)
   const upper=$('tools').querySelector('.board-zoom').getBoundingClientRect().bottom
   const side=boundX(4800,w)

@@ -57,9 +57,9 @@ export function start(configs){
   new ResizeObserver(alignTools).observe($('mission'))
   new ResizeObserver(()=>{
     if(!session.lesson||$('screen-notice').open)return
-    if(workspace.size.w===$('stage').clientWidth&&workspace.size.h===$('stage').clientHeight)return
+    if(workspace.size.w===$('board').clientWidth&&workspace.size.h===$('board').clientHeight)return
     fitTray();renderBoard();fit(true)
-  }).observe($('stage'))
+  }).observe($('board'))
 
   watchRelease()
 }
