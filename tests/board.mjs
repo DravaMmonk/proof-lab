@@ -1,6 +1,6 @@
-import {connectedLocals} from '../dist/board/term-index.js'
+import {visibleLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts,trayAnchor} from '../dist/board/port-state.js'
-import {lessons} from './helpers/course.mjs'
+import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
 import {starterOrder,freePosition,desktopTrayLayout,trayLayout,separateCards,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
@@ -292,14 +292,19 @@ console.log('Floating tray, 48-card placement, mobile bounds, port mismatches an
   assert(pair.get('p2')[0]-pair.get('p1')[0]>=148)
 }
 
-// Wiring either end reveals the local, even before the proposition is known.
+// Only a changed abstraction signature reveals a new local.
 {
-  const locals={l0:{owner:'p0'},l1:{owner:'p1'}}
-  const visible=links=>connectedLocals(locals,links).map(([key])=>key)
-  assert.deepEqual(visible({}),[])
-  assert.deepEqual(visible({'p2.0':'p0'}),['l0'])
-  assert.deepEqual(visible({'p1.0':'s0'}),['l1'])
-  assert.deepEqual(visible({'p1.0':'p0'}),['l0','l1'])
-  assert.deepEqual(visible({'p2.0':'l1'}),['l1'])
-  assert.deepEqual(visible({}),[])
+  const visible=(level,kinds,links)=>{
+    const {expected}=portState(puzzle(kinds,links),targetCase(level))
+    return visibleLocals(expected,links).map(([id])=>id)
+  }
+  assert.deepEqual(visible('6-9',['bind','bind'],{'t0.0':'p0','p0.0':'p1'}),['l0'])
+  assert.deepEqual(visible('6-6',['bind'],{}),[])
+  assert.deepEqual(visible('6-6',['app','bind'],{'p0.1':'p1'}),[])
+  assert.deepEqual(visible('6-6',['bind'],{'p0.0':'s0'}),['l0'])
+  assert.deepEqual(visible('6-6',['bind','bind'],{'p0.0':'p1'}),['l0'])
+  assert.deepEqual(visible('6-6',['app','bind'],{'p0.1':'l1'}),['l1'])
+  const task=targetCase('6-6')
+  const board=puzzle(['app','either','bind','bind'],{'t0.0':'p0','p0.0':'p1','p1.0':'p2','p1.1':'p3'})
+  assert.deepEqual(visibleLocals(portState(board,task).expected,board.links).map(([id])=>id),['l2','l3'])
 }

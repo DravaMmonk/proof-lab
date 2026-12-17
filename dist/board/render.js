@@ -4,7 +4,7 @@ import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
 import {portSymbols,inputLabel,portDetail,faceType,socketLabels} from './port-display.js'
 import {portState,matchingPorts,stateLabels} from './port-state.js'
-import {connectedLocals,termIndex,slotIndex} from './term-index.js'
+import {visibleLocals,termIndex,slotIndex} from './term-index.js'
 import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
 import {displayType,negationArrow} from '../core/proof.js'
@@ -200,7 +200,7 @@ function renderBoard(priority){
   workspace.wiring=portState(session.board,session.task,session.report)
   const {expected,invalid,links}=workspace.wiring
   view=notation(session.task,expected)
-  cards.localEntries=connectedLocals(expected.locals,session.board.links)
+  cards.localEntries=visibleLocals(expected,session.board.links)
   terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected,view.visible,cards.localEntries):null
   faces=socketLabels(expected,view.full,view.visible,terms?.names)
   if(session.task.showTerms)for(const key of Object.keys(expected.ports))faces[key]=inputLabel(expected,key,faces[key],view.full)

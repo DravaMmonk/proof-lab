@@ -13,11 +13,20 @@ export function slotIndex(ids=new Map()){
     return ids.get(key)
   })
 }
-export function connectedLocals(locals,links){
-  const outputs=new Set(Object.values(links))
-  return Object.entries(locals).filter(([id,{owner}])=>links[owner+'.0']||outputs.has(owner)||outputs.has(id))
+export function visibleLocals(report,links){
+  const {facts,types}=report.ir
+  const used=new Set(Object.values(links))
+  return Object.entries(report.locals).filter(([id,{owner}])=>{
+    // Keep existing wires editable even when their type constraint disappears.
+    if(used.has(id))return true
+    const type=types[facts[owner].type]
+    if(type.op!=='→')return true
+    const from=types[type.left],to=types[type.right]
+    // Two distinct placeholders still display the original □1 → □2.
+    return from.op!=='meta'||to.op!=='meta'||from.text===to.text
+  })
 }
-export function termIndex(task,board,res,visible=notation(task).visible,locals=connectedLocals(res.locals,board.links)){
+export function termIndex(task,board,res,visible=notation(task).visible,locals=visibleLocals(res,board.links)){
   const rows=new Map(),names={},aliases=new Map()
   const add=(term,type,port,local=false,full=term)=>{
     type=displayType(type)
