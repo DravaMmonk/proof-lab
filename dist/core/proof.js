@@ -579,7 +579,7 @@ function solve(task,conflictsOnly){
     const ty=deref(d.out)
     if(d.kind==='bind'){
       const l=locals[d.local],local=values[d.local],domain=deref(local.ty)
-      l.role=ty.op==='∀'?'arbitrary':ty.op==='→'&&domain.op!=='meta'&&isProp(domain)?'assumption':'parameter'
+      l.role=ty.op==='∀'?'arbitrary':ty.op==='→'&&(domain.op==='meta'?domain.prop:isProp(domain))?'assumption':'parameter'
       if(l.role==='assumption'){
         let h='h',i=1
         while(names.has(h)||contextText.split(/\W+/).includes(h))h='h'+sub(++i)

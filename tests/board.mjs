@@ -244,3 +244,25 @@ for(const level of lessons){
   }
 }
 console.log('Floating tray, 48-card placement, mobile bounds, port mismatches and '+cases+' reference cases passed.')
+
+// Either branch of excluded middle can determine the pending proposition.
+{
+  const lesson=lessons.find(l=>l.id==='08-dne').tasks[0]
+  const {nodes,links}=lesson.config.referenceAnswer
+  const task=lesson.cases[0]
+  for(const order of [['p2.0','p5.1'],['p5.1','p2.0']]){
+    const board={nodes,links:{...links}}
+    for(const key of order)delete board.links[key]
+    const {expected}=portState(board,task)
+    const faces=socketLabels(expected)
+    assert.deepEqual(Object.values(expected.locals).map(l=>l.role),['assumption','assumption'])
+    assert.deepEqual([faces.l2,faces.l3],['◇1','¬◇1'])
+    for(const key of order){
+      assert.deepEqual(matchingPorts(board,task,links[key],[key]),[key])
+      board.links[key]=links[key]
+      const labels=socketLabels(portState(board,task).expected)
+      assert.deepEqual([labels.l2,labels.l3],['P','¬P'])
+    }
+    assert(assess(board,task).pass)
+  }
+}

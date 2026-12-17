@@ -191,7 +191,7 @@ function renderBoard(priority){
   if(session.task.showTerms)for(const key of Object.keys(expected.ports))faces[key]=inputLabel(expected,key,faces[key],view.full)
   labels=componentLabels(session.board.nodes,session.task)
   cards.layoutNodes=session.board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
-  cards.localEntries=Object.entries(expected.locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(session.board.links).includes(key))
+  cards.localEntries=Object.entries(expected.locals)
   scopePalette=scopeColors(session.board.nodes,cards.localEntries,scopePalette.byOwner)
   for(const [,l] of cards.localEntries){
     if(l.role!=='parameter')labels.set(l.owner,(l.role==='assumption'?'假设 ':'任取 ')+view.full(l.name))
@@ -208,7 +208,7 @@ function renderBoard(priority){
   $('board').style.setProperty('--num',Math.max(workspace.phone?Math.ceil((session.task.given.length+cards.localEntries.length)/inputRows()):session.task.given.length+cards.localEntries.length,session.task.goals.length))
   rowOffsets.clear()
   const localCards=cards.localEntries.map(([id,l])=>{
-    const desc=view.full(l.name+' : '+displayType(l.type)),tag=localTag(l)
+    const desc=slotIndex()(view.full(l.name+' : '+displayType(l.type))),tag=localTag(l)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='parameter'?faces[id]:desc)+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
   }).join('')
