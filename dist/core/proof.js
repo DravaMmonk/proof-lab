@@ -525,6 +525,20 @@ function solve(task,conflictsOnly){
   function propagateSubstitution(d){
     const [eq,proof]=d.inputs,rel=deref(eq.ty)
     const endpoints=[rel.left,rel.right],sides=[proof.ty,d.out]
+    // A reflexive premise shares one item across both sides. Wiring it
+    // before supplying the item must preserve the backward requirement.
+    const original=deref(proof.ty),goal=deref(d.out)
+    const openRefl=original.op==='='&&deref(original.left).op==='meta'&&deref(original.left)===deref(original.right)
+    if((openRefl||!proof.src&&original.op==='meta')&&!/[?…]/.test(show(rel)+show(goal))){
+      const to=show(rel.right)
+      function reverse(node){
+        const t=deref(node)
+        if(show(t)===to)return rel.left
+        if(t.text||t.body)return t
+        return {...t,left:reverse(t.left),right:reverse(t.right)}
+      }
+      return unify(proof.ty,reverse(goal),isProp)
+    }
     const unknown=[...endpoints,...sides].filter(t=>deref(t).op==='meta')
     if(!unknown.length)return false
     if(!show(rel).includes('?')&&deref(d.out).op==='meta'&&!show(proof.ty).includes('?')){
@@ -657,8 +671,6 @@ function solve(task,conflictsOnly){
         constrain(d.out,rewrite(proof.ty,rel.right),d.id)
       }
     }
-    if(!proof.src&&!show(d.out).includes('?')&&deref(rel.right).op==='atom')
-      constrain(proof.ty,substitute(d.out,to,rel.left),d.id)
     if([proof.ty,d.out].some(t=>show(t).includes('?')))return
     function motive(a,b){
       a=deref(a);b=deref(b)

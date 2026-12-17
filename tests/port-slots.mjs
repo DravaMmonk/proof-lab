@@ -173,3 +173,17 @@ assert.deepEqual(faces(underFunction,previewBoard),['f a = f b','○1 = a / ○1
 const forwardBoard={...previewBoard,links:{'p0.1':'s2'}}
 assert.deepEqual(faces(symmetry,forwardBoard),['○2 = b / a = ○2','a = ○2 / b = ○2','a = b'])
 assert.deepEqual(faces({...symmetry,goals:['x = x']},previewBoard),['a = a','○1 = a','○1 = a'])
+
+// An open reflexivity input should retain the entire term, including applications.
+const backwardRefl={'t0.0':'p0','p0.0':'s2','p0.1':'p1'}
+assert.deepEqual(chain(['subst','refl'],backwardRefl,underFunction),[
+  ['f a = f b','a = b','f a = f a'],['f a = f a','f a : B']
+])
+assert.deepEqual(chain(['subst','refl'],backwardRefl,symmetry)[1],['a = a','a : A'])
+const openApp={...backwardRefl,'p1.0':'p2','p2.0':'s0'}
+assert.deepEqual(chain(['subst','refl','app'],openApp,underFunction)[1],['f a = f a','f a : B'])
+const build={nodes:['subst','refl','app'].map((kind,i)=>({kind,id:'p'+i})),links:openApp}
+assert(!assess(build,underFunction).pass)
+assert(assess({...build,links:{...openApp,'p2.1':'s1'}},underFunction).pass)
+const predicateTask={context:'(A : Type) (P : A → Prop) (a : A)',given:[],goals:['P a = P a']}
+assert.deepEqual(chain(['refl'],{'t0.0':'p0'},predicateTask)[0],['P a = P a','P a : Prop'])
