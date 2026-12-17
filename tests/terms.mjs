@@ -110,11 +110,16 @@ for(const links of [{},{'t0.0':'p0'},{'p0.0':'s0'},{'p0.0':'s0','t0.0':'p0'}]){
   const name=links['p0.0']?'y':'○1'
   const predicate=links['p0.0']?'P y':'[□1 ○1]'
   assert.equal(compact(labels['p0.0']),'∃'+name+' → '+predicate)
-  assert.ok(compact(labels['p0.1']).startsWith('∀'+name+' → '+predicate+' → '))
-  if(links['t0.0'])assert.equal(compact(labels.p0),'∃x → Q x')
-  if(links['t0.0']&&links['p0.0'])
-    assert.equal(compact(labels['p0.1']),'∀y → P y → (∃x → Q x)')
+  const conclusion=links['t0.0']?'(∃x → Q x)':'◇2'
+  assert.equal(compact(labels.p0),links['t0.0']?'∃x → Q x':'◇2')
+  assert.equal(compact(labels['p0.1']),'∀'+name+' → '+predicate+' → '+conclusion)
+  if(links['t0.0']&&!links['p0.0']){
+    const port=report.ports['p0.1']
+    const tip=portDetail(null,port.type,port,view.full,slotIndex(),labels['p0.1'])
+    assert.equal(compact(tip.text),'? : ∀○1 → [□1 ○1] → (∃x → Q x)')
+  }
 }
+assert.equal(partial('4-5',['unpack'],{'t0.0':'p0'})['p0.1'],'∀○1 → [□1 ○1] → R')
 
 function referenceLabels(id){
   const lesson=lessons.find(l=>l.id===id),task=lesson.cases[0]

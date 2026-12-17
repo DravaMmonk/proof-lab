@@ -100,7 +100,14 @@ export function socketLabels(report,expected=report.ports,rename=text=>text){
     labels[id]=fresh?output:requirement(rename(report.values[id].type,id),output)
     args.forEach((_,i)=>{
       const key=id+'.'+i
-      labels[key]=fresh?inputs[i]:requirement(rename(expected[key].type,key),inputs[i])
+      let symbol=inputs[i],type=rename(expected[key].type,key)
+      if(op==='unpack'&&i===1){
+        // The conclusion is shared even before the existential premise is known.
+        const result=labels[id],meta=report.values[id].type
+        symbol=symbol.replace(output,/^[∀∃]/.test(result)?'('+result+')':result)
+        if(meta.startsWith('?')&&type.endsWith(' → '+meta))type=type.slice(0,-meta.length)+result
+      }
+      labels[key]=fresh?symbol:requirement(type,symbol)
     })
     if(op==='witness'){
       const item=expected[id+'.0']
