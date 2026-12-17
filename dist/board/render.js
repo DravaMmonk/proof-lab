@@ -1,7 +1,7 @@
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
-import {portSymbols,inputLabel,portDetail,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
+import {portSymbols,inputLabel,portDetail,faceType,socketLabels,invalidInputs,matchingPorts} from './port-display.js'
 import {termIndex,slotIndex} from './term-index.js'
 import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
@@ -240,11 +240,12 @@ function mountPorts(expected,invalid){
     const premise=session.report.ports[key]
     if(premise&&!premise.connected&&!/[?…]/u.test(premise.type)&&!/[□◇…]/u.test(faces[key]))button.classList.add('awaiting')
     if(session.lesson.presentation.mode!=='match'||!key.startsWith('s')){
-      const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:
-        isIn(key)?expected[key].type:session.report.values[key].type
+      const port=isIn(key)?expected[key]:session.report.values[key]
+      const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:faceType(port)
       const src=isIn(key)?session.board.links[key]:key
       const value=invalid.has(key)?null:session.report.values[src]
-      const {text:explanation,negation}=portDetail(value,type,expected[key],text=>view.full(text,key),slots,faces[key])
+      const {text,negation}=portDetail(value,type,expected[key],text=>view.full(text,key),slots,faces[key])
+      const explanation=port?.suggestion?'预览 · '+text:text
       const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
       label.dataset.typeTip=explanation
       if(negation){

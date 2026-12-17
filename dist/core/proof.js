@@ -742,6 +742,30 @@ function solve(task,conflictsOnly){
       ports[p.key]={type:expected,name,filled:!!v?.term&&!v.msg,connected:!!src}
     }
   }
+  // A formula can admit several motives. Preview the first compatible
+  // argument in reading order on a copy, never binding the proof graph.
+  for(const {id,inputs:[eq,proof],out,positions} of substitutions){
+    if(eq.src||positions||!ports[eq.key].type.includes('?'))continue
+    const reverse=!values[id].type.includes('?')
+    const source=reverse?out:proof.ty,other=reverse?proof.ty:out
+    if(/[?…]/.test(show(source)))continue
+    const [rel,target]=structuredClone([deref(eq.ty),other])
+    const endpoint=reverse?rel.right:rel.left,replacement=reverse?rel.left:rel.right
+    function tryArgument(node,rebuild){
+      const t=deref(node)
+      if(t.body)return false
+      if(!t.text){
+        if((t.op!=='pred'||deref(t.left).op==='pred')&&tryArgument(t.left,x=>rebuild({...t,left:x})))return true
+        if(tryArgument(t.right,x=>rebuild({...t,right:x})))return true
+      }
+      if(!termType(t))return false
+      return unify(join('=',endpoint,target),join('=',t,rebuild(replacement)),isProp)
+    }
+    if(!tryArgument(source,x=>x))continue
+    const result=reverse?ports[proof.key]:values[id]
+    if(show(rel)!==ports[eq.key].type)ports[eq.key].suggestion=show(rel)
+    if(!result.connected&&show(target)!==result.type)result.suggestion=show(target)
+  }
   return {ir,values,ports,locals,results,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}
 }
 

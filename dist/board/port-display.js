@@ -96,6 +96,8 @@ export function portDetail(value,type,port,rename,slots,face){
   return {text:slots(text),negation:!!arrow}
 }
 
+export const faceType=value=>value.suggestion??value.type
+
 export function socketLabels(report,expected=report.ports,rename=text=>text){
   const labels={}
   report.ir.given.forEach((_,i)=>labels['s'+i]=rename(displayType(report.values['s'+i].type)))
@@ -108,11 +110,11 @@ export function socketLabels(report,expected=report.ports,rename=text=>text){
     const slots=componentSlots(report.ir,id,symbols)
     const unresolvedItem=op==='refl'&&expected[id+'.0'].name.startsWith('?')
     const fresh=unresolvedItem||(!sources.has(id)&&!args.some(Boolean))
-    labels[id]=fresh?output:requirement(rename(report.values[id].type,id),output,slots)
+    labels[id]=fresh?output:requirement(rename(faceType(report.values[id]),id),output,slots)
     args.forEach((_,i)=>{
       const key=id+'.'+i
       let symbol=inputs[i]
-      const type=rename(expected[key].type,key)
+      const type=rename(faceType(expected[key]),key)
       if(op==='unpack'&&i===1){
         // The conclusion is shared even before the existential premise is known.
         const result=labels[id]

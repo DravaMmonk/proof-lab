@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
 import {compact,notation} from '../dist/board/notation.js'
-import {inputLabel,portSymbols,socketLabels} from '../dist/board/port-display.js'
+import {inputLabel,matchingPorts,portSymbols,socketLabels} from '../dist/board/port-display.js'
 import {lessons} from './helpers/course.mjs'
 
 function faces(task,board,id='p0'){
@@ -141,3 +141,30 @@ const partialCounter=structuredClone(counter.tasks[0].config.referenceAnswer)
 delete partialCounter.links['p1.0']
 assert.deepEqual(faces(counter.cases[0],partialCounter,'p1'),['⊥','∃z → [□1 z]','∀z → ¬[□1 z]'])
 assert.deepEqual(portSymbols('strong'),['∀○1 → [□1 ○1]','∀○1 → (∀○2 → ○2 < ○1 → [□1 ○2]) → [□1 ○1]'])
+
+const symmetry=lessons.find(l=>l.number==='5-2').cases[0]
+const backwardEq=links=>chain(['subst'],{'t0.0':'p0',...links},symmetry)[0]
+assert.deepEqual(backwardEq({}),['b = a','○1 = b','○1 = a'])
+assert.deepEqual(backwardEq({'p0.0':'s2'}),['b = a','a = b','a = a'])
+for(const [source,expected] of [['s0','a = b'],['s1','b = a']]){
+  const labels=chain(['subst','refl'],{'t0.0':'p0','p0.1':'p1','p1.0':source},symmetry)
+  assert.equal(labels[0][1],expected)
+}
+
+// Previewing the left argument must not exclude the other legal direction.
+const choices={...symmetry,given:[...symmetry.given,{term:'rev',type:'y = x'}]}
+const previewBoard={nodes:[{id:'p0',kind:'subst'}],links:{'t0.0':'p0'}}
+const preview=assess(previewBoard,choices)
+assert(!preview.pass)
+assert.equal(preview.ports['p0.0'].suggestion,'?x₁ = y')
+assert.equal(preview.ports['p0.1'].suggestion,'?x₁ = x')
+assert.equal(preview.ports['p0.0'].type,'?x₁ = ?x₂')
+assert.deepEqual(matchingPorts(previewBoard,choices,'p0.0',['s2','s3']),['s2','s3'])
+for(const [eq,term,original] of [['s2','s0','a = a'],['s3','s1','b = b']]){
+  const links={'t0.0':'p0','p0.0':eq}
+  assert.equal(chain(['subst'],links,choices)[0][2],original)
+  const complete={nodes:[...previewBoard.nodes,{id:'p1',kind:'refl'}],links:{...links,'p0.1':'p1','p1.0':term}}
+  assert(assess(complete,choices).pass)
+}
+const underFunction=lessons.find(l=>l.number==='5-6').cases[0]
+assert.deepEqual(faces(underFunction,previewBoard),['f a = f b','○1 = a','f ○1 = f b'])
