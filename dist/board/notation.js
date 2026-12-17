@@ -63,7 +63,11 @@ export function notation(task,report){
     const names=[first]
     reserved.add(first)
     if(op==='strong')names.push(available(alphabet,reserved))
-    if(op==='unpack')binders.set(id+'.0',names)
+    if(op==='unpack'){
+      binders.set(id+'.0',names)
+      if(nodes.some(n=>n.id===args[0]&&n.op==='witness')&&!report.ir.goals.some(g=>g.root===args[0]))
+        binders.set(args[0],names)
+    }
     binders.set(id+'.'+index,names)
     if(local?.role==='arbitrary')binders.set(handler,names)
   }

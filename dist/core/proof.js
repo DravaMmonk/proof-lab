@@ -343,12 +343,29 @@ function solve(task,conflictsOnly){
       default:pending.push(d)
     }
   }
+  // First-order terms can constrain their consumers even with other sockets open.
+  const objects=new Map()
+  function object(id){
+    if(!id)return
+    if(values[id]?.term)return parse(values[id].term)
+    if(objects.has(id))return objects.get(id)
+    objects.set(id,null)
+    const {kind,inputs}=defs.get(id)
+    const args=inputs.map(p=>object(p.src))
+    if(!args.every(Boolean))return
+    const [x,y]=args
+    const term=kind==='succ'||kind==='predNat'?join('pred',parse(kind==='succ'?'Nat.succ':'Nat.pred'),x):
+      kind==='app'?join('pred',x,y):{op:'atom',text:'⟨'+id+'⟩'}
+    objects.set(id,term)
+    return term
+  }
   // Let the goal and the consumer constrain both ends before checking local uses.
   const localUses=[]
   function connect(input,id){
     const src=input.src
     constrain(input.ty,output(src),id)
-    if(input.item&&values[src])constrain(input.item,parse(values[src].term),id)
+    const term=input.item&&object(src)
+    if(term)constrain(input.item,term,id)
   }
   for(const {id,inputs} of defs.values())for(const input of inputs){
     if(!input.src)continue
@@ -400,44 +417,51 @@ function solve(task,conflictsOnly){
       return {op:'∀',name,dom:parse('Nat'),body:join('pred',base.left,parse(name))}
     }
   }
-  function resolve(d,fallback){
-    const {id,kind,inputs,out}=d,[a,b]=inputs
-    let t=deref(out)
-    if(fallback&&t.op==='meta'&&(kind==='induction'||kind==='strong')){
-      const goal=inductionGoal(kind,a,b)
-      if(goal&&goal.body.op==='pred'&&show(goal.body.right)===goal.name){
-        constrain(out,goal,id)
-        t=deref(out)
-      }
+  // Propagate evidence back through connected components before guessing an
+  // arrow for an untyped abstraction or application.
+  function inferFromInputs({id,kind,inputs,out}){
+    const [a,b]=inputs
+    if(kind==='unpack'){
+      if(deref(a.ty).op!=='meta')return false
+      const rule=deref(b.ty)
+      if(rule.op!=='∀')return false
+      const body=deref(rule.body)
+      if(body.op!=='→'||dependsOn(body.right,rule.name))return false
+      constrain(a.ty,{...rule,op:'∃',body:body.left},id)
+      return deref(a.ty).op!=='meta'
     }
+    if(deref(out).op!=='meta')return false
+    if(kind==='induction'||kind==='strong'){
+      const goal=inductionGoal(kind,a,b)
+      if(goal?.body.op!=='pred'||show(goal.body.right)!==goal.name)return false
+      constrain(out,goal,id)
+    }else if(kind==='witness'){
+      const proof=deref(b.ty)
+      if(proof.op!=='pred'||proof.left.op!=='atom')return false
+      const family=termType(proof.left)
+      const dom=termType(proof.right)||(family?.op==='→'&&family.left)
+      const witness=object(a.src)
+      if(!dom||a.src&&(!witness||show(witness)!==show(proof.right)))return false
+      const name=occurs(proof.left,'x')?'y':'x'
+      constrain(out,{op:'∃',name,dom,body:join('pred',proof.left,parse(name))},id)
+    }
+    return deref(out).op!=='meta'
+  }
+  function resolve(d,fallback){
+    const {id,kind,inputs,out}=d,[a,b]=inputs,t=deref(out)
     if(kind==='app'){
       const f=deref(a.ty)
       if(f.op==='∀'){
         constrain(f.dom,b.ty,id)
-        d.universal=f
-        const arg=values[b.src]
-        if(arg)constrain(out,substitute(f.body,f.name,parse(arg.term)),id)
-        else if(!b.src){
-          b.item=item()
-          constrain(out,substitute(f.body,f.name,b.item),id)
-        }
+        b.item=object(b.src)||item()
+        constrain(out,substitute(f.body,f.name,b.item),id)
       }else{
         if(f.op==='meta'&&!fallback)return false
         constrain(join('→',b.ty,out),f,id)
       }
     }else if(kind==='unpack'){
-      let e=deref(a.ty)
+      const e=deref(a.ty)
       if(e.op==='meta'&&!fallback)return false
-      if(e.op==='meta'){
-        const rule=deref(b.ty)
-        if(rule.op==='∀'){
-          const body=deref(rule.body)
-          if(body.op==='→'&&!dependsOn(body.right,rule.name)){
-            constrain(a.ty,{...rule,op:'∃',body:body.left},id)
-            e=deref(a.ty)
-          }
-        }
-      }
       if(e.op!=='∃')errors[id]=bad('需要存在命题的证明。',id,e.op==='meta')
       else{
         constrain(out,prop(),id)
@@ -462,30 +486,12 @@ function solve(task,conflictsOnly){
       }
     }else if(kind==='witness'){
       if(t.op==='meta'&&!fallback)return false
-      // Infer a unary family from P a only when no consumer supplied one.
-      if(t.op==='meta'){
-        const proof=deref(b.ty)
-        if(proof.op==='pred'&&proof.left.op==='atom'){
-          const family=termType(proof.left)
-          const dom=termType(proof.right)||(family?.op==='→'&&family.left)
-          if(dom&&(!a.src||values[a.src]?.term===show(proof.right))){
-            const name=occurs(proof.left,'x')?'y':'x'
-            constrain(out,{op:'∃',name,dom,body:join('pred',proof.left,parse(name))},id)
-            t=deref(out)
-          }
-        }
-      }
       if(t.op!=='∃'){
         errors[id]=bad('请先为「给出见证」指定要证明的存在命题。',id,t.op==='meta')
       }else{
         constrain(t.dom,a.ty,id)
-        const x=values[a.src]
-        if(x)constrain(substitute(t.body,t.name,parse(x.term)),b.ty,id)
-        else if(!a.src){
-          a.item=item()
-          constrain(substitute(t.body,t.name,a.item),b.ty,id)
-        }
-        d.existential=t
+        a.item=object(a.src)||item()
+        constrain(substitute(t.body,t.name,a.item),b.ty,id)
       }
     }else{
       const local=values[d.local]
@@ -508,6 +514,15 @@ function solve(task,conflictsOnly){
         for(const {input,id} of localUses)connect(input,id)
         localUses.length=0
         continue
+      }
+      // An explicit handler supplies a binder name that a witness cannot infer.
+      if(pending.some(d=>d.kind==='unpack'&&inferFromInputs(d))||pending.some(inferFromInputs))continue
+      // The handler's conclusion is fixed even if its witness type is still open.
+      const open=pending.find(d=>d.kind==='unpack'&&!d.inputs[0].src&&d.inputs[1].src&&deref(d.inputs[1].ty).op==='meta')
+      if(open){
+        const rule=open.inputs[1]
+        constrain(rule.ty,{op:'∀',name:'x',dom:type(),body:join('→',prop(),open.out)},open.id)
+        if(deref(rule.ty).op!=='meta')continue
       }
       let i=pending.findIndex(d=>d.local)
       if(i<0)i=pending.findIndex(d=>d.kind==='app')
@@ -621,10 +636,7 @@ function solve(task,conflictsOnly){
     const ty=termType(expected)
     if(ty)constrain(input.ty,ty,d.id)
   }
-  // Only first-order applications occur inside course propositions.
-  // Other constructed terms stay opaque to the teaching type language.
-  const active=new Set(),objects=new Map()
-  const object=v=>objects.get(v)||parse(v.term)
+  const active=new Set()
   function read(id){
     if(values[id])return values[id]
     if(active.has(id))return bad('线路形成了循环。',id)
@@ -634,23 +646,13 @@ function solve(task,conflictsOnly){
     const scope=new Set(args.flatMap(a=>[...(a?.scope||[])]))
     const v={ty:out,scope,rule:d.rule}
     if(d.local)scope.delete(d.local)
-    const [a,b]=args
     let issue=args.find(a=>a?.msg&&!a.empty)||errors[id]||args.find(a=>a?.msg)
     if(kind==='subst'&&args.includes(null)&&!issue){transport(d);issue=errors[id]}
     if(!issue&&args.includes(null))issue=bad(component(kind,task)[0]+'还有未满足的输入。',id,true)
     if(!issue){
-      const x=a&&object(a),y=b&&object(b)
-      objects.set(v,kind==='succ'||kind==='predNat'?join('pred',parse(kind==='succ'?'Nat.succ':'Nat.pred'),x):kind==='app'?join('pred',x,y):{op:'atom',text:'⟨'+id+'⟩'})
       if(kind==='subst'){
         transport(d)
         if(!d.motive)errors[id]??=bad('还需要确定等式两端和替换后的目标。',id,true)
-      }else if(kind==='app'&&d.universal){
-        constrain(out,substitute(d.universal.body,d.universal.name,y),id)
-      }else if(kind==='refl'||kind==='congr'){
-        constrain(inputs[0].item,x,id)
-      }else if(d.existential){
-        const g=d.existential
-        constrain(substitute(g.body,g.name,x),b.ty,id)
       }
       // Bound expanded work independently of how a backend prints it.
       v.cost=1+args.reduce((sum,arg)=>sum+(arg.cost||1),0)

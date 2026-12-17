@@ -84,3 +84,28 @@ const complex={context:'',given:[{term:'h',type:'P a → (∃ x : A, Q x)'}],goa
 assert.deepEqual(faces(complex,{nodes:[{id:'p0',kind:'either'}],links:{'p0.0':'s0'}}),
   ['P a ∨ ◇2 → (∃x → Q x)','P a → (∃x → Q x)','◇2 → (∃x → Q x)'])
 console.log(count+' component wiring combinations checked')
+
+const chainTask={context:'(P : Nat → Prop) (a : Nat) (R : Prop)',given:[
+  {term:'h',type:'P a'},{term:'g',type:'∀ x : Nat, P x → R'},
+  {term:'b',type:'P 0'},{term:'a',type:'Nat'}
+],goals:['R']}
+function chain(kinds,links,task=chainTask){
+  const nodes=kinds.map((kind,i)=>({kind,id:'p'+i}))
+  const render=order=>nodes.map(({id})=>faces(task,{nodes:order,links},id))
+  const labels=render(nodes)
+  assert.deepEqual(render([...nodes].reverse()),labels)
+  return labels
+}
+const bridge={'p1.0':'p0','t0.0':'p1'}
+const forward=chain(['witness','unpack','bind','bind'],{...bridge,'p0.1':'s0','p1.1':'p2','p2.0':'p3'})
+assert.equal(forward[0][0],forward[1][1])
+assert.equal(forward[1][2],forward[2][0])
+assert.equal(forward[2][1],forward[3][0])
+assert.equal(forward[3][1],'R')
+const backward=chain(['witness','unpack'],{...bridge,'p1.1':'s1'})
+assert.equal(backward[0][2],'P ○1')
+assert.equal(backward[0][0],backward[1][1])
+assert.deepEqual(chain(['witness','unpack'],bridge)[0],portSymbols('witness'))
+assert.equal(chain(['induction','app'],{'p0.0':'s2','p1.0':'p0','p1.1':'s3'})[1][0],'P a')
+assert.equal(chain(['witness','succ'],{'p0.0':'p1','p1.0':'s3','t0.0':'p0'},
+  {...chainTask,goals:['∃ x : Nat, P x']})[0][2],'P (Nat.succ a)')
