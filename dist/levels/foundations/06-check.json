@@ -1,0 +1,124 @@
+{
+  "version": 2,
+  "id": "06-check",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "定义与复用"
+  },
+  "title": "通过筛选",
+  "encyclopedia": {
+    "title": "展开定义",
+    "formula": "Both p q a ≡ p a ∧ q a",
+    "definition": "已经确认书 a 有插图，也有索引。现在要用这两份证据证明它符合刚才定义的筛选条件。 把 Both 展开后，合取证明就能直接交给目标。展开定义不需要额外的接线。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type) (p q : A → Prop) (a : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "hp",
+          "type": "p a",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "hq",
+          "type": "q a",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Both p q a"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type) (u v : D → Prop) (d : D)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "hp",
+              "type": "u d",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "hq",
+              "type": "v d",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Both u v d"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明这本书满足两个筛选条件。",
+      "hints": [
+        "按定义，Both p q a 就是 p a ∧ q a。",
+        "这次给出的是两份证据，用「合并条件」把它们合起来。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskId": "1",
+      "introHeading": "展开定义",
+      "intro": "已经确认书 a 有插图，也有索引。现在要用这两份证据证明它符合刚才定义的筛选条件。",
+      "example": "Both p q a ≡ p a ∧ q a",
+      "outro": "把 Both 展开后，合取证明就能直接交给目标。展开定义不需要额外的接线。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "展开定义",
+            "description": "定义与复用"
+          }
+        ],
+        "links": [],
+        "caption": "Both p q a ≡ p a ∧ q a"
+      }
+    }
+  ],
+  "requires": [
+    "06-define"
+  ],
+  "teaches": []
+}

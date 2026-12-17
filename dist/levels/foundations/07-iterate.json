@@ -117,7 +117,7 @@
         "uid": 4,
         "pos": {}
       },
-      "objective": "从 a 开始，每步应用一次 f。要求 iterate f a 0 = a，iterate f a (n + 1) = f (iterate f a n)。",
+      "objective": "从 a 出发，按输入的次数反复应用 f。",
       "hints": [
         "递推步骤额外收到一个步数。",
         "在两层抽象中把状态交给更新函数，步数可以闲置。"

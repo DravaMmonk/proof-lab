@@ -84,7 +84,12 @@ function paintTerms(){
   const top=(pane.querySelector('.term-list')||pane).scrollTop
   const rows=!pane.hidden?terms.rows.map((r,i)=>{
     const key=r.ports.values().next().value
-    return '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+boardFormula(r.full+' : '+r.type,true,key)+'"><b>'+boardFormula(r.term)+'</b><span>:</span><span>'+boardFormula(r.type,false,key)+'</span></button>'
+    // Reuse the unfinished expression shown on the card, including its argument numbers.
+    const face=faces[key],suffix=' : '+view.full(displayType(r.type),key)
+    const pending=r.term.startsWith('?')&&face?.includes('○')&&face.endsWith(suffix)
+    const term=pending?slotFormula(face.slice(0,-suffix.length)):boardFormula(r.term)
+    const title=pending?slotFormula(face,true):boardFormula(r.full+' : '+r.type,true,key)
+    return '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+title+'"><b>'+term+'</b><span>:</span><span>'+boardFormula(r.type,false,key)+'</span></button>'
   }).join(''):''
   pane.innerHTML=workspace.phone||!terms?rows:
     sidebarHeading('类型检查','terms')+

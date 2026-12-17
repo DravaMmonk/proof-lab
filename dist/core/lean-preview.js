@@ -29,7 +29,9 @@ function printStep(node,args,local,params){
 }
 function examples(graph,terms){
   const context=[graph.context,...graph.given.filter(v=>!v.local&&!v.constant).map(v=>'('+v.term+' : '+v.type+')')].filter(Boolean).join(' ')
-  return graph.goals.map(g=>'example '+(context?context+' ':'')+': '+g.statement+' := '+(terms[g.root]||'_')).join('\n')
+  const definition=graph.goals.some(g=>/\bBoth /.test(g.statement))?
+    'def Both {A : Type} (p q : A → Prop) (x : A) : Prop := p x ∧ q x\n':''
+  return definition+graph.goals.map(g=>'example '+(context?context+' ':'')+': '+g.statement+' := '+(terms[g.root]||'_')).join('\n')
 }
 
 // Can be run on a serialized graph without a board or live solver objects.

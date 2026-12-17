@@ -94,7 +94,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "定义选择函数，使 choose a b false = a，choose a b true = b。",
+      "objective": "输入为假时返回 a，为真时返回 b。",
       "hints": [
         "想象一张只有两行的表。",
         "即使两个结果的类型相同，也要看清每一行对应的输入。"
@@ -107,7 +107,7 @@
       "taskId": "1",
       "introHeading": "数据构造器",
       "intro": "归纳类型由构造器规定可以出现哪些值。布尔类型只有两个构造器。命题的证明和布尔数据有不同的类型。",
-      "example": "Bool ≔ false | true",
+      "example": "choose a b false = a　·　choose a b true = b",
       "outro": "给出所有构造器的分支，就能完整定义一个函数。这是模式匹配的基本思想。",
       "introFigure": {
         "items": [
@@ -118,7 +118,7 @@
           }
         ],
         "links": [],
-        "caption": "Bool ≔ false | true"
+        "caption": "choose a b false = a　·　choose a b true = b"
       },
       "behavior": "branches"
     }

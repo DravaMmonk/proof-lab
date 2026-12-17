@@ -117,7 +117,7 @@ assert.deepEqual(sections.slice(14,18).map(([name])=>name),['语言与教学','�
 assert.equal(sections[10][1].match(/<small>/g).length,19)
 assert.equal(sections[16][1].match(/查看系列/g).length,9)
 assert(sections[12][1].includes('跳过所有挑战'))
-assert(sections[1][1].includes('存在消去')&&sections[1][1].includes('定义与定理'))
+assert(sections[1][1].includes('存在消去')&&sections[1][1].includes('定义与复用'))
 assert(sections[17][1].includes('不计入九个数学系列'))
 const links=sections.flatMap(([,html])=>Array.from(html.matchAll(/data-page="(.*?)"/g),m=>m[1]))
 assert(links.every(id=>id==='series'||sections[+id]||+id===sections.length))

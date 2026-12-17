@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "3a975b52cde1f4f5a16a3248ba15dec694a7e67edd17ffb392a954d33d264be2",
-  "sourceSHA256": "353794a254f53e03ac70e709a11d025f69ab82878b08220adfcdf657b519437b",
-  "referencesSHA256": "ea23a471f068a5d2222f96d73334c1a39525725ce9ac3946516433d84d5b8bc0",
-  "levels": 130,
-  "tasks": 163,
-  "cases": 258,
+  "inputsSHA256": "bbdeea9dec05fe0fdca9002f36f834b9d26457c415684bf376566933300df0fd",
+  "sourceSHA256": "e06edda5e7bbcb18622a9df422ce2821adb955d9c71dbd1b51a1cb99f02b169c",
+  "referencesSHA256": "fb590018d0b361e5321072b85922c4369ec3ef4bdf687b56799ba15c750044f2",
+  "levels": 134,
+  "tasks": 167,
+  "cases": 266,
   "subgoals": 0,
-  "declarations": 307,
+  "declarations": 324,
   "rows": [
     {
       "level": "01-01",
@@ -179,7 +179,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_01_06_1_0_0"
+        "q_01_06_1_0_0",
+        "q_01_06_1_0_1"
       ]
     },
     {
@@ -188,7 +189,8 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_01_06_1_1_0"
+        "q_01_06_1_1_0",
+        "q_01_06_1_1_1"
       ]
     },
     {
@@ -1318,13 +1320,74 @@
       ]
     },
     {
+      "level": "06-apply",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_06_apply_1_0_0",
+        "q_06_apply_1_0_0_law1"
+      ]
+    },
+    {
+      "level": "06-apply",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_06_apply_1_1_0",
+        "q_06_apply_1_1_0_law1"
+      ]
+    },
+    {
+      "level": "06-and",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_06_and_1_0_0",
+        "q_06_and_1_0_0_law1"
+      ]
+    },
+    {
+      "level": "06-and",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_06_and_1_1_0",
+        "q_06_and_1_1_0_law1"
+      ]
+    },
+    {
+      "level": "06-at",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_06_at_1_0_0",
+        "q_06_at_1_0_0_law1"
+      ]
+    },
+    {
+      "level": "06-at",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_06_at_1_1_0",
+        "q_06_at_1_1_0_law1"
+      ]
+    },
+    {
       "level": "06-define",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
         "q_06_define_1_0_0",
-        "q_06_define_1_0_0_law1"
+        "q_06_define_1_0_0_law1",
+        "Both"
       ]
     },
     {
@@ -1335,6 +1398,24 @@
       "checks": [
         "q_06_define_1_1_0",
         "q_06_define_1_1_0_law1"
+      ]
+    },
+    {
+      "level": "06-check",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_06_check_1_0_0"
+      ]
+    },
+    {
+      "level": "06-check",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_06_check_1_1_0"
       ]
     },
     {
@@ -1353,42 +1434,6 @@
       "kind": "proof",
       "checks": [
         "q_06_pred_1_1_0"
-      ]
-    },
-    {
-      "level": "06-inj",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_06_inj_1_0_0"
-      ]
-    },
-    {
-      "level": "06-inj",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_06_inj_1_1_0"
-      ]
-    },
-    {
-      "level": "06-embed",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_06_embed_1_0_0"
-      ]
-    },
-    {
-      "level": "06-embed",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_06_embed_1_1_0"
       ]
     },
     {
@@ -1646,6 +1691,42 @@
       "kind": "proof",
       "checks": [
         "q_09_meet_1_1_0"
+      ]
+    },
+    {
+      "level": "06-inj",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_06_inj_1_0_0"
+      ]
+    },
+    {
+      "level": "06-inj",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_06_inj_1_1_0"
+      ]
+    },
+    {
+      "level": "06-embed",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_06_embed_1_0_0"
+      ]
+    },
+    {
+      "level": "06-embed",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_06_embed_1_1_0"
       ]
     },
     {
@@ -2419,7 +2500,9 @@
     "q_01_05_1_0_0": [],
     "q_01_05_1_1_0": [],
     "q_01_06_1_0_0": [],
+    "q_01_06_1_0_1": [],
     "q_01_06_1_1_0": [],
+    "q_01_06_1_1_1": [],
     "q_02_06_1_0_0": [],
     "q_02_06_1_1_0": [],
     "q_02_01_1_0_0": [],
@@ -2554,16 +2637,27 @@
     "q_06_four_1_0_0_law1": [],
     "q_06_four_1_1_0": [],
     "q_06_four_1_1_0_law1": [],
+    "q_06_apply_1_0_0": [],
+    "q_06_apply_1_0_0_law1": [],
+    "q_06_apply_1_1_0": [],
+    "q_06_apply_1_1_0_law1": [],
+    "q_06_and_1_0_0": [],
+    "q_06_and_1_0_0_law1": [],
+    "q_06_and_1_1_0": [],
+    "q_06_and_1_1_0_law1": [],
+    "q_06_at_1_0_0": [],
+    "q_06_at_1_0_0_law1": [],
+    "q_06_at_1_1_0": [],
+    "q_06_at_1_1_0_law1": [],
     "q_06_define_1_0_0": [],
     "q_06_define_1_0_0_law1": [],
+    "Both": [],
     "q_06_define_1_1_0": [],
     "q_06_define_1_1_0_law1": [],
+    "q_06_check_1_0_0": [],
+    "q_06_check_1_1_0": [],
     "q_06_pred_1_0_0": [],
     "q_06_pred_1_1_0": [],
-    "q_06_inj_1_0_0": [],
-    "q_06_inj_1_1_0": [],
-    "q_06_embed_1_0_0": [],
-    "q_06_embed_1_1_0": [],
     "q_07_option_1_0_0": [],
     "q_07_option_1_1_0": [],
     "q_07_bool_1_0_0": [],
@@ -2637,6 +2731,10 @@
     "q_09_member_1_1_0": [],
     "q_09_meet_1_0_0": [],
     "q_09_meet_1_1_0": [],
+    "q_06_inj_1_0_0": [],
+    "q_06_inj_1_1_0": [],
+    "q_06_embed_1_0_0": [],
+    "q_06_embed_1_1_0": [],
     "q_09_map_1_0_0": [],
     "q_09_map_1_1_0": [],
     "q_09_relation_1_0_0": [],

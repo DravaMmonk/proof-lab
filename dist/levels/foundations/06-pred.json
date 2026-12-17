@@ -7,58 +7,58 @@
   },
   "chapter": {
     "id": 6,
-    "title": "定义与定理"
+    "title": "定义与复用"
   },
-  "title": "一条筛选规则",
+  "title": "每一本都通过",
   "encyclopedia": {
-    "title": "谓词定义",
-    "formula": "Both x ≔ P x ∧ Q x",
-    "definition": "谓词为每个对象指定命题。两个筛选条件的交集也能成为新的谓词。 同一个对象可以同时接受许多不同的判断。把条件抽象出来，就是集合的一个起点。"
+    "title": "逐点证明",
+    "formula": "∀ x : A, Both p q x",
+    "definition": "如果每本书都有插图，而且每本书都有索引，怎样证明每本书都符合筛选条件？先任取一本书，再回到上一关。 定义给出筛选规则，证明说明哪些对象符合它。这里两条全称规则都作用在同一个 x 上。"
   },
   "tasks": [
     {
-      "context": "(A : Type) (P Q : A → Prop)",
+      "context": "(A : Type) (p q : A → Prop)",
       "inputs": [
         {
           "id": "s0",
           "term": "hp",
-          "type": "∀ x : A, P x",
+          "type": "∀ x : A, p x",
           "role": "given"
         },
         {
           "id": "s1",
           "term": "hq",
-          "type": "∀ x : A, Q x",
+          "type": "∀ x : A, q x",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "∀ x : A, P x ∧ Q x"
+          "type": "∀ x : A, Both p q x"
         }
       ],
       "additionalCases": [
         {
-          "context": "(D : Type) (U V : D → Prop)",
+          "context": "(D : Type) (u v : D → Prop)",
           "inputs": [
             {
               "id": "s0",
               "term": "hp",
-              "type": "∀ u : D, U u",
+              "type": "∀ z : D, u z",
               "role": "given"
             },
             {
               "id": "s1",
               "term": "hq",
-              "type": "∀ u : D, V u",
+              "type": "∀ z : D, v z",
               "role": "given"
             }
           ],
           "outputs": [
             {
               "id": "t0",
-              "type": "∀ u : D, U u ∧ V u"
+              "type": "∀ z : D, Both u v z"
             }
           ]
         }
@@ -109,10 +109,10 @@
         "uid": 4,
         "pos": {}
       },
-      "objective": "证明每个对象同时满足两个条件。",
+      "objective": "证明每本书都满足两个筛选条件。",
       "hints": [
-        "两个谓词谈论的是同一个对象。",
-        "对任取对象分别代入两条全称规则，再合并。"
+        "任取 x，分别从两条全称规则得到 p x 和 q x 的证明。",
+        "用「合并条件」完成这个 x 的证明，再由函数抽象得到全称证明。"
       ],
       "presentation": {
         "mode": "proof",
@@ -120,25 +120,25 @@
         "showTerms": true
       },
       "taskId": "1",
-      "introHeading": "谓词定义",
-      "intro": "谓词为每个对象指定命题。两个筛选条件的交集也能成为新的谓词。",
-      "example": "Both x ≔ P x ∧ Q x",
-      "outro": "同一个对象可以同时接受许多不同的判断。把条件抽象出来，就是集合的一个起点。",
+      "introHeading": "逐点证明",
+      "intro": "如果每本书都有插图，而且每本书都有索引，怎样证明每本书都符合筛选条件？先任取一本书，再回到上一关。",
+      "example": "∀ x : A, Both p q x",
+      "outro": "定义给出筛选规则，证明说明哪些对象符合它。这里两条全称规则都作用在同一个 x 上。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "谓词定义",
-            "description": "定义与定理"
+            "label": "逐点证明",
+            "description": "定义与复用"
           }
         ],
         "links": [],
-        "caption": "Both x ≔ P x ∧ Q x"
+        "caption": "∀ x : A, Both p q x"
       }
     }
   ],
   "requires": [
-    "06-define"
+    "06-check"
   ],
   "teaches": []
 }

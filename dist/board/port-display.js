@@ -133,12 +133,13 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
   // Build unfinished applications from the same holes as their inputs.
   // These expressions belong to the display only, never to the proof.
   const byId=new Map(nodes.map(n=>[n.id,n]))
+  // Different open arguments can appear together in a downstream expression.
+  let next=0
   function expression(id){
     if(expressions.has(id))return expressions.get(id)
     const node=byId.get(id)
     if(!node||!visible.has(id)||!report.values[id].empty)return
     const {op,args}=node
-    let next=0
     const inputs=args.map((src,i)=>{
       const key=id+'.'+i
       if(!visible.has(key))return

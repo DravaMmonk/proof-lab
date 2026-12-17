@@ -178,7 +178,7 @@ resetProgress(pathState,lessons)
 assert.deepEqual(pathState.proofs,{})
 const mainPlayer={...player(),developer:false,taskDone:[]}
 const challenges=lessons.filter(l=>l.optional)
-assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','03-mirror','04-06','04-dependent','04-carry','05-chain','05-counter','05-places','06-embed','07-invariant','08-equivalence','08-morgan','09-chain','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
+assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','03-mirror','04-06','04-dependent','04-carry','05-chain','05-counter','05-places','07-invariant','08-equivalence','08-morgan','06-embed','09-chain','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
 const swap=lessons.indexOf(atNumber('3-6'))
 const route=atNumber('3-8')
 const alternate=puzzle(['andSwap','left','inl'],{'p0.0':'s0','p1.0':'p0','p2.0':'p1','t0.0':'p2'})
@@ -280,4 +280,20 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
  assert(validate(alt,playableTask(frame,[ix('addEq'),ix('mulEq')])))
  assert(frame.cases.every(c=>assess(alt,c).pass))
  console.log('Personal proof reuse and optional arithmetic routes passed.')
+}
+
+// A player who already solved the general tasks keeps access to chapter seven.
+{
+  const practice=['06-apply','06-and','06-at','06-check']
+  const seventh=lessons.indexOf(atNumber('7-1'))
+  const done=atNumber('7-1').ancestors.filter(i=>!practice.includes(lessons[i].id))
+  const old={done,taskDone:done.flatMap(i=>lessons[i].tasks.map(t=>taskKey(lessons[i],t)))}
+  resumeTasks(old,lessons)
+  assert(canEnter(old,lessons,seventh))
+  assert(!old.taskDone.some(id=>practice.includes(id)))
+  assert.deepEqual(lessons.filter(l=>l.number.startsWith('6-')).map(l=>l.id),
+    ['06-twice','06-four','06-apply','06-and','06-at','06-define','06-check','06-pred'])
+  assert.equal(atNumber('9-3').id,'06-inj')
+  assert.equal(atNumber('9-4').id,'06-embed')
+  assert(atNumber('9-4').optional)
 }

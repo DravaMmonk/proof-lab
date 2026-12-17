@@ -1,0 +1,213 @@
+{
+  "version": 2,
+  "id": "06-at",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "定义与复用"
+  },
+  "title": "筛选这本书",
+  "encyclopedia": {
+    "title": "同一个对象",
+    "formula": "And (p a) (q a) ≡ p a ∧ q a",
+    "definition": "现在把两个条件都用在手里的书 a 上。p 和 q 各自接收一本书，And 接收的则是两个命题。 这条线路只检查给出的 a。把 a 换成一个局部输入，就能为任意一本书构造同样的条件。"
+  },
+  "tasks": [
+    {
+      "context": "(A : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "p",
+          "type": "A → Prop",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "q",
+          "type": "A → Prop",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s3",
+          "term": "And",
+          "type": "Prop → Prop → Prop",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Prop",
+          "term": "p a ∧ q a"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "u",
+              "type": "D → Prop",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "v",
+              "type": "D → Prop",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "d",
+              "type": "D",
+              "role": "given"
+            },
+            {
+              "id": "s3",
+              "term": "And",
+              "type": "Prop → Prop → Prop",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Prop",
+              "term": "u d ∧ v d"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p0",
+            "kind": "app"
+          }
+        ],
+        "uid": 2,
+        "pos": {
+          "phone": {
+            "s0": [
+              -128,
+              -242
+            ],
+            "s2": [
+              0,
+              -242
+            ],
+            "s1": [
+              128,
+              -242
+            ],
+            "s3": [
+              -54,
+              -138
+            ],
+            "p1": [
+              0,
+              -12
+            ],
+            "p0": [
+              -55,
+              133
+            ],
+            "t0": [
+              115,
+              165
+            ]
+          }
+        },
+        "links": {
+          "p1.0": "s3",
+          "p0.0": "p1"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p2.0": "s0",
+          "p2.1": "s2",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p3.0": "s1",
+          "p3.1": "s2",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "构造命题“这本书既有插图又有索引”。",
+      "hints": [
+        "从 a 引出两条线，分别得到 p a 和 q a。",
+        "把 p a 和 q a 分别接到 And 线路的两个空位。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskId": "1",
+      "introHeading": "同一个对象",
+      "intro": "现在把两个条件都用在手里的书 a 上。p 和 q 各自接收一本书，And 接收的则是两个命题。",
+      "example": "And (p a) (q a) ≡ p a ∧ q a",
+      "outro": "这条线路只检查给出的 a。把 a 换成一个局部输入，就能为任意一本书构造同样的条件。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "同一个对象",
+            "description": "定义与复用"
+          }
+        ],
+        "links": [],
+        "caption": "And (p a) (q a) ≡ p a ∧ q a"
+      },
+      "behavior": "bothAt"
+    }
+  ],
+  "requires": [
+    "06-and"
+  ],
+  "teaches": []
+}

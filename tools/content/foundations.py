@@ -2,7 +2,7 @@
 import json,re
 from pathlib import Path
 from bundle import save,read,publish
-chapters=['','类型与项','函数与证明','命题逻辑','谓词与量词','等式与代换','定义与定理','归纳类型','经典逻辑','基础集合与关系']
+chapters=['','类型与项','函数与证明','命题逻辑','谓词与量词','等式与代换','定义与复用','归纳类型','经典逻辑','基础集合与关系']
 old=['01-01','01-02','01-03','01-letters','01-numbers','01-04','02-04','01-05','01-06','02-06','02-01','02-02','02-nested','02-fixed-id','02-pass-id','02-pass-constant','02-fixed','02-05','02-03','02-pass-chain','02-two-modes','03-01','03-elim','04-03-reverse','03-project','03-02','03-03','03-04','03-05','03-06']
 ids=[]
 def keep(k,req=None):
@@ -41,15 +41,25 @@ def task(ctx,inputs,goal,tree,objective,hint,tip,unlock='',start=0,other=None):
  return dict(**first,additionalCases=[second] if first!=second else [],components=dict(unlock=unlock.split(),recommended=list(dict.fromkeys(n['kind'] for n in ref['nodes']))),initialBoard=init,referenceAnswer=ref,objective=objective,hints=[hint,tip],presentation=dict(mode='proof',layout='auto'))
 def level(k,title,concept,formula,intro,outro,*tasks,optional=False,reward=None,req=None):
  global prev
- c=int(k[:2])
+ c=9 if k in ('06-inj','06-embed') else int(k[:2])
  for i,t in enumerate(tasks):
-  targets={'06-twice':'twice {0}','06-four':'four {0}','06-define':'Both {0} {1}',
+  targets={'06-apply':'{0} {1}','06-and':'{0} ∧ {1}','06-at':'{0} {2} ∧ {1} {2}',
+           '06-twice':'twice {0}','06-four':'four {0}','06-define':'Both {0} {1}',
            '07-bool':'choose {0} {1}','07-select':'not','07-rec':'rec {0} {1}','07-iterate':'iterate {1} {0}'}
   for case in [t,*t['additionalCases']]:
    if k in targets:case['outputs'][0]['term']=targets[k].format(*(g['term'] for g in case['inputs']))
    if k=='09-quot' and case['outputs'][0]['type'].startswith('Quot '):
     case['outputs'][0]['term']='lift '+case['inputs'][0]['term'].split()[-1]
+  if k=='06-at':
+   # Reuse the previous conjunction circuit with two independent open arguments.
+   phone=dict(s0=[-128,-242],s2=[0,-242],s1=[128,-242],s3=[-54,-138],
+              p1=[0,-12],p0=[-55,133],t0=[115,165])
+   t['initialBoard']=dict(nodes=t['referenceAnswer']['nodes'][1::-1],uid=2,pos=dict(phone=phone),
+                          links={'p1.0':'s3','p0.0':'p1'})
   t.update(taskId=str(i+1),introHeading=concept,intro=intro if not i else '',example=formula,outro=outro if i==len(tasks)-1 else '',introFigure=dict(items=[dict(icon='type',label=concept,description=chapters[c])],links=[],caption=formula))
+  if k=='06-four':t['introFigure']['caption']=t['example']='four f x = f (f (f (f x)))'
+  if k=='07-bool':t['introFigure']['caption']=t['example']='choose a b false = a　·　choose a b true = b'
+  if k=='09-quot' and i==1:t['introFigure']['caption']=t['example']='lift f (Quot.mk R x) = f x'
  d=dict(version=2,id=k,series=dict(id=1,title='数学基础'),chapter=dict(id=c,title=chapters[c]),title=title,encyclopedia=dict(title=concept,formula=formula,definition=intro+' '+outro),tasks=tasks,requires=[req or prev],teaches=[])
  if optional:d['optional']=True
  else:prev=k
@@ -113,27 +123,31 @@ level('05-places','只换一处','代换的作用位置','x = y → R x x → R 
  task('(A : Type) (R : A → A → Prop) (x y : A)',[('e','x = y'),('h','R x x')],'R y x',('subst',0,1),'证明关系对指定的两个对象成立。','两个位置的原值相同，目标中还相同吗？','比较关系的第一个位置。先接出目标，也能给出需要保留的位置。'),
  task('(A : Type) (R : A → A → Prop) (x y : A)',[('e','x = y'),('h','R x x')],'R x y ∧ R y x',pair(('subst',0,1),('subst',0,1)),'证明关系的两个方向都成立。','同一条已知事实可以支撑两种读法。','两份结论中各有一处保留了原名。'),optional=True)
 level('06-twice','再做一次','定义与参数','twice f x ≔ f (f x)','把一条规则命名以后，就可以将整段构造当作一个对象传递。名字背后依然有完整的类型和定义体。','这条定义对任意自映射有效。后续可用“作用两次”封装这一段线路，在详情中回看证明来源。',
- task('(A : Type)',[('f','A → A')],'A → A',b(a(0,a(0,'0'))),'将 f 连续应用两次，使 twice f x = f (f x)。','区分自映射和一次应用的结果。','用抽象引入输入，把第一次应用的结果传给同一个函数。'),reward='twice')
+ task('(A : Type)',[('f','A → A')],'A → A',b(a(0,a(0,'0'))),'让输入连续经过同一个函数两次。','区分自映射和一次应用的结果。','用抽象引入输入，把第一次应用的结果传给同一个函数。'),reward='twice')
 level('06-four','第四次出发','高阶函数','twice (twice f)','一个函数的结果依然可以是函数。封装好的操作也能作用于它自己生成的规则。','同一个二次操作嵌套三层，会让原函数作用八次。此处出现了指数增长。',
- task('(A : Type)',[('f','A → A')],'A → A',('twice',('twice',0)),'将 f 连续应用四次，使 four f x = f (f (f (f x)))。','区分自映射和一次应用的结果。','用抽象引入输入再反复应用函数，也可以复用已证的封装。'))
-level('06-define','谓词工厂','定义谓词','Both p q x ≔ p x ∧ q x','命题可以作为数据参与构造。谓词的输入是对象，输出是一个命题。构造命题和证明它是两件事。','And 接受两个命题，返回它们的合取。「合并条件」则接受两份证据，返回合取的证据。',
- task('(A : Type)',[('p','A → Prop'),('q','A → Prop'),('And','Prop → Prop → Prop')],'A → Prop',b(a(a(2,a(0,'0')),a(1,'0'))),'定义谓词 Both p q，使 Both p q x 当且仅当 p x 和 q x 同时成立。','观察 And 的两个参数类型。','任取输入，分别取得两个命题，再依次交给 And。',other=('(D : Type)',[('u','D → Prop'),('v','D → Prop'),('And','Prop → Prop → Prop')],'D → Prop')))
-level('06-pred','一条筛选规则','谓词定义','Both x ≔ P x ∧ Q x','谓词为每个对象指定命题。两个筛选条件的交集也能成为新的谓词。','同一个对象可以同时接受许多不同的判断。把条件抽象出来，就是集合的一个起点。',
- task('(A : Type) (P Q : A → Prop)',[('hp','∀ x : A, P x'),('hq','∀ x : A, Q x')],'∀ x : A, P x ∧ Q x',b(pair(a(0,'0'),a(1,'0'))),'证明每个对象同时满足两个条件。','两个谓词谈论的是同一个对象。','对任取对象分别代入两条全称规则，再合并。'))
-level('06-inj','不会混淆的输入','单射','Injective f ≔ ∀ x y, f x = f y → x = y','单射只允许相同输入得到相同输出。检验这条性质时，讨论从两个看似相同的输出开始。','恒等函数的单射性由定义计算得到。一般函数即使每个输入都有唯一输出，也可能不是单射。',
- task('(A : Type)',[],'∀ x : A, ∀ y : A, id x = id y → x = y',b(b(b('0'))),'证明恒等函数是单射。','尝试展开恒等函数。','任取两个输入，再假设输出相等。该假设本身就是所需证据。',start=1))
-level('06-embed','可撤销的操作','左逆与单射','g ∘ f = id → Injective f','如果一种编码有可靠的解码办法，两个不同的原文就不能共享同一个编码。','一个左逆足以保证单射。这里只使用了两个输入处的还原等式。',
- task('(A B : Type) (f : A → B) (x y : A)',[('g','B → A'),('e','f x = f y'),('h','g (f x) = x'),('k','g (f y) = y')],'x = y',('trans',('symm',2),('trans',('congr',0,1),3)),'证明两个原始输入相等。','相等的编码经过解码后仍然相等。','用函数保等处理编码等式，再把两条还原关系串起来。'),optional=True)
+ task('(A : Type)',[('f','A → A')],'A → A',('twice',('twice',0)),'让输入连续经过同一个函数四次。','区分自映射和一次应用的结果。','用抽象引入输入再反复应用函数，也可以复用已证的封装。'))
+level('06-apply','提出一个问题','谓词应用','p a : Prop','把 p 理解成“这本书有插图”，a 是手里的书。把 a 交给 p，就得到“这本书有插图”这个命题。即使还没翻开书，也可以提出这个问题。','p a 的类型是 Prop。要断言它成立，还需要一份类型为 p a 的证明。',
+ task('(A : Type)',[('p','A → Prop'),('a','A')],'Prop',a(0,1),'把谓词应用到给定对象上，得到一个命题。','看看 p 接收什么类型的输入。','用一次函数应用，输出应为 p a : Prop。',other=('(D : Type)',[('u','D → Prop'),('d','D')],'Prop')))
+level('06-and','两个条件','构造合取命题','And P Q ≡ P ∧ Q','设 P 表示“有插图”，Q 表示“有索引”。要写出一条同时要求两者的筛选条件，只需把两个命题交给 And。','And 接收两个命题，产生一个命题。合并条件元件接收两份证明，产生一份证明。',
+ task('',[('P','Prop'),('Q','Prop'),('And','Prop → Prop → Prop')],'Prop',a(a(2,0),1),'用“并且”连接给定的两个命题。','And P 的类型是 Prop → Prop。它还在等什么？','用两次函数应用，先传入 P，再把 Q 交给得到的函数。'))
+level('06-at','筛选这本书','同一个对象','And (p a) (q a) ≡ p a ∧ q a','现在把两个条件都用在手里的书 a 上。p 和 q 各自接收一本书，And 接收的则是两个命题。','这条线路只检查给出的 a。把 a 换成一个局部输入，就能为任意一本书构造同样的条件。',
+ task('(A : Type)',[('p','A → Prop'),('q','A → Prop'),('a','A'),('And','Prop → Prop → Prop')],'Prop',a(a(3,a(0,2)),a(1,2)),'构造命题“这本书既有插图又有索引”。','从 a 引出两条线，分别得到 p a 和 q a。','把 p a 和 q a 分别接到 And 线路的两个空位。',other=('(D : Type)',[('u','D → Prop'),('v','D → Prop'),('d','D'),('And','Prop → Prop → Prop')],'Prop')))
+level('06-define','谓词工厂','定义谓词','Both p q x ≔ p x ∧ q x','上一关的筛选条件只针对一本书。现在用函数抽象引入任意一本书 x，把同样的线路封装成谓词 Both p q。','以后看到 Both p q x，就可以按定义把它展开为 p x ∧ q x。',
+ task('(A : Type)',[('p','A → Prop'),('q','A → Prop'),('And','Prop → Prop → Prop')],'A → Prop',b(a(a(2,a(0,'0')),a(1,'0'))),'定义一个谓词，要求输入的对象同时满足两个条件。','观察 And 的两个参数类型。','任取输入，分别取得两个命题，再依次交给 And。',other=('(D : Type)',[('u','D → Prop'),('v','D → Prop'),('And','Prop → Prop → Prop')],'D → Prop')))
+level('06-check','通过筛选','展开定义','Both p q a ≡ p a ∧ q a','已经确认书 a 有插图，也有索引。现在要用这两份证据证明它符合刚才定义的筛选条件。','把 Both 展开后，合取证明就能直接交给目标。展开定义不需要额外的接线。',
+ task('(A : Type) (p q : A → Prop) (a : A)',[('hp','p a'),('hq','q a')],'Both p q a',pair(0,1),'证明这本书满足两个筛选条件。','按定义，Both p q a 就是 p a ∧ q a。','这次给出的是两份证据，用「合并条件」把它们合起来。',other=('(D : Type) (u v : D → Prop) (d : D)',[('hp','u d'),('hq','v d')],'Both u v d')))
+level('06-pred','每一本都通过','逐点证明','∀ x : A, Both p q x','如果每本书都有插图，而且每本书都有索引，怎样证明每本书都符合筛选条件？先任取一本书，再回到上一关。','定义给出筛选规则，证明说明哪些对象符合它。这里两条全称规则都作用在同一个 x 上。',
+ task('(A : Type) (p q : A → Prop)',[('hp','∀ x : A, p x'),('hq','∀ x : A, q x')],'∀ x : A, Both p q x',b(pair(a(0,'0'),a(1,'0'))),'证明每本书都满足两个筛选条件。','任取 x，分别从两条全称规则得到 p x 和 q x 的证明。','用「合并条件」完成这个 x 的证明，再由函数抽象得到全称证明。',other=('(D : Type) (u v : D → Prop)',[('hp','∀ z : D, u z'),('hq','∀ z : D, v z')],'∀ z : D, Both u v z')))
 level('07-option','有与无','类型构造器','Option A ≔ none | some a','可能失败的计算需要一种表达缺失的方式。Option 接受类型 A，产生一个新类型。none 表示缺失，some 则保存一个 A 类型的值。','Option 作用于类型，Option.some 作用于数据。类型构造器和数据构造器工作在不同的层次。',
  task('(A : Type)',[('a','A'),('Option.some','A → Option A')],'Option A',a(1,0),'构造一个包含所给数据的可选值。','构造器的箭头左侧写着所需的数据类型。','把构造器当作函数应用到给出的项。'))
 level('07-bool','两种可能','数据构造器','Bool ≔ false | true','归纳类型由构造器规定可以出现哪些值。布尔类型只有两个构造器。命题的证明和布尔数据有不同的类型。','给出所有构造器的分支，就能完整定义一个函数。这是模式匹配的基本思想。',
- task('(A : Type)',[('a','A'),('b','A')],'Bool → A',('choose',0,1),'定义选择函数，使 choose a b false = a，choose a b true = b。','两个分支需要相同的结果类型。','将两个给定值用作布尔分支。还有别的合法构造。','choose'))
+ task('(A : Type)',[('a','A'),('b','A')],'Bool → A',('choose',0,1),'输入为假时返回 a，为真时返回 b。','两个分支需要相同的结果类型。','将两个给定值用作布尔分支。还有别的合法构造。','choose',other=('(D : Type)',[('a','D'),('b','D')],'Bool → D')))
 level('07-select','翻转开关','模式匹配','not false = true　·　not true = false','一张只有两行的真值表足以决定整个布尔函数。','同一份规则接受两种不同输入，第二次翻转又会回到起点。',
- task('',[('false','Bool'),('true','Bool')],'Bool → Bool',('choose',1,0),'定义取反函数，使 not false = true，not true = false。','先读清两个分支各自对应哪个构造器。','false 分支返回 true，true 分支返回 false。',other=('',[('false','Bool'),('true','Bool')],'Bool → Bool')))
+ task('',[('false','Bool'),('true','Bool')],'Bool → Bool',('choose',1,0),'定义一个把真和假互换的函数。','先读清两个分支各自对应哪个构造器。','false 分支返回 true，true 分支返回 false。',other=('',[('false','Bool'),('true','Bool')],'Bool → Bool')))
 level('07-rec','从零开始','自然数递归','rec a step 0 = a　·　rec a step (n + 1) = step n (rec a step n)','自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。','递归在这里由更小的前驱支撑。构造函数时无须列出无限个值。',
- task('(A : Type)',[('a','A'),('step','Nat → A → A')],'Nat → A',('recur',0,1),'定义递归函数，使 rec a step 0 = a，rec a step (n + 1) = step n (rec a step n)。','初值和递推规则的类型不同。','把初值与递推规则交给自然数递归。','recur'))
+ task('(A : Type)',[('a','A'),('step','Nat → A → A')],'Nat → A',('recur',0,1),'从给定的初值出发，每一步用步数和上一步的结果递推。','初值和递推规则的类型不同。','把初值与递推规则交给自然数递归。','recur'))
 level('07-iterate','重复任意次','迭代','iterate f a 0 = a　·　iterate f a (n + 1) = f (iterate f a n)','时钟每走一步就更新一次状态。经过多少步和当前处于什么状态是两类信息。','递归步骤可以忽略前驱编号，只更新状态。两层假设里学到的弱化在这里重新出现。',
- task('(A : Type)',[('a','A'),('f','A → A')],'Nat → A',('recur',0,b(b(a(1,'0')))),'从 a 开始，每步应用一次 f。要求 iterate f a 0 = a，iterate f a (n + 1) = f (iterate f a n)。','递推步骤额外收到一个步数。','在两层抽象中把状态交给更新函数，步数可以闲置。',start=1))
+ task('(A : Type)',[('a','A'),('f','A → A')],'Nat → A',('recur',0,b(b(a(1,'0')))),'从 a 出发，按输入的次数反复应用 f。','递推步骤额外收到一个步数。','在两层抽象中把状态交给更新函数，步数可以闲置。',start=1))
 level('07-induct','无限多份证据','归纳原理','P 0 → (∀ n, P n → P (n+1)) → ∀ n, P n','递归逐步构造数据，归纳逐步构造证据。证据所对应的命题会随着自然数改变。','归纳步骤只能使用前驱处的归纳假设。没有基础情形，递推关系可能永远没有起点。',
  task('(P : Nat → Prop)',[('step','∀ n : Nat, P n → P (Nat.succ n)'),('base','P 0')],'∀ n : Nat, P n',('induction',1,0),'证明所有自然数都满足给定谓词。','留意零和后继各需要什么。','基础情形在左，归纳步骤在右。','induction'))
 level('07-invariant','不变的性质','归纳不变量','P n → Q n → P (n+1)','有些不变量每次推进都需要额外的外部条件。例如每一步运算都必须满足安全约束。','辅助条件可以来自一个独立的全称命题。归纳假设只提供当下那一步的证据。',
@@ -154,7 +168,11 @@ level('09-member','属于','集合与谓词','x ∈ S ≡ S x','集合可以用�
  task(sets,[('a','A'),('ha','S a'),('sub','∀ x : A, S x → T x')],'T a',a(a(2,0),1),'证明给定对象属于第二个集合。','包含关系对所有对象都有效。','先代入对象，再给出成员证据。'))
 level('09-meet','共同的成员','交集与并集','(S ∩ T) x ≡ S x ∧ T x','把逻辑运算逐点用于成员条件，就得到了集合运算。属于并集表示至少满足一个条件。','把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。',
  task(sets,[],'∀ x : A, S x ∧ T x → S x ∨ T x',b(b(('inl',('left','0')))),'证明交集包含于并集。','任取对象以后，只剩关于两个命题的推理。','从合取中任选一侧，再引入析取。',start=1))
-level('09-map','找得到原像','满射与双射','∀ y, ∃ x, f x = y','每个输出都有原像的函数称为满射。兼具单射和满射的函数叫作双射。','恒等函数已经在第六章被证明是单射。现在它也有了满射证明。',
+level('06-inj','不会混淆的输入','单射','Injective f ≔ ∀ x y, f x = f y → x = y','单射只允许相同输入得到相同输出。检验这条性质时，讨论从两个看似相同的输出开始。','恒等函数的单射性由定义计算得到。一般函数即使每个输入都有唯一输出，也可能不是单射。',
+ task('(A : Type)',[],'∀ x : A, ∀ y : A, id x = id y → x = y',b(b(b('0'))),'证明恒等函数是单射。','尝试展开恒等函数。','任取两个输入，再假设输出相等。该假设本身就是所需证据。',start=1))
+level('06-embed','可撤销的操作','左逆与单射','g ∘ f = id → Injective f','如果一种编码有可靠的解码办法，两个不同的原文就不能共享同一个编码。','一个左逆足以保证单射。这里只使用了两个输入处的还原等式。',
+ task('(A B : Type) (f : A → B) (x y : A)',[('g','B → A'),('e','f x = f y'),('h','g (f x) = x'),('k','g (f y) = y')],'x = y',('trans',('symm',2),('trans',('congr',0,1),3)),'证明两个原始输入相等。','相等的编码经过解码后仍然相等。','用函数保等处理编码等式，再把两条还原关系串起来。'),optional=True)
+level('09-map','找得到原像','满射与双射','∀ y, ∃ x, f x = y','每个输出都有原像的函数称为满射。兼具单射和满射的函数叫作双射。','恒等函数既是单射，也是满射，因此是双射。',
  task('(A : Type)',[],'∀ y : A, ∃ x : A, id x = y',b(('witness','0',('refl','0'))),'证明恒等函数是满射。','计算恒等函数后，还需要怎样的输入？','把任取的输出作为见证，使用自反性。'))
 level('09-relation','相同的标签','等价关系','x ∼ y ≡ f x = f y','一批物品贴着不同标签。只比较标签就能把物品分成互不重叠的类。等价关系须满足自反性、对称性与传递性。','标签本身可以重复，相同标签也不要求原对象相等。每个类只由关联方式决定。',
  task('(A B : Type)',[('f','A → B'),('x','A')],'f x = f x',('refl',a(0,1)),'证明每个对象与自身相关。','这里比较的是标签。','对函数值构造自反性。'),
@@ -163,12 +181,12 @@ level('09-relation','相同的标签','等价关系','x ∼ y ≡ f x = f y','�
 rel='(A B : Type) (R : A → A → Prop) (f : A → B)'
 level('09-quot','换一个代表','商类型与良定义','R x y → f x = f y','商类型把相关对象视为同一个类。给类指定一个值时，随手挑选哪个代表都必须得到同样的答案。画布用 R x y 表示两者相关。','相容性证明说明可以忽略代表的差别。Quot.lift 把原来的函数和相容性证明合成商类型上的函数。',
  task(rel,[('h','∀ x : A, ∀ y : A, R x y → f y = f x')],'∀ x : A, ∀ y : A, R x y → f x = f y',b(b(b(('symm',a(a(a(0,'2'),'1'),'0'))))),'证明相关的任意两个代表具有相同的标签。','已知的等式方向与所需方向相反。','依次代入两个对象和关系证据，再把等式反向。',start=2),
- task(rel,[('Quot.lift f','(∀ x : A, ∀ y : A, R x y → f x = f y) → Quot R → B'),('ok','∀ x : A, ∀ y : A, R x y → f x = f y')],'Quot R → B',a(0,1),'用 Quot.mk R x 表示 x 所在的类。定义 lift f，使 lift f (Quot.mk R x) = f x。','整份相容性证明也是一个项。','用函数应用把相容性证明交给提升规则。'))
+ task(rel,[('Quot.lift f','(∀ x : A, ∀ y : A, R x y → f x = f y) → Quot R → B'),('ok','∀ x : A, ∀ y : A, R x y → f x = f y')],'Quot R → B',a(0,1),'把映射推广到等价类，让每个类取其代表的映射值。','整份相容性证明也是一个项。','用函数应用把相容性证明交给提升规则。'))
 level('09-chain','看不见的中间人','等价类中的推理','x ∼ y → y ∼ z → x ∼ z','把先后两次更换代表的过程合在一起，有时会遇到方向相反的记录。','先传递再做函数保等，或者分别做函数保等再传递，两条路线都有效。',
  task('(A B C : Type) (f : A → B) (x y z : A)',[('k','B → C'),('h','f y = f x'),('l','f y = f z')],'k (f x) = k (f z)',('congr',0,('trans',('symm',1),2)),'证明更换代表后，标签的后续计算结果不变。','从共同标签出发比较两边。','反转第一式后串起两式，再用函数保等。'),optional=True)
 level('09-final','只看等价类','复合映射的良定义','R x y → k (f x) = k (f y)','有时我们希望忽略个体的差别，只研究它所在的类。后续的计算能否一直尊重这个约定？','从任取对象、临时假设到函数保等，你已经能证明一条规则适用于整类对象。下一系列将从零和后继出发，构建数与运算。',
  task(rel+' (C : Type)',[('k','B → C'),('h','∀ x : A, ∀ y : A, R x y → f x = f y')],'∀ x : A, ∀ y : A, R x y → k (f x) = k (f y)',b(b(b(('congr',0,a(a(a(1,'2'),'1'),'0'))))),'证明任意更换相关代表都不会改变复合映射的值。','先比较标签，再考虑作用在标签上的函数。','任取两个对象并假设它们相关。对已知规则依次应用这三个输入，再使用函数保等。',start=1))
-for key,spec in [('06-twice','twice'),('06-four','four'),('06-define','both'),('07-select','flip'),('07-rec','rec'),('07-iterate','iterate')]:
+for key,spec in [('06-twice','twice'),('06-four','four'),('06-apply','predicateAt'),('06-and','conjunction'),('06-at','bothAt'),('06-define','both'),('07-select','flip'),('07-rec','rec'),('07-iterate','iterate')]:
  d=read(key);d['tasks'][0]['behavior']=spec;save(key,d)
 d=read('08-equivalence');d['tasks'][0]['components']['disabled']=['em','dne'];save('08-equivalence',d)
 # Keep the arithmetic manifest when rebuilding only the first series.

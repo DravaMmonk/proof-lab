@@ -326,3 +326,44 @@ assert(negation.tasks.every(t=>oldNegation.taskDone.includes(taskKey(negation,t)
   const constant=puzzle(['subst'],{'p0.0':'s2','p0.1':'s3','t0.0':'p0'})
   assert(infer(constant,task).pass)
 }
+
+// A proposition of the right type can still describe the wrong condition.
+for(const [number,wrong] of [
+  ['6-4',puzzle([],{'t0.0':'s0'})],
+  ['6-5',puzzle(['app'],{'p0.0':'s0','p0.1':'s2','t0.0':'p0'})]
+]){
+  for(const c of atNumber(number).cases){
+    assert(assess(wrong,{...c,behavior:null}).pass)
+    assert.match(assess(wrong,c).first.msg,/构造的命题/)
+  }
+}
+for(const n of ['6-7','6-8']){
+  const board=reference(n)
+  for(const c of atNumber(n).cases){
+    const result=assess(board,c)
+    assert(result.pass)
+    assert.match(c.goals[0],/Both /)
+    assert.match(result.code,/def Both /)
+    const wrong=structuredClone(board)
+    const pair=board.nodes.find(node=>node.kind==='pair').id
+    wrong.links[pair+'.1']=wrong.links[pair+'.0']
+    assert(!assess(wrong,c).pass)
+  }
+}
+
+// Keep the intermediate function as a second output in the fare exercise.
+{
+  const t=atNumber('2-4').tasks[0],board=reference('2-4')
+  assert.deepEqual(targetCase('2-3').goals,['C'])
+  assert.deepEqual(targetCase('2-4').goals,['C','B → C'])
+  assert.equal(board.links['t1.0'],board.links['p1.0'])
+  const old=structuredClone(board)
+  delete old.links['t1.0']
+  for(const c of t.cases)assert(!assess(old,c).pass)
+  const slot={reference:true,board:old}
+  restoreBoard(slot,t)
+  assert.deepEqual(slot.board,board)
+  const mine={board:old}
+  restoreBoard(mine,t)
+  assert.deepEqual(mine.board,old)
+}

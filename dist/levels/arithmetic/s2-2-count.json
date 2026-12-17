@@ -12,7 +12,7 @@
   "title": "把步数加起来",
   "encyclopedia": {
     "title": "递归定义加法",
-    "formula": "Nat → Nat",
+    "formula": "add a n = a + n",
     "definition": "从位置 a 出发，每前进一步就取一次后继。走零步时仍在起点。 加法的两条计算规则是 a + 0 = a 和 a + (n + 1) = (a + n) + 1。"
   },
   "tasks": [
@@ -78,7 +78,7 @@
         "uid": 4,
         "pos": {}
       },
-      "objective": "从 a 开始向前走 n 步，定义加法函数，使 add a n = a + n。",
+      "objective": "从 a 开始，按输入的步数逐次加一。",
       "hints": [
         "增加一次输入，需要怎样改变上次的结果？",
         "递归初值是 a，递推收到索引和先前的结果。只给后者取后继。"
@@ -92,7 +92,7 @@
       "taskId": "1",
       "introHeading": "递归定义加法",
       "intro": "从位置 a 出发，每前进一步就取一次后继。走零步时仍在起点。",
-      "example": "Nat → Nat",
+      "example": "add a n = a + n",
       "outro": "加法的两条计算规则是 a + 0 = a 和 a + (n + 1) = (a + n) + 1。",
       "introFigure": {
         "items": [

@@ -23,7 +23,7 @@ function pathPanel(res,preview=false){
     '<div class="proof-statement"><div><b>目标</b><div>'+goals+'</div></div>'+
     (facts?'<div><b>已知</b><div class="proof-givens">'+facts+'</div></div>':'')+'</div>'+
     '<ol class="proof-steps">'+rows+'</ol>'+
-    (res.ir.behavior?'<p class="behavior-ok">构造的函数也通过了计算检查。</p>':'')+
+    (res.ir.behavior?'<p class="behavior-ok">'+(res.ir.goals[0].statement==='Prop'?'构造的命题与目标一致。':'构造的函数也通过了计算检查。')+'</p>':'')+
     (preview?'<details class="origin"><summary>Lean 预览'+icon('down',17)+'</summary>'+
       '<p class="sub">这是由你的接线生成的 Lean 代码。游戏已检查接线，Lean 离线核验仅覆盖内置参考答案。</p>'+
       '<pre tabindex="0">'+esc(formatLean(res.code))+'</pre>'+textBtn('copy','复制代码','copy')+'</details>':'')+'</div>'

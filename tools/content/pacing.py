@@ -68,14 +68,13 @@ def polish(read,save,t,circuit):
  # Exercise explicit intermediate goals without listing the required parts in order.
  hints={
  '01-05':('哪一种类型只在两条规则之间出现？','一个函数的结果也可以成为另一个函数的输入。'),
- '01-06':('A → B → C 读作 A → (B → C)。','第一次应用的结果仍然是一条规则。'),
  '02-03':('要交付的函数应接受什么类型的值？','在函数内部，暂时把这个输入当作手中的已知项。'),
  '02-05':('如果前提成立，哪一条规则就有了用武之地？','试着把前提当作函数的输入，把结论当作输出。'),
  '03-iff':('两个方向的起点分别是什么？','一个方向允许忽略重复的证据，另一个方向允许重复使用证据。'),
  '04-order':('同一类型的两个对象也可能有不同的作用。','对照谓词中的变量，分清哪一个对象先被给出。'),
  '05-symm':('从一个两端相同的等式出发，目标只差几处？','选中代换元件后，可以指定相同符号中哪些位置发生改变。'),
  '05-congr':('两个表达式外层的函数相同。差别在哪里？','一个等式中的输入值，也可以出现在较大的表达式里。'),
- '06-define':('目标是一个能产生新命题的函数。','And 接受的是两个命题。对于同一个对象，两条谓词各给出了什么？'),
+ '06-define':('和上一关相比，已知卡里少了 a。怎样得到任意输入 x？','用函数抽象引入 x，再把上一关的 a 换成 x，构造 And (p x) (q x)。'),
  '07-select':('一个函数的类型并没有规定每种输入得到的值。','判断这条规则是不是把两个布尔值原样送回了。'),
  '08-dne':('假设 P 不成立，这跟手中的哪条证据无法共存？','分类讨论的两路都需要交付 P，即使其中一路发生了矛盾。'),
  '09-final':('代表改变后，哪一个中间量保持不变？','后续函数能区分两个相等的输入吗？'),
@@ -91,11 +90,6 @@ def polish(read,save,t,circuit):
  d['tasks'][0]['intro']='Q.Root n 表示存在自然数 a，使 n > 0 且 a² = 2n²。一个分母能否代表解，与它是不是最小的解，是两个不同的问题。'
  d['tasks'][1]['intro']='若 a = 2k，代入 a² = 2n² 后可得 n² = 2k²。这里的约分与比较引理还保证 0 < k < n。它适用于任意候选分母，但需要平方奇偶律成立。'
  d['encyclopedia']['definition']=d['tasks'][0]['intro']+d['tasks'][1]['intro']
- save(d['id'],d)
- # Refer to names rather than card positions, which are movable on the board.
- d=read('07-bool');q=d['tasks'][0]
- for c in q['additionalCases']:
-  for v,name in zip(c['inputs'],['a','b']):v['term']=name
  save(d['id'],d)
  # Intro illustrations should give a familiar example, not repeat the target.
  illustrations={

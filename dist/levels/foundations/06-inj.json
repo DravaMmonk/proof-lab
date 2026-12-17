@@ -6,8 +6,8 @@
     "title": "数学基础"
   },
   "chapter": {
-    "id": 6,
-    "title": "定义与定理"
+    "id": 9,
+    "title": "基础集合与关系"
   },
   "title": "不会混淆的输入",
   "encyclopedia": {
@@ -100,7 +100,7 @@
           {
             "icon": "type",
             "label": "单射",
-            "description": "定义与定理"
+            "description": "基础集合与关系"
           }
         ],
         "links": [],
@@ -109,7 +109,7 @@
     }
   ],
   "requires": [
-    "06-pred"
+    "09-meet"
   ],
   "teaches": []
 }

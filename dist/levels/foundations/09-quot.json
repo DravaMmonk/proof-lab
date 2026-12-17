@@ -337,7 +337,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "用 Quot.mk R x 表示 x 所在的类。定义 lift f，使 lift f (Quot.mk R x) = f x。",
+      "objective": "把映射推广到等价类，让每个类取其代表的映射值。",
       "hints": [
         "整份相容性证明也是一个项。",
         "用函数应用把相容性证明交给提升规则。"
@@ -350,7 +350,7 @@
       "taskId": "2",
       "introHeading": "商类型与良定义",
       "intro": "",
-      "example": "R x y → f x = f y",
+      "example": "lift f (Quot.mk R x) = f x",
       "outro": "相容性证明说明可以忽略代表的差别。Quot.lift 把原来的函数和相容性证明合成商类型上的函数。",
       "introFigure": {
         "items": [
@@ -361,7 +361,7 @@
           }
         ],
         "links": [],
-        "caption": "R x y → f x = f y"
+        "caption": "lift f (Quot.mk R x) = f x"
       }
     }
   ],

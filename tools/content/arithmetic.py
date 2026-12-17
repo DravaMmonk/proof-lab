@@ -27,6 +27,8 @@ def L(key,title,concept,intro,end,*tasks,opt=False,req=None):
  c=int(key[0]);k='s2-'+key
  for i,q in enumerate(tasks):
   q.update(taskId=str(i+1),introHeading=concept,intro=intro if i==0 else '',example=q['outputs'][0]['type'],outro=end if i==len(tasks)-1 else '',introFigure=dict(items=[dict(icon='type',label=concept,description=names[c])],links=[],caption=q['outputs'][0]['type']))
+  if key=='2-count':q['example']='add a n = a + n'
+  if key=='6-fix' and i==0:q['introFigure']['caption']=q['example']='bits 0 = 0　·　n > 0 时，bits n = bits (n / 2) + 1'
  d=dict(version=2,id=k,series=dict(id=2,title='算术'),chapter=dict(id=c,title=names[c]),title=title,encyclopedia=dict(title=concept,formula=tasks[-1]['example'],definition=intro+' '+end),tasks=tasks,requires=[req or prev],teaches=[])
  if opt:d['optional']=True
  else:prev=k
@@ -48,7 +50,7 @@ L('1-all','永远不落后','归纳不变量','两台计数器同步推进。一
  t('(P Q : Nat → Prop)',[('base','P 0'),('first','∀ n : Nat, P n → Q n'),('last','∀ n : Nat, Q n → P (Nat.succ n)')],'∀ n : Nat, P n',('induction',0,b(b(a(a(2,'1'),a(a(1,'1'),'0'))))),'证明 P 在每个自然数上成立。','中间性质 Q 出现在哪两条规则里？','归纳步骤有一个自然数和一份当前证据。',start=1))
 L('1-gap','跳两格','二步归纳','每次走两格会把数轴分成奇偶两条路线。相邻两格合成的状态可以每次前进一步。','改变归纳命题，往往能把特别的步长化成普通归纳。',
  t('(P : Nat → Prop) (n : Nat)',[('h','P n ∧ P (Nat.succ n)'),('jump','P n → P (Nat.succ (Nat.succ n))')],'P (Nat.succ n) ∧ P (Nat.succ (Nat.succ n))',pair(right(0),a(1,left(0))),'证明相邻两格的性质能向前移动一格。','相邻窗口有一格重叠。','新窗口的末项来自旧窗口的首项。'),opt=True)
-add=t('',[('a','Nat')],'Nat → Nat',('recur',0,b(b(S('0')))),'从 a 开始向前走 n 步，定义加法函数，使 add a n = a + n。','增加一次输入，需要怎样改变上次的结果？','递归初值是 a，递推收到索引和先前的结果。只给后者取后继。')
+add=t('',[('a','Nat')],'Nat → Nat',('recur',0,b(b(S('0')))),'从 a 开始，按输入的步数逐次加一。','增加一次输入，需要怎样改变上次的结果？','递归初值是 a，递推收到索引和先前的结果。只给后者取后继。')
 add['behavior']='addNat'
 add['outputs'][0]['term']='add a'
 L('2-count','把步数加起来','递归定义加法','从位置 a 出发，每前进一步就取一次后继。走零步时仍在起点。','加法的两条计算规则是 a + 0 = a 和 a + (n + 1) = (a + n) + 1。',add)
@@ -136,7 +138,7 @@ L('6-list','剥去表头','结构归纳','列表由空表和添加表头两种�
 L('6-half','折半之后','递归的终止性','计算正整数的二进制位数时，去掉最低位相当于整除二。递归每调用一次，都需要规模严格变小。','零除以二仍是零，不能继续递归。正数条件保证了停机边界。',
  t('(n : Nat)',[('Nat.div_lt_self','0 < n → 1 < 2 → n / 2 < n','整除递降'),('(by decide : 1 < 2)','1 < 2','二大于一')],'0 < n → n / 2 < n',b(call(0,'0',1)),'证明任意正数折半后严格变小。','对于零，这个判断不成立。','整除递降需要被除数和除数各自的条件。'))
 L('6-fix','二进制位数','良基递归','Q.Shrinks 表示正数折半后严格变小。Q.bitsBody 在零处返回零，在正数处读取折半后的位数并增加一。Q.run 只允许读取更小输入的结果。','Q.BitSpec 同时规定了零处的值与正数处的递推等式。良基性使这两条等式有了可靠的计算含义。',
- t('',[('q_s2_6_half_1_0_0','Q.Shrinks','已证终止条件'),('Q.bitsBody','Q.Shrinks → Q.Body','递归体'),('Q.run','Q.Body → Nat → Nat','良基递归')],'Nat → Nat',a(2,a(1,0)),'定义二进制位数函数 bits。规定 bits 0 = 0。对正整数 n，要求 bits n = bits (n / 2) + 1，其中 / 表示整除。','递归体对调用条件有什么要求？','把终止证据交给递归体，再封闭递归调用。'),
+ t('',[('q_s2_6_half_1_0_0','Q.Shrinks','已证终止条件'),('Q.bitsBody','Q.Shrinks → Q.Body','递归体'),('Q.run','Q.Body → Nat → Nat','良基递归')],'Nat → Nat',a(2,a(1,0)),'计算二进制位数。零计为零位，正数每折半取整一次就计一位。','递归体对调用条件有什么要求？','把终止证据交给递归体，再封闭递归调用。'),
  t('',[('q_s2_6_fix_1_0_0','Nat → Nat','位数函数'),('Q.bitsOK','Q.Shrinks → Q.BitSpec q_s2_6_fix_1_0_0','递归方程'),('q_s2_6_half_1_0_0','Q.Shrinks','已证终止条件')],'∃ f : Nat → Nat, Q.BitSpec f',('witness',0,a(1,2)),'证明存在符合两条递归方程的函数。','函数本身也能充当存在见证。','函数与规格证明必须针对同一个对象。'))
 L('6-parity','平方的奇偶','平方模二','自然数除以二的余数只有零和一。两者平方之后，余数都不改变。Q.mod2 表示取这个余数。','若一个平方是偶数，它的底数也必定是偶数。这是无穷递降中的关键一步。',
  t(N,[('h','a * a = 2 * (b * b)'),('Q.mod2','Nat → Nat','模二'),('Q.modTwo a','Q.mod2 (a * a) = a % 2','平方余数'),('Q.evenDouble b','Q.mod2 (2 * (b * b)) = 0','偶数余数')],'a % 2 = 0',tr(sym(2),tr(('congr',1,0),3)),'证明给定方程中的 a 是偶数。','把原方程放到只有两种余数的世界里。','选取同一个取余函数作用于等式两侧。'))

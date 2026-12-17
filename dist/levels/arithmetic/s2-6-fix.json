@@ -82,7 +82,7 @@
         "uid": 2,
         "pos": {}
       },
-      "objective": "定义二进制位数函数 bits。规定 bits 0 = 0。对正整数 n，要求 bits n = bits (n / 2) + 1，其中 / 表示整除。",
+      "objective": "计算二进制位数。零计为零位，正数每折半取整一次就计一位。",
       "hints": [
         "递归体对调用条件有什么要求？",
         "把终止证据交给递归体，再封闭递归调用。"
@@ -95,7 +95,7 @@
       "taskId": "1",
       "introHeading": "良基递归",
       "intro": "Q.Shrinks 表示正数折半后严格变小。Q.bitsBody 在零处返回零，在正数处读取折半后的位数并增加一。Q.run 只允许读取更小输入的结果。",
-      "example": "Nat → Nat",
+      "example": "bits 0 = 0　·　n > 0 时，bits n = bits (n / 2) + 1",
       "outro": "",
       "introFigure": {
         "items": [
@@ -106,7 +106,7 @@
           }
         ],
         "links": [],
-        "caption": "Nat → Nat"
+        "caption": "bits 0 = 0　·　n > 0 时，bits n = bits (n / 2) + 1"
       },
       "behavior": "bits"
     },

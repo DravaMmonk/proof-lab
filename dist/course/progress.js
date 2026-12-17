@@ -47,11 +47,17 @@ export function recordTask(state,level,index,task,board,personalName){
   if(!state.done.includes(index)&&level.tasks.every(t=>solved(state,level,t)))state.done.push(index)
 }
 export const hasGrant=(state,level)=>state.developer&&(state.open||state.grants.includes(level.id))
+// A completed general construction covers its new practice steps for access
+// only. The steps stay playable and unmarked until actually solved.
+const practiceFor=new Map([
+  ['06-apply','06-define'],['06-and','06-define'],['06-at','06-define'],['06-check','06-pred']
+])
 // Stable IDs preserve old completions. Newly inserted prerequisites must still
 // be discharged before an old save can use the corresponding theorem.
 export function canEnter(state,lessons,i){
   const l=lessons[i]
-  return !!l&&(hasGrant(state,l)||l.ancestors.every(j=>state.done.includes(j)))
+  return !!l&&(hasGrant(state,l)||l.ancestors.every(j=>state.done.includes(j)||
+    (practiceFor.has(lessons[j].id)&&state.taskDone?.includes(practiceFor.get(lessons[j].id)))))
 }
 export function nextMain(state,lessons,after=-1){
   const ready=(l,i)=>!l.optional&&!state.done.includes(i)&&canEnter(state,lessons,i)
@@ -171,6 +177,7 @@ export function migrateCircuit(board,lesson){
 
 // Upgrade only untouched developer examples that still contain retired inputs.
 const retiredExamples={
+  '01-06@1':{"nodes":[{"kind":"app","id":"p0"},{"kind":"app","id":"p1"}],"links":{"p0.0":"s0","p0.1":"s2","p1.0":"p0","p1.1":"s1","t0.0":"p1"},"uid":2,"pos":{}},
   's2-6-shrink@1':{"nodes":[{"id":"p0","kind":"app"}],"links":{"p0.0":"s1","p0.1":"s0","t0.0":"p0"},"uid":1,"pos":{}},
   's2-4-times@1':{"nodes":[{"id":"p0","kind":"trans"},{"id":"p1","kind":"symm"}],"links":{"p0.0":"s1","p1.0":"s0","p0.1":"p1","t0.0":"p0"},"uid":2,"pos":{}},
   's2-4-difference@2':{"nodes":[{"id":"p0","kind":"symm"},{"id":"p1","kind":"trans"}],"links":{"p1.0":"s0","p1.1":"s1","p0.0":"p1","t0.0":"p0"},"uid":2,"pos":{}},

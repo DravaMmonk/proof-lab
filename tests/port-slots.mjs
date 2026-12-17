@@ -234,3 +234,8 @@ assert.equal(partialChain[0][0],partialChain[1][2])
 assert.equal(partialChain[1][0],'f (f ○1) : A')
 const waiting=chain(['app','refl'],{'p0.0':'s2','p1.0':'p0'},anyItem)
 assert.deepEqual(waiting[1],['f ○1 = f ○1','f ○1 : B'])
+
+// The two applications left from the conjunction exercise await different propositions.
+const practice=lessons.find(l=>l.id==='06-at').tasks[0]
+assert.deepEqual(faces(practice.cases[0],practice.start),['And ○1 ○2 : Prop','And ○1 : Prop → Prop','○2 : Prop'])
+assert.equal(faces(practice.cases[0],practice.start,'p1')[2],'○1 : Prop')

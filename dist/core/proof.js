@@ -32,6 +32,9 @@ export function negationArrow(text){
 function parse(s){
   s=strip(s)
   if(/^id [a-z]\w*$/.test(s))return parse(s.slice(3))
+  // Unfold the course definition after entering the enclosing binder.
+  const both=s.match(/^Both (\w+) (\w+) (\w+)$/)
+  if(both)return join('∧',parse(both[1]+' '+both[3]),parse(both[2]+' '+both[3]))
   if(/^[∀∃]/.test(s)){
     const [,op,name,dom,body]=s.match(/^([∀∃]) (\S+) : (.*?), (.+)$/)
     return {op,name,dom:parse(dom),body:parse(body)}
@@ -185,7 +188,9 @@ function satisfies(task,root){
         if(v.type==='Q.Shrinks')return 'decreases'
         throw Error()
       }
-      if(task.behavior==='both')return v.term==='And'?p=>q=>['and',p,q]:x=>symbol(id,x)
+      if(v.term==='And')return p=>q=>['and',p,q]
+      if(v.type.endsWith(' → Prop'))return x=>symbol(id,x)
+      if(v.type==='Prop'||task.behavior==='predicateAt'||task.behavior==='bothAt')return id
       if(task.behavior==='branches')return id
       if(v.type==='Bool')return v.term==='true'
       if(v.type.startsWith('Nat →'))return n=>x=>['step',n,x]
@@ -205,6 +210,9 @@ function satisfies(task,root){
   try{
     const f=run(root,{})
     const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+    if(task.behavior==='predicateAt')return same(f,['s0','s1'])
+    if(task.behavior==='conjunction')return same(f,['and','s0','s1'])
+    if(task.behavior==='bothAt')return same(f,['and',['s0','s2'],['s1','s2']])
     if(task.behavior==='both'){
       const result=f('x')
       return same(result,['and',['s0','x'],['s1','x']])||same(result,['and',['s1','x'],['s0','x']])
@@ -771,7 +779,7 @@ function solve(task,conflictsOnly){
     if(a.scope.size)return {goal,...a,...bad('局部变量 '+[...a.scope].map(k=>values[k].term).join('、')+' 超出了作用域。',id)}
     if(errors[id])return {goal,...a,...errors[id]}
     if(unresolved(src))return {goal,...a,...bad('证明中仍有无法确定的类型。',id,true)}
-    if(task.behavior&&!satisfies(task,src))return {goal,...a,...bad('类型正确，但函数的计算结果不符合任务要求。',id)}
+    if(task.behavior&&!satisfies(task,src))return {goal,...a,...bad(goal==='Prop'?'类型正确，但构造的命题与目标不同。':'类型正确，但函数的计算结果不符合任务要求。',id)}
     return {goal,...a,pass:true}
   })
   const ir=annotate(task,values,defs,goals,results)

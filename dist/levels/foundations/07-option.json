@@ -121,7 +121,7 @@
     }
   ],
   "requires": [
-    "06-inj"
+    "06-pred"
   ],
   "teaches": []
 }
