@@ -1,0 +1,105 @@
+import {clamp,slotFormula} from './dom.js'
+import {workspace} from '../board/workspace.js'
+
+// Outside the chapter fade mask, but inside the active modal when viewing the map.
+const tooltip=document.createElement('span')
+tooltip.className='icon-tooltip'
+tooltip.setAttribute('role','tooltip')
+const rows=[]
+let tipTarget,tipTimer
+function tooltipTarget(target){
+  const formula=target.closest?.('[data-type-tip]')
+  if(formula)return formula
+  const mark=target.closest?.('.task-marks [data-mark],.course-switch .brief-id')
+  if(mark)return mark
+  const button=target.closest?.('#game button[data-do][aria-label]:not([data-piece])')
+  if(!button||button.closest('dialog'))return
+  if(button.closest('.play-stops,.task-switcher')||!button.innerText.trim())return button
+}
+function hideTooltip(){
+  clearTimeout(tipTimer)
+  tooltip.remove()
+  for(const row of rows.splice(0))row.remove()
+  tipTarget=null
+}
+function showCardTypes(card){
+  hideTooltip()
+  tipTarget=card
+  const rect=card.getBoundingClientRect()
+  function makeRow(selector){
+    const labels=card.querySelectorAll(selector)
+    if(!labels.length)return
+    const row=document.createElement('div')
+    row.className='type-row'
+    for(const label of labels){
+      const tip=document.createElement('span')
+      tip.className='icon-tooltip type-tip'
+      tip.innerHTML=slotFormula(label.dataset.typeTip)
+      row.append(tip)
+    }
+    document.body.append(row)
+    rows.push(row)
+    row.style.left=clamp(rect.left+(rect.width-row.offsetWidth)/2,8,innerWidth-row.offsetWidth-8)+'px'
+    return row
+  }
+  const inputs=makeRow('.premise b[data-type-tip],.is-sink .terminal-text')
+  const output=makeRow('.readout[data-type-tip],.is-source .terminal-text[data-type-tip]')
+  const above=rect.top-16-(inputs?.offsetHeight||0),below=rect.bottom+16
+  let top=above
+  if(inputs&&above<8)top=below
+  else if(output&&below+output.offsetHeight>innerHeight-8)top=above-output.offsetHeight-6
+  const stacked=top!==above
+  if(stacked)top=clamp(top,8,innerHeight-14-(inputs?.offsetHeight||0)-(output?.offsetHeight||0))
+  if(inputs)inputs.style.top=top+'px'
+  if(output)output.style.top=(stacked?top+(inputs?inputs.offsetHeight+6:0):below)+'px'
+}
+function showTooltip(el){
+  hideTooltip()
+  if(!el.isConnected||!el.getClientRects().length)return
+  const button=el.closest('button')||el
+  const name=button.getAttribute('aria-label')
+  // The button keeps its accessible name without a second browser tooltip.
+  button.removeAttribute('title')
+  tipTarget=el
+  const showTask=el.dataset.mark&&(el.parentElement.childElementCount>1||!el.classList.contains('done'))
+  const detail=showTask?el.dataset.mark:button.dataset.objective
+  if(el.dataset.typeTip)tooltip.innerHTML=slotFormula(el.dataset.typeTip)
+  else tooltip.textContent=detail?name+' · '+detail:name
+  tooltip.classList.toggle('type-tip',!!el.dataset.typeTip)
+  const rect=el.getBoundingClientRect()
+  const host=el.closest('dialog')||document.body
+  host.append(tooltip)
+  const w=tooltip.offsetWidth,h=tooltip.offsetHeight
+  tooltip.style.left=clamp(rect.left+(rect.width-w)/2,8,innerWidth-w-8)+'px'
+  tooltip.style.top=clamp(rect.top>=h+20?rect.top-h-12:rect.bottom+12,8,innerHeight-h-8)+'px'
+}
+document.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse'||e.buttons||workspace.gesture)return
+  const el=tooltipTarget(e.target)
+  if(!el||el.contains(e.relatedTarget))return
+  hideTooltip()
+  tipTarget=el
+  tipTimer=setTimeout(()=>showTooltip(el),220)
+})
+document.addEventListener('pointerout',e=>{
+  if(tipTarget?.dataset.negation&&tipTarget.dataset.port===workspace.port)return
+  if(e.pointerType==='mouse'&&tipTarget?.contains(e.target)&&!tipTarget.contains(e.relatedTarget))hideTooltip()
+})
+document.addEventListener('focusin',e=>{
+  const el=tooltipTarget(e.target)
+  if(el&&el.matches(':focus-visible'))showTooltip(el)
+})
+document.addEventListener('focusout',e=>{if(e.target===tipTarget)hideTooltip()})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&tipTarget){
+    if(tooltip.isConnected&&!tipTarget.dataset.negation){e.preventDefault();e.stopImmediatePropagation()}
+    hideTooltip()
+  }
+})
+for(const event of ['scroll','resize','blur','pointercancel','close'])window.addEventListener(event,hideTooltip,true)
+
+window.addEventListener('pointerup',e=>{
+  if(rows.length||e.pointerType!=='mouse'&&tooltip.isConnected)tipTimer=setTimeout(hideTooltip,1600)
+},true)
+
+export {tooltipTarget,hideTooltip,showTooltip,showCardTypes}

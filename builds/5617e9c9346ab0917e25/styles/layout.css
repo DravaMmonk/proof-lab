@@ -1,0 +1,345 @@
+@media(max-width:1250px){
+ .game .play-header .play-stops{gap:11px}
+}
+@media(max-height:740px){
+ .how{margin-top:15px;padding-top:12px}
+ .judgment,.formula{margin-top:8px;padding:10px 6px}
+ .brief-text p{margin-bottom:10px}
+}
+/* The sidebar and canvas occupy separate columns throughout a level. */
+.game .level.play-desk {
+  --bottom-inset: 16px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: clamp(300px, 24vw, 368px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.play-desk #sidebar {
+  grid-area: 1 / 1;
+  margin: 14px 0 var(--bottom-inset) 14px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--edge);
+  border-radius: 16px;
+  box-shadow: var(--float-shadow);
+  background: var(--play-panel);
+  --gutter: clamp(14px, 1.25vw, 22px);
+}
+.play-desk > .stage-pane { grid-area: 1 / 2; }
+.play-phone #sidebar { display: contents; }
+/* The task and type list scroll independently on short screens. */
+.play-desk .play-mission {
+  flex: none;
+  max-height: 56%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.play-desk .mission-copy {
+  padding: var(--gutter);
+  overflow-wrap: anywhere;
+}
+.play-desk .brief-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: 13px;
+}
+.play-desk .play-mission :is(.formula,.judgment) {
+  margin-top: 13px;
+  padding: 12px 8px;
+}
+.play-desk .brief-head h1 {
+  font: 850 clamp(1.28rem, 1.65vw, 1.6rem) / 1.32 var(--play-font);
+}
+.play-desk .brief-head.long-title h1 { font-size: clamp(1.07rem, 1.42vw, 1.42rem); }
+.play-desk .sidebar-heading {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 7px;
+  min-height: 36px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.play-phone #sidebar-art { display: none; }
+.play-desk #sidebar-art {
+  margin-top: auto;
+  position: relative;
+  flex: none;
+  height: clamp(58px, 10dvh, 94px);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 38%);
+}
+.play-desk .mission-landscape {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  min-width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: clamp(65px, 5.2vw, 80px);
+}
+@media (max-height: 740px) {
+  .play-desk .mission-copy { padding-block: 12px; }
+  .play-desk .brief-head { margin-bottom: 8px; }
+  .play-desk .play-mission :is(.formula,.judgment) { padding-block: 8px; margin-top: 9px; }
+}
+.play-desk #tools {
+  position: absolute;
+  inset: 14px 16px auto;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+.play-desk #tools > * { pointer-events: auto; }
+.play-desk .board-corner, .play-desk .board-zoom { flex: none; }
+.play-desk .board-zoom, .play-desk .slots-toggle { position: static; }
+.play-desk .play-shelf:empty { display: none; }
+.game .play-desk .play-shelf:not(:empty) {
+  position: absolute;
+  top: var(--tray-y, 0px);
+  left: var(--tray-x, 16px);
+  z-index: 6;
+  width: max-content;
+  max-width: var(--tray-limit, calc(100% - 188px));
+  padding: 22px 8px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: var(--edge);
+  background: var(--play-panel);
+  border-radius: 16px;
+  box-shadow: var(--float-shadow);
+}
+.play-desk .tray-handle {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 23px;
+  width: 100%;
+  border-radius: 16px 16px 0 0;
+  outline-offset: -3px;
+  touch-action: none;
+  cursor: grab;
+}
+.play-desk .tray-handle::before {
+  content: "";
+  width: 48px;
+  height: 5px;
+  border-radius: 6px;
+  background: currentColor;
+  opacity: .36;
+}
+.play-desk .tray-handle:is(:hover, :focus-visible, :active)::before { opacity: .8; }
+.game .play-desk .play-shelf.dragging {
+  z-index: 9;
+  box-shadow: 0 6px 0 var(--play-hair), 0 12px 22px rgb(18 40 59 / .15);
+}
+.play-desk .play-shelf.dragging .tray-handle { cursor: grabbing; }
+.play-desk .play-shelf .palette:empty { display: none; }
+.play-desk .play-shelf .palette {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px 3px 5px;
+  gap: 8px;
+  scrollbar-width: thin;
+}
+.play-desk .play-shelf .catalog-slot {
+  width: auto;
+  min-height: 46px;
+  padding-inline: 10px;
+  font-weight: 700;
+}
+.game .play-desk .play-shelf.compact-parts .palette button[data-assembly-part=tray] {
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 7px 5px;
+}
+.play-desk .play-shelf.compact-parts .assembly-label { font-size: 14px; }
+@container canvas (max-width: 990px) {
+  .play-desk .slots-toggle span { max-width: 80px; }
+  .play-desk .play-shelf .palette { gap: 6px; }
+  .game .play-desk .play-shelf .palette button[data-assembly-part=tray] { padding-inline: 7px; }
+}
+.game .play-desk .play-shelf.drop { background: color-mix(in srgb, var(--fail) 23%, var(--play-panel)); }
+
+.game .play-desk > .play-console {
+  position: absolute;
+  right: 16px;
+  bottom: var(--bottom-inset);
+  z-index: 7;
+  border: 0;
+  background: none;
+}
+:root .game .play-desk .play-dock.wb-rail { background: none; border: 0; }
+.task-controls{display:flex;align-items:stretch;flex:none}
+.play-desk .play-dock .run-go{
+  min-width:clamp(132px,10vw,164px);min-height:clamp(46px,6dvh,56px);
+  padding:0 16px 3px;font-size:clamp(.95rem,1.1vw,1.08rem)
+}
+.play-desk .run-go svg{width:1.4em;height:1.4em}
+.play-desk #message:not(:empty) { bottom: var(--action-bottom, 78px); }
+
+/* Portrait workbench. Narrower landscape windows are covered by the size notice. */
+@media(max-width:1132px){
+ .game{--header-inset:env(safe-area-inset-top,0px);grid-template-rows:calc(54px + var(--header-inset)) minmax(0,1fr)}
+ .game .play-header{padding:var(--header-inset) 8px 0!important;gap:3px!important;border-bottom:0!important}
+ .game .play-header .course-switch{padding:0 2px;gap:5px;flex:0 1 auto;overflow:hidden}
+ .game .play-header .course-switch strong{max-width:none;font-size:1.07rem;letter-spacing:0}
+ .game .play-header .course-seal{width:32px;height:36px}
+ .head-tools{gap:0;flex:none}
+ .head-tools .sep,.headbtn span{display:none}
+ .headbtn{min-width:clamp(40px,10vw,46px);height:44px;padding:0}
+ .brief-id{font-size:.85rem;min-width:0;padding:6px 7px}
+ .play-phone{position:relative;min-width:0;min-height:0;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+ .play-phone .play-mission{position:absolute;inset:10px 10px auto;max-width:720px;margin-inline:auto;z-index:7;background:var(--play-paper);display:flex;min-height:0;max-height:min(25dvh,190px);overflow:hidden;border:var(--edge);border-radius:16px;box-shadow:var(--float-shadow)}
+ .play-phone .mission-copy{flex:1;min-width:0;padding:3px 12px 10px 15px;overflow:auto}
+ .play-phone .brief-head{display:none}
+ .play-phone .judgment,.play-phone .how,.play-phone .formula{display:none}
+ .play-phone .brief-text p{font-size:.96rem;line-height:1.54;margin:0}
+ .play-phone .brief-text .objective{font-size:1rem;margin-bottom:4px}
+ .play-phone .stage-pane{position:absolute;inset:0}
+ .play-phone #tools{position:absolute;inset:calc(10px + var(--task-height,0px)) 10px auto;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+ .play-phone .board-zoom,.play-phone .slots-toggle{pointer-events:auto;position:static;min-height:44px}
+ .board-zoom{gap:0;padding:0 2px;flex:none}
+ .board-zoom button{width:clamp(40px,10.3vw,44px);height:44px}
+ .board-zoom .sep{margin:0}
+ .play-phone .board-corner{min-width:0}
+ .slots-toggle{max-width:100%;padding:0 8px;gap:4px}
+ .slots-toggle span{max-width:30vw;font-size:.88rem}
+ .game .play-phone .play-shelf{display:none;background:var(--play-panel);border-top:var(--edge)}
+ .game .play-phone .play-shelf.open{display:flex;padding:4px 9px 2px}
+ .game .play-phone .play-console{position:relative;z-index:8;border:0;background:none;pointer-events:none;flex-direction:column}
+ :root .game .play-phone .play-dock.wb-rail{background:none;border:0;box-shadow:none}
+ .play-phone .wb-rail button{pointer-events:auto}
+ .game .play-phone .play-shelf{
+   position:relative;flex:none;width:calc(100% - 20px);max-width:720px;margin-inline:auto;
+   z-index:7;border:var(--edge);border-radius:16px;box-shadow:var(--float-shadow);overflow:hidden
+ }
+ .play-phone .play-mission .mission-copy{padding:10px 14px}
+
+ .play-phone #message:not(:empty){bottom:var(--action-bottom,74px);z-index:9}
+ .play-phone .play-shelf .palette{overflow-x:auto;overscroll-behavior-x:contain}
+ .play-phone .preface-link{min-height:40px}
+ .play-phone .play-shelf .palette{min-width:0}
+ .game .play-phone .play-shelf .catalog-slot{
+   flex:none;flex-direction:column;gap:3px;margin:0;width:clamp(76px,19vw,100px);
+   font-size:clamp(.875rem,2.4vw,1rem);font-weight:700
+ }
+
+ /* Match the tray's stacked controls and reserve the right edge for submission. */
+ .play-phone .wb-rail{
+   --key-gap:clamp(7px,2vw,14px);
+   --key-height:clamp(54px,7.5dvh,68px);
+   width:min(100%,744px);margin-inline:auto;gap:var(--key-gap);
+   padding:0 clamp(10px,2.5vw,12px) calc(clamp(10px,1.6dvh,16px) + env(safe-area-inset-bottom))
+ }
+ .play-phone .task-controls{margin-left:auto}
+ :root .game .play-phone .wb-rail :is(.mobile-key,.run-go){
+   width:min(calc((100% - 3 * var(--key-gap)) / 4),clamp(80px,21vw,108px));
+   min-height:var(--key-height);flex-direction:column;gap:clamp(2px,.4dvh,4px);
+   padding:4px 4px 7px;white-space:nowrap;font:800 clamp(.875rem,2.4vw,1rem)/1.15 var(--play-font)
+ }
+ :root .game .play-phone .wb-rail .run-go{width:clamp(90px,24vw,124px)}
+ .play-phone .mobile-key{
+   border:var(--edge);border-radius:var(--play-curve);background:var(--play-panel);
+   box-shadow:var(--play-shadow),inset 0 -4px var(--play-hair);touch-action:manipulation
+ }
+ .play-phone .mobile-key[aria-pressed=true]{
+   background:var(--play-gold);color:var(--play-on-gold);
+   box-shadow:var(--play-shadow),inset 0 -4px color-mix(in srgb,currentColor 18%,transparent)
+ }
+ .play-phone .wb-rail button svg{width:clamp(21px,3dvh,27px);height:clamp(21px,3dvh,27px)}
+ .play-phone .mobile-key:active{transform:translateY(2px);box-shadow:inset 0 2px #0002}
+ .game .play-phone .kit-board .node[data-io]{padding:12px 6px;gap:2px;min-height:62px;min-width:82px;width:max-content;max-width:min(calc((100vw - 24px) / var(--num) - 8px),200px);flex-direction:column;border-radius:11px}
+ .game .play-phone .intro .node[data-io]{min-height:85px;width:clamp(90px,27vw,130px);padding:10px 4px;gap:2px}
+ .game .play-phone .intro .is-sink[data-io]{min-height:74px}
+ .play-phone .io-badge{font-size:.74rem;left:6px;padding:1px 6px;border-radius:5px;top:-10px}
+ .play-phone .is-sink .io-badge{bottom:-11px;top:auto;left:auto;right:5px}
+ .play-phone .picture{width:32px;height:32px}
+ .play-phone .intro .picture{width:37px;height:37px}
+ .play-phone .terminal-text{font-size:.93rem;display:block!important}
+ .play-phone .intro .terminal-text b{font-size:1.18rem}
+ .play-phone .terminal-text small{display:block;margin:1px 0 0;font-size:.83rem}
+ .play-phone .node .port,.play-phone .node.is-part .labels .port{top:0;left:var(--offset)}
+ .play-phone .node .port.out{top:100%}
+ .play-phone .node.is-part{width:140px;display:flex;flex-direction:column;gap:3px;padding:12px 4px 14px}
+ .play-phone .labels{order:-1;display:flex;width:100%;justify-content:space-around}
+ .play-phone .labels>span{padding:0;font-size:.79rem;min-height:16px}
+ .play-phone .node-head{font-size:.86rem;gap:4px}
+ .play-phone .part-art{width:22px;height:22px}
+ .play-phone .readout{margin:0;max-width:100%;font-size:.81rem;padding:2px 8px}
+ .play-phone .readout:empty{display:none}
+ .play-phone .choice{gap:0;justify-content:center;padding:0 2px;pointer-events:auto;width:max-content;max-width:100%;margin:auto;min-height:44px}
+ .play-phone .choice .sep{margin:0}
+ .play-phone .choice button{min-width:40px;height:44px}
+ .play-phone .choice>b,.play-phone .choice>span{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.node:not(.moving),.port:before,button{transition:box-shadow .13s,background-color .15s}.scene-flight{animation:float 4s infinite ease-in-out alternate}@keyframes float{to{translate:0 6px}}}
+.brief-text b{white-space:nowrap}
+@media (max-width:1150px){.brief-text b{white-space:normal}}
+.play-phone .brief-text .phone-tip{font-size:.9rem;font-weight:600;color:var(--play-link);margin-top:4px}
+.play-phone .brief-text b{white-space:nowrap}
+@media(min-width:1133px) and (max-width:1180px){
+ .game .play-header .play-stops{display:flex}
+}
+@media(min-width:1133px) and (max-height:670px){
+ .game{grid-template-rows:58px minmax(0,1fr)}
+}
+@media(max-width:465px){
+ .game .play-header .course-switch{gap:4px;padding-inline:0}
+ .game .play-header .course-switch strong{font-size:1rem}
+ .game .play-header .course-switch.long-title .course-seal{display:none}
+ .game .play-header .course-switch.long-title strong{white-space:normal;text-wrap:balance;line-height:1.25;text-align:left}
+}
+.node.tracing{outline:4px solid var(--play-gold);outline-offset:4px;z-index:3}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.play-desk .node[data-io]{width:max-content}
+.play-desk .node.is-sink .terminal-text{font-size:1.04rem;text-wrap:balance}
+/* Each desktop socket follows its own label, even when a formula wraps. */
+.play-desk .kit-board .node.is-part {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.play-desk .kit-board .labels { align-self: stretch; }
+.play-desk .kit-board .labels > span {
+  position: relative;
+  padding-left: 20px;
+  min-width: 0;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+}
+.play-desk .kit-board .node.is-part .labels .port { top: 50%; }
+.play-desk .kit-board .gate-output {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.play-desk .gate-output .readout {
+  margin: 0;
+  padding-inline: 0 20px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.play-phone .gate-output { display: contents; }
+.play-phone .long .readout{max-height:none;font-size:.79rem;line-height:1.23}

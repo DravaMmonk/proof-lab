@@ -1,0 +1,165 @@
+import {notation,compact} from '../board/notation.js'
+import {displayType} from '../core/proof.js'
+import {taskStatus,solved} from '../course/progress.js'
+import {parts} from '../core/components.js'
+import {findEntries} from '../course/lessons.js'
+import {icon,picture,partArt} from '../assets/art.js'
+import {$,esc,slotFormula,clamp,btn,textBtn,code} from './dom.js'
+import {lessons,number,data,session,taskLabel} from '../course/session.js'
+import {workspace} from '../board/workspace.js'
+import {badge,levelTitle} from './map.js'
+import {dialog,actionBar,primary} from './dialogs.js'
+
+const restriction=()=>session.lesson.restriction?'<span class="restriction">'+esc(session.lesson.restriction)+'</span>':''
+function taskSwitcher(){
+  const level=lessons[session.at]
+  if(level.tasks.length<2)return ''
+  return '<div class="task-switcher" role="group" aria-label="切换任务">'+level.tasks.map((item,i)=>{
+    const status=taskStatus(data,level,i,true),locked=status==='locked'
+    const label='任务'+(i+1)+(locked?' · 未解锁':status==='done'?' · 已通过':'')
+    const skip=status==='ready'&&level.tasks.slice(0,i).some(prev=>!solved(data,level,prev))
+    const symbol=locked?icon('lock',12):status==='done'?icon('check',13):''
+    const face='<span class="task-number" aria-hidden="true">'+(i+1)+symbol+'</span>'
+    return btn('task:'+i,label,null,skip?'dev-control':status,
+      'aria-pressed="'+(i===session.taskIndex)+'"'+(locked?' disabled':' data-objective="'+esc(item.task)+'"'),face)
+  }).join('')+'</div>'
+}
+function mission(){
+  const diagram=session.lesson.presentation.diagram&&session.task.given[0]
+  const {full,givenLabel,goalLabel}=notation(session.task)
+  const goals=session.task.goals.map((_,i)=>goalLabel(i))
+  const proof=session.lesson.presentation.mode==='proof'
+  const prefix=proof?'⊢ ':''
+  const formula=[],short=[]
+  if(proof)for(const [i,{term,type}] of session.task.given.entries()){
+    const value=full(displayType(type))
+    const comma=i+1<session.task.given.length?',':''
+    formula.push(full(term)+' : '+value+comma)
+    short.push(compact(givenLabel(i,value))+comma)
+  }
+  formula.push(prefix+goals.join('、'))
+  short.push(prefix+goals.map(compact).join('、'))
+  const detail=short.join(' ')!==formula.join(' ')?' data-type-tip="'+esc(formula.join(' '))+'" tabindex="0"':''
+  $('mission').classList.toggle('shut',workspace.phone&&workspace.closed)
+  $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
+    '<div class="brief-text">'+taskSwitcher()+
+    '<p class="objective">'+esc(full(session.lesson.task))+restriction()+'</p>'+
+    (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
+    (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(displayType(diagram.type))+'</b><small>类型</small></span></div>':
+    '<div class="formula'+(short.join(' ').length>48?' long':'')+'"'+detail+'>'+short.map(code).join(' ')+'</div>')+
+    '</div>'
+  alignTools()
+}
+function alignTools(){
+  if(workspace.phone)$('tools').style.setProperty('--task-height',workspace.closed?'0px':$('mission').offsetHeight+10+'px')
+}
+function introduction(){
+  dialog('操作指南','<div class="guide-list">'+[
+    ['wire','接线','先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
+    ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
+    ['wire','端口符号',slotFormula('输入端显示需要的类型，输出端显示得到的类型。电脑上将鼠标悬停在公式上可查看项和类型，手机上长按画布中的元件可同时查看所有输入和输出的项与类型。□1 表示类型，◇1 表示命题，○1 表示待定的项，也可以是函数。∀○1 和 ∃○1 后面的同号圆框指这个量词引入的对象。[□1 ○1] 中的圆圈嵌在方框右侧，表示谓词作用于这个对象。接入 a 后得到 [□1 a]，谓词确定后显示 P a。同一元件里，形状和编号都相同的符号表示同一项或类型。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查中的编号覆盖整个画布。')],
+    ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。'],
+    ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。'+(workspace.phone?'用底部按钮切换浮窗，再点一次收起。':'左侧栏显示任务和已解锁的类型检查。拖动底部托盘的顶部把手可以移动托盘，双击把手归位。')],
+    ['scroll','查看前言',(workspace.phone?'点任务旁的卷轴':'点右上角的「前言」')+'重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
+    ...(session.lesson.known.includes('subst')?[['replace','等量代换','先给出等式和原证明。两种代换用 / 分隔，按同一侧接线即可。同一个项出现多次时，可以选中元件，点“替换位置”指定一处或多处。默认由接线推断。']]:[]),
+    ...(session.lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会提示需要接入的内容。点选元件后，可在「详情」查看完整类型。']]:[]),
+    ...(session.lesson.features.abstraction&&!session.lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。与抽象元件同色的卡片代表函数的输入。']]:[]),
+    ...(session.lesson.features.scope?[['tray','局部作用域','抽象元件与它生成的局部变量使用同色实线框。依赖局部变量的元件用同色虚线框，同时依赖多个变量时，边框上的颜色交替出现。局部变量只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
+    ['flag','提交验证','点旗子验证当前任务。点任务左侧的圆形编号切换已解锁的任务。通过后，点 ✓ 重看通关小结。完成本关全部任务后解锁下一关。'],
+    ['book','我的证明','在「我的方案」或「全部元件」中打开。可以检索自己的通关证明，把内部结构放入后续关卡。再次接入当前题目的条件和目标即可重新检查。'],
+    ['slots','保存方案','点方案名展开下拉栏，可切换、重命名、另存和导入导出。方案按关卡和任务分别保存，另存为会复制当前接线。'],
+    ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
+  ].map(([i,h,s])=>'<article>'+icon(i,23)+'<div><b>'+h+'</b><p>'+s+'</p></div></article>').join('')+'</div>','reading')
+}
+function illustration(figure){
+  if(!figure)return ''
+  const tiles=figure.items.map(({icon:key,label,description},i)=>{
+    const art=Object.hasOwn(parts,key)?partArt(parts[key]):picture(key)
+    const link=i?'<em>'+esc(figure.links[i-1])+'</em>':''
+    return link+'<div>'+art+'<strong>'+slotFormula(label)+'</strong><small>'+esc(description)+'</small></div>'
+  })
+  return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(displayType(figure.caption))+'</figcaption></figure>'
+}
+function preface(){
+  const pages=session.lesson.config.introPages||[]
+  const d=dialog(number(session.at)+' '+esc(session.lesson.name)+(lessons[session.at].tasks.length>1?' · '+taskLabel():''),'','reading preface bottom-sheet')
+  const section=d.querySelector('section')
+  section.innerHTML='<div class="intro-body" tabindex="0" aria-live="polite"></div><footer class="intro-nav"></footer>'
+  const body=section.firstChild,nav=section.lastChild
+  let index=0
+  function show(i,focus=false){
+    index=clamp(i,0,pages.length)
+    const page=pages[index]
+    if(page){
+      const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
+      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+slotFormula(displayType(page.formula).replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+slotFormula(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
+    }else{
+      const heading=session.lesson.config.introHeading
+      body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
+        illustration(session.lesson.config.introFigure)+'<p>'+slotFormula(session.lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'
+    }
+    nav.innerHTML=textBtn('book','百科','book','btn aux')+
+      (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
+      (index?textBtn('intro-back','上一页'):'')+
+      (page?primary('intro-next','下一页'):primary('close',session.lesson.presentation.mode==='match'?'开始连线':'开始拼装'))
+    body.scrollTop=0
+    if(focus)body.focus({preventScroll:true})
+  }
+  nav.addEventListener('click',e=>{
+    const action=e.target.closest('button')?.dataset.do
+    if(action==='intro-back'||action==='intro-next'){
+      e.stopPropagation()
+      show(index+(action==='intro-back'?-1:1),true)
+    }
+  })
+  d.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1),true)
+    }
+  })
+  show(0)
+}
+function book(){
+  const d=dialog('百科','<div class="book-search">'+icon('search')+
+    '<input type="search" placeholder="搜索词条、公式或释义" aria-label="搜索百科" autocomplete="off" spellcheck="false">'+
+    btn('clear-search','清空搜索','close','','hidden')+'</div>'+
+    '<div class="book-count" role="status"></div><div class="gloss" tabindex="0"></div>','reading library')
+  const input=d.querySelector('input'),clear=d.querySelector('[data-do=clear-search]')
+  const list=d.querySelector('.gloss'),status=d.querySelector('.book-count')
+  function renderGlossary(){
+    const {groups,total,searching}=findEntries(lessons,input.value)
+    clear.hidden=!input.value
+    status.textContent=searching?'找到 '+total+' 个词条':''
+    if(!total){
+      list.innerHTML='<p class="book-empty">没有匹配的词条。试试「合取」或「Eq」。</p>'
+      return
+    }
+    list.innerHTML=groups.map(series=>'<details class="book-series" open><summary>'+icon('book',20)+
+      '<span>系列 '+String(series.id).padStart(2,'0')+'</span><strong>'+esc(series.title)+'</strong>'+icon('down',17)+'</summary>'+
+      series.chapters.map(chapter=>{
+        const here=chapter.entries.includes(session.lesson)
+        return '<details class="book-chapter" '+(here||searching?'open':'')+'><summary><span>第 '+esc(chapter.id)+' 章</span><strong>'+
+          esc(chapter.title)+'</strong><small>'+chapter.entries.length+' 条</small>'+icon('down',17)+'</summary>'+
+          chapter.entries.map(l=>{
+            const {title,formula,definition}=l.config.encyclopedia
+            const active=session.lesson.id===l.id
+            return '<details class="book-entry" '+((searching?total<=4:active)?'open':'')+'><summary>'+
+              '<span>'+esc(l.number)+'</span><strong>'+esc(title)+'</strong>'+(active?'<small>本关</small>':'')+icon('down',16)+
+              '</summary>'+code(displayType(formula))+'<p>'+slotFormula(definition)+'</p></details>'
+          }).join('')+'</details>'
+      }).join('')+'</details>').join('')+
+      '<p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>'
+    list.scrollTop=0
+    if(!searching)list.querySelector('.book-entry[open]')?.scrollIntoView({block:'nearest'})
+  }
+  input.addEventListener('input',renderGlossary)
+  clear.addEventListener('click',()=>{input.value='';renderGlossary();input.focus()})
+  renderGlossary()
+}
+function hint(){
+  const {full}=notation(session.task)
+  dialog('提示','<ol>'+session.lesson.hints.slice(0,session.tipCount).map(h=>'<li><div>'+esc(full(h.replace('所有案例共用一套接线。','')))+'</div></li>').join('')+'</ol>'+
+    actionBar(textBtn('book','查看百科','book','btn aux'),session.tipCount<session.lesson.hints.length?primary('more','下一条提示'):primary('close','继续拼装')),'play-hints')
+}
+
+export {restriction,mission,alignTools,introduction,preface,book,hint}

@@ -1,0 +1,153 @@
+import {flowLayout} from './flow.js'
+import {restoreBoard,taskKey,taskStatus,solved} from '../course/progress.js'
+import {playableTask} from '../course/lessons.js'
+import {escapesScope,localId,starter,assess,loop} from '../core/proof.js'
+import {cue} from '../assets/sound.js'
+import {$,all,clamp,toast} from '../ui/dom.js'
+import {lessons,data,session,slot,save,unlocked,canPlace} from '../course/session.js'
+import {workspace} from './workspace.js'
+import {header,locked} from '../ui/map.js'
+import {mission,preface} from '../ui/mission.js'
+import {shelf,fitTray} from '../ui/tray.js'
+import {tools,controls} from '../ui/toolbar.js'
+import {mobileTop,settled,cards,revealAssumption} from './layout.js'
+import {fit,isIn,nodeOf,portName,scopePalette,renderBoard,refresh} from './render.js'
+import {closeAll} from '../ui/dialogs.js'
+import {hideTooltip} from '../ui/tooltip.js'
+
+function arrange(){
+  const cards=all('.node',$('pieces')).map(el=>({id:el.dataset.id,w:el.offsetWidth,h:el.offsetHeight}))
+  const pos=flowLayout(cards,session.board.links,workspace.phone,workspace.size.w,mobileTop)
+  if(!pos)return toast('画布太长，已保留当前布局。')
+  const next=structuredClone(session.board)
+  next.pos[workspace.phone?'phone':'desk']=pos
+  const wasChecked=session.checked
+  edit(next,true)
+  if(wasChecked){session.checked=true;renderBoard();controls()}
+  toast('已按接线整理，可撤销。')
+}
+function render(full=false,reset=false,priority){
+  hideTooltip()
+  session.report=assess(session.board,session.task)
+  $('level').className='level '+(workspace.phone?'play-phone cl-phone':'play-desk cl-level')
+  if(full){header();mission()}
+  shelf();tools();controls();fitTray()
+  if(!renderBoard(priority))return false
+  if(reset)fit(true)
+  return true
+}
+function resetPanels(){
+  workspace.closed=false
+  workspace.trayOpen=workspace.phone&&session.lesson.tray.length>0&&!session.lesson.start.pos.phone
+  workspace.phoneTermsOpen=false
+  workspace.termFocus=''
+}
+function newSlot(){return {name:'方案 1',board:starter(session.lesson)}}
+function go(i,keep=false,requested){
+  if(!unlocked(i))return locked(i)
+  scopePalette.byOwner.clear()
+  closeAll();stopRun()
+  const level=lessons[i]
+  const remembered=level.tasks.findIndex(t=>t.taskId===data.taskAt[level.id])
+  const index=requested??remembered
+  session.taskIndex=level.tasks[index]&&taskStatus(data,level,index,true)!=='locked'?index:0
+  if(session.at!==i)workspace.trayPosition=null
+  session.at=i
+  session.lesson={...level,...playableTask(level.tasks[session.taskIndex],data.done)}
+  session.task=session.lesson.cases[0]
+  if(level.id==='s2-2-frame')session.lesson.tray=session.lesson.tray.concat(['addEq','mulEq'].filter(k=>session.lesson.tools.includes(k)))
+  data.taskAt[level.id]=session.lesson.taskId
+  session.group=data.sets[taskKey(level,session.lesson)]??={index:0,saves:[newSlot()]}
+  restoreBoard(slot(),session.lesson)
+  session.board=slot().board
+  session.undo=[];session.redo=[];workspace.sel=workspace.port=null;session.spot=null
+  session.checked=solved(data,level,session.lesson)&&assess(session.board,session.task).pass
+  if(!keep){resetPanels();session.tipCount=1}
+  toast('');render(true,true)
+  if(!keep&&session.lesson.text&&!data.done.includes(i))preface()
+  save()
+}
+function edit(next,refit=false,chosen=null,priority=chosen){
+  const previousLocals=cards.localEntries
+  session.undo.push(session.board)
+  if(session.undo.length>100)session.undo.shift()
+  session.redo=[];session.board=next;workspace.sel=chosen;workspace.port=null;session.checked=false;stopRun();toast('')
+  if(!render(false,refit,priority)){
+    session.board=session.undo.pop();render();toast('画布空间不足，请先整理元件。');return
+  }
+  const revealed=cards.localEntries.filter(([id])=>!previousLocals.some(([key])=>key===id))
+  for(const [id] of revealed)revealAssumption(id)
+  if(revealed.length)refresh()
+  save()
+}
+function history(back){
+  const from=back?session.undo:session.redo
+  if(!from.length)return
+  ;(back?session.redo:session.undo).push(session.board)
+  const previous=session.board
+  session.board=from.pop()
+  workspace.port=workspace.sel=null;session.checked=session.checked&&JSON.stringify(previous.links)===JSON.stringify(session.board.links)&&JSON.stringify(previous.nodes)===JSON.stringify(session.board.nodes);stopRun();toast('');cue('undo');save();render(false,true)
+}
+function selectPort(k){
+  workspace.port=k
+  $('announcement').textContent='已选中'+portName(k)+'，请选择另一端。'
+}
+function pick(k){
+  workspace.sel=null
+  if(session.busy){stopRun();controls()}
+  if(workspace.port===k)workspace.port=null
+  else if(!workspace.port&&session.board.links[k]){
+    const next=structuredClone(session.board),src=next.links[k]
+    delete next.links[k];edit(next)
+    if(session.board!==next)return
+    if(!workspace.phone)selectPort(src)
+    cue(workspace.phone?'undo':'detach')
+  }else if(!workspace.port||isIn(workspace.port)===isIn(k)){
+    selectPort(k);cue('tap')
+  }else{
+    const input=isIn(k)?k:workspace.port,src=isIn(k)?workspace.port:k
+    if(loop(session.board.links,src,nodeOf(input))){cue('blocked');return toast('不能把输出接回它自己的输入。')}
+    const next=structuredClone(session.board);next.links[input]=src
+    if(escapesScope(next)){
+      toast('局部变量只能用于所属抽象的函数体。')
+      cue('blocked');return
+    }
+    const previous=workspace.wiring.invalid
+    edit(next)
+    if(session.board!==next)return
+    const blocked=[...workspace.wiring.invalid].some(key=>key===input||!previous.has(key))
+    cue(blocked?'blocked':'connect')
+  }
+  refresh()
+}
+function add(kind,xy){
+  if(!canPlace(kind))return
+  if(session.board.nodes.length>=48)return toast('工作台最多放 48 个元件。')
+  const id='p'+session.board.uid
+  const next=structuredClone(session.board)
+  next.uid++;next.nodes.push({kind,id})
+  const manual=!!xy||!!session.spot
+  // Keep the existing proof in place while finding room for the new part.
+  const positions=next.pos[workspace.phone?'phone':'desk']??={}
+  for(const [key,point] of settled)positions[key]=[...point]
+  if(manual)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
+  session.spot=null
+  edit(next,!manual,manual?id:null,manual?id:{insert:id})
+  cue('place')
+}
+function remove(id){
+  if(!session.lesson.deletable){
+    if($('node-'+id)?.classList.contains('moving'))renderBoard()
+    return toast('本关元件不可删除。')
+  }
+  const next=structuredClone(session.board)
+  next.nodes=next.nodes.filter(n=>n.id!==id)
+  for(const [k,v] of Object.entries(session.board.links))if(nodeOf(k)===id||v===id||v===localId(id))delete next.links[k]
+  Object.values(next.pos).forEach(l=>{delete l[id];delete l[localId(id)]});edit(next,true)
+}
+function stopRun(){
+  clearTimeout(session.busy);session.busy=null
+  all('.tracing').forEach(el=>el.classList.remove('tracing'))
+}
+
+export {arrange,render,resetPanels,go,edit,history,pick,add,remove,stopRun}
