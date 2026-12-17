@@ -101,6 +101,19 @@ assert.deepEqual(app({'p0.0':'s0','p0.1':'s2'}),[])
 assert.deepEqual(app({'t0.0':'s1'}),['t0.0'])
 assert.deepEqual(check({nodes:[{id:'p0',kind:'succ'},{id:'p1',kind:'succ'}],
   links:{'p0.0':'s1','p1.0':'p0','t0.0':'p1'}},task),['p0.0'])
+// A missing equality cannot turn a simultaneous swap into one rewrite.
+{
+  const c=lessons.find(l=>l.number==='5-2').cases[0]
+  const nodes=[{id:'p0',kind:'subst'}]
+  const links={'t0.0':'p0','p0.1':'s2'}
+  assert.deepEqual(check({nodes,links},c),['p0.1'])
+  assert.deepEqual(matchingPorts({nodes,links:{'t0.0':'p0'}},c,'s2',['p0.1']),[])
+  assert.deepEqual(matchingPorts({nodes,links:{'p0.1':'s2'}},c,'p0',['t0.0']),[])
+  for(const goal of ['x = x','y = y','x = y'])
+    assert.deepEqual(check({nodes,links},{...c,goals:[goal]}),[])
+  const repeated={...c,given:[...c.given,{term:'r',type:'f x = g x'}],goals:['f y = g y']}
+  assert.deepEqual(check({nodes,links:{...links,'p0.1':'s3'}},repeated),[])
+}
 // Reflexive transport is valid independently of the requested goal.
 {
   const c=lessons.find(l=>l.number==='5-2').cases[0]

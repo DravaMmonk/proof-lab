@@ -580,11 +580,30 @@ function solve(task,conflictsOnly){
       }
     }
   }
+  // Every changed branch must admit the same directed rewrite. An unchanged
+  // branch imposes no restriction, even when it contains the replaced term.
+  function possibleRewrites(a,b){
+    a=deref(a);b=deref(b)
+    const before=show(a),after=show(b)
+    if(before===after)return null
+    const changes=new Set()
+    if(a.op===b.op&&a.left&&b.left){
+      const left=possibleRewrites(a.left,b.left),right=possibleRewrites(a.right,b.right)
+      for(const pair of left??right??[])if(!right||right.has(pair))changes.add(pair)
+    }
+    // A compound object can itself be one endpoint of an equality.
+    if(!['=','≤','<','∧','∨','→','∀','∃'].includes(a.op))changes.add(JSON.stringify([before,after]))
+    return changes
+  }
   // Infer one motive for both propositions. Substitution never crosses a binder.
   function transport(d){
     const [eq,proof]=d.inputs,rel=deref(eq.ty)
     const from=show(rel.left),to=show(rel.right)
-    if(from.includes('?')||to.includes('?'))return
+    if(from.includes('?')||to.includes('?')){
+      if(!eq.src&&proof.src&&!/[?…]/.test(show(proof.ty)+show(d.out))&&possibleRewrites(proof.ty,d.out)?.size===0)
+        errors[d.id]=bad('一次等量代换只能用同一个等式，沿同一方向替换。',d.id)
+      return
+    }
     const selected=d.positions
     let name='w'
     while(occurs(proof.ty,name)||occurs(d.out,name)||names.has(name))name+='1'
