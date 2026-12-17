@@ -100,7 +100,7 @@ assert.deepEqual(['p0.0','p1.0','t0.0'].map(id=>index.slots(index.names[id])),['
 
 const assumptionTask=lessons.find(l=>l.id==='04-none').tasks[0]
 const assumption=assess(assumptionTask.config.referenceAnswer,assumptionTask.cases[0])
-assert.equal(inputLabel(assumption,'p3.1',socketLabels(assumption)['p3.1']),'h₂ : P x')
+assert.equal(inputLabel(assumption,'p3.1',socketLabels(assumption)['p3.1']),'P x')
 assert.equal(inputLabel(assumption,'p3.1','P y'),'P y')
 
 const carry=lessons.find(l=>l.id==='04-carry').cases[0]
@@ -254,10 +254,9 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
       assert(!labels[key].includes('?'),level.id+' '+key+' '+labels[key])
       if(board===ref&&!v.type.includes('?')){
         const type=displayType(v.type)
-        const owner=r.ir.nodes.find(node=>node.id===key.split('.')[0])
-        const fn=owner?.op==='app'&&r.ir.given.find(g=>g.id===owner.args[0])
-        const named=fn&&fn.type.includes('→')&&view.givenLabel(r.ir.given.indexOf(fn),fn.type)!==fn.type
-        assert.equal(labels[key],named?(v.name??v.term)+' : '+type:type,level.id+' '+key)
+        const src=board.links[key]||key
+        const named=view.visible.has(src)&&(key.includes('.')||key.startsWith('p')||r.locals[key]?.role==='parameter')
+        assert.equal(labels[key],named?r.values[src].term+' : '+type:type,level.id+' '+key)
       }
     }
     if(level.number==='3-3'&&lesson===level.tasks[0]&&task===lesson.cases[0]&&board===lesson.start){
@@ -268,3 +267,16 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
   }
 }
 console.log(count,'type lookup checks')
+
+const iterated=referenceLabels('06-twice')
+assert.equal(iterated.p2,'f x : A')
+assert.equal(iterated['p1.1'],iterated.p2)
+assert.equal(iterated['p0.0'],'f (f x) : A')
+const branches=referenceLabels('07-bool')
+assert.equal(branches['p0.0'],'a : A')
+assert.equal(branches['p0.1'],'b : A')
+const recursive=referenceLabels('07-rec')
+assert.equal(recursive['p0.0'],'a : A')
+assert.equal(recursive['p0.1'],'step : Nat → A → A')
+assert.equal(referenceLabels('06-define').p3,'p x : Prop')
+assert.equal(referenceLabels('04-01').p0,'P b')

@@ -183,7 +183,7 @@ function renderBoard(priority){
   const {expected,invalid,links}=workspace.wiring
   view=notation(session.task,expected)
   terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected):null
-  faces=socketLabels(expected,view.full)
+  faces=socketLabels(expected,view.full,view.visible,terms?.names)
   for(const key of Object.keys(expected.ports))faces[key]=inputLabel(expected,key,faces[key],view.full)
   labels=componentLabels(session.board.nodes,session.task)
   cards.layoutNodes=session.board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))

@@ -1,3 +1,4 @@
+import {givenName} from './notation.js'
 import {displayType} from '../core/proof.js'
 // Display names only. Neither the proof graph nor the Lean printer uses them.
 const sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
@@ -26,7 +27,7 @@ export function termIndex(task,board,res){
     for(const n of vars.trim().split(/\s+/))add(n,type)
   task.given.forEach((g,i)=>{
     const id='s'+i
-    names[id]=g.label||g.term
+    names[id]=givenName(g,task.behavior)
     add(names[id],g.type,id,g.local,g.term)
   })
   for(const [id,l] of Object.entries(res.locals)){

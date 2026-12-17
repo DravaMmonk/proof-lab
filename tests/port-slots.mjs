@@ -204,3 +204,20 @@ const anyItem=lessons.find(l=>l.id==='05-refl').cases[0]
 assert.deepEqual(chain(['app'],{'p0.0':'s2','p0.1':'s0'},anyItem)[0],['f a : B','f : A → B','a : A'])
 assert.deepEqual(chain(['app'],{'p0.0':'s2'},anyItem)[0],['B','f : A → B','A'])
 assert.deepEqual(chain(['app'],{'p0.0':'s0','p0.1':'s1'},underFunction)[0],['f a : B','f : A → B','a : A'])
+
+// A downstream object slot makes the whole calculation relevant, even
+// when neither the function nor its argument is mentioned in the goal.
+const objectTask={context:'(A B : Type) (P : B → Prop)',given:[
+  {term:'f',type:'A → B'},{term:'a',type:'A'}
+],goals:['∃ x : B, P x']}
+const calculation={'p0.0':'s0','p0.1':'s1'}
+assert.deepEqual(chain(['app'],calculation,objectTask)[0],['B','A → B','A'])
+const linked=chain(['app','witness'],{...calculation,'p1.0':'p0','t0.0':'p1'},objectTask)
+assert.deepEqual(linked[0],['f a : B','f : A → B','a : A'])
+assert.equal(linked[1][1],linked[0][0])
+const arithmetic=chain(['succ','predNat','refl'],{'p0.0':'s3','p1.0':'p0','p2.0':'p1'})
+assert.deepEqual(arithmetic[0],['Nat.succ a : Nat','a : Nat'])
+assert.deepEqual(arithmetic[1],['Nat.pred (Nat.succ a) : Nat',arithmetic[0][0]])
+assert.equal(arithmetic[2][1],arithmetic[1][0])
+const logic={context:'(P Q : Prop)',given:[{term:'h',type:'P → Q'},{term:'hp',type:'P'}],goals:['Q']}
+assert.deepEqual(chain(['app'],calculation,logic)[0],['Q','P → Q','P'])

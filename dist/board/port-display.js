@@ -1,4 +1,4 @@
-import {referencedFunction} from './notation.js'
+import {visibleTerms} from './notation.js'
 import {displayType,negationArrow} from '../core/proof.js'
 import {slotIndex} from './term-index.js'
 
@@ -58,9 +58,10 @@ export function inputLabel(report,key,text,rename=name=>name){
   const node=report.ir.nodes.find(n=>n.id===id)
   const op=node?.op
   if(op==='refl'&&port.suggestions)return text
-  // Keep named objects and assumptions visible at matching inputs.
+  if(port?.filled&&text.endsWith(' : '+rename(displayType(port.type))))return text
+  // An arbitrary object can be wired before its consumer is specialized.
   const local=report.locals[node?.args[index]]
-  if(local&&local.role!=='parameter'&&port.filled&&rename(displayType(local.type))===text)
+  if(local?.role==='arbitrary'&&port.filled&&rename(displayType(local.type))===text)
     return rename(local.name)+' : '+text
   if(op==='witness'&&index==='1'){
     if(port.type.includes('?x'))return rename(displayType(port.type)).replace(/\?x[₀-₉]+/gu,'○1')
@@ -87,15 +88,23 @@ export function portDetail(value,type,port,rename,slots,face){
 
 export const faceType=(value,format=text=>text)=>(value.suggestions??[value.type]).map(format).join(' / ')
 
-export function socketLabels(report,rename=text=>text){
+export function socketLabels(report,rename=text=>text,visible,names={}){
   const expected=report.ports
   const labels={}
   report.ir.given.forEach((_,i)=>labels['s'+i]=rename(displayType(report.values['s'+i].type)))
   for(const [id,v] of Object.entries(report.locals))labels[id]=slotIndex()(displayType(rename(v.type)))
   // Keep the catalog pattern until a wire constrains the component.
-  const {nodes,goals,given}=report.ir
-  const formulas=[...goals.map(g=>g.statement),...given.map(g=>g.type)]
-  const namedFunctions=new Set(given.filter(g=>referencedFunction(g,formulas)).map(g=>g.id))
+  const {nodes,goals}=report.ir
+  visible??=visibleTerms({...report.ir,goals:goals.map(g=>g.statement)},report)
+  function label(id,type){
+    const v=report.values[id]
+    if(!visible.has(id)||!v?.term||v.msg||/[?…]/.test(v.type))return type
+    const compact=id.startsWith('s')||v.term.length>24||/^\(?fun /.test(v.term)
+    const term=compact&&names[id]?names[id]:v.term
+    return rename(term)+' : '+type
+  }
+  for(const [id,local] of Object.entries(report.locals))
+    if(local.role==='parameter')labels[id]=label(id,labels[id])
   const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
     const symbols=portSymbols(op),[output,...inputs]=symbols
@@ -113,15 +122,6 @@ export function socketLabels(report,rename=text=>text){
       }
       labels[key]=fresh?symbol:faceType(expected[key],text=>requirement(rename(text,key),symbol,slots))
     })
-    // Keep the term visible when the problem refers to the function by name.
-    if(op==='app'&&namedFunctions.has(args[0])){
-      for(const i of [0,1]){
-        const key=id+'.'+i,port=expected[key]
-        if(port.filled)labels[key]=rename(port.name)+' : '+labels[key]
-      }
-      const value=report.values[id]
-      if(value.term&&!value.msg)labels[id]=rename(value.term)+' : '+labels[id]
-    }
     if(op==='subst'){
       const [from,to]=labels[id+'.0'].split(' = ')
       if(labels[id]===output)labels[id]='[□1 '+to+']'
@@ -131,6 +131,13 @@ export function socketLabels(report,rename=text=>text){
       const item=expected[id+'.0']
       if(item.filled&&labels[id+'.1']===inputs[1])labels[id+'.1']='[□1 '+rename(item.name)+']'
     }
+  }
+  for(const {id,args} of nodes){
+    labels[id]=label(id,labels[id])
+    args.forEach((src,i)=>{
+      const key=id+'.'+i
+      if(expected[key].filled)labels[key]=label(src,labels[key])
+    })
   }
   return labels
 }

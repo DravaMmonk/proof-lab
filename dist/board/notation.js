@@ -12,16 +12,55 @@ function available(letters,used){
   }
 }
 
-export function referencedFunction(given,formulas){
-  return given.type.includes('→')&&formulas.some(text=>text.match(identifier)?.includes(given.term))
+function objectTypes(declarations){
+  const types=new Set(builtinTypes)
+  for(const [,names,type] of declarations)
+    if(type==='Type')for(const name of names.split(' '))types.add(name)
+  return type=>types.has(type)||/^(Option|List) \w+$/.test(type)
+}
+const declarationsOf=context=>[...context.matchAll(/\(([^():]+) : ([^()]+)\)/g)]
+
+// Names matter in formulas, computations checked by value, and inputs
+// that consume a particular term. Proofs of a proposition stay anonymous.
+export function visibleTerms(task,report){
+  const object=objectTypes(declarationsOf(task.context))
+  const data=type=>!/[∀∃]/.test(type)&&object(type.split(' → ').at(-1))
+  const formulas=[...task.goals,...task.given.map(g=>g.type)]
+  const mentions=new Set(formulas.flatMap(text=>text.match(identifier)||[]))
+  const domains=new Set(formulas.flatMap(text=>[...text.matchAll(binder)].map(m=>m[3])))
+  const named=new Set()
+  task.given.forEach(({term,type},i)=>{
+    if(data(type)&&(task.behavior||mentions.has(term)||domains.has(type)))named.add('s'+i)
+  })
+  if(!report)return named
+  const {nodes}=report.ir
+  const calculations=[]
+  for(const {id,op,args,binds} of nodes){
+    const value=report.values[id]
+    if(['refl','witness','congr'].includes(op)&&args[0])named.add(args[0])
+    if(value.rule==='代入特例'&&args[1])named.add(args[1])
+    if(!data(value.type))continue
+    if(task.behavior||op==='succ'&&mentions.has('Nat.succ')||op==='predNat'&&mentions.has('Nat.pred'))named.add(id)
+    calculations.push([id,...args,binds].filter(key=>key&&data(report.values[key].type)))
+  }
+  // Propagate in both directions, independent of placement order.
+  let size
+  do{
+    size=named.size
+    for(const group of calculations)if(group.some(id=>named.has(id)))for(const id of group)named.add(id)
+  }while(size!==named.size)
+  return named
+}
+
+// Keep the expression shown in a formula, but never expose generated theorem IDs.
+export function givenName(given,behavior){
+  if(given.type.includes('→')&&!behavior&&!given.term.startsWith('q_'))return given.term
+  return given.label||given.term
 }
 
 export function notation(task,report){
-  const known=new Set(),aliases=new Map(),types=new Set(builtinTypes)
-  const declarations=[...task.context.matchAll(/\(([^():]+) : ([^()]+)\)/g)]
-  for(const [,names,type] of declarations)
-    if(type==='Type')for(const name of names.split(' '))types.add(name)
-  const objectType=type=>types.has(type)||/^(Option|List) \w+$/.test(type)
+  const known=new Set(),aliases=new Map()
+  const declarations=declarationsOf(task.context),objectType=objectTypes(declarations)
   for(const [,names,type] of declarations)
     if(objectType(type)&&type!=='Prop'&&type!=='Type')
       for(const name of names.split(' '))if(variable.test(name))known.add(name)
@@ -104,20 +143,12 @@ export function notation(task,report){
       return names.get(token)??token
     })
   }
-  // Keep simple type matching uncluttered. A term matters when another
-  // object has the same type or a formula refers to the object itself.
+  const visible=visibleTerms(task,report)
   function givenLabel(index,type){
     const given=task.given[index]
-    const other=task.given.filter((_,i)=>i!==index)
-    const formulas=[...task.goals,...other.map(g=>g.type)]
-    // Use the exact function symbol players see in the formula.
-    if(!objectType(given.type)){
-      return referencedFunction(given,formulas)?full(given.term)+' : '+type:type
-    }
-    const named=other.some(g=>g.type===given.type)||formulas.some(text=>
-      text.match(identifier)?.includes(given.term)||[...text.matchAll(binder)].some(m=>m[3]===given.type))
-    return named?full(given.label||given.term)+' : '+type:type
+    if(!visible.has('s'+index))return type
+    return full(givenName(given,task.behavior))+' : '+type
   }
-  return {full,givenLabel}
+  return {full,givenLabel,visible}
 }
 export const compact=text=>text.replace(binder,'$1$2 →')
