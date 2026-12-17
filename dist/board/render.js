@@ -243,7 +243,7 @@ function mountPorts(expected,invalid){
         isIn(key)?expected[key].type:session.report.values[key].type
       const src=isIn(key)?session.board.links[key]:key
       const value=invalid.has(key)?null:session.report.values[src]
-      const {text:explanation,negation}=portDetail(value,type,expected[key],view.full,slots,faces[key])
+      const {text:explanation,negation}=portDetail(value,type,expected[key],text=>view.full(text,key),slots,faces[key])
       const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
       label.dataset.typeTip=explanation
       if(negation){

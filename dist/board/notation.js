@@ -37,7 +37,20 @@ export function notation(task,report){
     aliases.set(local.name,alias)
     used.add(alias)
   }
-  function full(text){
+  // Both premises open the same witness. Keep the conclusion's names
+  // available inside the handler even before the output is connected.
+  const witnesses=new Map()
+  for(const {id,op} of report?.ir.nodes||[]){
+    if(op!=='unpack')continue
+    const formulas=report.ir.goals.map(g=>full(g.statement))
+    formulas.push(full(report.values[id].type))
+    const witness=available(alphabet,new Set(formulas.join(' ').match(identifier)))
+    witnesses.set(id+'.0',witness)
+    witnesses.set(id+'.1',witness)
+  }
+  function full(text,key){
+    let witness=witnesses.get(key)
+    if(witness&&/^[∀∃]x →/.test(text))return text.replace(/\bx\b/g,witness)
     if(!/[∀∃]/.test(text))return text.replace(identifier,n=>aliases.get(n)??n)
     // A binder shadows aliases only to the end of its parenthesized expression.
     const reserved=new Set()
@@ -48,7 +61,9 @@ export function notation(task,report){
     return text.replace(tokenPattern,(token,op,name,domain)=>{
       const {names,used}=scopes.at(-1)
       if(op){
-        const alias=/^[xyz]$/.test(name)&&!used.has(name)?name:available(alphabet,used)
+        const preferred=witness??(/^[xyz]$/.test(name)?name:null)
+        witness=null
+        const alias=preferred&&!used.has(preferred)?preferred:available(alphabet,used)
         used.add(alias)
         names.set(name,alias)
         return op+' '+alias+' : '+domain+','

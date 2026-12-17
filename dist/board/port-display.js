@@ -99,7 +99,8 @@ export function socketLabels(report,expected=report.ports,rename=text=>text){
     labels[id]=fresh?output:requirement(rename(report.values[id].type),output)
     args.forEach((_,i)=>{
       const key=id+'.'+i
-      labels[key]=fresh?inputs[i]:requirement(rename(expected[key].type),inputs[i])
+      const symbol=op==='unpack'?rename(inputs[i],key):inputs[i]
+      labels[key]=fresh?symbol:requirement(rename(expected[key].type,key),symbol)
     })
     if(op==='witness'){
       const item=expected[id+'.0']

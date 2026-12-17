@@ -103,6 +103,19 @@ const assumption=assess(assumptionTask.config.referenceAnswer,assumptionTask.cas
 assert.equal(inputLabel(assumption,'p3.1',socketLabels(assumption)['p3.1']),'h₂ : P x')
 assert.equal(inputLabel(assumption,'p3.1','P y'),'P y')
 
+const carry=lessons.find(l=>l.id==='04-carry').cases[0]
+for(const links of [{},{'t0.0':'p0'},{'p0.0':'s0'},{'p0.0':'s0','t0.0':'p0'}]){
+  const report=assess({nodes:[{id:'p0',kind:'unpack'}],links},carry)
+  const view=notation(carry,report)
+  const labels=socketLabels(report,report.ports,view.full)
+  const predicate=links['p0.0']?'P y':'[□1 y]'
+  assert.equal(compact(labels['p0.0']),'∃y → '+predicate)
+  assert.ok(compact(labels['p0.1']).startsWith('∀y → '+predicate+' → '))
+  if(links['t0.0'])assert.equal(compact(labels.p0),'∃x → Q x')
+  if(links['t0.0']&&links['p0.0'])
+    assert.equal(compact(labels['p0.1']),'∀y → P y → (∃x → Q x)')
+}
+
 const order=lessons.find(l=>l.id==='04-order').tasks[0]
 const proof=assess(order.config.referenceAnswer,order.cases[0])
 const notationForOrder=notation(order.cases[0],proof)
