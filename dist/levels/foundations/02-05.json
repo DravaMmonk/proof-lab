@@ -9,7 +9,7 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "在假设下推理",
+  "title": "从假设推出结论",
   "encyclopedia": {
     "title": "蕴含的传递性",
     "formula": "(P → Q) → (Q → R) → (P → R)",
@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "证明“如果下雨，球场就会关闭”时，可以暂时假设下雨，再讨论球场是否关闭。整段论证并没有断言今天真的下雨。紫色的局部假设只在这段论证里有效。",
-      "objective": "为已经接好的两步推理补上假设，证明整个条件句。",
-      "example": "从假设推出结论，就得到了一个条件句。",
+      "intro": "如果下雨，场地就会湿。如果场地湿，球场就会关闭。即使不知道今天下不下雨，也可以先假设下雨，看看能推出什么。这个假设只在当前推理中有效。",
+      "objective": "给两步推理补上假设，证明 P → R。",
+      "example": "目标是说明“如果下雨，球场就会关闭”。",
       "context": "(P Q R : Prop)",
       "inputs": [
         {
@@ -178,30 +178,30 @@
           {
             "icon": "prop",
             "label": "P",
-            "description": "临时假设"
+            "description": "下雨"
           },
           {
-            "icon": "proof",
+            "icon": "prop",
             "label": "Q",
-            "description": "要说明的结论"
+            "description": "场地湿"
           },
           {
-            "icon": "bind",
-            "label": "P → Q",
-            "description": "条件句"
+            "icon": "prop",
+            "label": "R",
+            "description": "球场关闭"
           }
         ],
         "links": [
-          "·",
-          "·"
+          "→",
+          "→"
         ],
-        "caption": "从假设推出结论，就得到了一个条件句。"
+        "caption": "目标是说明“如果下雨，球场就会关闭”。"
       },
-      "introHeading": "暂时接受一个前提"
+      "introHeading": "没有现成的前提怎么办"
     }
   ],
   "requires": [
-    "02-pass-chain"
+    "02-03"
   ],
   "teaches": []
 }

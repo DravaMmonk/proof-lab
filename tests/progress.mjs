@@ -15,7 +15,7 @@ const expanded=[...lessons,other]
 for(const [choice] of actions){
   const state=player(),batch=targets(expanded,current,choice)
   if(choice==='finishLevel')assert.deepEqual(batch,[current])
-  else assert.equal(batch.length,choice.endsWith('Chapter')?12:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
+  else assert.equal(batch.length,choice.endsWith('Chapter')?16:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
   applyProgress(state,expanded,current,choice)
   applyProgress(state,expanded,current,choice)
   assert.equal(state.open,choice==='unlockAll')

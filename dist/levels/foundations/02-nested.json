@@ -9,7 +9,7 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "两层假设",
+  "title": "在内层使用外层假设",
   "encyclopedia": {
     "title": "嵌套抽象",
     "formula": "P → (Q → R)",
@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "一条规则接收第一个条件后，结果仍然可以是一条规则。P → Q → R 读作 P → (Q → R)。在内层讨论 Q 时，外层已经接受的 P 依然有效。",
-      "objective": "证明给出的两层条件句。",
-      "example": "P → Q → R 与 P → (Q → R) 表示同一个命题。",
+      "intro": "假设你有车票，记作 P。接着再假设你带了行李，记作 Q。多了第二个条件，先前那张车票依然在手。证明 P → (Q → P) 时，内层也可以使用外层的假设。",
+      "objective": "依次假设 P 和 Q，在内层证明 P。",
+      "example": "P → Q → P 的结论是先前假设的 P。",
       "context": "(P Q : Prop)",
       "inputs": [],
       "outputs": [
@@ -93,30 +93,30 @@
           {
             "icon": "bind",
             "label": "P",
-            "description": "外层假设"
+            "description": "有车票"
           },
           {
             "icon": "bind",
             "label": "Q",
-            "description": "内层假设"
+            "description": "带了行李"
           },
           {
-            "icon": "type",
-            "label": "R",
-            "description": "内层结论"
+            "icon": "proof",
+            "label": "P",
+            "description": "有车票"
           }
         ],
         "links": [
           "→",
           "→"
         ],
-        "caption": "P → Q → R 与 P → (Q → R) 表示同一个命题。"
+        "caption": "P → Q → P 的结论是先前假设的 P。"
       },
-      "introHeading": "嵌套抽象"
+      "introHeading": "新增假设后还能用什么"
     }
   ],
   "requires": [
-    "02-05"
+    "01-06"
   ],
   "teaches": []
 }

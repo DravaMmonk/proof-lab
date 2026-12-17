@@ -1,0 +1,193 @@
+{
+  "version": 2,
+  "id": "02-two-modes",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "传入两种函数",
+  "encyclopedia": {
+    "title": "按顺序传入两个函数",
+    "formula": "k (fun x => x) (fun _ => c)",
+    "definition": "函数可以依次接收多条规则。每个参数都要单独满足对应的函数类型。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "这台打印机要依次接收两个滤镜。正常模式保留每张原图，测试模式始终使用给定的测试图。交完第一个滤镜后，剩下的规则还在等待第二个滤镜。",
+      "objective": "依次传入恒等函数和常值函数，得到 D。",
+      "example": "两个括号分别表示要交给打印机的两条规则。",
+      "context": "(A B C D : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "c",
+          "type": "C",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "(A → A) → (B → C) → D",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "D"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "s",
+              "type": "String",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "setup",
+              "type": "(Nat → Nat) → (Bool → String) → Nat",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "l0",
+          "p1.0": "s0",
+          "p2.0": "s1",
+          "p2.1": "p0",
+          "p3.0": "p2",
+          "p3.1": "p1",
+          "t0.0": "p3"
+        },
+        "pos": {
+          "phone": {
+            "l1": [
+              -132,
+              -258
+            ],
+            "l0": [
+              37,
+              -258
+            ],
+            "s0": [
+              144,
+              -258
+            ],
+            "s1": [
+              -105,
+              -148
+            ],
+            "p0": [
+              36,
+              -148
+            ],
+            "p2": [
+              -78,
+              -13
+            ],
+            "p1": [
+              111,
+              -13
+            ],
+            "p3": [
+              12,
+              123
+            ],
+            "t0": [
+              12,
+              232
+            ]
+          }
+        },
+        "uid": 4
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "先看两对括号。哪条规则返回自己的输入，哪条规则返回已有的值？",
+        "先将 A → A 交给打印机。把得到的函数接到第二次函数应用，再传入始终返回 C 的 B → C。"
+      ],
+      "outro": "两次函数抽象各自定义一条规则。第一次应用确定正常模式，第二次应用确定测试模式。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "A → A",
+            "description": "保留原图"
+          },
+          {
+            "icon": "bind",
+            "label": "B → C",
+            "description": "固定测试图"
+          },
+          {
+            "icon": "type",
+            "label": "D",
+            "description": "设置结果"
+          }
+        ],
+        "links": [
+          "→",
+          "→"
+        ],
+        "caption": "两个括号分别表示要交给打印机的两条规则。"
+      },
+      "introHeading": "给打印机设置两种模式"
+    }
+  ],
+  "requires": [
+    "02-pass-chain"
+  ],
+  "teaches": []
+}

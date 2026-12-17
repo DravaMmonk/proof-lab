@@ -9,7 +9,7 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "共享的前提",
+  "title": "重复使用同一前提",
   "encyclopedia": {
     "title": "收缩规则",
     "formula": "(P → P → R) → P → R",
@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "几何证明里，一旦已知某个图形是正方形，它在整段论证中都保持这个身份。普通逻辑把前提视为在当前范围内持续有效的信息。",
-      "objective": "证明两条规则共同支持的结论。",
-      "example": "同一个事实可以支持不同的结论。",
+      "intro": "检票规则要求同时看到车票 P 和座位信息 Q，才能放行 R。你手里只有车票，但凭车票可以查到座位。查过座位后，车票还能出示给检票员。",
+      "objective": "用同一份 P 的证明查出 Q，再证明 R。",
+      "example": "一份证明可以送到多个输入口。",
       "context": "(P Q R : Prop)",
       "inputs": [
         {
@@ -131,31 +131,31 @@
         "items": [
           {
             "icon": "prop",
-            "label": "是正方形",
-            "description": "已知事实"
+            "label": "P",
+            "description": "车票"
           },
           {
             "icon": "prop",
-            "label": "四边相等",
-            "description": "性质之一"
+            "label": "Q",
+            "description": "座位信息"
           },
           {
-            "icon": "prop",
-            "label": "四角相等",
-            "description": "性质之二"
+            "icon": "proof",
+            "label": "R",
+            "description": "放行"
           }
         ],
         "links": [
           "·",
           "·"
         ],
-        "caption": "同一个事实可以支持不同的结论。"
+        "caption": "一份证明可以送到多个输入口。"
       },
-      "introHeading": "前提的有效范围"
+      "introHeading": "一张票能用几次"
     }
   ],
   "requires": [
-    "02-05"
+    "02-fixed-id"
   ],
   "teaches": [],
   "optional": true

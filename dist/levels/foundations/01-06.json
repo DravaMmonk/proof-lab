@@ -9,7 +9,7 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "分步给出参数",
+  "title": "分两次传入参数",
   "encyclopedia": {
     "title": "柯里化",
     "formula": "A → B → C ≡ A → (B → C)",
@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "两座车站之间的距离取决于起点和终点。指定起点后，“距这座车站有多远”仍然是一条规则，它还需要一个终点。",
-      "objective": "求出两个参数都给定时的结果。",
-      "example": "在一条直线上，站点用自然数编号，距离按编号之差的绝对值计算。",
+      "intro": "查票价时，先选出发站，会得到一张从这里出发的价目表。再选目的地，才能查到票价。第一次应用的结果仍然是一个函数。",
+      "objective": "依次传入 A 和 B，得到 C。",
+      "example": "A → B → C 读作 A → (B → C)。",
       "context": "(A B C : Type)",
       "inputs": [
         {
@@ -124,41 +124,32 @@
       "introFigure": {
         "items": [
           {
-            "icon": "num",
-            "label": "10",
-            "description": "固定起点"
-          },
-          {
             "icon": "type",
-            "label": "Nat → Nat",
-            "description": "距离函数"
+            "label": "A",
+            "description": "出发站"
+          },
+          {
+            "icon": "app",
+            "label": "B → C",
+            "description": "从这里出发"
           },
           {
             "icon": "num",
-            "label": "24",
-            "description": "另一个站点"
+            "label": "C",
+            "description": "票价"
           }
         ],
         "links": [
-          "·",
-          "·"
+          "→",
+          "→"
         ],
-        "caption": "在一条直线上，站点用自然数编号，距离按编号之差的绝对值计算。"
+        "caption": "A → B → C 读作 A → (B → C)。"
       },
-      "introHeading": "函数也可以是返回值",
-      "introPages": [
-        {
-          "title": "连续的箭头",
-          "icon": "type",
-          "formula": "A → B → C",
-          "caption": "默认读作 A → (B → C)。",
-          "body": "箭头右边可以是任意类型，包括另一个函数类型。例如，查票价的函数可以返回一张按目的地查询的价目表，价目表本身又可以看作一个函数。"
-        }
-      ]
+      "introHeading": "选好起点，还差终点"
     }
   ],
   "requires": [
-    "01-05"
+    "02-05"
   ],
   "teaches": []
 }

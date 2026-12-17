@@ -9,7 +9,7 @@
     "id": 1,
     "title": "类型与项"
   },
-  "title": "数字和文字",
+  "title": "自然数、整数与字符串",
   "encyclopedia": {
     "title": "自然数、整数与字符串",
     "formula": "0 : Nat　　-2 : Int　　\"02\" : String",
@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "电梯里有 3 个人，正停在地下 3 层，门上印着编号“3”。本关用自然数 Nat 记录人数，用整数 Int 记录楼层，用字符串 String 记录编号。",
-      "objective": "分清人数、楼层和编号，给三张卡片匹配类型。",
-      "example": "0 : Nat　　-2 : Int　　\"02\" : String",
+      "intro": "电梯里有 3 个人，停在地下 3 层，轿厢编号是“3”。这里用 Nat 记录人数，用 Int 记录可以为负的楼层，用 String 记录带双引号的编号。",
+      "objective": "区分人数、楼层和编号，连到相应的类型。",
+      "example": "同一个数字可以用来计数、表示楼层或书写编号。",
       "context": "",
       "inputs": [
         {
@@ -128,17 +128,17 @@
         "items": [
           {
             "icon": "num",
-            "label": "0",
+            "label": "3",
             "description": "人数"
           },
           {
             "icon": "num",
-            "label": "-2",
+            "label": "-3",
             "description": "楼层"
           },
           {
             "icon": "prop",
-            "label": "\"02\"",
+            "label": "\"3\"",
             "description": "编号"
           }
         ],
@@ -146,9 +146,9 @@
           "·",
           "·"
         ],
-        "caption": "0 : Nat　　-2 : Int　　\"02\" : String"
+        "caption": "同一个数字可以用来计数、表示楼层或书写编号。"
       },
-      "introHeading": "自然数、整数与字符串"
+      "introHeading": "三个 3 各指什么"
     }
   ],
   "requires": [

@@ -1,0 +1,170 @@
+{
+  "version": 2,
+  "id": "02-fixed",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "用计算结果构造常值函数",
+  "encyclopedia": {
+    "title": "常值函数的返回值",
+    "formula": "fun (_ : C) => f a",
+    "definition": "只要表达式的值不依赖输入，就可以用它作为常值函数的返回值。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "会议室的显示屏会按访客编号显示消息。休会时，每位访客都应看到同一条消息。手里只有通知 A 和一条把通知转为消息的规则 A → B。",
+      "objective": "先用通知生成消息，再构造给所有访客显示这条消息的函数。",
+      "example": "访客编号 C 会变，生成消息用的通知始终相同。",
+      "context": "(A B C : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "f",
+          "type": "A → B",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "C → B"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "n",
+              "type": "Nat",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "g",
+              "type": "Nat → String",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Bool → String"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "p1.0": "p0",
+          "t0.0": "p1"
+        },
+        "pos": {
+          "phone": {
+            "s1": [
+              -110,
+              -195
+            ],
+            "s0": [
+              0,
+              -195
+            ],
+            "l1": [
+              110,
+              -195
+            ],
+            "p0": [
+              -55,
+              -82
+            ],
+            "p1": [
+              -55,
+              53
+            ],
+            "t0": [
+              -55,
+              164
+            ]
+          }
+        },
+        "uid": 2
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "生成消息需要哪种输入？",
+        "把给定的 A 交给 A → B，再把得到的 B 作为函数体。"
+      ],
+      "outro": "函数体里可以有计算。只要每次都用同一份通知，结果就与访客号码无关。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "A",
+            "description": "通知"
+          },
+          {
+            "icon": "app",
+            "label": "A → B",
+            "description": "生成消息"
+          },
+          {
+            "icon": "bind",
+            "label": "C → B",
+            "description": "访客查询"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "访客编号 C 会变，生成消息用的通知始终相同。"
+      },
+      "introHeading": "固定的消息从哪里来"
+    }
+  ],
+  "requires": [
+    "02-pass-constant"
+  ],
+  "teaches": []
+}

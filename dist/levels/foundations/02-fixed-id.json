@@ -1,0 +1,132 @@
+{
+  "version": 2,
+  "id": "02-fixed-id",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "用常值函数返回恒等函数",
+  "encyclopedia": {
+    "title": "返回恒等函数",
+    "formula": "fun (_ : B) => fun (x : A) => x",
+    "definition": "恒等函数也能作为常值函数的固定结果。外层函数忽略自己的输入，内层函数原样返回自己的输入。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "每台相机都要选一条滤镜规则。无论相机编号 B 是多少，都选“保留原图”。选好滤镜以后，交给它哪张照片，它就返回哪张照片。",
+      "objective": "构造 B → (A → A)，让每台相机都得到恒等函数。",
+      "example": "外层选择滤镜，内层处理照片。",
+      "context": "(A B : Type)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "B → A → A"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat → String → String"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "t0.0": "p0",
+          "p0.0": "p1",
+          "p1.0": "l1"
+        },
+        "pos": {
+          "phone": {
+            "l0": [
+              -68,
+              -195
+            ],
+            "l1": [
+              68,
+              -195
+            ],
+            "p1": [
+              68,
+              -80
+            ],
+            "p0": [
+              25,
+              52
+            ],
+            "t0": [
+              25,
+              164
+            ]
+          }
+        },
+        "uid": 2
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "把 B → A → A 读作 B → (A → A)。哪一层接收照片？",
+        "用两个函数抽象。内层原样返回自己的输入，外层把整个内层函数作为结果。"
+      ],
+      "outro": "外层是常值函数，每次都返回同一个滤镜。内层是恒等函数，每张照片都会原样返回。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "B",
+            "description": "相机编号"
+          },
+          {
+            "icon": "bind",
+            "label": "A → A",
+            "description": "恒等滤镜"
+          }
+        ],
+        "links": [
+          "→"
+        ],
+        "caption": "外层选择滤镜，内层处理照片。"
+      },
+      "introHeading": "相机不同，滤镜相同"
+    }
+  ],
+  "requires": [
+    "02-nested"
+  ],
+  "teaches": []
+}

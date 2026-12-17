@@ -1,0 +1,170 @@
+{
+  "version": 2,
+  "id": "02-pass-constant",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "函数与证明"
+  },
+  "title": "把常值函数作为参数",
+  "encyclopedia": {
+    "title": "常值函数作为参数",
+    "formula": "k (fun (_ : A) => b)",
+    "definition": "若 k 接收 A → B，给定 b : B 就可以构造一个常值函数作为参数。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "intro": "还记得打印机的滤镜吗？现在要测试墨色。无论收到哪张照片，都要打印同一张测试图。照片的类型是 A，给定的测试图类型是 B。",
+      "objective": "把始终返回测试图的函数交给打印机，得到 C。",
+      "example": "打印机接收 A → B，测试图本身只有类型 B。",
+      "context": "(A B C : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "k",
+          "type": "(A → B) → C",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "b",
+          "type": "B",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "C"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "printJob",
+              "type": "(Nat → String) → Bool",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "s",
+              "type": "String",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Bool"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s0",
+          "p1.1": "p0",
+          "t0.0": "p1"
+        },
+        "pos": {
+          "phone": {
+            "s1": [
+              65,
+              -195
+            ],
+            "l0": [
+              -65,
+              -195
+            ],
+            "s0": [
+              -90,
+              -80
+            ],
+            "p0": [
+              65,
+              -80
+            ],
+            "p1": [
+              0,
+              52
+            ],
+            "t0": [
+              0,
+              164
+            ]
+          }
+        },
+        "uid": 2
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "打印机需要什么类型的处理规则？",
+        "用已知的 B 作为函数体，把整个 A → B 接到函数应用的参数口。"
+      ],
+      "outro": "给打印机传入恒等函数，它就保留原图。传入常值函数，它就始终使用同一张测试图。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "A",
+            "description": "任意照片"
+          },
+          {
+            "icon": "prop",
+            "label": "B",
+            "description": "测试图"
+          },
+          {
+            "icon": "app",
+            "label": "(A → B) → C",
+            "description": "打印机"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "打印机接收 A → B，测试图本身只有类型 B。"
+      },
+      "introHeading": "把原图换成测试图"
+    }
+  ],
+  "requires": [
+    "02-02"
+  ],
+  "teaches": []
+}

@@ -9,7 +9,7 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "函数的输入与输出",
+  "title": "函数应用",
   "encyclopedia": {
     "title": "函数应用",
     "formula": "f : A → B　　a : A　　f a : B",
@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "现在手里已经有函数了。把参数交给函数求出结果，叫作函数应用。比如 f : String → Nat 接收一段文字，返回一个自然数。「函数应用」有两个输入口，□1 → □2 接函数，□1 接参数，相同编号代表同一种类型。",
-      "objective": "得到目标类型的值。",
-      "example": "字符串的长度总是自然数。",
+      "intro": "数一段文字有几个字，需要先给出一段文字。这个交给函数的输入叫作参数。把函数和参数交给「函数应用」，就能得到这一次的结果。",
+      "objective": "把给定的参数交给函数，得到目标类型的值。",
+      "example": "String → Nat 接收字符串，返回自然数。",
       "context": "(A B : Type)",
       "inputs": [
         {
@@ -108,39 +108,39 @@
         "layout": "auto"
       },
       "hints": [
-        "箭头两边的类型各自描述了什么？",
-        "观察规则已经占据的端口。它还缺什么，才能给出一个结果？"
+        "找出带箭头的函数卡片。箭头前面是哪种类型？",
+        "函数已经接好。把参数接入空着的输入口，再把输出接到目标。"
       ],
       "outro": "f 是一条规则，f a 表示它在 a 处的值。即使两个函数有相同的输入和输出类型，它们也可能给出不同结果。",
       "introFigure": {
         "items": [
           {
-            "icon": "type",
-            "label": "String",
-            "description": "输入类型"
-          },
-          {
             "icon": "prop",
-            "label": "length",
-            "description": "函数名"
+            "label": "\"小猫\"",
+            "description": "参数"
           },
           {
-            "icon": "type",
-            "label": "Nat",
-            "description": "输出类型"
+            "icon": "app",
+            "label": "String → Nat",
+            "description": "统计字数"
+          },
+          {
+            "icon": "num",
+            "label": "2",
+            "description": "结果"
           }
         ],
         "links": [
           "→",
           "→"
         ],
-        "caption": "字符串的长度总是自然数。"
+        "caption": "String → Nat 接收字符串，返回自然数。"
       },
-      "introHeading": "箭头描述什么"
+      "introHeading": "给函数一个参数"
     }
   ],
   "requires": [
-    "02-02"
+    "02-01"
   ],
   "teaches": []
 }

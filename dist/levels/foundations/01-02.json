@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "“猫是一种动物”和“动物是一个分类”说的是两个层次。Lean 也区分层次。像 String 这样的类型属于 `Type`，而 Type 自己属于更高的宇宙。写在 Type 后面的数字表示层级。",
-      "objective": "确定每个表达式的类型。",
-      "example": "相邻两张卡片各表示一条类型判断。",
+      "intro": "“猫”是一段文字，它的类型是 String。把 String 放到冒号前面，又可以问它属于什么类型。像 String 这样的类型属于 Type，Type 自己还要再往上一层。",
+      "objective": "为每一项找到紧接着的上一层。",
+      "example": "Type 后面的 1 表示层级。",
       "context": "",
       "inputs": [
         {
@@ -146,9 +146,9 @@
           ":",
           ":"
         ],
-        "caption": "相邻两张卡片各表示一条类型判断。"
+        "caption": "Type 后面的 1 表示层级。"
       },
-      "introHeading": "类型也有层次"
+      "introHeading": "顺着冒号再问一次"
     }
   ],
   "requires": [

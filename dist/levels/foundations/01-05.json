@@ -9,7 +9,7 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "用两步求出结果",
+  "title": "连续应用两个函数",
   "encyclopedia": {
     "title": "嵌套应用",
     "formula": "g (f a) : C",
@@ -18,9 +18,9 @@
   "tasks": [
     {
       "taskId": "1",
-      "intro": "刚才我们构造了一条可以反复使用的规则。现在已有一篇具体的文章，先统计字数，再判断字数是否达标。目标只需要这一次的结果。",
-      "objective": "从给定的起点得到最终类型的值。",
-      "example": "字数既是一项统计结果，也可以成为判断的依据。",
+      "intro": "手里有一篇文章。统计程序把文章变成字数，检查程序根据字数判断是否达标。两条规则之间传递的是同一个数。",
+      "objective": "从给定的 A 出发，经过 B 得到 C。",
+      "example": "中间结果 B 是第一步的输出，也是第二步的输入。",
       "context": "(A B C : Type)",
       "inputs": [
         {
@@ -125,31 +125,31 @@
         "items": [
           {
             "icon": "prop",
-            "label": "一篇文章",
-            "description": "文本"
+            "label": "A",
+            "description": "文章"
           },
           {
             "icon": "num",
-            "label": "350",
+            "label": "B",
             "description": "字数"
           },
           {
             "icon": "bool",
-            "label": "true",
-            "description": "达到字数要求"
+            "label": "C",
+            "description": "是否达标"
           }
         ],
         "links": [
-          "·",
-          "·"
+          "→",
+          "→"
         ],
-        "caption": "字数既是一项统计结果，也可以成为判断的依据。"
+        "caption": "中间结果 B 是第一步的输出，也是第二步的输入。"
       },
-      "introHeading": "同一个结果的两种用途"
+      "introHeading": "先统计字数，再判断是否达标"
     }
   ],
   "requires": [
-    "02-03"
+    "02-04"
   ],
   "teaches": []
 }
