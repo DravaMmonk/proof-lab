@@ -79,15 +79,15 @@ function partial(number,kinds,links){
   const report=assess(board,task)
   return socketLabels(report)
 }
-const applied=partial('2-2',['app'],{'p0.0':'s0','p0.1':'s1'})
+const applied=partial('2-1',['app'],{'p0.0':'s0','p0.1':'s1'})
 assert.deepEqual([applied['p0.0'],applied['p0.1'],applied.p0],['A → B','A','B'])
-assert.equal(partial('2-2',['app'],{'p0.1':'s1'})['p0.0'],'A → □2')
-assert.equal(partial('2-2',['app'],{'p0.0':'s0'}).p0,'B')
+assert.equal(partial('2-1',['app'],{'p0.1':'s1'})['p0.0'],'A → □2')
+assert.equal(partial('2-1',['app'],{'p0.0':'s0'}).p0,'B')
 const wrong={nodes:[{id:'p0',kind:'app'}],links:{'p0.0':'s0','p0.1':'s0'}}
-const example=lessons.find(l=>l.number==='2-2').tasks[0].cases[0]
+const example=lessons.find(l=>l.number==='2-1').tasks[0].cases[0]
 const expected=assess({...wrong,links:{'p0.0':'s0'}},example)
 assert.equal(socketLabels(assess(wrong,example),expected.ports)['p0.1'],'A')
-const chain=partial('2-9',['app','app'],{'p1.1':'p0'})
+const chain=partial('2-14',['app','app'],{'p1.1':'p0'})
 assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
 assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
 const trans=partial('5-5',['trans'],{'p0.0':'s0'})
@@ -179,7 +179,7 @@ assert.equal(objects.full('f x = f y'),'f a = f b')
 assert.equal(objects.full('(∀ x : A, P x) → P x'),'(∀ x : A, P x) → P a')
 
 const levels=lessons.filter(l=>l.features.named)
-assert.equal(levels[0].id,'02-01')
+assert.equal(levels[0].id,'01-04')
 let count=0
 for(const level of levels)for(const lesson of level.tasks)for(const task of lesson.cases){
   const ref=lesson.config.referenceAnswer
@@ -188,8 +188,8 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
   })]){
     const r=assess(board,task),{rows,names,slots}=termIndex(task,board,r)
     assert.equal(new Set(rows.map(row=>row.term+' : '+row.type)).size,rows.length)
-    if(count===0)assert(rows.some(row=>row.term==='A'&&row.type==='Type'&&row.ports.has('t0.0')))
-    if(count===1)assert(rows.some(row=>row.term==='x'&&row.local&&row.ports.has('p0.0')))
+    if(lesson===identity&&task===identity.cases[0]&&board===lesson.start)assert(rows.some(row=>row.term==='A'&&row.type==='Type'&&row.ports.has('t0.0')))
+    if(lesson===identity&&task===identity.cases[0]&&board===ref)assert(rows.some(row=>row.term==='x'&&row.local&&row.ports.has('p0.0')))
     assert(rows.length)
     for(const row of rows)assert(!slots(row.term+row.type).includes("?"))
     for(const row of rows)assert(row.term&&row.type&&!row.term.includes('undefined'))

@@ -71,11 +71,13 @@ for(const level of lessons.filter(l=>l.number.startsWith('1-'))){
   assert.deepEqual(inventory(lessons,level),[])
   assert.deepEqual(level.config.tasks[0].referenceAnswer.nodes,[])
 }
-assert.deepEqual(lessons.find(l=>l.number==='2-1').known,['bind'])
-assert.deepEqual(lessons.find(l=>l.number==='2-2').known,['bind','app'])
+const functions=lessons.filter(l=>l.number.startsWith('2-'))
+for(const [i,level] of functions.entries()){
+  assert.deepEqual(level.known,i<5?['app']:['app','bind'],level.number)
+  const kinds=new Set(level.config.tasks[0].referenceAnswer.nodes.map(n=>n.kind))
+  assert.deepEqual(kinds,new Set(i<5?['app']:i<9?['bind']:['app','bind']),level.number)
+}
 assert.deepEqual(knownAt(0,3),[])
-assert.equal(knownAt(9,24).find(e=>e.kind==='bind').reason,'')
-assert(knownAt(8,8).some(e=>e.kind==='bind'&&!e.reason))
 assert.equal(inventory(lessons,playableTask(lessons.at(-1),lessons.map((_,i)=>i))).length,Object.keys(parts).length)
 for(const [i,l] of lessons.entries()){
   const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)

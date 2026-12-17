@@ -254,7 +254,7 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
 
 {
  const journal={...player(),developer:false,taskDone:[],sets:{}}
- const src=atNumber('2-1'),n=lessons.indexOf(src),t=src.tasks[0],a=t.config.referenceAnswer
+ const src=atNumber('2-6'),n=lessons.indexOf(src),t=src.tasks[0],a=t.config.referenceAnswer
  recordTask(journal,src,n,t,a)
  journal.sets[taskKey(src,t)]={saves:[{name:'参考答案',reference:true,board:a}]}
  assert.equal(personalEntries(journal,lessons,n+1).length,0)
@@ -268,7 +268,7 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
  const proofCount=cases=>personalEntries(journal,[{...src,tasks:[{...t,cases}]}],0).length
  assert.equal(proofCount([t.cases[0],other]),1)
  assert.equal(proofCount([other,t.cases[0]]),0)
- const work={...puzzle([]),uid:10},dest=atNumber('2-2').tasks[0]
+ const work={...puzzle([]),uid:10},dest=atNumber('2-7').tasks[0]
  assert(insertSketch(work,dest,e,n).reason)
  const copy=insertSketch(work,dest,e,n+1)
  assert(copy.next,copy.reason)

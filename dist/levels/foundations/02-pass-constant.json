@@ -164,7 +164,7 @@
     }
   ],
   "requires": [
-    "02-02"
+    "02-pass-id"
   ],
   "teaches": []
 }

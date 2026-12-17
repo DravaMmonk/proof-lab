@@ -155,7 +155,7 @@
     }
   ],
   "requires": [
-    "02-fixed-id"
+    "01-06"
   ],
   "teaches": [],
   "optional": true

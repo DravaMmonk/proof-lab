@@ -140,7 +140,7 @@
     }
   ],
   "requires": [
-    "02-fixed"
+    "01-04"
   ],
   "teaches": []
 }
