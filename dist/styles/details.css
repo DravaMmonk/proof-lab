@@ -220,3 +220,6 @@ svg.slot-symbol:has(polygon){
 .changelog li+li{margin-top:7px}
 .changelog li::marker,.changelog li strong{color:var(--play-link)}
 .changelog li strong{margin-right:.35em;white-space:nowrap}
+
+.game .kit-board .node.dual-preview{max-width:calc(var(--card-width) * 2.2)}
+.kit-board .dual-preview :is(.premise b,.readout){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

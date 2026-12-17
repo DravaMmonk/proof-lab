@@ -150,8 +150,9 @@ function unit(node){
   const reverse=session.lesson.features.named
   const name=labels.get(id)
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
+  const dual=kind==='subst'&&session.report.ports[id+'.0'].suggestions?.length===2
   return tile(id,gateFace(kind,name,id,faces[id]),
-    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long')
+    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long'+(dual?' dual-preview':''))
 }
 function gateFace(kind,name,id,preview=portSymbols(kind)[0]){
   const d=component(kind,session.task)
@@ -245,7 +246,7 @@ function mountPorts(expected,invalid){
       const src=isIn(key)?session.board.links[key]:key
       const value=invalid.has(key)?null:session.report.values[src]
       const {text,negation}=portDetail(value,type,expected[key],text=>view.full(text,key),slots,faces[key])
-      const explanation=port?.suggestion?'预览 · '+text:text
+      const explanation=port?.suggestions?'预览 · '+text:text
       const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
       label.dataset.typeTip=explanation
       if(negation){

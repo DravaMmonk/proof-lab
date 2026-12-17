@@ -742,29 +742,37 @@ function solve(task,conflictsOnly){
       ports[p.key]={type:expected,name,filled:!!v?.term&&!v.msg,connected:!!src}
     }
   }
-  // A formula can admit several motives. Preview the first compatible
-  // argument in reading order on a copy, never binding the proof graph.
+  // A formula can admit several motives. Preview distinct arguments on independent
+  // copies so neither alternative constrains the actual proof graph.
   for(const {id,inputs:[eq,proof],out,positions} of substitutions){
     if(eq.src||positions||!ports[eq.key].type.includes('?'))continue
     const reverse=!values[id].type.includes('?')
     const source=reverse?out:proof.ty,other=reverse?proof.ty:out
     if(/[?…]/.test(show(source)))continue
-    const [rel,target]=structuredClone([deref(eq.ty),other])
-    const endpoint=reverse?rel.right:rel.left,replacement=reverse?rel.left:rel.right
+    const options=new Map()
     function tryArgument(node,rebuild){
       const t=deref(node)
-      if(t.body)return false
+      if(t.body||options.size===2)return
       if(!t.text){
-        if((t.op!=='pred'||deref(t.left).op==='pred')&&tryArgument(t.left,x=>rebuild({...t,left:x})))return true
-        if(tryArgument(t.right,x=>rebuild({...t,right:x})))return true
+        if(t.op!=='pred'||deref(t.left).op==='pred')tryArgument(t.left,x=>rebuild({...t,left:x}))
+        tryArgument(t.right,x=>rebuild({...t,right:x}))
       }
-      if(!termType(t))return false
-      return unify(join('=',endpoint,target),join('=',t,rebuild(replacement)),isProp)
+      // A compound term can supply a single preview, never an extra variable.
+      const ty=termType(t)
+      if(!ty||['Prop','Type','Type 1'].includes(deref(ty).text))return
+      const variable=t.op==='atom'&&!/^(?:true|false|\d+)$/.test(t.text)?t.text:null
+      if(options.has(variable)||options.size&&(!variable||options.has(null)))return
+      const [rel,target]=structuredClone([deref(eq.ty),other])
+      const endpoint=reverse?rel.right:rel.left,replacement=reverse?rel.left:rel.right
+      if(unify(join('=',endpoint,target),join('=',t,rebuild(replacement)),isProp))
+        options.set(variable,{eq:show(rel),target:show(target)})
     }
-    if(!tryArgument(source,x=>x))continue
+    tryArgument(source,x=>x)
     const result=reverse?ports[proof.key]:values[id]
-    if(show(rel)!==ports[eq.key].type)ports[eq.key].suggestion=show(rel)
-    if(!result.connected&&show(target)!==result.type)result.suggestion=show(target)
+    for(const [port,key] of [[ports[eq.key],'eq'],[result,'target']]){
+      const suggestions=Array.from(options.values(),option=>option[key])
+      if(!port.connected&&suggestions.some(text=>text!==port.type))port.suggestions=suggestions
+    }
   }
   return {ir,values,ports,locals,results,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}
 }
