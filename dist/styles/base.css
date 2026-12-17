@@ -9,13 +9,6 @@ button[aria-disabled]{cursor:help}
 svg{display:block;flex:none}
 h1,h2,h3,p{margin:0}
 h3{font-size:1.1rem}
-/* PingFang maps the heavy UI weights to Semibold. Keep math and port text untouched. */
-:where(.course-switch strong,.brief-head h1,.sidebar-heading,.node-head b,.assembly-label){
-  -webkit-text-stroke-width:.032em;
-}
-:where(.objective,.headbtn,.slots-toggle,.board-zoom button,.run-go,.mobile-key,.io-badge){
-  -webkit-text-stroke-width:.022em;
-}
 a{color:var(--play-link);text-underline-offset:3px}
 p{line-height:1.74}
 code,pre{font-family:var(--mono);line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
