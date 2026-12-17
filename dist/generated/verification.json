@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "5af8f551c8c8f2eac61cf9d0839488e2b4fd24199b6400f6652c962cdd5fff28",
-  "sourceSHA256": "7dd6a8cf975b567e0ee470f4f3aaa19291dcebeb3fc8f7ca1dadadaf9d60e90c",
-  "referencesSHA256": "a914f2a67e9a3de84d398b08b46edf4b370f8d3afc2bee945d7adad39d71dab5",
-  "levels": 131,
-  "tasks": 166,
-  "cases": 263,
+  "inputsSHA256": "ae6e0965bd0bb989c186ce06883dffd16dc037b05e4a17adaf6d26c3f5723554",
+  "sourceSHA256": "e55619d3bbb5758e09d4dc84833b8f2f955d1032913a3cba5e622a10a9cd6286",
+  "referencesSHA256": "ccb2ed1b8cfdd527a57193da560240bb2fe2bb00c142cf84d32ebbb8378be7b3",
+  "levels": 126,
+  "tasks": 160,
+  "cases": 251,
   "subgoals": 0,
-  "declarations": 319,
+  "declarations": 296,
   "rows": [
     {
       "level": "01-01",
@@ -407,66 +407,6 @@
       "kind": "proof",
       "checks": [
         "q_02_two_modes_1_1_0"
-      ]
-    },
-    {
-      "level": "06-twice",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_06_twice_1_0_0",
-        "q_06_twice_1_0_0_law1"
-      ]
-    },
-    {
-      "level": "06-twice",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_06_twice_1_1_0",
-        "q_06_twice_1_1_0_law1"
-      ]
-    },
-    {
-      "level": "06-four",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_06_four_1_0_0",
-        "q_06_four_1_0_0_law1"
-      ]
-    },
-    {
-      "level": "06-four",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_06_four_1_1_0",
-        "q_06_four_1_1_0_law1"
-      ]
-    },
-    {
-      "level": "03-01",
-      "task": "warmup",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_03_01_warmup_0_0",
-        "q_03_01_warmup_0_0_law1"
-      ]
-    },
-    {
-      "level": "03-01",
-      "task": "warmup",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_03_01_warmup_1_0",
-        "q_03_01_warmup_1_0_law1"
       ]
     },
     {
@@ -1099,65 +1039,6 @@
       "kind": "proof",
       "checks": [
         "q_04_carry_1_1_0"
-      ]
-    },
-    {
-      "level": "06-at",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_06_at_1_0_0",
-        "q_06_at_1_0_0_law1"
-      ]
-    },
-    {
-      "level": "06-at",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_06_at_1_1_0",
-        "q_06_at_1_1_0_law1"
-      ]
-    },
-    {
-      "level": "06-define",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_06_define_1_0_0",
-        "q_06_define_1_0_0_law1",
-        "Both"
-      ]
-    },
-    {
-      "level": "06-define",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_06_define_1_1_0",
-        "q_06_define_1_1_0_law1"
-      ]
-    },
-    {
-      "level": "06-pred",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_06_pred_1_0_0"
-      ]
-    },
-    {
-      "level": "06-pred",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_06_pred_1_1_0"
       ]
     },
     {
@@ -2498,18 +2379,6 @@
     "q_02_pass_chain_1_1_0": [],
     "q_02_two_modes_1_0_0": [],
     "q_02_two_modes_1_1_0": [],
-    "q_06_twice_1_0_0": [],
-    "q_06_twice_1_0_0_law1": [],
-    "q_06_twice_1_1_0": [],
-    "q_06_twice_1_1_0_law1": [],
-    "q_06_four_1_0_0": [],
-    "q_06_four_1_0_0_law1": [],
-    "q_06_four_1_1_0": [],
-    "q_06_four_1_1_0_law1": [],
-    "q_03_01_warmup_0_0": [],
-    "q_03_01_warmup_0_0_law1": [],
-    "q_03_01_warmup_1_0": [],
-    "q_03_01_warmup_1_0_law1": [],
     "q_03_01_1_0_0": [],
     "q_03_01_1_1_0": [],
     "q_03_elim_1_0_0": [],
@@ -2582,17 +2451,6 @@
     "q_04_dependent_1_0_0": [],
     "q_04_carry_1_0_0": [],
     "q_04_carry_1_1_0": [],
-    "q_06_at_1_0_0": [],
-    "q_06_at_1_0_0_law1": [],
-    "q_06_at_1_1_0": [],
-    "q_06_at_1_1_0_law1": [],
-    "q_06_define_1_0_0": [],
-    "q_06_define_1_0_0_law1": [],
-    "Both": [],
-    "q_06_define_1_1_0": [],
-    "q_06_define_1_1_0_law1": [],
-    "q_06_pred_1_0_0": [],
-    "q_06_pred_1_1_0": [],
     "q_05_subst_1_0_0": [],
     "q_05_subst_1_1_0": [],
     "q_05_refl_1_0_0": [],

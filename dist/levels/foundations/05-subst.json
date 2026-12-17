@@ -134,6 +134,6 @@
   ],
   "teaches": [],
   "requires": [
-    "06-pred"
+    "04-none"
   ]
 }

@@ -15,7 +15,7 @@ const expanded=[...lessons,other]
 for(const [choice] of actions){
   const state=player(),batch=targets(expanded,current,choice)
   if(choice==='finishLevel')assert.deepEqual(batch,[current])
-  else assert.equal(batch.length,choice.endsWith('Chapter')?18:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
+  else assert.equal(batch.length,choice.endsWith('Chapter')?16:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
   applyProgress(state,expanded,current,choice)
   applyProgress(state,expanded,current,choice)
   assert.equal(state.open,choice==='unlockAll')
@@ -178,7 +178,7 @@ resetProgress(pathState,lessons)
 assert.deepEqual(pathState.proofs,{})
 const mainPlayer={...player(),developer:false,taskDone:[]}
 const challenges=lessons.filter(l=>l.optional)
-assert.deepEqual(challenges.map(l=>l.id),['02-06','06-twice','06-four','03-03','03-06','03-morgan','03-mirror','04-06','04-dependent','04-carry','05-chain','05-counter','05-places','08-equivalence','08-morgan','06-embed','09-chain','07-invariant','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
+assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','03-mirror','04-06','04-dependent','04-carry','05-chain','05-counter','05-places','08-equivalence','08-morgan','06-embed','09-chain','07-invariant','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
 const swap=lessons.indexOf(atNumber('3-6'))
 const route=atNumber('3-8')
 const alternate=puzzle(['andSwap','left','inl'],{'p0.0':'s0','p1.0':'p0','p2.0':'p1','t0.0':'p2'})
@@ -284,32 +284,17 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
 
 // Moved lessons keep stable IDs. Earlier proofs cover their new warmups.
 {
-  const practice=lessons.indexOf(atNumber('4-10'))
-  const done=atNumber('8-1').ancestors.filter(i=>i!==practice)
+  const done=atNumber('8-1').ancestors
   const old={done,taskDone:done.flatMap(i=>lessons[i].tasks.filter(t=>!t.config.preparation).map(t=>taskKey(lessons[i],t)))}
   resumeTasks(old,lessons)
   assert(canEnter(old,lessons,lessons.indexOf(atNumber('8-1'))))
-  assert(!old.taskDone.includes('06-at'))
   for(const n of ['3-1','7-2'])assert(old.taskDone.includes(taskKey(atNumber(n),atNumber(n).tasks[0])))
   assert.deepEqual(['6-1','7-1','8-1'].map(n=>atNumber(n).id),['08-em','09-member','07-option'])
-  assert.deepEqual(['4-10','4-11','4-12'].map(n=>atNumber(n).id),['06-at','06-define','06-pred'])
   assert.deepEqual(atNumber('2·1-1').config.requires,['07-induct'])
   assert.equal(atNumber('7-3').id,'06-inj')
   assert.equal(atNumber('7-4').id,'06-embed')
   assert(atNumber('7-4').optional)
-  const twice=lessons.indexOf(atNumber('2-17')),four=lessons.indexOf(atNumber('2-18'))
-  assert(canEnter(mainPlayer,lessons,twice))
-  assert(!canEnter(mainPlayer,lessons,four))
-  assert(canEnter({...mainPlayer,done:[...mainPlayer.done,twice]},lessons,four))
-}
-
-{
-  const fifth=atNumber('5-2')
-  const done=fifth.ancestors.filter(i=>!['06-at','06-define','06-pred'].includes(lessons[i].id))
-  const old={done,taskDone:done.flatMap(i=>lessons[i].tasks.map(t=>taskKey(lessons[i],t))),sets:{'06-and':{saves:[],index:0}}}
-  resumeTasks(old,lessons)
-  assert(canEnter(old,lessons,lessons.indexOf(fifth)))
-  assert(!old.taskDone.includes('06-pred'))
-  assert.deepEqual(old.sets['03-01@warmup'],{saves:[],index:0})
-  assert(!canEnter(old,lessons,lessons.indexOf(atNumber('5-3'))))
+  assert.deepEqual(atNumber('5-1').config.requires,['04-none'])
+  assert.deepEqual(atNumber('3-1').tasks.map(t=>t.taskId),['1'])
+  assert(!atNumber('4-10')&&!atNumber('2-17'))
 }

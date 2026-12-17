@@ -11,7 +11,6 @@ const steps='M3 20h6v-6h6V8h6'
 const marks={
   bind:['M5 4q4-1 6 4l5 10q1 2 4 2M4 20l7-12'],
   app:[fn,'M15 8q-5 6 0 12M20 8q5 6 0 12M17.5 14v.1'],
-  twice:[fn,'M16 6c0-4 6-4 6 0 0 2-6 4-6 7h6'],
   pair:[branches+fork,'M7 21l5-7 5 7'],
   split:['M3 10l5-7 5 7M3 19h5l5-7h3M8 10l5 2',dot(19,12,3)],
   left:['M5 11l7-8 7 8','M20 17H4l4-4m-4 4 4 4'],

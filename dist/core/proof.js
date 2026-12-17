@@ -32,9 +32,6 @@ export function negationArrow(text){
 function parse(s){
   s=strip(s)
   if(/^id [a-z]\w*$/.test(s))return parse(s.slice(3))
-  // Unfold the course definition after entering the enclosing binder.
-  const both=s.match(/^Both (\w+) (\w+) (\w+)$/)
-  if(both)return join('∧',parse(both[1]+' '+both[3]),parse(both[2]+' '+both[3]))
   if(/^[∀∃]/.test(s)){
     const [,op,name,dom,body]=s.match(/^([∀∃]) (\S+) : (.*?), (.+)$/)
     return {op,name,dom:parse(dom),body:parse(body)}
@@ -188,9 +185,6 @@ function satisfies(task,root){
         if(v.type==='Q.Shrinks')return 'decreases'
         throw Error()
       }
-      if(v.term==='And')return p=>q=>['and',p,q]
-      if(v.type.endsWith(' → Prop'))return x=>symbol(id,x)
-      if(v.type==='Prop'||task.behavior==='bothAt')return id
       if(task.behavior==='branches')return id
       if(v.type==='Bool')return v.term==='true'
       if(v.type.startsWith('Nat →'))return n=>x=>['step',n,x]
@@ -201,7 +195,6 @@ function satisfies(task,root){
       case 'bind':return x=>run(node.args[0],{...env,[node.binds]:x})
       case 'app':return input(0)(input(1))
       case 'succ':return ['succ',input(0)]
-      case 'twice':return x=>input(0)(input(0)(x))
       case 'choose':return x=>input(x?1:0)
       case 'recur':return n=>n===0?input(0):input(1)('k')('previous')
       default:throw Error()
@@ -210,21 +203,13 @@ function satisfies(task,root){
   try{
     const f=run(root,{})
     const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
-    if(task.behavior==='conjunction')return same(f,['and','s0','s1'])
-    if(task.behavior==='bothAt')return same(f,['and',['s0','s2'],['s1','s2']])
-    if(task.behavior==='both'){
-      const result=f('x')
-      return same(result,['and',['s0','x'],['s1','x']])||same(result,['and',['s1','x'],['s0','x']])
-    }
     if(task.behavior==='bits')return f(0)===0&&same(f('positive'),['succ','halfResult'])
     if(task.behavior==='addNat')return f(0)==='base'&&same(f('successor'),['succ','previous'])
     if(task.behavior==='branches')return f(false)==='s0'&&f(true)==='s1'
     if(task.behavior==='flip')return f(false)===true&&f(true)===false
     if(['rec','iterate'].includes(task.behavior))
       return f(0)==='base'&&same(f('successor'),task.behavior==='rec'?['step','k','previous']:['f','previous'])
-    let expected='x'
-    for(let i=0;i<(task.behavior==='twice'?2:4);i++)expected=symbol('f',expected)
-    return same(f('x'),expected)
+    return false
   }catch{return false}
 }
 
@@ -312,10 +297,6 @@ function solve(task,conflictsOnly){
         if(kind==='em')set(join('∨',a,no(a)))
         else set(a,no(no(a)))
         break
-      }
-      case 'twice':{
-        const a=type(),f=join('→',a,a)
-        set(f,f);break
       }
       case 'choose':{
         const a=type()
@@ -778,7 +759,7 @@ function solve(task,conflictsOnly){
     if(a.scope.size)return {goal,...a,...bad('局部变量 '+[...a.scope].map(k=>values[k].term).join('、')+' 超出了作用域。',id)}
     if(errors[id])return {goal,...a,...errors[id]}
     if(unresolved(src))return {goal,...a,...bad('证明中仍有无法确定的类型。',id,true)}
-    if(task.behavior&&!satisfies(task,src))return {goal,...a,...bad(goal==='Prop'?'类型正确，但构造的命题与目标不同。':'类型正确，但函数的计算结果不符合任务要求。',id)}
+    if(task.behavior&&!satisfies(task,src))return {goal,...a,...bad('类型正确，但函数的计算结果不符合任务要求。',id)}
     return {goal,...a,pass:true}
   })
   const ir=annotate(task,values,defs,goals,results)

@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "交集与并集",
     "formula": "(S ∩ T) x ≡ S x ∧ T x",
-    "definition": "交集的成员条件就是第四章定义的 Both S T。展开 Both S T x，得到 S x ∧ T x。并集的成员条件是 S x ∨ T x。 把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。"
+    "definition": "按交集的定义，x ∈ S ∩ T 表示 x 同时属于 S 和 T，写作 S x ∧ T x。要证明 S ∩ T ⊆ S，只需任取 x，从这个合取命题推出 S x。 把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。"
   },
   "tasks": [
     {
@@ -22,7 +22,7 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "∀ x : A, Both S T x → S x"
+          "type": "∀ x : A, S x ∧ T x → S x"
         }
       ],
       "additionalCases": [],
@@ -71,7 +71,7 @@
       "objective": "证明 S ∩ T ⊆ S。",
       "hints": [
         "任取 x，展开 x 属于交集的定义。",
-        "假设 Both S T x，使用「取左」得到 S x。"
+        "假设 S x ∧ T x，使用「取左」得到 S x。"
       ],
       "presentation": {
         "mode": "proof",
@@ -80,7 +80,7 @@
       },
       "taskId": "warmup",
       "preparation": true,
-      "intro": "交集的成员条件就是第四章定义的 Both S T。展开 Both S T x，得到 S x ∧ T x。并集的成员条件是 S x ∨ T x。",
+      "intro": "按交集的定义，x ∈ S ∩ T 表示 x 同时属于 S 和 T，写作 S x ∧ T x。要证明 S ∩ T ⊆ S，只需任取 x，从这个合取命题推出 S x。",
       "introHeading": "交集与并集",
       "introFigure": {
         "items": [
@@ -93,8 +93,8 @@
         "links": [],
         "caption": "证明 S ∩ T ⊆ S。"
       },
-      "example": "∀ x : A, Both S T x → S x",
-      "outro": "交集的成员同时属于两个集合。接下来把取出的成员证明用于并集。"
+      "example": "∀ x : A, S x ∧ T x → S x",
+      "outro": "按并集的定义，x ∈ S ∪ T 表示 S x ∨ T x。接下来证明交集包含于并集。"
     },
     {
       "context": "(A : Type) (S T : A → Prop)",

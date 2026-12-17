@@ -62,7 +62,7 @@ requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普�
 
 ### Term display
 
-Set `presentation.showTerms` to `true` when the task distinguishes concrete objects or functions. Given cards and component ports then show the term and its type. For construction targets, set `outputs[].term` to the name of the requested object, such as `twice f`, in each case. Proof targets show the proposition itself. Omit the flag for type-only tasks. These fields affect presentation only and never supply a proof or a solution.
+Set `presentation.showTerms` to `true` when the task distinguishes concrete objects or functions. Given cards and component ports then show the term and its type. For construction targets, set `outputs[].term` to the name of the requested object, such as `iterate f a`, in each case. Proof targets show the proposition itself. Omit the flag for type-only tasks. These fields affect presentation only and never supply a proof or a solution.
 
 ## 元件和连线
 
@@ -92,9 +92,9 @@ introHeading 是可选的前言小标题。前言和配图讲解概念，可用�
 
 ## 数学基础后半程
 
-- either 与 absurd 分别消去析取与假，unpack 在局部处理存在见证。contra、twice 和 dne 由前置关卡证明或构造后开放。
+- Use either and absurd to eliminate disjunction and falsehood. Unpack introduces a local witness. Earlier proofs unlock contra and dne.
 - choose、recur 与 induction 分别处理布尔分支、自然数递归与归纳证明。em 引入经典排中律。08-equivalence 的构造性任务禁用 em、dne。
-- 任务可设置 behavior，对类型正确的函数继续检查计算结果。twice 和 four 比较同一个输入经过二次和四次应用的符号结果。both 检查两个谓词的合取，允许交换顺序。flip 检查两个布尔值。rec 和 iterate 分别检查初值以及后继分支的符号结果。
+- Use behavior to check computation after type checking. The flip rule checks both Boolean inputs. The rec and iterate rules check the initial value and the symbolic successor step.
 - 这些检查针对随附任务的参数与表达式片段，不充当通用 Lean 验证器。新增题型时需同时补充判定与反例测试。
 
 ## 系列二与 Lean 核验

@@ -36,7 +36,7 @@ assert(!validate(puzzle(['bind0']),atNumber('2-6')))
 assert(!validate(puzzle(['refl']),atNumber('3-3')))
 assert(!validate(puzzle(['trans']),atNumber('4-4')))
 assert.throws(()=>course([{...lessons[0].config,requires:['no-such-level']}]))
-const branch=course([lessons[0].config,{...atNumber('2-1').config,requires:['01-01']},{...atNumber('3-1').config,tasks:[atNumber('3-1').config.tasks[1]],requires:['01-01']}])
+const branch=course([lessons[0].config,{...atNumber('2-1').config,requires:['01-01']},{...atNumber('3-1').config,requires:['01-01']}])
 assert.deepEqual(branch.lessons[2].known,['pair'])
 for(const l of lessons){
   for(const t of l.tasks){
@@ -195,9 +195,6 @@ for(const positions of [[],[1,1],[-1],['0'],0]){
 console.log('Contextual reasoning labels, Type 1 and explicit substitution sites passed.')
 
 for(const [id,b] of [
-  ['06-twice',puzzle([],{'t0.0':'s0'})],
-  ['06-four',puzzle(['twice'],{'p0.0':'s0','t0.0':'p0'})],
-  ['06-define',puzzle([],{'t0.0':'s0'})],
   ['07-select',puzzle(['bind'],{'p0.0':'l0','t0.0':'p0'})],
   ['07-rec',puzzle(['bind'],{'p0.0':'s0','t0.0':'p0'})],
   ['07-iterate',puzzle(['bind'],{'p0.0':'s0','t0.0':'p0'})]
@@ -209,15 +206,13 @@ for(const [id,b] of [
    assert(!assess(b,c).pass,id)
  }
 }
-const fourth=puzzle(['bind','app','app','app','app'],{'t0.0':'p0','p0.0':'p4','p1.0':'s0','p2.0':'s0','p3.0':'s0','p4.0':'s0','p1.1':'l0','p2.1':'p1','p3.1':'p2','p4.1':'p3'})
-assert(foundationsTask('06-four').cases.every(c=>assess(fourth,c).pass))
 assert(!foundationsTask('08-equivalence').tools.includes('em'))
 assert(!foundationsTask('08-equivalence').tools.includes('dne'))
 for(const l of lessons)for(const t of l.tasks){
  if(l.config.series.id===1&&l.chapter.id<6)assert(!t.tools.includes('em')&&!t.tools.includes('dne'))
  assert(!assess(t.start,t.cases[0]).pass,l.id+' task '+t.taskId+' starts solved')
 }
-console.log('Behavior checks, alternative iteration, classical boundaries and starter states passed.')
+console.log('Behavior checks, classical boundaries and starter states passed.')
 
 {
  const t=lessons.find(l=>l.id==='s2-2-pow').tasks[1]
@@ -327,33 +322,14 @@ assert(negation.tasks.every(t=>oldNegation.taskDone.includes(taskKey(negation,t)
   assert(infer(constant,task).pass)
 }
 
-// A proposition of the right type can still describe the wrong condition.
-for(const [number,wrong] of [
-  ['3-1',puzzle([],{'t0.0':'s0'})],
-  ['4-10',puzzle(['app'],{'p0.0':'s0','p0.1':'s2','t0.0':'p0'})]
-]){
-  for(const c of atNumber(number).cases){
-    assert(assess(wrong,{...c,behavior:null}).pass)
-    assert.match(assess(wrong,c).first.msg,/构造的命题/)
-  }
-}
-for(const n of ['4-12','7-2']){
-  const board=reference(n)
-  for(const c of atNumber(n).cases){
-    const result=assess(board,c)
-    assert(result.pass)
-    assert.match(c.goals[0],/Both /)
-    assert.match(result.code,/def Both /)
-    const wrong=structuredClone(board)
-    if(n==='7-2'){
-      assert.equal(c.goals[0],'∀ x : A, Both S T x → S x')
-      wrong.nodes.find(node=>node.kind==='left').kind='right'
-    }else{
-      const pair=board.nodes.find(node=>node.kind==='pair').id
-      wrong.links[pair+'.1']=wrong.links[pair+'.0']
-    }
-    assert(!assess(wrong,c).pass)
-  }
+// Membership in the intersection entails membership in the first set.
+{
+  const c=targetCase('7-2'),board=reference('7-2')
+  assert.equal(c.goals[0],'∀ x : A, S x ∧ T x → S x')
+  assert(assess(board,c).pass)
+  const wrong=structuredClone(board)
+  wrong.nodes.find(node=>node.kind==='left').kind='right'
+  assert(!assess(wrong,c).pass)
 }
 
 // Keep the intermediate function as a second output in the curried application exercise.

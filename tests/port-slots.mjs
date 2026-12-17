@@ -4,7 +4,7 @@ import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
 import {compact,notation} from '../dist/board/notation.js'
 import {inputLabel,portSymbols,socketLabels} from '../dist/board/port-display.js'
-import {lessons} from './helpers/course.mjs'
+import {lessons,puzzle} from './helpers/course.mjs'
 
 function faces(task,board,id='p0'){
   const report=assess(board,task),view=notation(task,report)
@@ -24,7 +24,7 @@ const instantiations={
   strong:['∀ n : Nat, P n','∀ n : Nat, (∀ m : Nat, m < n → P m) → P n'],
   either:['P ∨ Q → R','P → R','Q → R'],contra:['P → False','P → Q','Q → False'],
   unpack:['R','∃ x : Nat, P x','∀ x : Nat, P x → R'],
-  twice:['A → A','A → A'],choose:['Bool → A','A','A'],recur:['Nat → A','A','Nat → A → A'],
+  choose:['Bool → A','A','A'],recur:['Nat → A','A','Nat → A → A'],
   induction:['∀ n : Nat, P n','P 0','∀ n : Nat, P n → P (Nat.succ n)'],
   em:['P ∨ (P → False)'],dne:['P','(P → False) → False'],
   split:['R','P ∧ Q','P → Q → R'],andSwap:['Q ∧ P','P ∧ Q'],
@@ -235,7 +235,10 @@ assert.equal(partialChain[1][0],'f (f ○1) : A')
 const waiting=chain(['app','refl'],{'p0.0':'s2','p1.0':'p0'},anyItem)
 assert.deepEqual(waiting[1],['f ○1 = f ○1','f ○1 : B'])
 
-// The two applications left from the conjunction exercise await different propositions.
-const practice=lessons.find(l=>l.id==='06-at').tasks[0]
+// Two partially applied inputs should have independent slots.
+const practice={
+  cases:[{context:'',given:[{term:'And',type:'Prop → Prop → Prop',constant:true}],goals:['Prop'],showTerms:true}],
+  start:puzzle(['app','app'],{'p1.0':'s0','p0.0':'p1'})
+}
 assert.deepEqual(faces(practice.cases[0],practice.start),['And ○1 ○2 : Prop','And ○1 : Prop → Prop','○2 : Prop'])
 assert.equal(faces(practice.cases[0],practice.start,'p1')[2],'○1 : Prop')

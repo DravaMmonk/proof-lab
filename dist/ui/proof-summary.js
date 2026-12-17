@@ -46,7 +46,6 @@ function reasoning(node,values,local){
     case 'em':return line`按经典逻辑，一个命题和它的否定至少有一个成立，故 ${goal}。`
     case 'dne':return line`已有双重否定 ${a.type}。在经典逻辑中消去两层否定，得到 ${goal}。`
     case 'succ':case 'predNat':return line`取自然数 ${a.term} 的${node.op==='succ'?'后继':'前驱'}，得到 ${result.term}，类型为 ${goal}。`
-    case 'twice':return line`将类型为 ${a.type} 的函数连续作用两次，第一次的输出作为第二次的输入，得到 ${goal}。`
     case 'choose':return line`输入为 false 时返回 ${a.term}，为 true 时返回 ${b.term}。这覆盖了全部布尔值，得到 ${goal}。`
     case 'recur':return line`从初值 ${a.term} 开始，每一步用 ${b.type} 根据前一个数和已有结果计算下一项，构造出 ${goal}。`
     case 'induction':return line`基础情形 ${a.type} 已成立。归纳步骤 ${b.type} 将结论从任意自然数推进到后继，故 ${goal}。`

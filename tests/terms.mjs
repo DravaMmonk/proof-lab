@@ -73,8 +73,8 @@ assert.deepEqual(labelsFor({}),['□2','□1 → □2'])
 assert.deepEqual(labelsFor({'t0.0':'p0'}),['A','A → A'])
 assert.deepEqual(labelsFor({'t0.0':'p0','p0.0':'l0'}),['A','A → A'])
 
-function partial(number,kinds,links,index=0){
-  const task=lessons.find(l=>l.number===number).tasks[index].cases[0]
+function partial(number,kinds,links){
+  const task=lessons.find(l=>l.number===number).tasks[0].cases[0]
   const board={nodes:kinds.map((kind,i)=>({id:'p'+i,kind})),links}
   const report=assess(board,task)
   return socketLabels(report)
@@ -89,7 +89,7 @@ const {expected}=portState(wrong,example)
 assert.equal(socketLabels(expected)['p0.1'],'A')
 const chain=partial('2-14',['app','app'],{'p1.1':'p0'})
 assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
-assert.equal(partial('3-1',['pair'],{'p0.0':'s0'},1).p0,'Q ∧ ◇2')
+assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
 const trans=partial('5-6',['trans'],{'p0.0':'s0'})
 assert.deepEqual([trans['p0.1'],trans.p0],['y = ○3','x = ○3'])
 
@@ -279,31 +279,25 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
 }
 console.log(count,'type lookup checks')
 
-const iterated=referenceLabels('06-twice')
-assert.equal(iterated.p2,'f x : A')
-assert.equal(iterated['p1.1'],iterated.p2)
-assert.equal(iterated['p0.0'],'f (f x) : A')
 const branches=referenceLabels('07-bool')
 assert.equal(branches['p0.0'],'a : A')
 assert.equal(branches['p0.1'],'b : A')
 const recursive=referenceLabels('07-rec')
 assert.equal(recursive['p0.0'],'a : A')
 assert.equal(recursive['p0.1'],'step : Nat → A → A')
-assert.equal(referenceLabels('06-define').p3,'p x : Prop')
 assert.equal(referenceLabels('04-01').p0,'P b')
 
 // Only the authored display policy changes. Both boards check identically.
 {
-  const level=lessons.find(l=>l.id==='06-twice'),task=level.cases[0]
-  const board=level.tasks[0].config.referenceAnswer
+  const task={context:'(A : Type)',given:[{term:'f',type:'A → A'}],goals:['A → A'],goalTerms:['g'],showTerms:true}
+  const board={nodes:['bind','app','app'].map((kind,i)=>({id:'p'+i,kind})),links:{'t0.0':'p0','p0.0':'p1','p1.0':'s0','p1.1':'p2','p2.0':'s0','p2.1':'l0'}}
   const render=c=>{
     const report=assess(board,c),view=notation(c,report)
     const labels=socketLabels(report,view.full,view.visible)
     return [view.givenLabel(0,labels.s0),view.goalLabel(0),labels.p2,labels['p1.1']]
   }
-  assert.deepEqual(render(task),['f : A → A','twice f : A → A','f x : A','f x : A'])
+  assert.deepEqual(render(task),['f : A → A','g : A → A','f x : A','f x : A'])
   assert.deepEqual(render({...task,showTerms:false}),['A → A','A → A','A','A'])
-  assert.equal(notation(level.cases[1]).goalLabel(0),'twice fn : D → D')
   assert.equal(notation(lessons.find(l=>l.id==='05-refl').cases[0]).goalLabel(2),'f a = f a')
 }
 

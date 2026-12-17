@@ -7,11 +7,6 @@ export function resumeTasks(state,lessons){
   // Earlier saves completed only the original task. Preserve access to later levels.
   state.taskDone??=state.done.map(i=>lessons[i].id)
   state.taskAt??={}
-  // The former conjunction level is now the opening task of chapter three.
-  if(state.sets?.['06-and']){
-    state.sets['03-01@warmup']??=state.sets['06-and']
-    delete state.sets['06-and']
-  }
   for(const level of lessons)for(const t of level.tasks){
     const key=taskKey(level,t)
     if(state.proofs?.[key])state.proofs[key]=migrateCircuit(state.proofs[key],t)
@@ -52,18 +47,9 @@ export function recordTask(state,level,index,task,board,personalName){
   if(!state.done.includes(index)&&level.tasks.every(t=>solved(state,level,t)))state.done.push(index)
 }
 export const hasGrant=(state,level)=>state.developer&&(state.open||state.grants.includes(level.id))
-// Moved predicate exercises grant no theorem. Keep chapter five available
-// to returning players without marking those exercises as solved.
-const predicateExercises=new Set(['06-at','06-define','06-pred'])
 export function canEnter(state,lessons,i){
   const l=lessons[i]
-  if(!l)return false
-  const returning=l.chapter.id===5&&l.config.series?.id===1&&state.taskDone?.includes('05-subst')
-  return hasGrant(state,l)||l.ancestors.every(j=>{
-    const id=lessons[j].id
-    return state.done.includes(j)||(returning&&predicateExercises.has(id))||
-      (id==='06-at'&&state.taskDone?.includes('06-define'))
-  })
+  return !!l&&(hasGrant(state,l)||l.ancestors.every(j=>state.done.includes(j)))
 }
 export function nextMain(state,lessons,after=-1){
   const ready=(l,i)=>!l.optional&&!state.done.includes(i)&&canEnter(state,lessons,i)

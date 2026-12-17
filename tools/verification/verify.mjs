@@ -26,14 +26,6 @@ function behavior(ir,name,ctx){
   const fn=[name,A,...vars.filter((_,i)=>!ir.given[i].constant)].filter(Boolean).join(' ')
   const law=(k,statement,proof='rfl')=>add(name+'_law'+k,ctx+' : '+statement+' := '+proof)
   switch(ir.behavior){
-    case 'twice':case 'four':{
-      let rhs='z'
-      for(let i=0;i<(ir.behavior==='twice'?2:4);i++)rhs=a+' ('+rhs+')'
-      law(1,'∀ z : '+A+', '+fn+' z = '+rhs,'fun _ => rfl');break
-    }
-    case 'conjunction':law(1,fn+' = ('+a+' ∧ '+f+')');break
-    case 'bothAt':law(1,fn+' = ('+a+' '+vars[2]+' ∧ '+f+' '+vars[2]+')');break
-    case 'both':law(1,'∀ z : '+A+', '+fn+' z ↔ '+a+' z ∧ '+f+' z','fun _ => Iff.rfl');break
     case 'bits':law(1,'Q.BitSpec '+name,'Q.bitsOK q_s2_6_half_1_0_0');break
     case 'addNat':
       law(1,'∀ n : Nat, '+fn+' n = '+a+' + n','fun n => by induction n with\n  | zero => rfl\n  | succ n ih => exact congrArg Nat.succ ih');break
@@ -66,8 +58,6 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
     }else if(!term||!ir.verification.local)throw Error(key)
     add(name,ctx+' : '+g.statement+' := '+term)
     if(ir.behavior)behavior(ir,name,ctx)
-    // The next proofs use the checked predicate from the first reference case.
-    if(ir.behavior==='both'&&index===0)add('Both','{A : Type} (p q : A → Prop) : A → Prop := '+name+' A p q')
   }
   const base=lessons.find(l=>l.id===t.level).tasks.find(l=>l.taskId===t.task)
   const alt=base.config.alternativeAnswer

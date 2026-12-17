@@ -42,21 +42,12 @@ def task(ctx,inputs,goal,tree,objective,hint,tip,unlock='',start=0,other=None):
 def level(k,title,concept,formula,intro,outro,*tasks,optional=False,reward=None,req=None):
  global prev
  for i,t in enumerate(tasks):
-  targets={'06-at':'{0} {2} ∧ {1} {2}',
-           '06-twice':'twice {0}','06-four':'four {0}','06-define':'Both {0} {1}',
-           '07-bool':'choose {0} {1}','07-select':'not','07-rec':'rec {0} {1}','07-iterate':'iterate {1} {0}'}
+  targets={'07-bool':'choose {0} {1}','07-select':'not','07-rec':'rec {0} {1}','07-iterate':'iterate {1} {0}'}
   for case in [t,*t['additionalCases']]:
    if k in targets:case['outputs'][0]['term']=targets[k].format(*(g['term'] for g in case['inputs']))
    if k=='09-quot' and case['outputs'][0]['type'].startswith('Quot '):
     case['outputs'][0]['term']='lift '+case['inputs'][0]['term'].split()[-1]
-  if k=='06-at':
-   # Reuse the previous conjunction circuit with two independent open arguments.
-   phone=dict(s0=[-128,-242],s2=[0,-242],s1=[128,-242],s3=[-54,-138],
-              p1=[0,-12],p0=[-55,133],t0=[115,165])
-   t['initialBoard']=dict(nodes=t['referenceAnswer']['nodes'][1::-1],uid=2,pos=dict(phone=phone),
-                          links={'p1.0':'s3','p0.0':'p1'})
   t.update(taskId=str(i+1),introHeading=concept,intro=intro if not i else '',example=formula,outro=outro if i==len(tasks)-1 else '',introFigure=dict(items=[dict(icon='type',label=concept,description=chapters[chapter])],links=[],caption=formula))
-  if k=='06-four':t['introFigure']['caption']=t['example']='four f x = f (f (f (f x)))'
   if k=='07-bool':t['introFigure']['caption']=t['example']='choose a b false = a　·　choose a b true = b'
   if k=='09-quot' and i==1:t['introFigure']['caption']=t['example']='lift f (Quot.mk R x) = f x'
  d=dict(version=2,id=k,series=dict(id=1,title='数学基础'),chapter=dict(id=chapter,title=chapters[chapter]),title=title,encyclopedia=dict(title=concept,formula=formula,definition=intro+' '+outro),tasks=tasks,requires=[req or prev],teaches=[])
@@ -64,11 +55,6 @@ def level(k,title,concept,formula,intro,outro,*tasks,optional=False,reward=None,
  else:prev=k
  if reward:d['proves']=[reward]
  ids.append(k);save(k,d)
-chapter=2
-level('06-twice','再做一次','定义与参数','twice f x ≔ f (f x)','把一条规则命名以后，就可以将整段构造当作一个对象传递。名字背后依然有完整的类型和定义体。','这条定义对任意自映射有效。后续可用“作用两次”封装这一段线路，在详情中回看证明来源。',
- task('(A : Type)',[('f','A → A')],'A → A',b(a(0,a(0,'0'))),'构造函数 twice f，对输入连续应用两次 f。','区分自映射和一次应用的结果。','用抽象引入输入，把第一次应用的结果传给同一个函数。'),reward='twice',optional=True)
-level('06-four','四次应用','高阶函数','twice (twice f)','一个函数的结果依然可以是函数。封装好的操作也能作用于它自己生成的规则。','同一个二次操作嵌套三层，会让原函数作用八次。此处出现了指数增长。',
- task('(A : Type)',[('f','A → A')],'A → A',('twice',('twice',0)),'构造函数 four f，对输入连续应用四次 f。','区分自映射和一次应用的结果。','用抽象引入输入再反复应用函数，也可以复用上一关的 twice。'),optional=True,req='06-twice')
 chapter=3
 for k in ['03-01','03-elim','04-03-reverse','03-project','03-02','03-03','03-04','03-05','03-06']:keep(k)
 prev='03-05'
@@ -120,12 +106,6 @@ d=read('04-dependent')
 counter=task('',[('true','Bool'),('false','Bool'),('Bool.noConfusion','true = false → False')],'(∃ y : Bool, ∀ x : Bool, x = y) → False',b(('unpack','0',b(b(a(2,('trans',a('0',0),('symm',a('0',1)))))))),'证明没有一个布尔值等于所有布尔值。','true 和 false 不可能相等。','消去存在假设。对局部全称证据分别代入两个布尔值，把等式串成矛盾。',start=3)
 level('04-carry','匿名的接力','存在量词的单调性','(∃ x, P x) → ∃ x, Q x','已知存在满足 P 的对象，并且每个满足 P 的对象都满足 Q。怎样证明存在满足 Q 的对象？','见证只在局部出现。结论 ∃ x, Q x 说明存在满足 Q 的对象，无需指定它是哪一个。',
  task('(A : Type) (P Q : A → Prop)',[('e','∃ x : A, P x'),('f','∀ x : A, P x → Q x')],'∃ x : A, Q x',('unpack',0,b(b(('witness','1',a(a(1,'1'),'0'))))),'证明存在满足 Q 的对象。','两份名单中的人可以是同一个。','关注见证有效的局部范围，在它离开之前把新的证据和见证放在一起。'),optional=True)
-level('06-at','同一对象的两个条件','同一个对象','And (p a) (q a) ≡ p a ∧ q a','把谓词 p 和 q 应用于同一个对象 a，得到两个命题 p a 和 q a。用 And 连接这两个命题，无需证明它们成立。','这里的 a 是给定的对象。将它换成局部输入，就能为任意对象构造同样的条件。',
- task('(A : Type)',[('p','A → Prop'),('q','A → Prop'),('a','A'),('And','Prop → Prop → Prop')],'Prop',a(a(3,a(0,2)),a(1,2)),'构造一个命题，表示 a 同时满足谓词 p 和 q。','从 a 引出两条线，分别得到 p a 和 q a。','把 p a 和 q a 分别接到 And 线路的两个空位。',other=('(D : Type)',[('u','D → Prop'),('v','D → Prop'),('d','D'),('And','Prop → Prop → Prop')],'Prop')))
-level('06-define','定义合取谓词','定义谓词','Both p q x ≔ p x ∧ q x','把上一关给定的 a 换成任意输入 x，就能将两个谓词的合取定义为新谓词 Both p q。','以后看到 Both p q x，就可以按定义把它展开为 p x ∧ q x。',
- task('(A : Type)',[('p','A → Prop'),('q','A → Prop'),('And','Prop → Prop → Prop')],'A → Prop',b(a(a(2,a(0,'0')),a(1,'0'))),'定义谓词 Both p q，表示同一个对象同时满足 p 和 q。','观察 And 的两个参数类型。','任取输入，分别取得两个命题，再依次交给 And。',other=('(D : Type)',[('u','D → Prop'),('v','D → Prop'),('And','Prop → Prop → Prop')],'D → Prop')))
-level('06-pred','证明全称命题','逐点证明','∀ x : A, Both p q x','要证明每个对象都满足 Both p q，先任取 x。展开定义后，目标 Both p q x 就是 p x ∧ q x。','两条全称规则都作用在同一个 x 上，分别给出 p x 和 q x 的证明。',
- task('(A : Type) (p q : A → Prop)',[('hp','∀ x : A, p x'),('hq','∀ x : A, q x')],'∀ x : A, Both p q x',b(pair(a(0,'0'),a(1,'0'))),'证明 ∀ x : A, Both p q x。','任取 x，分别从两条全称规则得到 p x 和 q x 的证明。','用「合并条件」完成这个 x 的证明，再由函数抽象得到全称证明。',other=('(D : Type) (u v : D → Prop)',[('hp','∀ z : D, u z'),('hq','∀ z : D, v z')],'∀ z : D, Both u v z')))
 chapter=5
 keep('05-subst',prev)
 for k in ['05-refl','05-symm','04-04','05-trans','04-05','05-congr','05-chain']:keep(k)
@@ -152,7 +132,7 @@ chapter=7
 sets='(A : Type) (S T : A → Prop)'
 level('09-member','属于','集合与谓词','x ∈ S ≡ S x','集合可以用成员资格来描述。S 给每个对象指定一个命题，S x 的证据表示 x 属于 S。','每个成员都符合另一个条件，就是集合的包含关系。',
  task(sets,[('a','A'),('ha','S a'),('sub','∀ x : A, S x → T x')],'T a',a(a(2,0),1),'证明给定对象属于第二个集合。','包含关系对所有对象都有效。','先代入对象，再给出成员证据。'))
-level('09-meet','共同的成员','交集与并集','(S ∩ T) x ≡ S x ∧ T x','交集的成员条件就是第四章定义的 Both S T。展开 Both S T x，得到 S x ∧ T x。并集的成员条件是 S x ∨ T x。','把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。',
+level('09-meet','共同的成员','交集与并集','(S ∩ T) x ≡ S x ∧ T x','按交集的定义，x ∈ S ∩ T 表示 x 同时属于 S 和 T，写作 S x ∧ T x。要证明 S ∩ T ⊆ S，只需任取 x，从这个合取命题推出 S x。','把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。',
  task(sets,[],'∀ x : A, S x ∧ T x → S x ∨ T x',b(b(('inl',('left','0')))),'证明交集包含于并集。','任取对象以后，只剩关于两个命题的推理。','从合取中任选一侧，再引入析取。',start=1))
 level('06-inj','不会混淆的输入','单射','Injective f ≔ ∀ x y, f x = f y → x = y','单射只允许相同输入得到相同输出。检验这条性质时，讨论从两个看似相同的输出开始。','恒等函数的单射性由定义计算得到。一般函数即使每个输入都有唯一输出，也可能不是单射。',
  task('(A : Type)',[],'∀ x : A, ∀ y : A, id x = id y → x = y',b(b(b('0'))),'证明恒等函数是单射。','尝试展开恒等函数。','任取两个输入，再假设输出相等。该假设本身就是所需证据。',start=1))
@@ -187,7 +167,7 @@ level('07-induct','无限多份证据','归纳原理','P 0 → (∀ n, P n → P
  task('(P : Nat → Prop)',[('step','∀ n : Nat, P n → P (Nat.succ n)'),('base','P 0')],'∀ n : Nat, P n',('induction',1,0),'证明所有自然数都满足给定谓词。','留意零和后继各需要什么。','基础情形在左，归纳步骤在右。','induction'))
 level('07-invariant','不变的性质','归纳不变量','P n → Q n → P (n+1)','有些不变量每次推进都需要额外的外部条件。例如每一步运算都必须满足安全约束。','辅助条件可以来自一个独立的全称命题。下一系列将用数学归纳法证明自然数的运算规律。',
  task('(P Q : Nat → Prop)',[('base','P 0'),('step','∀ n : Nat, Q n → P n → P (Nat.succ n)'),('aux','∀ n : Nat, Q n')],'∀ n : Nat, P n',('induction',0,b(a(a(1,'0'),a(2,'0')))),'证明给定性质对所有自然数成立。','在同一个位置比较辅助条件和推进规则。','分别代入任取的编号，先提供辅助证据，剩余的条件句就是该位置的归纳步骤。',start=1),optional=True)
-for key,spec in [('06-twice','twice'),('06-four','four'),('06-at','bothAt'),('06-define','both'),('07-select','flip'),('07-rec','rec'),('07-iterate','iterate')]:
+for key,spec in [('07-select','flip'),('07-rec','rec'),('07-iterate','iterate')]:
  d=read(key);d['tasks'][0]['behavior']=spec;save(key,d)
 d=read('08-equivalence');d['tasks'][0]['components']['disabled']=['em','dne'];save('08-equivalence',d)
 # Keep the arithmetic manifest when rebuilding only the first series.

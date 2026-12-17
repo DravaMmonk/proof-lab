@@ -73,11 +73,6 @@ for(const level of lessons.filter(l=>l.number.startsWith('1-'))){
 }
 const functions=lessons.filter(l=>l.number.startsWith('2-'))
 for(const [i,level] of functions.entries()){
-  if(level.id==='06-four'){
-    assert.deepEqual(level.known,['app','bind','twice'])
-    assert.deepEqual(level.config.tasks[0].referenceAnswer.nodes.map(n=>n.kind),['twice','twice'])
-    continue
-  }
   assert.deepEqual(level.known,i<5?['app']:['app','bind'],level.number)
   const kinds=new Set(level.config.tasks[0].referenceAnswer.nodes.map(n=>n.kind))
   assert.deepEqual(kinds,new Set(i<5?['app']:i<9?['bind']:['app','bind']),level.number)

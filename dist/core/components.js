@@ -1,5 +1,5 @@
 // A derived part can enter the catalog only through a predecessor's proof.
-export const derived=['addEq','mulEq','twice','contra','dne','left','right','andSwap','symm','trans','congr']
+export const derived=['addEq','mulEq','contra','dne','left','right','andSwap','symm','trans','congr']
 export const parts = {
   addEq:['加法保等','mint','addEq',['左等式','右等式'],'由 a = b 和 c = d 得到 a + c = b + d。加数的位置保持不变。','a = b → c = d → a + c = b + d'],
   mulEq:['乘法保等','gold','mulEq',['左等式','右等式'],'由 a = b 和 c = d 得到 a * c = b * d。两端各有一个因子来自第一条等式。','a = b → c = d → a * c = b * d'],
@@ -12,7 +12,6 @@ export const parts = {
   absurd:['爆炸定理','berry','absurd',['矛盾'],'从矛盾 ⊥ 可以推出任意命题。先接入矛盾的证明，再用目标指定结论。','False.elim h'],
   contra:['逆否推理','mint','contra',['条件句','否定结论'],'已知 P → Q 和 ¬Q，得到 ¬P。','fun p => nq (f p)'],
   unpack:['使用见证','sky','unpack',['存在证明','处理规则'],'处理规则对任意见证及其证据都要成立，结论不能依赖该局部见证。','Exists.elim h f'],
-  twice:['作用两次','gold','twice',['自映射'],'输入自身类型不变的函数，得到连续作用两次的函数。','fun x => f (f x)'],
   choose:['布尔分支','mint','choose',['假值分支','真值分支'],'按 false 和 true 的顺序给出两个结果，构造布尔函数。','Bool.rec f t'],
   recur:['自然数递归','gold','recur',['初值','递推规则'],'由初值和接收前驱、前一结果的规则构造函数。','Nat.rec z step'],
   induction:['自然数归纳','lilac','induction',['基础情形','归纳步骤'],'证明关于 0 的命题，并从任意前驱的证据推出后继情形。本系列使用一元谓词。','Nat.rec base step'],
