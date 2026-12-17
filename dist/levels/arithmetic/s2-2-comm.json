@@ -107,7 +107,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "加法交换律",

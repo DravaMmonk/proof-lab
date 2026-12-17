@@ -174,7 +174,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "混合量词的反例",

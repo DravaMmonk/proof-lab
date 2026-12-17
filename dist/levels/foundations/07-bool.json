@@ -35,7 +35,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "Bool → A"
+          "type": "Bool → A",
+          "term": "choose a b"
         }
       ],
       "additionalCases": [
@@ -58,7 +59,8 @@
           "outputs": [
             {
               "id": "t0",
-              "type": "Bool → D"
+              "type": "Bool → D",
+              "term": "choose a b"
             }
           ]
         }
@@ -99,7 +101,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "数据构造器",

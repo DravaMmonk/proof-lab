@@ -116,7 +116,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "复合表达式与等量代换",

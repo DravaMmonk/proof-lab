@@ -43,6 +43,13 @@ def level(k,title,concept,formula,intro,outro,*tasks,optional=False,reward=None,
  global prev
  c=int(k[:2])
  for i,t in enumerate(tasks):
+  if c in (4,5,6,7,9) and k!='07-option':t['presentation']['showTerms']=True
+  targets={'06-twice':'twice {0}','06-four':'four {0}','06-define':'Both {0} {1}',
+           '07-bool':'choose {0} {1}','07-select':'not','07-rec':'rec {0} {1}','07-iterate':'iterate {1} {0}'}
+  for case in [t,*t['additionalCases']]:
+   if k in targets:case['outputs'][0]['term']=targets[k].format(*(g['term'] for g in case['inputs']))
+   if k=='09-quot' and case['outputs'][0]['type'].startswith('Quot '):
+    case['outputs'][0]['term']='lift '+case['inputs'][0]['term'].split()[-1]
   t.update(taskId=str(i+1),introHeading=concept,intro=intro if not i else '',example=formula,outro=outro if i==len(tasks)-1 else '',introFigure=dict(items=[dict(icon='type',label=concept,description=chapters[c])],links=[],caption=formula))
  d=dict(version=2,id=k,series=dict(id=1,title='数学基础'),chapter=dict(id=c,title=chapters[c]),title=title,encyclopedia=dict(title=concept,formula=formula,definition=intro+' '+outro),tasks=tasks,requires=[req or prev],teaches=[])
  if optional:d['optional']=True

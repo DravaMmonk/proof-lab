@@ -67,7 +67,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "整数的构造",
@@ -177,7 +178,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "2",
       "introHeading": "整数的构造",

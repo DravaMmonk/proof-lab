@@ -35,7 +35,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "Nat → A"
+          "type": "Nat → A",
+          "term": "rec a step"
         }
       ],
       "additionalCases": [
@@ -58,7 +59,8 @@
           "outputs": [
             {
               "id": "t0",
-              "type": "Nat → D"
+              "type": "Nat → D",
+              "term": "rec d step"
             }
           ]
         }
@@ -99,7 +101,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "自然数递归",

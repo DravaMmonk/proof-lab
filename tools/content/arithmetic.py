@@ -21,7 +21,7 @@ def t(ctx,ins,goal,expr,objective,h1,h2,unlock='',start=0):
   inputs.append(dict(id='s'+str(i),term=n,type=ty,role='constant' if label else 'given',**({'label':label[0]} if label else {})))
  ref=circuit(expr)
  init=dict(nodes=ref['nodes'][:start],links={},uid=start,pos={})
- return dict(context=ctx,inputs=inputs,outputs=[dict(id='t0',type=goal)],additionalCases=[],components=dict(unlock=unlock.split(),recommended=list(dict.fromkeys(n['kind'] for n in ref['nodes']))),initialBoard=init,referenceAnswer=ref,objective=objective,hints=[h1,h2],presentation=dict(mode='proof',layout='auto'))
+ return dict(context=ctx,inputs=inputs,outputs=[dict(id='t0',type=goal)],additionalCases=[],components=dict(unlock=unlock.split(),recommended=list(dict.fromkeys(n['kind'] for n in ref['nodes']))),initialBoard=init,referenceAnswer=ref,objective=objective,hints=[h1,h2],presentation=dict(mode='proof',layout='auto',showTerms=True))
 def L(key,title,concept,intro,end,*tasks,opt=False,req=None):
  global prev
  c=int(key[0]);k='s2-'+key
@@ -50,6 +50,7 @@ L('1-gap','跳两格','二步归纳','每次走两格会把数轴分成奇偶两
  t('(P : Nat → Prop) (n : Nat)',[('h','P n ∧ P (Nat.succ n)'),('jump','P n → P (Nat.succ (Nat.succ n))')],'P (Nat.succ n) ∧ P (Nat.succ (Nat.succ n))',pair(right(0),a(1,left(0))),'证明相邻两格的性质能向前移动一格。','相邻窗口有一格重叠。','新窗口的末项来自旧窗口的首项。'),opt=True)
 add=t('',[('a','Nat')],'Nat → Nat',('recur',0,b(b(S('0')))),'构造函数，输入 n 时返回 a + n。','增加一次输入，需要怎样改变上次的结果？','递归初值是 a，递推收到索引和先前的结果。只给后者取后继。')
 add['behavior']='addNat'
+add['outputs'][0]['term']='add a'
 L('2-count','把步数加起来','递归定义加法','从位置 a 出发，每前进一步就取一次后继。走零步时仍在起点。','加法的两条计算规则是 a + 0 = a 和 a + (n + 1) = (a + n) + 1。',add)
 L('2-add','零在哪边','加法的递归方向','自然数加法可以对第二个参数递归。右边的零直接参与计算，左边的零则需要一般性论证。','同一个单位元，在定义的两侧可能有不同的证明难度。',
  t('(n : Nat)',[('Nat.zero_add n','0 + n = n','左零律'),('Nat.add_zero n','n + 0 = n','递归初值')],'0 + n = n + 0',tr(0,sym(1)),'证明零在两侧得到同一结果。','两式有共同的终点。','将第二条等式反向。'))
@@ -148,6 +149,7 @@ L('6-sqrt','√2 的无理性','有理数平方的边界','单位正方形的对
  t('(q : Rat)',[('q.den','Nat','分母'),('q_s2_6_sqrt_1_0_0 q','q * q = 2 → Q.Root q.den','已证分母性质'),('q_s2_6_min_1_0_0','(∃ n : Nat, Q.Root n) → False','已证无候选分母')],'q * q = 2 → False',b(a(2,('witness',0,a(1,'0')))),'证明任意有理数的平方都不等于二。','候选分母的存在意味着什么？','具体的分母可以充当存在量词的见证。'))
 bits=read('s2-6-fix')
 bits['tasks'][0]['behavior']='bits'
+bits['tasks'][0]['outputs'][0]['term']='bits'
 save('s2-6-fix',bits)
 # The integers and order can be explored independently after arithmetic.
 for k,reqs in [('4-sign',['2-pow']),('6-strong',['3-min']),('6-parity',['5-dense','6-fix'])]:

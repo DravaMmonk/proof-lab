@@ -1,4 +1,3 @@
-import {visibleTerms} from './notation.js'
 import {displayType,negationArrow} from '../core/proof.js'
 import {slotIndex} from './term-index.js'
 
@@ -58,7 +57,7 @@ export function inputLabel(report,key,text,rename=name=>name){
   const node=report.ir.nodes.find(n=>n.id===id)
   const op=node?.op
   if(op==='refl'&&port.suggestions)return text
-  if(port?.filled&&text.endsWith(' : '+rename(displayType(port.type))))return text
+  if(port&&text.endsWith(' : '+rename(displayType(port.type))))return text
   // An arbitrary object can be wired before its consumer is specialized.
   const local=report.locals[node?.args[index]]
   if(local?.role==='arbitrary'&&port.filled&&rename(displayType(local.type))===text)
@@ -76,9 +75,9 @@ export function inputLabel(report,key,text,rename=name=>name){
   return term+' : '+text
 }
 export function portDetail(value,type,port,rename,slots,face){
-  if(port?.suggestions)return {text:face,negation:false}
+  if(port?.suggestions||face?.includes('○')&&face.endsWith(' : '+rename(displayType(type))))return {text:face,negation:false}
   const inferred=port&&!port.connected&&!port.name.startsWith('?')&&port.name
-  const item=port&&face?.match(/^(○\d+)(?: : |$)/u)?.[1]
+  const item=face?.match(/^(○\d+)(?: : |$)/u)?.[1]
   const term=value&&!value.msg&&value.term||inferred||item||'?'
   const arrow=negationArrow(type)
   const fullType=type.includes('?')&&!item&&/[□◇○]/.test(face)?face:rename(displayType(type))
@@ -88,23 +87,22 @@ export function portDetail(value,type,port,rename,slots,face){
 
 export const faceType=(value,format=text=>text)=>(value.suggestions??[value.type]).map(format).join(' / ')
 
-export function socketLabels(report,rename=text=>text,visible,names={}){
+export function socketLabels(report,rename=text=>text,visible=new Set(),names={}){
   const expected=report.ports
   const labels={}
   report.ir.given.forEach((_,i)=>labels['s'+i]=rename(displayType(report.values['s'+i].type)))
   for(const [id,v] of Object.entries(report.locals))labels[id]=slotIndex()(displayType(rename(v.type)))
   // Keep the catalog pattern until a wire constrains the component.
   const {nodes,goals}=report.ir
-  visible??=visibleTerms({...report.ir,goals:goals.map(g=>g.statement)},report)
-  function label(id,type){
+  const expressions=new Map()
+  for(const id of visible){
     const v=report.values[id]
-    if(!visible.has(id)||!v?.term||v.msg||/[?…]/.test(v.type))return type
+    if(!v?.term||v.msg)continue
     const compact=id.startsWith('s')||v.term.length>24||/^\(?fun /.test(v.term)
-    const term=compact&&names[id]?names[id]:v.term
-    return rename(term)+' : '+type
+    expressions.set(id,rename(compact&&names[id]?names[id]:v.term))
   }
   for(const [id,local] of Object.entries(report.locals))
-    if(local.role==='parameter')labels[id]=label(id,labels[id])
+    if(local.role==='parameter'&&expressions.has(id))labels[id]=expressions.get(id)+' : '+labels[id]
   const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
     const symbols=portSymbols(op),[output,...inputs]=symbols
@@ -132,11 +130,40 @@ export function socketLabels(report,rename=text=>text,visible,names={}){
       if(item.filled&&labels[id+'.1']===inputs[1])labels[id+'.1']='[□1 '+rename(item.name)+']'
     }
   }
-  for(const {id,args} of nodes){
-    labels[id]=label(id,labels[id])
-    args.forEach((src,i)=>{
+  // Build unfinished applications from the same holes as their inputs.
+  // These expressions belong to the display only, never to the proof.
+  const byId=new Map(nodes.map(n=>[n.id,n]))
+  function expression(id){
+    if(expressions.has(id))return expressions.get(id)
+    const node=byId.get(id)
+    if(!node||!visible.has(id)||!report.values[id].empty)return
+    const {op,args}=node
+    let next=0
+    const inputs=args.map((src,i)=>{
       const key=id+'.'+i
-      if(expected[key].filled)labels[key]=label(src,labels[key])
+      if(!visible.has(key))return
+      if(src)return expression(src)
+      const hole='○'+(++next)
+      expressions.set(key,hole)
+      return hole
+    })
+    const fn=op==='app'?inputs[0]:op==='succ'?'Nat.succ':op==='predNat'?'Nat.pred':null
+    const arg=inputs.at(-1)
+    const term=fn&&arg?fn+' '+(arg.includes(' ')?'('+arg+')':arg):'○'+(++next)
+    expressions.set(id,term)
+    return term
+  }
+  for(const {id,op,args} of nodes){
+    const term=expression(id)
+    if(term)labels[id]=term+' : '+labels[id]
+    args.forEach((src,i)=>{
+      const key=id+'.'+i,port=expected[key]
+      if(port.suggestions||!visible.has(key))return
+      const value=src?expression(src):expressions.get(key)
+      if(!value)return
+      if(!port.filled&&!port.name.startsWith('?'))return
+      labels[key]=value+' : '+rename(displayType(port.type))
+      if(op==='refl'&&!port.filled)labels[id]=value+' = '+value
     })
   }
   return labels

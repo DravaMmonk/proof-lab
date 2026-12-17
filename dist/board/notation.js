@@ -1,3 +1,4 @@
+import {displayType} from '../core/proof.js'
 // Aliases belong to the display only. Proof terms and Lean keep their original names.
 const builtinTypes=['Nat','Bool','Int','Rat','String','Prop','Type','Type 1']
 const variable=/^[a-z][₀-₉]*$/u
@@ -19,38 +20,6 @@ function objectTypes(declarations){
   return type=>types.has(type)||/^(Option|List) \w+$/.test(type)
 }
 const declarationsOf=context=>[...context.matchAll(/\(([^():]+) : ([^()]+)\)/g)]
-
-// Names matter in formulas, computations checked by value, and inputs
-// that consume a particular term. Proofs of a proposition stay anonymous.
-export function visibleTerms(task,report){
-  const object=objectTypes(declarationsOf(task.context))
-  const data=type=>!/[∀∃]/.test(type)&&object(type.split(' → ').at(-1))
-  const formulas=[...task.goals,...task.given.map(g=>g.type)]
-  const mentions=new Set(formulas.flatMap(text=>text.match(identifier)||[]))
-  const domains=new Set(formulas.flatMap(text=>[...text.matchAll(binder)].map(m=>m[3])))
-  const named=new Set()
-  task.given.forEach(({term,type},i)=>{
-    if(data(type)&&(task.behavior||mentions.has(term)||domains.has(type)))named.add('s'+i)
-  })
-  if(!report)return named
-  const {nodes}=report.ir
-  const calculations=[]
-  for(const {id,op,args,binds} of nodes){
-    const value=report.values[id]
-    if(['refl','witness','congr'].includes(op)&&args[0])named.add(args[0])
-    if(value.rule==='代入特例'&&args[1])named.add(args[1])
-    if(!data(value.type))continue
-    if(task.behavior||op==='succ'&&mentions.has('Nat.succ')||op==='predNat'&&mentions.has('Nat.pred'))named.add(id)
-    calculations.push([id,...args,binds].filter(key=>key&&data(report.values[key].type)))
-  }
-  // Propagate in both directions, independent of placement order.
-  let size
-  do{
-    size=named.size
-    for(const group of calculations)if(group.some(id=>named.has(id)))for(const id of group)named.add(id)
-  }while(size!==named.size)
-  return named
-}
 
 // Keep the expression shown in a formula, but never expose generated theorem IDs.
 export function givenName(given,behavior){
@@ -143,12 +112,26 @@ export function notation(task,report){
       return names.get(token)??token
     })
   }
-  const visible=visibleTerms(task,report)
+  // The author selects one policy for the entire task. Proof terms
+  // remain hidden even when data and functions are named.
+  const visible=new Set()
+  if(task.showTerms){
+    const data=type=>!/[∀∃]/.test(type)&&objectType(type.split(' → ').at(-1))
+    task.given.forEach(({type},i)=>{if(data(type))visible.add('s'+i)})
+    if(report)for(const [key,v] of Object.entries({...report.values,...report.ports})){
+      if(!/[?…]/.test(v.type)&&data(v.type))visible.add(key)
+    }
+  }
+  function goalLabel(index){
+    const type=full(displayType(task.goals[index]))
+    const term=task.showTerms&&task.goalTerms?.[index]
+    return term?full(term)+' : '+type:type
+  }
   function givenLabel(index,type){
     const given=task.given[index]
     if(!visible.has('s'+index))return type
     return full(givenName(given,task.behavior))+' : '+type
   }
-  return {full,givenLabel,visible}
+  return {full,givenLabel,goalLabel,visible}
 }
 export const compact=text=>text.replace(binder,'$1$2 →')

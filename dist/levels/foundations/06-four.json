@@ -29,7 +29,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "A → A"
+          "type": "A → A",
+          "term": "four f"
         }
       ],
       "additionalCases": [
@@ -46,7 +47,8 @@
           "outputs": [
             {
               "id": "t0",
-              "type": "D → D"
+              "type": "D → D",
+              "term": "four fn"
             }
           ]
         }
@@ -89,7 +91,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "高阶函数",

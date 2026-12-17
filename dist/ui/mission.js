@@ -26,8 +26,8 @@ function taskSwitcher(){
 }
 function mission(){
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
-  const {full,givenLabel}=notation(session.task)
-  const goals=session.task.goals.map(g=>full(displayType(g)))
+  const {full,givenLabel,goalLabel}=notation(session.task)
+  const goals=session.task.goals.map((_,i)=>goalLabel(i))
   const proof=session.lesson.presentation.mode==='proof'
   const prefix=proof?'⊢ ':''
   const formula=[],short=[]

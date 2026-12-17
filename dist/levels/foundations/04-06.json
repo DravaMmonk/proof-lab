@@ -82,7 +82,8 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "hints": [
         "将「函数抽象」的输出接到全称目标，画布就会出现这次抽象专属的局部变量。",

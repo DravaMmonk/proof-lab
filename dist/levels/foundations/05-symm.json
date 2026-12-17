@@ -114,7 +114,8 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "hints": [
         "从一个两端相同的等式出发，目标只差几处？",

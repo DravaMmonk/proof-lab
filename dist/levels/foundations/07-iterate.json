@@ -35,7 +35,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "Nat → A"
+          "type": "Nat → A",
+          "term": "iterate f a"
         }
       ],
       "additionalCases": [
@@ -58,7 +59,8 @@
           "outputs": [
             {
               "id": "t0",
-              "type": "Nat → D"
+              "type": "Nat → D",
+              "term": "iterate fn d"
             }
           ]
         }
@@ -122,7 +124,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "迭代",

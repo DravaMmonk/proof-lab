@@ -41,7 +41,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "A → Prop"
+          "type": "A → Prop",
+          "term": "Both p q"
         }
       ],
       "additionalCases": [
@@ -70,7 +71,8 @@
           "outputs": [
             {
               "id": "t0",
-              "type": "D → Prop"
+              "type": "D → Prop",
+              "term": "Both u v"
             }
           ]
         }
@@ -133,7 +135,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "定义谓词",

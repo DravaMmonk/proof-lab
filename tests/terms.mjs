@@ -125,7 +125,8 @@ assert.equal(partial('4-5',['unpack'],{'t0.0':'p0'})['p0.1'],'∀○1 → [□1 
 function referenceLabels(id){
   const lesson=lessons.find(l=>l.id===id),task=lesson.cases[0]
   const r=assess(lesson.tasks[0].config.referenceAnswer,task)
-  return socketLabels(r,notation(task,r).full)
+  const view=notation(task,r)
+  return socketLabels(r,view.full,view.visible)
 }
 const carried=referenceLabels('04-carry')
 assert.equal(carried.p1,carried['p0.1'])
@@ -248,7 +249,7 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
     const view=notation(task,r)
     const rendered=socketLabels(r,view.full)
     for(const label of Object.values(rendered))assert.doesNotMatch(compact(label),/[∀∃] \S+ :/)
-    const labels=socketLabels(r)
+    const labels=socketLabels(r,undefined,view.visible)
     for(const [key,v] of Object.entries({...r.values,...r.ports})){
       assert(labels[key],level.id+' '+key)
       assert(!labels[key].includes('?'),level.id+' '+key+' '+labels[key])
@@ -280,3 +281,18 @@ assert.equal(recursive['p0.0'],'a : A')
 assert.equal(recursive['p0.1'],'step : Nat → A → A')
 assert.equal(referenceLabels('06-define').p3,'p x : Prop')
 assert.equal(referenceLabels('04-01').p0,'P b')
+
+// Only the authored display policy changes. Both boards check identically.
+{
+  const level=lessons.find(l=>l.id==='06-twice'),task=level.cases[0]
+  const board=level.tasks[0].config.referenceAnswer
+  const render=c=>{
+    const report=assess(board,c),view=notation(c,report)
+    const labels=socketLabels(report,view.full,view.visible)
+    return [view.givenLabel(0,labels.s0),view.goalLabel(0),labels.p2,labels['p1.1']]
+  }
+  assert.deepEqual(render(task),['f : A → A','twice f : A → A','f x : A','f x : A'])
+  assert.deepEqual(render({...task,showTerms:false}),['A → A','A → A','A','A'])
+  assert.equal(notation(level.cases[1]).goalLabel(0),'twice fn : D → D')
+  assert.equal(notation(lessons.find(l=>l.id==='05-refl').cases[0]).goalLabel(2),'f a = f a')
+}

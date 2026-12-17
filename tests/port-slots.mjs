@@ -8,11 +8,11 @@ import {lessons} from './helpers/course.mjs'
 
 function faces(task,board,id='p0'){
   const report=assess(board,task),view=notation(task,report)
-  const labels=socketLabels(report,view.full)
+  const labels=socketLabels(report,view.full,view.visible)
   const args=report.ir.nodes.find(node=>node.id===id).args
   return [labels[id],...args.map((_,i)=>{
     const key=id+'.'+i
-    return inputLabel(report,key,labels[key],view.full)
+    return task.showTerms?inputLabel(report,key,labels[key],view.full):labels[key]
   })].map(compact)
 }
 
@@ -86,7 +86,7 @@ assert.deepEqual(faces(complex,{nodes:[{id:'p0',kind:'either'}],links:{'p0.0':'s
   ['P a ∨ ◇2 → (∃x → Q x)','P a → (∃x → Q x)','◇2 → (∃x → Q x)'])
 console.log(count+' component wiring combinations checked')
 
-const chainTask={context:'(P : Nat → Prop) (a : Nat) (R : Prop)',given:[
+const chainTask={showTerms:true,context:'(P : Nat → Prop) (a : Nat) (R : Prop)',given:[
   {term:'h',type:'P a'},{term:'g',type:'∀ x : Nat, P x → R'},
   {term:'b',type:'P 0'},{term:'a',type:'Nat'}
 ],goals:['R']}
@@ -111,7 +111,7 @@ assert.equal(chain(['induction','app'],{'p0.0':'s2','p1.0':'p0','p1.1':'s3'})[1]
 assert.equal(chain(['witness','succ'],{'p0.0':'p1','p1.0':'s3','t0.0':'p0'},
   {...chainTask,goals:['∃ x : Nat, P x']})[0][2],'P (Nat.succ a)')
 
-const rewriteTask={context:'(a b : Nat) (P : Nat → Prop)',given:[
+const rewriteTask={showTerms:true,context:'(a b : Nat) (P : Nat → Prop)',given:[
   {term:'e',type:'a = b'},{term:'h',type:'P a'}
 ],goals:['P b']}
 const subst=links=>chain(['subst'],links,rewriteTask)[0]
@@ -185,7 +185,7 @@ assert.deepEqual(chain(['subst','refl','app'],openApp,underFunction)[1],['f a = 
 const build={nodes:['subst','refl','app'].map((kind,i)=>({kind,id:'p'+i})),links:openApp}
 assert(!assess(build,underFunction).pass)
 assert(assess({...build,links:{...openApp,'p2.1':'s1'}},underFunction).pass)
-const predicateTask={context:'(A : Type) (P : A → Prop) (a : A)',given:[],goals:['P a = P a']}
+const predicateTask={showTerms:true,context:'(A : Type) (P : A → Prop) (a : A)',given:[],goals:['P a = P a']}
 assert.deepEqual(chain(['refl'],{'t0.0':'p0'},predicateTask)[0],['P a = P a','P a : Prop'])
 
 // Both ends of an unfinished reflexivity wire preview the same alternatives.
@@ -202,17 +202,18 @@ assert.deepEqual(chain(['subst','refl'],openReflLinks,symmetry),[
 // A type alone cannot distinguish two applications in an equality.
 const anyItem=lessons.find(l=>l.id==='05-refl').cases[0]
 assert.deepEqual(chain(['app'],{'p0.0':'s2','p0.1':'s0'},anyItem)[0],['f a : B','f : A → B','a : A'])
-assert.deepEqual(chain(['app'],{'p0.0':'s2'},anyItem)[0],['B','f : A → B','A'])
+assert.deepEqual(chain(['app'],{'p0.0':'s2'},anyItem)[0],['f ○1 : B','f : A → B','○1 : A'])
 assert.deepEqual(chain(['app'],{'p0.0':'s0','p0.1':'s1'},underFunction)[0],['f a : B','f : A → B','a : A'])
 
-// A downstream object slot makes the whole calculation relevant, even
-// when neither the function nor its argument is mentioned in the goal.
+// The authored policy stays fixed when the same calculation is rewired.
 const objectTask={context:'(A B : Type) (P : B → Prop)',given:[
   {term:'f',type:'A → B'},{term:'a',type:'A'}
 ],goals:['∃ x : B, P x']}
 const calculation={'p0.0':'s0','p0.1':'s1'}
 assert.deepEqual(chain(['app'],calculation,objectTask)[0],['B','A → B','A'])
-const linked=chain(['app','witness'],{...calculation,'p1.0':'p0','t0.0':'p1'},objectTask)
+const wired={...calculation,'p1.0':'p0','t0.0':'p1'}
+assert.deepEqual(chain(['app','witness'],wired,objectTask)[0],['B','A → B','A'])
+const linked=chain(['app','witness'],wired,{...objectTask,showTerms:true})
 assert.deepEqual(linked[0],['f a : B','f : A → B','a : A'])
 assert.equal(linked[1][1],linked[0][0])
 const arithmetic=chain(['succ','predNat','refl'],{'p0.0':'s3','p1.0':'p0','p2.0':'p1'})
@@ -221,3 +222,15 @@ assert.deepEqual(arithmetic[1],['Nat.pred (Nat.succ a) : Nat',arithmetic[0][0]])
 assert.equal(arithmetic[2][1],arithmetic[1][0])
 const logic={context:'(P Q : Prop)',given:[{term:'h',type:'P → Q'},{term:'hp',type:'P'}],goals:['Q']}
 assert.deepEqual(chain(['app'],calculation,logic)[0],['Q','P → Q','P'])
+
+// Exactly the same application has type-only or named faces before and after wiring.
+const typeOnly={...anyItem,showTerms:false}
+assert.deepEqual(chain(['app'],{'p0.0':'s2'},typeOnly)[0],['B','A → B','A'])
+assert.deepEqual(chain(['app'],{'p0.0':'s2','p0.1':'s0'},typeOnly)[0],['B','A → B','A'])
+const selfMap={...anyItem,given:[{term:'f',type:'A → A'}]}
+assert.deepEqual(chain(['app'],{'p0.0':'s0'},selfMap)[0],['f ○1 : A','f : A → A','○1 : A'])
+const partialChain=chain(['app','app'],{'p0.0':'s0','p1.0':'s0','p1.1':'p0'},selfMap)
+assert.equal(partialChain[0][0],partialChain[1][2])
+assert.equal(partialChain[1][0],'f (f ○1) : A')
+const waiting=chain(['app','refl'],{'p0.0':'s2','p1.0':'p0'},anyItem)
+assert.deepEqual(waiting[1],['f ○1 = f ○1','f ○1 : B'])

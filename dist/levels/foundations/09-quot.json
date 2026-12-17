@@ -105,7 +105,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "warmup",
       "preparation": true,
@@ -240,7 +241,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "商类型与良定义",
@@ -278,7 +280,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "Quot R → B"
+          "type": "Quot R → B",
+          "term": "lift f"
         }
       ],
       "additionalCases": [
@@ -301,7 +304,8 @@
           "outputs": [
             {
               "id": "t0",
-              "type": "Quot W → E"
+              "type": "Quot W → E",
+              "term": "lift fn"
             }
           ]
         }
@@ -340,7 +344,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "2",
       "introHeading": "商类型与良定义",

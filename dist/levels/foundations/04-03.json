@@ -84,7 +84,8 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "hints": [
         "先为局部变量构造它与自身相等的证明。",

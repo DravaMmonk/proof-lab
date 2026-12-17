@@ -142,7 +142,8 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "hints": [
         "把三个目标分别接到三个「自反性」的输出，看看各自需要什么项。",

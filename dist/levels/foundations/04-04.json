@@ -108,7 +108,8 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "hints": [
         "目标等式的两端与已知等式的两端顺序相反。",

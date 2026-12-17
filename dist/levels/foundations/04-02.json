@@ -110,7 +110,8 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "hints": [
         "查看已有证明针对的是哪个候选对象。",

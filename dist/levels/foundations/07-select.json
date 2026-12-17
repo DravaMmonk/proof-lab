@@ -35,7 +35,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "Bool → Bool"
+          "type": "Bool → Bool",
+          "term": "not"
         }
       ],
       "additionalCases": [],
@@ -73,7 +74,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "模式匹配",

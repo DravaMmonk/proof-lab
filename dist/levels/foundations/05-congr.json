@@ -121,7 +121,8 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "hints": [
         "两个表达式外层的函数相同。差别在哪里？",

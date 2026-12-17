@@ -29,7 +29,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "Nat → Nat"
+          "type": "Nat → Nat",
+          "term": "add a"
         }
       ],
       "additionalCases": [],
@@ -84,7 +85,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "behavior": "addNat",
       "taskId": "1",

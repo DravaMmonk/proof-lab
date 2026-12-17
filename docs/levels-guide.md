@@ -60,6 +60,10 @@ requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普�
 | hints | 从浅到深的提示列表 |
 | outro | 可选的知识总结、拓展或百科阅读建议 |
 
+### Term display
+
+Set `presentation.showTerms` to `true` when the task distinguishes concrete objects or functions. Given cards and component ports then show the term and its type. For construction targets, set `outputs[].term` to the name of the requested object, such as `twice f`, in each case. Proof targets show the proposition itself. Omit the flag for type-only tasks. These fields affect presentation only and never supply a proof or a solution.
+
 ## 元件和连线
 
 unlock 列出本任务开始引入的语言规则、构造器与消去器。同一关后续任务引入的元件不会向前开放。可用范围仅包括本关及其前置依赖，独立于存档进度和开发者权限。recommended 只决定快捷托盘的内容和顺序。函数抽象统一使用 bind。接线确定输入类型后，画布显示对应的局部变量。

@@ -44,7 +44,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "Nat → Nat"
+          "type": "Nat → Nat",
+          "term": "bits"
         }
       ],
       "additionalCases": [],
@@ -88,7 +89,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "良基递归",
@@ -181,7 +183,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "2",
       "introHeading": "良基递归",

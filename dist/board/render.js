@@ -113,13 +113,13 @@ function terminals(){
     return tile(id,'<span class="io-badge">'+role+'</span>'+
       (intro?termArt(term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
       socket(id,role+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source'+(local?' local':''))
-  }).join('')+session.task.goals.map(displayType).map((g,i)=>{
-    g=view.full(g)
+  }).join('')+session.task.goals.map((_,i)=>{
+    const g=view.goalLabel(i)
     const id='t'+i,tag=intro?'类型':'目标',r=session.report.results[i]
     const showResult=session.checked&&(r.pass||!workspace.wiring.invalid.size)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(g):portFormula(g))+'</b>'+
       (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
-      socket(id+'.0',tag+' '+(terms?.names[id+'.0']?view.full(terms.names[id+'.0'])+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
+      socket(id+'.0',tag+' '+(terms?.names[id+'.0']&&!session.task.goalTerms[i]?view.full(terms.names[id+'.0'])+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
       'data-io="out" data-goals="'+session.task.goals.length+'" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(showResult?(r.pass?' pass':' fail'):''))
   }).join('')
 }
@@ -184,7 +184,7 @@ function renderBoard(priority){
   view=notation(session.task,expected)
   terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected):null
   faces=socketLabels(expected,view.full,view.visible,terms?.names)
-  for(const key of Object.keys(expected.ports))faces[key]=inputLabel(expected,key,faces[key],view.full)
+  if(session.task.showTerms)for(const key of Object.keys(expected.ports))faces[key]=inputLabel(expected,key,faces[key],view.full)
   labels=componentLabels(session.board.nodes,session.task)
   cards.layoutNodes=session.board.nodes.slice().sort((a,b)=>Number(a.kind==='bind')-Number(b.kind==='bind'))
   cards.localEntries=Object.entries(expected.locals).filter(([key,l])=>!l.type.startsWith('?')||Object.values(session.board.links).includes(key))

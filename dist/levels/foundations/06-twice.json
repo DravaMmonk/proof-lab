@@ -29,7 +29,8 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "A → A"
+          "type": "A → A",
+          "term": "twice f"
         }
       ],
       "additionalCases": [
@@ -46,7 +47,8 @@
           "outputs": [
             {
               "id": "t0",
-              "type": "D → D"
+              "type": "D → D",
+              "term": "twice fn"
             }
           ]
         }
@@ -97,7 +99,8 @@
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "taskId": "1",
       "introHeading": "定义与参数",

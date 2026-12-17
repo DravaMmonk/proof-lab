@@ -34,6 +34,8 @@ function compileTask(config){
   }
   const assessment=config.assessment||'proof'
   if(!['proof','subgoals'].includes(assessment))fail('未知的任务验收方式')
+  const showTerms=presentation.showTerms===true
+  if(presentation.showTerms!=null&&typeof presentation.showTerms!=='boolean')fail('显示项名设置无效')
   const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context})=>{
     if(inputs.length!==config.inputs.length||outputs.length!==config.outputs.length||!outputs.length)fail('案例端口数不同')
     const given=inputs.map(({id,term,type,role,label},i)=>{
@@ -45,7 +47,9 @@ function compileTask(config){
       return type
     })
     if(assessment==='subgoals'&&goals.some(g=>!g.startsWith('∀ ')))fail('局部子目标练习需要全称目标')
-    return {given,goals,assessment,behavior:config.behavior,context:context||''}
+    const goalTerms=outputs.map(({term})=>term)
+    if(goalTerms.some(term=>term!=null&&(!showTerms||typeof term!=='string'||!term.trim())))fail('目标项名无效')
+    return {given,goals,showTerms,goalTerms,assessment,behavior:config.behavior,context:context||''}
   })
   const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
   const kinds=Object.keys(parts).concat(local)
