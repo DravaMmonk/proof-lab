@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "类型构造器",
     "formula": "Option A ≔ none | some a",
-    "definition": "可能失败的计算需要一种表达缺失的方式。Option 接受类型 A，产生一个新类型。none 表示缺失，some 则保存一个 A 类型的值。 Option 作用于类型，Option.some 作用于数据。类型构造器和数据构造器工作在不同的层次。"
+    "definition": "查询成绩时，some 0 表示考了 0 分，none 表示没有成绩。两者都是 Option Nat 类型的值。把自然数 Nat 换成任意类型 A，就得到 Option A。类型构造器 Option 把类型 A 变成 Option A，数据构造器 Option.some 把具体的值 a 装进盒子。"
   },
   "tasks": [
     {
@@ -92,10 +92,10 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "构造一个包含所给数据的可选值。",
+      "objective": "把给定的值 a 装进盒子，得到类型为 Option A 的值。",
       "hints": [
-        "构造器的箭头左侧写着所需的数据类型。",
-        "把构造器当作函数应用到给出的项。"
+        "看 Option.some 的类型 A → Option A。箭头左边需要什么？棋盘上哪个值正好是这个类型？",
+        "放一个「函数应用」元件，把 Option.some 接到函数端，把 a 接到参数端，再把输出接到目标。"
       ],
       "presentation": {
         "mode": "proof",
@@ -103,21 +103,37 @@
         "showTerms": true
       },
       "taskId": "1",
-      "introHeading": "类型构造器",
-      "intro": "可能失败的计算需要一种表达缺失的方式。Option 接受类型 A，产生一个新类型。none 表示缺失，some 则保存一个 A 类型的值。",
-      "example": "Option A ≔ none | some a",
-      "outro": "Option 作用于类型，Option.some 作用于数据。类型构造器和数据构造器工作在不同的层次。",
+      "introHeading": "盒子里装的是什么？",
+      "intro": "把 Option A 想成一个盒子，它可以是空的，也可以装一个类型为 A 的值。在成绩的例子里，A 是自然数类型 Nat，a 可以是 85。现在你手里有一个 a，试着用 Option.some 把它装进盒子。",
+      "example": "Option.some : A → Option A",
+      "outro": "你刚才把 a 交给了 Option.some，得到了 Option.some a。这里有两个构造器。类型构造器 Option 把类型 A 变成 Option A，数据构造器 Option.some 把值 a 装进盒子。",
       "introFigure": {
         "items": [
           {
-            "icon": "type",
-            "label": "类型构造器",
-            "description": "归纳类型与数学归纳法"
+            "icon": "num",
+            "label": "85",
+            "description": "分数"
+          },
+          {
+            "icon": "app",
+            "label": "some 85",
+            "description": "查询结果"
           }
         ],
-        "links": [],
-        "caption": "Option A ≔ none | some a"
-      }
+        "links": [
+          "→"
+        ],
+        "caption": "Option.some : A → Option A"
+      },
+      "introPages": [
+        {
+          "icon": "num",
+          "title": "考了 0 分，还是没参加考试？",
+          "formula": "some 85   |   some 0   |   none",
+          "caption": "考了 85 分、考了 0 分、没有成绩",
+          "body": "如果用 0 表示缺考，怎么区分缺考和真的考了 0 分？我们可以用 some 表示有成绩，把分数写在后面。这样，考了 0 分就写 some 0，缺考就写 none。分数用自然数 Nat 表示，查询结果的类型就是 Option Nat。"
+        }
+      ]
     }
   ],
   "requires": [
