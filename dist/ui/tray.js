@@ -28,8 +28,10 @@ function shelf(){
 }
 function trayArea(){
   const work=$('board').getBoundingClientRect(),run=$('dock').getBoundingClientRect()
+  const actions=$('selection').getBoundingClientRect()
   return {w:work.width,h:work.height,top:$('tools').getBoundingClientRect().bottom-work.top+12,
-    runLeft:run.left-work.left,runTop:run.top-work.top}
+    runLeft:run.left-work.left,runTop:run.top-work.top,
+    actions:actions.width?{left:actions.left-work.left,top:actions.top-work.top}:null}
 }
 function positionTray(target,area=trayArea()){
   const tray=$('shelf')

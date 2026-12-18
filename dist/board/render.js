@@ -362,8 +362,18 @@ function refresh(){
   const node=session.board.nodes.find(n=>n.id===workspace.sel)
   if(!node||workspace.moveTarget!==workspace.sel)workspace.moveTarget=null
   $('board').classList.toggle('placing',!!workspace.moveTarget)
-  $('selection').innerHTML=workspace.phone&&workspace.port?'<div class="choice"><span>'+slotFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>':
-    node?'<div class="choice inspect-choice">'+textBtn('inspect','详情','info','')+'</div><div class="choice"><b>'+esc(labels.get(workspace.sel))+'</b>'+(node.kind==='subst'&&(session.report.values[workspace.sel].sites?.count>1||node.positions)?textBtn('positions','替换位置','replace',''):'')+textBtn('move','移动','move','','aria-pressed="'+!!workspace.moveTarget+'"')+(session.lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>':''
+  const selection=$('selection')
+  if(workspace.phone&&workspace.port){
+    selection.innerHTML='<div class="choice"><span>'+slotFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>'
+  }else if(node){
+    const inspect=textBtn('inspect','详情','info','')
+    const replace=node.kind==='subst'&&(session.report.values[node.id].sites?.count>1||node.positions)
+    selection.innerHTML=(workspace.phone?'<div class="choice inspect-choice">'+inspect+'</div>':'')+
+      '<div class="choice"><b>'+esc(labels.get(node.id))+'</b>'+(workspace.phone?'':inspect)+
+      (replace?textBtn('positions','替换位置','replace',''):'')+
+      textBtn('move','移动','move','','aria-pressed="'+!!workspace.moveTarget+'"')+
+      (session.lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>'
+  }else selection.replaceChildren()
 }
 
 export {fit,isIn,nodeOf,portName,boardFormula,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,renderBoard,point,draw,refresh}

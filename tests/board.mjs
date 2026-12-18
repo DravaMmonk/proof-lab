@@ -23,6 +23,17 @@ for(const [w,h,runLeft,runTop] of [[789,528,625,456],[980,720,822,650],[1350,920
   }
 }
 
+// Selection can appear beneath an already parked tray. Slide it left when
+// space permits and above the actions when the tray spans the whole row.
+{
+  const area={w:900,h:600,top:80,runLeft:750,runTop:530,actions:{left:540,top:465}}
+  const parked=trayLocation({...area,actions:null},320,100,{x:265,y:484})
+  assert.deepEqual(trayLocation(area,320,100,parked),{x:208,y:484})
+  assert.deepEqual(trayLocation(area,320,100,{x:500,y:370}),{x:500,y:353})
+  assert.deepEqual(trayLocation(area,700,100),{x:100,y:353})
+  assert.deepEqual(trayLocation(area,320,100,{x:250,y:90}),{x:250,y:90})
+}
+
 for(const width of [390,430,768,1280]){
   const phone=width<1133
   const cards=Array.from({length:48},(_,i)=>{

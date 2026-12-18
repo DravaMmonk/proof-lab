@@ -219,13 +219,15 @@ function placeGroups(groups,anchors,compact,fixed=[]){
 
 // Coordinates are local to the visible canvas, independent of zoom and pan.
 // Prefer the bottom centre. When manually moved, slide along the nearer
-// edge of the verification button instead of covering it.
+// edge of the fixed actions and verification button.
 export function trayLocation(area, width, height, target){
-  const {w,h,top,runLeft,runTop}=area
+  const {w,h,top,runLeft,runTop,actions}=area
   const right=w-width-16,bottom=h-height-16
-  const limitX=runLeft-width-12,limitY=runTop-height-12
+  const limitX=Math.min(runLeft,actions?.left??runLeft)-width-12
+  const limitY=Math.min(runTop,actions?.top??runTop)-height-12
   const clamp=(n,min,max)=>Math.max(min,Math.min(n,max))
-  let x=clamp(target?.x??Math.min((w-width)/2,limitX),16,right)
+  const center=(w-width)/2
+  let x=clamp(target?.x??(limitX>=16?Math.min(center,limitX):center),16,right)
   let y=clamp(target?.y??bottom,top,bottom)
   if(x>limitX&&y>limitY){
     if(limitX>=16&&x-limitX<=y-limitY)x=limitX

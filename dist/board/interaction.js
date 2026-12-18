@@ -7,7 +7,6 @@ import {header} from '../ui/map.js'
 import {positionTray,inspectPart,inspectTray} from '../ui/tray.js'
 import {maxZoom,boundY,position,boundX,applyView,zoom} from './layout.js'
 import {isIn,nodeOf,renderBoard,point,draw,refresh} from './render.js'
-import {alignSelection} from '../ui/toolbar.js'
 import {beginPreview} from './drop-preview.js'
 import {history,pick,add,remove,move} from './board.js'
 import {submit} from './run.js'
@@ -111,7 +110,6 @@ function stopDrag(){
   if(workspace.gesture?.type==='tray'){
     $('shelf').classList.remove('dragging')
     positionTray(workspace.gesture.previous)
-    alignSelection()
   }else if(workspace.gesture?.moved){
     workspace.ignoreClick=performance.now()+300
     if(workspace.gesture.type==='wire')workspace.port=null
@@ -165,7 +163,6 @@ document.addEventListener('pointermove',e=>{
     g.moved=true
     $('shelf').classList.add('dragging')
     positionTray({x:g.left+dx,y:g.top+dy})
-    alignSelection()
     return
   }
   if(!g.moved){
@@ -203,7 +200,6 @@ document.addEventListener('pointerup',e=>{
   if(g.type==='tray'){
     $('shelf').classList.remove('dragging')
     positionTray({x:g.left+e.clientX-g.x,y:g.top+e.clientY-g.y})
-    alignSelection()
     return
   }
   const x=e.clientX,y=e.clientY,over=document.elementFromPoint(x,y)
@@ -221,7 +217,7 @@ document.addEventListener('pointerup',e=>{
 document.addEventListener('pointercancel',stopDrag)
 window.addEventListener('blur',stopDrag)
 $('shelf').addEventListener('dblclick',e=>{
-  if(e.target.closest('.tray-handle')){positionTray(null);alignSelection()}
+  if(e.target.closest('.tray-handle'))positionTray(null)
 })
 document.addEventListener('click',e=>{
   if($('screen-notice').open||performance.now()<workspace.ignoreClick&&e.detail)return
@@ -296,7 +292,6 @@ document.addEventListener('keydown',e=>{
     e.preventDefault()
     const tray=$('shelf'),delta=moves[e.key],step=e.shiftKey?40:12
     positionTray(delta?{x:tray.offsetLeft+delta[0]*step,y:tray.offsetTop+delta[1]*step}:null)
-    alignSelection()
     return
   }
   if(e.target.closest('.play-stops')&&moves[e.key]){

@@ -3,6 +3,7 @@ import {$,esc,btn,textBtn} from './dom.js'
 import {session,slot,hasCatalog} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {alignTools} from './mission.js'
+import {positionTray} from './tray.js'
 import {lowerPanelsTop} from '../board/layout.js'
 
 function tools(){
@@ -23,9 +24,10 @@ function alignSelection(){
   const run=$('dock').querySelector('.task-controls')
   if(!run)return
   const anchor=run.getBoundingClientRect()
-  const top=lowerPanelsTop()
+  const top=workspace.phone?lowerPanelsTop():anchor.top
   pane.style.setProperty('--action-inset',Math.max(8,work.right-anchor.right)+'px')
   $('level').style.setProperty('--action-bottom',Math.ceil(work.bottom-top)+10+'px')
+  if(!workspace.phone&&$('palette'))positionTray(workspace.trayPosition)
 }
 const selectionInsets=new ResizeObserver(alignSelection)
 function mobileToggle(action,title,glyph,id,open){
@@ -40,7 +42,7 @@ function controls(){
   $('dock').innerHTML=mobileKeys+'<div class="task-controls">'+
     textBtn(won&&!session.busy?'summary':'submit',label,session.busy?'fast':won?'check':'flag','play-action run-go '+(session.busy?'is-busy':won?'is-pass':session.checked?'is-fail':''))+'</div>'
   selectionInsets.disconnect()
-  for(const el of [$('shelf'),$('dock').querySelector('.task-controls'),$('board'),$('controls')])selectionInsets.observe(el)
+  for(const el of [workspace.phone?$('shelf'):$('selection'),$('dock').querySelector('.task-controls'),$('board'),$('controls')])selectionInsets.observe(el)
 }
 function layoutPanels(){
   if(workspace.phone){
@@ -52,4 +54,4 @@ function layoutPanels(){
   }
 }
 
-export {tools,alignSelection,controls,layoutPanels}
+export {tools,controls,layoutPanels}
