@@ -352,9 +352,9 @@
       "taskKind": "definition",
       "taskId": "2",
       "introHeading": "商类型与良定义",
-      "intro": "",
+      "intro": "上一题已经说明，换一个相关的代表不会改变 f 的值。现在把 f 定义在整个等价类上。写作 [x] 的类由 x 代表，它的输出应当是 f x。",
       "example": "lift f (Quot.mk R x) = f x",
-      "outro": "相容性证明说明可以忽略代表的差别。Quot.lift 把原来的函数和相容性证明合成商类型上的函数。",
+      "outro": "只要代表属于同一类，得到的值就相同。相容性证明让这条计算规则对整个类都有意义。",
       "introFigure": {
         "items": [
           {
@@ -365,7 +365,8 @@
         ],
         "links": [],
         "caption": "lift f (Quot.mk R x) = f x"
-      }
+      },
+      "behavior": "lift"
     }
   ],
   "requires": [

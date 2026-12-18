@@ -54,6 +54,11 @@ export function resumeTasks(state,lessons){
     return false
   })
   state.retained=[...retained]
+  // The original Option exercise unlocked the rest of chapter 8 by itself.
+  if(retained.has('07-option')&&state.taskDone.includes('07-option')&&!state.waived?.includes('07-option')){
+    state.waived??=[]
+    state.waived.push('07-option')
+  }
 }
 export function recordTask(state,level,index,task,board,personalName){
   const key=taskKey(level,task)

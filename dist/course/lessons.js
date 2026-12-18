@@ -1,3 +1,4 @@
+import {computationKind} from '../core/computation.js'
 import {displayType} from '../core/proof.js'
 import {parts,derived,component} from '../core/components.js'
 export const taskLabels={construction:'构造',definition:'定义',proof:'证明'}
@@ -34,12 +35,17 @@ function compileTask(config){
     if(!config[field]?.trim())fail('缺少 '+field)
   }
   if(typeof taskKind!=='string'||!Object.hasOwn(taskLabels,taskKind))fail('任务题型无效')
-  if(config.behavior&&taskKind!=='definition')fail('函数计算检查只适用于定义题')
+  const matching=presentation.mode==='match'
+  if(matching&&taskKind!=='construction')fail('配对任务必须是构造题')
+  if(taskKind==='proof'||matching){
+    if(config.behavior)fail('此任务不应设置计算规则')
+  }else if(computationKind(config.behavior)!==taskKind)fail('缺少对应题型的计算规则')
+  if(taskKind==='construction'&&!config.additionalCases?.length)fail('构造题需要多个案例')
   const assessment=config.assessment||'proof'
   if(!['proof','subgoals'].includes(assessment))fail('未知的任务验收方式')
   const showTerms=presentation.showTerms===true
   if(presentation.showTerms!=null&&typeof presentation.showTerms!=='boolean')fail('显示项名设置无效')
-  const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context})=>{
+  const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context,sample})=>{
     if(inputs.length!==config.inputs.length||outputs.length!==config.outputs.length||!outputs.length)fail('案例端口数不同')
     const given=inputs.map(({id,term,type,role,label},i)=>{
       if(id!=='s'+i||!term||!type||!['local','constant','given'].includes(role))fail('输入端口无效')
@@ -52,7 +58,13 @@ function compileTask(config){
     if(assessment==='subgoals'&&goals.some(g=>!g.startsWith('∀ ')))fail('局部子目标练习需要全称目标')
     const goalTerms=outputs.map(({term})=>term)
     if(goalTerms.some(term=>term!=null&&(!showTerms||typeof term!=='string'||!term.trim())))fail('目标项名无效')
-    return {given,goals,showTerms,goalTerms,assessment,behavior:config.behavior,context:context||''}
+    if(sample){
+      const natural=x=>Number.isSafeInteger(x)&&x>=0
+      if(taskKind!=='construction'||!config.behavior||!sample.label||!given.every(v=>v.constant)||
+        !Array.isArray(sample.expected)||sample.expected.length!==goals.length||!sample.expected.every(natural)||
+        goals.some(g=>g!=='Nat'&&!(g==='Nat → Nat'&&natural(sample.argument))))fail('数值案例无效')
+    }
+    return {given,goals,showTerms,goalTerms,assessment,sample,behavior:config.behavior,context:context||''}
   })
   const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
   const kinds=Object.keys(parts).concat(local)

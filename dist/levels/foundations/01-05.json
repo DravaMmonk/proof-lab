@@ -78,6 +78,41 @@
               "type": "String"
             }
           ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "4",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "Nat.succ",
+              "type": "Nat → Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "Nat.succ",
+              "type": "Nat → Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat"
+            }
+          ],
+          "sample": {
+            "label": "给 4 连续加两次一",
+            "expected": [
+              6
+            ]
+          }
         }
       ],
       "components": {
@@ -146,7 +181,8 @@
         ],
         "caption": "中间结果 B 是第一步的输出，也是第二步的输入。"
       },
-      "introHeading": "连续应用两个函数"
+      "introHeading": "连续应用两个函数",
+      "behavior": "chain"
     },
     {
       "taskKind": "construction",
@@ -218,6 +254,47 @@
               "type": "Nat → String"
             }
           ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Nat.sub",
+              "type": "Nat → Nat → Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "3",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "8",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat"
+            },
+            {
+              "id": "t1",
+              "type": "Nat → Nat"
+            }
+          ],
+          "sample": {
+            "label": "从 8 减去 3",
+            "expected": [
+              5,
+              6
+            ],
+            "argument": 2
+          }
         }
       ],
       "components": {
@@ -288,7 +365,8 @@
         "caption": "A → B → C 读作 A → (B → C)。"
       },
       "introHeading": "第一次应用的结果",
-      "formerLevel": "01-06"
+      "formerLevel": "01-06",
+      "behavior": "partial"
     }
   ],
   "requires": [

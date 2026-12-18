@@ -54,6 +54,29 @@
               "type": "Y"
             }
           ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Q.atSeven",
+              "type": "(Nat → Nat) → Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat"
+            }
+          ],
+          "sample": {
+            "label": "把 7 交给恒等函数",
+            "expected": [
+              7
+            ]
+          }
         }
       ],
       "components": {
@@ -129,7 +152,8 @@
         ],
         "caption": "参数的类型是 A → A。"
       },
-      "introHeading": "把自己定义的函数交出去"
+      "introHeading": "把自己定义的函数交出去",
+      "behavior": "passId"
     },
     {
       "taskKind": "construction",
@@ -181,6 +205,35 @@
               "type": "Bool"
             }
           ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Q.atSeven",
+              "type": "(Nat → Nat) → Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "12",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat"
+            }
+          ],
+          "sample": {
+            "label": "把 7 交给常值函数，固定值为 12",
+            "expected": [
+              12
+            ]
+          }
         }
       ],
       "components": {
@@ -250,7 +303,8 @@
         "caption": "已知 b : B，需要定义 A → B。"
       },
       "introHeading": "常值函数作为参数",
-      "formerLevel": "02-pass-constant"
+      "formerLevel": "02-pass-constant",
+      "behavior": "passConst"
     }
   ],
   "requires": [

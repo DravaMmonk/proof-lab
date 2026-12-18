@@ -1,4 +1,4 @@
-import {assess,localId,validate} from '../core/proof.js'
+import {assessTask,localId,validate} from '../core/proof.js'
 import {playableTask} from '../course/lessons.js'
 import {taskKey,solved} from '../course/progress.js'
 
@@ -32,7 +32,7 @@ export function entries(state,levels,current){
       const choices=[state.notebook?.[key],...(state.sets[key]?.saves||[]).filter(s=>!s.reference)]
       for(const slot of choices){
         if(!slot||!validate(slot.board,t))continue
-        const check=assess(slot.board,t.cases[0])
+        const check=assessTask(slot.board,t)
         if(!check.pass)continue
         const shape=sketch(slot.board,t)
         if(shape.nodes.length)result.push({key,index,level,i,t,shape,check,name:slot.name})

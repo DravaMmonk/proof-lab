@@ -1,7 +1,7 @@
 import {trayAnchor} from './port-state.js'
 import {restoreBoard,taskKey,taskStatus,solved} from '../course/progress.js'
 import {playableTask} from '../course/lessons.js'
-import {escapesScope,localId,starter,assess,loop} from '../core/proof.js'
+import {escapesScope,localId,starter,assessTask,loop} from '../core/proof.js'
 import {cue} from '../assets/sound.js'
 import {$,all,clamp,toast} from '../ui/dom.js'
 import {lessons,data,session,slot,save,unlocked,canPlace} from '../course/session.js'
@@ -27,7 +27,7 @@ function arrange(){
 }
 function render(full=false,reset=false,priority){
   hideTooltip()
-  session.report=assess(session.board,session.task)
+  session.report=assessTask(session.board,session.lesson)
   $('level').className='level '+(workspace.phone?'play-phone cl-phone':'play-desk cl-level')
   if(full){header();mission()}
   shelf();tools();controls();fitTray()
@@ -61,7 +61,7 @@ function go(i,keep=false,requested){
   restoreBoard(slot(),session.lesson)
   session.board=slot().board
   session.undo=[];session.redo=[];workspace.sel=workspace.port=null;session.spot=null
-  session.checked=solved(data,level,session.lesson)&&assess(session.board,session.task).pass
+  session.checked=solved(data,level,session.lesson)&&assessTask(session.board,session.lesson).pass
   if(!keep){resetPanels();session.tipCount=1}
   toast('');render(true,true)
   if(!keep&&session.lesson.text&&!data.done.includes(i))preface()

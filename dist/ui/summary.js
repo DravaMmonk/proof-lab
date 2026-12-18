@@ -23,10 +23,28 @@ function pathPanel(res,preview=false){
     '<div class="proof-statement"><div><b>目标</b><div>'+goals+'</div></div>'+
     (facts?'<div><b>已知</b><div class="proof-givens">'+facts+'</div></div>':'')+'</div>'+
     '<ol class="proof-steps">'+rows+'</ol>'+
-    (res.ir.behavior?'<p class="behavior-ok">定义的函数通过了计算检查。</p>':'')+
     (preview?'<details class="origin"><summary>Lean 预览'+icon('down',17)+'</summary>'+
       '<p class="sub">这是由你的接线生成的 Lean 代码。游戏已检查接线，Lean 离线核验仅覆盖内置参考答案。</p>'+
       '<pre tabindex="0">'+esc(formatLean(res.code))+'</pre>'+textBtn('copy','复制代码','copy')+'</details>':'')+'</div>'
+}
+function outcomePanel(lesson,report){
+  const row=(input,output)=>'<li>'+code(input)+'<span aria-label="得到">→</span>'+code(output)+icon('check',16)+'</li>'
+  if(lesson.taskKind==='proof')return ''
+  const definition=lesson.taskKind==='definition'
+  const title=definition?'函数计算':'全部 '+report.examples.length+' 组输入通过'
+  const rows=definition?report.results[0].checks.map(c=>row(c.input,c.output)):
+    report.examples.map((results,i)=>{
+      const c=lesson.cases[i]
+      if(c.sample){
+        const output=results.map((r,j)=>c.goals[j]==='Nat → Nat'?'中间函数输入 '+c.sample.argument+' 得 '+r.output:r.output).join('，')
+        return row(c.sample.label,output)
+      }
+      if(results[0].output)return row(c.given[0].term,results[0].output)
+      const inputs=c.given.map(v=>v.term).join('，')
+      const outputs=results.map(r=>r.term+' : '+r.goal).join('，')
+      return row(inputs,outputs)
+    })
+  return '<div class="outcomes"><h3>'+title+'</h3><ul>'+rows.join('')+'</ul></div>'
 }
 function summaryAdvance(){
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
@@ -44,10 +62,11 @@ function summary(){
     '<div class="earned">后续关卡可用 · '+earned.map(k=>esc(parts[k][0])).join('、')+'</div>':''
   const kind=summaryKind(session.lesson,session.report)
   const heading=kind==='subgoals'?'子目标推导':session.lesson.kindLabel+'过程'
-  const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':session.lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':'验证通过'
+  const result={construction:'构造通过',definition:'定义通过',proof:'证明成立'}[kind]
+  const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+' · '+result:session.lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':result
   dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+'　'+levelTitle(session.lesson)+'</h3>'+
     (session.lesson.outro?'<p>'+esc(session.lesson.outro)+'</p>':'')+'</div>'+
-    prize+'<div class="proof-heading"><h3>'+heading+'</h3></div>'+pathPanel(session.report,kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
+    prize+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3></div>'+pathPanel(session.report,kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
     actionBar(textBtn('close','留在本关'),summaryAdvance()),'success bottom-sheet')
 }
 

@@ -4,7 +4,7 @@
 
 ## 版本 2
 
-每关共用 version、id、series、chapter、title、encyclopedia、requires 和 teaches。其余字段放入 tasks 数组，每项代表一段任务。单任务关也使用一个元素的数组。任务按数组顺序解锁，任务内的案例同时验证，共用同一套接线。03-04.json 展示了两段任务的写法。
+每关共用 version、id、series、chapter、title、encyclopedia、requires 和 teaches。其余字段放入 tasks 数组，每项代表一段任务。单任务关也使用一个元素的数组。任务按数组顺序解锁。03-04.json 展示了两段任务的写法。
 
 每段任务的 taskId 在本关内唯一且稳定，请使用字母、数字、下划线或连字符。原有任务使用 "1" 以兼容旧存档。任务沿用关卡标题，可分别设置 intro、introPages、introFigure、objective、参考答案及结语。任务之间的方案独立保存。
 
@@ -36,13 +36,14 @@ requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普�
 
 ## 子目标练习
 
-任务字段 assessment 默认为 proof，需要完整证明。subgoals 用于全称目标的局部上下文练习，每个目标需要对应的抽象、类型正确的局部声明和仍待证明的函数体。子目标练习通过仅代表已正确展开目标。4-3 只保留完整证明任务（taskId 为 1），以展开后的状态开局。
+The assessment field defaults to proof for a complete term of any task kind. subgoals 用于全称目标的局部上下文练习，每个目标需要对应的抽象、类型正确的局部声明和仍待证明的函数体。子目标练习通过仅代表已正确展开目标。4-3 只保留完整证明任务（taskId 为 1），以展开后的状态开局。
 
 ## 字段说明
 
 | 字段 | 含义 |
 | --- | --- |
 | version、id、chapter | 配置版本、唯一标识和章节。文件名使用 id 加 .json |
+| behavior | Required for definitions and non-matching constructions. Declare the computation in dist/core/computation.js and the corresponding Lean equation in tools/verification/verify.mjs. |
 | taskKind | Required per task. Use construction for values and type matching, definition for functions with specified behavior, and proof for propositions. Classify by the final goal, including when a function is an intermediate argument. |
 | title、intro、objective | 关卡题名、可选的任务前言和一句话任务目标 |
 | series | 百科所属系列，包含 id 和 title。系列下按 chapter 分章 |
@@ -53,6 +54,7 @@ requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普�
 | context | 生成 Lean 示例所需的外围变量声明 |
 | inputs | 按端口顺序给出 term、type 和 role。constant 是常量，given 是已知变量或假设，local 仅用于兼容旧配置 |
 | outputs | 目标类型。一个关卡可以有多个目标 |
+| sample | Optional numeric construction case with constant inputs, a label and one expected natural per output. Set argument for an intermediate Nat → Nat output. The browser and Lean both check the specified result. |
 | additionalCases | 使用同一份接线验证的其他案例。输入、输出个数应与主案例相同 |
 | components | 决定本关可用元件和玩家操作权限 |
 | referenceAnswer | 参考答案，与 initialBoard 结构相同，须用同一套接线通过全部案例 |
@@ -93,7 +95,9 @@ unlock 列出本任务开始引入的语言规则、构造器与消去器。同�
 
 开启开发者模式后，在游戏设置或方案菜单中选择「导出本关配置」，即可获取同一份独立文件。玩家的「导出电路」保存个人解法，格式与关卡配置不同。
 
-introHeading 是可选的前言小标题。前言和配图讲解概念，可用独立例子。objective 只描述目标，覆盖所有案例。解题步骤放在 hints 中。同一任务的所有案例必须能用同一套接线通过验证。
+introHeading 是可选的前言小标题。前言和配图讲解概念，可用独立例子。objective 只描述目标，覆盖所有案例。解题步骤放在 hints 中。
+
+Player grading uses assessTask. Constructions run the same circuit on at least two cases. Matching uses the declared types. Other constructions check the resulting values, including functions passed as arguments. Definitions apply the submitted function to fresh arguments, both Boolean branches or symbolic recurrence equations in each configured context. Proofs check the displayed proposition and its scope. Extra proof cases exercise the reference answer only. Every reference must pass all cases.
 
 ## 数学基础后半程
 

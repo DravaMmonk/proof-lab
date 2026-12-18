@@ -66,6 +66,35 @@
               "type": "Bool"
             }
           ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Nat.succ",
+              "type": "Nat → Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "4",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat"
+            }
+          ],
+          "sample": {
+            "label": "给 4 加一",
+            "expected": [
+              5
+            ]
+          }
         }
       ],
       "components": {
@@ -146,7 +175,8 @@
           "caption": "输入的类型是 A，结果的类型是 B。",
           "body": "函数 f : A → B 接收类型为 A 的参数 a，返回类型为 B 的项 f a。"
         }
-      ]
+      ],
+      "behavior": "apply"
     },
     {
       "taskKind": "proof",

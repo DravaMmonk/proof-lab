@@ -264,11 +264,11 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
  assert.equal(personalEntries(journal,lessons,n-1).length,0)
  const e=personalEntries(journal,lessons,n+1)[0]
  assert.equal(e.check.code,assess(a,t.cases[0]).code)
- // Extra examples are for reference verification, not the player's saved proof.
+ // Reusable definitions must pass every configured case.
  const other={...t.cases[0],goals:['False']}
  assert(!assess(a,other).pass)
  const proofCount=cases=>personalEntries(journal,[{...src,tasks:[{...t,cases}]}],0).length
- assert.equal(proofCount([t.cases[0],other]),1)
+ assert.equal(proofCount([t.cases[0],other]),0)
  assert.equal(proofCount([other,t.cases[0]]),0)
  const work={...puzzle([]),uid:10},dest=atNumber('2-5').tasks[0]
  assert(insertSketch(work,dest,e,n).reason)

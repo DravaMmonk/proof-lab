@@ -35,7 +35,8 @@ function mobileToggle(action,title,glyph,id,open){
 }
 function controls(){
   const won=session.checked&&session.report.pass
-  const label=session.busy?'快进':won?'通关小结':'提交验证'
+  const action={construction:'运行案例',definition:'检查函数',proof:'验证证明'}[session.lesson.taskKind]
+  const label=session.busy?'快进':won?'通关小结':action
   const mobileKeys=workspace.phone?mobileToggle('fold',workspace.closed?'展开任务':'收起任务','file','mission',!workspace.closed)+
     (hasCatalog()?mobileToggle('tray','元件托盘','tray','shelf',workspace.trayOpen):'')+
     (session.lesson.features.named?mobileToggle('terms','类型速查','terms','term-panel',workspace.phoneTermsOpen):''):''

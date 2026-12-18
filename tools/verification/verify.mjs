@@ -21,11 +21,28 @@ function add(name,decl){
   lines.push('noncomputable def '+name+' '+decl,'#print axioms '+name)
   checks.push(name)
 }
-function behavior(ir,name,ctx){
-  const vars=ir.given.map(x=>x.term),[a,f]=vars,A=ir.context.match(/\((\w+) : Type\)/)?.[1]
-  const fn=[name,A,...vars.filter((_,i)=>!ir.given[i].constant)].filter(Boolean).join(' ')
+function behavior(ir,name,ctx,i){
+  const vars=ir.given.map(x=>x.term),[a,f,g]=vars
+  const params=[...ir.context.matchAll(/\(([^():]+) : /g)].map(m=>m[1])
+  const fn=[name,...params,...vars.filter((_,i)=>!ir.given[i].constant)].join(' ')
   const law=(k,statement,proof='rfl')=>add(name+'_law'+k,ctx+' : '+statement+' := '+proof)
+  if(ir.sample)law(0,fn+(ir.goals[i].statement==='Nat → Nat'?' '+ir.sample.argument:'')+' = '+ir.sample.expected[i])
   switch(ir.behavior){
+    case 'apply':law(1,fn+' = '+a+' '+f);break
+    case 'chain':law(1,fn+' = '+g+' ('+f+' '+a+')');break
+    case 'partial':law(1,fn+' = '+a+' '+g+(i?'':' '+f));break
+    case 'passId':law(1,fn+' = '+a+' (fun x => x)');break
+    case 'passConst':law(1,fn+' = '+a+' (fun _ => '+f+')');break
+    case 'passCompose':law(1,fn+' = '+f+' (fun x => '+a+' ('+g+' x))');break
+    case 'passBoth':law(1,fn+' = '+f+' (fun x => x) (fun _ => '+a+')');break
+    case 'pack':law(1,fn+' = some '+a);break
+    case 'identity':law(1,fn+' = fun x => x');break
+    case 'constant':law(1,fn+' = fun _ => '+a);break
+    case 'nested':law(1,fn+' = fun _ x => x');break
+    case 'fixed':law(1,fn+' = fun _ => '+f+' '+a);break
+    case 'compose':law(1,fn+' = fun x => '+f+' ('+a+' x)');break
+    case 'wrap':law(1,fn+' = fun x => some x');break
+    case 'lift':law(1,'∀ x : '+params[0].split(' ')[0]+', '+fn+' (Quot.mk '+params[1]+' x) = '+params[2]+' x','fun _ => rfl');break
     case 'bits':law(1,'Q.BitSpec '+name,'Q.bitsOK q_s2_6_half_1_0_0');break
     case 'addNat':
       law(1,'∀ n : Nat, '+fn+' n = '+a+' + n','fun n => by induction n with\n  | zero => rfl\n  | succ n ih => exact congrArg Nat.succ ih');break
@@ -57,7 +74,7 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
       term='by\n  intro '+local+'\n  guard_hyp '+hyp+'\n  guard_target = '+target+'\n  exact ('+preview(next).terms[next.goals[i].root]+') '+local
     }else if(!term||!ir.verification.local)throw Error(key)
     add(name,ctx+' : '+g.statement+' := '+term)
-    if(ir.behavior)behavior(ir,name,ctx)
+    if(ir.behavior)behavior(ir,name,ctx,i)
   }
   const base=lessons.find(l=>l.id===t.level).tasks.find(l=>l.taskId===t.task)
   const alt=base.config.alternativeAnswer

@@ -24,7 +24,7 @@ assert.deepEqual(kinds('01-04'),['construction','proof'])
 assert.deepEqual(kinds('02-nested'),['proof','definition'])
 assert.deepEqual(kinds('02-03'),['definition','construction'])
 assert.deepEqual(kinds('09-quot'),['proof','proof','definition'])
-assert.deepEqual(kinds('07-option'),['construction'])
+assert.deepEqual(kinds('07-option'),['construction','definition','proof'])
 assert.deepEqual(kinds('s2-6-fix'),['definition','proof'])
 const missingKind=structuredClone(lessons[0].config)
 delete missingKind.tasks[0].taskKind

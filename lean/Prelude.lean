@@ -4,6 +4,8 @@ set_option linter.unusedVariables false
 set_option maxRecDepth 4000
 
 namespace Q
+def atSeven (f : Nat → Nat) := f 7
+def sumAt (f g : Nat → Nat) := f 5 + g 7
 theorem powPair (a b : Nat) : a ^ (b+1) * a = a ^ b * a * a := by rw [Nat.pow_succ]
 theorem addFront (a b c : Nat) (e : b + c = c + b) : a + (b + c) = a + (c + b) :=
   congrArg (Nat.add a) e

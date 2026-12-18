@@ -134,7 +134,8 @@
         ],
         "caption": "结果 f a 与类型为 C 的输入无关。"
       },
-      "introHeading": "计算常值"
+      "introHeading": "计算常值",
+      "behavior": "fixed"
     }
   ],
   "requires": [

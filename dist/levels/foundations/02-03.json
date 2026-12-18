@@ -147,7 +147,8 @@
         ],
         "caption": "局部输入代表任意一个类型为 A 的项。"
       },
-      "introHeading": "从求值到复合"
+      "introHeading": "从求值到复合",
+      "behavior": "compose"
     },
     {
       "taskKind": "construction",
@@ -211,6 +212,41 @@
               "type": "W"
             }
           ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Nat.succ",
+              "type": "Nat → Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "Q.atSeven",
+              "type": "(Nat → Nat) → Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "Nat.succ",
+              "type": "Nat → Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat"
+            }
+          ],
+          "sample": {
+            "label": "把 7 交给连续加两次一的函数",
+            "expected": [
+              9
+            ]
+          }
         }
       ],
       "components": {
@@ -300,7 +336,8 @@
         "caption": "(A → C) → D 的参数类型是 A → C。"
       },
       "introHeading": "复合函数作为参数",
-      "formerLevel": "02-pass-chain"
+      "formerLevel": "02-pass-chain",
+      "behavior": "passCompose"
     }
   ],
   "requires": [

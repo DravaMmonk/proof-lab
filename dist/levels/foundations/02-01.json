@@ -117,7 +117,8 @@
           "caption": "这次目标是一个函数。",
           "body": "之前我们用已有的函数求结果。现在试着自己定义一条规则。把「函数抽象」的输出接到目标，同色卡片就代表将来收到的输入。接到函数体入口的内容决定每次返回什么。"
         }
-      ]
+      ],
+      "behavior": "identity"
     },
     {
       "taskKind": "definition",
@@ -219,7 +220,8 @@
         "caption": "已知值可以直接用作函数体。"
       },
       "introHeading": "固定返回一个值",
-      "formerLevel": "02-02"
+      "formerLevel": "02-02",
+      "behavior": "constant"
     }
   ],
   "requires": [

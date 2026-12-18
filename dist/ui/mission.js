@@ -58,7 +58,7 @@ function alignTools(){
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
-    ['flag','三种题型','构造题要给出指定的值或完成类型配对。定义题要写出按要求计算的函数。证明题要从已知条件推出结论。同样是箭头，定义 A → A 要说明怎样返回一个值，证明 P → Q 要说明怎样从 P 推出 Q。'],
+    ['flag','三种题型','立方体表示构造。换一组输入，同一套接线仍要得到指定结果。齿轮表示定义。系统会调用你的函数，检查返回值、各个分支或递归方程。盾牌表示证明。你需要从题面给出的条件推出结论，举例不能代替推导。'],
     ['wire','接线','先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
     ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
     ['wire','端口符号',slotFormula('输入端显示需要的类型，输出端显示得到的类型。电脑上将鼠标悬停在公式上可查看项和类型，手机上长按画布中的元件可同时查看所有输入和输出的项与类型。□1 表示类型，◇1 表示命题，○1 表示项，双圆框 ◎3 表示函数或谓词。相连的圆框 ◎3 ○1 表示把左边的函数作用于右边的项。如果这个函数是谓词，结果就是命题。∀○1 和 ∃○1 后面的同号圆框指量词引入的对象。同一元件里，形状和编号都相同的符号表示同一项或类型。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查中的编号覆盖整个画布。')],
@@ -69,7 +69,7 @@ function introduction(){
     ...(session.lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会提示需要接入的内容。点选元件后，可在「详情」查看完整类型。']]:[]),
     ...(session.lesson.features.abstraction&&!session.lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。与抽象元件同色的卡片代表函数的输入。']]:[]),
     ...(session.lesson.features.scope?[['tray','局部作用域','抽象元件与它生成的局部变量使用同色实线框。依赖局部变量的元件用同色虚线框，同时依赖多个变量时，边框上的颜色交替出现。局部变量只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
-    ['flag','提交验证','点旗子验证当前任务。多任务关卡中，点说明左侧的题型图标切换任务，下划线标出当前任务。通过后，点 ✓ 重看通关小结。完成本关全部任务后解锁下一关。'],
+    ['flag','提交验证','点旗子提交当前接线。多任务关卡中，点说明左侧的题型图标切换任务，下划线标出当前任务。通过后，点 ✓ 重看通关小结。完成本关全部任务后解锁下一关。'],
     ['book','我的解法','在「我的方案」或「全部元件」中打开。可以检索自己通过的解法，把内部结构放入后续关卡。再次接入当前题目的条件和目标即可重新检查。'],
     ['slots','保存方案','点方案名展开下拉栏，可切换、重命名、另存和导入导出。方案按关卡和任务分别保存，另存为会复制当前接线。'],
     ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
@@ -83,6 +83,17 @@ function illustration(figure){
     return link+'<div>'+art+'<strong>'+slotFormula(label)+'</strong><small>'+esc(description)+'</small></div>'
   })
   return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(displayType(figure.caption))+'</figcaption></figure>'
+}
+function gradingNote(lesson){
+  if(lesson.taskKind==='construction')return '提交时，同一套接线要通过全部 '+lesson.cases.length+' 组输入。'
+  if(lesson.taskKind==='definition'){
+    const goal=lesson.cases[0].goals[0]
+    if(goal.startsWith('Bool →'))return '提交时会分别传入 false 和 true，检查两次的返回值。'
+    if(goal.startsWith('Nat →'))return '提交时会检查零和递归步骤这两种情况。'
+    return '提交时会用任意输入检查你的函数是否按要求返回结果。'
+  }
+  if(lesson.config.assessment==='subgoals')return '只需展开子目标，保留待证明的部分。'
+  return '从题中的已知条件出发，给出完整的推导。'
 }
 function preface(){
   const pages=session.lesson.config.introPages||[]
@@ -100,7 +111,7 @@ function preface(){
     }else{
       const heading=session.lesson.config.introHeading
       body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
-        illustration(session.lesson.config.introFigure)+'<p>'+slotFormula(session.lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'
+        illustration(session.lesson.config.introFigure)+'<p>'+slotFormula(session.lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p><p class="grading-note">'+gradingNote(session.lesson)+'</p>'
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
@@ -162,7 +173,7 @@ function book(){
 }
 function hint(){
   const {full}=notation(session.task)
-  dialog('提示','<ol>'+session.lesson.hints.slice(0,session.tipCount).map(h=>'<li><div>'+esc(full(h.replace('所有案例共用一套接线。','')))+'</div></li>').join('')+'</ol>'+
+  dialog('提示','<ol>'+session.lesson.hints.slice(0,session.tipCount).map(h=>'<li><div>'+esc(full(h))+'</div></li>').join('')+'</ol>'+
     actionBar(textBtn('book','查看百科','book','btn aux'),session.tipCount<session.lesson.hints.length?primary('more','下一条提示'):primary('close','继续拼装')),'play-hints')
 }
 

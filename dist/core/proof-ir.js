@@ -11,6 +11,7 @@ export function lower(board,task){
   return {
     format:'qed.proof',version:1,context:task.context||'',
     assessment:task.assessment||'proof',behavior:task.behavior||null,
+    ...(task.sample?{sample:task.sample}:{}),
     given:task.given.map(({term,type,local,constant},i)=>({id:'s'+i,term,type,local:!!local,constant:!!constant})),
     nodes,goals:task.goals.map((statement,i)=>({id:'t'+i,statement,root:board.links['t'+i+'.0']??null}))
   }

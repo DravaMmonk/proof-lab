@@ -30,6 +30,12 @@
           "term": "Option.some",
           "type": "A → Option A",
           "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "Option.none",
+          "type": "Option A",
+          "role": "constant"
         }
       ],
       "outputs": [
@@ -54,6 +60,12 @@
               "term": "Option.some",
               "type": "D → Option D",
               "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "Option.none",
+              "type": "Option D",
+              "role": "constant"
             }
           ],
           "outputs": [
@@ -61,6 +73,126 @@
               "id": "t0",
               "type": "Option D",
               "term": "Option.some d"
+            }
+          ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "85",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "Option.some",
+              "type": "Nat → Option Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "Option.none",
+              "type": "Option Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Option Nat",
+              "term": "Option.some 85"
+            }
+          ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "0",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "Option.some",
+              "type": "Nat → Option Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "Option.none",
+              "type": "Option Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Option Nat",
+              "term": "Option.some 0"
+            }
+          ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "true",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "Option.some",
+              "type": "Bool → Option Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "Option.none",
+              "type": "Option Bool",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Option Bool",
+              "term": "Option.some true"
+            }
+          ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "\"Hello\"",
+              "type": "String",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "Option.some",
+              "type": "String → Option String",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "Option.none",
+              "type": "Option String",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Option String",
+              "term": "Option.some \"Hello\""
             }
           ]
         }
@@ -92,7 +224,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "把给定的值 a 装进盒子，得到类型为 Option A 的值。",
+      "objective": "把输入 a 装进盒子。换成 85、0、true 或字符串时，也要原样保留输入。",
       "hints": [
         "看 Option.some 的类型 A → Option A。箭头左边需要什么？棋盘上哪个值正好是这个类型？",
         "放一个「函数应用」元件，把 Option.some 接到函数端，把 a 接到参数端，再把输出接到目标。"
@@ -105,9 +237,9 @@
       "taskKind": "construction",
       "taskId": "1",
       "introHeading": "盒子里装的是什么？",
-      "intro": "把 Option A 想成一个盒子，它可以是空的，也可以装一个类型为 A 的值。在成绩的例子里，A 是自然数类型 Nat，a 可以是 85。现在你手里有一个 a，试着用 Option.some 把它装进盒子。",
+      "intro": "把 Option A 想成一个盒子，它可以是空的，也可以装一个类型为 A 的值。在成绩的例子里，A 是自然数类型 Nat，a 可以是 85。现在你手里有一个 a，试着用 Option.some 把它装进盒子。 空盒 none 也有这个类型，但它会丢掉输入。",
       "example": "Option.some : A → Option A",
-      "outro": "你刚才把 a 交给了 Option.some，得到了 Option.some a。这里有两个构造器。类型构造器 Option 把类型 A 变成 Option A，数据构造器 Option.some 把值 a 装进盒子。",
+      "outro": "同一套接线既能装分数，也能装布尔值和字符串。即使输入是 0，结果也有值。下一步，把这套接线变成一个函数。",
       "introFigure": {
         "items": [
           {
@@ -134,7 +266,169 @@
           "caption": "考了 85 分、考了 0 分、没有成绩",
           "body": "如果用 0 表示缺考，怎么区分缺考和真的考了 0 分？我们可以用 some 表示有成绩，把分数写在后面。这样，考了 0 分就写 some 0，缺考就写 none。分数用自然数 Nat 表示，查询结果的类型就是 Option Nat。"
         }
-      ]
+      ],
+      "behavior": "pack"
+    },
+    {
+      "taskKind": "definition",
+      "taskId": "wrap",
+      "context": "(A : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Option.some",
+          "type": "A → Option A",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "Option.none",
+          "type": "Option A",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "A → Option A"
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "s0",
+          "p1.1": "l0",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "定义装盒函数",
+      "objective": "定义 wrap，让任意输入 x 都得到 some x。",
+      "intro": "刚才，棋盘给了你一个现成的值。现在只给你装盒工具。想象有人稍后才会交给你一个 x，你要交出整条可以反复使用的规则。",
+      "example": "wrap x = some x",
+      "hints": [
+        "返回空盒也有正确的类型，但会丢掉输入。",
+        "用「函数抽象」引入 x，再用「函数应用」把它交给 Option.some。也可以直接交出已有的装盒函数。"
+      ],
+      "outro": "你交出的是一条规则。对任意 x，它都会返回 some x。接下来要解释为什么这种结果不可能是空盒。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "定义装盒函数",
+            "description": "有与无"
+          }
+        ],
+        "links": [],
+        "caption": "wrap x = some x"
+      },
+      "behavior": "wrap"
+    },
+    {
+      "taskKind": "proof",
+      "taskId": "nonempty",
+      "context": "(A : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Option.some_ne_none",
+          "type": "∀ x : A, Option.some x = Option.none → False",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Option.some a = Option.none → False"
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "装好的盒子会是空的吗？",
+      "objective": "证明对于给定的 a，some a 不可能等于 none。",
+      "intro": "只试 0 和 85，无法说明其他输入会怎样。已知无论装入哪个 x，some x 都不等于 none。把这条一般规律用在任意给定的 a 上，得到本题的结论。",
+      "example": "some a = none → ⊥",
+      "hints": [
+        "目标里的 a 对应全称命题中的哪个变量？",
+        "把 Option.some_ne_none 和 a 接入「函数应用」，再把结果接到目标。"
+      ],
+      "outro": "a 是任意给定的值。对全称命题做一次实例化，就得到了这份证明，不用枚举盒子里可能装的每一个值。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "装好的盒子会是空的吗？",
+            "description": "有与无"
+          }
+        ],
+        "links": [],
+        "caption": "some a = none → ⊥"
+      }
     }
   ],
   "requires": [

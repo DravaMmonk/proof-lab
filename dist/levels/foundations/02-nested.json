@@ -209,7 +209,8 @@
         "caption": "外层接收 B，内层接收 A。"
       },
       "introHeading": "返回恒等函数",
-      "formerLevel": "02-fixed-id"
+      "formerLevel": "02-fixed-id",
+      "behavior": "nested"
     }
   ],
   "requires": [

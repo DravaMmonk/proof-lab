@@ -66,6 +66,35 @@
               "type": "Nat"
             }
           ]
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "12",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "Q.sumAt",
+              "type": "(Nat → Nat) → (Nat → Nat) → Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat"
+            }
+          ],
+          "sample": {
+            "label": "用恒等函数处理 5，用常值函数把 7 变成 12，再求和",
+            "expected": [
+              17
+            ]
+          }
         }
       ],
       "components": {
@@ -145,7 +174,8 @@
         ],
         "caption": "两对括号分别标出两个参数的类型。"
       },
-      "introHeading": "依次传入两个函数"
+      "introHeading": "依次传入两个函数",
+      "behavior": "passBoth"
     }
   ],
   "requires": [
