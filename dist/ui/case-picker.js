@@ -1,4 +1,5 @@
-import {btn,code} from './dom.js'
+import {definitionExamples} from '../core/computation.js'
+import {btn,code,esc} from './dom.js'
 
 // Describe the requested result using only public inputs and the task contract.
 export function caseValues(task){
@@ -21,11 +22,17 @@ export function caseValues(task){
   }
 }
 
-export function casePicker(lesson,task){
+function constructionValues(task){
   const [input,output]=caseValues(task)
-  const index=lesson.cases.indexOf(task)+1
-  return '<div class="case-picker" role="group" aria-label="切换案例">'+
+  return {input,output}
+}
+
+export function casePicker(lesson,task,index){
+  const examples=lesson.taskKind==='definition'?definitionExamples(task.behavior):null
+  const {input,output,context}=examples?examples[index]:constructionValues(task)
+  const count=examples?examples.length:lesson.cases.length
+  return '<div class="case-picker" id="case-panel" role="group" aria-label="切换案例">'+
     '<div class="case-nav">'+btn('case:-1','上一个案例','taskNext')+
-    '<span>案例<br>'+index+' / '+lesson.cases.length+'</span>'+btn('case:1','下一个案例','taskNext')+'</div>'+
-    '<div class="case-values"><span>输入</span>'+code(input)+'<span>预期</span>'+code(output)+'</div></div>'
+    '<span>案例<br>'+(index+1)+' / '+count+'</span>'+btn('case:1','下一个案例','taskNext')+'</div>'+
+    '<div class="case-values">'+(context?'<small>'+esc(context)+'</small>':'')+'<span>输入</span>'+code(input)+'<span>预期</span>'+code(output)+'</div></div>'
 }

@@ -192,6 +192,12 @@
 }
 :root .game .play-desk .play-dock.wb-rail { background: none; border: 0; }
 .task-controls{display:flex;align-items:stretch;flex:none}
+.play-desk .task-controls{gap:9px}
+.play-desk .task-controls [data-do=cases]{
+  padding:0 14px 3px;border:var(--edge);border-radius:var(--play-curve);background:var(--play-panel);
+  font-weight:750;box-shadow:var(--play-shadow),inset 0 -4px var(--play-hair)
+}
+.play-desk .task-controls [data-do=cases][aria-pressed=true]{background:var(--play-gold);color:var(--play-on-gold)}
 .play-desk .play-dock .run-go{
   min-width:clamp(132px,10vw,164px);min-height:clamp(46px,6dvh,56px);
   padding:0 16px 3px;font-size:clamp(.95rem,1.1vw,1.08rem)
@@ -260,6 +266,7 @@
    padding:4px 4px 7px;white-space:nowrap;font:800 clamp(.875rem,2.4vw,1rem)/1.15 var(--play-font)
  }
  :root .game .play-phone .wb-rail .run-go{width:clamp(90px,24vw,124px)}
+ .play-phone .wb-rail:has(> [data-do=cases]) .mobile-key{flex:0 1 108px;min-width:44px}
  .play-phone .mobile-key{
    border:var(--edge);border-radius:var(--play-curve);background:var(--play-panel);
    box-shadow:var(--play-shadow),inset 0 -4px var(--play-hair);touch-action:manipulation
@@ -269,6 +276,9 @@
    box-shadow:var(--play-shadow),inset 0 -4px color-mix(in srgb,currentColor 18%,transparent)
  }
  .play-phone .wb-rail button svg{width:clamp(21px,3dvh,27px);height:clamp(21px,3dvh,27px)}
+ @media(max-width:460px){
+   :root .game .play-phone .wb-rail:has(> [data-do=cases]) .mobile-key{font-size:.8rem;padding-inline:1px}
+ }
  .play-phone .mobile-key:active{transform:translateY(2px);box-shadow:inset 0 2px #0002}
  .game .play-phone .kit-board .node[data-io]{padding:12px 6px;gap:2px;min-height:62px;min-width:82px;width:max-content;max-width:min(calc((100vw - 24px) / var(--num) - 8px),200px);flex-direction:column;border-radius:11px}
  .game .play-phone .intro .node[data-io]{min-height:85px;width:clamp(90px,27vw,130px);padding:10px 4px;gap:2px}

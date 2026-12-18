@@ -50,10 +50,12 @@ function locateNode(id){
 }
 function submit(){
   workspace.closed=false
+  workspace.casesOpen=false
   workspace.trayOpen=workspace.phoneTermsOpen=false
   workspace.termFocus=''
   workspace.port=workspace.sel=workspace.moveTarget=null
-  if(workspace.phone){mission();shelf()}
+  mission()
+  if(workspace.phone)shelf()
   paintTerms();refresh()
   const blocked=unavailable(session.board)
   if(blocked){controls();return toast('「'+labels.get(blocked.id)+'」尚未解锁，请先移除或解锁。')}

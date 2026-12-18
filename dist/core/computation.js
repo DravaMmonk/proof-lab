@@ -33,6 +33,29 @@ const rules={
   bits:{inputs:['decreases',d=>n=>d==='decreases'?(n===0?0:successor('bits (n / 2)')):null,body=>n=>body(n)],
     tests:[[0,0],['n > 0',successor('bits (n / 2)')]]}
 }
+// These concrete calls supplement the symbolic equations. Each row keeps
+// the same environment while varying only the arguments supplied by the caller.
+const plusOne=x=>x+1
+const examples={
+  identity:{inputs:[],tests:[[0,0],[7,7],[85,85]]},
+  constant:{context:'b = 7',inputs:[7],tests:[[0,7],[3,7],[12,7]]},
+  nested:{inputs:[],tests:[[2,5,5],[9,5,5],[9,0,0]]},
+  fixed:{context:'a = 4，f(x) = x + 1',inputs:[4,plusOne],tests:[[0,5],[3,5],[8,5]]},
+  compose:{context:'f(x) = x + 1，g(x) = 2x',inputs:[plusOne,x=>2*x],tests:[[0,2],[2,6],[5,12]]},
+  wrap:{inputs:[some,'none'],tests:[[0,'some 0'],[85,'some 85'],[true,'some true'],['"Hello"','some "Hello"']]},
+  lift:{context:'按相等分组，f(x) = x + 1',inputs:[_=>x=>plusOne(Number(x.slice(1,-1))),'ok'],tests:[['[0]',1],['[4]',5],['[9]',10]]},
+  branches:{context:'a = 2，b = 7',inputs:[2,7],tests:[[false,2],[true,7]]},
+  flip:rules.flip,
+  rec:{context:'a = 1，step(n, r) = r + n + 1',inputs:[1,n=>r=>r+n+1],tests:[[0,1],[1,2],[2,4],[3,7]]},
+  iterate:{context:'a = 2，f(x) = 2x',inputs:[2,x=>2*x],tests:[[0,2],[1,4],[2,8],[3,16]]},
+  addNat:{context:'a = 3',inputs:[3],tests:[[0,3],[1,4],[4,7],[10,13]]},
+  bits:{inputs:['decreases',d=>n=>d==='decreases'?32-Math.clz32(n):null,body=>n=>body(n)],
+    tests:[[0,0],[1,1],[2,2],[7,3],[8,4],[13,4]]}
+}
+export function definitionExamples(behavior){
+  const {context,tests}=examples[behavior]
+  return tests.map(test=>({context,input:test.slice(0,-1).join('、'),output:String(test.at(-1))}))
+}
 export const computationKind=id=>Object.hasOwn(rules,id)?rules[id].tests?'definition':'construction':null
 
 // Concrete examples use the same constants and equations as the Lean prelude.
@@ -50,27 +73,39 @@ export function compute(task,index){
   const pack=task.behavior==='pack'
   const inputs=task.sample?task.given.map(literal):rule.inputs.slice()
   if(pack)inputs[0]=task.given[0].term
-  let fuel=4096
-  function run(id,env){
-    if(--fuel<0)throw Error('Evaluation limit')
-    if(id.startsWith('l'))return env[id]
-    if(id.startsWith('s'))return inputs[Number(id.slice(1))]
-    const node=byId.get(id),input=i=>run(node.args[i],env)
-    switch(node.op){
-      case 'bind':return x=>run(node.args[0],{...env,[node.binds]:x})
-      case 'app':return input(0)(input(1))
-      case 'succ':return successor(input(0))
-      case 'choose':return x=>input(x?1:0)
-      case 'recur':return n=>{
-        if(n===0)return input(0)
-        if(n==='n + 1')return input(1)('n')(previous)
-        throw Error('Unknown predecessor')
+  function evaluate(sources){
+    let fuel=4096
+    function run(id,env){
+      if(--fuel<0)throw Error('Evaluation limit')
+      if(id.startsWith('l'))return env[id]
+      if(id.startsWith('s'))return sources[Number(id.slice(1))]
+      const node=byId.get(id),input=i=>run(node.args[i],env)
+      switch(node.op){
+        case 'bind':return x=>run(node.args[0],{...env,[node.binds]:x})
+        case 'app':return input(0)(input(1))
+        case 'succ':{
+          const n=input(0)
+          return typeof n==='number'?n+1:successor(n)
+        }
+        case 'choose':return x=>input(x?1:0)
+        case 'recur':return n=>{
+          if(n===0)return input(0)
+          if(Number.isSafeInteger(n)&&n>0&&n<=fuel){
+            let result=input(0)
+            const step=input(1)
+            for(let i=0;i<n;i++)result=step(i)(result)
+            return result
+          }
+          if(n==='n + 1')return input(1)('n')(previous)
+          throw Error('Unknown predecessor')
+        }
+        default:throw Error('Unsupported operation')
       }
-      default:throw Error('Unsupported operation')
     }
+    return run(task.goals[index].root,{})
   }
   try{
-    const value=run(task.goals[index].root,{})
+    const value=evaluate(inputs)
     if(task.sample){
       const output=typeof value==='function'?value(task.sample.argument):value
       const expected=task.sample.expected[index]
@@ -84,15 +119,20 @@ export function compute(task,index){
     }
     const prior={rec:'rec a step n',iterate:'iterate f a n',addNat:'add a n'}[task.behavior]
     const display=x=>String(x).replace(previous,prior?'('+prior+')':previous)
-    const checks=[]
-    for(const test of rule.tests){
-      const args=test.slice(0,-1),expected=test.at(-1)
-      const actual=args.reduce((f,x)=>f(x),value)
-      const input=args.join('、')
-      if(actual!==expected)return {msg:'类型正确，但输入 '+input+' 时应得到 '+display(expected)+'，实际得到 '+display(actual)+'。'}
-      checks.push({input,output:display(actual)})
+    const checks=[],calls=[]
+    const sample=examples[task.behavior]
+    for(const spec of sample===rule?[rule]:[rule,sample]){
+      const fn=spec===rule?value:evaluate(spec.inputs)
+      for(const test of spec.tests){
+        const args=test.slice(0,-1),expected=test.at(-1)
+        const actual=args.reduce((f,x)=>f(x),fn)
+        const input=args.join('、')
+        if(actual!==expected)return {msg:'类型正确，但输入 '+input+' 时应得到 '+display(expected)+'，实际得到 '+display(actual)+'。'}
+        if(spec===rule)checks.push({input,output:display(actual)})
+        if(spec===sample)calls.push({input,output:String(actual),context:spec.context})
+      }
     }
-    return {checks}
+    return {checks,calls}
   }catch{
     return {msg:'无法核对这条线路的计算结果，请检查函数和输入。'}
   }

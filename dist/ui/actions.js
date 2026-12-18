@@ -38,6 +38,13 @@ function action(act,el){
     case 'map':closeAll();showMap();break
     case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
+    case 'cases':
+      workspace.casesOpen=!workspace.casesOpen
+      mission();controls()
+      if(workspace.phone)fit(true)
+      else $('mission').scrollTop=0
+      $('dock').querySelector('[data-do="cases"]').focus({preventScroll:true})
+      break
     case 'case':{
       const focused=document.activeElement===el
       switchCase(i)
@@ -97,7 +104,10 @@ function action(act,el){
       workspace.trayOpen=!workspace.trayOpen
       $('shelf').classList.toggle('open',workspace.trayOpen);controls()
       break
-    case 'fold':workspace.closed=!workspace.closed;mission();controls();break
+    case 'fold':
+      workspace.closed=workspace.casesOpen?false:!workspace.closed
+      workspace.casesOpen=false
+      mission();controls();break
     case 'copy':copyText();break
     case 'summary':summary();break
     case 'submit':submit();break

@@ -1,3 +1,4 @@
+import {definitionExamples} from '../core/computation.js'
 import {trayAnchor} from './port-state.js'
 import {restoreBoard,taskKey,taskStatus,solved} from '../course/progress.js'
 import {playableTask} from '../course/lessons.js'
@@ -37,14 +38,18 @@ function render(full=false,reset=false,priority){
   return true
 }
 export function switchCase(offset){
-  const {lesson,task}=session
-  if(lesson.taskKind!=='construction')return
-  const count=lesson.cases.length
-  const index=(lesson.cases.indexOf(task)+offset+count)%count
-  session.task=lesson.cases[index]
-  workspace.termFocus=''
+  const {lesson}=session
+  if(!workspace.casesOpen)return
+  const definition=lesson.taskKind==='definition'
+  const count=definition?definitionExamples(session.task.behavior).length:lesson.cases.length
+  const index=session.caseIndex=(session.caseIndex+offset+count)%count
   toast('')
-  render(true,true)
+  if(definition)mission()
+  else{
+    session.task=lesson.cases[index]
+    workspace.termFocus=''
+    render(true,true)
+  }
   $('announcement').textContent='案例 '+(index+1)+'，共 '+count+' 组。'+$('mission').querySelector('.case-values').innerText
 }
 function resetPanels(){
@@ -65,6 +70,8 @@ function go(i,keep=false,requested){
   if(session.at!==i)workspace.trayPosition=null
   session.at=i
   session.lesson={...level,...playableTask(level.tasks[session.taskIndex],data.done)}
+  session.caseIndex=0
+  workspace.casesOpen=false
   session.task=session.lesson.cases[0]
   if(level.id==='s2-2-frame')session.lesson.tray=session.lesson.tray.concat(['addEq','mulEq'].filter(k=>session.lesson.tools.includes(k)))
   data.taskAt[level.id]=session.lesson.taskId

@@ -80,7 +80,7 @@ dialog.play-dialog.success[open] > div { animation: none; }
 }
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 
-.case-picker{display:flex;align-items:center;gap:10px;border-top:var(--thin);margin-top:8px;padding-top:8px}
+.case-picker{display:flex;align-items:center;gap:10px;border-bottom:var(--thin);margin-bottom:8px;padding-bottom:8px}
 .case-nav{display:flex;align-items:center;border-radius:12px;background:var(--play-mint);color:var(--play-link);font-size:.82rem;font-weight:700;text-align:center;line-height:1.35}
 .case-nav span{min-width:34px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .case-nav button{width:32px;height:44px;border-radius:10px}
@@ -91,4 +91,6 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .case-values code{line-height:1.35;font-weight:650}
 .case-values code:last-child{color:var(--play-link)}
 .play-phone .case-nav button{width:38px}
-.play-phone .case-picker{margin-top:5px;padding-top:6px}
+.case-values small{grid-column:1/-1;line-height:1.35;font-size:.84rem;overflow-wrap:anywhere}
+.play-phone .case-picker+.brief-text{display:none}
+.play-phone .case-picker{border:0;margin:0;padding:0}

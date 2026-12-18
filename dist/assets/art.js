@@ -1,5 +1,6 @@
 // Line icons and the illustrated term pieces.
 const paths={
+ cases:'M3 4h5v5H3zM16 15h5v5h-5zM11 6.5h7.5V12M3 17.5h10m-3-3 3 3-3 3',
  terms:"M3 5h4m-4 7h4m-4 7h4M13 5h8m-8 7h6m-6 7h8M10 4v.1m0 1.9v.1m0 4.9v.1m0 1.9v.1m0 4.9v.1m0 1.9v.1",
  arrange:'M4 3h5v5H4zM15 3h5v5h-5zM6.5 8v4h11V8M12 12v4M9 16h6v5H9z',
  replace:'M3 7h17l-4-4m5 14H4l4 4M4 12h5m6 0h5',

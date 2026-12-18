@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {lessons,atNumber,puzzle} from './helpers/course.mjs'
+import {definitionExamples} from '../dist/core/computation.js'
 import {caseValues} from '../dist/ui/case-picker.js'
 import {assess,assessTask,validate} from '../dist/core/proof.js'
 import {resumeTasks,restoreLevelIds,canEnter,taskKey} from '../dist/course/progress.js'
@@ -22,8 +23,14 @@ for(const level of lessons)for(const task of level.tasks){
     assert(report.ir.verification.local,label)
   }else{
     assert.equal(report.examples.length,task.cases.length,label)
-    if(task.taskKind==='definition')assert(report.examples.every(rows=>rows[0].checks.length),label)
-    else{
+    if(task.taskKind==='definition'){
+      const previews=definitionExamples(task.config.behavior)
+      assert(new Set(previews.map(row=>row.input)).size>1,label)
+      for(const [result] of report.examples){
+        assert(result.checks.length,label)
+        assert.deepEqual(result.calls,previews,label)
+      }
+    }else{
       assert(report.examples.length>=2,label)
       const previews=new Set()
       for(const c of task.cases){

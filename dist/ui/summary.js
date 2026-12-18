@@ -32,7 +32,10 @@ function outcomePanel(lesson,report){
   if(lesson.taskKind==='proof')return ''
   const definition=lesson.taskKind==='definition'
   const title=definition?'函数计算':'全部 '+report.examples.length+' 组输入通过'
-  const rows=definition?report.results[0].checks.map(c=>row(c.input,c.output)):
+  const {checks,calls}=report.results[0]
+  const context=definition&&calls[0].context?'<p>'+esc(calls[0].context)+'</p>':''
+  const equations=definition&&lesson.config.behavior!=='flip'?checks.map(c=>code(c.input+' → '+c.output)).join('，'):''
+  const rows=definition?calls.map(c=>row(c.input,c.output)):
     report.examples.map((results,i)=>{
       const c=lesson.cases[i]
       if(c.sample){
@@ -44,7 +47,8 @@ function outcomePanel(lesson,report){
       const outputs=results.map(r=>r.term+' : '+r.goal).join('，')
       return row(inputs,outputs)
     })
-  return '<div class="outcomes"><h3>'+title+'</h3><ul>'+rows.join('')+'</ul></div>'
+  return '<div class="outcomes"><h3>'+title+'</h3>'+context+'<ul>'+rows.join('')+'</ul>'+
+    (equations?'<p>一般规则　'+equations+'</p>':'')+'</div>'
 }
 function summaryAdvance(){
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')

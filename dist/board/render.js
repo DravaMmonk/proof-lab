@@ -30,7 +30,7 @@ function fit(reset=false){
   const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.22,2)
   if(workspace.phone){
     workspace.camera.z=clamp(Math.min(z,(workspace.size.h-104)/(y2-mobileTop)),.9,1)
-    const preview=session.lesson.taskKind==='construction'
+    const preview=session.lesson.taskKind==='construction'||workspace.casesOpen
     if(preview||session.board.nodes.length){
       const bottom=workspace.trayOpen?$('shelf').getBoundingClientRect().top-$('board').getBoundingClientRect().top:workspace.size.h-$('controls').offsetHeight
       const available=bottom-overlayHeight()-14

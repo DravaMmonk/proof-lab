@@ -18,7 +18,7 @@ function overlayHeight(){
   const toolbar=$('tools').querySelector('.board-zoom')
   const inset=toolbar.getBoundingClientRect().bottom-$('board').getBoundingClientRect().top+24
   // Keep pan bounds stable when only the floating task is toggled.
-  const extra=workspace.closed?$('mission').offsetHeight+10:0
+  const extra=workspace.closed&&!workspace.casesOpen?$('mission').offsetHeight+10:0
   return inset+extra
 }
 // The toolbar sets the opening camera, not the edge of the dotted canvas.

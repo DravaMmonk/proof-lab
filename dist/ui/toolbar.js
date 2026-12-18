@@ -30,17 +30,19 @@ function alignSelection(){
   if(!workspace.phone&&$('palette'))positionTray(workspace.trayPosition)
 }
 const selectionInsets=new ResizeObserver(alignSelection)
-function mobileToggle(action,title,glyph,id,open){
+function panelButton(action,title,glyph,id,open){
   return textBtn(action,title,glyph,'mobile-key','aria-controls="'+id+'" aria-expanded="'+open+'" aria-pressed="'+open+'"')
 }
 function controls(){
   const won=session.checked&&session.report.pass
   const action={construction:'运行案例',definition:'检查函数',proof:'验证证明'}[session.lesson.taskKind]
   const label=session.busy?'快进':won?'通关小结':action
-  const mobileKeys=workspace.phone?mobileToggle('fold',workspace.closed?'展开任务':'收起任务','file','mission',!workspace.closed)+
-    (hasCatalog()?mobileToggle('tray','元件托盘','tray','shelf',workspace.trayOpen):'')+
-    (session.lesson.features.named?mobileToggle('terms','类型速查','terms','term-panel',workspace.phoneTermsOpen):''):''
-  $('dock').innerHTML=mobileKeys+'<div class="task-controls">'+
+  const taskOpen=!workspace.closed&&!workspace.casesOpen
+  const cases=session.lesson.taskKind==='proof'?'':panelButton('cases','案例','cases','case-panel',workspace.casesOpen)
+  const mobileKeys=workspace.phone?panelButton('fold',taskOpen?'收起任务':'展开任务','file','mission',taskOpen)+cases+
+    (hasCatalog()?panelButton('tray','元件托盘','tray','shelf',workspace.trayOpen):'')+
+    (session.lesson.features.named?panelButton('terms','类型速查','terms','term-panel',workspace.phoneTermsOpen):''):''
+  $('dock').innerHTML=mobileKeys+'<div class="task-controls">'+(workspace.phone?'':cases)+
     textBtn(won&&!session.busy?'summary':'submit',label,session.busy?'fast':won?'check':'flag','play-action run-go '+(session.busy?'is-busy':won?'is-pass':session.checked?'is-fail':''))+'</div>'
   selectionInsets.disconnect()
   for(const el of [workspace.phone?$('shelf'):$('selection'),$('dock').querySelector('.task-controls'),$('board'),$('controls')])selectionInsets.observe(el)

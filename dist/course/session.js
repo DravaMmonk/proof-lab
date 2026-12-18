@@ -26,7 +26,7 @@ export function playerProgress(id){
   return player
 }
 const session={
-  at:0,taskIndex:0,lesson:null,group:null,board:null,task:null,
+  at:0,taskIndex:0,caseIndex:0,lesson:null,group:null,board:null,task:null,
   checked:false,report:null,undo:[],redo:[],busy:null,tipCount:1,spot:null
 }
 const taskLabel=()=>lessons[session.at].tasks.length>1?'任务'+(session.taskIndex+1):'任务'
