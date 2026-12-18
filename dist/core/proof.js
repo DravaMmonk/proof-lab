@@ -732,16 +732,15 @@ export function assess(board,task){
 
 // Keep the visible graph for rendering. Auxiliary proof fixtures never impose
 // extra hypotheses on a player's proof of the displayed proposition.
-export function assessTask(board,lesson){
-  const [first,...rest]=lesson.cases
-  const report=assess(board,first)
+export function assessTask(board,lesson,visible=lesson.cases[0]){
+  const report=assess(board,visible)
   if(!report.pass||lesson.taskKind==='proof')return report
-  report.examples=[report.results]
-  for(const [i,c] of rest.entries()){
-    const next=assess(board,c)
+  report.examples=[]
+  for(const [i,c] of lesson.cases.entries()){
+    const next=c===visible?report:assess(board,c)
     if(!next.pass){
       const goal=next.results.findIndex(r=>!r.pass)
-      const error={...report.results[goal],pass:false,id:'t'+goal,msg:'第 '+(i+2)+' 个案例未通过。'+next.first.msg}
+      const error={...report.results[goal],pass:false,id:'t'+goal,msg:'第 '+(i+1)+' 个案例未通过。'+next.first.msg}
       report.results[goal]=error
       report.first=error
       report.pass=false

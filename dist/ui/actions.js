@@ -9,7 +9,7 @@ import {lessons,number,archive,profileId,data,session,canAdvance,slot,save,canPl
 import {workspace} from '../board/workspace.js'
 import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
-import {arrange,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
+import {arrange,switchCase,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
 import {matchingPorts} from '../board/port-state.js'
 import {fit,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
 import {locateNode,submit} from '../board/run.js'
@@ -38,6 +38,12 @@ function action(act,el){
     case 'map':closeAll();showMap();break
     case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
+    case 'case':{
+      const focused=document.activeElement===el
+      switchCase(i)
+      if(focused)$('mission').querySelector('[data-do="'+act+'"]').focus({preventScroll:true})
+      break
+    }
     case 'task':
       if(lessons[session.at].tasks[i]&&taskStatus(data,lessons[session.at],i,true)!=='locked')go(session.at,false,i)
       break

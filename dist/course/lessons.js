@@ -64,7 +64,7 @@ function compileTask(config){
         !Array.isArray(sample.expected)||sample.expected.length!==goals.length||!sample.expected.every(natural)||
         goals.some(g=>g!=='Nat'&&!(g==='Nat → Nat'&&natural(sample.argument))))fail('数值案例无效')
     }
-    return {given,goals,showTerms,goalTerms,assessment,sample,behavior:config.behavior,context:context||''}
+    return {given,goals,showTerms:showTerms||!!sample,goalTerms,assessment,sample,behavior:config.behavior,context:context||''}
   })
   const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
   const kinds=Object.keys(parts).concat(local)

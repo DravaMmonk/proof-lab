@@ -159,7 +159,7 @@
       "taskKind": "construction",
       "taskId": "2",
       "intro": "给定 b : B，可以定义常值函数 A → B，再把整个函数作为参数传入。",
-      "objective": "把始终返回给定值的常值函数 A → B 作为参数传入，得到类型为 C 的值。",
+      "objective": "传入始终返回 b 的常值函数，得到 C。",
       "example": "已知 b : B，需要定义 A → B。",
       "context": "(A B C : Type)",
       "inputs": [

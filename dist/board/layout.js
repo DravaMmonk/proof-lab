@@ -43,7 +43,7 @@ function settleBoard(priority){
   const mode=workspace.phone?'phone':'desk'
   const saved=session.board.pos[mode]??{}
   // Font changes can resize a card without creating a new board edit.
-  const same=measured?.board===session.board&&measured.mode===mode
+  const same=measured?.board===session.board&&measured.task===session.task&&measured.mode===mode
   if(priority?.resize||(!priority&&same)){
     const grown=grownCards(cards,measured.sizes)
     priority=grown.size?grown:null
@@ -70,7 +70,7 @@ function settleBoard(priority){
   }
   if(result&&priority?.insert)result=groupInsertion(cards,priority.insert,session.board.links,result)
   if(!result)return false
-  measured={board:session.board,mode,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
+  measured={board:session.board,task:session.task,mode,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
   settled=result
   for(const {id,el,x,y} of cards){
     const [u,v]=settled.get(id)

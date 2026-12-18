@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {lessons,atNumber,puzzle} from './helpers/course.mjs'
+import {caseValues} from '../dist/ui/case-picker.js'
 import {assess,assessTask,validate} from '../dist/core/proof.js'
 import {resumeTasks,restoreLevelIds,canEnter,taskKey} from '../dist/course/progress.js'
 
@@ -22,7 +23,20 @@ for(const level of lessons)for(const task of level.tasks){
   }else{
     assert.equal(report.examples.length,task.cases.length,label)
     if(task.taskKind==='definition')assert(report.examples.every(rows=>rows[0].checks.length),label)
-    else assert(report.examples.length>=2,label)
+    else{
+      assert(report.examples.length>=2,label)
+      const previews=new Set()
+      for(const c of task.cases){
+        const values=caseValues(c)
+        assert(values.every(v=>v&&!v.includes('undefined')),label)
+        previews.add(values.join(' → '))
+        const selected=assessTask(board,task,c)
+        assert(selected.pass,label)
+        assert.deepEqual(selected.ir,assess(board,c).ir,label)
+        assert.deepEqual(selected.examples,report.examples,label)
+      }
+      assert.equal(previews.size,task.cases.length,label)
+    }
   }
 }
 console.log('Player grading and missing outputs checked for every task',totals)
@@ -34,7 +48,8 @@ for(const level of lessons)for(const task of level.tasks){
   for(const i of last.goals.keys()){
     const broken=structuredClone(task)
     broken.cases.at(-1).sample.expected[i]++
-    const report=assessTask(task.config.referenceAnswer,broken)
+    const report=assessTask(task.config.referenceAnswer,broken,broken.cases[1])
+    assert(!assessTask(task.config.referenceAnswer,broken,broken.cases.at(-1)).pass)
     assert(!report.pass)
     assert.equal(report.first.id,'t'+i)
     assert.match(report.first.msg,/案例未通过/)
@@ -49,6 +64,8 @@ for(const [task,board] of [[pack,empty],[wrap,alwaysEmpty]]){
   assert(assess(board,{...task.cases[0],behavior:null}).pass)
   assert(!assessTask(board,task).pass)
 }
+assert.deepEqual(caseValues(pack.cases[3]),['0','some 0'])
+assert.deepEqual(caseValues(atNumber('2-2').tasks[1].cases[2]),['从 8 减去 3','5，中间函数(2) = 6'])
 const packed=assessTask(pack.config.referenceAnswer,pack)
 assert.deepEqual(packed.examples.map(rows=>rows[0].output),['some a','some d','some 85','some 0','some true','some "Hello"'])
 // Eta reduction and beta expansion must not change acceptance.

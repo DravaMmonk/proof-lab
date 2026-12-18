@@ -27,7 +27,7 @@ function arrange(){
 }
 function render(full=false,reset=false,priority){
   hideTooltip()
-  session.report=assessTask(session.board,session.lesson)
+  session.report=assessTask(session.board,session.lesson,session.task)
   $('level').className='level '+(workspace.phone?'play-phone cl-phone':'play-desk cl-level')
   if(full){header();mission()}
   shelf();tools();controls();fitTray()
@@ -35,6 +35,17 @@ function render(full=false,reset=false,priority){
   if(reset)fit(true)
   if(priority?.insert&&workspace.phone)revealInsertion(priority.insert)
   return true
+}
+export function switchCase(offset){
+  const {lesson,task}=session
+  if(lesson.taskKind!=='construction')return
+  const count=lesson.cases.length
+  const index=(lesson.cases.indexOf(task)+offset+count)%count
+  session.task=lesson.cases[index]
+  workspace.termFocus=''
+  toast('')
+  render(true,true)
+  $('announcement').textContent='案例 '+(index+1)+'，共 '+count+' 组。'+$('mission').querySelector('.case-values').innerText
 }
 function resetPanels(){
   workspace.closed=false

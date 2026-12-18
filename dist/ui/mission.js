@@ -1,3 +1,4 @@
+import {casePicker} from './case-picker.js'
 import {taskMark} from './task-mark.js'
 import {notation,compact} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
@@ -48,6 +49,7 @@ function mission(){
     '<div class="brief-text">'+taskSwitcher()+
     '<p class="objective">'+esc(full(session.lesson.task))+restriction()+'</p>'+
     (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
+    (session.lesson.taskKind==='construction'?casePicker(session.lesson,session.task):'')+
     (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(displayType(diagram.type))+'</b><small>类型</small></span></div>':
     '<div class="formula'+(short.join(' ').length>48?' long':'')+'"'+detail+'>'+short.map(code).join(' ')+'</div>')+
     '</div>'
@@ -58,7 +60,7 @@ function alignTools(){
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
-    ['flag','三种题型','立方体表示构造。换一组输入，同一套接线仍要得到指定结果。齿轮表示定义。系统会调用你的函数，检查返回值、各个分支或递归方程。盾牌表示证明。你需要从题面给出的条件推出结论，举例不能代替推导。'],
+    ['flag','三种题型','立方体表示构造。点案例两侧的箭头切换输入和预期结果，接线保持不变。提交时会检查全部案例。齿轮表示定义。系统会调用你的函数，检查返回值、各个分支或递归方程。盾牌表示证明。你需要从题面给出的条件推出结论，举例不能代替推导。'],
     ['wire','接线','先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
     ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
     ['wire','端口符号',slotFormula('输入端显示需要的类型，输出端显示得到的类型。电脑上将鼠标悬停在公式上可查看项和类型，手机上长按画布中的元件可同时查看所有输入和输出的项与类型。□1 表示类型，◇1 表示命题，○1 表示项，双圆框 ◎3 表示函数或谓词。相连的圆框 ◎3 ○1 表示把左边的函数作用于右边的项。如果这个函数是谓词，结果就是命题。∀○1 和 ∃○1 后面的同号圆框指量词引入的对象。同一元件里，形状和编号都相同的符号表示同一项或类型。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查中的编号覆盖整个画布。')],
@@ -85,7 +87,7 @@ function illustration(figure){
   return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(displayType(figure.caption))+'</figcaption></figure>'
 }
 function gradingNote(lesson){
-  if(lesson.taskKind==='construction')return '提交时，同一套接线要通过全部 '+lesson.cases.length+' 组输入。'
+  if(lesson.taskKind==='construction')return '点案例两侧的箭头可以换一组输入，接线保持不变。提交时，同一套接线要通过全部 '+lesson.cases.length+' 组输入。'
   if(lesson.taskKind==='definition'){
     const goal=lesson.cases[0].goals[0]
     if(goal.startsWith('Bool →'))return '提交时会分别传入 false 和 true，检查两次的返回值。'
