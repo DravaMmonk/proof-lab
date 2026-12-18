@@ -48,14 +48,14 @@ for(const level of lessons)for(const task of level.tasks){
 }
 console.log('Player grading and missing outputs checked for every task',totals)
 
-// A numeric regression must fail even when both symbolic cases still pass.
+// A numeric regression must fail even when the selected case still passes.
 for(const level of lessons)for(const task of level.tasks){
   const last=task.cases.at(-1)
   if(!last.sample)continue
   for(const i of last.goals.keys()){
     const broken=structuredClone(task)
     broken.cases.at(-1).sample.expected[i]++
-    const report=assessTask(task.config.referenceAnswer,broken,broken.cases[1])
+    const report=assessTask(task.config.referenceAnswer,broken,broken.cases[0])
     assert(!assessTask(task.config.referenceAnswer,broken,broken.cases.at(-1)).pass)
     assert(!report.pass)
     assert.equal(report.first.id,'t'+i)
@@ -90,7 +90,14 @@ for(const task of [pack,wrap,nonempty]){
     assert.equal(r.first.id,'t0')
   }
 }
-const flip=atNumber('8-3').tasks[0]
+const [fare,price,flip,choice]=['8-2','8-3','8-4','8-5'].map(n=>atNumber(n).tasks[0])
+assert.deepEqual([fare,price,flip,choice].map(t=>t.id),['07-fare','07-price','07-select','07-bool'])
+assert.deepEqual(fare.cases.map(caseValues),[['普通配送（false）','2'],['加急配送（true）','7']])
+assert.deepEqual(assessTask(fare.config.referenceAnswer,fare).examples.map(([r])=>r.output),['2','7'])
+assert(assess(direct,fare.cases[0]).pass)
+assert(!assessTask(direct,fare).pass)
+assert(!assessTask(puzzle(['choose'],{'p0.0':'s1','p0.1':'s0','t0.0':'p0'}),price).pass)
+assert.deepEqual(definitionExamples('price').map(r=>r.output),['2','7'])
 const constantTrue=puzzle(['bind'],{'p0.0':'s1','t0.0':'p0'})
 assert.match(assessTask(constantTrue,flip).first.msg,/true.*false.*true/)
 const task=atNumber('2-1').tasks[0]
@@ -108,3 +115,10 @@ for(let pass=0;pass<2;pass++){
   assert(!old.taskDone.includes(taskKey(option,wrap)))
   old.done=old.done.map(i=>lessons[i].id)
 }
+
+// Old chapter progress keeps access without granting the new exercises.
+const legacy={done:[...lessons[next].ancestors.map(i=>lessons[i].id),'07-bool'],grants:[]}
+restoreLevelIds(legacy,lessons)
+assert(canEnter(legacy,lessons,lessons.indexOf(atNumber('8-4'))))
+assert(!canEnter(legacy,lessons,lessons.indexOf(atNumber('8-6'))))
+assert(!legacy.taskDone.includes('07-fare')&&!legacy.taskDone.includes('07-price'))

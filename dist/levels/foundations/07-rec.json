@@ -125,7 +125,7 @@
     }
   ],
   "requires": [
-    "07-select"
+    "07-bool"
   ],
   "teaches": []
 }

@@ -9,11 +9,11 @@
     "id": 8,
     "title": "归纳类型与数学归纳法"
   },
-  "title": "两种可能",
+  "title": "任意类型的选择",
   "encyclopedia": {
-    "title": "数据构造器",
-    "formula": "Bool ≔ false | true",
-    "definition": "归纳类型由构造器规定可以出现哪些值。布尔类型只有两个构造器。命题的证明和布尔数据有不同的类型。 给出所有构造器的分支，就能完整定义一个函数。这是模式匹配的基本思想。"
+    "title": "通用选择函数",
+    "formula": "choose a b false = a　·　choose a b true = b",
+    "definition": "运费函数返回自然数，取反函数返回布尔值。如果把结果类型写成 A，同一套接线还能用吗？ 给定 a 和 b 后，choose a b 的类型就是 Bool → A。它对应 Lean 的 Bool.rec，先给出 false 和 true 两个分支，再等待布尔输入。"
   },
   "tasks": [
     {
@@ -66,9 +66,7 @@
         }
       ],
       "components": {
-        "unlock": [
-          "choose"
-        ],
+        "unlock": [],
         "recommended": [
           "choose"
         ]
@@ -94,10 +92,10 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "定义选择函数，使 choose a b false = a，choose a b true = b。",
+      "objective": "给定任意类型 A 的两个值 a 和 b。定义选择函数，输入 false 时返回 a，输入 true 时返回 b。",
       "hints": [
-        "想象一张只有两行的表。",
-        "即使两个结果的类型相同，也要看清每一行对应的输入。"
+        "试着把 a 和 b 看成之前的两种运费。",
+        "把 a 接到假值分支，把 b 接到真值分支。两个分支的结果类型都是 A。"
       ],
       "presentation": {
         "mode": "proof",
@@ -105,27 +103,27 @@
         "showTerms": true
       },
       "taskKind": "definition",
+      "behavior": "branches",
       "taskId": "1",
-      "introHeading": "数据构造器",
-      "intro": "归纳类型由构造器规定可以出现哪些值。布尔类型只有两个构造器。命题的证明和布尔数据有不同的类型。",
+      "introHeading": "通用选择函数",
+      "intro": "运费函数返回自然数，取反函数返回布尔值。如果把结果类型写成 A，同一套接线还能用吗？",
       "example": "choose a b false = a　·　choose a b true = b",
-      "outro": "给出所有构造器的分支，就能完整定义一个函数。这是模式匹配的基本思想。",
+      "outro": "给定 a 和 b 后，choose a b 的类型就是 Bool → A。它对应 Lean 的 Bool.rec，先给出 false 和 true 两个分支，再等待布尔输入。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "数据构造器",
+            "label": "通用选择函数",
             "description": "归纳类型与数学归纳法"
           }
         ],
         "links": [],
         "caption": "choose a b false = a　·　choose a b true = b"
-      },
-      "behavior": "branches"
+      }
     }
   ],
   "requires": [
-    "07-option"
+    "07-select"
   ],
   "teaches": []
 }

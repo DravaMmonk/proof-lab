@@ -48,6 +48,8 @@
 .game .play-phone .kit-board:not(.intro) .node[data-goals="1"]{--num:1}
 
 /* A premise keeps its full type in the accessible port name and detail sheet. */
+.kit-board .premise:has(>small){flex-direction:column;justify-content:center}
+.kit-board .premise>small{font:600 .72rem/1.3 var(--mono)}
 .kit-board .premise b{color:var(--play-ink);font:650 .82rem/1.3 var(--mono);letter-spacing:-.02em;word-spacing:-.2em;overflow-wrap:anywhere}
 .game .play-phone .kit-board .dynamic .labels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
 .game .play-phone .kit-board .dynamic .premise{justify-content:center;padding:0 3px;text-align:center;min-width:0}

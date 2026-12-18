@@ -20,6 +20,10 @@ export function restoreLevelIds(state,lessons){
   }
   // Keep later chapters accessible without awarding the new exercises.
   const waived=new Set()
+  if(done.has('07-bool')||done.has('07-select')){
+    waived.add('07-fare')
+    waived.add('07-price')
+  }
   if(done.has('08-dne'))for(const id of ['08-cases','08-intro','08-conflict','08-branch'])waived.add(id)
   if(done.has('08-refute')&&(done.has('09-member')||done.has('08-equivalence')||done.has('08-morgan')))waived.add('08-deny')
   state.waived=[...waived].filter(id=>!done.has(id))

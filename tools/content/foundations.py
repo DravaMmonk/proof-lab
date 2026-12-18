@@ -41,7 +41,7 @@ types='(A B : Type)'
 pred='(A : Type) (P : A → Prop) (R : Prop)'
 def task(ctx,inputs,goal,tree,objective,hint,tip,unlock='',start=0,other=None):
  def case(ctx,inputs,goal):
-  return dict(context=ctx,inputs=[dict(id='s'+str(i),term=n,type=t,role='constant' if '.' in n or n in ['And','true','false'] else 'given') for i,(n,t) in enumerate(inputs)],outputs=[dict(id='t0',type=goal)])
+  return dict(context=ctx,inputs=[dict(id='s'+str(i),term=n,type=t,role='constant' if '.' in n or n.isdecimal() or n in ['And','true','false'] else 'given') for i,(n,t) in enumerate(inputs)],outputs=[dict(id='t0',type=goal)])
  ref=circuit(tree)
  init=dict(nodes=ref['nodes'][:start],uid=start,pos={},links={k:v for k,v in ref['links'].items() if start and v.startswith('p') and int(v[1:])<start})
  first=case(ctx,inputs,goal)
@@ -52,13 +52,12 @@ def task(ctx,inputs,goal,tree,objective,hint,tip,unlock='',start=0,other=None):
 def level(k,title,concept,formula,intro,outro,*tasks,optional=False,reward=None,req=None):
  global prev
  for i,t in enumerate(tasks):
-  targets={'07-bool':'choose {0} {1}','07-select':'not','07-rec':'rec {0} {1}','07-iterate':'iterate {1} {0}'}
+  targets={'07-price':'price','07-bool':'choose {0} {1}','07-select':'not','07-rec':'rec {0} {1}','07-iterate':'iterate {1} {0}'}
   for case in [t,*t['additionalCases']]:
    if k in targets:case['outputs'][0]['term']=targets[k].format(*(g['term'] for g in case['inputs']))
    if k=='09-quot' and case['outputs'][0]['type'].startswith('Quot '):
     case['outputs'][0]['term']='lift '+case['inputs'][0]['term'].split()[-1]
   t.update(taskId=str(i+1),introHeading=concept,intro=intro if not i else '',example=formula,outro=outro if i==len(tasks)-1 else '',introFigure=dict(items=[dict(icon='type',label=concept,description=chapters[chapter])],links=[],caption=formula))
-  if k=='07-bool':t['introFigure']['caption']=t['example']='choose a b false = a　·　choose a b true = b'
   if k=='09-quot' and i==1:t['introFigure']['caption']=t['example']='lift f (Quot.mk R x) = f x'
  d=dict(version=2,id=k,series=dict(id=1,title='数学基础'),chapter=dict(id=chapter,title=chapters[chapter]),title=title,encyclopedia=dict(title=concept,formula=formula,definition=intro+' '+outro),tasks=tasks,requires=[req or prev],teaches=[])
  if optional:d['optional']=True
@@ -173,10 +172,35 @@ level('09-final','只看等价类','复合映射的良定义','R x y → k (f x)
 chapter=8
 level('07-option','有与无','类型构造器','Option A ≔ none | some a','可能失败的计算需要一种表达缺失的方式。Option 接受类型 A，产生一个新类型。none 表示缺失，some 则保存一个 A 类型的值。','Option 作用于类型，Option.some 作用于数据。类型构造器和数据构造器工作在不同的层次。',
  task('(A : Type)',[('a','A'),('Option.some','A → Option A')],'Option A',a(1,0),'构造一个包含所给数据的可选值。','构造器的箭头左侧写着所需的数据类型。','把构造器当作函数应用到给出的项。'))
-level('07-bool','两种可能','数据构造器','Bool ≔ false | true','归纳类型由构造器规定可以出现哪些值。布尔类型只有两个构造器。命题的证明和布尔数据有不同的类型。','给出所有构造器的分支，就能完整定义一个函数。这是模式匹配的基本思想。',
- task('(A : Type)',[('a','A'),('b','A')],'Bool → A',('choose',0,1),'定义选择函数，使 choose a b false = a，choose a b true = b。','两个分支需要相同的结果类型。','将两个给定值用作布尔分支。还有别的合法构造。','choose',other=('(D : Type)',[('a','D'),('b','D')],'Bool → D')))
-level('07-select','布尔取反','模式匹配','not false = true　·　not true = false','一张只有两行的真值表足以决定整个布尔函数。','同一份规则接受两种不同输入，第二次翻转又会回到起点。',
- task('',[('false','Bool'),('true','Bool')],'Bool → Bool',('choose',1,0),'定义取反函数，使 not false = true，not true = false。','先读清两个分支各自对应哪个构造器。','false 分支返回 true，true 分支返回 false。',other=('',[('false','Bool'),('true','Bool')],'Bool → Bool')))
+prices=[('2','Nat'),('7','Nat')]
+fare=task('',prices+[('false','Bool')],'Nat',a(('choose',0,1),2),
+ '用同一套接线算出运费。关掉加急开关时收 2 元，打开时收 7 元。',
+ '「布尔分支」的两个输入都是运费。开关要接到哪里？','把 2 接到 false 分支，7 接到 true 分支。把开关接到「函数应用」的参数端。','choose',start=2,
+ other=('',prices+[('true','Bool')],'Nat'))
+fare.update(taskKind='construction',behavior='fare',sample=dict(label='普通配送（false）',expected=[2]))
+fare['additionalCases'][0]['sample']=dict(label='加急配送（true）',expected=[7])
+fare['presentation']['trayClosed']=True
+level('07-fare','条件选择','布尔值','false → 2 元　·　true → 7 元',
+ '寄件机用布尔值（Bool）记录是否加急。false 表示普通配送，true 表示加急配送。切换「案例」，看看开关和运费有什么变化。',
+ '「布尔分支」先把两种运费组成一条规则。「函数应用」再把开关的值交给这条规则，算出本次运费。',fare)
+price=task('',prices,'Bool → Nat',('choose',0,1),
+ '定义运费函数 price。输入 false 时返回 2，输入 true 时返回 7。',
+ '这次还没有人寄件。目标 Bool → Nat 要你交出什么？','把两种运费接到「布尔分支」，直接将它输出的函数接到目标。')
+price.update(taskKind='definition',behavior='price')
+level('07-price','构造选择函数','布尔分支','price false = 2　·　price true = 7',
+ '这次先给寄件机设好运费。寄件人稍后才会操作开关，所以目标是一个等待输入的函数 Bool → Nat。','只要规定 false 和 true 各自返回什么，就定义了一个完整的函数。Lean 可以用 match 分别写出这两种情况。',price)
+flip=task('',[('false','Bool'),('true','Bool')],'Bool → Bool',('choose',1,0),
+ '定义取反函数 not，让 false 变成 true，让 true 变成 false。',
+ '假值分支表示输入是 false 时要返回的值。','把 true 接到假值分支，把 false 接到真值分支。')
+flip.update(taskKind='definition',behavior='flip')
+level('07-select','布尔取反','模式匹配','not false = true　·　not true = false',
+ '按一下按钮，关着的开关要打开，开着的开关要关闭。这次两个分支返回的都是布尔值。','按输入的不同情况分别给出结果，叫作模式匹配。分支的名字说明输入是什么，接入的值决定输出是什么。',flip)
+choice=task('(A : Type)',[('a','A'),('b','A')],'Bool → A',('choose',0,1),
+ '给定任意类型 A 的两个值 a 和 b。定义选择函数，输入 false 时返回 a，输入 true 时返回 b。',
+ '试着把 a 和 b 看成之前的两种运费。','把 a 接到假值分支，把 b 接到真值分支。两个分支的结果类型都是 A。',other=('(D : Type)',[('a','D'),('b','D')],'Bool → D'))
+choice.update(taskKind='definition',behavior='branches')
+level('07-bool','任意类型的选择','通用选择函数','choose a b false = a　·　choose a b true = b',
+ '运费函数返回自然数，取反函数返回布尔值。如果把结果类型写成 A，同一套接线还能用吗？','给定 a 和 b 后，choose a b 的类型就是 Bool → A。它对应 Lean 的 Bool.rec，先给出 false 和 true 两个分支，再等待布尔输入。',choice)
 level('07-rec','从零开始','自然数递归','rec a step 0 = a　·　rec a step (n + 1) = step n (rec a step n)','自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。','递归在这里由更小的前驱支撑。构造函数时无须列出无限个值。',
  task('(A : Type)',[('a','A'),('step','Nat → A → A')],'Nat → A',('recur',0,1),'定义递归函数，使 rec a step 0 = a，rec a step (n + 1) = step n (rec a step n)。','初值和递推规则的类型不同。','把初值与递推规则交给自然数递归。','recur'))
 level('07-iterate','重复任意次','迭代','iterate f a 0 = a　·　iterate f a (n + 1) = f (iterate f a n)','每迭代一次，就对上一步的结果应用一次 f。迭代次数是自然数，迭代结果与初值属于同一类型。','递归步骤可以忽略前驱编号，只更新状态。两层假设里学到的弱化在这里重新出现。',
@@ -185,7 +209,7 @@ level('07-induct','无限多份证据','归纳原理','P 0 → (∀ n, P n → P
  task('(P : Nat → Prop)',[('step','∀ n : Nat, P n → P (Nat.succ n)'),('base','P 0')],'∀ n : Nat, P n',('induction',1,0),'证明所有自然数都满足给定谓词。','留意零和后继各需要什么。','基础情形在左，归纳步骤在右。','induction'))
 level('07-invariant','不变的性质','归纳不变量','P n → Q n → P (n+1)','有些不变量每次推进都需要额外的外部条件。例如每一步运算都必须满足安全约束。','辅助条件可以来自一个独立的全称命题。下一系列将用数学归纳法证明自然数的运算规律。',
  task('(P Q : Nat → Prop)',[('base','P 0'),('step','∀ n : Nat, Q n → P n → P (Nat.succ n)'),('aux','∀ n : Nat, Q n')],'∀ n : Nat, P n',('induction',0,b(a(a(1,'0'),a(2,'0')))),'证明给定性质对所有自然数成立。','在同一个位置比较辅助条件和推进规则。','分别代入任取的编号，先提供辅助证据，剩余的条件句就是该位置的归纳步骤。',start=1),optional=True)
-for key,spec in [('07-select','flip'),('07-rec','rec'),('07-iterate','iterate')]:
+for key,spec in [('07-rec','rec'),('07-iterate','iterate')]:
  d=read(key);d['tasks'][0]['behavior']=spec;save(key,d)
 for key in ['08-deny','08-equivalence']:
  d=read(key);d['tasks'][0]['components']['disabled']=['em','dne'];save(key,d)

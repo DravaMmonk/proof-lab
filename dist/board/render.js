@@ -163,7 +163,8 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
     const expanded=!draft&&kind==='app'&&j===0&&workspace.wiring.expected.values[id].rule==='导出矛盾'
     const short=draft?portSymbols(kind)[j+1]:expanded?view.full(negationArrow(workspace.wiring.expected.ports[key].type)):faces[key]
     const text=s+' · '+short
-    return '<span class="premise"><b>'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
+    const branch=kind==='choose'?'<small>'+(j?'true':'false')+' 时</small>':''
+    return '<span class="premise">'+branch+'<b>'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
   }
   preview=compact(preview)
   const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview

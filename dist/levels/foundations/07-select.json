@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "模式匹配",
     "formula": "not false = true　·　not true = false",
-    "definition": "一张只有两行的真值表足以决定整个布尔函数。 同一份规则接受两种不同输入，第二次翻转又会回到起点。"
+    "definition": "按一下按钮，关着的开关要打开，开着的开关要关闭。这次两个分支返回的都是布尔值。 按输入的不同情况分别给出结果，叫作模式匹配。分支的名字说明输入是什么，接入的值决定输出是什么。"
   },
   "tasks": [
     {
@@ -67,10 +67,10 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "定义取反函数，使 not false = true，not true = false。",
+      "objective": "定义取反函数 not，让 false 变成 true，让 true 变成 false。",
       "hints": [
-        "一个函数的类型并没有规定每种输入得到的值。",
-        "判断这条规则是不是把两个布尔值原样送回了。"
+        "假值分支表示输入是 false 时要返回的值。",
+        "把 true 接到假值分支，把 false 接到真值分支。"
       ],
       "presentation": {
         "mode": "proof",
@@ -78,11 +78,12 @@
         "showTerms": true
       },
       "taskKind": "definition",
+      "behavior": "flip",
       "taskId": "1",
       "introHeading": "模式匹配",
-      "intro": "一张只有两行的真值表足以决定整个布尔函数。",
+      "intro": "按一下按钮，关着的开关要打开，开着的开关要关闭。这次两个分支返回的都是布尔值。",
       "example": "not false = true　·　not true = false",
-      "outro": "同一份规则接受两种不同输入，第二次翻转又会回到起点。",
+      "outro": "按输入的不同情况分别给出结果，叫作模式匹配。分支的名字说明输入是什么，接入的值决定输出是什么。",
       "introFigure": {
         "items": [
           {
@@ -93,12 +94,11 @@
         ],
         "links": [],
         "caption": "not false = true　·　not true = false"
-      },
-      "behavior": "flip"
+      }
     }
   ],
   "requires": [
-    "07-bool"
+    "07-price"
   ],
   "teaches": []
 }

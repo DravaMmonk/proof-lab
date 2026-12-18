@@ -1,0 +1,173 @@
+{
+  "version": 2,
+  "id": "07-fare",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "归纳类型与数学归纳法"
+  },
+  "title": "条件选择",
+  "encyclopedia": {
+    "title": "布尔值",
+    "formula": "false → 2 元　·　true → 7 元",
+    "definition": "寄件机用布尔值（Bool）记录是否加急。false 表示普通配送，true 表示加急配送。切换「案例」，看看开关和运费有什么变化。 「布尔分支」先把两种运费组成一条规则。「函数应用」再把开关的值交给这条规则，算出本次运费。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "2",
+          "type": "Nat",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "7",
+          "type": "Nat",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "false",
+          "type": "Bool",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "2",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "7",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "true",
+              "type": "Bool",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat"
+            }
+          ],
+          "sample": {
+            "label": "加急配送（true）",
+            "expected": [
+              7
+            ]
+          }
+        }
+      ],
+      "components": {
+        "unlock": [
+          "choose"
+        ],
+        "recommended": [
+          "app",
+          "choose"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "choose"
+          }
+        ],
+        "uid": 2,
+        "pos": {},
+        "links": {
+          "p0.0": "p1",
+          "t0.0": "p0"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "choose"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p0.1": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "用同一套接线算出运费。关掉加急开关时收 2 元，打开时收 7 元。",
+      "hints": [
+        "「布尔分支」的两个输入都是运费。开关要接到哪里？",
+        "把 2 接到 false 分支，7 接到 true 分支。把开关接到「函数应用」的参数端。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "trayClosed": true,
+        "showTerms": true
+      },
+      "taskKind": "construction",
+      "behavior": "fare",
+      "sample": {
+        "label": "普通配送（false）",
+        "expected": [
+          2
+        ]
+      },
+      "taskId": "1",
+      "introHeading": "布尔值",
+      "intro": "寄件机用布尔值（Bool）记录是否加急。false 表示普通配送，true 表示加急配送。切换「案例」，看看开关和运费有什么变化。",
+      "example": "false → 2 元　·　true → 7 元",
+      "outro": "「布尔分支」先把两种运费组成一条规则。「函数应用」再把开关的值交给这条规则，算出本次运费。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "布尔值",
+            "description": "归纳类型与数学归纳法"
+          }
+        ],
+        "links": [],
+        "caption": "false → 2 元　·　true → 7 元"
+      }
+    }
+  ],
+  "requires": [
+    "07-option"
+  ],
+  "teaches": []
+}

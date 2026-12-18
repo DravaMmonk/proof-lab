@@ -46,11 +46,6 @@ def polish(read,save,t,circuit):
  q['referenceAnswer']=circuit(bind(bind(app(1,'1','0',0))))
  q['initialBoard']=dict(nodes=q['referenceAnswer']['nodes'][:1],uid=1,pos={},links={'t0.0':'p0'})
  save(d['id'],d)
- # Build a total function to a specification, then specialise it to negation.
- d=read('07-bool');q=d['tasks'][0]
- q['behavior']='branches'
- q['hints']=['想象一张只有两行的表。','即使两个结果的类型相同，也要看清每一行对应的输入。']
- save(d['id'],d)
  # Keep the induction's base and the shape of case analysis visible, not their bodies.
  for key,index,wires in [('s2-1-all',0,{'t0.0':'p0'}),('s2-3-order',0,{'t0.0':'p0','p0.0':'p1'})]:
   d=read(key);q=d['tasks'][index]
@@ -73,7 +68,6 @@ def polish(read,save,t,circuit):
  '03-iff':('两个方向的起点分别是什么？','一个方向允许忽略重复的证据，另一个方向允许重复使用证据。'),
  '05-symm':('从一个两端相同的等式出发，目标只差几处？','选中代换元件后，可以指定相同符号中哪些位置发生改变。'),
  '05-congr':('两个表达式外层的函数相同。差别在哪里？','一个等式中的输入值，也可以出现在较大的表达式里。'),
- '07-select':('一个函数的类型并没有规定每种输入得到的值。','判断这条规则是不是把两个布尔值原样送回了。'),
  '09-final':('代表改变后，哪一个中间量保持不变？','后续函数能区分两个相等的输入吗？'),
  's2-2-dist':('想象把一块矩形切成两块。','整块矩形的方向和两小块的先后顺序可以分别考虑。'),
  's2-4-sign':('相反数还能再取一次相反数。','相反数的相反数与原数是什么关系？'),

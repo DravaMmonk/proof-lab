@@ -25,6 +25,8 @@ const rules={
   compose:{inputs:[unary,second],tests:[['x',second(unary('x'))]]},
   wrap:{inputs:[some,'none'],tests:[['x',some('x')]]},
   lift:{inputs:[_=>x=>x==='[x]'?unary('x'):null,'ok'],tests:[['[x]',unary('x')]]},
+  fare:{},
+  price:{inputs:[2,7],tests:[[false,2],[true,7]]},
   branches:{inputs:['a','b'],tests:[[false,'a'],[true,'b']]},
   flip:{inputs:[false,true],tests:[[false,true],[true,false]]},
   rec:{inputs:['a',step],tests:[[0,'a'],['n + 1',step('n')(previous)]]},
@@ -44,7 +46,8 @@ const examples={
   compose:{context:'f(x) = x + 1，g(x) = 2x',inputs:[plusOne,x=>2*x],tests:[[0,2],[2,6],[5,12]]},
   wrap:{inputs:[some,'none'],tests:[[0,'some 0'],[85,'some 85'],[true,'some true'],['"Hello"','some "Hello"']]},
   lift:{context:'按相等分组，f(x) = x + 1',inputs:[_=>x=>plusOne(Number(x.slice(1,-1))),'ok'],tests:[['[0]',1],['[4]',5],['[9]',10]]},
-  branches:{context:'a = 2，b = 7',inputs:[2,7],tests:[[false,2],[true,7]]},
+  price:rules.price,
+  branches:{...rules.price,context:'a = 2，b = 7'},
   flip:rules.flip,
   rec:{context:'a = 1，step(n, r) = r + n + 1',inputs:[1,n=>r=>r+n+1],tests:[[0,1],[1,2],[2,4],[3,7]]},
   iterate:{context:'a = 2，f(x) = 2x',inputs:[2,x=>2*x],tests:[[0,2],[1,4],[2,8],[3,16]]},
@@ -60,6 +63,7 @@ export const computationKind=id=>Object.hasOwn(rules,id)?rules[id].tests?'defini
 
 // Concrete examples use the same constants and equations as the Lean prelude.
 const constants={
+  false:false,true:true,
   'Nat.succ':n=>n+1,
   'Nat.sub':a=>b=>Math.max(0,a-b),
   'Q.atSeven':f=>f(7),

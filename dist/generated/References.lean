@@ -1112,6 +1112,34 @@ noncomputable def q_07_option_wrap_0_0_law1 (A : Type) : q_07_option_wrap_0_0 A 
 noncomputable def q_07_option_nonempty_0_0 (A : Type) (a : A) : Option.some a = Option.none → False := Option.some_ne_none a
 #print axioms q_07_option_nonempty_0_0
 
+-- q_07_fare_1_0
+noncomputable def q_07_fare_1_0_0  : Nat := Bool.rec (motive := fun _ => Nat) 2 7 false
+#print axioms q_07_fare_1_0_0
+noncomputable def q_07_fare_1_0_0_law0  : q_07_fare_1_0_0 = 2 := rfl
+#print axioms q_07_fare_1_0_0_law0
+
+-- q_07_fare_1_1
+noncomputable def q_07_fare_1_1_0  : Nat := Bool.rec (motive := fun _ => Nat) 2 7 true
+#print axioms q_07_fare_1_1_0
+noncomputable def q_07_fare_1_1_0_law0  : q_07_fare_1_1_0 = 7 := rfl
+#print axioms q_07_fare_1_1_0_law0
+
+-- q_07_price_1_0
+noncomputable def q_07_price_1_0_0  : Bool → Nat := Bool.rec (motive := fun _ => Nat) 2 7
+#print axioms q_07_price_1_0_0
+noncomputable def q_07_price_1_0_0_law1  : q_07_price_1_0_0 false = 2 := rfl
+#print axioms q_07_price_1_0_0_law1
+noncomputable def q_07_price_1_0_0_law2  : q_07_price_1_0_0 true = 7 := rfl
+#print axioms q_07_price_1_0_0_law2
+
+-- q_07_select_1_0
+noncomputable def q_07_select_1_0_0  : Bool → Bool := Bool.rec (motive := fun _ => Bool) true false
+#print axioms q_07_select_1_0_0
+noncomputable def q_07_select_1_0_0_law1  : q_07_select_1_0_0 true = false := rfl
+#print axioms q_07_select_1_0_0_law1
+noncomputable def q_07_select_1_0_0_law2  : q_07_select_1_0_0 false = true := rfl
+#print axioms q_07_select_1_0_0_law2
+
 -- q_07_bool_1_0
 noncomputable def q_07_bool_1_0_0 (A : Type) (a : A) (b : A) : Bool → A := Bool.rec (motive := fun _ => A) a b
 #print axioms q_07_bool_1_0_0
@@ -1127,14 +1155,6 @@ noncomputable def q_07_bool_1_1_0_law1 (D : Type) (a : D) (b : D) : q_07_bool_1_
 #print axioms q_07_bool_1_1_0_law1
 noncomputable def q_07_bool_1_1_0_law2 (D : Type) (a : D) (b : D) : q_07_bool_1_1_0 D a b true = b := rfl
 #print axioms q_07_bool_1_1_0_law2
-
--- q_07_select_1_0
-noncomputable def q_07_select_1_0_0  : Bool → Bool := Bool.rec (motive := fun _ => Bool) true false
-#print axioms q_07_select_1_0_0
-noncomputable def q_07_select_1_0_0_law1  : q_07_select_1_0_0 true = false := rfl
-#print axioms q_07_select_1_0_0_law1
-noncomputable def q_07_select_1_0_0_law2  : q_07_select_1_0_0 false = true := rfl
-#print axioms q_07_select_1_0_0_law2
 
 -- q_07_rec_1_0
 noncomputable def q_07_rec_1_0_0 (A : Type) (a : A) (step : Nat → A → A) : Nat → A := Nat.rec (motive := fun _ => A) a step
