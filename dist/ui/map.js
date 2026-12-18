@@ -1,3 +1,5 @@
+import {taskMark,taskSymbol} from './task-mark.js'
+import {taskLabels} from '../course/lessons.js'
 import {taskStatus} from '../course/progress.js'
 import {icon} from '../assets/art.js'
 import {emblem,scenery} from '../assets/scenery.js'
@@ -20,7 +22,7 @@ const challengeShape='<svg class="stop-star" aria-hidden="true" viewBox="0 0 44 
   '<path d="M20 4.6Q22 .6 24 4.6L29.2 14L39.7 16Q43 16.6 40.6 19.2L33.1 27L34.5 37.4Q35 40.8 31.8 39.3L22 34.8L12.2 39.3Q9 40.8 9.5 37.4L10.9 27L3.4 19.2Q1 16.6 4.3 16L14.8 14Z"/></svg>'
 const art=emblem('detach')
 const logo='<span class="course-seal">'+art+'</span>'
-const levelName=i=>(lessons[i].optional?'可选挑战 · ':'')+number(i)+' '+lessons[i].name+(data.done.includes(i)?' · 已通关':'')
+const levelName=i=>(lessons[i].optional?'可选挑战 · ':'')+number(i)+' '+lessons[i].name+' · '+[...new Set(lessons[i].tasks.map(t=>t.kindLabel))].join('、')+(data.done.includes(i)?' · 已通关':'')
 const navBtn=(i,style,content)=>btn('level:'+i,levelName(i),null,style+(lessons[i].optional?' challenge':''),
   (i===session.at?'aria-current="step" ':'')+(unlocked(i)?'':'aria-disabled="true" data-blocked'),content)
 // Current position and saved completion are independent, including across chapters.
@@ -100,7 +102,7 @@ function taskMarks(l,i){
   const labels={locked:'未解锁',ready:'已解锁',done:'已通过'}
   return '<span class="task-marks">'+l.tasks.map((t,j)=>{
     const status=taskStatus(data,l,j,unlocked(i))
-    return '<i class="'+status+'" data-mark="任务'+(j+1)+' '+labels[status]+'">'+(status==='locked'?icon('lock',16):status==='done'?icon('check',14):'')+'</i>'
+    return taskMark(t,status,' data-mark="任务'+(j+1)+' · '+t.kindLabel+'题 · '+labels[status]+'"')
   }).join('')+'</span>'
 }
 function mapRows({id,start,count,title}){
@@ -111,7 +113,7 @@ function mapRows({id,start,count,title}){
     }).join('')+'</div></details>'
 }
 function showMap(){
-  const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>从数学基础到算术 · Lean 风格形式化证明</p>'+primary('continue','继续游玩','flag')+'</div></div>'
+  const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>构造对象，定义函数，证明命题</p>'+primary('continue','继续游玩','flag')+'</div></div>'
   const series=[...new Set(chapters.map(c=>c.series.id))].map(id=>{
     const cs=chapters.filter(c=>c.series.id===id),start=cs[0].start,n=cs.reduce((acc,c)=>acc+c.count,0)
     const required=lessons.slice(start,start+n).filter(l=>!l.optional).length
@@ -119,8 +121,10 @@ function showMap(){
     return '<div class="series"><b>'+String(id).padStart(2,'0')+' '+esc(cs[0].series.title)+'</b>'+progress(start,n)+'</div><progress max="'+required+'" value="'+passed+'"></progress>'+
       '<div class="chapters">'+cs.map(mapRows).join('')+'</div>'
   }).join('')
+  const kinds='<div class="route-key task-key">'+Object.entries(taskLabels).map(([kind,label])=>
+    '<span class="ready">'+taskSymbol(kind)+label+'</span>').join('')+'</div>'
   const key='<div class="route-key"><span>'+circle+'普通关</span><span>'+star+'挑战关可跳过</span><span>✓ 已通关</span></div>'
-  const d=dialog('地图',hero+key+series,'atlas',
+  const d=dialog('地图',hero+kinds+key+series,'atlas',
     actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
   d.querySelector('h2').insertAdjacentHTML('afterend',textBtn('locate','定位当前 '+number(session.at),'flag','locate'))
 }

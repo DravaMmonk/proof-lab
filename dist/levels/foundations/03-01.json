@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "P ∧ Q 读作“P 并且 Q”。证明这个合取命题需要分别给出 P 和 Q 的证明。",
       "objective": "证明两个命题同时成立。",

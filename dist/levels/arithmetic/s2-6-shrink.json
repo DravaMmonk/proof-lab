@@ -89,6 +89,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "warmup",
       "preparation": true,
       "intro": "Q.Root n 表示存在自然数 a，使 n > 0 且 a² = 2n²。一个分母能否代表解，与它是不是最小的解，是两个不同的问题。",
@@ -200,6 +201,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "无穷递降",
       "intro": "若 a = 2k，代入 a² = 2n² 后可得 n² = 2k²。这里的约分与比较引理还保证 0 < k < n。它适用于任意候选分母，但需要平方奇偶律成立。",

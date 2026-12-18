@@ -681,7 +681,7 @@ function solve(task,conflictsOnly){
     if(a.msg)return {goal,...a}
     if(a.scope.size)return {goal,...a,...bad('局部变量 '+[...a.scope].map(k=>values[k].term).join('、')+' 超出了作用域。',id)}
     if(errors[id])return {goal,...a,...errors[id]}
-    if(unresolved(src))return {goal,...a,...bad('证明中仍有无法确定的类型。',id,true)}
+    if(unresolved(src))return {goal,...a,...bad('接线中仍有无法确定的类型。',id,true)}
     if(task.behavior&&!satisfies(task,src))return {goal,...a,...bad('类型正确，但函数的计算结果不符合任务要求。',id)}
     return {goal,...a,pass:true}
   })

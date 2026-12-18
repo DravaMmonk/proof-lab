@@ -152,6 +152,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "经典德摩根律",
       "intro": "现在可以再次使用排中律。已知 P 和 Q 不能同时成立。试着只对 P 分类讨论，找出每种情况下哪个条件不成立。",

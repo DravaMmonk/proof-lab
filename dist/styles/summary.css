@@ -28,32 +28,14 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .brief-text{display:flex;align-items:center;gap:10px}
 .play-mission .brief-text .objective{min-width:0;flex:1;margin:0;padding:0;text-wrap:balance}
 .play-phone .play-mission .brief-text{gap:8px}
-.task-switcher{
-  --task-step:32px;
-  display:flex;flex:none;align-items:center;
-  background:linear-gradient(var(--play-hair),var(--play-hair)) center / calc(100% - var(--task-step)) 2px no-repeat
-}
-.play-phone .task-switcher{--task-step:36px}
-.task-switcher button{width:var(--task-step);height:44px;border-radius:12px}
-.task-number{
-  position:relative;display:grid;place-items:center;width:23px;height:23px;
-  font:800 13px/1 var(--play-number);background:var(--play-panel);color:var(--play-link);
-  border:var(--play-step) solid currentColor;border-radius:50%;pointer-events:none
-}
-.task-switcher button[aria-pressed=true]{cursor:default}
-.task-switcher [aria-pressed=true] .task-number{
-  width:26px;height:26px;font-size:14px;color:white;background:var(--play-key);border-color:var(--play-key)
-}
-.task-switcher button:enabled:not([aria-pressed=true]):hover .task-number{box-shadow:0 0 0 4px var(--play-mint)}
-.task-switcher .dev-control:not([aria-pressed=true]) .task-number{color:var(--dev-fg);background:var(--dev-bg);border-style:dashed}
+.task-switcher{display:flex;flex:none;align-items:center}
+.task-switcher button{position:relative;width:34px;height:44px;border-radius:10px}
+.play-phone .task-switcher button{width:36px}
+.task-switcher button[aria-pressed=true]{cursor:default;background:var(--play-gold);color:var(--play-on-gold)}
+.task-switcher [aria-pressed=true]::after{content:"";position:absolute;bottom:3px;width:15px;height:3px;border-radius:2px;background:currentColor}
+.task-switcher button:enabled:not([aria-pressed=true]):hover{background:var(--play-mint)}
+.task-switcher .dev-control:not([aria-pressed=true]){color:var(--dev-fg);background:var(--dev-bg)}
 .task-switcher button:disabled{opacity:1}
-.task-switcher button:disabled .task-number{color:var(--muted);border-color:var(--play-hair)}
-.task-number svg{
-  position:absolute;right:-5px;bottom:-5px;border-radius:50%;background:var(--play-panel);
-  box-shadow:0 0 0 1px var(--play-panel);stroke-width:2.6
-}
-.task-switcher .done svg{color:#087346;background:#def5e6;stroke-width:3.2}
-[data-theme=night] .task-switcher .done svg{color:#89ebba;background:#123a30}
 @media(max-width:679px){
   .play-phone .play-mission .brief-text{gap:7px}
   .play-phone .play-mission .mission-copy{padding:8px 10px}

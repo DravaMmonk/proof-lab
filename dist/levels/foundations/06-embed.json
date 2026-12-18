@@ -143,6 +143,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "左逆与单射",
       "intro": "如果一种编码有可靠的解码办法，两个不同的原文就不能共享同一个编码。",

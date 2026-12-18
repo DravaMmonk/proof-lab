@@ -90,6 +90,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "乘法逆元",
       "intro": "有理数 a 的倒数记为 a⁻¹。只有非零的数才有乘法逆元。",

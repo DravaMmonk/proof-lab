@@ -89,6 +89,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "加法单调性",
       "intro": "平移数轴会改变位置，却保留先后关系。",

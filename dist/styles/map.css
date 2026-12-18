@@ -1,15 +1,20 @@
-/* The map shows progress only. Task navigation stays on the workbench. */
-.maprow .task-marks{display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}
-.task-marks i{width:19px;height:19px;display:grid;place-items:center;border-radius:50%}
-.task-marks .ready{border:2px dashed currentColor;background:transparent}
+/* Task labels follow the same order as the workbench switches. */
+.maprow .task-marks{display:flex;gap:8px;align-items:center;margin-left:auto;flex:none;padding-right:3px}
+.task-mark{position:relative;display:flex;border-radius:50%}
+.task-mark:not(.done) circle,.task-key circle{stroke-dasharray:4.5 5.5;stroke-dashoffset:2.25}
+.task-mark.locked{color:var(--muted)}
+.task-mark>svg+svg{position:absolute;right:-3px;bottom:-2px;border-radius:50%;background:var(--play-panel);stroke-width:2.5}
+.task-mark.done>svg+svg{background:currentColor;stroke:var(--play-panel);stroke-width:3.2;padding:1px}
+.task-mark.done circle{stroke:var(--ring)}
 .course-switch .brief-id.done{position:relative;padding:5px 6px}
 .course-switch .brief-id.done>svg{
   position:absolute;right:-4px;bottom:-7px;border-radius:50%;
   background:inherit;box-shadow:0 0 0 1px currentColor
 }
-:is(.task-marks,.course-switch) .done{background:#def5e6;color:#087346;border:1px solid #168452}
-[data-theme=night] :is(.task-marks,.course-switch) .done{background:#123a30;color:#89ebba;border-color:#55c994}
-:is(.task-marks,.course-switch) .done svg{stroke-width:3}
+:is(.task-mark.done,.course-switch .done){background:#def5e6;color:#087346;--ring:#168452}
+[data-theme=night] :is(.task-mark.done,.course-switch .done){background:#123a30;color:#89ebba;--ring:#55c994}
+.course-switch .done{border:1px solid var(--ring)}
+.course-switch .done svg{stroke-width:3}
 
 :root dialog.atlas{width:min(920px,96vw);overflow:hidden}
 :root dialog.atlas[open],.atlas>div{display:flex;flex-direction:column;min-height:0}
@@ -27,6 +32,8 @@
 .hero .btn{grid-area:1/2/3/3;background:var(--play-key);color:white}
 .route-key,.route-count,.route-key>span,.route-count>span,.series{display:flex;align-items:center}
 .route-key{justify-content:center;flex-wrap:wrap;gap:5px 20px;margin:16px 0;font-size:.9rem}
+.route-key.task-key{margin-bottom:6px}
+.task-key+.route-key{margin-top:6px}
 .route-key>span,.route-count>span{gap:5px;white-space:nowrap}
 .route-circle{display:inline-block;width:.78em;height:.78em;border:2px solid currentColor;border-radius:50%;color:var(--play-link)}
 .atlas .level-star{color:var(--play-gold);-webkit-text-stroke:1px var(--play-outline)}
@@ -67,5 +74,5 @@
  .route-count{gap:9px;font-size:.85rem}
  .chapter{padding:2px 9px}
  .chapter summary,.maprow{gap:7px}
- .maprow .task-marks{gap:3px}
+ .maprow .task-marks{gap:6px}
 }

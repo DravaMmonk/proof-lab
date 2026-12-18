@@ -9,7 +9,7 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "用计算结果构造常值函数",
+  "title": "用计算结果定义常值函数",
   "encyclopedia": {
     "title": "常值函数的返回值",
     "formula": "fun (_ : C) => f a",
@@ -17,9 +17,10 @@
   },
   "tasks": [
     {
+      "taskKind": "definition",
       "taskId": "1",
       "intro": "已知 a : A 和 f : A → B。表达式 f a 的类型是 B，可以用作函数 C → B 的函数体。",
-      "objective": "先由 A 得到 B，再构造始终返回该结果的常值函数 C → B。",
+      "objective": "定义常值函数 C → B，让它对每个输入都返回 f a。",
       "example": "结果 f a 与类型为 C 的输入无关。",
       "context": "(A B C : Type)",
       "inputs": [

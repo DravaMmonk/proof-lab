@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "要证明 P → (Q → R)，可以依次假设 P 和 Q。在第二层假设里，第一层的前提仍然有效。",
       "objective": "证明合取的左侧命题。",
@@ -148,6 +149,7 @@
       }
     },
     {
+      "taskKind": "proof",
       "taskId": "right",
       "intro": "P ∧ Q 和 Q ∧ P 的左右两项顺序不同。投影指的是按位置取出其中一份证据。",
       "objective": "证明合取的右侧命题。",

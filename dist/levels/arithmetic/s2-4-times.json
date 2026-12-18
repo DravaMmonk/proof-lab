@@ -101,6 +101,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "有符号乘法",
       "intro": "负号可以附在因子上，也可以附在整个乘积上。",

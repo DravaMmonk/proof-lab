@@ -96,6 +96,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "加法消去律",
       "intro": "两个和相等且有相同的加数时，可以消去这个公共加数，得到剩下两项相等。",

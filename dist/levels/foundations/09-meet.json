@@ -78,6 +78,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "warmup",
       "preparation": true,
       "intro": "按交集的定义，x ∈ S ∩ T 表示 x 同时属于 S 和 T，写作 S x ∧ T x。要证明 S ∩ T ⊆ S，只需任取 x，从这个合取命题推出 S x。",
@@ -177,6 +178,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "交集与并集",
       "intro": "",

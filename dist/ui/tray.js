@@ -63,7 +63,7 @@ function partPicker(tray=false){
 function catalog(compact=false){
   const d=partPicker()
   d.querySelector('.picker-main').innerHTML='<header><h2>全部元件</h2>'+
-    btn('notebook','我的证明','book','proof-open')+btn('view-mode','切换显示方式',null,'view-mode')+btn('close','关闭','close','dialog-back')+'</header>'+
+    btn('notebook','我的解法','book','proof-open')+btn('view-mode','切换显示方式',null,'view-mode')+btn('close','关闭','close','dialog-back')+'</header>'+
     '<p class="picker-tip"></p><div class="part-grid"></div>'
   drawCatalog(d,compact)
   d.showModal()

@@ -79,6 +79,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "加法结合律",
       "intro": "括号决定先合并哪两段。结合律只改变分组，交换律才改变顺序。",

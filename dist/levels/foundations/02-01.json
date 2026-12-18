@@ -17,9 +17,10 @@
   },
   "tasks": [
     {
+      "taskKind": "definition",
       "taskId": "1",
       "intro": "恒等函数把每个输入映到它自身。对于任意 x : A，函数的返回值都是这个 x。",
-      "objective": "用「函数抽象」构造一个原样返回输入的函数。",
+      "objective": "定义恒等函数 A → A，让它原样返回输入。",
       "example": "局部输入表示任意一个 x : A。",
       "context": "(A : Type)",
       "inputs": [],
@@ -119,9 +120,10 @@
       ]
     },
     {
+      "taskKind": "definition",
       "taskId": "2",
-      "intro": "常值函数对所有输入都返回同一个值。给定 b : B，就能构造一个从 A 到 B 的常值函数。",
-      "objective": "构造一个无论收到什么输入都返回已知值的函数。",
+      "intro": "常值函数对所有输入都返回同一个值。给定 b : B，就能定义一个从 A 到 B 的常值函数。",
+      "objective": "定义常值函数 A → B，让它对每个输入都返回给定的 b。",
       "example": "已知值可以直接用作函数体。",
       "context": "(A B : Type)",
       "inputs": [

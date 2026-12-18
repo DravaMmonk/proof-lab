@@ -18,7 +18,7 @@ function slots(trigger){
     textBtn('slot:'+i,s.name,i===session.group.index?'check':'file','slot-choice','aria-pressed="'+(i===session.group.index)+'"')).join('')+'</div>'+
     '<div class="slot-actions">'+textBtn('duplicate','另存为','copy')+textBtn('rename','重命名','edit')+
     textBtn('import','导入电路','file')+textBtn('export','导出电路','save')+'</div>'+
-    textBtn('notebook','我的证明','book')
+    textBtn('notebook','我的解法','book')
   menu.hidden=false
   trigger.setAttribute('aria-expanded','true')
   const bounds=menu.getBoundingClientRect()

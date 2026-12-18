@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "从 x = x 出发，利用 x = y 只替换等号左侧的 x，就能得到 y = x。",
       "objective": "证明等式交换两端后仍成立。",

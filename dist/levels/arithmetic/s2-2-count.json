@@ -89,6 +89,7 @@
         "showTerms": true
       },
       "behavior": "addNat",
+      "taskKind": "definition",
       "taskId": "1",
       "introHeading": "递归定义加法",
       "intro": "从位置 a 出发，每前进一步就取一次后继。走零步时仍在起点。",

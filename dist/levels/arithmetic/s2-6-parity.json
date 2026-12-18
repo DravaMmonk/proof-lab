@@ -110,6 +110,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "平方模二",
       "intro": "自然数除以二的余数只有零和一。两者平方之后，余数都不改变。Q.mod2 表示取这个余数。",

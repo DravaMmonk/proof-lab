@@ -1,3 +1,4 @@
+import {taskMark} from './task-mark.js'
 import {notation,compact} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
 import {taskStatus,solved} from '../course/progress.js'
@@ -13,15 +14,17 @@ import {dialog,actionBar,primary} from './dialogs.js'
 const restriction=()=>session.lesson.restriction?'<span class="restriction">'+esc(session.lesson.restriction)+'</span>':''
 function taskSwitcher(){
   const level=lessons[session.at]
-  if(level.tasks.length<2)return ''
+  if(level.tasks.length===1){
+    const status=taskStatus(data,level,0,true)
+    const label=session.lesson.kindLabel+'题'+(status==='done'?' · 已通过':'')
+    return taskMark(session.lesson,status,' role="img" aria-label="'+label+'" title="'+label+'"')
+  }
   return '<div class="task-switcher" role="group" aria-label="切换任务">'+level.tasks.map((item,i)=>{
     const status=taskStatus(data,level,i,true),locked=status==='locked'
-    const label='任务'+(i+1)+(locked?' · 未解锁':status==='done'?' · 已通过':'')
+    const label='任务'+(i+1)+' · '+item.kindLabel+'题'+(locked?' · 未解锁':status==='done'?' · 已通过':'')
     const skip=status==='ready'&&level.tasks.slice(0,i).some(prev=>!solved(data,level,prev))
-    const symbol=locked?icon('lock',12):status==='done'?icon('check',13):''
-    const face='<span class="task-number" aria-hidden="true">'+(i+1)+symbol+'</span>'
     return btn('task:'+i,label,null,skip?'dev-control':status,
-      'aria-pressed="'+(i===session.taskIndex)+'"'+(locked?' disabled':' data-objective="'+esc(item.task)+'"'),face)
+      'aria-pressed="'+(i===session.taskIndex)+'"'+(locked?' disabled':' data-objective="'+esc(item.task)+'"'),taskMark(item,status))
   }).join('')+'</div>'
 }
 function mission(){
@@ -55,6 +58,7 @@ function alignTools(){
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
+    ['flag','三种题型','构造题要给出指定的值或完成类型配对。定义题要写出按要求计算的函数。证明题要从已知条件推出结论。同样是箭头，定义 A → A 要说明怎样返回一个值，证明 P → Q 要说明怎样从 P 推出 Q。'],
     ['wire','接线','先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
     ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
     ['wire','端口符号',slotFormula('输入端显示需要的类型，输出端显示得到的类型。电脑上将鼠标悬停在公式上可查看项和类型，手机上长按画布中的元件可同时查看所有输入和输出的项与类型。□1 表示类型，◇1 表示命题，○1 表示项，双圆框 ◎3 表示函数或谓词。相连的圆框 ◎3 ○1 表示把左边的函数作用于右边的项。如果这个函数是谓词，结果就是命题。∀○1 和 ∃○1 后面的同号圆框指量词引入的对象。同一元件里，形状和编号都相同的符号表示同一项或类型。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查中的编号覆盖整个画布。')],
@@ -65,8 +69,8 @@ function introduction(){
     ...(session.lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会提示需要接入的内容。点选元件后，可在「详情」查看完整类型。']]:[]),
     ...(session.lesson.features.abstraction&&!session.lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。与抽象元件同色的卡片代表函数的输入。']]:[]),
     ...(session.lesson.features.scope?[['tray','局部作用域','抽象元件与它生成的局部变量使用同色实线框。依赖局部变量的元件用同色虚线框，同时依赖多个变量时，边框上的颜色交替出现。局部变量只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
-    ['flag','提交验证','点旗子验证当前任务。点任务左侧的圆形编号切换已解锁的任务。通过后，点 ✓ 重看通关小结。完成本关全部任务后解锁下一关。'],
-    ['book','我的证明','在「我的方案」或「全部元件」中打开。可以检索自己的通关证明，把内部结构放入后续关卡。再次接入当前题目的条件和目标即可重新检查。'],
+    ['flag','提交验证','点旗子验证当前任务。多任务关卡中，点说明左侧的题型图标切换任务，下划线标出当前任务。通过后，点 ✓ 重看通关小结。完成本关全部任务后解锁下一关。'],
+    ['book','我的解法','在「我的方案」或「全部元件」中打开。可以检索自己通过的解法，把内部结构放入后续关卡。再次接入当前题目的条件和目标即可重新检查。'],
     ['slots','保存方案','点方案名展开下拉栏，可切换、重命名、另存和导入导出。方案按关卡和任务分别保存，另存为会复制当前接线。'],
     ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
   ].map(([i,h,s])=>'<article>'+icon(i,23)+'<div><b>'+h+'</b><p>'+s+'</p></div></article>').join('')+'</div>','reading')
@@ -82,7 +86,7 @@ function illustration(figure){
 }
 function preface(){
   const pages=session.lesson.config.introPages||[]
-  const d=dialog(number(session.at)+' '+esc(session.lesson.name)+(lessons[session.at].tasks.length>1?' · '+taskLabel():''),'','reading preface bottom-sheet')
+  const d=dialog(number(session.at)+' '+esc(session.lesson.name)+(lessons[session.at].tasks.length>1?' · '+taskLabel():'')+' · '+session.lesson.kindLabel+'题','','reading preface bottom-sheet')
   const section=d.querySelector('section')
   section.innerHTML='<div class="intro-body" tabindex="0" aria-live="polite"></div><footer class="intro-nav"></footer>'
   const body=section.firstChild,nav=section.lastChild

@@ -64,15 +64,15 @@ function detail(k){
 }
 function notebook(){
   const list=entries(data,lessons,session.at)
-  const d=dialog('我的证明','<p class="sub">本档案中亲自通过的证明可以在后续关卡复用。放入时保留内部接线，输入、目标和代换位置由新题决定。</p>'+
-    '<input type="search" aria-label="搜索我的证明" placeholder="搜关卡、结论或元件"><div class="proof-list"></div>','reading notebook')
+  const d=dialog('我的解法','<p class="sub">本档案中亲自完成的解法可以在后续关卡复用。放入时保留内部接线，输入、目标和代换位置由新题决定。</p>'+
+    '<input type="search" aria-label="搜索我的解法" placeholder="搜题型、关卡、目标或元件"><div class="proof-list"></div>','reading notebook')
   d.proofEntries=list
   const input=d.querySelector('input'),root=d.querySelector('.proof-list')
   function drawList(){
     const query=input.value.trim().toLowerCase()
     root.innerHTML=list.map((e,i)=>{
       const {level:l,t,shape,check}=e,c=t.cases[0]
-      const name=l.number+'　'+l.name+(l.tasks.length>1?' · 任务 '+(e.i+1):'')
+      const name=l.number+'　'+l.name+(l.tasks.length>1?' · 任务 '+(e.i+1):'')+' · '+t.kindLabel+'题'
       const rules=[...new Set(shape.nodes.map(n=>parts[n.kind]?.[0]||'函数抽象'))]
       const goals=c.goals.map(displayType)
       if(![name,e.name,...rules,...goals].join(' ').toLowerCase().includes(query))return ''
@@ -80,8 +80,8 @@ function notebook(){
       return '<details class="origin"><summary>'+esc(name)+'<code>'+esc(goals.join('，'))+'</code></summary>'+
         '<p>'+esc(e.name)+' · '+shape.nodes.length+' 个元件</p><p>'+esc(rules.join(' · '))+'</p>'+
         actionBar(reason?'<small>'+esc(reason)+'</small>':primary('reuse:'+i,'放入工作台','tray'))+
-        '<details><summary>展开原证明</summary>'+pathPanel(check)+'</details></details>'
-    }).join('')||'<p class="sub">'+(list.length?'没有匹配的证明。':'完成一次包含元件的证明后，就能在这里找到它。')+'</p>'
+        '<details><summary>展开解法</summary>'+pathPanel(check)+'</details></details>'
+    }).join('')||'<p class="sub">'+(list.length?'没有匹配的解法。':'用元件完成任务后，就能在这里找到你的解法。')+'</p>'
   }
   input.addEventListener('input',drawList);drawList()
 }

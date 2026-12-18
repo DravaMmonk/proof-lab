@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "自然数递归",
     "formula": "rec a step 0 = a　·　rec a step (n + 1) = step n (rec a step n)",
-    "definition": "自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。 递归在这里由更小的前驱支撑。构造函数时无须列出无限个值。"
+    "definition": "自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。 定义递归函数时，只需给出初值和每一步的计算规则，就能算出任意自然数对应的结果。"
   },
   "tasks": [
     {
@@ -104,11 +104,12 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "definition",
       "taskId": "1",
       "introHeading": "自然数递归",
       "intro": "自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。",
       "example": "rec a step 0 = a　·　rec a step (n + 1) = step n (rec a step n)",
-      "outro": "递归在这里由更小的前驱支撑。构造函数时无须列出无限个值。",
+      "outro": "定义递归函数时，只需给出初值和每一步的计算规则，就能算出任意自然数对应的结果。",
       "introFigure": {
         "items": [
           {

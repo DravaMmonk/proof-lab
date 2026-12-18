@@ -101,6 +101,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "和的保等性",
       "intro": "A 代表一种允许用 + 运算的类型。即使不知道运算的具体算法，等式仍然约束着结果。",

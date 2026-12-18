@@ -77,6 +77,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "definition",
       "taskId": "1",
       "introHeading": "模式匹配",
       "intro": "一张只有两行的真值表足以决定整个布尔函数。",

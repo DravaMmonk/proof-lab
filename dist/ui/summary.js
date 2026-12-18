@@ -23,7 +23,7 @@ function pathPanel(res,preview=false){
     '<div class="proof-statement"><div><b>目标</b><div>'+goals+'</div></div>'+
     (facts?'<div><b>已知</b><div class="proof-givens">'+facts+'</div></div>':'')+'</div>'+
     '<ol class="proof-steps">'+rows+'</ol>'+
-    (res.ir.behavior?'<p class="behavior-ok">构造的函数也通过了计算检查。</p>':'')+
+    (res.ir.behavior?'<p class="behavior-ok">定义的函数通过了计算检查。</p>':'')+
     (preview?'<details class="origin"><summary>Lean 预览'+icon('down',17)+'</summary>'+
       '<p class="sub">这是由你的接线生成的 Lean 代码。游戏已检查接线，Lean 离线核验仅覆盖内置参考答案。</p>'+
       '<pre tabindex="0">'+esc(formatLean(res.code))+'</pre>'+textBtn('copy','复制代码','copy')+'</details>':'')+'</div>'
@@ -43,11 +43,11 @@ function summary(){
   const prize=earned.length&&!hasNextTask()&&data.done.includes(session.at)?
     '<div class="earned">后续关卡可用 · '+earned.map(k=>esc(parts[k][0])).join('、')+'</div>':''
   const kind=summaryKind(session.lesson,session.report)
-  const heading={subgoals:'子目标推导',construction:'构造过程',proof:'证明过程'}[kind]
+  const heading=kind==='subgoals'?'子目标推导':session.lesson.kindLabel+'过程'
   const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+'通过':session.lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':'验证通过'
   dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+'　'+levelTitle(session.lesson)+'</h3>'+
     (session.lesson.outro?'<p>'+esc(session.lesson.outro)+'</p>':'')+'</div>'+
-    prize+'<div class="proof-heading"><h3>'+heading+'</h3></div>'+pathPanel(session.report,kind==='proof')+
+    prize+'<div class="proof-heading"><h3>'+heading+'</h3></div>'+pathPanel(session.report,kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
     actionBar(textBtn('close','留在本关'),summaryAdvance()),'success bottom-sheet')
 }
 

@@ -127,6 +127,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "逆元唯一性",
       "intro": "如果两个候选数都能撤销乘以 a 的效果，它们之间还有差别吗？",

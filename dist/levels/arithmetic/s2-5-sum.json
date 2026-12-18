@@ -83,6 +83,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "有理数分配律",
       "intro": "同一段长度复制两份，可以记作两倍，也可以写成两段之和。",

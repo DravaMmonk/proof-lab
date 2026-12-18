@@ -93,6 +93,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "双重否定引入",
       "intro": "上一关直接给了你 ¬¬P。这次只给你 P 的证明。假设 ¬P 成立，你能导出矛盾吗？",

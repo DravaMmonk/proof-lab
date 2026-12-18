@@ -17,9 +17,10 @@
   },
   "tasks": [
     {
+      "taskKind": "construction",
       "taskId": "1",
       "intro": "函数 (A → A) → (B → C) → D 依次接收两个函数。第一个参数可以取恒等函数，第二个参数可以取常值函数。",
-      "objective": "依次传入恒等函数 A → A 和常值函数 B → C，得到 D。",
+      "objective": "依次传入恒等函数 A → A 和常值函数 B → C，得到类型为 D 的值。",
       "example": "两对括号分别标出两个参数的类型。",
       "context": "(A B C D : Type)",
       "inputs": [

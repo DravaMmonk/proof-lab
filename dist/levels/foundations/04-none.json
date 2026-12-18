@@ -113,6 +113,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "量词与否定",
       "intro": "不存在满足 P 的对象，等价于每个对象都不满足 P。",
@@ -208,6 +209,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "量词与否定",
       "intro": "",

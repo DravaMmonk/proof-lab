@@ -83,6 +83,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "乘法与单位元",
       "intro": "每行放一个点的矩形，旋转后只剩一行。",

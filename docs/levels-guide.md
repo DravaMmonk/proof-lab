@@ -43,6 +43,7 @@ requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普�
 | 字段 | 含义 |
 | --- | --- |
 | version、id、chapter | 配置版本、唯一标识和章节。文件名使用 id 加 .json |
+| taskKind | Required per task. Use construction for values and type matching, definition for functions with specified behavior, and proof for propositions. Classify by the final goal, including when a function is an intermediate argument. |
 | title、intro、objective | 关卡题名、可选的任务前言和一句话任务目标 |
 | series | 百科所属系列，包含 id 和 title。系列下按 chapter 分章 |
 | introPages | 可选的知识讲解页，每页由 title、icon、formula、caption、body 构成。读完后显示 intro 和配图 |

@@ -119,6 +119,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "全序",
       "intro": "自然数可以逐对比较。相等时，两个非严格不等式会同时成立。",

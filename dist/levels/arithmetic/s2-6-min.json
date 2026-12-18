@@ -104,6 +104,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "最小元与递降",
       "intro": "Q.Falls P 声称每个满足 P 的自然数都能找到更小的同类。良序原理则保证非空时存在最小元。",

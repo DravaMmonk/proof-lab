@@ -71,6 +71,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "强归纳法",
       "intro": "普通归纳给出前一项的证据。强归纳在第 n 步允许使用所有 m < n 的证据，零处这份条件没有实例。",
@@ -151,7 +152,7 @@
         "uid": 2,
         "pos": {}
       },
-      "objective": "从已知范围内取得指定情形的证据。",
+      "objective": "用已知范围内的结论证明 P m。",
       "hints": [
         "选择一个索引之后，还有什么条件？",
         "把索引和严格不等式分开交给历史规则。"
@@ -161,6 +162,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "强归纳法",
       "intro": "",

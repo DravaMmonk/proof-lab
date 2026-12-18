@@ -89,6 +89,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "有理数的稠密性",
       "intro": "两个不同的有理数在数轴上围出一个区间。mid a b 表示 (a+b)/2。",
@@ -179,6 +180,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "有理数的稠密性",
       "intro": "",
@@ -291,6 +293,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "3",
       "introHeading": "有理数的稠密性",
       "intro": "",

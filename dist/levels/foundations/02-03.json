@@ -9,7 +9,7 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "构造与传递复合函数",
+  "title": "定义与传递复合函数",
   "encyclopedia": {
     "title": "函数复合",
     "formula": "g ∘ f = fun x => g (f x)",
@@ -17,9 +17,10 @@
   },
   "tasks": [
     {
+      "taskKind": "definition",
       "taskId": "1",
-      "intro": "已知 f : A → B 和 g : B → C。要构造复合函数 A → C，可以先引入任意 x : A，再求出 g (f x)。",
-      "objective": "构造 A → C。对任意输入，先用 A → B 得到中间结果，再用 B → C 得到输出。",
+      "intro": "已知 f : A → B 和 g : B → C。要定义复合函数 A → C，可以先引入任意 x : A，再求出 g (f x)。",
+      "objective": "定义复合函数 A → C。对每个输入 x，先算 f x，再算 g (f x)。",
       "example": "局部输入代表任意一个类型为 A 的项。",
       "context": "(A B C : Type)",
       "inputs": [
@@ -149,9 +150,10 @@
       "introHeading": "从求值到复合"
     },
     {
+      "taskKind": "construction",
       "taskId": "2",
       "intro": "函数 (A → C) → D 需要一个从 A 到 C 的函数作为参数。已知的两个函数可以复合成这样的函数。",
-      "objective": "构造复合函数 A → C，将它作为参数传入，得到 D。",
+      "objective": "把复合函数 A → C 作为参数传入，得到类型为 D 的值。",
       "example": "(A → C) → D 的参数类型是 A → C。",
       "context": "(A B C D : Type)",
       "inputs": [
@@ -272,7 +274,7 @@
         "哪张卡片接收的是一整个函数？括号里给出了这条规则的起点和终点。",
         "在函数体内先从 A 得到 B，再从 B 得到 C。把抽象得到的函数交给 (A → C) → D。"
       ],
-      "outro": "局部输入只在函数体里使用。把复合函数交出去，接收它的一方就能自行提供输入。",
+      "outro": "上一题的目标是定义复合函数。这次把它当作参数传入，最终得到的是类型为 D 的值。",
       "introFigure": {
         "items": [
           {

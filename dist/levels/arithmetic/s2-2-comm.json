@@ -110,6 +110,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "加法交换律",
       "intro": "交换两个加数，和保持不变。归纳时，需要比较两个加数分别取后继时的结果。",

@@ -90,6 +90,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "单射",
       "intro": "单射只允许相同输入得到相同输出。检验这条性质时，讨论从两个看似相同的输出开始。",

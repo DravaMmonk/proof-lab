@@ -99,6 +99,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "warmup",
       "introHeading": "否定",
       "intro": "¬P 读作“非 P”。证明 ¬P，就是给出一个函数，它接收 P 的证明，返回矛盾 ⊥。把 ¬P 接到「函数应用」的函数端，看看另一个输入端需要什么。",
@@ -221,6 +222,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "explode",
       "introHeading": "否定",
       "intro": "",
@@ -313,7 +315,7 @@
         "uid": 3,
         "pos": {}
       },
-      "objective": "从一份合取中找出相互矛盾的两个条件。",
+      "objective": "从给定的合取中找出矛盾，推出 False。",
       "hints": [
         "同一份合取可以重复使用。",
         "把右边的规则应用到左边的事实。"
@@ -322,6 +324,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "否定",
       "intro": "",

@@ -99,6 +99,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "递归的计算规则",
       "intro": "递归函数在零给出初值，在后继处使用上一次的结果。两条计算规则会在不同输入上生效。",

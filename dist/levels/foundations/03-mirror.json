@@ -87,6 +87,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "析取与分支",
       "intro": "同一句话里，调换两个选项的位置，改变了证据的写法。左边和右边的标记有意义，即使两边写的是同一个命题。",
@@ -185,6 +186,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "析取与分支",
       "intro": "",

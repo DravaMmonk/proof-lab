@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "在 ∀ x, ∃ y, R x y 中，见证 y 可以依赖于 x。交换量词后，∃ y, ∀ x, R x y 要求同一个 y 对所有 x 都适用。",
       "objective": "证明对每个值，都存在一个同类型的值与它相等。",

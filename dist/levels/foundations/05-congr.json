@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "对于 f : A → B，若 x = y，则 f x = f y。这条性质称为函数保等，输入和输出可以属于不同类型。",
       "objective": "证明函数在相等输入上的输出相等。",

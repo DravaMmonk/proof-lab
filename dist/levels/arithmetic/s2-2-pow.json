@@ -84,6 +84,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "乘方",
       "intro": "指数记录同一因子重复出现的次数。零次乘积取乘法单位元。",
@@ -177,6 +178,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "乘方",
       "intro": "",

@@ -113,6 +113,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "经典原理的等价性",
       "intro": "继续禁用这两张经典逻辑卡片。假设 P ∨ ¬P 不成立，上一关告诉你怎样得到 ¬P。能用它再构造一次 P ∨ ¬P 吗？",

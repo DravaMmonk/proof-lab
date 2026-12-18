@@ -83,6 +83,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "加法的递归方向",
       "intro": "自然数加法可以对第二个参数递归。右边的零直接参与计算，左边的零则需要一般性论证。",

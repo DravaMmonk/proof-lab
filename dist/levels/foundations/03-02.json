@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "一份 P ∧ Q 的证明包含两部分。取出左侧可以证明 P，取出右侧可以证明 Q。",
       "objective": "分别证明两个目标命题。",

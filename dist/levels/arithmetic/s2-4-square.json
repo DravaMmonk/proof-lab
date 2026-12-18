@@ -110,6 +110,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "绝对值与乘法",
       "intro": "乘积的绝对值等于绝对值的乘积。这个关系把整数中的等式带回自然数。",

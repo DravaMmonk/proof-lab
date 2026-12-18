@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "construction",
       "taskId": "1",
       "intro": "看到 8，可以问“它是哪一种数？”看到 true，也可以问“它是哪一种值？”连线把一个项和它的类型配成一句话。类型名也能当作项，例如 String 本身的类型是 Type。",
       "objective": "为每个项连上它的类型。",

@@ -89,6 +89,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "递归的终止性",
       "intro": "计算正整数的二进制位数时，去掉最低位相当于整除二。递归每调用一次，都需要规模严格变小。",

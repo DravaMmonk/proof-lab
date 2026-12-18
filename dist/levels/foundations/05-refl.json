@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "任意项都等于自身。即使不知道命题 P 是否成立，也能证明 P = P。",
       "objective": "用自反性分别证明 a、P 和 f a 都等于自身。",

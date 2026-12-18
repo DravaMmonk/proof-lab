@@ -104,6 +104,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "有理数平方的边界",
       "intro": "单位正方形的对角线长度满足 x² = 2。Rat 的每个元素都能写成分母为正的规范分数。q.num.natAbs 取分子的绝对值，q.den 取分母。",
@@ -210,6 +211,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "有理数平方的边界",
       "intro": "",

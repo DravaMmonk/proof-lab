@@ -92,6 +92,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "definition",
       "taskId": "1",
       "introHeading": "良基递归",
       "intro": "Q.Shrinks 表示正数折半后严格变小。Q.bitsBody 在零处返回零，在正数处读取折半后的位数并增加一。Q.run 只允许读取更小输入的结果。",
@@ -186,6 +187,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "良基递归",
       "intro": "",

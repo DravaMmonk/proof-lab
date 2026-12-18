@@ -144,6 +144,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "归纳不变量",
       "intro": "有些不变量每次推进都需要额外的外部条件。例如每一步运算都必须满足安全约束。",

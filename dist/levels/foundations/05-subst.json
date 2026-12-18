@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "已知 x = y，若性质 P 对 x 成立，就能通过等量代换证明 P 对 y 也成立。",
       "objective": "证明目标对象具有指定性质。",

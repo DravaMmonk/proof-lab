@@ -119,6 +119,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "复合表达式与等量代换",
       "intro": "一块矩形的长和宽都由两段拼成。两份图纸采用不同的标注，边长却可以逐段比较。",

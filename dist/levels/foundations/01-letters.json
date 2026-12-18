@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "construction",
       "taskId": "1",
       "intro": "B 表示一个类型，b 是这个类型的项，m 是自然数。换到另一组卡片时，A、a、n 分别扮演同样的角色。",
       "objective": "给类型名、具体的项和数量连上各自的类型。",
@@ -151,6 +152,7 @@
       "introHeading": "字母可以代表什么"
     },
     {
+      "taskKind": "construction",
       "taskId": "2",
       "intro": "本关把 3 看作自然数，把 −3 看作整数。加上双引号的 \"3\" 是字符串。",
       "objective": "将自然数、整数和字符串分别连到对应的类型。",

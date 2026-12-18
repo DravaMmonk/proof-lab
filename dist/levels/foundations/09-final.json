@@ -142,6 +142,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "复合映射的良定义",
       "intro": "有时我们希望忽略个体的差别，只研究它所在的类。后续的计算能否一直尊重这个约定？",

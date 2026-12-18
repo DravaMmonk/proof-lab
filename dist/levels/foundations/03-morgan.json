@@ -123,6 +123,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "德摩根定律",
       "intro": "否定 P ∨ Q，意味着 P 和 Q 都不能成立。怎样分别证明这两个否定？",
@@ -223,6 +224,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "德摩根定律",
       "intro": "",

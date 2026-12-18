@@ -82,6 +82,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "构造器互斥",
       "intro": "若把零也当作后继，自然数的起点就消失了。Peano 公理把两种形状分开。",

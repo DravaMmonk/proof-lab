@@ -99,13 +99,14 @@
       "objective": "证明每个对象与自身相关。",
       "hints": [
         "这里比较的是函数值。",
-        "对函数值构造自反性。"
+        "用自反性证明函数值等于自身。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "等价关系",
       "intro": "等价关系满足自反性、对称性和传递性。按函数值是否相等来定义关系，就能得到一个等价关系。",
@@ -193,6 +194,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "等价关系",
       "intro": "",
@@ -293,6 +295,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "3",
       "introHeading": "等价关系",
       "intro": "",

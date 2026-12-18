@@ -102,6 +102,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "归纳原理",
       "intro": "递归逐步构造数据，归纳逐步构造证据。证据所对应的命题会随着自然数改变。",

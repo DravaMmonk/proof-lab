@@ -118,6 +118,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "集合与谓词",
       "intro": "集合可以用成员资格来描述。S 给每个对象指定一个命题，S x 的证据表示 x 属于 S。",

@@ -103,6 +103,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "有理数除法",
       "intro": "有理数除法定义为乘上倒数。逆元律对非零数成立。",

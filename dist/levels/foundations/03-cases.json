@@ -92,7 +92,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "构造从析取到共同结论的规则。",
+      "objective": "证明只要 P 或 Q 成立，就能推出 R。",
       "hints": [
         "比较两条规则的返回类型。",
         "分类讨论的两个输入分别接收左、右分支规则。"
@@ -101,6 +101,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "析取消去",
       "intro": "已知 P ∨ Q。若从 P 能推出 R，从 Q 也能推出 R，就可以分类讨论，证明 R。",
@@ -220,6 +221,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "析取消去",
       "intro": "",

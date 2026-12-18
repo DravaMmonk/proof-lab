@@ -87,6 +87,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "定义等价",
       "intro": "恒等函数满足 id x 按定义计算为 x。画布保留原目标，检查时会展开这个基本定义。",
@@ -199,6 +200,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "定义等价",
       "intro": "",

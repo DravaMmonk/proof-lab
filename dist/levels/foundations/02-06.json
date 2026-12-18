@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "已知 P、P → Q 和 P → Q → R。同一份 P 的证明可以用在两次推理中。",
       "objective": "用同一份 P 的证明推出 Q，再用 P 和 Q 证明 R。",

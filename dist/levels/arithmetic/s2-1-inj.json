@@ -110,6 +110,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "后继的单射性",
       "intro": "沿着数轴向右移动一步，原来的距离不会消失。",

@@ -83,6 +83,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "整数减法",
       "intro": "有了负数，a 减 b 可以统一表达为加上 b 的相反数。",
@@ -160,6 +161,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "整数减法",
       "intro": "",

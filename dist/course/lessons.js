@@ -1,5 +1,6 @@
 import {displayType} from '../core/proof.js'
 import {parts,derived,component} from '../core/components.js'
+export const taskLabels={construction:'构造',definition:'定义',proof:'证明'}
 const family=k=>/^bind\d+$/.test(k)?'bind':k
 
 export function inventory(lessons,lesson){
@@ -26,12 +27,14 @@ export function compile(config){
   return {...tasks[0],config,tasks,unlock:[...new Set(tasks.flatMap(t=>t.unlock))]}
 }
 function compileTask(config){
-  const {id,chapter,components,initialBoard,presentation}=config
+  const {id,chapter,components,initialBoard,presentation,taskKind}=config
   const fail=msg=>{throw Error(id+' · '+msg)}
   if(!/^[\w-]+$/.test(id)||!chapter?.title)fail('无效的关卡标识')
   for(const field of ['title','objective']){
     if(!config[field]?.trim())fail('缺少 '+field)
   }
+  if(typeof taskKind!=='string'||!Object.hasOwn(taskLabels,taskKind))fail('任务题型无效')
+  if(config.behavior&&taskKind!=='definition')fail('函数计算检查只适用于定义题')
   const assessment=config.assessment||'proof'
   if(!['proof','subgoals'].includes(assessment))fail('未知的任务验收方式')
   const showTerms=presentation.showTerms===true
@@ -68,7 +71,7 @@ function compileTask(config){
   if(!canDelete)rules.push('不可删除元件')
   const tools=kinds.filter(k=>(!only||only.includes(family(k)))&&!disabled.includes(family(k)))
   const restriction=rules.length?'本关'+rules.join('，')+'。':''
-  return {config,id,chapter,presentation,cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
+  return {config,id,chapter,presentation,taskKind,kindLabel:taskLabels[taskKind],cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
     tray:canAdd?recommended.filter(k=>tools.includes(k)):[],deletable:canDelete,
     name:config.title,task:config.objective,text:config.intro||'',formula:config.example||'',
     hints:config.hints||[],outro:config.outro?.trim()||''}

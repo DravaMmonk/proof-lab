@@ -88,6 +88,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "warmup",
       "preparation": true,
       "intro": "非空自然数集合一定有最小元。记 Q.Least P 为存在满足 P 的最小数，Q.Falls P 表示每个满足 P 的数都有更小的同类。",
@@ -254,6 +255,7 @@
         "layout": "auto",
         "trayClosed": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "良序原理",
       "intro": "",

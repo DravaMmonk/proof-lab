@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "等式具有对称性。已知 x = y，就能交换等号两边的项，得到 y = x。",
       "objective": "证明交换等式两端后的等式成立。",
@@ -143,6 +144,7 @@
       "introHeading": "关系有方向吗"
     },
     {
+      "taskKind": "proof",
       "taskId": "2",
       "intro": "等式具有传递性。当两个等式首尾相接时，可以通过共同的中间项得到一个新等式。",
       "objective": "连接两条等式，证明首尾两项相等。",

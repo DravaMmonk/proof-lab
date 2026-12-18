@@ -96,6 +96,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "分配律",
       "intro": "一个矩形分成两块，面积既可整体计算，也可分别计算再求和。",

@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "construction",
       "taskId": "1",
       "intro": "String 是字符串的类型。把 String 放到冒号左边，可以继续问它属于什么类型。String 属于 Type，Type 又属于 Type 1。",
       "objective": "为每一项找到紧接着的上一层。",

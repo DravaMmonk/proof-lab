@@ -96,6 +96,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "截断减法",
       "intro": "自然数中，三减五的结果约定为零。失去的差额解释了为什么加减不能总是互相撤销。",
@@ -197,6 +198,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "截断减法",
       "intro": "",

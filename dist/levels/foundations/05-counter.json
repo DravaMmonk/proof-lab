@@ -177,6 +177,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "混合量词的反例",
       "intro": "布尔类型有两个不同的值。Bool.noConfusion 在这里表示 true 与 false 不相等。",

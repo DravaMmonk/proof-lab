@@ -118,6 +118,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "用排中律分类讨论",
       "intro": "如果 P 成立，你能推出 Q。如果 P 不成立，你也能推出 Q。怎样把这两条规则合起来，直接得到 Q？",

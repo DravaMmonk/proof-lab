@@ -99,6 +99,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "真与假",
       "intro": "⊤ 表示恒真，有一个标准证明。⊥ 表示恒假，没有构造器。把一个条件作为假设，只是在讨论它成立时会怎样。",
@@ -180,6 +181,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "真与假",
       "intro": "",

@@ -125,6 +125,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "等价类中的推理",
       "intro": "把先后两次更换代表的过程合在一起，有时会遇到方向相反的记录。",

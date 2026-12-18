@@ -90,6 +90,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "反对称性",
       "intro": "在偏序中，两个元素若互相不大于对方，它们就相等。偏序还具有自反性和传递性。",

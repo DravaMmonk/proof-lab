@@ -98,7 +98,7 @@
         "uid": 6,
         "pos": {}
       },
-      "objective": "排除末项严格小于首项的可能。",
+      "objective": "证明末项不可能严格小于首项。",
       "hints": [
         "什么样的比较与假设冲突？",
         "两段非严格不等式可以合并。"
@@ -107,6 +107,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "严格序",
       "intro": "严格小于不允许自身比较。若链条中有一处严格前进，就不可能绕回起点。",

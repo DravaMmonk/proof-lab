@@ -92,6 +92,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "整数绝对值",
       "intro": "Int.natAbs 把整数映射为到原点的自然数距离。方向信息在这里消失。",

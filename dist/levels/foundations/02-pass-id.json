@@ -13,13 +13,14 @@
   "encyclopedia": {
     "title": "函数作为参数",
     "formula": "k : (A → A) → B",
-    "definition": "函数也可以作为另一个函数的参数。括号里的 A → A 是一个完整的输入类型。 若 k 接收 A → B，给定 b : B 就可以构造一个常值函数作为参数。"
+    "definition": "函数也可以作为另一个函数的参数。括号里的 A → A 是一个完整的输入类型。 若 k 接收 A → B，给定 b : B 就可以定义一个常值函数作为参数。"
   },
   "tasks": [
     {
+      "taskKind": "construction",
       "taskId": "1",
-      "intro": "函数 (A → A) → B 的参数本身是一个函数。即使没有给出类型为 A 的项，也可以构造恒等函数 A → A。",
-      "objective": "构造恒等函数 A → A，将它作为参数传入，得到 B。",
+      "intro": "函数 (A → A) → B 的参数本身是一个函数。即使没有给出类型为 A 的项，也可以定义恒等函数 A → A。",
+      "objective": "把恒等函数 A → A 作为参数传入，得到类型为 B 的值。",
       "example": "参数的类型是 A → A。",
       "context": "(A B : Type)",
       "inputs": [
@@ -103,7 +104,7 @@
         "函数应用还缺一个参数。括号里的 A → A 表示什么？",
         "把函数抽象的输出接到参数口，再把它的局部输入接回函数体。"
       ],
-      "outro": "函数抽象构造的恒等函数可以直接作为参数使用。",
+      "outro": "你先定义了恒等函数，再把它作为参数传入。最后得到的值属于类型 B。",
       "introFigure": {
         "items": [
           {
@@ -131,10 +132,11 @@
       "introHeading": "把自己定义的函数交出去"
     },
     {
+      "taskKind": "construction",
       "taskId": "2",
-      "intro": "给定 b : B，可以构造常值函数 A → B，再把整个函数作为参数传入。",
-      "objective": "构造始终返回给定值的常值函数 A → B，将它作为参数传入，得到 C。",
-      "example": "已知 b : B，需要构造 A → B。",
+      "intro": "给定 b : B，可以定义常值函数 A → B，再把整个函数作为参数传入。",
+      "objective": "把始终返回给定值的常值函数 A → B 作为参数传入，得到类型为 C 的值。",
+      "example": "已知 b : B，需要定义 A → B。",
       "context": "(A B C : Type)",
       "inputs": [
         {
@@ -245,7 +247,7 @@
           "·",
           "·"
         ],
-        "caption": "已知 b : B，需要构造 A → B。"
+        "caption": "已知 b : B，需要定义 A → B。"
       },
       "introHeading": "常值函数作为参数",
       "formerLevel": "02-pass-constant"

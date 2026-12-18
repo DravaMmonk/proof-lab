@@ -103,6 +103,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "否定析取的一支",
       "intro": "接下来暂时不用排中律和双重否定律。假如有人否定了整个 P ∨ ¬P，单凭 P 就能与他的说法发生矛盾。",

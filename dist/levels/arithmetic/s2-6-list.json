@@ -89,6 +89,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "结构归纳",
       "intro": "列表由空表和添加表头两种构造得到。Q.ConsStep P 表示对任意表头与表尾，若尾部满足 P，整个列表也满足 P。",

@@ -78,6 +78,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "前驱与后继",
       "intro": "自然数轴有左端点。Nat.pred 取前驱，在零处停留。",
@@ -174,6 +175,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "前驱与后继",
       "intro": "",

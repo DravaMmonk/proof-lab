@@ -108,6 +108,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "warmup",
       "preparation": true,
       "intro": "商类型把相关对象视为同一个类。给类指定一个值时，随手挑选哪个代表都必须得到同样的答案。画布用 R x y 表示两者相关。",
@@ -244,6 +245,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "商类型与良定义",
       "intro": "",
@@ -347,6 +349,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "definition",
       "taskId": "2",
       "introHeading": "商类型与良定义",
       "intro": "",

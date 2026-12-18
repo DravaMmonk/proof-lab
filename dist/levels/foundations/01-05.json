@@ -17,9 +17,10 @@
   },
   "tasks": [
     {
+      "taskKind": "construction",
       "taskId": "1",
       "intro": "已知两个函数 A → B 和 B → C。第一个函数的输出类型正好是第二个函数的输入类型。",
-      "objective": "从给定的 A 出发，经过 B 得到 C。",
+      "objective": "先求出类型为 B 的中间值，再用它得到类型为 C 的结果。",
       "example": "中间结果 B 是第一步的输出，也是第二步的输入。",
       "context": "(A B C : Type)",
       "inputs": [
@@ -148,9 +149,10 @@
       "introHeading": "连续应用两个函数"
     },
     {
+      "taskKind": "construction",
       "taskId": "2",
       "intro": "函数 A → B → C 接收一个类型为 A 的参数后，返回一个函数 B → C。这个中间函数既可以作为目标，也可以继续接收参数。",
-      "objective": "依次传入 A 和 B，同时给出中间函数 B → C 和最终结果 C。",
+      "objective": "依次传入两个参数，同时给出中间函数 B → C 和最终结果 C。",
       "example": "A → B → C 读作 A → (B → C)。",
       "context": "(A B C : Type)",
       "inputs": [

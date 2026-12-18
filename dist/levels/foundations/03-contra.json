@@ -111,6 +111,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "逆否推理",
       "intro": "已知 P → Q。若再假设 ¬Q，那么 P 成立会导致什么矛盾？",

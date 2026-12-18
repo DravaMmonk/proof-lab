@@ -96,6 +96,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "量词顺序",
       "intro": "对每个 x 都能找到一个与它相等的 y。这个 y 可以随 x 改变。",

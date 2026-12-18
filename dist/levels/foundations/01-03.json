@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "construction",
       "taskId": "1",
       "intro": "“8 是偶数”是一个命题，记作 R。写下 R : Prop，表示 R 是命题。如果 e 是这句话的证明，就写 e : R。程序也能回答 true，它的类型是 Bool。",
       "objective": "分别为命题、证明和布尔值匹配类型。",

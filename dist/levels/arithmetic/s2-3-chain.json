@@ -77,6 +77,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "序的传递性",
       "intro": "若 a ≤ b 且 b ≤ c，就能通过共同的中间项 b 推出 a ≤ c。这是序关系的传递性。",
@@ -162,7 +163,7 @@
         "uid": 4,
         "pos": {}
       },
-      "objective": "比较链条的两个端点。",
+      "objective": "证明比较链的首项不大于末项。",
       "hints": [
         "先确认缺少的是哪一段。",
         "合取中的两段分别在首尾。"
@@ -171,6 +172,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "序的传递性",
       "intro": "",

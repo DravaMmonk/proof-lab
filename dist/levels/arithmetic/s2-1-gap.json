@@ -94,6 +94,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "二步归纳",
       "intro": "每次走两格会把数轴分成奇偶两条路线。相邻两格合成的状态可以每次前进一步。",

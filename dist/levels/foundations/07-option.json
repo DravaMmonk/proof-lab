@@ -102,6 +102,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "construction",
       "taskId": "1",
       "introHeading": "盒子里装的是什么？",
       "intro": "把 Option A 想成一个盒子，它可以是空的，也可以装一个类型为 A 的值。在成绩的例子里，A 是自然数类型 Nat，a 可以是 85。现在你手里有一个 a，试着用 Option.some 把它装进盒子。",

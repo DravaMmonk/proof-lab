@@ -61,8 +61,7 @@ function showTooltip(el){
   // The button keeps its accessible name without a second browser tooltip.
   button.removeAttribute('title')
   tipTarget=el
-  const showTask=el.dataset.mark&&(el.parentElement.childElementCount>1||!el.classList.contains('done'))
-  const detail=showTask?el.dataset.mark:button.dataset.objective
+  const detail=el.dataset.mark||button.dataset.objective
   if(el.dataset.typeTip)tooltip.innerHTML=slotFormula(el.dataset.typeTip)
   else tooltip.textContent=detail?name+' · '+detail:name
   tooltip.classList.toggle('type-tip',!!el.dataset.typeTip)

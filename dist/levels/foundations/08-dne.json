@@ -134,6 +134,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "双重否定消去",
       "intro": "上一关的两个分支都能推出 Q。这次要从 ¬¬P 推出 P。假设 P 时可以直接得到 P，假设 ¬P 时，想想「不可能的分支」里是怎么做的。",

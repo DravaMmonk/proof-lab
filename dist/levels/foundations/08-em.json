@@ -73,6 +73,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "排中律",
       "intro": "在一个数学体系里，直接接受、用作推理起点的命题叫作公理。有些经典逻辑体系把排中律当作公理。它说，对任意命题 P，P 和 ¬P 至少有一个成立。",

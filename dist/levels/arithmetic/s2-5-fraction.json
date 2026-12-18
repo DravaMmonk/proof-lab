@@ -107,6 +107,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "有理数与分数等价",
       "intro": "Rat.divInt a b 表示整数之比。分母非零时，两组分数表示是否等价可以通过交叉相乘判断。",

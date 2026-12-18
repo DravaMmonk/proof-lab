@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "P 表示一个命题，P → Q 也是一个命题。两者可以组成合取命题 P ∧ (P → Q)。",
       "objective": "证明给定的前提和规则共同蕴含结论。",

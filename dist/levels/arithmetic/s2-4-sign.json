@@ -69,6 +69,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "整数的构造",
       "intro": "Int.ofNat n 表示非负整数。Int.negSucc n 表示负的 n + 1，即 −(n+1)。零只有一种表示。",
@@ -180,6 +181,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "2",
       "introHeading": "整数的构造",
       "intro": "",

@@ -104,6 +104,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "definition",
       "taskId": "1",
       "introHeading": "数据构造器",
       "intro": "归纳类型由构造器规定可以出现哪些值。布尔类型只有两个构造器。命题的证明和布尔数据有不同的类型。",

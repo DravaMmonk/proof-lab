@@ -131,6 +131,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "存在量词的单调性",
       "intro": "已知存在满足 P 的对象，并且每个满足 P 的对象都满足 Q。怎样证明存在满足 Q 的对象？",

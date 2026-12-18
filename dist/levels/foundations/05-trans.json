@@ -17,6 +17,7 @@
   },
   "tasks": [
     {
+      "taskKind": "proof",
       "taskId": "1",
       "intro": "给定 x = y 和 y = z，可以把第一个等式中的 y 换成 z，得到 x = z。",
       "objective": "证明首尾两个对象相等。",

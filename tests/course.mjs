@@ -19,9 +19,22 @@ const icons=Object.values(parts).map(part=>partArt(part).split('<path').slice(1)
 assert(icons.every(icon=>icon&&!icon.includes('undefined')))
 assert.equal(new Set(icons).size,icons.length)
 
+const kinds=id=>lessons.find(l=>l.id===id).tasks.map(t=>t.taskKind)
+assert.deepEqual(kinds('01-04'),['construction','proof'])
+assert.deepEqual(kinds('02-nested'),['proof','definition'])
+assert.deepEqual(kinds('02-03'),['definition','construction'])
+assert.deepEqual(kinds('09-quot'),['proof','proof','definition'])
+assert.deepEqual(kinds('07-option'),['construction'])
+assert.deepEqual(kinds('s2-6-fix'),['definition','proof'])
+const missingKind=structuredClone(lessons[0].config)
+delete missingKind.tasks[0].taskKind
+assert.throws(()=>compile(missingKind),/题型无效/)
 let pages=0,cases=0
 for(const level of lessons)for(const lesson of level.tasks){
   assert(validate(lesson.start,lesson),lesson.id)
+  assert.equal(lesson.kindLabel,{construction:'构造',definition:'定义',proof:'证明'}[lesson.taskKind])
+  if(lesson.presentation.mode==='match')assert.equal(lesson.taskKind,'construction')
+  if(lesson.taskKind==='definition')assert.match(lesson.task,/定义/)
   for(const task of lesson.cases){
     assert.equal(infer(lesson.start,task).results.length,task.goals.length)
     cases++

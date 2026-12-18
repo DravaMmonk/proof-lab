@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "使用双重否定",
     "formula": "¬¬P → ¬P → ⊥",
-    "definition": "¬P 表示 P → ⊥。再否定一次，¬¬P 就表示 ¬P → ⊥。现在手里有 ¬¬P 和 ¬P，试试怎样把它们用在一起。 ¬¬P 接收 ¬P，输出 ⊥。下一关，试着自己构造这条规则。"
+    "definition": "¬P 表示 P → ⊥。再否定一次，¬¬P 就表示 ¬P → ⊥。现在手里有 ¬¬P 和 ¬P，试试怎样把它们用在一起。 ¬¬P 接收 ¬P，输出 ⊥。下一关，试着从 P 证明 ¬¬P。"
   },
   "tasks": [
     {
@@ -99,11 +99,12 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "使用双重否定",
       "intro": "¬P 表示 P → ⊥。再否定一次，¬¬P 就表示 ¬P → ⊥。现在手里有 ¬¬P 和 ¬P，试试怎样把它们用在一起。",
       "example": "¬¬P → ¬P → ⊥",
-      "outro": "¬¬P 接收 ¬P，输出 ⊥。下一关，试着自己构造这条规则。",
+      "outro": "¬¬P 接收 ¬P，输出 ⊥。下一关，试着从 P 证明 ¬¬P。",
       "introFigure": {
         "items": [
           {

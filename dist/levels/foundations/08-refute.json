@@ -175,6 +175,7 @@
         "layout": "auto",
         "trayClosed": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "经典反证",
       "intro": "已知假设 ¬P 会推出 Q，但手里又有 ¬Q。排中律的两个分支已经接好，试着在 ¬P 这一支导出矛盾。",

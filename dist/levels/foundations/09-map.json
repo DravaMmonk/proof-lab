@@ -86,6 +86,7 @@
         "layout": "auto",
         "showTerms": true
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "满射与双射",
       "intro": "每个输出都有原像的函数称为满射。兼具单射和满射的函数叫作双射。",

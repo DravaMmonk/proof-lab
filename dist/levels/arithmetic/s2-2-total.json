@@ -96,6 +96,7 @@
         "mode": "proof",
         "layout": "auto"
       },
+      "taskKind": "proof",
       "taskId": "1",
       "introHeading": "交换律的归纳证明",
       "intro": "Q.Step a 是上一关得到的归纳步骤，适用于任意第二个加数。Q.sumInd 表示对这个加数做自然数归纳。",
