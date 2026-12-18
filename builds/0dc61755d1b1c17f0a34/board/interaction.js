@@ -1,0 +1,323 @@
+import {icon} from '../assets/art.js'
+import {soundSettings,audible,cue} from '../assets/sound.js'
+import {$,all,clamp} from '../ui/dom.js'
+import {session} from '../course/session.js'
+import {workspace} from './workspace.js'
+import {header} from '../ui/map.js'
+import {positionTray,inspectPart,inspectTray} from '../ui/tray.js'
+import {maxZoom,boundY,position,boundX,applyView,zoom} from './layout.js'
+import {isIn,nodeOf,renderBoard,point,draw,refresh} from './render.js'
+import {beginPreview} from './drop-preview.js'
+import {history,pick,add,remove,move} from './board.js'
+import {submit} from './run.js'
+import {topDialog} from '../ui/dialogs.js'
+import {closeSlots} from '../ui/slots.js'
+import {action} from '../ui/actions.js'
+import {tooltipTarget,hideTooltip,showTooltip,showCardTypes} from '../ui/tooltip.js'
+
+const localXY=(x,y)=>{
+  const r=$('board').getBoundingClientRect()
+  return [(x-r.left-workspace.size.cx-workspace.camera.x)/workspace.camera.z,(y-r.top-workspace.size.cy-workspace.camera.y)/workspace.camera.z]
+}
+function near(x,y){
+  let best=workspace.phone?37:26,target
+  for(const el of all('.port',$('ports'))){
+    if(isIn(el.dataset.port)===isIn(workspace.port))continue
+    const r=el.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)
+    if(d<best){best=d;target=el.dataset.port}
+  }
+  return target
+}
+function previewWire(e){
+  if(workspace.phone||workspace.gesture||!workspace.port)return false
+  const k=e.target.closest('.port')?.dataset.port
+  if(k&&isIn(k)!==isIn(workspace.port))draw(point(k),k)
+  else draw(localXY(e.clientX,e.clientY))
+  return true
+}
+$('board').addEventListener('pointermove',previewWire)
+$('board').addEventListener('pointerleave',()=>{
+  if(!workspace.phone&&!workspace.gesture&&workspace.port)draw()
+})
+const points=new Map()
+function pinchState(){
+  const [[x,y],[u,v]]=points.values(),r=$('board').getBoundingClientRect()
+  return {distance:Math.max(1,Math.hypot(x-u,y-v)),cx:(x+u)/2-r.left-workspace.size.cx,cy:(y+v)/2-r.top-workspace.size.cy}
+}
+// Waiting for a hold never captures the pointer, so a normal drag or scroll can win.
+let hold
+function clearHold(){
+  clearTimeout(hold?.timer)
+  hold=null
+}
+const holdSelector='#board .node.is-part,[data-piece],[data-choice]'
+const partSelector='.node,[data-piece],[data-choice],#floating,#selection .choice,.part-detail,.part-copy code,h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,.wb-strip-head b,[role=heading]'
+for(const event of ['contextmenu','selectstart','dragstart']){
+  document.addEventListener(event,e=>{
+    const target=e.target.nodeType===Node.TEXT_NODE?e.target.parentElement:e.target
+    if(target?.closest?.(partSelector)||event==='contextmenu'&&tooltipTarget(target))e.preventDefault()
+  },true)
+}
+function openHeld(el){
+  if(el.matches('#board .node.is-part')){
+    workspace.sel=el.dataset.id
+    workspace.port=null
+    action('inspect',el)
+    return
+  }
+  const picker=el.closest('.picker')
+  if(picker)inspectPart(picker,el.dataset.choice)
+  else inspectTray(el.dataset.piece)
+}
+document.addEventListener('pointerdown',e=>{
+  clearHold()
+  hideTooltip()
+  if(!e.target.closest('.board-corner'))closeSlots()
+  if(!e.isPrimary||e.button!==0||points.size)return
+  const jack=e.target.closest('.port')
+  const card=workspace.phone&&(e.target.closest('#pieces .node')||
+    (jack?.dataset.port&&$('node-'+nodeOf(jack.dataset.port))))
+  if(card&&!card.querySelector('[data-type-tip]'))return
+  const tip=!card&&e.pointerType!=='mouse'&&tooltipTarget(e.target)
+  const el=card||tip||(!jack&&e.target.closest(holdSelector))
+  if(!el)return
+  hold={pointer:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+    clearHold()
+    if(!el.isConnected||workspace.gesture?.moved||(topDialog()&&topDialog()!==el.closest('dialog')))return
+    if(!tip)stopDrag()
+    workspace.ignoreClick=Infinity
+    if(card){showCardTypes(card);return}
+    if(tip){showTooltip(el);return}
+    openHeld(el)
+  },460)}
+},true)
+document.addEventListener('pointermove',e=>{
+  if(hold&&hold.pointer===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>=6)clearHold()
+},true)
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,clearHold,true)
+document.addEventListener('keydown',e=>{
+  const el=e.target.closest('.port')?null:e.target.closest(holdSelector)
+  if(el&&e.shiftKey&&e.key==='Enter'){
+    e.stopImmediatePropagation()
+    e.preventDefault()
+    if(!e.repeat)openHeld(el)
+  }
+})
+
+const canDrop=over=>!over?.closest('#shelf')&&over?.closest(workspace.phone?'.stage-pane, #mission':'.stage-pane')
+function stopDrag(){
+  clearHold()
+  if(workspace.gesture?.type==='tray'){
+    $('shelf').classList.remove('dragging')
+    positionTray(workspace.gesture.previous)
+  }else if(workspace.gesture?.moved){
+    workspace.ignoreClick=performance.now()+300
+    if(workspace.gesture.type==='wire')workspace.port=null
+    if(!$('screen-notice').open)renderBoard()
+  }
+  workspace.gesture=null;points.clear();$('shelf').classList.remove('drop');$('floating')?.remove()
+}
+document.addEventListener('pointerdown',e=>{
+  workspace.ignoreClick=0
+  if(topDialog()||e.button>0)return
+  const t=e.target,card=t.closest('.node'),jack=t.closest('.port'),tray=t.closest('[data-piece]'),inside=t.closest('#board')
+  if(workspace.gesture?.type==='tray')return
+  const handle=t.closest('.tray-handle')
+  if(handle){
+    if(points.size)return
+    const shelf=$('shelf')
+    handle.setPointerCapture(e.pointerId)
+    points.set(e.pointerId,[e.clientX,e.clientY])
+    workspace.gesture={type:'tray',pointer:e.pointerId,x:e.clientX,y:e.clientY,previous:workspace.trayPosition,
+      left:shelf.offsetLeft,top:shelf.offsetTop,target:handle}
+    return
+  }
+  const type=jack?'wire':tray?'add':card?'move':inside&&!t.closest('button')?'pan':null
+  if(!type)return
+  const x=e.clientX,y=e.clientY
+  points.set(e.pointerId,[x,y])
+  if(points.size===2){
+    $('floating')?.remove()
+    $('shelf').classList.remove('drop')
+    workspace.gesture={type:'pinch',z:workspace.camera.z,...pinchState(),camera:{...workspace.camera},moved:true};workspace.port=null;renderBoard();return
+  }
+  if(points.size>2)return
+  const id=card?.dataset.id
+  workspace.gesture={type,x,y,id,camera:{...workspace.camera},loc:id?[parseFloat(card.style.left),parseFloat(card.style.top)]:null,jack:jack?.dataset.port,
+    kind:tray?.dataset.piece,pointer:e.pointerId,target:t.closest('button,.node')||t}
+})
+document.addEventListener('pointermove',e=>{
+  if(!workspace.gesture||!points.has(e.pointerId))return
+  const g=workspace.gesture,x=e.clientX,y=e.clientY,dx=x-g.x,dy=y-g.y
+  points.set(e.pointerId,[x,y])
+  if(g.type==='pinch'){
+    if(points.size===2){
+      const p=pinchState(),z=clamp(g.z*p.distance/g.distance,workspace.minZoom,maxZoom())
+      workspace.camera={x:p.cx+(g.camera.x-g.cx)*z/g.z,y:p.cy+(g.camera.y-g.cy)*z/g.z,z}
+      applyView()
+    }
+    return
+  }
+  if(g.pointer!==e.pointerId||(!g.moved&&Math.hypot(dx,dy)<6))return
+  if(g.type==='tray'){
+    g.moved=true
+    $('shelf').classList.add('dragging')
+    positionTray({x:g.left+dx,y:g.top+dy})
+    return
+  }
+  if(!g.moved){
+    g.moved=true
+    try{g.target.setPointerCapture(e.pointerId)}catch{}
+    if(g.type==='move'||g.type==='add')g.preview=beginPreview(g.id,g.kind)
+    if(g.type==='wire'){workspace.port=g.jack;workspace.sel=null;refresh()}
+  }
+  if(g.type==='pan'){
+    workspace.camera.x=g.camera.x+dx;workspace.camera.y=g.camera.y+dy;applyView()
+  }else if(g.type==='move'){
+    const n=$('node-'+g.id)
+    const u=boundX(g.loc[0]+dx/workspace.camera.z,n.offsetWidth),v=boundY(g.loc[1]+dy/workspace.camera.z,n.offsetHeight)
+    n.style.left=u+'px';n.style.top=v+'px'
+    n.classList.add('moving')
+    const over=document.elementFromPoint(x,y)
+    const deleting=g.id.startsWith('p')&&!!over?.closest('#shelf')
+    $('shelf').classList.toggle('drop',deleting)
+    g.preview(!deleting&&(workspace.phone||!over?.closest('#sidebar'))?[u,v]:null)
+  }else if(g.type==='add'){
+    g.preview(canDrop(document.elementFromPoint(x,y))?localXY(x,y):null,[x,y])
+  }else if(g.type==='wire'){
+    const k=near(x,y)
+    draw(k?point(k):localXY(x,y),k)
+  }
+})
+document.addEventListener('pointerup',e=>{
+  const g=workspace.gesture
+  if(!g||!points.has(e.pointerId))return
+  if(g.type==='pinch'){stopDrag();return}
+  if(g.type==='add')g.preview?.(null)
+  points.delete(e.pointerId);workspace.gesture=null
+  if(!g.moved)return
+  workspace.ignoreClick=performance.now()+300
+  if(g.type==='tray'){
+    $('shelf').classList.remove('dragging')
+    positionTray({x:g.left+e.clientX-g.x,y:g.top+e.clientY-g.y})
+    return
+  }
+  const x=e.clientX,y=e.clientY,over=document.elementFromPoint(x,y)
+  $('floating')?.remove();$('shelf').classList.remove('drop')
+  if(g.type==='move'){
+    if(!workspace.phone&&over?.closest('#sidebar'))return renderBoard()
+    if(g.id.startsWith('p')&&over?.closest('#shelf'))return remove(g.id)
+    move(g.id,g.loc[0]+(x-g.x)/workspace.camera.z,g.loc[1]+(y-g.y)/workspace.camera.z)
+  }else if(g.type==='wire'){
+    const k=near(x,y)
+    if(k)pick(k)
+    else{workspace.port=null;refresh()}
+  }else if(g.type==='add'&&canDrop(over))add(g.kind,localXY(x,y))
+})
+document.addEventListener('pointercancel',stopDrag)
+window.addEventListener('blur',stopDrag)
+$('shelf').addEventListener('dblclick',e=>{
+  if(e.target.closest('.tray-handle'))positionTray(null)
+})
+document.addEventListener('click',e=>{
+  if($('screen-notice').open||performance.now()<workspace.ignoreClick&&e.detail)return
+  const t=e.target,el=t.closest('[data-do]'),jack=t.closest('.port'),card=t.closest('.node')
+  if(el){action(el.dataset.do,el);return}
+  if(topDialog())return
+  if(jack){
+    pick(jack.dataset.port)
+    if(e.detail&&workspace.port&&isIn(jack.dataset.port))previewWire(e)
+    return
+  }
+  if(workspace.moveTarget&&workspace.sel===workspace.moveTarget&&t.closest('#board')){
+    move(workspace.sel,...localXY(e.clientX,e.clientY))
+    return
+  }
+  if(card){
+    const id=card.dataset.id
+    if(!id.startsWith('p')){pick(id+(id[0]==='t'?'.0':''));return}
+    if(workspace.sel===id)return
+    workspace.port=null;workspace.sel=id;refresh()
+  }else if(t.closest('#board')){workspace.port=workspace.sel=null;refresh()}
+})
+$('board').addEventListener('wheel',e=>{
+  e.preventDefault()
+  const r=$('board').getBoundingClientRect()
+  if(workspace.phone&&!e.ctrlKey){workspace.camera.y-=e.deltaY;applyView();return}
+  zoom(Math.exp(-clamp(e.deltaY,-180,180)*.0016),e.clientX-r.left-workspace.size.cx,e.clientY-r.top-workspace.size.cy)
+},{passive:false})
+$('board').addEventListener('pointerover',e=>{if(!workspace.gesture&&e.target.classList.contains('port')&&!previewWire(e))draw(null,e.target.dataset.port)})
+$('board').addEventListener('pointerout',e=>{if(!workspace.gesture&&e.target.classList.contains('port'))draw()})
+$('board').addEventListener('focusin',e=>{if(e.target.dataset.port)draw(null,e.target.dataset.port)})
+$('board').addEventListener('focusout',e=>{
+  // A board rebuild removes the focused socket before mounting its replacement.
+  if(e.target.dataset.port)queueMicrotask(()=>{if(e.target.isConnected&&!workspace.gesture)draw()})
+})
+document.addEventListener('input',e=>{
+  if(e.target.id==='volume')soundSettings.set({volume:+e.target.value,muted:false})
+})
+document.addEventListener('change',async e=>{
+  if(e.target.id==='upload'){
+    const f=e.target.files[0]
+    if(!f)return
+    if(f.size>80000)return topDialog().querySelector('.form-error').textContent='文件过大。'
+    const value=await f.text()
+    if($('transfer'))$('transfer').value=value
+  }
+  if(e.target.id==='volume')cue('connect')
+})
+document.addEventListener('keydown',e=>{
+  if(topDialog()){
+    if(e.target.id==='name'&&e.key==='Enter')topDialog().querySelector('.is-primary').click()
+    return
+  }
+  const menu=$('slot-menu')
+  if(menu&&!menu.hidden){
+    if(e.key==='Escape'){e.preventDefault();closeSlots(true)}
+    if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+      e.preventDefault()
+      const items=all('button',menu),i=items.indexOf(e.target)
+      const index=e.key==='Home'?0:e.key==='End'?items.length-1:e.key==='ArrowUp'?(i<=0?items.length-1:i-1):(i+1)%items.length
+      items[index].focus()
+    }
+    return
+  }
+  const mod=e.ctrlKey||e.metaKey
+  if(e.key==='Escape'){stopDrag();workspace.port=workspace.sel=null;refresh();return}
+  if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();history(!e.shiftKey);return}
+  if(mod&&e.key==='Enter'){e.preventDefault();submit();return}
+  if(workspace.sel&&['Backspace','Delete'].includes(e.key)){e.preventDefault();remove(workspace.sel);return}
+  const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]},id=e.target.dataset.id
+  if(e.target.closest('.tray-handle')&&(moves[e.key]||e.key==='Home')){
+    e.preventDefault()
+    const tray=$('shelf'),delta=moves[e.key],step=e.shiftKey?40:12
+    positionTray(delta?{x:tray.offsetLeft+delta[0]*step,y:tray.offsetTop+delta[1]*step}:null)
+    return
+  }
+  if(e.target.closest('.play-stops')&&moves[e.key]){
+    const buttons=all('.play-stops button')
+    buttons[clamp(buttons.indexOf(e.target)+moves[e.key].reduce((a,b)=>a+b),0,buttons.length-1)].focus()
+  }
+  if(id){
+    if(['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
+    else if(moves[e.key]){
+      e.preventDefault()
+      const xy=position(id).map((v,i)=>v+moves[e.key][i]*(e.shiftKey?30:10))
+      move(id,...xy)
+      $('node-'+id).focus({preventScroll:true})
+    }
+  }
+})
+soundSettings.subscribe(()=>{
+  if(session.lesson)header()
+  if($('vol')){
+    const s=soundSettings.read()
+    $('vol').textContent=s.volume+'%'
+    $('volume').value=s.volume
+    topDialog()?.querySelector('.volume-btn')?.replaceChildren()
+    const b=document.querySelector('.volume-btn')
+    if(b)b.innerHTML=icon(audible(s)?'sound':'mute')
+  }
+})
+
+export {stopDrag}

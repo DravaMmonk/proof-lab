@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "ae6e0965bd0bb989c186ce06883dffd16dc037b05e4a17adaf6d26c3f5723554",
-  "sourceSHA256": "e55619d3bbb5758e09d4dc84833b8f2f955d1032913a3cba5e622a10a9cd6286",
-  "referencesSHA256": "ccb2ed1b8cfdd527a57193da560240bb2fe2bb00c142cf84d32ebbb8378be7b3",
-  "levels": 126,
-  "tasks": 160,
-  "cases": 251,
+  "inputsSHA256": "0a905dc01c53db3339ca03bc7c3d3525759e9e4371037726a8cfddb080b1cbfb",
+  "sourceSHA256": "23514990ee090fc2283ded1c60a1d400c006f67e5971cb4d6add2cb5bf1c8ef9",
+  "referencesSHA256": "bdb43596fc0758475b2fbf1b9eaef0a8ad84cac753329c39cc9ebf0fb7de4a8b",
+  "levels": 121,
+  "tasks": 167,
+  "cases": 274,
   "subgoals": 0,
-  "declarations": 296,
+  "declarations": 371,
   "rows": [
     {
       "level": "01-01",
@@ -98,25 +98,25 @@
       ]
     },
     {
-      "level": "01-numbers",
-      "task": "1",
+      "level": "01-letters",
+      "task": "2",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_01_numbers_1_0_0",
-        "q_01_numbers_1_0_1",
-        "q_01_numbers_1_0_2"
+        "q_01_letters_2_0_0",
+        "q_01_letters_2_0_1",
+        "q_01_letters_2_0_2"
       ]
     },
     {
-      "level": "01-numbers",
-      "task": "1",
+      "level": "01-letters",
+      "task": "2",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_01_numbers_1_1_0",
-        "q_01_numbers_1_1_1",
-        "q_01_numbers_1_1_2"
+        "q_01_letters_2_1_0",
+        "q_01_letters_2_1_1",
+        "q_01_letters_2_1_2"
       ]
     },
     {
@@ -125,7 +125,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_01_04_1_0_0"
+        "q_01_04_1_0_0",
+        "q_01_04_1_0_0_law1"
       ]
     },
     {
@@ -134,25 +135,37 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_01_04_1_1_0"
+        "q_01_04_1_1_0",
+        "q_01_04_1_1_0_law1"
       ]
     },
     {
-      "level": "02-04",
+      "level": "01-04",
       "task": "1",
+      "case": 3,
+      "kind": "proof",
+      "checks": [
+        "q_01_04_1_2_0",
+        "q_01_04_1_2_0_law0",
+        "q_01_04_1_2_0_law1"
+      ]
+    },
+    {
+      "level": "01-04",
+      "task": "2",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_04_1_0_0"
+        "q_01_04_2_0_0"
       ]
     },
     {
-      "level": "02-04",
-      "task": "1",
+      "level": "01-04",
+      "task": "2",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_04_1_1_0"
+        "q_01_04_2_1_0"
       ]
     },
     {
@@ -161,7 +174,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_01_05_1_0_0"
+        "q_01_05_1_0_0",
+        "q_01_05_1_0_0_law1"
       ]
     },
     {
@@ -170,27 +184,57 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_01_05_1_1_0"
+        "q_01_05_1_1_0",
+        "q_01_05_1_1_0_law1"
       ]
     },
     {
-      "level": "01-06",
+      "level": "01-05",
       "task": "1",
+      "case": 3,
+      "kind": "proof",
+      "checks": [
+        "q_01_05_1_2_0",
+        "q_01_05_1_2_0_law0",
+        "q_01_05_1_2_0_law1"
+      ]
+    },
+    {
+      "level": "01-05",
+      "task": "2",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_01_06_1_0_0",
-        "q_01_06_1_0_1"
+        "q_01_05_2_0_0",
+        "q_01_05_2_0_0_law1",
+        "q_01_05_2_0_1",
+        "q_01_05_2_0_1_law1"
       ]
     },
     {
-      "level": "01-06",
-      "task": "1",
+      "level": "01-05",
+      "task": "2",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_01_06_1_1_0",
-        "q_01_06_1_1_1"
+        "q_01_05_2_1_0",
+        "q_01_05_2_1_0_law1",
+        "q_01_05_2_1_1",
+        "q_01_05_2_1_1_law1"
+      ]
+    },
+    {
+      "level": "01-05",
+      "task": "2",
+      "case": 3,
+      "kind": "proof",
+      "checks": [
+        "q_01_05_2_2_0",
+        "q_01_05_2_2_0_law0",
+        "q_01_05_2_2_0_law1",
+        "q_01_05_2_2_1",
+        "q_01_05_2_2_1_law0",
+        "q_01_05_2_2_1_law1"
       ]
     },
     {
@@ -217,7 +261,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_01_1_0_0"
+        "q_02_01_1_0_0",
+        "q_02_01_1_0_0_law1"
       ]
     },
     {
@@ -226,25 +271,28 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_01_1_1_0"
+        "q_02_01_1_1_0",
+        "q_02_01_1_1_0_law1"
       ]
     },
     {
-      "level": "02-02",
-      "task": "1",
+      "level": "02-01",
+      "task": "2",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_02_1_0_0"
+        "q_02_01_2_0_0",
+        "q_02_01_2_0_0_law1"
       ]
     },
     {
-      "level": "02-02",
-      "task": "1",
+      "level": "02-01",
+      "task": "2",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_02_1_1_0"
+        "q_02_01_2_1_0",
+        "q_02_01_2_1_0_law1"
       ]
     },
     {
@@ -266,21 +314,23 @@
       ]
     },
     {
-      "level": "02-fixed-id",
-      "task": "1",
+      "level": "02-nested",
+      "task": "2",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_fixed_id_1_0_0"
+        "q_02_nested_2_0_0",
+        "q_02_nested_2_0_0_law1"
       ]
     },
     {
-      "level": "02-fixed-id",
-      "task": "1",
+      "level": "02-nested",
+      "task": "2",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_fixed_id_1_1_0"
+        "q_02_nested_2_1_0",
+        "q_02_nested_2_1_0_law1"
       ]
     },
     {
@@ -289,7 +339,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_pass_id_1_0_0"
+        "q_02_pass_id_1_0_0",
+        "q_02_pass_id_1_0_0_law1"
       ]
     },
     {
@@ -298,25 +349,50 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_pass_id_1_1_0"
+        "q_02_pass_id_1_1_0",
+        "q_02_pass_id_1_1_0_law1"
       ]
     },
     {
-      "level": "02-pass-constant",
+      "level": "02-pass-id",
       "task": "1",
+      "case": 3,
+      "kind": "proof",
+      "checks": [
+        "q_02_pass_id_1_2_0",
+        "q_02_pass_id_1_2_0_law0",
+        "q_02_pass_id_1_2_0_law1"
+      ]
+    },
+    {
+      "level": "02-pass-id",
+      "task": "2",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_pass_constant_1_0_0"
+        "q_02_pass_id_2_0_0",
+        "q_02_pass_id_2_0_0_law1"
       ]
     },
     {
-      "level": "02-pass-constant",
-      "task": "1",
+      "level": "02-pass-id",
+      "task": "2",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_pass_constant_1_1_0"
+        "q_02_pass_id_2_1_0",
+        "q_02_pass_id_2_1_0_law1"
+      ]
+    },
+    {
+      "level": "02-pass-id",
+      "task": "2",
+      "case": 3,
+      "kind": "proof",
+      "checks": [
+        "q_02_pass_id_2_2_0",
+        "q_02_pass_id_2_2_0_law0",
+        "q_02_pass_id_2_2_0_law1"
       ]
     },
     {
@@ -325,7 +401,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_fixed_1_0_0"
+        "q_02_fixed_1_0_0",
+        "q_02_fixed_1_0_0_law1"
       ]
     },
     {
@@ -334,7 +411,8 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_fixed_1_1_0"
+        "q_02_fixed_1_1_0",
+        "q_02_fixed_1_1_0_law1"
       ]
     },
     {
@@ -361,7 +439,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_03_1_0_0"
+        "q_02_03_1_0_0",
+        "q_02_03_1_0_0_law1"
       ]
     },
     {
@@ -370,25 +449,39 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_03_1_1_0"
+        "q_02_03_1_1_0",
+        "q_02_03_1_1_0_law1"
       ]
     },
     {
-      "level": "02-pass-chain",
-      "task": "1",
+      "level": "02-03",
+      "task": "2",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_pass_chain_1_0_0"
+        "q_02_03_2_0_0",
+        "q_02_03_2_0_0_law1"
       ]
     },
     {
-      "level": "02-pass-chain",
-      "task": "1",
+      "level": "02-03",
+      "task": "2",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_pass_chain_1_1_0"
+        "q_02_03_2_1_0",
+        "q_02_03_2_1_0_law1"
+      ]
+    },
+    {
+      "level": "02-03",
+      "task": "2",
+      "case": 3,
+      "kind": "proof",
+      "checks": [
+        "q_02_03_2_2_0",
+        "q_02_03_2_2_0_law0",
+        "q_02_03_2_2_0_law1"
       ]
     },
     {
@@ -397,7 +490,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_two_modes_1_0_0"
+        "q_02_two_modes_1_0_0",
+        "q_02_two_modes_1_0_0_law1"
       ]
     },
     {
@@ -406,7 +500,19 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_two_modes_1_1_0"
+        "q_02_two_modes_1_1_0",
+        "q_02_two_modes_1_1_0_law1"
+      ]
+    },
+    {
+      "level": "02-two-modes",
+      "task": "1",
+      "case": 3,
+      "kind": "proof",
+      "checks": [
+        "q_02_two_modes_1_2_0",
+        "q_02_two_modes_1_2_0_law0",
+        "q_02_two_modes_1_2_0_law1"
       ]
     },
     {
@@ -592,21 +698,21 @@
       ]
     },
     {
-      "level": "03-05",
-      "task": "1",
+      "level": "03-04",
+      "task": "3",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_03_05_1_0_0"
+        "q_03_04_3_0_0"
       ]
     },
     {
-      "level": "03-05",
-      "task": "1",
+      "level": "03-04",
+      "task": "3",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_03_05_1_1_0"
+        "q_03_04_3_1_0"
       ]
     },
     {
@@ -925,6 +1031,24 @@
       ]
     },
     {
+      "level": "04-03",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_04_03_2_0_0"
+      ]
+    },
+    {
+      "level": "04-03",
+      "task": "2",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_04_03_2_1_0"
+      ]
+    },
+    {
       "level": "04-06",
       "task": "1",
       "case": 1,
@@ -958,24 +1082,6 @@
       "kind": "proof",
       "checks": [
         "q_04_open_1_1_0"
-      ]
-    },
-    {
-      "level": "04-order",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_04_order_1_0_0"
-      ]
-    },
-    {
-      "level": "04-order",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_04_order_1_1_0"
       ]
     },
     {
@@ -1100,24 +1206,6 @@
       ]
     },
     {
-      "level": "04-04",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_04_04_1_0_0"
-      ]
-    },
-    {
-      "level": "04-04",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_04_04_1_1_0"
-      ]
-    },
-    {
       "level": "05-trans",
       "task": "1",
       "case": 1,
@@ -1136,21 +1224,39 @@
       ]
     },
     {
-      "level": "04-05",
+      "level": "04-04",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_04_05_1_0_0"
+        "q_04_04_1_0_0"
       ]
     },
     {
-      "level": "04-05",
+      "level": "04-04",
       "task": "1",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_04_05_1_1_0"
+        "q_04_04_1_1_0"
+      ]
+    },
+    {
+      "level": "04-04",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_04_04_2_0_0"
+      ]
+    },
+    {
+      "level": "04-04",
+      "task": "2",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_04_04_2_1_0"
       ]
     },
     {
@@ -1298,6 +1404,78 @@
       ]
     },
     {
+      "level": "08-conflict",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_conflict_1_0_0"
+      ]
+    },
+    {
+      "level": "08-conflict",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_conflict_1_1_0"
+      ]
+    },
+    {
+      "level": "08-intro",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_intro_1_0_0"
+      ]
+    },
+    {
+      "level": "08-intro",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_intro_1_1_0"
+      ]
+    },
+    {
+      "level": "08-branch",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_branch_1_0_0"
+      ]
+    },
+    {
+      "level": "08-branch",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_branch_1_1_0"
+      ]
+    },
+    {
+      "level": "08-cases",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_cases_1_0_0"
+      ]
+    },
+    {
+      "level": "08-cases",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_cases_1_1_0"
+      ]
+    },
+    {
       "level": "08-dne",
       "task": "1",
       "case": 1,
@@ -1331,6 +1509,24 @@
       "kind": "proof",
       "checks": [
         "q_08_refute_1_1_0"
+      ]
+    },
+    {
+      "level": "08-deny",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_deny_1_0_0"
+      ]
+    },
+    {
+      "level": "08-deny",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_deny_1_1_0"
       ]
     },
     {
@@ -1555,7 +1751,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_09_quot_2_0_0"
+        "q_09_quot_2_0_0",
+        "q_09_quot_2_0_0_law1"
       ]
     },
     {
@@ -1564,7 +1761,8 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_09_quot_2_1_0"
+        "q_09_quot_2_1_0",
+        "q_09_quot_2_1_0_law1"
       ]
     },
     {
@@ -1609,7 +1807,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_07_option_1_0_0"
+        "q_07_option_1_0_0",
+        "q_07_option_1_0_0_law1"
       ]
     },
     {
@@ -1618,7 +1817,67 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_07_option_1_1_0"
+        "q_07_option_1_1_0",
+        "q_07_option_1_1_0_law1"
+      ]
+    },
+    {
+      "level": "07-option",
+      "task": "1",
+      "case": 3,
+      "kind": "proof",
+      "checks": [
+        "q_07_option_1_2_0",
+        "q_07_option_1_2_0_law1"
+      ]
+    },
+    {
+      "level": "07-option",
+      "task": "1",
+      "case": 4,
+      "kind": "proof",
+      "checks": [
+        "q_07_option_1_3_0",
+        "q_07_option_1_3_0_law1"
+      ]
+    },
+    {
+      "level": "07-option",
+      "task": "1",
+      "case": 5,
+      "kind": "proof",
+      "checks": [
+        "q_07_option_1_4_0",
+        "q_07_option_1_4_0_law1"
+      ]
+    },
+    {
+      "level": "07-option",
+      "task": "1",
+      "case": 6,
+      "kind": "proof",
+      "checks": [
+        "q_07_option_1_5_0",
+        "q_07_option_1_5_0_law1"
+      ]
+    },
+    {
+      "level": "07-option",
+      "task": "wrap",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_07_option_wrap_0_0",
+        "q_07_option_wrap_0_0_law1"
+      ]
+    },
+    {
+      "level": "07-option",
+      "task": "nonempty",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_07_option_nonempty_0_0"
       ]
     },
     {
@@ -2339,46 +2598,96 @@
     "q_01_letters_1_1_0": [],
     "q_01_letters_1_1_1": [],
     "q_01_letters_1_1_2": [],
-    "q_01_numbers_1_0_0": [],
-    "q_01_numbers_1_0_1": [],
-    "q_01_numbers_1_0_2": [],
-    "q_01_numbers_1_1_0": [],
-    "q_01_numbers_1_1_1": [],
-    "q_01_numbers_1_1_2": [],
+    "q_01_letters_2_0_0": [],
+    "q_01_letters_2_0_1": [],
+    "q_01_letters_2_0_2": [],
+    "q_01_letters_2_1_0": [],
+    "q_01_letters_2_1_1": [],
+    "q_01_letters_2_1_2": [],
     "q_01_04_1_0_0": [],
+    "q_01_04_1_0_0_law1": [],
     "q_01_04_1_1_0": [],
-    "q_02_04_1_0_0": [],
-    "q_02_04_1_1_0": [],
+    "q_01_04_1_1_0_law1": [],
+    "q_01_04_1_2_0": [],
+    "q_01_04_1_2_0_law0": [],
+    "q_01_04_1_2_0_law1": [],
+    "q_01_04_2_0_0": [],
+    "q_01_04_2_1_0": [],
     "q_01_05_1_0_0": [],
+    "q_01_05_1_0_0_law1": [],
     "q_01_05_1_1_0": [],
-    "q_01_06_1_0_0": [],
-    "q_01_06_1_0_1": [],
-    "q_01_06_1_1_0": [],
-    "q_01_06_1_1_1": [],
+    "q_01_05_1_1_0_law1": [],
+    "q_01_05_1_2_0": [],
+    "q_01_05_1_2_0_law0": [],
+    "q_01_05_1_2_0_law1": [],
+    "q_01_05_2_0_0": [],
+    "q_01_05_2_0_0_law1": [],
+    "q_01_05_2_0_1": [],
+    "q_01_05_2_0_1_law1": [],
+    "q_01_05_2_1_0": [],
+    "q_01_05_2_1_0_law1": [],
+    "q_01_05_2_1_1": [],
+    "q_01_05_2_1_1_law1": [],
+    "q_01_05_2_2_0": [],
+    "q_01_05_2_2_0_law0": [],
+    "q_01_05_2_2_0_law1": [],
+    "q_01_05_2_2_1": [],
+    "q_01_05_2_2_1_law0": [],
+    "q_01_05_2_2_1_law1": [],
     "q_02_06_1_0_0": [],
     "q_02_06_1_1_0": [],
     "q_02_01_1_0_0": [],
+    "q_02_01_1_0_0_law1": [],
     "q_02_01_1_1_0": [],
-    "q_02_02_1_0_0": [],
-    "q_02_02_1_1_0": [],
+    "q_02_01_1_1_0_law1": [],
+    "q_02_01_2_0_0": [],
+    "q_02_01_2_0_0_law1": [],
+    "q_02_01_2_1_0": [],
+    "q_02_01_2_1_0_law1": [],
     "q_02_nested_1_0_0": [],
     "q_02_nested_1_1_0": [],
-    "q_02_fixed_id_1_0_0": [],
-    "q_02_fixed_id_1_1_0": [],
+    "q_02_nested_2_0_0": [],
+    "q_02_nested_2_0_0_law1": [],
+    "q_02_nested_2_1_0": [],
+    "q_02_nested_2_1_0_law1": [],
     "q_02_pass_id_1_0_0": [],
+    "q_02_pass_id_1_0_0_law1": [],
     "q_02_pass_id_1_1_0": [],
-    "q_02_pass_constant_1_0_0": [],
-    "q_02_pass_constant_1_1_0": [],
+    "q_02_pass_id_1_1_0_law1": [],
+    "q_02_pass_id_1_2_0": [],
+    "q_02_pass_id_1_2_0_law0": [],
+    "q_02_pass_id_1_2_0_law1": [],
+    "q_02_pass_id_2_0_0": [],
+    "q_02_pass_id_2_0_0_law1": [],
+    "q_02_pass_id_2_1_0": [],
+    "q_02_pass_id_2_1_0_law1": [],
+    "q_02_pass_id_2_2_0": [],
+    "q_02_pass_id_2_2_0_law0": [],
+    "q_02_pass_id_2_2_0_law1": [],
     "q_02_fixed_1_0_0": [],
+    "q_02_fixed_1_0_0_law1": [],
     "q_02_fixed_1_1_0": [],
+    "q_02_fixed_1_1_0_law1": [],
     "q_02_05_1_0_0": [],
     "q_02_05_1_1_0": [],
     "q_02_03_1_0_0": [],
+    "q_02_03_1_0_0_law1": [],
     "q_02_03_1_1_0": [],
-    "q_02_pass_chain_1_0_0": [],
-    "q_02_pass_chain_1_1_0": [],
+    "q_02_03_1_1_0_law1": [],
+    "q_02_03_2_0_0": [],
+    "q_02_03_2_0_0_law1": [],
+    "q_02_03_2_1_0": [],
+    "q_02_03_2_1_0_law1": [],
+    "q_02_03_2_2_0": [],
+    "q_02_03_2_2_0_law0": [],
+    "q_02_03_2_2_0_law1": [],
     "q_02_two_modes_1_0_0": [],
+    "q_02_two_modes_1_0_0_law1": [],
     "q_02_two_modes_1_1_0": [],
+    "q_02_two_modes_1_1_0_law1": [],
+    "q_02_two_modes_1_2_0": [],
+    "q_02_two_modes_1_2_0_law0": [],
+    "q_02_two_modes_1_2_0_law1": [],
     "q_03_01_1_0_0": [],
     "q_03_01_1_1_0": [],
     "q_03_elim_1_0_0": [],
@@ -2401,8 +2710,8 @@
     "q_03_04_1_1_0": [],
     "q_03_04_2_0_0": [],
     "q_03_04_2_1_0": [],
-    "q_03_05_1_0_0": [],
-    "q_03_05_1_1_0": [],
+    "q_03_04_3_0_0": [],
+    "q_03_04_3_1_0": [],
     "q_03_06_1_0_0": [],
     "q_03_06_1_1_0": [],
     "q_03_cases_1_0_0": [],
@@ -2438,12 +2747,12 @@
     "q_04_02_1_1_0": [],
     "q_04_03_1_0_0": [],
     "q_04_03_1_1_0": [],
+    "q_04_03_2_0_0": [],
+    "q_04_03_2_1_0": [],
     "q_04_06_1_0_0": [],
     "q_04_06_1_1_0": [],
     "q_04_open_1_0_0": [],
     "q_04_open_1_1_0": [],
-    "q_04_order_1_0_0": [],
-    "q_04_order_1_1_0": [],
     "q_04_none_1_0_0": [],
     "q_04_none_1_1_0": [],
     "q_04_none_2_0_0": [],
@@ -2461,12 +2770,12 @@
     "q_05_refl_1_1_2": [],
     "q_05_symm_1_0_0": [],
     "q_05_symm_1_1_0": [],
-    "q_04_04_1_0_0": [],
-    "q_04_04_1_1_0": [],
     "q_05_trans_1_0_0": [],
     "q_05_trans_1_1_0": [],
-    "q_04_05_1_0_0": [],
-    "q_04_05_1_1_0": [],
+    "q_04_04_1_0_0": [],
+    "q_04_04_1_1_0": [],
+    "q_04_04_2_0_0": [],
+    "q_04_04_2_1_0": [],
     "q_05_congr_1_0_0": [],
     "q_05_congr_1_1_0": [],
     "q_05_chain_1_0_0": [],
@@ -2491,6 +2800,22 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_08_conflict_1_0_0": [],
+    "q_08_conflict_1_1_0": [],
+    "q_08_intro_1_0_0": [],
+    "q_08_intro_1_1_0": [],
+    "q_08_branch_1_0_0": [],
+    "q_08_branch_1_1_0": [],
+    "q_08_cases_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_08_cases_1_1_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_08_dne_1_0_0": [
       "propext",
       "Classical.choice",
@@ -2511,6 +2836,8 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_08_deny_1_0_0": [],
+    "q_08_deny_1_1_0": [],
     "q_08_equivalence_1_0_0": [],
     "q_08_equivalence_1_1_0": [],
     "q_08_morgan_1_0_0": [
@@ -2544,13 +2871,28 @@
     "q_09_quot_1_0_0": [],
     "q_09_quot_1_1_0": [],
     "q_09_quot_2_0_0": [],
+    "q_09_quot_2_0_0_law1": [],
     "q_09_quot_2_1_0": [],
+    "q_09_quot_2_1_0_law1": [],
     "q_09_chain_1_0_0": [],
     "q_09_chain_1_1_0": [],
     "q_09_final_1_0_0": [],
     "q_09_final_1_1_0": [],
     "q_07_option_1_0_0": [],
+    "q_07_option_1_0_0_law1": [],
     "q_07_option_1_1_0": [],
+    "q_07_option_1_1_0_law1": [],
+    "q_07_option_1_2_0": [],
+    "q_07_option_1_2_0_law1": [],
+    "q_07_option_1_3_0": [],
+    "q_07_option_1_3_0_law1": [],
+    "q_07_option_1_4_0": [],
+    "q_07_option_1_4_0_law1": [],
+    "q_07_option_1_5_0": [],
+    "q_07_option_1_5_0_law1": [],
+    "q_07_option_wrap_0_0": [],
+    "q_07_option_wrap_0_0_law1": [],
+    "q_07_option_nonempty_0_0": [],
     "q_07_bool_1_0_0": [],
     "q_07_bool_1_0_0_law1": [],
     "q_07_bool_1_0_0_law2": [],
