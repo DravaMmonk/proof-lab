@@ -155,9 +155,16 @@ function unit(node){
   const reverse=session.lesson.features.named
   const name=labels.get(id)
   const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
-  const dual=workspace.wiring.expected.ports[id+'.0']?.suggestions?.length===2
   return tile(id,gateFace(kind,name,id,faces[id]),
-    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long'+(dual?' dual-preview':''))
+    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long')
+}
+function alternatives(items){
+  return items.map((item,i)=>'<span class="formula-choice">'+item+(i+1<items.length?' /':'')+'</span>').join(' ')
+}
+function choiceFormula(text,port){
+  if(!(port?.suggestions?.length>1))return portFormula(text)
+  const items=text.split(' / ')
+  return items.length===port.suggestions.length?alternatives(items.map(portFormula)):portFormula(text)
 }
 function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
   const d=component(kind,session.task)
@@ -170,15 +177,13 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
     const short=draft?portSymbols(kind)[j+1]:expanded?view.full(negationArrow(workspace.wiring.expected.ports[key].type)):faces[key]
     const text=s+' · '+short
     const branch=kind==='choose'?'<small>'+(j?'true':'false')+' 时</small>':''
-    return '<span class="premise">'+branch+'<b>'+portFormula(short)+'</b>'+portAt(j,text)+'</span>'
+    return '<span class="premise">'+branch+'<b>'+choiceFormula(short,!draft&&workspace.wiring.expected.ports[key])+'</b>'+portAt(j,text)+'</span>'
   }
-  preview=compact(preview)
-  const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
-  let content=portFormula(display)
+  let content=choiceFormula(preview,id&&!draft&&workspace.wiring.expected.values[id])
   if(id&&!draft&&kind==='subst'){
     const {expected,links}=workspace.wiring,connected=Object.values(links).includes(id)
     const rows=replacementRows(expected,id,connected,view.full)
-    if(rows.length)content=rows.map(row=>'<span class="rewrite-row">'+rewriteMarkup(row)+'</span>').join('')
+    if(rows.length)content=alternatives(rows.map(rewriteMarkup))
     else if(!connected&&expected.values[id].sites?.count>3)content='点「替换位置」查看全部结果'
   }
   const output='<span class="readout">'+content+'</span>'+portAt(0)
@@ -267,8 +272,7 @@ function mountPorts(expected,invalid){
       const status=stateLabels[state]||(port?.suggestions?'代换预览':'')
       const explanation=status?status+' · '+text:text
       const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
-      const rows=all('.rewrite-row',label)
-      const tip=rows.length?rows.map(row=>row.textContent).join(' / '):explanation
+      const tip=label.querySelector('u')?label.textContent:explanation
       label.dataset.typeTip=tip
       if(negation){
         button.dataset.negation='true'

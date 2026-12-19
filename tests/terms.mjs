@@ -338,6 +338,10 @@ for(const [id,step,i,expected] of [
 
 // The board renders the same canonical proof with mathematical notation.
 assert.equal(slotFormula('∀ x : Nat, P (Nat.succ x)'),'∀x ∈ ℕ, P(S(x))')
-assert.equal(slotFormula('Nat.pred (Nat.succ a) = f (g a)'),'pred(S(a)) = f(g(a))')
+assert.equal(slotFormula('Nat.pred (Nat.succ a) = f (g a)'),'P(S(a)) = f(g(a))')
 assert.equal(slotFormula('R x y → P x'),'R(x, y) → P(x)')
 assert.equal(slotFormula('Int → Rat'),'ℤ → ℚ')
+
+// Desktop outlines must cover every character in a mixed formula.
+assert.match(portRun('∀∃∄∧∨¬→↔↦⇒⇔⊢⊨⊥⊤≡≠≤≥∈∉ℕℤℚℝℂ𝔹'),/<svg /)
+assert.match(slotFormula('Nat.pred ○1 = b / Nat.pred a = ○1',true),/^P\(待定项 1\) = b \/ P\(a\) = 待定项 1$/)

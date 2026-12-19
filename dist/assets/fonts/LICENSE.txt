@@ -1,4 +1,4 @@
-QED Math 1.0 — modified from DejaVu Sans and DejaVu Sans Mono.
+QED Math 1.1 — modified from DejaVu Sans and DejaVu Sans Mono.
 Copyright: Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved.
  Bitstream Vera is a trademark of Bitstream, Inc.
  DejaVu changes are in public domain.

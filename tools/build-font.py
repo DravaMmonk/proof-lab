@@ -1,20 +1,22 @@
 """Rebuild with Python, fonttools[woff], and Debian fonts-dejavu-core."""
 from pathlib import Path
+from os import environ
 from port_glyphs import export_glyphs
-from math import hypot
+from math import hypot, sin, cos, pi
 from fontTools.fontBuilder import FontBuilder
 from fontTools.ttLib import TTFont
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
 
-base=Path('/usr/share/fonts/truetype/dejavu')
+share=Path(environ.get('DEJAVU_SHARE','/usr/share'))
+base=share/'fonts/truetype/dejavu'
 out=Path('dist/assets/fonts')
-notice=Path('/usr/share/doc/fonts-dejavu-core/copyright').read_text().split('Files: *\n')[1].split('Files: debian/')[0]
+notice=(share/'doc/fonts-dejavu-core/copyright').read_text().split('Files: *\n')[1].split('Files: debian/')[0]
 notice='\n'.join(line.rstrip() for line in notice.splitlines())+'\n'
-(out/'LICENSE.txt').write_text('QED Math 1.0 — modified from DejaVu Sans and DejaVu Sans Mono.\n'+notice)
+(out/'LICENSE.txt').write_text('QED Math 1.1 — modified from DejaVu Sans and DejaVu Sans Mono.\n'+notice)
 chars=''.join(chr(i) for i in range(32,127))+''.join(chr(i) for i in range(913,970) if i!=930)
-chars+='∶∼⁻⁺₋₊₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹ⁿₙᵢ′″∀∃∄∧∨¬→↔←↦⇒⇔⊢⊨⊥⊤⟨⟩≔∣∤∥≡≠≤≥≈±×÷−∓∗∘·⋅∈∉⊂⊃⊆⊇∅∪∩ℕℤℚℝℂ∑∏∫∞∂∇√∛∝≃≅…⋯⊕⊗⌊⌋⌈⌉'
+chars+='𝔹∶∼⁻⁺₋₊₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹ⁿₙᵢ′″∀∃∄∧∨¬→↔←↦⇒⇔⊢⊨⊥⊤⟨⟩≔∣∤∥≡≠≤≥≈±×÷−∓∗∘·⋅∈∉⊂⊃⊆⊇∅∪∩ℕℤℚℝℂ∑∏∫∞∂∇√∛∝≃≅…⋯⊕⊗⌊⌋⌈⌉'
 # Coordinates on a 1000 unit grid. Logic and arithmetic share the 320 axis.
 paths={
 '→':(764,[(88,320),(673,320)],[(468,523),(673,320),(468,117)]),
@@ -33,6 +35,33 @@ paths={
 '∀':(645,[(75,694),(322,46),(570,694)],[(177,419),(467,419)]),
 '∃':(563,[(85,690),(465,690),(465,48),(85,48)],[(122,366),(465,366)]),
 }
+def arc(x,y,rx,ry,start,end):
+    angles=[(start+(end-start)*i/12)*pi/180 for i in range(13)]
+    return [(x+rx*cos(a),y+ry*sin(a)) for a in angles]
+
+# Match the rounded terminals, cap height and axis of the original operators.
+paths.update({
+    '↦':(790,[(92,114),(92,526)],[(92,320),(697,320)],[(497,523),(697,320),(497,117)]),
+    '⇒':(834,[(86,411),(622,411)],[(86,229),(622,229)],[(507,559),(747,320),(507,81)]),
+    '⇔':(980,[(189,411),(791,411)],[(189,229),(791,229)],[(315,545),(90,320),(315,95)],[(665,545),(890,320),(665,95)]),
+    '⊨':(680,[(98,24),(98,616)],[(98,421),(585,421)],[(98,219),(585,219)]),
+    '∄':(625,*paths['∃'][1:],[(64,-3),(557,735)]),
+    '≠':(592,*paths['='][1:],[(159,32),(433,608)]),
+    '≡':(592,[(88,528),(504,528)],[(88,320),(504,320)],[(88,112),(504,112)]),
+    '∈':(637,[(547,574),(345,574)],arc(345,320,250,254,90,270),[(345,66),(547,66)],[(95,320),(525,320)]),
+    '<':(620,[(525,552),(89,320),(525,88)]),
+    '>':(620,[(95,552),(531,320),(95,88)]),
+    '≤':(620,[(525,632),(89,407),(525,182)],[(89,8),(525,8)]),
+    '≥':(620,[(95,632),(531,407),(95,182)],[(95,8),(531,8)]),
+    'ℕ':(736,[(91,44),(91,686),(458,44),(645,44),(645,686)],[(91,686),(278,686),(645,44)]),
+    'ℤ':(664,[(84,686),(585,686),(266,44)],[(398,686),(79,44),(580,44)]),
+    'ℚ':(758,arc(365,364,274,330,0,360),arc(365,364,134,330,90,270),[(405,218),(664,-66)]),
+    'ℝ':(736,[(93,44),(93,686),(407,686)],[(236,44),(236,686)],arc(407,497,185,189,90,-90),[(407,308),(93,308)],[(403,308),(633,44)]),
+    'ℂ':(692,arc(382,364,285,330,42,318),arc(382,364,142,330,90,270)),
+    '𝔹':(704,[(92,44),(92,686),(396,686)],[(236,44),(236,686)],arc(396,530,177,156,90,-90),[(92,374),(409,374)],arc(409,209,197,165,90,-90),[(409,44),(92,44)]),
+})
+paths['∉']=(637,*paths['∈'][1:],[(178,-30),(470,670)])
+
 def stroke(p,a,b,r):
     x,y=a;u,v=b
     h=hypot(u-x,v-y);dx=(u-x)*r/h;dy=(v-y)*r/h
@@ -51,8 +80,9 @@ for bold in [False,True]:
         pen=TTGlyphPen(None)
         if c in paths:
             w,*lines=paths[c]
+            radius=(43 if bold else 34) if c in 'ℕℤℚℝℂ𝔹' else (49 if bold else 39)
             for line in lines:
-                for a,b in zip(line,line[1:]):stroke(pen,a,b,49 if bold else 39)
+                for a,b in zip(line,line[1:]):stroke(pen,a,b,radius)
         else:
             mapping,g=fonts[int(c in 'Il0')]
             if c!='\0' and ord(c) not in mapping:continue
@@ -77,7 +107,7 @@ for bold in [False,True]:
     fb.setupGlyphOrder(list(glyphs));fb.setupCharacterMap(cmap);fb.setupGlyf(glyphs);fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=940,descent=-250)
     style='Bold' if bold else 'Medium'
-    fb.setupNameTable(dict(familyName='QED Math',styleName=style,fullName='QED Math '+style,uniqueFontIdentifier='QED Math 1.0 '+style,psName='QEDMath-'+style,version='Version 1.0',copyright=sources[0]['name'].getDebugName(0),licenseDescription=notice))
+    fb.setupNameTable(dict(familyName='QED Math',styleName=style,fullName='QED Math '+style,uniqueFontIdentifier='QED Math 1.1 '+style,psName='QEDMath-'+style,version='Version 1.1',copyright=sources[0]['name'].getDebugName(0),licenseDescription=notice))
     fb.setupOS2(sTypoAscender=940,sTypoDescender=-250,usWinAscent=1100,usWinDescent=340,usWeightClass=700 if bold else 500,sxHeight=547,sCapHeight=729,fsSelection=32 if bold else 0)
     fb.setupPost();fb.setupMaxp();fb.font['head'].macStyle=int(bold)
     fb.font.flavor='woff2'
