@@ -127,6 +127,7 @@ function showMap(){
   const d=dialog('地图',hero+kinds+key+series,'atlas',
     actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
   d.querySelector('h2').insertAdjacentHTML('afterend',textBtn('locate','定位当前 '+number(session.at),'flag','locate'))
+  locateLevel(d)
 }
 function locateLevel(d){
   const current=d.querySelector('[aria-current]')
