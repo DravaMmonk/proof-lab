@@ -1,3 +1,4 @@
+import {mathText} from '../board/math-text.js'
 import {icon} from '../assets/art.js'
 
 const $=id=>document.getElementById(id)
@@ -39,8 +40,11 @@ function application(token,plain){
   })
   return `<svg class="slot-symbol application" viewBox="0 0 ${24+spacing*(slots.length-1)} 24" role="img" aria-label="${label}">${circles.join('')}</svg>`
 }
+export function rewriteMarkup(row){
+  return row.map(({text,changed})=>changed?'<u>'+esc(text)+'</u>':esc(text)).join('')
+}
 export function slotFormula(value,plain=false){
-  return esc(value).replace(/[◎○]\d+(?: [◎○]\d+)+|([□◇○◎])(\d*)/gu,(token,shape,index)=>{
+  return esc(mathText(value)).replace(/[◎○]\d+(?: [◎○]\d+)+|([□◇○◎])(\d*)/gu,(token,shape,index)=>{
     if(!shape)return application(token,plain)
     return plain?'待定'+slotShapes[shape][0]+(index?' '+index:''):slotIcon(shape,index)
   })
@@ -48,7 +52,7 @@ export function slotFormula(value,plain=false){
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const btn=(action,label,glyph,cls='',attrs='',extra='')=>'<button type="button" data-do="'+action+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" class="'+cls+'" '+attrs+'>'+ (glyph?icon(glyph):'')+extra+'</button>'
 const textBtn=(act,label,glyph,cls='btn',attrs='')=>btn(act,label,glyph,cls,attrs,'<span>'+esc(label)+'</span>')
-const code=s=>'<code>'+esc(s)+'</code>'
+const code=s=>'<code>'+esc(mathText(s))+'</code>'
 let flashTimer
 function toast(t){
   clearTimeout(flashTimer)

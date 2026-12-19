@@ -1,3 +1,4 @@
+import {mathText} from '../board/math-text.js'
 import {casePicker} from './case-picker.js'
 import {taskMark} from './task-mark.js'
 import {notation,compact} from '../board/notation.js'
@@ -48,9 +49,9 @@ function mission(){
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     (workspace.casesOpen?casePicker(session.lesson,session.task,session.caseIndex):'<div id="case-panel" hidden></div>')+
     '<div class="brief-text">'+taskSwitcher()+
-    '<p class="objective">'+esc(full(session.lesson.task))+restriction()+'</p>'+
+    '<p class="objective">'+esc(mathText(full(session.lesson.task)))+restriction()+'</p>'+
     (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
-    (diagram?'<div class="judgment"><span><b>'+esc(diagram.term)+'</b><small>项</small></span><em>:</em><span><b>'+esc(displayType(diagram.type))+'</b><small>类型</small></span></div>':
+    (diagram?'<div class="judgment"><span><b>'+esc(mathText(diagram.term))+'</b><small>项</small></span><em>:</em><span><b>'+esc(mathText(displayType(diagram.type)))+'</b><small>类型</small></span></div>':
     '<div class="formula'+(short.join(' ').length>48?' long':'')+'"'+detail+'>'+short.map(code).join(' ')+'</div>')+
     '</div>'
   alignTools()
@@ -67,7 +68,7 @@ function introduction(){
     ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。拖动空白处平移，用双指或电脑滚轮缩放。紧凑视图下，双指捏合可缩回最小比例。'+(workspace.phone?'用底部按钮切换浮窗，再点一次收起。':'左侧栏显示任务和已解锁的类型检查。拖动底部托盘的顶部把手可以移动托盘，双击把手归位。')],
     ['scroll','查看前言',(workspace.phone?'点任务旁的卷轴':'点右上角的「前言」')+'重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
-    ...(session.lesson.known.includes('subst')?[['replace','等量代换','先给出等式和原证明。两种代换用 / 分隔，按同一侧接线即可。同一个项出现多次时，可以选中元件，点“替换位置”指定一处或多处。默认由接线推断。']]:[]),
+    ...(session.lesson.known.includes('subst')?[['replace','等量代换','先给出等式和原证明。两种代换用 / 分隔，按同一侧接线即可。输出中的下划线标出换入的项。接上目标即可确定结果，也可以点“替换位置”指定一处或多处。']]:[]),
     ...(session.lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会提示需要接入的内容。点选元件后，可在「详情」查看完整类型。']]:[]),
     ...(session.lesson.features.abstraction&&!session.lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。与抽象元件同色的卡片代表函数的输入。']]:[]),
     ...(session.lesson.features.scope?[['tray','局部作用域','抽象元件与它生成的局部变量使用同色实线框。依赖局部变量的元件用同色虚线框，同时依赖多个变量时，边框上的颜色交替出现。局部变量只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
@@ -84,7 +85,7 @@ function illustration(figure){
     const link=i?'<em>'+esc(figure.links[i-1])+'</em>':''
     return link+'<div>'+art+'<strong>'+slotFormula(label)+'</strong><small>'+esc(description)+'</small></div>'
   })
-  return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(displayType(figure.caption))+'</figcaption></figure>'
+  return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(mathText(displayType(figure.caption)))+'</figcaption></figure>'
 }
 function gradingNote(lesson){
   if(lesson.taskKind==='construction')return '点底部「案例」可切换输入，接线保持不变。提交时，同一套接线要通过全部 '+lesson.cases.length+' 组输入。'
@@ -110,7 +111,7 @@ function preface(){
     const page=pages[index]
     if(page){
       const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
-      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+slotFormula(displayType(page.formula).replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+slotFormula(page.caption)+'</figcaption></figure><p>'+esc(page.body)+'</p>'
+      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+slotFormula(displayType(page.formula).replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+slotFormula(page.caption)+'</figcaption></figure><p>'+esc(mathText(page.body))+'</p>'
     }else{
       const heading=session.lesson.config.introHeading
       body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+

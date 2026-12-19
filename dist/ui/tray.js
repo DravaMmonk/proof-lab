@@ -8,7 +8,7 @@ import {$,all,esc,slotFormula,btn,textBtn,code} from './dom.js'
 import {lessons,data,session,available,canPlace,hasCatalog} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {restriction} from './mission.js'
-import {gateFace} from '../board/render.js'
+import {gateFace,ruleFormula} from '../board/render.js'
 
 function trayFace(def){
   return '<span class="assembly-icon">'+partArt(def)+'</span><span class="assembly-label">'+esc(def[0])+'</span>'
@@ -125,7 +125,7 @@ function inspectPart(d,k){
   const panel=d.querySelector('.part-sheet')
   panel.hidden=false
   panel.innerHTML='<header>'+partArt(def)+'<h2>'+esc(def[0])+'</h2>'+btn('close','关闭详情','close','dialog-back')+
-    '</header><div class="part-copy">'+code(def[5])+'<p>'+slotFormula(partDescription(def))+'</p>'+
+    '</header><div class="part-copy">'+ruleFormula(k)+'<p>'+slotFormula(partDescription(def))+'</p>'+
     origin(k)+(reason?'<p class="part-reason">'+esc(reason)+'</p>':'')+'</div>'
   panel.scrollTop=0
   const tip=d.querySelector('.picker-tip')

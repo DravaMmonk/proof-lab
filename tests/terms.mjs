@@ -39,7 +39,7 @@ for(const [kind,def] of Object.entries(parts)){
   const symbols=portSymbols(kind)
   assert.equal(symbols.length,def[3].length+1,kind)
   for(const symbol of symbols){
-    assert(!/[?一-龥a-zA-Z]/u.test(symbol.replaceAll('Bool','')),symbol)
+    assert(!/[?一-龥a-zA-Z]/u.test(symbol.replaceAll('Bool','').replaceAll('S(','(')),symbol)
   }
 }
 assert.deepEqual(portSymbols('bind'),['□1 → □2','□2'])
@@ -182,10 +182,10 @@ assert.equal(compact('¬(∃ x : A, P x)'),'¬(∃x → P x)')
 assert.deepEqual(portSymbols('witness'),['∃○2 → ◎3 ○2','○1','◎3 ○1'])
 assert.match(slotFormula('◎3 x'),/<circle.*<\/svg> x/)
 assert.equal(slotFormula('◎3 x',true),'待定函数 3 x')
-assert.equal(slotFormula('P x ∧ R x y'),'P x ∧ R x y')
+assert.equal(slotFormula('P x ∧ R x y'),'P(x) ∧ R(x, y)')
 assert.equal(slotFormula('P ?'),'P ?')
 assert.equal(slotFormula('○ : □1 → □2',true),'待定项 : 待定类型 1 → 待定类型 2')
-assert.equal(slotFormula(portSymbols('induction')[2],true),'待定函数 3 作用于 待定项 1 → 待定函数 3 (待定项 1+1)')
+assert.equal(slotFormula(portSymbols('induction')[2],true),'待定函数 3 作用于 待定项 1 → 待定函数 3 S(待定项 1)')
 assert.doesNotMatch(slotFormula(portSymbols('induction')[2]),/○/)
 const existential=lessons.find(l=>l.id==='04-02').cases[0]
 function witnessInputs(links){
@@ -335,3 +335,9 @@ for(const [id,step,i,expected] of [
   const c=lessons.find(l=>l.id===id).tasks[step].cases[0],view=notation(c)
   assert.equal(view.givenLabel(i,view.full(displayType(c.given[i].type))),expected,id)
 }
+
+// The board renders the same canonical proof with mathematical notation.
+assert.equal(slotFormula('∀ x : Nat, P (Nat.succ x)'),'∀x ∈ ℕ, P(S(x))')
+assert.equal(slotFormula('Nat.pred (Nat.succ a) = f (g a)'),'pred(S(a)) = f(g(a))')
+assert.equal(slotFormula('R x y → P x'),'R(x, y) → P(x)')
+assert.equal(slotFormula('Int → Rat'),'ℤ → ℚ')

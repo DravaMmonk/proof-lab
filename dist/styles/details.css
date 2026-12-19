@@ -226,3 +226,5 @@ svg.slot-symbol:has(polygon){
 
 .game .kit-board .node.dual-preview{max-width:calc(var(--card-width) * 2.2)}
 .kit-board .dual-preview :is(.premise b,.readout){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rewrite-row{display:block;line-height:1.55}
+:is(.rewrite-row,.replacement) u{color:inherit;text-decoration:none;border-bottom:2px solid currentColor}

@@ -1,3 +1,5 @@
+import {replacementRows} from './replacements.js'
+import {mathText} from './math-text.js'
 import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
@@ -9,7 +11,7 @@ import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
 import {displayType,negationArrow} from '../core/proof.js'
 import {icon,termArt,partArt} from '../assets/art.js'
-import {$,all,esc,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
+import {$,all,esc,rewriteMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {showTooltip,hideTooltip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
@@ -63,6 +65,10 @@ function socket(k,title,i=0,n=1){
 function tile(id,html,attr='',cls=''){
   return '<div class="node '+cls+'" id="node-'+id+'" data-id="'+id+'" tabindex="0" '+attr+'>'+html+'</div>'
 }
+export function ruleFormula(kind){
+  const [out,...inputs]=portSymbols(kind)
+  return '<code>'+slotFormula((inputs.length?inputs.join('，')+' ⊢ ':'')+out)+'</code>'
+}
 const chinese={Nat:'自然数',Int:'整数',String:'字符串',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
 function portFormula(value){
   value=compact(value)
@@ -103,21 +109,21 @@ function highlightTerms(){
 function terminals(){
   const intro=session.lesson.presentation.mode==='match'
   return session.task.given.map(({term,type,local,label},i)=>{
-    if(label)term=label
+    term=mathText(label||term)
     const id='s'+i,role=local?'局部':intro?'项':'已知'
     const desc=intro?term:view.givenLabel(i,faces[id])
     const face=intro?'<b>'+esc(term)+'</b>':'<b>'+portFormula(desc)+'</b>'
     return tile(id,'<span class="io-badge">'+role+'</span>'+
       (intro?termArt(term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
-      socket(id,role+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source'+(local?' local':''))
+      socket(id,role+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(desc))+'"','is-source'+(local?' local':''))
   }).join('')+session.task.goals.map((_,i)=>{
     const g=view.goalLabel(i)
     const id='t'+i,tag=intro?'类型':'目标',r=session.report.results[i]
     const showResult=session.checked&&(r.pass||!workspace.wiring.invalid.size)
-    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(g):portFormula(g))+'</b>'+
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(mathText(g)):portFormula(g))+'</b>'+
       (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
       socket(id+'.0',tag+' '+(terms?.names[id+'.0']&&!session.task.goalTerms[i]?view.full(terms.names[id+'.0'])+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
-      'data-io="out" data-goals="'+session.task.goals.length+'" aria-label="'+tag+' '+esc(g)+'"','is-sink'+(showResult?(r.pass?' pass':' fail'):''))
+      'data-io="out" data-goals="'+session.task.goals.length+'" aria-label="'+tag+' '+esc(mathText(g))+'"','is-sink'+(showResult?(r.pass?' pass':' fail'):''))
   }).join('')
 }
 let labels,scopePalette={byOwner:new Map(),byLocal:new Map()}
@@ -168,8 +174,14 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
   }
   preview=compact(preview)
   const display=preview.length>70?preview.slice(0,67).replace(/\?[APBxfh]?[₀-₉]*$/u,'')+'…':preview
-  const output='<span class="readout">'+
-    portFormula(display)+'</span>'+portAt(0)
+  let content=portFormula(display)
+  if(id&&!draft&&kind==='subst'){
+    const {expected,links}=workspace.wiring,connected=Object.values(links).includes(id)
+    const rows=replacementRows(expected,id,connected,view.full)
+    if(rows.length)content=rows.map(row=>'<span class="rewrite-row">'+rewriteMarkup(row)+'</span>').join('')
+    else if(!connected&&expected.values[id].sites?.count>3)content='点「替换位置」查看全部结果'
+  }
+  const output='<span class="readout">'+content+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
     (id?'<span class="gate-output">'+output+'</span>':output)
@@ -217,7 +229,7 @@ function renderBoard(priority){
   const localCards=cards.localEntries.map(([id,l])=>{
     const desc=slotIndex()(view.full(l.name+' : '+displayType(l.type))),tag=localTag(l)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='parameter'?faces[id]:desc)+'</div>'+
-      socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(desc)+'"','is-source local scope-local')
+      socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(desc))+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')
   mountPorts(expected,invalid)
@@ -255,13 +267,15 @@ function mountPorts(expected,invalid){
       const status=stateLabels[state]||(port?.suggestions?'代换预览':'')
       const explanation=status?status+' · '+text:text
       const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
-      label.dataset.typeTip=explanation
+      const rows=all('.rewrite-row',label)
+      const tip=rows.length?rows.map(row=>row.textContent).join(' / '):explanation
+      label.dataset.typeTip=tip
       if(negation){
         button.dataset.negation='true'
         button.dataset.typeTip=explanation
         button.removeAttribute('title')
       }
-      button.setAttribute('aria-description',slotFormula(explanation,true))
+      button.setAttribute('aria-description',slotFormula(tip,true))
     }
     const anchor=document.createElement('span')
     anchor.className=button.className+' port-anchor'

@@ -1,3 +1,4 @@
+import {replacementSites,replacementLine,replacementPage} from '../board/replacements.js'
 import {stateLabels} from '../board/port-state.js'
 import {faceType} from '../board/port-display.js'
 import {notation} from '../board/notation.js'
@@ -6,10 +7,10 @@ import {entries,insertSketch} from './notebook.js'
 import {component,parts} from '../core/components.js'
 import {displayType,localId} from '../core/proof.js'
 import {partArt} from '../assets/art.js'
-import {esc,code} from './dom.js'
+import {esc,code,rewriteMarkup} from './dom.js'
 import {lessons,data,session} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
-import {labels,boardFormula} from '../board/render.js'
+import {labels,boardFormula,ruleFormula} from '../board/render.js'
 import {edit} from '../board/board.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 import {origin} from './tray.js'
@@ -17,20 +18,34 @@ import {origin} from './tray.js'
 function choosePositions(){
   const id=workspace.sel,raw=session.report.values[id].sites
   const {full}=notation(session.task,session.report)
-  const sites=raw&&{count:raw.count,from:full(raw.from),to:full(raw.to),template:full(raw.template),selected:raw.selected}
+  const sites=raw&&replacementSites(raw,full)
   const chosen=new Set(sites?.selected?.filter(i=>i<sites.count)||[])
-  const tokens=sites?.template.split(/§(\d+)§/)||[]
+  const tokens=sites?.tokens||[]
   const d=dialog('替换位置',sites?'<p>点选要把 '+code(sites.from)+' 换成 '+code(sites.to)+' 的位置，可多选。</p>'+
     '<div class="replace-line">'+tokens.map((v,i)=>i%2?'<button class="btn" data-occurrence="'+v+'" aria-label="第 '+(+v+1)+' 处 '+esc(sites.from)+'">'+esc(sites.from)+'</button>':esc(v)).join('')+'</div>'+
     '<p class="replacement">代换后 <output aria-live="polite"></output></p>':'<p>请先接好等式和原证明，或恢复自动推断。</p>','bottom-sheet')
   const body=d.querySelector('section')
   body.insertAdjacentHTML('beforeend','<div class="dialog-actions"><button class="btn" data-auto>自动推断</button><button class="btn is-primary" data-accept>应用</button></div>')
+  if(sites?.count>3&&sites.from!==sites.to){
+    const list=document.createElement('div')
+    list.className='rewrite-list'
+    body.querySelector('.dialog-actions').before(list)
+    function page(start){
+      const {rows,more}=replacementPage(sites,start)
+      list.innerHTML=rows.map(row=>'<span class="rewrite-row">'+rewriteMarkup(row)+'</span>').join('')+
+        '<button class="btn" '+(start===1n?'disabled':'')+'>上一页</button><button class="btn" '+(more?'':'disabled')+'>下一页</button>'
+      const [prev,next]=list.querySelectorAll('button')
+      prev.onclick=()=>page(start-7n)
+      next.onclick=()=>page(start+7n)
+    }
+    page(1n)
+  }
   const ok=body.querySelector('[data-accept]')
   function update(){
     ok.disabled=!chosen.size
     if(!sites)return
     for(const el of body.querySelectorAll('[data-occurrence]'))el.setAttribute('aria-pressed',String(chosen.has(+el.dataset.occurrence)))
-    body.querySelector('output').textContent=tokens.map((v,i)=>i%2?(chosen.has(+v)?sites.to:sites.from):v).join('')
+    body.querySelector('output').innerHTML=rewriteMarkup(replacementLine(sites,chosen))
   }
   function commit(auto){
     const next=structuredClone(session.board),node=next.nodes.find(n=>n.id===id)
@@ -59,8 +74,8 @@ function detail(k){
     const key=workspace.sel+'.'+i,p=workspace.wiring.expected.ports[key]
     return '<p>'+esc(role)+' · '+stateLabels[workspace.wiring.states[key]]+' <code>'+boardFormula((session.lesson.features.backward&&!p.suggestions?p.name+' : ':'')+faceType(p,displayType),false,key)+'</code></p>'
   }).join(''):''
-  dialog(esc(labels.get(workspace.sel)),'<div class="form-part">'+partArt(d)+code(d[5])+'</div><p>'+boardFormula(reading)+'</p>'+
-    origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(v.term+' : '+displayType(v.type),false,workspace.sel)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))
+  dialog(esc(labels.get(workspace.sel)),'<div class="form-part">'+partArt(d)+ruleFormula(k)+'</div><p>'+boardFormula(reading)+'</p>'+
+    origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(displayType(v.type),false,workspace.sel)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))
 }
 function notebook(){
   const list=entries(data,lessons,session.at)
