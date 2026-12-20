@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "0a905dc01c53db3339ca03bc7c3d3525759e9e4371037726a8cfddb080b1cbfb",
-  "sourceSHA256": "23514990ee090fc2283ded1c60a1d400c006f67e5971cb4d6add2cb5bf1c8ef9",
-  "referencesSHA256": "bdb43596fc0758475b2fbf1b9eaef0a8ad84cac753329c39cc9ebf0fb7de4a8b",
-  "levels": 121,
-  "tasks": 167,
-  "cases": 274,
+  "inputsSHA256": "ee24673ba73ef258b6af605c4fb5652587000516136cc6eeb913eead70286a76",
+  "sourceSHA256": "b63647c3e9b3a3e1ebb12970ed33a3c201e1413d38bb6534a7cde18c7bc4fc84",
+  "referencesSHA256": "25f796ceffef71d6fbe93799919afe40a4a3a94430f617aaafffaef716c2e391",
+  "levels": 123,
+  "tasks": 169,
+  "cases": 277,
   "subgoals": 0,
-  "declarations": 371,
+  "declarations": 378,
   "rows": [
     {
       "level": "01-01",
@@ -1881,6 +1881,48 @@
       ]
     },
     {
+      "level": "07-fare",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_07_fare_1_0_0",
+        "q_07_fare_1_0_0_law0"
+      ]
+    },
+    {
+      "level": "07-fare",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_07_fare_1_1_0",
+        "q_07_fare_1_1_0_law0"
+      ]
+    },
+    {
+      "level": "07-price",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_07_price_1_0_0",
+        "q_07_price_1_0_0_law1",
+        "q_07_price_1_0_0_law2"
+      ]
+    },
+    {
+      "level": "07-select",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_07_select_1_0_0",
+        "q_07_select_1_0_0_law1",
+        "q_07_select_1_0_0_law2"
+      ]
+    },
+    {
       "level": "07-bool",
       "task": "1",
       "case": 1,
@@ -1900,17 +1942,6 @@
         "q_07_bool_1_1_0",
         "q_07_bool_1_1_0_law1",
         "q_07_bool_1_1_0_law2"
-      ]
-    },
-    {
-      "level": "07-select",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_07_select_1_0_0",
-        "q_07_select_1_0_0_law1",
-        "q_07_select_1_0_0_law2"
       ]
     },
     {
@@ -2893,15 +2924,22 @@
     "q_07_option_wrap_0_0": [],
     "q_07_option_wrap_0_0_law1": [],
     "q_07_option_nonempty_0_0": [],
+    "q_07_fare_1_0_0": [],
+    "q_07_fare_1_0_0_law0": [],
+    "q_07_fare_1_1_0": [],
+    "q_07_fare_1_1_0_law0": [],
+    "q_07_price_1_0_0": [],
+    "q_07_price_1_0_0_law1": [],
+    "q_07_price_1_0_0_law2": [],
+    "q_07_select_1_0_0": [],
+    "q_07_select_1_0_0_law1": [],
+    "q_07_select_1_0_0_law2": [],
     "q_07_bool_1_0_0": [],
     "q_07_bool_1_0_0_law1": [],
     "q_07_bool_1_0_0_law2": [],
     "q_07_bool_1_1_0": [],
     "q_07_bool_1_1_0_law1": [],
     "q_07_bool_1_1_0_law2": [],
-    "q_07_select_1_0_0": [],
-    "q_07_select_1_0_0_law1": [],
-    "q_07_select_1_0_0_law2": [],
     "q_07_rec_1_0_0": [],
     "q_07_rec_1_0_0_law1": [],
     "q_07_rec_1_0_0_law2": [],

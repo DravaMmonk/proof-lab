@@ -1,26 +1,26 @@
 <!doctype html>
-<html data-version="0.6.22" data-release="0dc61755d1b1c17f0a34" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.7.3" data-release="841256dd2a04871455a1" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
   <meta name="theme-color" content="#fff9e9">
   <title>证明完毕 · 项与类型</title>
   <meta name="description" content="从项和类型出发，用接线构造对象、定义函数、证明命题。">
-  <link rel="icon" href="builds/0dc61755d1b1c17f0a34/assets/icon.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="builds/0dc61755d1b1c17f0a34/assets/apple-touch-icon.png">
+  <link rel="icon" href="builds/841256dd2a04871455a1/assets/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="builds/841256dd2a04871455a1/assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="证明完毕">
-  <link rel="preload" href="builds/0dc61755d1b1c17f0a34/assets/fonts/QEDMath-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="builds/841256dd2a04871455a1/assets/fonts/QEDMath-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <template id="styles">
-    <link rel="stylesheet" href="builds/0dc61755d1b1c17f0a34/styles/workbench.css">
-    <link rel="stylesheet" href="builds/0dc61755d1b1c17f0a34/assets/fonts/math.css">
-    <link rel="stylesheet" href="builds/0dc61755d1b1c17f0a34/styles/base.css">
-    <link rel="stylesheet" href="builds/0dc61755d1b1c17f0a34/styles/board.css">
-    <link rel="stylesheet" href="builds/0dc61755d1b1c17f0a34/styles/dialogs.css">
-    <link rel="stylesheet" href="builds/0dc61755d1b1c17f0a34/styles/layout.css">
-    <link rel="stylesheet" href="builds/0dc61755d1b1c17f0a34/styles/summary.css">
-    <link rel="stylesheet" href="builds/0dc61755d1b1c17f0a34/styles/panels.css">
-    <link rel="stylesheet" href="builds/0dc61755d1b1c17f0a34/styles/map.css">
-    <link rel="stylesheet" href="builds/0dc61755d1b1c17f0a34/styles/details.css">
+    <link rel="stylesheet" href="builds/841256dd2a04871455a1/styles/workbench.css">
+    <link rel="stylesheet" href="builds/841256dd2a04871455a1/assets/fonts/math.css">
+    <link rel="stylesheet" href="builds/841256dd2a04871455a1/styles/base.css">
+    <link rel="stylesheet" href="builds/841256dd2a04871455a1/styles/board.css">
+    <link rel="stylesheet" href="builds/841256dd2a04871455a1/styles/dialogs.css">
+    <link rel="stylesheet" href="builds/841256dd2a04871455a1/styles/layout.css">
+    <link rel="stylesheet" href="builds/841256dd2a04871455a1/styles/summary.css">
+    <link rel="stylesheet" href="builds/841256dd2a04871455a1/styles/panels.css">
+    <link rel="stylesheet" href="builds/841256dd2a04871455a1/styles/map.css">
+    <link rel="stylesheet" href="builds/841256dd2a04871455a1/styles/details.css">
   </template>
   <style>
     #startup{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;
@@ -33,7 +33,7 @@
 </head>
 <body>
 <div id="startup" role="status">
-  <img src="builds/0dc61755d1b1c17f0a34/assets/icon.svg" width="76" height="54" alt="">
+  <img src="builds/841256dd2a04871455a1/assets/icon.svg" width="76" height="54" alt="">
   <strong>正在启动《证明完毕》…</strong>
   <button type="button" hidden>重新加载</button>
 </div>
@@ -46,7 +46,7 @@
         <rect x="28" y="18" width="152" height="94" rx="12" fill="#91d9c7"/>
         <rect x="36" y="26" width="136" height="71" rx="6" fill="#fff9e9"/>
         <path d="M100 104h8"/>
-        <image href="builds/0dc61755d1b1c17f0a34/assets/icon.svg" x="58" y="28" width="92" height="66"/>
+        <image href="builds/841256dd2a04871455a1/assets/icon.svg" x="58" y="28" width="92" height="66"/>
       </g>
       <g class="rotate-art">
         <rect x="33" y="65" width="119" height="67" rx="13" fill="#e6ddff" stroke-dasharray="6 7"/>
@@ -54,7 +54,7 @@
         <rect x="89" y="9" width="73" height="127" rx="14" fill="#87cfbc"/>
         <rect x="95" y="15" width="61" height="115" rx="9" fill="#fff9e9" stroke-width="2"/>
         <path d="M118 22h15m-17 101h19" stroke-width="4"/>
-        <image href="builds/0dc61755d1b1c17f0a34/assets/icon.svg" x="95" y="41" width="61" height="59"/>
+        <image href="builds/841256dd2a04871455a1/assets/icon.svg" x="95" y="41" width="61" height="59"/>
       </g>
       <path fill="#ffd374" d="M180 27q2 12 12 14-10 2-12 14-2-12-12-14 10-2 12-14ZM29 84q1 10 11 12-10 2-11 12-2-10-11-12 9-2 11-12Z" stroke-width="2.5"/>
     </svg>
@@ -109,11 +109,11 @@
     link.onerror=()=>reject(Error('样式加载失败'))
   }))
   document.head.append(styles)
-  const levels=fetch('./builds/0dc61755d1b1c17f0a34/generated/course.json').then(response=>{
+  const levels=fetch('./builds/841256dd2a04871455a1/generated/course.json').then(response=>{
     if(!response.ok)throw Error('无法读取关卡数据')
     return response.json()
   })
-  Promise.all([import('./builds/0dc61755d1b1c17f0a34/game.js'),levels,...ready]).then(([game,configs])=>{
+  Promise.all([import('./builds/841256dd2a04871455a1/game.js'),levels,...ready]).then(([game,configs])=>{
     game.start(configs)
     panel.remove()
   }).catch(error=>{
