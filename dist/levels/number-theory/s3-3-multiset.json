@@ -1,0 +1,134 @@
+{
+  "version": 2,
+  "id": "s3-3-multiset",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "因子分解"
+  },
+  "title": "因子出现几次",
+  "encyclopedia": {
+    "title": "素因子的重数",
+    "formula": "Q.Count (12 * 18) 2 = 3",
+    "definition": "12 = 2² × 3，18 = 2 × 3²。把素因子只记成集合，两边都是 {2, 3}，乘起来会丢失什么？记 ν(n,p) 为 p 在 n 中出现的次数。 乘积把因子清单拼在一起，所以同一个素数的重数相加。只保留出现与否就无法还原原数。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.Count 12 2 = 2",
+          "term": "by rw [show 12 = 2 * (2 * 3) by decide, Q.countMul _ _ _ (by decide) (by decide), Q.countMul _ _ _ (by decide) (by decide), Q.count2, Q.count3]",
+          "role": "constant",
+          "label": "12 中的重数",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Count 18 2 = 1",
+          "term": "by rw [show 18 = 2 * (3 * 3) by decide, Q.countMul _ _ _ (by decide) (by decide), Q.countMul _ _ _ (by decide) (by decide), Q.count2, Q.count3]",
+          "role": "constant",
+          "label": "18 中的重数",
+          "id": "s1"
+        },
+        {
+          "type": "Q.Count (12 * 18) 2 = Q.Count 12 2 + Q.Count 18 2",
+          "term": "Q.countMul 12 18 2 (by decide) (by decide)",
+          "role": "constant",
+          "label": "乘积中的次数",
+          "id": "s2"
+        },
+        {
+          "type": "2 + 1 = 3",
+          "term": "rfl",
+          "role": "constant",
+          "label": "次数相加",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.Count (12 * 18) 2 = 3"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p2.0": "s0",
+          "p2.1": "s2",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "求乘积 12 × 18 中 2 的重数。",
+      "hints": [
+        "先用两次等量代换。",
+        "把两个重数各自换成数值后，把等式接到 2 + 1 = 3。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.Count": "ν"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "素因子的重数",
+      "intro": "12 = 2² × 3，18 = 2 × 3²。把素因子只记成集合，两边都是 {2, 3}，乘起来会丢失什么？记 ν(n,p) 为 p 在 n 中出现的次数。",
+      "example": "Q.Count (12 * 18) 2 = 3",
+      "outro": "乘积把因子清单拼在一起，所以同一个素数的重数相加。只保留出现与否就无法还原原数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "12 = 2 ^ 2 * 3    18 = 2 * 3 ^ 2",
+            "description": "素因子的重数"
+          }
+        ],
+        "links": [],
+        "caption": "同样的素数，不同的重数。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-2-infinitude"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,229 @@
+{
+  "version": 2,
+  "id": "s3-2-test",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "素数"
+  },
+  "title": "试除到哪里",
+  "encyclopedia": {
+    "title": "平方根界与素数判定",
+    "formula": "Nat.Prime 29",
+    "definition": "假设 n = a × b，如果 a、b 都大于 √n，它们的乘积会怎样？这里 √n 向下取整。 判定素数既要排除可能的小因子，也要有 2 的下界。这个证明没有用 6 到 28 的试除结果。"
+  },
+  "tasks": [
+    {
+      "context": "(n a b : Nat)",
+      "inputs": [
+        {
+          "type": "a * b = n",
+          "term": "prod",
+          "role": "given",
+          "label": "给定分解",
+          "id": "s0"
+        },
+        {
+          "type": "Nat.sqrt n < a → Nat.sqrt n < b → n < a * b",
+          "term": "Q.bigFactors n a b",
+          "role": "constant",
+          "label": "两个大因子的乘积",
+          "id": "s1"
+        },
+        {
+          "type": "n < n → False",
+          "term": "Nat.lt_irrefl n",
+          "role": "constant",
+          "label": "严格序",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(Nat.sqrt n < a ∧ Nat.sqrt n < b) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "subst",
+          "split"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "split"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p2.0": "s0",
+          "p3.0": "l0",
+          "p3.1": "s1",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "利用乘积的界，反驳“合数的两个因子都超过平方根”。",
+      "hints": [
+        "先用两条严格不等式推出关于乘积的结论。",
+        "把乘积代换为 n 后，会得到 n < n。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "平方根界与素数判定",
+      "intro": "假设 n = a × b，如果 a、b 都大于 √n，它们的乘积会怎样？这里 √n 向下取整。",
+      "example": "(Nat.sqrt n < a ∧ Nat.sqrt n < b) → False",
+      "outro": "若合数有一对非平凡因子，至少有一个不超过平方根。因此试除时只需检查从 2 到 ⌊√n⌋ 的整数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "n = a * b",
+            "description": "平方根界与素数判定"
+          }
+        ],
+        "links": [],
+        "caption": "若 n = 35，5 和 7 在 √35 的哪一侧？"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "2 ≤ 29 ∧ Q.NoSmall 29 → Nat.Prime 29",
+          "term": "Nat.prime_def_le_sqrt.mpr",
+          "role": "constant",
+          "label": "试除判据",
+          "id": "s0"
+        },
+        {
+          "type": "2 ≤ 29",
+          "term": "by decide",
+          "role": "constant",
+          "label": "下界",
+          "id": "s1"
+        },
+        {
+          "type": "Q.NoSmall 29",
+          "term": "by unfold Q.NoSmall; intro m h k; rw [show Nat.sqrt 29 = 5 from Nat.sqrt_add_eq 5 (show 4 ≤ 5 + 5 by decide)] at k; interval_cases m <;> decide",
+          "role": "constant",
+          "label": "2 到 5 都不能整除",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat.Prime 29"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s1",
+          "p1.1": "s2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "用 2、3、4、5 的试除记录证明 29 是素数。",
+      "hints": [
+        "试除记录排除了小因子。",
+        "判据还需要最小值条件，正是它排除了 1。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.NoSmall": "无小因子"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "平方根界与素数判定",
+      "intro": "5² ≤ 29 < 6²。检验到 5 足够，但 1 没有非平凡因子，为什么仍不算素数？",
+      "example": "Nat.Prime 29",
+      "outro": "判定素数既要排除可能的小因子，也要有 2 的下界。这个证明没有用 6 到 28 的试除结果。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "2 ≤ m ≤ 5",
+            "description": "平方根界与素数判定"
+          }
+        ],
+        "links": [],
+        "caption": "检查范围是从 2 到 5，含端点。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s3-2-factor"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,150 @@
+{
+  "version": 2,
+  "id": "s3-6-sieve",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "初等素数分布"
+  },
+  "title": "筛子为什么从平方开始",
+  "encyclopedia": {
+    "title": "Eratosthenes 筛法",
+    "formula": "∃ p : Nat, 8 < p ∧ Nat.Prime p",
+    "definition": "筛到 3 时，6 已在 2 的那一轮划掉，9 则刚好要从这一轮开始划掉。要判定小于 16 的数，检查到 3 就够了。 若某个小于 16 的合数大于 8，就有不超过 3 的素因子。筛过 2 和 3 后，留下来的这些数都能通过判据。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "15",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "3 ∣ 15",
+            "term": "by decide",
+            "detail": "奇数也可能有因子 3。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "11",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "8 < 11 ∧ (2 ∣ 11 → False) ∧ (3 ∣ 11 → False) ∧ 11 < 16",
+            "term": "by decide",
+            "detail": "11 避开了两轮筛选。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "9",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "3 ∣ 9",
+            "term": "by decide",
+            "detail": "3 的平方正好在本轮被筛掉。"
+          },
+          "id": "s2"
+        },
+        {
+          "type": "∀ p : Nat, 8 < p ∧ (2 ∣ p → False) ∧ (3 ∣ p → False) ∧ p < 16 → 8 < p ∧ Nat.Prime p",
+          "term": "Q.smallSieve",
+          "role": "constant",
+          "label": "平方根界",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ p : Nat, 8 < p ∧ Nat.Prime p"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "app",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p2.0": "s3",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p3.0": "s1",
+          "p1.1": "p3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "从 9、11、15 中找到一个通过试除 2 和 3 的数，再证明它是素数。",
+      "hints": [
+        "过筛的证据还缺一个结论。要用候选值实例化平方根界。",
+        "把检验结果交给该实例，所得的素性再与该数一起交出。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "Eratosthenes 筛法",
+      "intro": "筛到 3 时，6 已在 2 的那一轮划掉，9 则刚好要从这一轮开始划掉。要判定小于 16 的数，检查到 3 就够了。",
+      "example": "∃ p : Nat, 8 < p ∧ Nat.Prime p",
+      "outro": "若某个小于 16 的合数大于 8，就有不超过 3 的素因子。筛过 2 和 3 后，留下来的这些数都能通过判据。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "2 × 3 = 6    3 × 3 = 9",
+            "description": "Eratosthenes 筛法"
+          }
+        ],
+        "links": [],
+        "caption": "先前的轮次已经处理了 3 的哪些倍数？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-5-pyth"
+  ],
+  "teaches": []
+}

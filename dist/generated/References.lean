@@ -157,6 +157,105 @@ def BitSpec (f : Nat → Nat) := f 0 = 0 ∧ ∀ n, 0 < n → f n = Nat.succ (f 
 theorem bitsOK (d : Shrinks) : BitSpec (run (bitsBody d)) := ⟨zeroBits d,stepBits d⟩
 end Q
 
+namespace Q
+
+def NoSmall (n : Nat) := ∀ m : Nat, 2 ≤ m → m ≤ n.sqrt → ¬ m ∣ n
+
+theorem bigFactors (n a b : Nat) (ha : Nat.sqrt n < a) (hb : Nat.sqrt n < b) :
+    n < a * b :=
+  lt_of_lt_of_le (Nat.lt_succ_sqrt n) (Nat.mul_le_mul ha hb)
+
+end Q
+
+namespace Q
+
+def AllPrime (l : List Nat) := ∀ p ∈ l, Nat.Prime p
+def Factors (n : Nat) (l : List Nat) := l.prod = n ∧ AllPrime l
+
+theorem allPrime (n : Nat) : AllPrime n.primeFactorsList :=
+  fun _ h => Nat.prime_of_mem_primeFactorsList h
+
+theorem permCanon (n : Nat) (l : List Nat) (h : Factors n l) :
+    l.Perm n.primeFactorsList := Nat.primeFactorsList_unique h.1 h.2
+
+def Count (n p : Nat) := n.factorization p
+theorem count2 : Count 2 2 = 1 := Nat.prime_two.factorization_self
+theorem count3 : Count 3 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by decide)
+theorem countMul (a b p : Nat) (ha : a ≠ 0) (hb : b ≠ 0) :
+    Count (a * b) p = Count a p + Count b p := by
+  simp only [Count, Nat.factorization_mul ha hb, Finsupp.add_apply]
+
+theorem crt (m n a b : Nat) (h : Nat.Coprime m n) :
+    ∃ x : Nat, x % m = a % m ∧ x % n = b % n :=
+  ⟨(Nat.chineseRemainder h a b).val, (Nat.chineseRemainder h a b).property⟩
+
+end Q
+
+namespace Q
+
+def MinimalFour (z : Int) :=
+  ∃ x y : Int, Fermat42.Minimal x y z ∧ x % 2 = 1 ∧ 0 < z
+
+theorem minimize (a b c : Int) (h : Fermat42 a b c) : ∃ z : Int, MinimalFour z := by
+  obtain ⟨x, y, z, h⟩ := Fermat42.exists_pos_odd_minimal h
+  exact ⟨z, x, y, h⟩
+
+theorem descend (z : Int) (h : MinimalFour z) : False := by
+  obtain ⟨x, y, hmin, hx, hz⟩ := h
+  exact Fermat42.not_minimal hmin hx hz
+
+theorem pyth (m n : Int) : (m ^ 2 - n ^ 2) ^ 2 + (2 * m * n) ^ 2 = (m ^ 2 + n ^ 2) ^ 2 := by
+  ring
+
+end Q
+
+namespace Q
+
+theorem countTen : Nat.primeCounting 10 = 4 := by
+  rw [← Nat.primesLE_card_eq_primeCounting]
+  decide
+
+theorem smallSieve (p : Nat)
+    (h : 8 < p ∧ (2 ∣ p → False) ∧ (3 ∣ p → False) ∧ p < 16) :
+    8 < p ∧ p.Prime := by
+  refine ⟨h.1, Nat.prime_def_le_sqrt.mpr ⟨by omega, ?_⟩⟩
+  intro m h2 hm
+  have bound : p.sqrt < 4 := Nat.sqrt_lt.mpr h.2.2.2
+  have : m < 4 := lt_of_le_of_lt hm bound
+  interval_cases m
+  · exact h.2.1
+  · exact h.2.2.1
+
+theorem strictPostulate (n p : Nat) (h : 1 < n) (hp : p.Prime) (hle : p ≤ 2 * n) :
+    p < 2 * n := by
+  exact lt_of_le_of_ne hle (fun e => Nat.not_prime_mul (by decide) (ne_of_gt h) (e ▸ hp))
+
+end Q
+
+namespace Q
+
+def Residue (a p : Nat) := IsSquare (a : ZMod p)
+def PowOne (a p : Nat) := (a : ZMod p) ^ (p / 2) = 1
+def NonzeroMod (a p : Nat) := (a : ZMod p) ≠ 0
+
+theorem eulerCheck (a p : Nat) (hp : p.Prime) (ha : NonzeroMod a p) :
+    Residue a p → PowOne a p := by
+  letI : Fact p.Prime := ⟨hp⟩
+  exact (ZMod.euler_criterion p ha).mp
+
+noncomputable def LegSeven (a : Int) : Int := @legendreSym 7 ⟨by decide⟩ a
+theorem legSeven : (Residue 3 7 → False) → LegSeven 3 = -1 := by
+  letI : Fact (Nat.Prime 7) := ⟨by decide⟩
+  exact (legendreSym.eq_neg_one_iff' 7 (a := 3)).mpr
+
+theorem swapResidue (p q : Nat) (h : p.Prime ∧ q.Prime) (hp : p % 4 = 3)
+    (hq : q % 4 = 3) (ne : p ≠ q) : Residue p q → Residue q p → False := by
+  letI : Fact p.Prime := ⟨h.1⟩
+  letI : Fact q.Prime := ⟨h.2⟩
+  exact (ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_three hq hp ne.symm).mp
+
+end Q
+
 
 -- q_01_01_1_0
 noncomputable def q_01_01_1_0_0  : Bool := true
@@ -1793,5 +1892,325 @@ noncomputable def q_s3_1_cancel_2_0_s2 (d a b : Nat) (h : Nat.gcd d a = 1) : Nat
 #print axioms q_s3_1_cancel_2_0_s2
 noncomputable def q_s3_1_cancel_2_0_s3 (d a b : Nat) (h : Nat.gcd d a = 1) : Nat.Coprime d b → d ∣ a * b → d ∣ a := Nat.Coprime.dvd_of_dvd_mul_right
 #print axioms q_s3_1_cancel_2_0_s3
-noncomputable def q_s3_1_cancel_2_0_0 (d a b : Nat) (h : Nat.gcd d a = 1) : d ∣ a * b → d ∣ b := Nat.Coprime.dvd_of_dvd_mul_left ((fun h => h) h)
+noncomputable def q_s3_1_cancel_2_0_0 (d a b : Nat) (h : Nat.gcd d a = 1) : d ∣ a * b → d ∣ b := Nat.Coprime.dvd_of_dvd_mul_left ((show Nat.gcd d a = 1 → Nat.Coprime d a from fun h => h) h)
 #print axioms q_s3_1_cancel_2_0_0
+
+-- q_s3_2_factor_1_0
+noncomputable def q_s3_2_factor_1_0_s0  : Nat := 1
+#print axioms q_s3_2_factor_1_0_s0
+noncomputable def q_s3_2_factor_1_0_trial_s0  : 1 ∣ 21 ∧ (Nat.Prime 1 → False) := by decide
+#print axioms q_s3_2_factor_1_0_trial_s0
+noncomputable def q_s3_2_factor_1_0_s1  : Nat := 3
+#print axioms q_s3_2_factor_1_0_s1
+noncomputable def q_s3_2_factor_1_0_trial_s1  : Nat.Prime 3 ∧ 3 ∣ 21 := by decide
+#print axioms q_s3_2_factor_1_0_trial_s1
+noncomputable def q_s3_2_factor_1_0_s2  : Nat := 21
+#print axioms q_s3_2_factor_1_0_s2
+noncomputable def q_s3_2_factor_1_0_trial_s2  : 21 ∣ 21 ∧ (Nat.Prime 21 → False) := by decide
+#print axioms q_s3_2_factor_1_0_trial_s2
+noncomputable def q_s3_2_factor_1_0_s3  : Nat := 7
+#print axioms q_s3_2_factor_1_0_s3
+noncomputable def q_s3_2_factor_1_0_trial_s3  : Nat.Prime 7 ∧ 7 ∣ 21 := by decide
+#print axioms q_s3_2_factor_1_0_trial_s3
+noncomputable def q_s3_2_factor_1_0_0  : ∃ p : Nat, Nat.Prime p ∧ p ∣ 21 := Exists.intro 3 ((show Nat.Prime 3 ∧ 3 ∣ 21 from by decide))
+#print axioms q_s3_2_factor_1_0_0
+noncomputable def q_s3_2_factor_1_0_alt_0  : ∃ p : Nat, Nat.Prime p ∧ p ∣ 21 := Exists.intro 7 ((show Nat.Prime 7 ∧ 7 ∣ 21 from by decide))
+#print axioms q_s3_2_factor_1_0_alt_0
+
+-- q_s3_2_test_1_0
+noncomputable def q_s3_2_test_1_0_s1 (n a b : Nat) (prod : a * b = n) : Nat.sqrt n < a → Nat.sqrt n < b → n < a * b := Q.bigFactors n a b
+#print axioms q_s3_2_test_1_0_s1
+noncomputable def q_s3_2_test_1_0_s2 (n a b : Nat) (prod : a * b = n) : n < n → False := Nat.lt_irrefl n
+#print axioms q_s3_2_test_1_0_s2
+noncomputable def q_s3_2_test_1_0_0 (n a b : Nat) (prod : a * b = n) : (Nat.sqrt n < a ∧ Nat.sqrt n < b) → False := fun (h : Nat.sqrt n < a ∧ Nat.sqrt n < b) => Nat.lt_irrefl n (Eq.rec (motive := fun w _ => n < w) (And.rec (Q.bigFactors n a b) h) prod)
+#print axioms q_s3_2_test_1_0_0
+
+-- q_s3_2_test_2_0
+noncomputable def q_s3_2_test_2_0_s0  : 2 ≤ 29 ∧ Q.NoSmall 29 → Nat.Prime 29 := Nat.prime_def_le_sqrt.mpr
+#print axioms q_s3_2_test_2_0_s0
+noncomputable def q_s3_2_test_2_0_s1  : 2 ≤ 29 := by decide
+#print axioms q_s3_2_test_2_0_s1
+noncomputable def q_s3_2_test_2_0_s2  : Q.NoSmall 29 := by unfold Q.NoSmall; intro m h k; rw [show Nat.sqrt 29 = 5 from Nat.sqrt_add_eq 5 (show 4 ≤ 5 + 5 by decide)] at k; interval_cases m <;> decide
+#print axioms q_s3_2_test_2_0_s2
+noncomputable def q_s3_2_test_2_0_0  : Nat.Prime 29 := Nat.prime_def_le_sqrt.mpr (And.intro ((show 2 ≤ 29 from by decide)) ((show Q.NoSmall 29 from by unfold Q.NoSmall; intro m h k; rw [show Nat.sqrt 29 = 5 from Nat.sqrt_add_eq 5 (show 4 ≤ 5 + 5 by decide)] at k; interval_cases m <;> decide)))
+#print axioms q_s3_2_test_2_0_0
+
+-- q_s3_2_factorial_1_0
+noncomputable def q_s3_2_factorial_1_0_s1 (n p : Nat) (hp : Nat.Prime p ∧ p ∣ Nat.factorial n + 1) : p ∣ Nat.factorial n → p ∣ Nat.factorial n + 1 → p ∣ 1 := fun h => (Nat.dvd_add_iff_right h).mpr
+#print axioms q_s3_2_factorial_1_0_s1
+noncomputable def q_s3_2_factorial_1_0_s2 (n p : Nat) (hp : Nat.Prime p ∧ p ∣ Nat.factorial n + 1) : Nat.Prime p → p ∣ 1 → False := Nat.Prime.not_dvd_one
+#print axioms q_s3_2_factorial_1_0_s2
+noncomputable def q_s3_2_factorial_1_0_0 (n p : Nat) (hp : Nat.Prime p ∧ p ∣ Nat.factorial n + 1) : p ∣ Nat.factorial n → False := fun (h : p ∣ Nat.factorial n) => Nat.Prime.not_dvd_one (And.left hp) ((show p ∣ Nat.factorial n → p ∣ Nat.factorial n + 1 → p ∣ 1 from fun h => (Nat.dvd_add_iff_right h).mpr) h (And.right hp))
+#print axioms q_s3_2_factorial_1_0_0
+
+-- q_s3_2_factorial_2_0
+noncomputable def q_s3_2_factorial_2_0_s1 (n p : Nat) (hp : Nat.Prime p ∧ p ∣ Nat.factorial n + 1) : Nat.Prime p ∧ p ∣ Nat.factorial n + 1 → p ∣ Nat.factorial n → False := q_s3_2_factorial_1_0_0 n p
+#print axioms q_s3_2_factorial_2_0_s1
+noncomputable def q_s3_2_factorial_2_0_s2 (n p : Nat) (hp : Nat.Prime p ∧ p ∣ Nat.factorial n + 1) : Nat.Prime p → 0 < p := Nat.Prime.pos
+#print axioms q_s3_2_factorial_2_0_s2
+noncomputable def q_s3_2_factorial_2_0_s3 (n p : Nat) (hp : Nat.Prime p ∧ p ∣ Nat.factorial n + 1) : 0 < p → p ≤ n → p ∣ Nat.factorial n := Nat.dvd_factorial
+#print axioms q_s3_2_factorial_2_0_s3
+noncomputable def q_s3_2_factorial_2_0_s4 (n p : Nat) (hp : Nat.Prime p ∧ p ∣ Nat.factorial n + 1) : (p ≤ n → False) → n < p := Nat.lt_of_not_ge
+#print axioms q_s3_2_factorial_2_0_s4
+noncomputable def q_s3_2_factorial_2_0_0 (n p : Nat) (hp : Nat.Prime p ∧ p ∣ Nat.factorial n + 1) : n < p := Nat.lt_of_not_ge (fun (h : p ≤ n) => q_s3_2_factorial_1_0_0 n p hp (Nat.dvd_factorial (Nat.Prime.pos (And.left hp)) h))
+#print axioms q_s3_2_factorial_2_0_0
+
+-- q_s3_2_infinitude_1_0
+noncomputable def q_s3_2_infinitude_1_0_s0 (n : Nat) : 1 < Nat.factorial n + 1 := Nat.succ_lt_succ (Nat.factorial_pos n)
+#print axioms q_s3_2_infinitude_1_0_s0
+noncomputable def q_s3_2_infinitude_1_0_s1 (n : Nat) : 1 < Nat.factorial n + 1 → (∃ p : Nat, Nat.Prime p ∧ p ∣ Nat.factorial n + 1) := fun h => Nat.exists_prime_and_dvd (ne_of_gt h)
+#print axioms q_s3_2_infinitude_1_0_s1
+noncomputable def q_s3_2_infinitude_1_0_s2 (n : Nat) : ∀ p : Nat, Nat.Prime p ∧ p ∣ Nat.factorial n + 1 → n < p := q_s3_2_factorial_2_0_0 n
+#print axioms q_s3_2_infinitude_1_0_s2
+noncomputable def q_s3_2_infinitude_1_0_0 (n : Nat) : ∃ p : Nat, Nat.Prime p ∧ n < p := Exists.elim ((show 1 < Nat.factorial n + 1 → (∃ p : Nat, Nat.Prime p ∧ p ∣ Nat.factorial n + 1) from fun h => Nat.exists_prime_and_dvd (ne_of_gt h)) (Nat.succ_lt_succ (Nat.factorial_pos n))) (fun (x : Nat) => fun (h : Nat.Prime x ∧ x ∣ Nat.factorial n + 1) => Exists.intro x (And.intro (And.left h) (q_s3_2_factorial_2_0_0 n x h)))
+#print axioms q_s3_2_infinitude_1_0_0
+
+-- q_s3_3_multiset_1_0
+noncomputable def q_s3_3_multiset_1_0_s0  : Q.Count 12 2 = 2 := by rw [show 12 = 2 * (2 * 3) by decide, Q.countMul _ _ _ (by decide) (by decide), Q.countMul _ _ _ (by decide) (by decide), Q.count2, Q.count3]
+#print axioms q_s3_3_multiset_1_0_s0
+noncomputable def q_s3_3_multiset_1_0_s1  : Q.Count 18 2 = 1 := by rw [show 18 = 2 * (3 * 3) by decide, Q.countMul _ _ _ (by decide) (by decide), Q.countMul _ _ _ (by decide) (by decide), Q.count2, Q.count3]
+#print axioms q_s3_3_multiset_1_0_s1
+noncomputable def q_s3_3_multiset_1_0_s2  : Q.Count (12 * 18) 2 = Q.Count 12 2 + Q.Count 18 2 := Q.countMul 12 18 2 (by decide) (by decide)
+#print axioms q_s3_3_multiset_1_0_s2
+noncomputable def q_s3_3_multiset_1_0_s3  : 2 + 1 = 3 := rfl
+#print axioms q_s3_3_multiset_1_0_s3
+noncomputable def q_s3_3_multiset_1_0_0  : Q.Count (12 * 18) 2 = 3 := Eq.trans (Eq.rec (motive := fun w _ => Q.Count (12 * 18) 2 = 2 + w) (Eq.rec (motive := fun w _ => Q.Count (12 * 18) 2 = w + Q.Count 18 2) (Q.countMul 12 18 2 (by decide) (by decide)) ((show Q.Count 12 2 = 2 from by rw [show 12 = 2 * (2 * 3) by decide, Q.countMul _ _ _ (by decide) (by decide), Q.countMul _ _ _ (by decide) (by decide), Q.count2, Q.count3]))) ((show Q.Count 18 2 = 1 from by rw [show 18 = 2 * (3 * 3) by decide, Q.countMul _ _ _ (by decide) (by decide), Q.countMul _ _ _ (by decide) (by decide), Q.count2, Q.count3]))) rfl
+#print axioms q_s3_3_multiset_1_0_0
+
+-- q_s3_3_exist_1_0
+noncomputable def q_s3_3_exist_1_0_s0 (n : Nat) (hn : n ≠ 0) : List Nat := Nat.primeFactorsList n
+#print axioms q_s3_3_exist_1_0_s0
+noncomputable def q_s3_3_exist_1_0_s2 (n : Nat) (hn : n ≠ 0) : n ≠ 0 → List.prod (Nat.primeFactorsList n) = n := Nat.prod_primeFactorsList
+#print axioms q_s3_3_exist_1_0_s2
+noncomputable def q_s3_3_exist_1_0_s3 (n : Nat) (hn : n ≠ 0) : Q.AllPrime (Nat.primeFactorsList n) := Q.allPrime n
+#print axioms q_s3_3_exist_1_0_s3
+noncomputable def q_s3_3_exist_1_0_0 (n : Nat) (hn : n ≠ 0) : ∃ l : List Nat, List.prod l = n ∧ Q.AllPrime l := Exists.intro (Nat.primeFactorsList n) (And.intro (Nat.prod_primeFactorsList hn) (Q.allPrime n))
+#print axioms q_s3_3_exist_1_0_0
+
+-- q_s3_3_unique_1_0
+noncomputable def q_s3_3_unique_1_0_s2 (n : Nat) (u v : List Nat) (hu : Q.Factors n u) (hv : Q.Factors n v) : Q.Factors n u → List.Perm u (Nat.primeFactorsList n) := Q.permCanon n u
+#print axioms q_s3_3_unique_1_0_s2
+noncomputable def q_s3_3_unique_1_0_s3 (n : Nat) (u v : List Nat) (hu : Q.Factors n u) (hv : Q.Factors n v) : Q.Factors n v → List.Perm v (Nat.primeFactorsList n) := Q.permCanon n v
+#print axioms q_s3_3_unique_1_0_s3
+noncomputable def q_s3_3_unique_1_0_s4 (n : Nat) (u v : List Nat) (hu : Q.Factors n u) (hv : Q.Factors n v) : List.Perm v (Nat.primeFactorsList n) → List.Perm (Nat.primeFactorsList n) v := List.Perm.symm
+#print axioms q_s3_3_unique_1_0_s4
+noncomputable def q_s3_3_unique_1_0_s5 (n : Nat) (u v : List Nat) (hu : Q.Factors n u) (hv : Q.Factors n v) : List.Perm u (Nat.primeFactorsList n) → List.Perm (Nat.primeFactorsList n) v → List.Perm u v := List.Perm.trans
+#print axioms q_s3_3_unique_1_0_s5
+noncomputable def q_s3_3_unique_1_0_0 (n : Nat) (u v : List Nat) (hu : Q.Factors n u) (hv : Q.Factors n v) : List.Perm u v := List.Perm.trans (Q.permCanon n u hu) (List.Perm.symm (Q.permCanon n v hv))
+#print axioms q_s3_3_unique_1_0_0
+
+-- q_s3_4_remainder_1_0
+noncomputable def q_s3_4_remainder_1_0_s0  : 17 % 5 = 2 % 5 := rfl
+#print axioms q_s3_4_remainder_1_0_s0
+noncomputable def q_s3_4_remainder_1_0_s1  : 3 % 5 = 13 % 5 := rfl
+#print axioms q_s3_4_remainder_1_0_s1
+noncomputable def q_s3_4_remainder_1_0_s2  : 17 % 5 = 2 % 5 → 13 % 5 = 3 % 5 → 17 * 13 % 5 = 2 * 3 % 5 := Nat.ModEq.mul (n := 5) (a := 17) (b := 2) (c := 13) (d := 3)
+#print axioms q_s3_4_remainder_1_0_s2
+noncomputable def q_s3_4_remainder_1_0_s3  : 2 * 3 % 5 = 1 := rfl
+#print axioms q_s3_4_remainder_1_0_s3
+noncomputable def q_s3_4_remainder_1_0_0  : 17 * 13 % 5 = 1 := Eq.trans (Nat.ModEq.mul (n := 5) (a := 17) (b := 2) (c := 13) (d := 3) rfl (Eq.symm rfl)) rfl
+#print axioms q_s3_4_remainder_1_0_0
+
+-- q_s3_4_inverse_1_0
+noncomputable def q_s3_4_inverse_1_0_s0  : Nat := 2
+#print axioms q_s3_4_inverse_1_0_s0
+noncomputable def q_s3_4_inverse_1_0_trial_s0  : 3 * 2 % 7 = 6 := by decide
+#print axioms q_s3_4_inverse_1_0_trial_s0
+noncomputable def q_s3_4_inverse_1_0_s1  : Nat := 5
+#print axioms q_s3_4_inverse_1_0_s1
+noncomputable def q_s3_4_inverse_1_0_trial_s1  : 3 * 5 % 7 = 1 := by decide
+#print axioms q_s3_4_inverse_1_0_trial_s1
+noncomputable def q_s3_4_inverse_1_0_s2  : Nat := 3
+#print axioms q_s3_4_inverse_1_0_s2
+noncomputable def q_s3_4_inverse_1_0_trial_s2  : 3 * 3 % 7 = 2 := by decide
+#print axioms q_s3_4_inverse_1_0_trial_s2
+noncomputable def q_s3_4_inverse_1_0_s3  : ∀ x : Nat, 3 * x % 7 = 1 → Nat.Coprime 3 7 := fun x h => Nat.coprime_of_mul_modEq_one x (n := 7) h
+#print axioms q_s3_4_inverse_1_0_s3
+noncomputable def q_s3_4_inverse_1_0_0  : ∃ x : Nat, 3 * x % 7 = 1 := Exists.intro 5 ((show 3 * 5 % 7 = 1 from by decide))
+#print axioms q_s3_4_inverse_1_0_0
+noncomputable def q_s3_4_inverse_1_0_1  : Nat.Coprime 3 7 := (show ∀ x : Nat, 3 * x % 7 = 1 → Nat.Coprime 3 7 from fun x h => Nat.coprime_of_mul_modEq_one x (n := 7) h) 5 ((show 3 * 5 % 7 = 1 from by decide))
+#print axioms q_s3_4_inverse_1_0_1
+
+-- q_s3_4_totient_1_0
+noncomputable def q_s3_4_totient_1_0_s2 (a p : Nat) (hp : Nat.Prime p) (ha : Nat.Coprime a p) : Nat.Coprime a p → a ^ Nat.totient p % p = 1 % p := Nat.ModEq.pow_totient
+#print axioms q_s3_4_totient_1_0_s2
+noncomputable def q_s3_4_totient_1_0_s3 (a p : Nat) (hp : Nat.Prime p) (ha : Nat.Coprime a p) : Nat.Prime p → Nat.totient p = p - 1 := Nat.totient_prime
+#print axioms q_s3_4_totient_1_0_s3
+noncomputable def q_s3_4_totient_1_0_s4 (a p : Nat) (hp : Nat.Prime p) (ha : Nat.Coprime a p) : Nat.Prime p → 1 % p = 1 := fun h => Nat.mod_eq_of_lt h.one_lt
+#print axioms q_s3_4_totient_1_0_s4
+noncomputable def q_s3_4_totient_1_0_0 (a p : Nat) (hp : Nat.Prime p) (ha : Nat.Coprime a p) : a ^ (p - 1) % p = 1 := Eq.trans (Eq.rec (motive := fun w _ => a ^ w % p = 1 % p) (Nat.ModEq.pow_totient ha) (Nat.totient_prime hp)) ((show Nat.Prime p → 1 % p = 1 from fun h => Nat.mod_eq_of_lt h.one_lt) hp)
+#print axioms q_s3_4_totient_1_0_0
+
+-- q_s3_4_crt_1_0
+noncomputable def q_s3_4_crt_1_0_s0  : Nat := 5
+#print axioms q_s3_4_crt_1_0_s0
+noncomputable def q_s3_4_crt_1_0_trial_s0  : 5 % 3 = 2 ∧ 5 % 5 = 0 := by decide
+#print axioms q_s3_4_crt_1_0_trial_s0
+noncomputable def q_s3_4_crt_1_0_s1  : Nat := 13
+#print axioms q_s3_4_crt_1_0_s1
+noncomputable def q_s3_4_crt_1_0_trial_s1  : 13 % 3 = 1 ∧ 13 % 5 = 3 := by decide
+#print axioms q_s3_4_crt_1_0_trial_s1
+noncomputable def q_s3_4_crt_1_0_s2  : Nat := 8
+#print axioms q_s3_4_crt_1_0_s2
+noncomputable def q_s3_4_crt_1_0_trial_s2  : 8 % 3 = 2 ∧ 8 % 5 = 3 := by decide
+#print axioms q_s3_4_crt_1_0_trial_s2
+noncomputable def q_s3_4_crt_1_0_0  : ∃ t : Nat, t % 3 = 2 ∧ t % 5 = 3 := Exists.intro 8 ((show 8 % 3 = 2 ∧ 8 % 5 = 3 from by decide))
+#print axioms q_s3_4_crt_1_0_0
+
+-- q_s3_4_crt_2_0
+noncomputable def q_s3_4_crt_2_0_s3 (m n a b x y : Nat) (h : Nat.Coprime m n) (hx : x % m = a % m ∧ x % n = b % n) (hy : y % m = a % m ∧ y % n = b % n) : Nat.Coprime m n → x % m = y % m ∧ x % n = y % n → x % (m * n) = y % (m * n) := fun h => (Nat.modEq_and_modEq_iff_modEq_mul (a := x) (b := y) h).mp
+#print axioms q_s3_4_crt_2_0_s3
+noncomputable def q_s3_4_crt_2_0_s4 (m n a b x y : Nat) (h : Nat.Coprime m n) (hx : x % m = a % m ∧ x % n = b % n) (hy : y % m = a % m ∧ y % n = b % n) : Nat.Coprime m n → (∃ t : Nat, t % m = a % m ∧ t % n = b % n) := Q.crt m n a b
+#print axioms q_s3_4_crt_2_0_s4
+noncomputable def q_s3_4_crt_2_0_0 (m n a b x y : Nat) (h : Nat.Coprime m n) (hx : x % m = a % m ∧ x % n = b % n) (hy : y % m = a % m ∧ y % n = b % n) : ∃ t : Nat, t % m = a % m ∧ t % n = b % n := Q.crt m n a b h
+#print axioms q_s3_4_crt_2_0_0
+noncomputable def q_s3_4_crt_2_0_1 (m n a b x y : Nat) (h : Nat.Coprime m n) (hx : x % m = a % m ∧ x % n = b % n) (hy : y % m = a % m ∧ y % n = b % n) : x % (m * n) = y % (m * n) := (show Nat.Coprime m n → x % m = y % m ∧ x % n = y % n → x % (m * n) = y % (m * n) from fun h => (Nat.modEq_and_modEq_iff_modEq_mul (a := x) (b := y) h).mp) h (And.intro (Eq.trans (And.left hx) (Eq.symm (And.left hy))) (Eq.trans (And.right hx) (Eq.symm (And.right hy))))
+#print axioms q_s3_4_crt_2_0_1
+
+-- q_s3_5_linear_1_0
+noncomputable def q_s3_5_linear_1_0_s0  : Int := 2
+#print axioms q_s3_5_linear_1_0_s0
+noncomputable def q_s3_5_linear_1_0_s1  : Int := 1
+#print axioms q_s3_5_linear_1_0_s1
+noncomputable def q_s3_5_linear_1_0_trial_s1  : (15 : Int) * 1 = 3 + 21 * 2 → False := by decide
+#print axioms q_s3_5_linear_1_0_trial_s1
+noncomputable def q_s3_5_linear_1_0_s2  : Int := 3
+#print axioms q_s3_5_linear_1_0_s2
+noncomputable def q_s3_5_linear_1_0_trial_s2  : (15 : Int) * 3 = 3 + 21 * 2 := by decide
+#print axioms q_s3_5_linear_1_0_trial_s2
+noncomputable def q_s3_5_linear_1_0_0  : ∃ x : Int, ∃ y : Int, (15 : Int) * x = 3 + 21 * y := Exists.intro 3 (Exists.intro 2 ((show (15 : Int) * 3 = 3 + 21 * 2 from by decide)))
+#print axioms q_s3_5_linear_1_0_0
+
+-- q_s3_5_linear_2_0
+noncomputable def q_s3_5_linear_2_0_s0 (x y : Int) : 3 ∣ 15 * x := dvd_mul_of_dvd_left (by norm_num : (3 : Int) ∣ 15) x
+#print axioms q_s3_5_linear_2_0_s0
+noncomputable def q_s3_5_linear_2_0_s1 (x y : Int) : 3 ∣ 21 * y := dvd_mul_of_dvd_left (by norm_num : (3 : Int) ∣ 21) y
+#print axioms q_s3_5_linear_2_0_s1
+noncomputable def q_s3_5_linear_2_0_s2 (x y : Int) : 3 ∣ 15 * x → 3 ∣ 21 * y → 3 ∣ 15 * x - 21 * y := dvd_sub
+#print axioms q_s3_5_linear_2_0_s2
+noncomputable def q_s3_5_linear_2_0_s3 (x y : Int) : 3 ∣ (4 : Int) → False := by decide
+#print axioms q_s3_5_linear_2_0_s3
+noncomputable def q_s3_5_linear_2_0_0 (x y : Int) : 15 * x - 21 * y = (4 : Int) → False := fun (h : 15 * x - 21 * y = (4 : Int)) => (show 3 ∣ (4 : Int) → False from by decide) (Eq.rec (motive := fun w _ => 3 ∣ w) (dvd_sub (dvd_mul_of_dvd_left (by norm_num : (3 : Int) ∣ 15) x) (dvd_mul_of_dvd_left (by norm_num : (3 : Int) ∣ 21) y)) h)
+#print axioms q_s3_5_linear_2_0_0
+
+-- q_s3_5_pyth_1_0
+noncomputable def q_s3_5_pyth_1_0_s2 (m n a b : Int) (ha : m ^ 2 - n ^ 2 = a) (hb : 2 * m * n = b) : (m ^ 2 - n ^ 2) ^ 2 + (2 * m * n) ^ 2 = (m ^ 2 + n ^ 2) ^ 2 := Q.pyth m n
+#print axioms q_s3_5_pyth_1_0_s2
+noncomputable def q_s3_5_pyth_1_0_s3 (m n a b : Int) (ha : m ^ 2 - n ^ 2 = a) (hb : 2 * m * n = b) : Int := m ^ 2 + n ^ 2
+#print axioms q_s3_5_pyth_1_0_s3
+noncomputable def q_s3_5_pyth_1_0_s4 (m n a b : Int) (ha : m ^ 2 - n ^ 2 = a) (hb : 2 * m * n = b) : Int := m ^ 2 - n ^ 2
+#print axioms q_s3_5_pyth_1_0_s4
+noncomputable def q_s3_5_pyth_1_0_0 (m n a b : Int) (ha : m ^ 2 - n ^ 2 = a) (hb : 2 * m * n = b) : ∃ c : Int, a ^ 2 + b ^ 2 = c ^ 2 := Exists.intro (m ^ 2 + n ^ 2) (Eq.rec (motive := fun w _ => a ^ 2 + w ^ 2 = (m ^ 2 + n ^ 2) ^ 2) (Eq.rec (motive := fun w _ => w ^ 2 + (2 * m * n) ^ 2 = (m ^ 2 + n ^ 2) ^ 2) (Q.pyth m n) ha) hb)
+#print axioms q_s3_5_pyth_1_0_0
+
+-- q_s3_5_four_1_0
+noncomputable def q_s3_5_four_1_0_s0 (a b c : Int) : Fermat42 a b c → (∃ z : Int, Q.MinimalFour z) := Q.minimize a b c
+#print axioms q_s3_5_four_1_0_s0
+noncomputable def q_s3_5_four_1_0_s1 (a b c : Int) : ∀ z : Int, Q.MinimalFour z → False := Q.descend
+#print axioms q_s3_5_four_1_0_s1
+noncomputable def q_s3_5_four_1_0_0 (a b c : Int) : Fermat42 a b c → False := fun (h : Fermat42 a b c) => Exists.elim (Q.minimize a b c h) Q.descend
+#print axioms q_s3_5_four_1_0_0
+
+-- q_s3_5_four_2_0
+noncomputable def q_s3_5_four_2_0_s1 (a b c : Int) (h : a ≠ 0 ∧ b ≠ 0) : c ^ 4 = (c ^ 2) ^ 2 := by ring
+#print axioms q_s3_5_four_2_0_s1
+noncomputable def q_s3_5_four_2_0_s2 (a b c : Int) (h : a ≠ 0 ∧ b ≠ 0) : a ≠ 0 ∧ b ≠ 0 → a ^ 4 + b ^ 4 = (c ^ 2) ^ 2 → Fermat42 a b (c ^ 2) := fun h e => ⟨h.1, h.2, e⟩
+#print axioms q_s3_5_four_2_0_s2
+noncomputable def q_s3_5_four_2_0_s3 (a b c : Int) (h : a ≠ 0 ∧ b ≠ 0) : Fermat42 a b (c ^ 2) → False := q_s3_5_four_1_0_0 a b (c ^ 2)
+#print axioms q_s3_5_four_2_0_s3
+noncomputable def q_s3_5_four_2_0_0 (a b c : Int) (h : a ≠ 0 ∧ b ≠ 0) : a ^ 4 + b ^ 4 = c ^ 4 → False := fun (h₂ : a ^ 4 + b ^ 4 = c ^ 4) => q_s3_5_four_1_0_0 a b (c ^ 2) ((show a ≠ 0 ∧ b ≠ 0 → a ^ 4 + b ^ 4 = (c ^ 2) ^ 2 → Fermat42 a b (c ^ 2) from fun h e => ⟨h.1, h.2, e⟩) h (Eq.trans h₂ ((show c ^ 4 = (c ^ 2) ^ 2 from by ring))))
+#print axioms q_s3_5_four_2_0_0
+
+-- q_s3_6_sieve_1_0
+noncomputable def q_s3_6_sieve_1_0_s0  : Nat := 15
+#print axioms q_s3_6_sieve_1_0_s0
+noncomputable def q_s3_6_sieve_1_0_trial_s0  : 3 ∣ 15 := by decide
+#print axioms q_s3_6_sieve_1_0_trial_s0
+noncomputable def q_s3_6_sieve_1_0_s1  : Nat := 11
+#print axioms q_s3_6_sieve_1_0_s1
+noncomputable def q_s3_6_sieve_1_0_trial_s1  : 8 < 11 ∧ (2 ∣ 11 → False) ∧ (3 ∣ 11 → False) ∧ 11 < 16 := by decide
+#print axioms q_s3_6_sieve_1_0_trial_s1
+noncomputable def q_s3_6_sieve_1_0_s2  : Nat := 9
+#print axioms q_s3_6_sieve_1_0_s2
+noncomputable def q_s3_6_sieve_1_0_trial_s2  : 3 ∣ 9 := by decide
+#print axioms q_s3_6_sieve_1_0_trial_s2
+noncomputable def q_s3_6_sieve_1_0_s3  : ∀ p : Nat, 8 < p ∧ (2 ∣ p → False) ∧ (3 ∣ p → False) ∧ p < 16 → 8 < p ∧ Nat.Prime p := Q.smallSieve
+#print axioms q_s3_6_sieve_1_0_s3
+noncomputable def q_s3_6_sieve_1_0_0  : ∃ p : Nat, 8 < p ∧ Nat.Prime p := Exists.intro 11 (Q.smallSieve 11 ((show 8 < 11 ∧ (2 ∣ 11 → False) ∧ (3 ∣ 11 → False) ∧ 11 < 16 from by decide)))
+#print axioms q_s3_6_sieve_1_0_0
+
+-- q_s3_6_count_1_0
+noncomputable def q_s3_6_count_1_0_s0 (n : Nat) : Nat.primeCounting (10 + n) ≤ Nat.primeCounting 10 + Nat.totient 2 * (n / 2 + 1) := Nat.primeCounting_add_le (a := 2) (k := 10) (by decide) (by decide) n
+#print axioms q_s3_6_count_1_0_s0
+noncomputable def q_s3_6_count_1_0_s1 (n : Nat) : Nat.primeCounting 10 = 4 := Q.countTen
+#print axioms q_s3_6_count_1_0_s1
+noncomputable def q_s3_6_count_1_0_s2 (n : Nat) : Nat.totient 2 = 1 := by decide
+#print axioms q_s3_6_count_1_0_s2
+noncomputable def q_s3_6_count_1_0_s3 (n : Nat) : 1 * (n / 2 + 1) = n / 2 + 1 := one_mul _
+#print axioms q_s3_6_count_1_0_s3
+noncomputable def q_s3_6_count_1_0_0 (n : Nat) : Nat.primeCounting (10 + n) ≤ 4 + (n / 2 + 1) := Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ 4 + w) (Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ 4 + w * (n / 2 + 1)) (Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ w + Nat.totient 2 * (n / 2 + 1)) (Nat.primeCounting_add_le (a := 2) (k := 10) (by decide) (by decide) n) Q.countTen) ((show Nat.totient 2 = 1 from by decide))) (one_mul _)
+#print axioms q_s3_6_count_1_0_0
+
+-- q_s3_6_gap_1_0
+noncomputable def q_s3_6_gap_1_0_s1 (n k : Nat) (h : 2 ≤ k ∧ k ≤ n) : 2 ≤ k → k ≤ n → k ∣ Nat.factorial n := fun h => Nat.dvd_factorial (lt_of_lt_of_le (by decide) h)
+#print axioms q_s3_6_gap_1_0_s1
+noncomputable def q_s3_6_gap_1_0_s2 (n k : Nat) (h : 2 ≤ k ∧ k ≤ n) : k ∣ Nat.factorial n → k ∣ Nat.factorial n + k := fun h => dvd_add h (dvd_refl k)
+#print axioms q_s3_6_gap_1_0_s2
+noncomputable def q_s3_6_gap_1_0_s3 (n k : Nat) (h : 2 ≤ k ∧ k ≤ n) : k < Nat.factorial n + k := Nat.lt_add_of_pos_left (Nat.factorial_pos n)
+#print axioms q_s3_6_gap_1_0_s3
+noncomputable def q_s3_6_gap_1_0_s4 (n k : Nat) (h : 2 ≤ k ∧ k ≤ n) : Nat.Prime (Nat.factorial n + k) → k < Nat.factorial n + k → k ∣ Nat.factorial n + k → k = 1 := fun h => (Nat.prime_def_lt.mp h).2 k
+#print axioms q_s3_6_gap_1_0_s4
+noncomputable def q_s3_6_gap_1_0_s5 (n k : Nat) (h : 2 ≤ k ∧ k ≤ n) : 2 ≤ k → k = 1 → False := by omega
+#print axioms q_s3_6_gap_1_0_s5
+noncomputable def q_s3_6_gap_1_0_0 (n k : Nat) (h : 2 ≤ k ∧ k ≤ n) : Nat.Prime (Nat.factorial n + k) → False := fun (h₂ : Nat.Prime (Nat.factorial n + k)) => (show 2 ≤ k → k = 1 → False from by omega) (And.left h) ((show Nat.Prime (Nat.factorial n + k) → k < Nat.factorial n + k → k ∣ Nat.factorial n + k → k = 1 from fun h => (Nat.prime_def_lt.mp h).2 k) h₂ (Nat.lt_add_of_pos_left (Nat.factorial_pos n)) ((show k ∣ Nat.factorial n → k ∣ Nat.factorial n + k from fun h => dvd_add h (dvd_refl k)) (And.rec ((show 2 ≤ k → k ≤ n → k ∣ Nat.factorial n from fun h => Nat.dvd_factorial (lt_of_lt_of_le (by decide) h))) h)))
+#print axioms q_s3_6_gap_1_0_0
+
+-- q_s3_6_bertrand_1_0
+noncomputable def q_s3_6_bertrand_1_0_s1 (n : Nat) (hn : 1 < n) : 1 < n → (∃ p : Nat, Nat.Prime p ∧ n < p ∧ p ≤ 2 * n) := fun h => Nat.exists_prime_lt_and_le_two_mul n (by omega)
+#print axioms q_s3_6_bertrand_1_0_s1
+noncomputable def q_s3_6_bertrand_1_0_s2 (n : Nat) (hn : 1 < n) : ∀ p : Nat, 1 < n → Nat.Prime p → p ≤ 2 * n → p < 2 * n := Q.strictPostulate n
+#print axioms q_s3_6_bertrand_1_0_s2
+noncomputable def q_s3_6_bertrand_1_0_0 (n : Nat) (hn : 1 < n) : ∃ p : Nat, Nat.Prime p ∧ n < p ∧ p < 2 * n := Exists.elim ((show 1 < n → (∃ p : Nat, Nat.Prime p ∧ n < p ∧ p ≤ 2 * n) from fun h => Nat.exists_prime_lt_and_le_two_mul n (by omega)) hn) (fun (x : Nat) => fun (h : Nat.Prime x ∧ n < x ∧ x ≤ 2 * n) => Exists.intro x (And.intro (And.left h) (And.intro (And.left (And.right h)) (Q.strictPostulate n x hn (And.left h) (And.right (And.right h))))))
+#print axioms q_s3_6_bertrand_1_0_0
+
+-- q_s3_7_square_1_0
+noncomputable def q_s3_7_square_1_0_s0  : Nat := 3
+#print axioms q_s3_7_square_1_0_s0
+noncomputable def q_s3_7_square_1_0_trial_s0  : 3 ^ 2 % 7 = 2 := by decide
+#print axioms q_s3_7_square_1_0_trial_s0
+noncomputable def q_s3_7_square_1_0_s1  : Nat := 5
+#print axioms q_s3_7_square_1_0_s1
+noncomputable def q_s3_7_square_1_0_trial_s1  : 5 ^ 2 % 7 = 4 := by decide
+#print axioms q_s3_7_square_1_0_trial_s1
+noncomputable def q_s3_7_square_1_0_s2  : Nat := 4
+#print axioms q_s3_7_square_1_0_s2
+noncomputable def q_s3_7_square_1_0_trial_s2  : 4 ^ 2 % 7 = 2 := by decide
+#print axioms q_s3_7_square_1_0_trial_s2
+noncomputable def q_s3_7_square_1_0_s3  : 3 = 4 → False := by decide
+#print axioms q_s3_7_square_1_0_s3
+noncomputable def q_s3_7_square_1_0_s4  : 4 = 3 → False := by decide
+#print axioms q_s3_7_square_1_0_s4
+noncomputable def q_s3_7_square_1_0_0  : ∃ x : Nat, ∃ y : Nat, x ^ 2 % 7 = 2 ∧ y ^ 2 % 7 = 2 ∧ (x = y → False) := Exists.intro 3 (Exists.intro 4 (And.intro ((show 3 ^ 2 % 7 = 2 from by decide)) (And.intro ((show 4 ^ 2 % 7 = 2 from by decide)) ((show 3 = 4 → False from by decide)))))
+#print axioms q_s3_7_square_1_0_0
+
+-- q_s3_7_symbol_1_0
+noncomputable def q_s3_7_symbol_1_0_s0  : Nat.Prime 7 := by decide
+#print axioms q_s3_7_symbol_1_0_s0
+noncomputable def q_s3_7_symbol_1_0_s1  : Q.NonzeroMod 3 7 := by unfold Q.NonzeroMod; decide
+#print axioms q_s3_7_symbol_1_0_s1
+noncomputable def q_s3_7_symbol_1_0_s2  : Nat.Prime 7 → Q.NonzeroMod 3 7 → Q.Residue 3 7 → Q.PowOne 3 7 := Q.eulerCheck 3 7
+#print axioms q_s3_7_symbol_1_0_s2
+noncomputable def q_s3_7_symbol_1_0_s3  : Q.PowOne 3 7 → False := by unfold Q.PowOne; decide
+#print axioms q_s3_7_symbol_1_0_s3
+noncomputable def q_s3_7_symbol_1_0_s4  : (Q.Residue 3 7 → False) → Q.LegSeven 3 = -1 := Q.legSeven
+#print axioms q_s3_7_symbol_1_0_s4
+noncomputable def q_s3_7_symbol_1_0_0  : Q.Residue 3 7 → False := fun (h : Q.Residue 3 7) => (show Q.PowOne 3 7 → False from by unfold Q.PowOne; decide) (Q.eulerCheck 3 7 ((show Nat.Prime 7 from by decide)) ((show Q.NonzeroMod 3 7 from by unfold Q.NonzeroMod; decide)) h)
+#print axioms q_s3_7_symbol_1_0_0
+noncomputable def q_s3_7_symbol_1_0_1  : Q.LegSeven 3 = -1 := Q.legSeven (fun (h : Q.Residue 3 7) => (show Q.PowOne 3 7 → False from by unfold Q.PowOne; decide) (Q.eulerCheck 3 7 ((show Nat.Prime 7 from by decide)) ((show Q.NonzeroMod 3 7 from by unfold Q.NonzeroMod; decide)) h))
+#print axioms q_s3_7_symbol_1_0_1
+
+-- q_s3_7_reciprocity_1_0
+noncomputable def q_s3_7_reciprocity_1_0_s3 (p q : Nat) (h : Nat.Prime p ∧ Nat.Prime q) (h3 : p % 4 = 3 ∧ q % 4 = 3) (hne : p ≠ q) : Nat.Prime p ∧ Nat.Prime q → p % 4 = 3 → q % 4 = 3 → p ≠ q → Q.Residue p q → Q.Residue q p → False := Q.swapResidue p q
+#print axioms q_s3_7_reciprocity_1_0_s3
+noncomputable def q_s3_7_reciprocity_1_0_0 (p q : Nat) (h : Nat.Prime p ∧ Nat.Prime q) (h3 : p % 4 = 3 ∧ q % 4 = 3) (hne : p ≠ q) : Q.Residue p q ∧ Q.Residue q p → False := fun (h₂ : Q.Residue p q ∧ Q.Residue q p) => And.rec (And.rec (Q.swapResidue p q h) h3 hne) h₂
+#print axioms q_s3_7_reciprocity_1_0_0

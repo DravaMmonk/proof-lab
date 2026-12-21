@@ -1,0 +1,161 @@
+{
+  "version": 2,
+  "id": "s3-3-unique",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "因子分解"
+  },
+  "title": "算术基本定理",
+  "encyclopedia": {
+    "title": "分解唯一到重排",
+    "formula": "List.Perm u v",
+    "definition": "12 可以写成 2 × 3 × 2，也可以写成 2 × 2 × 3。清单逐项不同，怎样给“唯一”选择正确的结论？这里分解包含连乘等于原数和逐项素性。 上关给出了分解的存在性。本关用了归到标准清单的引理，证明任意两份分解只差顺序。重复出现的次数必须相同。"
+  },
+  "tasks": [
+    {
+      "context": "(n : Nat) (u v : List Nat)",
+      "inputs": [
+        {
+          "type": "Q.Factors n u",
+          "term": "hu",
+          "role": "given",
+          "label": "分解一",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Factors n v",
+          "term": "hv",
+          "role": "given",
+          "label": "分解二",
+          "id": "s1"
+        },
+        {
+          "type": "Q.Factors n u → List.Perm u (Nat.primeFactorsList n)",
+          "term": "Q.permCanon n u",
+          "role": "constant",
+          "label": "第一张归到标准清单",
+          "id": "s2"
+        },
+        {
+          "type": "Q.Factors n v → List.Perm v (Nat.primeFactorsList n)",
+          "term": "Q.permCanon n v",
+          "role": "constant",
+          "label": "第二张归到标准清单",
+          "id": "s3"
+        },
+        {
+          "type": "List.Perm v (Nat.primeFactorsList n) → List.Perm (Nat.primeFactorsList n) v",
+          "term": "List.Perm.symm",
+          "role": "constant",
+          "label": "反向重排",
+          "id": "s4"
+        },
+        {
+          "type": "List.Perm u (Nat.primeFactorsList n) → List.Perm (Nat.primeFactorsList n) v → List.Perm u v",
+          "term": "List.Perm.trans",
+          "role": "constant",
+          "label": "衔接两次重排",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "List.Perm u v"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s5",
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p3.0": "s4",
+          "p4.0": "s3",
+          "p4.1": "s1",
+          "p3.1": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "两张清单都分解了 n。证明只需重排一张就能得到另一张。",
+      "hints": [
+        "两张清单都能到达同一个标准清单。",
+        "把第二次重排的方向反过来，再与第一次合成。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.Factors": "分解",
+          "List.Perm": "可重排至",
+          "Nat.primeFactorsList": "标准清单"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "分解唯一到重排",
+      "intro": "12 可以写成 2 × 3 × 2，也可以写成 2 × 2 × 3。清单逐项不同，怎样给“唯一”选择正确的结论？这里分解包含连乘等于原数和逐项素性。",
+      "example": "List.Perm u v",
+      "outro": "上关给出了分解的存在性。本关用了归到标准清单的引理，证明任意两份分解只差顺序。重复出现的次数必须相同。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "[2,3,2]    [2,2,3]",
+            "description": "分解唯一到重排"
+          }
+        ],
+        "links": [],
+        "caption": "逐项相等与只差重排是两种不同的命题。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-3-exist"
+  ],
+  "teaches": []
+}

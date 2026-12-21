@@ -41,7 +41,7 @@ export function preview(ir){
     if(!id||!facts[id].valid)return
     if(terms[id])return terms[id]
     const n=byId.get(id),f=facts[id]
-    if(!n)return terms[id]=f.name.startsWith('by ')?'(show '+show(type(f.type))+' from '+f.name+')':f.name
+    if(!n)return terms[id]=/^(by|fun) /.test(f.name)?'(show '+show(type(f.type))+' from '+f.name+')':f.name
     const args=n.args.map(render),l=facts[n.binds],out=type(f.type)
     if(args.some(x=>!x))return
     const text=printStep(n,args,l&&{name:l.name,type:show(type(l.type))},{

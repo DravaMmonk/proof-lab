@@ -1,0 +1,197 @@
+{
+  "version": 2,
+  "id": "s3-6-bertrand",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "初等素数分布"
+  },
+  "title": "两倍以内还有素数",
+  "encyclopedia": {
+    "title": "Bertrand 猜想",
+    "formula": "∃ p : Nat, Nat.Prime p ∧ n < p ∧ p < 2 * n",
+    "definition": "任意长的空隙是否与 Bertrand 定理矛盾？已知对正整数 n，有素数 p 满足 n < p ≤ 2n。把条件加强成 n > 1，能排除右端点吗？ n = 1 时只有端点 2 可用。n > 1 时右端点有非平凡分解。这个区间的长度随 n 增长，和任意长空隙并不冲突。"
+  },
+  "tasks": [
+    {
+      "context": "(n : Nat)",
+      "inputs": [
+        {
+          "type": "1 < n",
+          "term": "hn",
+          "role": "given",
+          "label": "起点大于一",
+          "id": "s0"
+        },
+        {
+          "type": "1 < n → (∃ p : Nat, Nat.Prime p ∧ n < p ∧ p ≤ 2 * n)",
+          "term": "fun h => Nat.exists_prime_lt_and_le_two_mul n (by omega)",
+          "role": "constant",
+          "label": "含端点的 Bertrand 定理",
+          "id": "s1"
+        },
+        {
+          "type": "∀ p : Nat, 1 < n → Nat.Prime p → p ≤ 2 * n → p < 2 * n",
+          "term": "Q.strictPostulate n",
+          "role": "constant",
+          "label": "2n 是合数",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ p : Nat, Nat.Prime p ∧ n < p ∧ p < 2 * n"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "app",
+          "bind",
+          "witness",
+          "pair",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "witness"
+          },
+          {
+            "id": "p5",
+            "kind": "pair"
+          },
+          {
+            "id": "p6",
+            "kind": "left"
+          },
+          {
+            "id": "p7",
+            "kind": "pair"
+          },
+          {
+            "id": "p8",
+            "kind": "left"
+          },
+          {
+            "id": "p9",
+            "kind": "right"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          },
+          {
+            "id": "p14",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p4.0": "l2",
+          "p6.0": "l3",
+          "p5.0": "p6",
+          "p9.0": "l3",
+          "p8.0": "p9",
+          "p7.0": "p8",
+          "p13.0": "s2",
+          "p13.1": "l2",
+          "p12.0": "p13",
+          "p12.1": "s0",
+          "p11.0": "p12",
+          "p11.1": "p6",
+          "p10.0": "p11",
+          "p14.0": "p9",
+          "p10.1": "p14",
+          "p7.1": "p10",
+          "p5.1": "p7",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 15,
+        "pos": {}
+      },
+      "objective": "从含右端点的区间定理推出严格开区间版本。",
+      "hints": [
+        "在存在证明内部，保留原有下界和素性。",
+        "只把右边的弱不等式替换成严格不等式，再用同一个 p 打包。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "Bertrand 猜想",
+      "intro": "任意长的空隙是否与 Bertrand 定理矛盾？已知对正整数 n，有素数 p 满足 n < p ≤ 2n。把条件加强成 n > 1，能排除右端点吗？",
+      "example": "∃ p : Nat, Nat.Prime p ∧ n < p ∧ p < 2 * n",
+      "outro": "n = 1 时只有端点 2 可用。n > 1 时右端点有非平凡分解。这个区间的长度随 n 增长，和任意长空隙并不冲突。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "1 < 2 ≤ 2    2 < 3 < 4",
+            "description": "Bertrand 猜想"
+          }
+        ],
+        "links": [],
+        "caption": "注意起点为 1 的边界情形。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-6-gap"
+  ],
+  "teaches": [],
+  "optional": true
+}

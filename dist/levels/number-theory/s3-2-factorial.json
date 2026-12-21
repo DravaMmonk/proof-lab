@@ -1,0 +1,292 @@
+{
+  "version": 2,
+  "id": "s3-2-factorial",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "素数"
+  },
+  "title": "名单之外",
+  "encyclopedia": {
+    "title": "阶乘加一",
+    "formula": "n < p",
+    "definition": "把 1 到 n 全乘起来得到 n!。有人声称名单上已经有全部素数。先别急着断定 n! + 1 是素数，考察它的任意素因子。 至此得到统一的转换规则。每一份 n! + 1 的素因子证明都能转成该素因子超过 n 的证明。"
+  },
+  "tasks": [
+    {
+      "context": "(n p : Nat)",
+      "inputs": [
+        {
+          "type": "Nat.Prime p ∧ p ∣ Nat.factorial n + 1",
+          "term": "hp",
+          "role": "given",
+          "label": "素因子",
+          "id": "s0"
+        },
+        {
+          "type": "p ∣ Nat.factorial n → p ∣ Nat.factorial n + 1 → p ∣ 1",
+          "term": "fun h => (Nat.dvd_add_iff_right h).mpr",
+          "role": "constant",
+          "label": "相减",
+          "id": "s1"
+        },
+        {
+          "type": "Nat.Prime p → p ∣ 1 → False",
+          "term": "Nat.Prime.not_dvd_one",
+          "role": "constant",
+          "label": "素数不整除一",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "p ∣ Nat.factorial n → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "left"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p3.0": "s0",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p5.0": "s1",
+          "p5.1": "l0",
+          "p4.0": "p5",
+          "p6.0": "s0",
+          "p4.1": "p6",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "设 p 是 n! + 1 的素因子，证明它不能整除 n!。",
+      "hints": [
+        "若能整除相邻两个数，还会整除什么？",
+        "分别取出素性和整除性，用假设配合相减规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "阶乘加一",
+      "intro": "把 1 到 n 全乘起来得到 n!。有人声称名单上已经有全部素数。先别急着断定 n! + 1 是素数，考察它的任意素因子。",
+      "example": "p ∣ Nat.factorial n → False",
+      "outro": "只需看一个素因子。即使 5! + 1 = 121 = 11² 是合数，11 仍在名单之外。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "5! + 1 = 121",
+            "description": "阶乘加一"
+          }
+        ],
+        "links": [],
+        "caption": "加一保证的是避开原有因子。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(n p : Nat)",
+      "inputs": [
+        {
+          "type": "Nat.Prime p ∧ p ∣ Nat.factorial n + 1",
+          "term": "hp",
+          "role": "given",
+          "label": "素因子",
+          "id": "s0"
+        },
+        {
+          "type": "Nat.Prime p ∧ p ∣ Nat.factorial n + 1 → p ∣ Nat.factorial n → False",
+          "term": "q_s3_2_factorial_1_0_0 n p",
+          "role": "constant",
+          "label": "刚证的排除结论",
+          "id": "s1"
+        },
+        {
+          "type": "Nat.Prime p → 0 < p",
+          "term": "Nat.Prime.pos",
+          "role": "constant",
+          "label": "素数为正",
+          "id": "s2"
+        },
+        {
+          "type": "0 < p → p ≤ n → p ∣ Nat.factorial n",
+          "term": "Nat.dvd_factorial",
+          "role": "constant",
+          "label": "阶乘含因子",
+          "id": "s3"
+        },
+        {
+          "type": "(p ≤ n → False) → n < p",
+          "term": "Nat.lt_of_not_ge",
+          "role": "constant",
+          "label": "全序",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "n < p"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p0.0": "s4",
+          "p3.0": "s1",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p5.0": "s3",
+          "p6.0": "s2",
+          "p7.0": "s0",
+          "p6.1": "p7",
+          "p5.1": "p6",
+          "p4.0": "p5",
+          "p4.1": "l1",
+          "p2.1": "p4",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "把不能整除 n! 转化成 p 大于 n。",
+      "hints": [
+        "零也不大于 n，但不能把零当作阶乘里的因子。",
+        "反设 p ≤ n，用素数为正补足阶乘的条件。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "阶乘加一",
+      "intro": "若 p 在 1 到 n 之间，它就出现在阶乘的乘积里。要反过来排除 p ≤ n，缺少哪个正性条件？",
+      "example": "n < p",
+      "outro": "至此得到统一的转换规则。每一份 n! + 1 的素因子证明都能转成该素因子超过 n 的证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "1 ≤ p ≤ n    ⇒    p ∣ n!",
+            "description": "阶乘加一"
+          }
+        ],
+        "links": [],
+        "caption": "用一次逆否推理离开名单。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s3-2-test"
+  ],
+  "teaches": []
+}

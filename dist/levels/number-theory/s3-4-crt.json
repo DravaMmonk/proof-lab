@@ -1,0 +1,302 @@
+{
+  "version": 2,
+  "id": "s3-4-crt",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "模运算"
+  },
+  "title": "两只钟的共同刻度",
+  "encyclopedia": {
+    "title": "中国剩余定理",
+    "formula": "∃ t : Nat, t % m = a % m ∧ t % n = b % n · x % (m * n) = y % (m * n)",
+    "definition": "第一只钟每 3 格转一圈，第二只每 5 格转一圈。它们同时从 0 出发，能否分别停在 2 和 3？ 在自然数里解可以不同，在模 mn 的剩余类里只有一个答案。想把模数相乘，互素正是要检查的条件。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "5",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "5 % 3 = 2 ∧ 5 % 5 = 0",
+            "term": "by decide",
+            "detail": "只对上第一只钟。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "13",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "13 % 3 = 1 ∧ 13 % 5 = 3",
+            "term": "by decide",
+            "detail": "只对上第二只钟。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "8",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "8 % 3 = 2 ∧ 8 % 5 = 3",
+            "term": "by decide",
+            "detail": "两只钟在同一时刻对齐。"
+          },
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ t : Nat, t % 3 = 2 ∧ t % 5 = 3"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "找出同时满足两个余数条件的时刻。",
+      "hints": [
+        "两条等式要共用一个 t。",
+        "分别找到两个时刻只能说明各自可达。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "中国剩余定理",
+      "intro": "第一只钟每 3 格转一圈，第二只每 5 格转一圈。它们同时从 0 出发，能否分别停在 2 和 3？",
+      "example": "∃ t : Nat, t % 3 = 2 ∧ t % 5 = 3",
+      "outro": "合取在存在量词的作用域里，所以两份证据必须谈同一个时刻。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "t ≡ 2 (mod 3)    t ≡ 3 (mod 5)",
+            "description": "中国剩余定理"
+          }
+        ],
+        "links": [],
+        "caption": "两个目标共用一个变量。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(m n a b x y : Nat)",
+      "inputs": [
+        {
+          "type": "Nat.Coprime m n",
+          "term": "h",
+          "role": "given",
+          "label": "互素",
+          "id": "s0"
+        },
+        {
+          "type": "x % m = a % m ∧ x % n = b % n",
+          "term": "hx",
+          "role": "given",
+          "label": "第一组",
+          "id": "s1"
+        },
+        {
+          "type": "y % m = a % m ∧ y % n = b % n",
+          "term": "hy",
+          "role": "given",
+          "label": "第二组",
+          "id": "s2"
+        },
+        {
+          "type": "Nat.Coprime m n → x % m = y % m ∧ x % n = y % n → x % (m * n) = y % (m * n)",
+          "term": "fun h => (Nat.modEq_and_modEq_iff_modEq_mul (a := x) (b := y) h).mp",
+          "role": "constant",
+          "label": "合并互素模数",
+          "id": "s3"
+        },
+        {
+          "type": "Nat.Coprime m n → (∃ t : Nat, t % m = a % m ∧ t % n = b % n)",
+          "term": "Q.crt m n a b",
+          "role": "constant",
+          "label": "中国剩余定理的存在性",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ t : Nat, t % m = a % m ∧ t % n = b % n"
+        },
+        {
+          "id": "t1",
+          "type": "x % (m * n) = y % (m * n)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "pair",
+          "trans",
+          "left",
+          "symm",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "pair"
+          },
+          {
+            "id": "p4",
+            "kind": "trans"
+          },
+          {
+            "id": "p5",
+            "kind": "left"
+          },
+          {
+            "id": "p6",
+            "kind": "symm"
+          },
+          {
+            "id": "p7",
+            "kind": "left"
+          },
+          {
+            "id": "p8",
+            "kind": "trans"
+          },
+          {
+            "id": "p9",
+            "kind": "right"
+          },
+          {
+            "id": "p10",
+            "kind": "symm"
+          },
+          {
+            "id": "p11",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p0.0": "s4",
+          "p0.1": "s0",
+          "t0.0": "p0",
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p5.0": "s1",
+          "p4.0": "p5",
+          "p7.0": "s2",
+          "p6.0": "p7",
+          "p4.1": "p6",
+          "p3.0": "p4",
+          "p9.0": "s1",
+          "p8.0": "p9",
+          "p11.0": "s2",
+          "p10.0": "p11",
+          "p8.1": "p10",
+          "p3.1": "p8",
+          "p1.1": "p3",
+          "t1.0": "p1"
+        },
+        "uid": 12,
+        "pos": {}
+      },
+      "objective": "交出解的存在证明，再证明任意两组解在乘积模数下同余。",
+      "hints": [
+        "先在模 m 下消去共同的中间余数，再在模 n 下做一次。",
+        "把两份同余证据合并。互素条件允许把模数换成乘积。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "中国剩余定理",
+      "intro": "中国剩余定理保证互素模数下总能对齐。8 和 23 都能满足上一题的条件，所以解的唯一性应该在哪种关系下表述？",
+      "example": "∃ t : Nat, t % m = a % m ∧ t % n = b % n · x % (m * n) = y % (m * n)",
+      "outro": "在自然数里解可以不同，在模 mn 的剩余类里只有一个答案。想把模数相乘，互素正是要检查的条件。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "8 ≠ 23    8 ≡ 23 (mod 15)",
+            "description": "中国剩余定理"
+          }
+        ],
+        "links": [],
+        "caption": "从数的相等换到剩余类的相等。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s3-4-totient"
+  ],
+  "teaches": []
+}

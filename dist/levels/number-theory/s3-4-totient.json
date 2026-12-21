@@ -1,0 +1,152 @@
+{
+  "version": 2,
+  "id": "s3-4-totient",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "模运算"
+  },
+  "title": "换掉指数",
+  "encyclopedia": {
+    "title": "Euler 定理与 Fermat 小定理",
+    "formula": "a ^ (p - 1) % p = 1",
+    "definition": "φ(n) 统计从 0 到 n − 1 与 n 互素的数。Euler 定理说与 n 互素的 a 满足 a 的 φ(n) 次幂和 1 同余。模数是素数时，哪一项会简化？ Fermat 小定理的这个版本来自 Euler 定理在素数上的特化。若去掉互素前提，取 a = p 就会失败。"
+  },
+  "tasks": [
+    {
+      "context": "(a p : Nat)",
+      "inputs": [
+        {
+          "type": "Nat.Prime p",
+          "term": "hp",
+          "role": "given",
+          "label": "模数为素数",
+          "id": "s0"
+        },
+        {
+          "type": "Nat.Coprime a p",
+          "term": "ha",
+          "role": "given",
+          "label": "底数可逆",
+          "id": "s1"
+        },
+        {
+          "type": "Nat.Coprime a p → a ^ Nat.totient p % p = 1 % p",
+          "term": "Nat.ModEq.pow_totient",
+          "role": "constant",
+          "label": "Euler 定理",
+          "id": "s2"
+        },
+        {
+          "type": "Nat.Prime p → Nat.totient p = p - 1",
+          "term": "Nat.totient_prime",
+          "role": "constant",
+          "label": "素数的计数",
+          "id": "s3"
+        },
+        {
+          "type": "Nat.Prime p → 1 % p = 1",
+          "term": "fun h => Nat.mod_eq_of_lt h.one_lt",
+          "role": "constant",
+          "label": "模数大于一",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a ^ (p - 1) % p = 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p3.0": "s2",
+          "p3.1": "s1",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "p4.0": "s4",
+          "p4.1": "s0",
+          "p0.1": "p4",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "证明与素数 p 互素的 a 满足 a 的 p − 1 次幂模 p 余 1。",
+      "hints": [
+        "用 φ(p) = p − 1 改写指数。",
+        "还差 1 除以 p 的余数。素数的下界正好够用。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "Euler 定理与 Fermat 小定理",
+      "intro": "φ(n) 统计从 0 到 n − 1 与 n 互素的数。Euler 定理说与 n 互素的 a 满足 a 的 φ(n) 次幂和 1 同余。模数是素数时，哪一项会简化？",
+      "example": "a ^ (p - 1) % p = 1",
+      "outro": "Fermat 小定理的这个版本来自 Euler 定理在素数上的特化。若去掉互素前提，取 a = p 就会失败。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "φ(8) = 4    φ(7) = 6",
+            "description": "Euler 定理与 Fermat 小定理"
+          }
+        ],
+        "links": [],
+        "caption": "模 8 时只有 1、3、5、7 可逆。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-4-inverse"
+  ],
+  "teaches": []
+}

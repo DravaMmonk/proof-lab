@@ -1,0 +1,182 @@
+{
+  "version": 2,
+  "id": "s3-6-gap",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "初等素数分布"
+  },
+  "title": "连续的合数",
+  "encyclopedia": {
+    "title": "任意长的素数空隙",
+    "formula": "Nat.Prime (Nat.factorial n + k) → False",
+    "definition": "和阶乘加一相反，阶乘加二、加三直到加 n，每一项都自带一个小因子。以 4! 为例，26、27、28 都是合数。 对每个 n ≥ 2 都得到连续 n − 1 个合数。素数无穷和任意长的素数空隙可以同时成立。"
+  },
+  "tasks": [
+    {
+      "context": "(n k : Nat)",
+      "inputs": [
+        {
+          "type": "2 ≤ k ∧ k ≤ n",
+          "term": "h",
+          "role": "given",
+          "label": "偏移范围",
+          "id": "s0"
+        },
+        {
+          "type": "2 ≤ k → k ≤ n → k ∣ Nat.factorial n",
+          "term": "fun h => Nat.dvd_factorial (lt_of_lt_of_le (by decide) h)",
+          "role": "constant",
+          "label": "阶乘含这个因子",
+          "id": "s1"
+        },
+        {
+          "type": "k ∣ Nat.factorial n → k ∣ Nat.factorial n + k",
+          "term": "fun h => dvd_add h (dvd_refl k)",
+          "role": "constant",
+          "label": "加上因子本身",
+          "id": "s2"
+        },
+        {
+          "type": "k < Nat.factorial n + k",
+          "term": "Nat.lt_add_of_pos_left (Nat.factorial_pos n)",
+          "role": "constant",
+          "label": "比和小",
+          "id": "s3"
+        },
+        {
+          "type": "Nat.Prime (Nat.factorial n + k) → k < Nat.factorial n + k → k ∣ Nat.factorial n + k → k = 1",
+          "term": "fun h => (Nat.prime_def_lt.mp h).2 k",
+          "role": "constant",
+          "label": "素数的真因子",
+          "id": "s4"
+        },
+        {
+          "type": "2 ≤ k → k = 1 → False",
+          "term": "by omega",
+          "role": "constant",
+          "label": "偏移至少为二",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat.Prime (Nat.factorial n + k) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "left",
+          "split"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "left"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "split"
+          }
+        ],
+        "links": {
+          "p2.0": "s5",
+          "p3.0": "s0",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p6.0": "s4",
+          "p6.1": "l0",
+          "p5.0": "p6",
+          "p5.1": "s3",
+          "p4.0": "p5",
+          "p7.0": "s2",
+          "p8.0": "s0",
+          "p8.1": "s1",
+          "p7.1": "p8",
+          "p4.1": "p7",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "当 2 ≤ k ≤ n 时，证明 n! + k 是合数。",
+      "hints": [
+        "一个非平凡因子要同时大于 1、小于原数。",
+        "先得到 k 整除和，再把它和严格上界交给素数的真因子规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "任意长的素数空隙",
+      "intro": "和阶乘加一相反，阶乘加二、加三直到加 n，每一项都自带一个小因子。以 4! 为例，26、27、28 都是合数。",
+      "example": "Nat.Prime (Nat.factorial n + k) → False",
+      "outro": "对每个 n ≥ 2 都得到连续 n − 1 个合数。素数无穷和任意长的素数空隙可以同时成立。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "4! + 2    4! + 3    4! + 4",
+            "description": "任意长的素数空隙"
+          }
+        ],
+        "links": [],
+        "caption": "哪个数字本身就是一个因子？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-6-count"
+  ],
+  "teaches": []
+}

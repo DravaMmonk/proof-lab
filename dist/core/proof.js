@@ -60,7 +60,7 @@ function parse(s){
   }
   // The course also uses unary predicates P x. Keep the argument structural
   // so a known P n can constrain the missing argument of a universal proof.
-  if(/^[A-Za-z][.\w']* /.test(s)&&!s.includes(' : ')){
+  if(/^[A-Za-z][.\w']* /.test(s)&&!/^\w+ : /.test(s)){
     let depth=0
     for(let i=s.length-1;i>0;i--){
       depth+=+(s[i]===')')-+(s[i]==='(')
@@ -298,7 +298,10 @@ function solve(task,conflictsOnly){
   for(const v of Object.values(values))env.set(v.term,v.ty)
   function termType(t){
     t=deref(t)
-    if(t.op==='atom')return env.get(t.text)
+    if(t.op==='atom'){
+      const ascription=t.text.match(/^\d+ : (Nat|Int|Rat|Real|Complex)$/)
+      return ascription?parse(ascription[1]):env.get(t.text)
+    }
     if(['+','-','*','/','%','^'].includes(t.op))return termType(t.left)||termType(t.right)
     if(t.op==='pred'){
       const f=termType(t.left)

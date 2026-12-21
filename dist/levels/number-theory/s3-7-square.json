@@ -1,0 +1,168 @@
+{
+  "version": 2,
+  "id": "s3-7-square",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "二次互反律"
+  },
+  "title": "两个平方根",
+  "encyclopedia": {
+    "title": "二次剩余",
+    "formula": "∃ x : Nat, ∃ y : Nat, x ^ 2 % 7 = 2 ∧ y ^ 2 % 7 = 2 ∧ (x = y → False)",
+    "definition": "一个剩余类是平方，表示能找到 x 使 x² 与它同余。把 3、4、5 逐个试一遍。若 x 有效，换成 −x 呢？ 3 和 4 相加等于 7，在模 7 下互为相反数。它们是两个不同的根，归到同一个平方值。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "3",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "3 ^ 2 % 7 = 2",
+            "term": "by decide",
+            "detail": "9 余 2。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "5",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "5 ^ 2 % 7 = 4",
+            "term": "by decide",
+            "detail": "25 余 4。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "4",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "4 ^ 2 % 7 = 2",
+            "term": "by decide",
+            "detail": "16 余 2。"
+          },
+          "id": "s2"
+        },
+        {
+          "type": "3 = 4 → False",
+          "term": "by decide",
+          "role": "constant",
+          "label": "代表不同",
+          "id": "s3"
+        },
+        {
+          "type": "4 = 3 → False",
+          "term": "by decide",
+          "role": "constant",
+          "label": "交换后也不同",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Nat, ∃ y : Nat, x ^ 2 % 7 = 2 ∧ y ^ 2 % 7 = 2 ∧ (x = y → False)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "witness"
+          },
+          {
+            "id": "p2",
+            "kind": "pair"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          },
+          {
+            "id": "p4",
+            "kind": "pair"
+          },
+          {
+            "id": "p5",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s2",
+          "p3.0": "s0",
+          "p2.0": "p3",
+          "p5.0": "s2",
+          "p4.0": "p5",
+          "p4.1": "s3",
+          "p2.1": "p4",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "给出模 7 下平方为 2 的两个不同代表，并证明它们不相等。",
+      "hints": [
+        "用两次“检验实例”，保留两份平方证据。",
+        "最里面还需要一份不等证明。它的顺序要与两个见证吻合。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "二次剩余",
+      "intro": "一个剩余类是平方，表示能找到 x 使 x² 与它同余。把 3、4、5 逐个试一遍。若 x 有效，换成 −x 呢？",
+      "example": "∃ x : Nat, ∃ y : Nat, x ^ 2 % 7 = 2 ∧ y ^ 2 % 7 = 2 ∧ (x = y → False)",
+      "outro": "3 和 4 相加等于 7，在模 7 下互为相反数。它们是两个不同的根，归到同一个平方值。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "x² ≡ 2 (mod 7)",
+            "description": "二次剩余"
+          }
+        ],
+        "links": [],
+        "caption": "两个见证是否真的不同，也需要证明。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-6-gap"
+  ],
+  "teaches": []
+}

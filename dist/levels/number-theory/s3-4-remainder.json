@@ -1,0 +1,138 @@
+{
+  "version": 2,
+  "id": "s3-4-remainder",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "模运算"
+  },
+  "title": "换一个代表",
+  "encyclopedia": {
+    "title": "同余与剩余类乘法",
+    "formula": "17 * 13 % 5 = 1",
+    "definition": "同余表示除以同一模数所得的余数相等。17 和 2 同余，13 和 3 同余。换掉两个代表，会不会改变乘积的剩余类？ 同余相乘的规则保证换代表不影响结果。这正是把乘法放到剩余类上的相容性。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "17 % 5 = 2 % 5",
+          "term": "rfl",
+          "role": "constant",
+          "label": "换第一个代表",
+          "id": "s0"
+        },
+        {
+          "type": "3 % 5 = 13 % 5",
+          "term": "rfl",
+          "role": "constant",
+          "label": "第二个代表",
+          "id": "s1"
+        },
+        {
+          "type": "17 % 5 = 2 % 5 → 13 % 5 = 3 % 5 → 17 * 13 % 5 = 2 * 3 % 5",
+          "term": "Nat.ModEq.mul (n := 5) (a := 17) (b := 2) (c := 13) (d := 3)",
+          "role": "constant",
+          "label": "同余相乘",
+          "id": "s2"
+        },
+        {
+          "type": "2 * 3 % 5 = 1",
+          "term": "rfl",
+          "role": "constant",
+          "label": "小代表的结果",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "17 * 13 % 5 = 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p3.0": "s1",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "p0.1": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "用 17 和 13 的小代表，证明它们的乘积除以 5 余 1。",
+      "hints": [
+        "把两个等式都朝着小代表的方向。",
+        "相乘得到余数相等，再接小代表的计算。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "同余与剩余类乘法",
+      "intro": "同余表示除以同一模数所得的余数相等。17 和 2 同余，13 和 3 同余。换掉两个代表，会不会改变乘积的剩余类？",
+      "example": "17 * 13 % 5 = 1",
+      "outro": "同余相乘的规则保证换代表不影响结果。这正是把乘法放到剩余类上的相容性。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "17 ≡ 2    13 ≡ 3    (mod 5)",
+            "description": "同余与剩余类乘法"
+          }
+        ],
+        "links": [],
+        "caption": "221 可以暂时不算。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-3-unique"
+  ],
+  "teaches": []
+}

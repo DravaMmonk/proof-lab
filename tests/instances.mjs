@@ -39,3 +39,17 @@ for(const l of lessons)for(const t of l.tasks){
   }
 }
 console.log(trials,'positive and negative trial certificates checked.')
+
+// Typed numerals must survive printing and stay distinct across domains.
+const neg=assess(reference('3·5-1',1),targetCase('3·5-1',1))
+assert(neg.pass&&neg.code.includes('3 ∣ (4 : Int)'),neg.code)
+const wrongDomain=structuredClone(targetCase('3·5-1',1))
+wrongDomain.given[3].type='3 ∣ (4 : Nat) → False'
+assert(!assess(reference('3·5-1',1),wrongDomain).pass)
+
+const both=lessons.find(l=>l.id==='s3-2-factor').tasks[0]
+assert(assess(both.config.referenceAnswer,both.cases[0]).pass)
+assert(assess(both.config.alternativeAnswer,both.cases[0]).pass)
+const switched=structuredClone(both.config.referenceAnswer)
+switched.links['p0.0']='s3'
+assert(!assess(switched,both.cases[0]).pass)

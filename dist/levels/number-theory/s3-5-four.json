@@ -1,0 +1,244 @@
+{
+  "version": 2,
+  "id": "s3-5-four",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "丢番图方程"
+  },
+  "title": "第四次方的无穷递降",
+  "encyclopedia": {
+    "title": "费马大定理的四次情形",
+    "formula": "a ^ 4 + b ^ 4 = c ^ 4 → False",
+    "definition": "若 a⁴ + b⁴ = c² 且 a、b 非零，就有一组正斜边最小且第一条边为奇数的解。这里给出两条已证引理，第二条利用勾股数参数化排除了这样的最小解。 任何四次方都是平方，因此更强的排除结论包含指数 4 的费马命题。其他指数没有在这里证明。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c : Int)",
+      "inputs": [
+        {
+          "type": "Fermat42 a b c → (∃ z : Int, Q.MinimalFour z)",
+          "term": "Q.minimize a b c",
+          "role": "constant",
+          "label": "取最小正斜边",
+          "id": "s0"
+        },
+        {
+          "type": "∀ z : Int, Q.MinimalFour z → False",
+          "term": "Q.descend",
+          "role": "constant",
+          "label": "递降排除最小解",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Fermat42 a b c → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "unpack",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s0",
+          "p2.1": "l0",
+          "p1.0": "p2",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "把假想解压到最小正斜边，再用递降引理推出矛盾。",
+      "hints": [
+        "假想解先产生一份存在证明。",
+        "递降引理对任意最小斜边都能给出矛盾，可以直接作为使用见证的处理规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Fermat42": "四次平方解",
+          "Q.MinimalFour": "最小解"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "费马大定理的四次情形",
+      "intro": "若 a⁴ + b⁴ = c² 且 a、b 非零，就有一组正斜边最小且第一条边为奇数的解。这里给出两条已证引理，第二条利用勾股数参数化排除了这样的最小解。",
+      "example": "Fermat42 a b c → False",
+      "outro": "存在解会迫使最小解存在，递降又排除最小解。这里组合了两个引理，递降构造本身由库给出。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "a⁴ + b⁴ = c²",
+            "description": "费马大定理的四次情形"
+          }
+        ],
+        "links": [],
+        "caption": "每次严格变小，就不能有最小的正整数斜边。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(a b c : Int)",
+      "inputs": [
+        {
+          "type": "a ≠ 0 ∧ b ≠ 0",
+          "term": "h",
+          "role": "given",
+          "label": "两项非零",
+          "id": "s0"
+        },
+        {
+          "type": "c ^ 4 = (c ^ 2) ^ 2",
+          "term": "by ring",
+          "role": "constant",
+          "label": "把四次方写成平方",
+          "id": "s1"
+        },
+        {
+          "type": "a ≠ 0 ∧ b ≠ 0 → a ^ 4 + b ^ 4 = (c ^ 2) ^ 2 → Fermat42 a b (c ^ 2)",
+          "term": "fun h e => ⟨h.1, h.2, e⟩",
+          "role": "constant",
+          "label": "打包假想解",
+          "id": "s2"
+        },
+        {
+          "type": "Fermat42 a b (c ^ 2) → False",
+          "term": "q_s3_5_four_1_0_0 a b (c ^ 2)",
+          "role": "constant",
+          "label": "已证排除",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a ^ 4 + b ^ 4 = c ^ 4 → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "trans"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p4.0": "l0",
+          "p4.1": "s1",
+          "p2.1": "p4",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "用上一段的排除结论证明非零 a、b 不满足 a⁴ + b⁴ = c⁴。",
+      "hints": [
+        "传递性可以把右端改为平方。",
+        "连同非零条件打包，再应用已证排除。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Fermat42": "四次平方解"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "费马大定理的四次情形",
+      "intro": "右端原来只要求是平方。怎样把一个四次方接到这条更强的结论上？",
+      "example": "a ^ 4 + b ^ 4 = c ^ 4 → False",
+      "outro": "任何四次方都是平方，因此更强的排除结论包含指数 4 的费马命题。其他指数没有在这里证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "c⁴ = (c²)²",
+            "description": "费马大定理的四次情形"
+          }
+        ],
+        "links": [],
+        "caption": "把前一段的斜边换成 c²。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s3-5-pyth"
+  ],
+  "teaches": [],
+  "optional": true
+}

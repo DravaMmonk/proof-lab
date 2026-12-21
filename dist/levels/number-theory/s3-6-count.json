@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "id": "s3-6-count",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "初等素数分布"
+  },
+  "title": "计数函数的上界",
+  "encyclopedia": {
+    "title": "素数计数函数 π",
+    "formula": "Nat.primeCounting (10 + n) ≤ 4 + (n / 2 + 1)",
+    "definition": "π(x) 数出不超过 x 的素数个数。10 以内有 2、3、5、7。继续向后数，偶数已经可以全部划掉，余下的位置最多有多少？ 筛法得到的是候选数的上界。奇数里仍有合数，所以不能把 ≤ 换成等号，更不能据此断定素数的渐近密度。"
+  },
+  "tasks": [
+    {
+      "context": "(n : Nat)",
+      "inputs": [
+        {
+          "type": "Nat.primeCounting (10 + n) ≤ Nat.primeCounting 10 + Nat.totient 2 * (n / 2 + 1)",
+          "term": "Nat.primeCounting_add_le (a := 2) (k := 10) (by decide) (by decide) n",
+          "role": "constant",
+          "label": "筛法估计",
+          "id": "s0"
+        },
+        {
+          "type": "Nat.primeCounting 10 = 4",
+          "term": "Q.countTen",
+          "role": "constant",
+          "label": "起点计数",
+          "id": "s1"
+        },
+        {
+          "type": "Nat.totient 2 = 1",
+          "term": "by decide",
+          "role": "constant",
+          "label": "模二只余一类",
+          "id": "s2"
+        },
+        {
+          "type": "1 * (n / 2 + 1) = n / 2 + 1",
+          "term": "one_mul _",
+          "role": "constant",
+          "label": "单位元",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat.primeCounting (10 + n) ≤ 4 + (n / 2 + 1)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p0.0": "s3",
+          "p1.0": "s2",
+          "p2.0": "s1",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "把已知的 π(10) 和筛法上界接起来，推出 π(10+n) 的估计。",
+      "hints": [
+        "把起点的计数和每两格允许的剩余类数分别代入上界。",
+        "剩下乘以 1 的位置可用单位元消去。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "素数计数函数 π",
+      "intro": "π(x) 数出不超过 x 的素数个数。10 以内有 2、3、5、7。继续向后数，偶数已经可以全部划掉，余下的位置最多有多少？",
+      "example": "Nat.primeCounting (10 + n) ≤ 4 + (n / 2 + 1)",
+      "outro": "筛法得到的是候选数的上界。奇数里仍有合数，所以不能把 ≤ 换成等号，更不能据此断定素数的渐近密度。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "π(10) = 4    φ(2) = 1",
+            "description": "素数计数函数 π"
+          }
+        ],
+        "links": [],
+        "caption": "每两个连续整数至多留下一个奇数。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-6-sieve"
+  ],
+  "teaches": []
+}

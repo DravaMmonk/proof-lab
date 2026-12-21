@@ -9,7 +9,7 @@
     "id": 1,
     "title": "整除"
   },
-  "title": "一盒也不剩空位",
+  "title": "每盒恰好装满",
   "encyclopedia": {
     "title": "整除的见证",
     "formula": "∃ k : Nat, c = a * k",

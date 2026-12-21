@@ -1,0 +1,147 @@
+{
+  "version": 2,
+  "id": "s3-7-reciprocity",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "二次互反律"
+  },
+  "title": "交换分子和模数",
+  "encyclopedia": {
+    "title": "二次互反律的异号情形",
+    "formula": "Q.Residue p q ∧ Q.Residue q p → False",
+    "definition": "7 在模 3 下与 1 同余，是平方。上关算出 3 在模 7 下却不是平方。交换分子和模数，什么时候会翻转答案？这里用互反律的异号情形。 互反律在两个不同奇素数都模 4 余 3 时给出相反符号。若其中一个模 4 余 1，符号相同。这一关使用了异号分支。"
+  },
+  "tasks": [
+    {
+      "context": "(p q : Nat)",
+      "inputs": [
+        {
+          "type": "Nat.Prime p ∧ Nat.Prime q",
+          "term": "h",
+          "role": "given",
+          "label": "两个素数",
+          "id": "s0"
+        },
+        {
+          "type": "p % 4 = 3 ∧ q % 4 = 3",
+          "term": "h3",
+          "role": "given",
+          "label": "都余三",
+          "id": "s1"
+        },
+        {
+          "type": "p ≠ q",
+          "term": "hne",
+          "role": "given",
+          "label": "不同",
+          "id": "s2"
+        },
+        {
+          "type": "Nat.Prime p ∧ Nat.Prime q → p % 4 = 3 → q % 4 = 3 → p ≠ q → Q.Residue p q → Q.Residue q p → False",
+          "term": "Q.swapResidue p q",
+          "role": "constant",
+          "label": "互反律的异号分支",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.Residue p q ∧ Q.Residue q p → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "split",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "split"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "split"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p3.0": "s1",
+          "p4.0": "s3",
+          "p4.1": "s0",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p2.1": "s2",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "利用互反律，证明两个不同的 4k + 3 型素数不能同时是对方的平方剩余。",
+      "hints": [
+        "先补齐素性、模 4 的余数和不等条件。",
+        "剩下的函数能依次接收两个方向的平方证明，最终输出矛盾。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.Residue": "平方剩余"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "二次互反律的异号情形",
+      "intro": "7 在模 3 下与 1 同余，是平方。上关算出 3 在模 7 下却不是平方。交换分子和模数，什么时候会翻转答案？这里用互反律的异号情形。",
+      "example": "Q.Residue p q ∧ Q.Residue q p → False",
+      "outro": "互反律在两个不同奇素数都模 4 余 3 时给出相反符号。若其中一个模 4 余 1，符号相同。这一关使用了异号分支。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "7 ≡ 3 (mod 4)    3 ≡ 3 (mod 4)",
+            "description": "二次互反律的异号情形"
+          }
+        ],
+        "links": [],
+        "caption": "两边都有平方根会怎样？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-7-symbol"
+  ],
+  "teaches": [],
+  "optional": true
+}

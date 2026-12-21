@@ -19,6 +19,7 @@ export function show(t,p=0,limit={left:1600}){
     return p>n?'('+text+')':text
   }
   if(t.op==='pred'){const text=show(t.left,8,limit)+' '+show(t.right,9,limit);return p>8?'('+text+')':text}
+  if(p>0&&t.op==='atom'&&t.text.includes(' : '))return '('+t.text+')'
   if(p===9&&t.op==='atom'&&/[ +*/%^-]/.test(t.text))return '('+t.text+')'
   const n=prec[t.op]
   const s=t.text??(t.body?t.op+' '+t.name+' : '+show(t.dom,0,limit)+', '+show(t.body,0,limit):show(t.left,n+1,limit)+' '+t.op+' '+show(t.right,n,limit))

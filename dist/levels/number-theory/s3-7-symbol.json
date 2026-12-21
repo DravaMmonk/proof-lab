@@ -1,0 +1,166 @@
+{
+  "version": 2,
+  "id": "s3-7-symbol",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "二次互反律"
+  },
+  "title": "不用试遍每个平方",
+  "encyclopedia": {
+    "title": "Euler 判别准则与 Legendre 符号",
+    "formula": "Q.Residue 3 7 → False · Q.LegSeven 3 = -1",
+    "definition": "对奇素数 p 和模 p 非零的 a，Euler 判别准则把是否为平方变成 a 的 (p−1)/2 次幂是否同余于 1。Legendre 符号用 1、−1、0 分别记录非零平方、非平方和零。 3³ 与 −1 同余，不能等于 1。若底数本身同余于零，就不能走这条非零分支。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Nat.Prime 7",
+          "term": "by decide",
+          "role": "constant",
+          "label": "素数模数",
+          "id": "s0"
+        },
+        {
+          "type": "Q.NonzeroMod 3 7",
+          "term": "by unfold Q.NonzeroMod; decide",
+          "role": "constant",
+          "label": "非零",
+          "id": "s1"
+        },
+        {
+          "type": "Nat.Prime 7 → Q.NonzeroMod 3 7 → Q.Residue 3 7 → Q.PowOne 3 7",
+          "term": "Q.eulerCheck 3 7",
+          "role": "constant",
+          "label": "Euler 判别准则",
+          "id": "s2"
+        },
+        {
+          "type": "Q.PowOne 3 7 → False",
+          "term": "by unfold Q.PowOne; decide",
+          "role": "constant",
+          "label": "27 模 7 余 6",
+          "id": "s3"
+        },
+        {
+          "type": "(Q.Residue 3 7 → False) → Q.LegSeven 3 = -1",
+          "term": "Q.legSeven",
+          "role": "constant",
+          "label": "非平方取负号",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.Residue 3 7 → False"
+        },
+        {
+          "id": "t1",
+          "type": "Q.LegSeven 3 = -1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p4.0": "s2",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p2.1": "l0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0",
+          "p5.0": "s4",
+          "p5.1": "p0",
+          "t1.0": "p5"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "证明 3 不是模 7 的平方，再求它的 Legendre 符号。",
+      "hints": [
+        "先假设它是平方，推导半指数幂为 1。",
+        "把矛盾抽象成否定证明，它还能送给判定符号的规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.NonzeroMod": "模非零",
+          "Q.Residue": "平方剩余",
+          "Q.PowOne": "半指数幂为一",
+          "Q.LegSeven": "L₇"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Euler 判别准则与 Legendre 符号",
+      "intro": "对奇素数 p 和模 p 非零的 a，Euler 判别准则把是否为平方变成 a 的 (p−1)/2 次幂是否同余于 1。Legendre 符号用 1、−1、0 分别记录非零平方、非平方和零。",
+      "example": "Q.Residue 3 7 → False · Q.LegSeven 3 = -1",
+      "outro": "3³ 与 −1 同余，不能等于 1。若底数本身同余于零，就不能走这条非零分支。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "3³ ≡ 6 (mod 7)",
+            "description": "Euler 判别准则与 Legendre 符号"
+          }
+        ],
+        "links": [],
+        "caption": "平方剩余 a p 表示 a 在模 p 下是平方。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-7-square"
+  ],
+  "teaches": []
+}

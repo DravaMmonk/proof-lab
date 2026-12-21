@@ -1,0 +1,251 @@
+{
+  "version": 2,
+  "id": "s3-5-linear",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "丢番图方程"
+  },
+  "title": "一次改变两个整数",
+  "encyclopedia": {
+    "title": "线性丢番图方程",
+    "formula": "15 * x - 21 * y = (4 : Int) → False",
+    "definition": "两个未知数都要取整数。把式子改写成 15x = 3 + 21y，先固定 y = 2。能把余下的等式配上一个 x 吗？ 3 不整除 4，因而没有整数解。线性丢番图方程的常数项必须能被系数的最大公约数整除。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "2",
+          "type": "Int",
+          "role": "constant",
+          "id": "s0"
+        },
+        {
+          "term": "1",
+          "type": "Int",
+          "role": "constant",
+          "trial": {
+            "type": "(15 : Int) * 1 = 3 + 21 * 2 → False",
+            "term": "by decide",
+            "detail": "15 和 45 不相等。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "3",
+          "type": "Int",
+          "role": "constant",
+          "trial": {
+            "type": "(15 : Int) * 3 = 3 + 21 * 2",
+            "term": "by decide",
+            "detail": "45 = 3 + 42。"
+          },
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Int, ∃ y : Int, (15 : Int) * x = 3 + 21 * y"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "witness"
+          },
+          {
+            "id": "p2",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s0",
+          "p2.0": "s2",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "找出 15x − 21y = 3 的一对整数解。",
+      "hints": [
+        "目标先要 x，再要一份存在 y 的证明。",
+        "从内向外打包，检验出的等式要与两个整数同时相符。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "线性丢番图方程",
+      "intro": "两个未知数都要取整数。把式子改写成 15x = 3 + 21y，先固定 y = 2。能把余下的等式配上一个 x 吗？",
+      "example": "∃ x : Int, ∃ y : Int, (15 : Int) * x = 3 + 21 * y",
+      "outro": "得到整数解 (3,2)。这里的 3 恰好是 15 和 21 的最大公约数。下一步看看常数项换成 4 会怎样。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "15x = 3 + 21y",
+            "description": "线性丢番图方程"
+          }
+        ],
+        "links": [],
+        "caption": "改写等式不会放宽整数限制。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(x y : Int)",
+      "inputs": [
+        {
+          "type": "3 ∣ 15 * x",
+          "term": "dvd_mul_of_dvd_left (by norm_num : (3 : Int) ∣ 15) x",
+          "role": "constant",
+          "label": "第一项",
+          "id": "s0"
+        },
+        {
+          "type": "3 ∣ 21 * y",
+          "term": "dvd_mul_of_dvd_left (by norm_num : (3 : Int) ∣ 21) y",
+          "role": "constant",
+          "label": "第二项",
+          "id": "s1"
+        },
+        {
+          "type": "3 ∣ 15 * x → 3 ∣ 21 * y → 3 ∣ 15 * x - 21 * y",
+          "term": "dvd_sub",
+          "role": "constant",
+          "label": "差的整除性",
+          "id": "s2"
+        },
+        {
+          "type": "3 ∣ (4 : Int) → False",
+          "term": "by decide",
+          "role": "constant",
+          "label": "余数不为零",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "15 * x - 21 * y = (4 : Int) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p2.0": "l0",
+          "p4.0": "s2",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p3.1": "s1",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "不枚举 x、y，证明 15x − 21y 不可能等于 4。",
+      "hints": [
+        "先合成左端整体的整除性。",
+        "假设等式成立，把左端代换成 4。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "线性丢番图方程",
+      "intro": "原式的每一项都能被 3 整除。把这个性质带到等式另一端，会有什么结果？",
+      "example": "15 * x - 21 * y = (4 : Int) → False",
+      "outro": "3 不整除 4，因而没有整数解。线性丢番图方程的常数项必须能被系数的最大公约数整除。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "15x - 21y = 4",
+            "description": "线性丢番图方程"
+          }
+        ],
+        "links": [],
+        "caption": "每一个整数解都必须通过同一项整除检查。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s3-4-crt"
+  ],
+  "teaches": []
+}

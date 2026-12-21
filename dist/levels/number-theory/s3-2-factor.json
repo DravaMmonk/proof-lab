@@ -1,0 +1,162 @@
+{
+  "version": 2,
+  "id": "s3-2-factor",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "素数"
+  },
+  "title": "不止一份答案",
+  "encyclopedia": {
+    "title": "素因子与存在命题",
+    "formula": "∃ p : Nat, Nat.Prime p ∧ p ∣ 21",
+    "definition": "1、3、7、21 都整除 21。素数大于 1，而且正因子只有 1 和自身。哪个候选数还满足第二个要求？ 3 和 7 是不同的自然数，却都能作为同一个存在命题的见证。只知道存在性时，后续推理要对这两种选择都有效。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "1",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "1 ∣ 21 ∧ (Nat.Prime 1 → False)",
+            "term": "by decide",
+            "detail": "1 只有一个正因子。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "3",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Nat.Prime 3 ∧ 3 ∣ 21",
+            "term": "by decide",
+            "detail": "21 = 3 × 7，3 是素数。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "21",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "21 ∣ 21 ∧ (Nat.Prime 21 → False)",
+            "term": "by decide",
+            "detail": "21 还有真因子 3。"
+          },
+          "id": "s2"
+        },
+        {
+          "term": "7",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Nat.Prime 7 ∧ 7 ∣ 21",
+            "term": "by decide",
+            "detail": "21 = 7 × 3，7 是素数。"
+          },
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ p : Nat, Nat.Prime p ∧ p ∣ 21"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s1",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "交出 21 的一个素因子，并证明它同时满足两个条件。",
+      "hints": [
+        "先区分“不是素数”和“不能整除”。",
+        "本题有两种见证。任选一个，把它与检验得到的合取证据配对。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {},
+        "compareTerms": true
+      },
+      "taskKind": "proof",
+      "introHeading": "素因子与存在命题",
+      "intro": "1、3、7、21 都整除 21。素数大于 1，而且正因子只有 1 和自身。哪个候选数还满足第二个要求？",
+      "example": "∃ p : Nat, Nat.Prime p ∧ p ∣ 21",
+      "outro": "3 和 7 是不同的自然数，却都能作为同一个存在命题的见证。只知道存在性时，后续推理要对这两种选择都有效。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "21 = 3 * 7",
+            "description": "素因子与存在命题"
+          }
+        ],
+        "links": [],
+        "caption": "比“整除 21”多了哪一项要求？"
+      },
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s3",
+          "p1.0": "s3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-1-cancel"
+  ],
+  "teaches": []
+}

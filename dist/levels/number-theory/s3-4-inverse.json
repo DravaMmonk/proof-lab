@@ -1,0 +1,155 @@
+{
+  "version": 2,
+  "id": "s3-4-inverse",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "模运算"
+  },
+  "title": "乘回一",
+  "encyclopedia": {
+    "title": "模逆元与互素",
+    "formula": "∃ x : Nat, 3 * x % 7 = 1 · Nat.Coprime 3 7",
+    "definition": "要在剩余类里除以 3，得先找一个数 x，让 3 × x 和 1 同余。一个合适的 x 还会带来一份互素证明。 3 × 5 − 2 × 7 = 1 给出 Bézout 等式。若有公共因子，它也得整除 1。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "2",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "3 * 2 % 7 = 6",
+            "term": "by decide",
+            "detail": "6 和 −1 同余，还没有乘回 1。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "5",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "3 * 5 % 7 = 1",
+            "term": "by decide",
+            "detail": "15 比 7 的两倍多 1。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "3",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "3 * 3 % 7 = 2",
+            "term": "by decide",
+            "detail": "9 除以 7 余 2。"
+          },
+          "id": "s2"
+        },
+        {
+          "type": "∀ x : Nat, 3 * x % 7 = 1 → Nat.Coprime 3 7",
+          "term": "fun x h => Nat.coprime_of_mul_modEq_one x (n := 7) h",
+          "role": "constant",
+          "label": "逆元推出互素",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Nat, 3 * x % 7 = 1"
+        },
+        {
+          "id": "t1",
+          "type": "Nat.Coprime 3 7"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s1",
+          "p0.1": "p1",
+          "t0.0": "p0",
+          "p3.0": "s3",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p2.1": "p1",
+          "t1.0": "p2"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "找 3 在模 7 下的逆元，再用同一个见证说明 3 与 7 互素。",
+      "hints": [
+        "有两个输出。一个要求交出某个数，另一个只需要性质。",
+        "把同一条检验结果分给两个目标。第二条规则要先接收数，再接收证据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "模逆元与互素",
+      "intro": "要在剩余类里除以 3，得先找一个数 x，让 3 × x 和 1 同余。一个合适的 x 还会带来一份互素证明。",
+      "example": "∃ x : Nat, 3 * x % 7 = 1 · Nat.Coprime 3 7",
+      "outro": "3 × 5 − 2 × 7 = 1 给出 Bézout 等式。若有公共因子，它也得整除 1。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "3 * x ≡ 1    (mod 7)",
+            "description": "模逆元与互素"
+          }
+        ],
+        "links": [],
+        "caption": "能否做除法，取决于这个逆元。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-4-remainder"
+  ],
+  "teaches": []
+}
