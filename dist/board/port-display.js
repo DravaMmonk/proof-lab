@@ -29,7 +29,6 @@ function componentSlots({facts,types},id,schema){
   return {slots:slotIndex(ids),terms}
 }
 function requirement(text,symbol,slots){
-  text=displayType(text)
   if(!text.includes('?'))return text
   if(/^\?\w[₀-₉]+$/u.test(text))return symbol
   if(/^[○◎]\d+$/.test(symbol)&&/^\?\w[₀-₉]+ → \?\w[₀-₉]+$/u.test(text))return symbol
@@ -71,7 +70,7 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
   const expected=report.ports,read=typeReader(report.ir.types)
   const labels={}
   report.ir.given.forEach((_,i)=>labels['s'+i]=rename(displayType(report.values['s'+i].type)))
-  for(const [id,v] of Object.entries(report.locals))labels[id]=slotIndex()(displayType(rename(v.type)))
+  for(const [id,v] of Object.entries(report.locals))labels[id]=slotIndex()(rename(displayType(v.type)))
   // Keep the catalog pattern until a wire constrains the component.
   const {nodes,goals}=report.ir
   const expressions=new Map()
@@ -89,7 +88,7 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
     const {slots,terms}=componentSlots(report.ir,id,schema)
     const unresolvedItem=op==='refl'&&!report.values[id].suggestions&&expected[id+'.0'].name.startsWith('?')
     const fresh=unresolvedItem||(!sources.has(id)&&!args.some(Boolean))
-    labels[id]=fresh?output:faceType(report.values[id],text=>requirement(rename(text,id),output,slots))
+    labels[id]=fresh?output:faceType(report.values[id],text=>requirement(rename(displayType(text),id),output,slots))
     args.forEach((_,i)=>{
       const key=id+'.'+i
       let symbol=inputs[i]
@@ -98,7 +97,7 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
         const result=labels[id]
         symbol=symbol.replace(output,/^[∀∃]/.test(result)?'('+result+')':result)
       }
-      labels[key]=fresh?symbol:faceType(expected[key],text=>requirement(rename(text,key),symbol,slots))
+      labels[key]=fresh?symbol:faceType(expected[key],text=>requirement(rename(displayType(text),key),symbol,slots))
     })
     // A known argument can specialize a family before its predicate is known.
     function specialize(t,key){

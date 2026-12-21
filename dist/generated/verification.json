@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
-  "inputsSHA256": "ca51f6c10a784c17470d5a2491039979612e2a8244c29854ebb6b02e24a4f072",
-  "sourceSHA256": "cd01183d204caf196ec4534c2e9d8ef785040bad7424dc7946c39387249602d6",
-  "referencesSHA256": "1a1a9e41550291ab22438f97c1e07a7143d52a427733996458686b696620e98c",
-  "levels": 264,
-  "tasks": 366,
-  "cases": 473,
+  "inputsSHA256": "3cac38d5684d166ad939da0b451f461270d59db869740c6d6d3d8201358521b9",
+  "sourceSHA256": "6f607d5dad69272cfa1f8efdea2b4857b8050777dfdcd13f97908e60dddc2208",
+  "referencesSHA256": "314903cc06074a2dd480485a978b246745f0ec2f0ffb19393b295e395f880ec2",
+  "levels": 275,
+  "tasks": 384,
+  "cases": 491,
   "subgoals": 0,
-  "declarations": 1477,
+  "declarations": 1566,
   "rows": [
     {
       "level": "01-01",
@@ -5314,6 +5314,269 @@
         "q_s8_9_hardy_3_0_s3",
         "q_s8_9_hardy_3_0_0"
       ]
+    },
+    {
+      "level": "s9-1-strip",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_1_strip_1_0_s1",
+        "q_s9_1_strip_1_0_s2",
+        "q_s9_1_strip_1_0_s3",
+        "q_s9_1_strip_1_0_s4",
+        "q_s9_1_strip_1_0_s5",
+        "q_s9_1_strip_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-1-quartet",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_1_quartet_1_0_s1",
+        "q_s9_1_quartet_1_0_s2",
+        "q_s9_1_quartet_1_0_s3",
+        "q_s9_1_quartet_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-1-quartet",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_1_quartet_2_0_s1",
+        "q_s9_1_quartet_2_0_s2",
+        "q_s9_1_quartet_2_0_s3",
+        "q_s9_1_quartet_2_0_s4",
+        "q_s9_1_quartet_2_0_0"
+      ]
+    },
+    {
+      "level": "s9-1-model",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_1_model_1_0_s0",
+        "q_s9_1_model_1_0_s1",
+        "q_s9_1_model_1_0_s2",
+        "q_s9_1_model_1_0_s3",
+        "q_s9_1_model_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-1-model",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_1_model_2_0_s0",
+        "q_s9_1_model_2_0_s1",
+        "q_s9_1_model_2_0_s2",
+        "q_s9_1_model_2_0_trial_s2",
+        "q_s9_1_model_2_0_s3",
+        "q_s9_1_model_2_0_trial_s3",
+        "q_s9_1_model_2_0_s4",
+        "q_s9_1_model_2_0_0"
+      ]
+    },
+    {
+      "level": "s9-2-half",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "scope": "conditional",
+      "assumptions": [
+        {
+          "term": "h",
+          "type": "Q.NontrivRoot s"
+        },
+        {
+          "term": "hb",
+          "type": "∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s"
+        }
+      ],
+      "checks": [
+        "q_s9_2_half_1_0_s2",
+        "q_s9_2_half_1_0_s3",
+        "q_s9_2_half_1_0_s4",
+        "q_s9_2_half_1_0_s5",
+        "q_s9_2_half_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-2-half",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "scope": "reduction",
+      "assumptions": [],
+      "checks": [
+        "q_s9_2_half_2_0_s0",
+        "q_s9_2_half_2_0_s1",
+        "q_s9_2_half_2_0_s2",
+        "q_s9_2_half_2_0_s3",
+        "q_s9_2_half_2_0_0"
+      ]
+    },
+    {
+      "level": "s9-2-error",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_2_error_1_0_s0",
+        "q_s9_2_error_1_0_s1",
+        "q_s9_2_error_1_0_s2",
+        "q_s9_2_error_1_0_s3",
+        "q_s9_2_error_1_0_s4",
+        "q_s9_2_error_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-2-error",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_2_error_2_0_s0",
+        "q_s9_2_error_2_0_s1",
+        "q_s9_2_error_2_0_s2",
+        "q_s9_2_error_2_0_s3",
+        "q_s9_2_error_2_0_s4",
+        "q_s9_2_error_2_0_0"
+      ]
+    },
+    {
+      "level": "s9-2-li",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "scope": "reduction",
+      "assumptions": [],
+      "checks": [
+        "q_s9_2_li_1_0_s0",
+        "q_s9_2_li_1_0_s1",
+        "q_s9_2_li_1_0_s2",
+        "q_s9_2_li_1_0_s3",
+        "q_s9_2_li_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-2-li",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "scope": "reduction",
+      "assumptions": [],
+      "checks": [
+        "q_s9_2_li_2_0_s0",
+        "q_s9_2_li_2_0_s1",
+        "q_s9_2_li_2_0_s2",
+        "q_s9_2_li_2_0_0"
+      ]
+    },
+    {
+      "level": "s9-2-weil",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_2_weil_1_0_s0",
+        "q_s9_2_weil_1_0_s1",
+        "q_s9_2_weil_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-2-weil",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "scope": "reduction",
+      "assumptions": [],
+      "checks": [
+        "q_s9_2_weil_2_0_s0",
+        "q_s9_2_weil_2_0_s1",
+        "q_s9_2_weil_2_0_s2",
+        "q_s9_2_weil_2_0_s3",
+        "q_s9_2_weil_2_0_0"
+      ]
+    },
+    {
+      "level": "s9-3-test",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_3_test_1_0_s1",
+        "q_s9_3_test_1_0_s2",
+        "q_s9_3_test_1_0_s3",
+        "q_s9_3_test_1_0_s4",
+        "q_s9_3_test_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-3-spectrum",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_3_spectrum_1_0_s3",
+        "q_s9_3_spectrum_1_0_s4",
+        "q_s9_3_spectrum_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-3-spectrum",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "scope": "conditional",
+      "assumptions": [
+        {
+          "term": "hu",
+          "type": "Q.symmetricOp u"
+        },
+        {
+          "term": "hc",
+          "type": "∀ s : Complex, Q.NontrivRoot s → ∃ z : Complex, Q.eigen u z ∧ s = Q.shift z"
+        }
+      ],
+      "checks": [
+        "q_s9_3_spectrum_2_0_s2",
+        "q_s9_3_spectrum_2_0_s3",
+        "q_s9_3_spectrum_2_0_0"
+      ]
+    },
+    {
+      "level": "s9-3-ideals",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_3_ideals_1_0_s1",
+        "q_s9_3_ideals_1_0_s2",
+        "q_s9_3_ideals_1_0_s3",
+        "q_s9_3_ideals_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-3-gaps",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_3_gaps_1_0_s0",
+        "q_s9_3_gaps_1_0_trial_s0",
+        "q_s9_3_gaps_1_0_s1",
+        "q_s9_3_gaps_1_0_trial_s1",
+        "q_s9_3_gaps_1_0_s2",
+        "q_s9_3_gaps_1_0_s3",
+        "q_s9_3_gaps_1_0_0"
+      ]
     }
   ],
   "axioms": {
@@ -10457,6 +10720,451 @@
       "Quot.sound"
     ],
     "q_s8_9_hardy_3_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_strip_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_strip_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_strip_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_strip_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_strip_1_0_s5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_strip_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_quartet_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_quartet_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_quartet_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_quartet_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_quartet_2_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_quartet_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_quartet_2_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_quartet_2_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_quartet_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_2_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_2_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_2_0_trial_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_2_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_2_0_trial_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_2_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_1_model_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_half_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_half_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_half_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_half_1_0_s5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_half_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_half_2_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_half_2_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_half_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_half_2_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_half_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_2_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_2_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_2_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_2_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_error_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_li_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_li_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_li_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_li_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_li_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_li_2_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_li_2_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_li_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_li_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_weil_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_weil_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_weil_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_weil_2_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_weil_2_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_weil_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_weil_2_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_2_weil_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_test_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_test_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_test_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_test_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_test_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_spectrum_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_spectrum_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_spectrum_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_spectrum_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_spectrum_2_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_spectrum_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_ideals_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_ideals_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_ideals_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_ideals_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_gaps_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_gaps_1_0_trial_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_gaps_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_gaps_1_0_trial_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_gaps_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_gaps_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_3_gaps_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"

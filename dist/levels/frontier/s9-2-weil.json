@@ -1,0 +1,351 @@
+{
+  "version": 2,
+  "id": "s9-2-weil",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "等价命题"
+  },
+  "title": "看起来像平方就一定非负吗",
+  "encyclopedia": {
+    "title": "Weil 配对的 Li 基判别",
+    "formula": "∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n",
+    "definition": "给定 Li 有理测试函数 Fₙ，记它和自身的 Weil 配对的实部为 W(n)。这看起来像内积的平方范数，但正定性正是要研究的问题。已知 W(n)=2λ(n)，能无条件转移的是哪个性质？ 这族特定的测试函数已经足够。我们没有声称任意一个配对、任意一个测试函数都可以替换这整族条件。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∀ n : Nat, Q.weilValue n = 2 * Q.liValue n",
+          "term": "Q.weilValueEq",
+          "role": "constant",
+          "label": "配对与系数的恒等式",
+          "id": "s0"
+        },
+        {
+          "type": "∀ n : Nat, 0 ≤ 2 * Q.liValue n → 0 ≤ Q.liValue n",
+          "term": "fun n h => nonneg_of_mul_nonneg_right h (by norm_num : (0:ℝ) < 2)",
+          "role": "constant",
+          "label": "除以正的 2",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) → ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p4.0": "s1",
+          "p4.1": "l1",
+          "p3.0": "p4",
+          "p6.0": "s0",
+          "p6.1": "l1",
+          "p5.0": "p6",
+          "p8.0": "l0",
+          "p8.1": "l1",
+          "p7.0": "p8",
+          "p7.1": "l2",
+          "p5.1": "p7",
+          "p3.1": "p5",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "将 Li 判别转换成对 Weil 配对的一族检验。先为任意正整数 n 从 W(n)≥0 得到 λ(n)≥0。",
+      "hints": [
+        "任取正整数 n，把全称证据作用在 n 和 0<n 上。",
+        "把 W(n) 改写成两倍的 λ(n)。只有因子为正时才能保留不等式方向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.liValue": "λ($1)",
+          "Q.weilValue": "W($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "把名称和已证性质分开",
+      "intro": "给定 Li 有理测试函数 Fₙ，记它和自身的 Weil 配对的实部为 W(n)。这看起来像内积的平方范数，但正定性正是要研究的问题。已知 W(n)=2λ(n)，能无条件转移的是哪个性质？",
+      "example": "(∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) → ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n",
+      "outro": "这是从一族符号条件到另一族符号条件的转换。还没有凭“配对”这个名字断定 W(n)≥0。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "W(n) = Re〈Fₙ,Fₙ〉 = 2λ(n)",
+            "description": "把名称和已证性质分开"
+          }
+        ],
+        "links": [],
+        "caption": "相同测试函数出现在两个位置，称为对角值。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "(RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.liValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → RiemannHypothesis)",
+          "term": "q_s9_2_li_2_0_0",
+          "role": "constant",
+          "label": "Li 判别准则",
+          "id": "s0"
+        },
+        {
+          "type": "(∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) → ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n",
+          "term": "q_s9_2_weil_1_0_0",
+          "role": "constant",
+          "label": "上一任务的除法方向",
+          "id": "s1"
+        },
+        {
+          "type": "∀ n : Nat, 0 ≤ Q.liValue n → 0 ≤ 2 * Q.liValue n",
+          "term": "fun _ h => mul_nonneg (by norm_num) h",
+          "role": "constant",
+          "label": "乘以 2",
+          "id": "s2"
+        },
+        {
+          "type": "∀ n : Nat, Q.weilValue n = 2 * Q.liValue n",
+          "term": "Q.weilValueEq",
+          "role": "constant",
+          "label": "配对恒等式",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) → RiemannHypothesis)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "bind",
+          "subst",
+          "symm",
+          "app",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "symm"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "left"
+          },
+          {
+            "id": "p13",
+            "kind": "bind"
+          },
+          {
+            "id": "p14",
+            "kind": "app"
+          },
+          {
+            "id": "p15",
+            "kind": "right"
+          },
+          {
+            "id": "p16",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p6.0": "s3",
+          "p6.1": "l2",
+          "p5.0": "p6",
+          "p4.0": "p5",
+          "p8.0": "s2",
+          "p8.1": "l2",
+          "p7.0": "p8",
+          "p12.0": "s0",
+          "p11.0": "p12",
+          "p11.1": "l1",
+          "p10.0": "p11",
+          "p10.1": "l2",
+          "p9.0": "p10",
+          "p9.1": "l3",
+          "p7.1": "p9",
+          "p4.1": "p7",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "p15.0": "s0",
+          "p14.0": "p15",
+          "p16.0": "s1",
+          "p16.1": "l13",
+          "p14.1": "p16",
+          "p13.0": "p14",
+          "p0.1": "p13",
+          "t0.0": "p0"
+        },
+        "uid": 17,
+        "pos": {}
+      },
+      "objective": "把对角值判据的两个方向都接回黎曼猜想。",
+      "hints": [
+        "正方向中，需要改写的是 2λ(n)，因此先反转恒等式。",
+        "反方向中，无需逐个检查 n。整条函数可以传给 Li 判别准则的逆向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "RiemannHypothesis": "黎曼猜想",
+          "Q.liValue": "λ($1)",
+          "Q.weilValue": "W($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "替换等价判据",
+      "intro": "正方向先取出每个 λ(n) 的符号，再乘以 2。逆方向可以直接复用上一项的整个函数。",
+      "example": "(RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) → RiemannHypothesis)",
+      "outro": "这族特定的测试函数已经足够。我们没有声称任意一个配对、任意一个测试函数都可以替换这整族条件。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "RH ⇔ 全部 λ(n)≥0 ⇔ 全部 W(n)≥0",
+            "description": "替换等价判据"
+          }
+        ],
+        "links": [],
+        "caption": "此处 n 从 1 开始。"
+      },
+      "scope": "reduction",
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-2-li"
+  ],
+  "teaches": [],
+  "optional": true
+}

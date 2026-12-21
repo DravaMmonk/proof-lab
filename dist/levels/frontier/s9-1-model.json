@@ -1,0 +1,294 @@
+{
+  "version": 2,
+  "id": "s9-1-model",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "临界带"
+  },
+  "title": "加上四个对称点",
+  "encyclopedia": {
+    "title": "用反例检查论证是否充分",
+    "formula": "Q.symmetricSet Q.toySet ∧ Set.Infinite (Q.middle Q.toySet)",
+    "definition": "做一个检验推理的模型。保留临界线上所有非平凡零点，再加入实部为 1/3 或 2/3、虚部为 1 或 −1 的四个点。把这个新点集记为 M。额外四点只属于模型，没有被认定为 ζ 的零点。 你推翻的是一条关于任意点集的推理。要反驳黎曼猜想，必须额外证明某个线外点确实使 ζ 为零。模型没有给出这样的证据。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Set.Infinite Q.lineZeros",
+          "term": "q_s8_9_hardy_3_0_0",
+          "role": "constant",
+          "label": "Hardy 定理",
+          "id": "s0"
+        },
+        {
+          "type": "Q.lineZeros ⊆ Q.middle Q.toySet",
+          "term": "Q.middleContains",
+          "role": "constant",
+          "label": "保留原来的线上零点",
+          "id": "s1"
+        },
+        {
+          "type": "Set.Infinite Q.lineZeros → Q.lineZeros ⊆ Q.middle Q.toySet → Set.Infinite (Q.middle Q.toySet)",
+          "term": "fun hi h => hi.mono h",
+          "role": "constant",
+          "label": "无限性沿包含传递",
+          "id": "s2"
+        },
+        {
+          "type": "Q.symmetricSet Q.toySet",
+          "term": "Q.toySymmetric",
+          "role": "constant",
+          "label": "两种变换都保持 M",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.symmetricSet Q.toySet ∧ Set.Infinite (Q.middle Q.toySet)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s3",
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p1.1": "s1",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明点集 M 保持两种对称，而且落在临界线上的点仍有无穷多个。",
+      "hints": [
+        "先找到 Hardy 定理所说的集合。",
+        "要证明的是 M 的线上部分无限，用包含关系传递。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.lineZeros": "临界线上的非平凡零点",
+          "Set.Infinite": "无限集($1)",
+          "Q.toySet": "点集 M",
+          "Q.symmetricSet": "对称($1)",
+          "Q.middle": "线上部分($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "保持已知性质",
+      "intro": "做一个检验推理的模型。保留临界线上所有非平凡零点，再加入实部为 1/3 或 2/3、虚部为 1 或 −1 的四个点。把这个新点集记为 M。额外四点只属于模型，没有被认定为 ζ 的零点。",
+      "example": "Q.symmetricSet Q.toySet ∧ Set.Infinite (Q.middle Q.toySet)",
+      "outro": "M 通过了两项检验。如果只凭这两条性质就能推出所有点都在线上，M 也应该通过下一项检验。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "M = 线上的非平凡零点 ∪ {⅓ ± i, ⅔ ± i}",
+            "description": "保持已知性质"
+          }
+        ],
+        "links": [],
+        "caption": "换实部、换虚部的符号，新增四点仍落在这四点中。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "Q.toySet",
+          "type": "Set Complex",
+          "role": "constant",
+          "label": "刚构造的点集",
+          "id": "s0"
+        },
+        {
+          "type": "Q.symmetricSet Q.toySet ∧ Set.Infinite (Q.middle Q.toySet)",
+          "term": "q_s9_1_model_1_0_0",
+          "role": "constant",
+          "label": "上一任务的两份证据",
+          "id": "s1"
+        },
+        {
+          "term": "Q.midSample",
+          "type": "Complex",
+          "role": "constant",
+          "label": "½ + i",
+          "trial": {
+            "type": "Complex.re Q.midSample = 1 / 2",
+            "term": "Q.midOnLine",
+            "detail": "这个点确实在线上，无法构成反例。"
+          },
+          "id": "s2"
+        },
+        {
+          "term": "Q.offSample",
+          "type": "Complex",
+          "role": "constant",
+          "label": "⅓ + i",
+          "trial": {
+            "type": "Q.offSample ∈ Q.toySet",
+            "term": "Q.offInToy",
+            "detail": "这是加进去的四个点之一。"
+          },
+          "id": "s3"
+        },
+        {
+          "type": "Complex.re Q.offSample = 1 / 2 → False",
+          "term": "Q.offNotMiddle",
+          "role": "constant",
+          "label": "三分之一不是一半",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ a : Set Complex, Q.symmetricSet a ∧ Set.Infinite (Q.middle a) → ∀ s : Complex, s ∈ a → Complex.re s = 1 / 2) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p5.0": "l0",
+          "p5.1": "s0",
+          "p4.0": "p5",
+          "p4.1": "s1",
+          "p3.0": "p4",
+          "p3.1": "s3",
+          "p2.0": "p3",
+          "p6.0": "s3",
+          "p2.1": "p6",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "反驳“任意具备这两种性质的点集，其中每一点都在临界线上”。",
+      "hints": [
+        "暂时接收这条规则，用 M 和上一任务的证据得到它对 M 中每个点的预言。",
+        "检验 ⅓+i，把点和成员证明一起传入，再用实部反驳预言。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Set.Infinite": "无限集($1)",
+          "Q.toySet": "点集 M",
+          "Q.symmetricSet": "对称($1)",
+          "Q.middle": "线上部分($1)",
+          "Q.offSample": "(⅓+i)",
+          "Q.midSample": "(½+i)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "找出推理的漏洞",
+      "intro": "这句话先说任意点集，再说任意点。要推翻它，先提供一个满足前提的点集，再找一个属于它却不在临界线上的点。",
+      "example": "(∀ a : Set Complex, Q.symmetricSet a ∧ Set.Infinite (Q.middle a) → ∀ s : Complex, s ∈ a → Complex.re s = 1 / 2) → False",
+      "outro": "你推翻的是一条关于任意点集的推理。要反驳黎曼猜想，必须额外证明某个线外点确实使 ζ 为零。模型没有给出这样的证据。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "对于每个集合 A，若 A 对称且线上部分无限，则 …",
+            "description": "找出推理的漏洞"
+          }
+        ],
+        "links": [],
+        "caption": "用一个集合和其中一个点检查“每个”。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-1-quartet"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,172 @@
+{
+  "version": 2,
+  "id": "s9-3-gaps",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "现代研究方法"
+  },
+  "title": "一样的间距，不同的位置",
+  "encyclopedia": {
+    "title": "随机矩阵类比与统计证据",
+    "formula": "(∀ a : Q.Sample, Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample) → Q.onSample a) → False",
+    "definition": "随机矩阵研究会比较谱的间距。先把问题缩到三个点，取对角矩阵的特征值 0、1、4 作为高度，组成样本 A。样本 B 把 A 的每一点向右平移 1/6。对任意实函数 g，将 g(tᵢ−tⱼ) 对不同下标求和。这个统计能看出什么？ 这组模型甚至对每个 g 都给出一样的和。只观察虚部，确实无法单独恢复实部。这个反例没有把模拟样本当成真正的 ζ 零点。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "Q.refSample",
+          "type": "Q.Sample",
+          "role": "constant",
+          "label": "A",
+          "trial": {
+            "type": "Q.onSample Q.refSample",
+            "term": "Q.referenceOn",
+            "detail": "A 的实部全是 1/2，用它得不到矛盾。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "Q.displaced",
+          "type": "Q.Sample",
+          "role": "constant",
+          "label": "B",
+          "trial": {
+            "type": "Q.onSample Q.displaced → False",
+            "term": "Q.displacedOff",
+            "detail": "B 的实部为 2/3，已经离开了直线。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "Q.heights Q.displaced = Q.heights Q.refSample",
+          "term": "Q.sameHeights",
+          "role": "constant",
+          "label": "平移前后的高度",
+          "id": "s2"
+        },
+        {
+          "type": "∀ a : Q.Sample, Q.heights a = Q.heights Q.refSample → Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample)",
+          "term": "fun _ => congrArg Q.pairStatistic",
+          "role": "constant",
+          "label": "高度相同给出相同统计",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ a : Q.Sample, Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample) → Q.onSample a) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "probe"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s1",
+          "p1.0": "p2",
+          "p4.0": "l0",
+          "p4.1": "s1",
+          "p3.0": "p4",
+          "p6.0": "s3",
+          "p6.1": "s1",
+          "p5.0": "p6",
+          "p5.1": "s2",
+          "p3.1": "p5",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "推翻“只要所有虚部间距统计都与样本 A 相同，三个点就都在临界线上”。",
+      "hints": [
+        "检验哪一个样本能反驳结论。",
+        "用高度相等得到间距统计相等，再把这个等式交给待检验的规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.Sample": "三点样本",
+          "Q.refSample": "样本 A",
+          "Q.displaced": "样本 B",
+          "Q.onSample": "全部在线上($1)",
+          "Q.heights": "虚部($1)",
+          "Q.pairStatistic": "间距统计($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "随机矩阵类比与统计证据",
+      "intro": "随机矩阵研究会比较谱的间距。先把问题缩到三个点，取对角矩阵的特征值 0、1、4 作为高度，组成样本 A。样本 B 把 A 的每一点向右平移 1/6。对任意实函数 g，将 g(tᵢ−tⱼ) 对不同下标求和。这个统计能看出什么？",
+      "example": "(∀ a : Q.Sample, Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample) → Q.onSample a) → False",
+      "outro": "这组模型甚至对每个 g 都给出一样的和。只观察虚部，确实无法单独恢复实部。这个反例没有把模拟样本当成真正的 ζ 零点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "Aⱼ = ½ + itⱼ       Bⱼ = ⅔ + itⱼ",
+            "description": "随机矩阵类比与统计证据"
+          }
+        ],
+        "links": [],
+        "caption": "两组的高度都是 0、1、4。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s9-3-spectrum"
+  ],
+  "teaches": []
+}

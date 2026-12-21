@@ -6,6 +6,7 @@ import PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannZetaHadamard
 import RiemannHypothesisProject.GuinandWeilConcrete.PolynomialGaussianFormulaIdentity
 import RiemannHypothesisProject.RiemannVonMangoldt.RiemannXiJensen
 import RiemannHypothesisProject.LiCriterion.ZetaBombieriLagariasCriterion
+import RiemannHypothesisProject.LiCriterion.WeilPairing
 import RiemannHypothesisProject.SelfAdjointSpectralBridge
 import RiemannHypothesisProject.Hardy.CriticalLineZeroInfinitude
 set_option autoImplicit false
@@ -1395,6 +1396,73 @@ theorem betaCancel (s : ℂ) (h : Complex.Gamma s ≠ 0)
 end Q
 
 namespace Q
+noncomputable section
+open RiemannHypothesisProject RiemannHypothesisProject.ComplexCompactExhaustion Filter
+open scoped Topology
+
+def gwRoots (p : Polynomial ℝ) :=
+  guinandWeilPiMultiplicityPolynomialGaussianLiteratureZeroSide (guinandWeilPiEvenPolynomial p)
+def gwPrimes (p : Polynomial ℝ) :=
+  guinandWeilLiteraturePrimeSide (guinandWeilPiEvenPolynomialGaussianSchwartz p)
+def gwPoles (p : Polynomial ℝ) :=
+  guinandWeilPiPolynomialGaussianLiteraturePoleSide (guinandWeilPiEvenPolynomial p)
+def gwGamma (p : Polynomial ℝ) :=
+  guinandWeilLiteratureGammaSide (guinandWeilPiEvenPolynomialGaussianSchwartz p)
+def gwLimit (p : Polynomial ℝ) (a : ℝ) := Tendsto
+  (guinandWeilPiMultiplicityPolynomialGaussianLiteratureTruncatedZeroSide
+    (guinandWeilPiEvenPolynomial p) closedBallZero) atTop (𝓝 a)
+theorem gwExhaust (p : Polynomial ℝ) : gwLimit p (gwRoots p) :=
+  tendsto_guinandWeilPiMultiplicityPolynomialGaussianLiteratureTruncatedZeroSide _ _
+theorem gwIdentity (p : Polynomial ℝ) : gwRoots p = gwPrimes p + gwPoles p + gwGamma p :=
+  guinandWeilPiEvenPolynomialGaussianLiteratureFormula p
+theorem gwUnique (p : Polynomial ℝ) (a b : ℝ) (ha : gwLimit p a) (hb : gwLimit p b) :
+    a = b := tendsto_nhds_unique ha hb
+theorem extraZero (a b : ℝ) (h : a + b = a) : b = 0 := by linarith
+
+section
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (u : Module.End ℂ E)
+def symmetricOp := u.IsSymmetric
+def eigen (z : ℂ) := u.HasEigenvalue z
+def shift (z : ℂ) := 1 / 2 + z * Complex.I
+theorem realEigen (z : ℂ) (hs : symmetricOp u) (he : eigen u z) :
+    ∃ t : ℝ, (t : ℂ) = z := symmetric_eigenvalue_has_real_height hs he
+theorem shiftedReal (t : ℝ) : (shift (t : ℂ)).re = 1/2 := by simp [shift]
+end
+
+section
+variable (K : Type) [Field K] [NumberField K]
+def fieldZeta := NumberField.dedekindZeta K
+def fieldResidue := NumberField.dedekindZeta_residue K
+def residueLimit (f : ℂ → ℂ) (a : ℝ) :=
+  Tendsto (fun s : ℝ => ((s : ℂ)-1) * f s) (𝓝[>] 1) (𝓝 (a : ℂ))
+theorem fieldLimit : residueLimit (fieldZeta K) (fieldResidue K) :=
+  NumberField.tendsto_sub_one_mul_dedekindZeta_nhdsGT K
+theorem uniqueResidue (f : ℂ → ℂ) (a b : ℝ)
+    (ha : residueLimit f a) (hb : residueLimit f b) : a = b :=
+  Complex.ofReal_injective (tendsto_nhds_unique ha hb)
+end
+
+abbrev Sample := Fin 3 → ℂ
+def onSample (a : Sample) := ∀ j, (a j).re = 1/2
+def refSample (j : Fin 3) := shift ((j.val:ℂ)^2)
+def displaced (j : Fin 3) := refSample j + 1/6
+def heights (a : Sample) (j : Fin 3) := (a j).im
+def pairStatistic (f : Fin 3 → ℝ) (g : ℝ → ℝ) :=
+  ∑ i, ∑ j ∈ Finset.univ.erase i, g (f i - f j)
+theorem sameHeights : heights displaced = heights refSample := by
+  funext j
+  simp [heights,displaced]
+theorem referenceOn : onSample refSample := by
+  intro j
+  simp [refSample,shift,pow_two]
+theorem displacedOff : onSample displaced → False := by
+  intro h
+  have he := h 0
+  norm_num [displaced,refSample,shift] at he
+end
+end Q
+
+namespace Q
 
 def NoSmall (n : Nat) := ∀ m : Nat, 2 ≤ m → m ≤ n.sqrt → ¬ m ∣ n
 
@@ -1576,6 +1644,110 @@ theorem endCounts (hm : equivalent thetaScaled countModel)
     equivalent primeCount countModel :=
   (hs.isEquivalent).trans (Asymptotics.IsEquivalent.add_isLittleO hm he)
 
+end
+end Q
+
+namespace Q
+noncomputable section
+open RiemannHypothesisProject RiemannHypothesisProject.ComplexCompactExhaustion
+open scoped ComplexConjugate
+
+theorem conjugateRoot (s : ℂ) (h : IsNontrivialZetaZero s) :
+    IsNontrivialZetaZero (conjugate s) := by
+  refine ⟨zetaZeroConjugationSymmetry s h.1, ?_, ?_⟩
+  · rintro ⟨n, hn⟩
+    exact h.2.1 ⟨n, by simpa [conjugate, map_ofNat] using congrArg (conj : ℂ → ℂ) hn⟩
+  · intro he
+    exact h.2.2 (by simpa [conjugate] using congrArg (conj : ℂ → ℂ) he)
+
+theorem reflectedPositive (s : ℂ) (h : (1-s).re < 1) : 0 < s.re := by
+  simp at h
+  exact h
+theorem sameHeight (s : ℂ) : (1-conjugate s).im = s.im := by simp [conjugate]
+theorem reflectedUpper (s : ℂ) (h : 1/2 ≤ (1-s).re) : s.re ≤ 1/2 := by
+  rw [Complex.sub_re,Complex.one_re] at h
+  linarith
+
+-- Enlarge only a point set, never the zeta function or its zero predicate.
+def fourExtra (s : ℂ) :=
+  (s.re = 1/3 ∨ s.re = 2/3) ∧ (s.im = 1 ∨ s.im = -1)
+def toySet := lineZeros ∪ {s | fourExtra s}
+def symmetricSet (a : Set ℂ) := ∀ s ∈ a, conjugate s ∈ a ∧ 1-s ∈ a
+def middle (a : Set ℂ) := {s ∈ a | s.re = 1/2}
+def offSample : ℂ := 1/3 + Complex.I
+def midSample : ℂ := 1/2 + Complex.I
+theorem toySymmetric : symmetricSet toySet := by
+  rintro s (⟨hz,hl⟩ | hf)
+  · exact ⟨Or.inl ⟨conjugateRoot _ hz,hl⟩, Or.inl ⟨isNontrivialZetaZero_one_sub hz, by
+      simp only [IsCriticalLine,Complex.sub_re,Complex.one_re] at hl ⊢
+      linarith⟩⟩
+  · constructor <;> right <;> change fourExtra _
+    all_goals
+      obtain ⟨he|he,hi|hi⟩ := hf <;> norm_num [fourExtra,conjugate,he,hi]
+theorem middleContains : lineZeros ⊆ middle toySet := fun _ h => ⟨Or.inl h,h.2⟩
+theorem offInToy : offSample ∈ toySet := Or.inr (by change fourExtra _; norm_num [fourExtra,offSample])
+theorem offNotMiddle : offSample.re = 1/2 → False := by norm_num [offSample]
+theorem midOnLine : midSample.re = 1/2 := by norm_num [midSample]
+
+abbrev liValue := fullZetaLiCoefficient
+abbrev weilValue := zetaLiWeilNormSq
+theorem weilValueEq (n : ℕ) : weilValue n = 2 * liValue n :=
+  zetaLiWeilNormSq_eq_two_mul_fullZetaLiCoefficient n
+
+def liRadius (s : ℂ) := ‖1 - s⁻¹‖
+def liTerm (s : ℂ) (n : ℕ) := (zetaLiComplexSummand s n).re
+theorem lineRadius (s : ℂ) (h : s.re = 1/2) : liRadius s = 1 := by
+  have e : s = criticalLinePoint s.im := by apply Complex.ext <;> simp [criticalLinePoint,h]
+  rw [e]
+  exact criticalLineLiRatio_norm _
+theorem termPositive (s : ℂ) (n : ℕ) (h : liRadius s = 1) : 0 ≤ liTerm s n := by
+  have ht := Complex.re_le_norm ((1-s⁻¹)^n)
+  rw [norm_pow, show ‖1-s⁻¹‖ = 1 from h,one_pow] at ht
+  simpa [liTerm,zetaLiComplexSummand] using ht
+theorem liSum (n : ℕ) (h : ∀ s : ℂ, IsNontrivialZetaZero s → 0 ≤ liTerm s n) :
+    0 ≤ liValue n := by
+  apply tsum_nonneg
+  intro r
+  have hz : IsNontrivialZetaZero (r : ℂ) := by
+    refine ⟨r.1.2,not_isTrivialZetaZero_of_im_ne_zero (ne_of_gt r.2),?_⟩
+    intro he
+    have hp : 0 < (r : ℂ).im := r.2
+    simp [he] at hp
+  exact mul_nonneg (zetaZeroMultiplicityReal_pos r.1).le (mul_nonneg (by norm_num) (h _ hz))
+
+def prefixOK (f : ℕ → ℝ) (k : ℕ) := ∀ n : ℕ, 0 < n → n ≤ k → 0 ≤ f n
+def truncatedTest (k n : ℕ) : ℝ := if n ≤ k then 1 else -1
+theorem finiteTest (k : ℕ) : prefixOK (truncatedTest k) k :=
+  fun _ _ h => by simp [truncatedTest,h]
+theorem nextTest (k : ℕ) : 0 ≤ truncatedTest k (k+1) → False := by simp [truncatedTest]
+
+open Filter Asymptotics
+def errorScale (x : ℝ) := Real.sqrt x * (Real.log x)^2
+def slower (x : ℝ) := x ^ (3/4 : ℝ)
+def bigBound (f g : ℝ → ℝ) := f =O[atTop] g
+def psiError := Chebyshev.psi - identityReal
+theorem slowerSmall : lowerOrder slower identityReal := by
+  refine (isLittleO_iff_tendsto' ?_).mpr ?_
+  · exact (eventually_gt_atTop (0:ℝ)).mono fun _ h hz => (h.ne' hz).elim
+  · refine (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 1/4)).congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with x hx
+    change x ^ (-(1/4 : ℝ)) = x ^ (3/4 : ℝ) / x
+    rw [show -(1/4 : ℝ) = 3/4 - 1 by norm_num,Real.rpow_sub hx,Real.rpow_one]
+theorem errorSmaller : lowerOrder errorScale slower := by
+  have h := (isBigO_refl Real.sqrt atTop).mul_isLittleO
+    (isLittleO_log_rpow_rpow_atTop 2 (by norm_num : (0 : ℝ) < 1/4))
+  refine h.congr' ?_ ?_
+  · filter_upwards with x
+    norm_num [errorScale]
+  · filter_upwards [eventually_gt_atTop 0] with x hx
+    simp only [slower,Real.sqrt_eq_rpow,← Real.rpow_add hx]
+    norm_num
+theorem slowerNotBounded (h : lowerOrder errorScale slower) : bigBound slower errorScale → False :=
+  Asymptotics.IsLittleO.not_isBigO h <|
+    ((eventually_gt_atTop (1:ℝ)).mono fun x hx => show errorScale x ≠ 0 from
+      mul_ne_zero (Real.sqrt_pos.2 (zero_lt_one.trans hx)).ne' (pow_ne_zero _ (Real.log_pos hx).ne')).frequently
+theorem compareErrors (f g : ℝ → ℝ) (h : bigBound f g) (k : lowerOrder g identityReal) :
+    lowerOrder f identityReal := Asymptotics.IsBigO.trans_isLittleO h k
 end
 end Q
 
@@ -5715,3 +5887,217 @@ noncomputable abbrev q_s8_9_hardy_3_0_s3  : Q.hardyImage ⊆ Q.lineZeros → Set
 #print axioms q_s8_9_hardy_3_0_s3
 theorem q_s8_9_hardy_3_0_0  : Set.Infinite Q.lineZeros := (show Q.hardyImage ⊆ Q.lineZeros → Set.Infinite Q.hardyImage → Set.Infinite Q.lineZeros from fun h hi => hi.mono h) Q.hardySubset (Q.hardyToImage q_s8_9_hardy_2_0_0)
 #print axioms q_s8_9_hardy_3_0_0
+
+-- q_s9_1_strip_1_0
+noncomputable abbrev q_s9_1_strip_1_0_s1 (s : Complex) (h : Q.NontrivRoot s) : Q.NontrivRoot s → riemannZeta s = 0 := fun h => h.1
+#print axioms q_s9_1_strip_1_0_s1
+noncomputable abbrev q_s9_1_strip_1_0_s2 (s : Complex) (h : Q.NontrivRoot s) : Q.NontrivRoot s → riemannZeta (1 - s) = 0 := q_s8_6_reflect_1_0_0 s
+#print axioms q_s9_1_strip_1_0_s2
+noncomputable abbrev q_s9_1_strip_1_0_s3 (s : Complex) (h : Q.NontrivRoot s) : riemannZeta s = 0 → Complex.re s < 1 := q_s8_9_margin_1_0_0 s
+#print axioms q_s9_1_strip_1_0_s3
+noncomputable abbrev q_s9_1_strip_1_0_s4 (s : Complex) (h : Q.NontrivRoot s) : riemannZeta (1 - s) = 0 → Complex.re (1 - s) < 1 := q_s8_9_margin_1_0_0 (1-s)
+#print axioms q_s9_1_strip_1_0_s4
+noncomputable abbrev q_s9_1_strip_1_0_s5 (s : Complex) (h : Q.NontrivRoot s) : Complex.re (1 - s) < 1 → 0 < Complex.re s := Q.reflectedPositive s
+#print axioms q_s9_1_strip_1_0_s5
+theorem q_s9_1_strip_1_0_0 (s : Complex) (h : Q.NontrivRoot s) : 0 < Complex.re s ∧ Complex.re s < 1 := And.intro (Q.reflectedPositive s (q_s8_9_margin_1_0_0 (1-s) (q_s8_6_reflect_1_0_0 s h))) (q_s8_9_margin_1_0_0 s ((show Q.NontrivRoot s → riemannZeta s = 0 from fun h => h.1) h))
+#print axioms q_s9_1_strip_1_0_0
+
+-- q_s9_1_quartet_1_0
+noncomputable abbrev q_s9_1_quartet_1_0_s1 (s : Complex) (h : Q.NontrivRoot s) : Complex := s
+#print axioms q_s9_1_quartet_1_0_s1
+noncomputable abbrev q_s9_1_quartet_1_0_s2 (s : Complex) (h : Q.NontrivRoot s) : ∀ s : Complex, Q.NontrivRoot s → Q.NontrivRoot (Q.conjugate s) := Q.conjugateRoot
+#print axioms q_s9_1_quartet_1_0_s2
+noncomputable abbrev q_s9_1_quartet_1_0_s3 (s : Complex) (h : Q.NontrivRoot s) : ∀ s : Complex, Q.NontrivRoot s → Q.NontrivRoot (1 - s) := fun _ => RiemannHypothesisProject.ComplexCompactExhaustion.isNontrivialZetaZero_one_sub
+#print axioms q_s9_1_quartet_1_0_s3
+theorem q_s9_1_quartet_1_0_0 (s : Complex) (h : Q.NontrivRoot s) : Q.NontrivRoot (Q.conjugate s) ∧ Q.NontrivRoot (1 - s) := And.intro (Q.conjugateRoot s h) ((show ∀ s : Complex, Q.NontrivRoot s → Q.NontrivRoot (1 - s) from fun _ => RiemannHypothesisProject.ComplexCompactExhaustion.isNontrivialZetaZero_one_sub) s h)
+#print axioms q_s9_1_quartet_1_0_0
+
+-- q_s9_1_quartet_2_0
+noncomputable abbrev q_s9_1_quartet_2_0_s1 (s : Complex) (h : Q.NontrivRoot s) : Q.NontrivRoot s → Q.NontrivRoot (Q.conjugate s) ∧ Q.NontrivRoot (1 - s) := q_s9_1_quartet_1_0_0 s
+#print axioms q_s9_1_quartet_2_0_s1
+noncomputable abbrev q_s9_1_quartet_2_0_s2 (s : Complex) (h : Q.NontrivRoot s) : Complex := Q.conjugate s
+#print axioms q_s9_1_quartet_2_0_s2
+noncomputable abbrev q_s9_1_quartet_2_0_s3 (s : Complex) (h : Q.NontrivRoot s) : ∀ s : Complex, Q.NontrivRoot s → Q.NontrivRoot (1 - s) := fun _ => RiemannHypothesisProject.ComplexCompactExhaustion.isNontrivialZetaZero_one_sub
+#print axioms q_s9_1_quartet_2_0_s3
+noncomputable abbrev q_s9_1_quartet_2_0_s4 (s : Complex) (h : Q.NontrivRoot s) : Complex.im (1 - Q.conjugate s) = Complex.im s := Q.sameHeight s
+#print axioms q_s9_1_quartet_2_0_s4
+theorem q_s9_1_quartet_2_0_0 (s : Complex) (h : Q.NontrivRoot s) : Q.NontrivRoot (1 - Q.conjugate s) ∧ Complex.im (1 - Q.conjugate s) = Complex.im s := And.intro ((show ∀ s : Complex, Q.NontrivRoot s → Q.NontrivRoot (1 - s) from fun _ => RiemannHypothesisProject.ComplexCompactExhaustion.isNontrivialZetaZero_one_sub) (Q.conjugate s) (And.left (q_s9_1_quartet_1_0_0 s h))) (Q.sameHeight s)
+#print axioms q_s9_1_quartet_2_0_0
+
+-- q_s9_1_model_1_0
+noncomputable abbrev q_s9_1_model_1_0_s0  : Set.Infinite Q.lineZeros := q_s8_9_hardy_3_0_0
+#print axioms q_s9_1_model_1_0_s0
+noncomputable abbrev q_s9_1_model_1_0_s1  : Q.lineZeros ⊆ Q.middle Q.toySet := Q.middleContains
+#print axioms q_s9_1_model_1_0_s1
+noncomputable abbrev q_s9_1_model_1_0_s2  : Set.Infinite Q.lineZeros → Q.lineZeros ⊆ Q.middle Q.toySet → Set.Infinite (Q.middle Q.toySet) := fun hi h => hi.mono h
+#print axioms q_s9_1_model_1_0_s2
+noncomputable abbrev q_s9_1_model_1_0_s3  : Q.symmetricSet Q.toySet := Q.toySymmetric
+#print axioms q_s9_1_model_1_0_s3
+theorem q_s9_1_model_1_0_0  : Q.symmetricSet Q.toySet ∧ Set.Infinite (Q.middle Q.toySet) := And.intro Q.toySymmetric ((show Set.Infinite Q.lineZeros → Q.lineZeros ⊆ Q.middle Q.toySet → Set.Infinite (Q.middle Q.toySet) from fun hi h => hi.mono h) q_s8_9_hardy_3_0_0 Q.middleContains)
+#print axioms q_s9_1_model_1_0_0
+
+-- q_s9_1_model_2_0
+noncomputable abbrev q_s9_1_model_2_0_s0  : Set Complex := Q.toySet
+#print axioms q_s9_1_model_2_0_s0
+noncomputable abbrev q_s9_1_model_2_0_s1  : Q.symmetricSet Q.toySet ∧ Set.Infinite (Q.middle Q.toySet) := q_s9_1_model_1_0_0
+#print axioms q_s9_1_model_2_0_s1
+noncomputable abbrev q_s9_1_model_2_0_s2  : Complex := Q.midSample
+#print axioms q_s9_1_model_2_0_s2
+theorem q_s9_1_model_2_0_trial_s2  : Complex.re Q.midSample = 1 / 2 := Q.midOnLine
+#print axioms q_s9_1_model_2_0_trial_s2
+noncomputable abbrev q_s9_1_model_2_0_s3  : Complex := Q.offSample
+#print axioms q_s9_1_model_2_0_s3
+theorem q_s9_1_model_2_0_trial_s3  : Q.offSample ∈ Q.toySet := Q.offInToy
+#print axioms q_s9_1_model_2_0_trial_s3
+noncomputable abbrev q_s9_1_model_2_0_s4  : Complex.re Q.offSample = 1 / 2 → False := Q.offNotMiddle
+#print axioms q_s9_1_model_2_0_s4
+theorem q_s9_1_model_2_0_0  : (∀ a : Set Complex, Q.symmetricSet a ∧ Set.Infinite (Q.middle a) → ∀ s : Complex, s ∈ a → Complex.re s = 1 / 2) → False := fun (h : ∀ a : Set Complex, Q.symmetricSet a ∧ Set.Infinite (Q.middle a) → (∀ s : Complex, s ∈ a → Complex.re s = 1 / 2)) => Q.offNotMiddle (h Q.toySet q_s9_1_model_1_0_0 Q.offSample ((show Q.offSample ∈ Q.toySet from Q.offInToy)))
+#print axioms q_s9_1_model_2_0_0
+
+-- q_s9_2_half_1_0
+noncomputable abbrev q_s9_2_half_1_0_s2 (s : Complex) (h : Q.NontrivRoot s) (hb : ∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) : Complex := s
+#print axioms q_s9_2_half_1_0_s2
+noncomputable abbrev q_s9_2_half_1_0_s3 (s : Complex) (h : Q.NontrivRoot s) (hb : ∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) : Complex := 1 - s
+#print axioms q_s9_2_half_1_0_s3
+noncomputable abbrev q_s9_2_half_1_0_s4 (s : Complex) (h : Q.NontrivRoot s) (hb : ∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) : Q.NontrivRoot s → Q.NontrivRoot (1 - s) := RiemannHypothesisProject.ComplexCompactExhaustion.isNontrivialZetaZero_one_sub
+#print axioms q_s9_2_half_1_0_s4
+noncomputable abbrev q_s9_2_half_1_0_s5 (s : Complex) (h : Q.NontrivRoot s) (hb : ∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) : 1 / 2 ≤ Complex.re (1 - s) → Complex.re s ≤ 1 / 2 := Q.reflectedUpper s
+#print axioms q_s9_2_half_1_0_s5
+theorem q_s9_2_half_1_0_0 (s : Complex) (h : Q.NontrivRoot s) (hb : ∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) : Complex.re s = 1 / 2 := le_antisymm (Q.reflectedUpper s (hb (1 - s) (RiemannHypothesisProject.ComplexCompactExhaustion.isNontrivialZetaZero_one_sub h))) (hb s h)
+#print axioms q_s9_2_half_1_0_0
+
+-- q_s9_2_half_2_0
+noncomputable abbrev q_s9_2_half_2_0_s0  : RiemannHypothesis → ∀ s : Complex, Q.NontrivRoot s → Complex.re s = 1 / 2 := RiemannHypothesisProject.RHStatement_iff_mathlib.mpr
+#print axioms q_s9_2_half_2_0_s0
+noncomputable abbrev q_s9_2_half_2_0_s1  : (∀ s : Complex, Q.NontrivRoot s → Complex.re s = 1 / 2) → RiemannHypothesis := RiemannHypothesisProject.RHStatement_iff_mathlib.mp
+#print axioms q_s9_2_half_2_0_s1
+noncomputable abbrev q_s9_2_half_2_0_s2  : ∀ s : Complex, Complex.re s = 1 / 2 → 1 / 2 ≤ Complex.re s := fun _ h => le_of_eq h.symm
+#print axioms q_s9_2_half_2_0_s2
+noncomputable abbrev q_s9_2_half_2_0_s3  : ∀ s : Complex, Q.NontrivRoot s → (∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) → Complex.re s = 1 / 2 := q_s9_2_half_1_0_0
+#print axioms q_s9_2_half_2_0_s3
+theorem q_s9_2_half_2_0_0  : (RiemannHypothesis → (∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s)) ∧ ((∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) → RiemannHypothesis) := And.intro (fun (h : RiemannHypothesis) => fun (x₂ : Complex) => fun (h₂ : Q.NontrivRoot x₂) => (show ∀ s : Complex, Complex.re s = 1 / 2 → 1 / 2 ≤ Complex.re s from fun _ h => le_of_eq h.symm) x₂ (RiemannHypothesisProject.RHStatement_iff_mathlib.mpr h x₂ h₂)) (fun (h₃ : ∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) => RiemannHypothesisProject.RHStatement_iff_mathlib.mp (fun (x₅ : Complex) => fun (h₄ : Q.NontrivRoot x₅) => q_s9_2_half_1_0_0 x₅ h₄ h₃))
+#print axioms q_s9_2_half_2_0_0
+
+-- q_s9_2_error_1_0
+noncomputable abbrev q_s9_2_error_1_0_s0  : Q.lowerOrder Q.errorScale Q.slower := Q.errorSmaller
+#print axioms q_s9_2_error_1_0_s0
+noncomputable abbrev q_s9_2_error_1_0_s1  : Q.lowerOrder Q.slower Q.identityReal := Q.slowerSmall
+#print axioms q_s9_2_error_1_0_s1
+noncomputable abbrev q_s9_2_error_1_0_s2  : Q.lowerOrder Q.errorScale Q.slower → Q.lowerOrder Q.slower Q.identityReal → Q.lowerOrder Q.errorScale Q.identityReal := fun h k => Asymptotics.IsLittleO.trans h k
+#print axioms q_s9_2_error_1_0_s2
+noncomputable abbrev q_s9_2_error_1_0_s3  : Q.bigBound Q.psiError Q.errorScale → Q.lowerOrder Q.errorScale Q.identityReal → Q.lowerOrder Q.psiError Q.identityReal := Q.compareErrors _ _
+#print axioms q_s9_2_error_1_0_s3
+noncomputable abbrev q_s9_2_error_1_0_s4  : Q.lowerOrder Q.psiError Q.identityReal → Q.equivalent Chebyshev.psi Q.identityReal := fun h => h
+#print axioms q_s9_2_error_1_0_s4
+theorem q_s9_2_error_1_0_0  : Q.bigBound Q.psiError Q.errorScale → Q.equivalent Chebyshev.psi Q.identityReal := fun (h : Q.bigBound Q.psiError Q.errorScale) => (show Q.lowerOrder Q.psiError Q.identityReal → Q.equivalent Chebyshev.psi Q.identityReal from fun h => h) (Q.compareErrors _ _ h ((show Q.lowerOrder Q.errorScale Q.slower → Q.lowerOrder Q.slower Q.identityReal → Q.lowerOrder Q.errorScale Q.identityReal from fun h k => Asymptotics.IsLittleO.trans h k) Q.errorSmaller Q.slowerSmall))
+#print axioms q_s9_2_error_1_0_0
+
+-- q_s9_2_error_2_0
+noncomputable abbrev q_s9_2_error_2_0_s0  : Real → Real := Q.errorScale
+#print axioms q_s9_2_error_2_0_s0
+noncomputable abbrev q_s9_2_error_2_0_s1  : Real → Real := Q.slower
+#print axioms q_s9_2_error_2_0_s1
+noncomputable abbrev q_s9_2_error_2_0_s2  : Q.lowerOrder Q.slower Q.identityReal := Q.slowerSmall
+#print axioms q_s9_2_error_2_0_s2
+noncomputable abbrev q_s9_2_error_2_0_s3  : Q.lowerOrder Q.errorScale Q.slower := Q.errorSmaller
+#print axioms q_s9_2_error_2_0_s3
+noncomputable abbrev q_s9_2_error_2_0_s4  : Q.lowerOrder Q.errorScale Q.slower → Q.bigBound Q.slower Q.errorScale → False := Q.slowerNotBounded
+#print axioms q_s9_2_error_2_0_s4
+theorem q_s9_2_error_2_0_0  : ∃ f : Real → Real, Q.lowerOrder f Q.identityReal ∧ (Q.bigBound f Q.errorScale → False) := Exists.intro Q.slower (And.intro Q.slowerSmall (Q.slowerNotBounded Q.errorSmaller))
+#print axioms q_s9_2_error_2_0_0
+
+-- q_s9_2_li_1_0
+noncomputable abbrev q_s9_2_li_1_0_s0  : RiemannHypothesis → ∀ s : Complex, Q.NontrivRoot s → Complex.re s = 1 / 2 := RiemannHypothesisProject.RHStatement_iff_mathlib.mpr
+#print axioms q_s9_2_li_1_0_s0
+noncomputable abbrev q_s9_2_li_1_0_s1  : ∀ s : Complex, Complex.re s = 1 / 2 → Q.liRadius s = 1 := Q.lineRadius
+#print axioms q_s9_2_li_1_0_s1
+noncomputable abbrev q_s9_2_li_1_0_s2  : ∀ s : Complex, ∀ n : Nat, Q.liRadius s = 1 → 0 ≤ Q.liTerm s n := Q.termPositive
+#print axioms q_s9_2_li_1_0_s2
+noncomputable abbrev q_s9_2_li_1_0_s3  : ∀ n : Nat, (∀ s : Complex, Q.NontrivRoot s → 0 ≤ Q.liTerm s n) → 0 ≤ Q.liValue n := Q.liSum
+#print axioms q_s9_2_li_1_0_s3
+theorem q_s9_2_li_1_0_0  : RiemannHypothesis → ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n := fun (h : RiemannHypothesis) => fun (x₂ : Nat) => fun (h₂ : 0 < x₂) => Q.liSum x₂ (fun (x₄ : Complex) => fun (h₃ : Q.NontrivRoot x₄) => Q.termPositive x₄ x₂ (Q.lineRadius x₄ (RiemannHypothesisProject.RHStatement_iff_mathlib.mpr h x₄ h₃)))
+#print axioms q_s9_2_li_1_0_0
+
+-- q_s9_2_li_2_0
+noncomputable abbrev q_s9_2_li_2_0_s0  : RiemannHypothesis → ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n := q_s9_2_li_1_0_0
+#print axioms q_s9_2_li_2_0_s0
+noncomputable abbrev q_s9_2_li_2_0_s1  : (∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → ∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s := fun h _ => RiemannHypothesisProject.ComplexCompactExhaustion.one_half_le_re_of_fullZetaLiCoefficient_nonneg h
+#print axioms q_s9_2_li_2_0_s1
+noncomputable abbrev q_s9_2_li_2_0_s2  : (RiemannHypothesis → (∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s)) ∧ ((∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) → RiemannHypothesis) := q_s9_2_half_2_0_0
+#print axioms q_s9_2_li_2_0_s2
+theorem q_s9_2_li_2_0_0  : (RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.liValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → RiemannHypothesis) := And.intro q_s9_2_li_1_0_0 (fun (h : ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) => And.right q_s9_2_half_2_0_0 ((show (∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → (∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) from fun h _ => RiemannHypothesisProject.ComplexCompactExhaustion.one_half_le_re_of_fullZetaLiCoefficient_nonneg h) h))
+#print axioms q_s9_2_li_2_0_0
+
+-- q_s9_2_weil_1_0
+noncomputable abbrev q_s9_2_weil_1_0_s0  : ∀ n : Nat, Q.weilValue n = 2 * Q.liValue n := Q.weilValueEq
+#print axioms q_s9_2_weil_1_0_s0
+noncomputable abbrev q_s9_2_weil_1_0_s1  : ∀ n : Nat, 0 ≤ 2 * Q.liValue n → 0 ≤ Q.liValue n := fun n h => nonneg_of_mul_nonneg_right h (by norm_num : (0:ℝ) < 2)
+#print axioms q_s9_2_weil_1_0_s1
+theorem q_s9_2_weil_1_0_0  : (∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) → ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n := fun (h : ∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) => fun (x₂ : Nat) => fun (h₂ : 0 < x₂) => (show ∀ n : Nat, 0 ≤ 2 * Q.liValue n → 0 ≤ Q.liValue n from fun n h => nonneg_of_mul_nonneg_right h (by norm_num : (0:ℝ) < 2)) x₂ (Eq.rec (motive := fun w _ => 0 ≤ w) (h x₂ h₂) (Q.weilValueEq x₂))
+#print axioms q_s9_2_weil_1_0_0
+
+-- q_s9_2_weil_2_0
+noncomputable abbrev q_s9_2_weil_2_0_s0  : (RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.liValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → RiemannHypothesis) := q_s9_2_li_2_0_0
+#print axioms q_s9_2_weil_2_0_s0
+noncomputable abbrev q_s9_2_weil_2_0_s1  : (∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) → ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n := q_s9_2_weil_1_0_0
+#print axioms q_s9_2_weil_2_0_s1
+noncomputable abbrev q_s9_2_weil_2_0_s2  : ∀ n : Nat, 0 ≤ Q.liValue n → 0 ≤ 2 * Q.liValue n := fun _ h => mul_nonneg (by norm_num) h
+#print axioms q_s9_2_weil_2_0_s2
+noncomputable abbrev q_s9_2_weil_2_0_s3  : ∀ n : Nat, Q.weilValue n = 2 * Q.liValue n := Q.weilValueEq
+#print axioms q_s9_2_weil_2_0_s3
+theorem q_s9_2_weil_2_0_0  : (RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) → RiemannHypothesis) := And.intro (fun (h : RiemannHypothesis) => fun (x₂ : Nat) => fun (h₂ : 0 < x₂) => Eq.rec (motive := fun w _ => 0 ≤ w) ((show ∀ n : Nat, 0 ≤ Q.liValue n → 0 ≤ 2 * Q.liValue n from fun _ h => mul_nonneg (by norm_num) h) x₂ (And.left q_s9_2_li_2_0_0 h x₂ h₂)) (Eq.symm (Q.weilValueEq x₂))) (fun (h₃ : ∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) => And.right q_s9_2_li_2_0_0 (q_s9_2_weil_1_0_0 h₃))
+#print axioms q_s9_2_weil_2_0_0
+
+-- q_s9_3_test_1_0
+noncomputable abbrev q_s9_3_test_1_0_s1 (p : Polynomial Real) (hg : Q.gwGamma p = 0 → False) : Q.gwLimit p (Q.gwRoots p) := Q.gwExhaust p
+#print axioms q_s9_3_test_1_0_s1
+noncomputable abbrev q_s9_3_test_1_0_s2 (p : Polynomial Real) (hg : Q.gwGamma p = 0 → False) : Q.gwRoots p = Q.gwPrimes p + Q.gwPoles p + Q.gwGamma p := Q.gwIdentity p
+#print axioms q_s9_3_test_1_0_s2
+noncomputable abbrev q_s9_3_test_1_0_s3 (p : Polynomial Real) (hg : Q.gwGamma p = 0 → False) : Q.gwLimit p (Q.gwPrimes p + Q.gwPoles p + Q.gwGamma p) → Q.gwLimit p (Q.gwPrimes p + Q.gwPoles p) → Q.gwPrimes p + Q.gwPoles p + Q.gwGamma p = Q.gwPrimes p + Q.gwPoles p := Q.gwUnique p _ _
+#print axioms q_s9_3_test_1_0_s3
+noncomputable abbrev q_s9_3_test_1_0_s4 (p : Polynomial Real) (hg : Q.gwGamma p = 0 → False) : Q.gwPrimes p + Q.gwPoles p + Q.gwGamma p = Q.gwPrimes p + Q.gwPoles p → Q.gwGamma p = 0 := Q.extraZero _ _
+#print axioms q_s9_3_test_1_0_s4
+theorem q_s9_3_test_1_0_0 (p : Polynomial Real) (hg : Q.gwGamma p = 0 → False) : Q.gwLimit p (Q.gwPrimes p + Q.gwPoles p) → False := fun (h : Q.gwLimit p (Q.gwPrimes p + Q.gwPoles p)) => hg (Q.extraZero _ _ (Q.gwUnique p _ _ (Eq.rec (motive := fun w _ => Q.gwLimit p w) (Q.gwExhaust p) (Q.gwIdentity p)) h))
+#print axioms q_s9_3_test_1_0_0
+
+-- q_s9_3_spectrum_1_0
+noncomputable abbrev q_s9_3_spectrum_1_0_s3 (E : Type) [NormedAddCommGroup E] [InnerProductSpace Complex E] (u : Module.End Complex E) (s z : Complex) (hu : Q.symmetricOp u) (hz : Q.eigen u z) (hs : s = Q.shift z) : Q.symmetricOp u → Q.eigen u z → ∃ t : Real, Complex.ofReal t = z := Q.realEigen u z
+#print axioms q_s9_3_spectrum_1_0_s3
+noncomputable abbrev q_s9_3_spectrum_1_0_s4 (E : Type) [NormedAddCommGroup E] [InnerProductSpace Complex E] (u : Module.End Complex E) (s z : Complex) (hu : Q.symmetricOp u) (hz : Q.eigen u z) (hs : s = Q.shift z) : ∀ t : Real, Complex.re (Q.shift (Complex.ofReal t)) = 1 / 2 := Q.shiftedReal
+#print axioms q_s9_3_spectrum_1_0_s4
+theorem q_s9_3_spectrum_1_0_0 (E : Type) [NormedAddCommGroup E] [InnerProductSpace Complex E] (u : Module.End Complex E) (s z : Complex) (hu : Q.symmetricOp u) (hz : Q.eigen u z) (hs : s = Q.shift z) : Complex.re s = 1 / 2 := Exists.elim (Q.realEigen u z hu hz) (fun (x : Real) => fun (h : Complex.ofReal x = z) => Eq.rec (motive := fun w _ => Complex.re w = 1 / 2) (Eq.rec (motive := fun w _ => Complex.re (Q.shift w) = 1 / 2) (Q.shiftedReal x) h) (Eq.symm hs))
+#print axioms q_s9_3_spectrum_1_0_0
+
+-- q_s9_3_spectrum_2_0
+noncomputable abbrev q_s9_3_spectrum_2_0_s2 (E : Type) [NormedAddCommGroup E] [InnerProductSpace Complex E] (u : Module.End Complex E) (hu : Q.symmetricOp u) (hc : ∀ s : Complex, Q.NontrivRoot s → ∃ z : Complex, Q.eigen u z ∧ s = Q.shift z) : ∀ s : Complex, ∀ z : Complex, Q.symmetricOp u → Q.eigen u z → s = Q.shift z → Complex.re s = 1 / 2 := q_s9_3_spectrum_1_0_0 E u
+#print axioms q_s9_3_spectrum_2_0_s2
+noncomputable abbrev q_s9_3_spectrum_2_0_s3 (E : Type) [NormedAddCommGroup E] [InnerProductSpace Complex E] (u : Module.End Complex E) (hu : Q.symmetricOp u) (hc : ∀ s : Complex, Q.NontrivRoot s → ∃ z : Complex, Q.eigen u z ∧ s = Q.shift z) : (∀ s : Complex, Q.NontrivRoot s → Complex.re s = 1 / 2) → RiemannHypothesis := RiemannHypothesisProject.RHStatement_iff_mathlib.mp
+#print axioms q_s9_3_spectrum_2_0_s3
+theorem q_s9_3_spectrum_2_0_0 (E : Type) [NormedAddCommGroup E] [InnerProductSpace Complex E] (u : Module.End Complex E) (hu : Q.symmetricOp u) (hc : ∀ s : Complex, Q.NontrivRoot s → ∃ z : Complex, Q.eigen u z ∧ s = Q.shift z) : RiemannHypothesis := RiemannHypothesisProject.RHStatement_iff_mathlib.mp (fun (x : Complex) => fun (h : Q.NontrivRoot x) => Exists.elim (hc x h) (fun (x₃ : Complex) => fun (h₂ : Q.eigen u x₃ ∧ x = Q.shift x₃) => q_s9_3_spectrum_1_0_0 E u x x₃ hu (And.left h₂) (And.right h₂)))
+#print axioms q_s9_3_spectrum_2_0_0
+
+-- q_s9_3_ideals_1_0
+noncomputable abbrev q_s9_3_ideals_1_0_s1 (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (hr : Q.fieldResidue K = Q.fieldResidue L → False) : Q.residueLimit (Q.fieldZeta K) (Q.fieldResidue K) := Q.fieldLimit K
+#print axioms q_s9_3_ideals_1_0_s1
+noncomputable abbrev q_s9_3_ideals_1_0_s2 (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (hr : Q.fieldResidue K = Q.fieldResidue L → False) : Q.residueLimit (Q.fieldZeta L) (Q.fieldResidue L) := Q.fieldLimit L
+#print axioms q_s9_3_ideals_1_0_s2
+noncomputable abbrev q_s9_3_ideals_1_0_s3 (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (hr : Q.fieldResidue K = Q.fieldResidue L → False) : Q.residueLimit (Q.fieldZeta L) (Q.fieldResidue K) → Q.residueLimit (Q.fieldZeta L) (Q.fieldResidue L) → Q.fieldResidue K = Q.fieldResidue L := Q.uniqueResidue _ _ _
+#print axioms q_s9_3_ideals_1_0_s3
+theorem q_s9_3_ideals_1_0_0 (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (hr : Q.fieldResidue K = Q.fieldResidue L → False) : Q.fieldZeta K = Q.fieldZeta L → False := fun (h : Q.fieldZeta K = Q.fieldZeta L) => hr (Q.uniqueResidue _ _ _ (Eq.rec (motive := fun w _ => Q.residueLimit w (Q.fieldResidue K)) (Q.fieldLimit K) h) (Q.fieldLimit L))
+#print axioms q_s9_3_ideals_1_0_0
+
+-- q_s9_3_gaps_1_0
+noncomputable abbrev q_s9_3_gaps_1_0_s0  : Q.Sample := Q.refSample
+#print axioms q_s9_3_gaps_1_0_s0
+theorem q_s9_3_gaps_1_0_trial_s0  : Q.onSample Q.refSample := Q.referenceOn
+#print axioms q_s9_3_gaps_1_0_trial_s0
+noncomputable abbrev q_s9_3_gaps_1_0_s1  : Q.Sample := Q.displaced
+#print axioms q_s9_3_gaps_1_0_s1
+theorem q_s9_3_gaps_1_0_trial_s1  : Q.onSample Q.displaced → False := Q.displacedOff
+#print axioms q_s9_3_gaps_1_0_trial_s1
+noncomputable abbrev q_s9_3_gaps_1_0_s2  : Q.heights Q.displaced = Q.heights Q.refSample := Q.sameHeights
+#print axioms q_s9_3_gaps_1_0_s2
+noncomputable abbrev q_s9_3_gaps_1_0_s3  : ∀ a : Q.Sample, Q.heights a = Q.heights Q.refSample → Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample) := fun _ => congrArg Q.pairStatistic
+#print axioms q_s9_3_gaps_1_0_s3
+theorem q_s9_3_gaps_1_0_0  : (∀ a : Q.Sample, Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample) → Q.onSample a) → False := fun (h : ∀ a : Q.Sample, Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample) → Q.onSample a) => (show Q.onSample Q.displaced → False from Q.displacedOff) (h Q.displaced ((show ∀ a : Q.Sample, Q.heights a = Q.heights Q.refSample → Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample) from fun _ => congrArg Q.pairStatistic) Q.displaced Q.sameHeights))
+#print axioms q_s9_3_gaps_1_0_0

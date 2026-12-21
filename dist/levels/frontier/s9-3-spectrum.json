@@ -1,0 +1,366 @@
+{
+  "version": 2,
+  "id": "s9-3-spectrum",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "现代研究方法"
+  },
+  "title": "从特征值到临界线",
+  "encyclopedia": {
+    "title": "Hilbert–Pólya 谱方法",
+    "formula": "Q.symmetricOp u → Q.eigen u z → s = Q.shift z → Complex.re s = 1 / 2",
+    "definition": "在复内积空间里，z 最初是复数。如果 z 有虚部，乘 i 后就会改变实部。对称性究竟在哪一步消除了这个风险？ 这里完成了从谱模型到结论的推导。构造这样的算子并验证覆盖条件是这条路线额外需要完成的工作。"
+  },
+  "tasks": [
+    {
+      "context": "(E : Type) [NormedAddCommGroup E] [InnerProductSpace Complex E] (u : Module.End Complex E) (s z : Complex)",
+      "inputs": [
+        {
+          "type": "Q.symmetricOp u",
+          "term": "hu",
+          "role": "given",
+          "label": "算子对称",
+          "id": "s0"
+        },
+        {
+          "type": "Q.eigen u z",
+          "term": "hz",
+          "role": "given",
+          "label": "给定一个特征值",
+          "id": "s1"
+        },
+        {
+          "type": "s = Q.shift z",
+          "term": "hs",
+          "role": "given",
+          "label": "由这个值生成的位置",
+          "id": "s2"
+        },
+        {
+          "type": "Q.symmetricOp u → Q.eigen u z → ∃ t : Real, Complex.ofReal t = z",
+          "term": "Q.realEigen u z",
+          "role": "constant",
+          "label": "对称算子的特征值是实数",
+          "id": "s3"
+        },
+        {
+          "type": "∀ t : Real, Complex.re (Q.shift (Complex.ofReal t)) = 1 / 2",
+          "term": "Q.shiftedReal",
+          "role": "constant",
+          "label": "沿虚轴移动",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Complex.re s = 1 / 2"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "app",
+          "bind",
+          "subst",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
+          },
+          {
+            "id": "p6",
+            "kind": "symm"
+          },
+          {
+            "id": "p7",
+            "kind": "subst"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p6.0": "s2",
+          "p5.0": "p6",
+          "p7.0": "l4",
+          "p8.0": "s4",
+          "p8.1": "l3",
+          "p7.1": "p8",
+          "p5.1": "p7",
+          "p4.0": "p5",
+          "p3.0": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "若 s 写成 1/2+iz，其中 z 是复内积空间上对称算子 u 的特征值，证明 s 在临界线上。",
+      "hints": [
+        "先拿到一个实数 t 和作为复数时 t=z 的等式。",
+        "把 σ(t) 的实部等式先改写成关于 σ(z) 的等式，再换回 s。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.symmetricOp": "对称算子($1)",
+          "Q.eigen": "$2 是 $1 的特征值",
+          "Q.shift": "σ($1)",
+          "Complex.ofReal": "$1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "先找出实高度",
+      "intro": "在复内积空间里，z 最初是复数。如果 z 有虚部，乘 i 后就会改变实部。对称性究竟在哪一步消除了这个风险？",
+      "example": "Complex.re s = 1 / 2",
+      "outro": "只要一个点来自这样的特征值，它就在临界线上。接下来要看这份证明可以覆盖哪些点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "σ(z) = ½ + iz     Re(σ(z)) = ½ − Im(z)",
+            "description": "先找出实高度"
+          }
+        ],
+        "links": [],
+        "caption": "此处使用定义在整个空间上的对称线性算子。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(E : Type) [NormedAddCommGroup E] [InnerProductSpace Complex E] (u : Module.End Complex E)",
+      "inputs": [
+        {
+          "type": "Q.symmetricOp u",
+          "term": "hu",
+          "role": "given",
+          "label": "固定算子对称",
+          "id": "s0"
+        },
+        {
+          "type": "∀ s : Complex, Q.NontrivRoot s → ∃ z : Complex, Q.eigen u z ∧ s = Q.shift z",
+          "term": "hc",
+          "role": "given",
+          "label": "每个非平凡零点都能表示",
+          "id": "s1"
+        },
+        {
+          "type": "∀ s : Complex, ∀ z : Complex, Q.symmetricOp u → Q.eigen u z → s = Q.shift z → Complex.re s = 1 / 2",
+          "term": "q_s9_3_spectrum_1_0_0 E u",
+          "role": "constant",
+          "label": "上一步的单点结论",
+          "id": "s2"
+        },
+        {
+          "type": "(∀ s : Complex, Q.NontrivRoot s → Complex.re s = 1 / 2) → RiemannHypothesis",
+          "term": "RiemannHypothesisProject.RHStatement_iff_mathlib.mp",
+          "role": "constant",
+          "label": "合回标准陈述",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "RiemannHypothesis"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind",
+          "unpack",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "unpack"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "bind"
+          },
+          {
+            "id": "p7",
+            "kind": "bind"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "left"
+          },
+          {
+            "id": "p14",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p0.0": "s3",
+          "p5.0": "s1",
+          "p5.1": "l1",
+          "p4.0": "p5",
+          "p4.1": "l2",
+          "p3.0": "p4",
+          "p12.0": "s2",
+          "p12.1": "l1",
+          "p11.0": "p12",
+          "p11.1": "l6",
+          "p10.0": "p11",
+          "p10.1": "s0",
+          "p9.0": "p10",
+          "p13.0": "l7",
+          "p9.1": "p13",
+          "p8.0": "p9",
+          "p14.0": "l7",
+          "p8.1": "p14",
+          "p7.0": "p8",
+          "p6.0": "p7",
+          "p3.1": "p6",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 15,
+        "pos": {}
+      },
+      "objective": "在给定的谱模型确实覆盖全部非平凡零点的前提下，构造黎曼猜想的证明。",
+      "hints": [
+        "合回标准陈述需要处理任意 s。请先引入 s 和它的非平凡性证明。",
+        "在它们的作用域内打开覆盖条件，同时拿到特征值证明和位置等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.NontrivRoot": "非平凡零点($1)",
+          "Complex.re": "Re($1)",
+          "RiemannHypothesis": "黎曼猜想",
+          "Q.symmetricOp": "对称算子($1)",
+          "Q.eigen": "$2 是 $1 的特征值",
+          "Q.shift": "σ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "覆盖条件的量词顺序",
+      "intro": "有很多特征值落在临界线上，仍可能漏掉一个零点。本题给出更强的覆盖条件。对任意非平凡零点 s，都能找到对应的 z。请把这个条件用于任意 s。",
+      "example": "RiemannHypothesis",
+      "outro": "这里完成了从谱模型到结论的推导。构造这样的算子并验证覆盖条件是这条路线额外需要完成的工作。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "固定 u，给定 s，才选择 z",
+            "description": "覆盖条件的量词顺序"
+          }
+        ],
+        "links": [],
+        "caption": "若给每个 s 临时换一个算子，得到的是另一种要求。"
+      },
+      "scope": "conditional",
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-3-test"
+  ],
+  "teaches": []
+}

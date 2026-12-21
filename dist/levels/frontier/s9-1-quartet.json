@@ -1,0 +1,277 @@
+{
+  "version": 2,
+  "id": "s9-1-quartet",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "临界带"
+  },
+  "title": "同一高度的镜像",
+  "encyclopedia": {
+    "title": "零点的共轭与反射",
+    "formula": "Q.NontrivRoot (1 - Q.conjugate s) ∧ Complex.im (1 - Q.conjugate s) = Complex.im s",
+    "definition": "中心反射 s ↦ 1−s 使实部变成 1−σ，虚部变号。共轭 s ↦ s̄ 只让虚部变号。两种操作都保持非平凡性。同一个点和同一份证明可以分别交给两条规则。 s 落在临界线上时，s 和 1−s̄ 重合。若实部偏离 1/2，它们可以是关于临界线对称的两个位置。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "Q.NontrivRoot s",
+          "term": "h",
+          "role": "given",
+          "label": "原来的零点",
+          "id": "s0"
+        },
+        {
+          "term": "s",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s1"
+        },
+        {
+          "type": "∀ s : Complex, Q.NontrivRoot s → Q.NontrivRoot (Q.conjugate s)",
+          "term": "Q.conjugateRoot",
+          "role": "constant",
+          "label": "共轭保持非平凡性",
+          "id": "s2"
+        },
+        {
+          "type": "∀ s : Complex, Q.NontrivRoot s → Q.NontrivRoot (1 - s)",
+          "term": "fun _ => RiemannHypothesisProject.ComplexCompactExhaustion.isNontrivialZetaZero_one_sub",
+          "role": "constant",
+          "label": "中心反射保持非平凡性",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.NontrivRoot (Q.conjugate s) ∧ Q.NontrivRoot (1 - s)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p4.0": "s3",
+          "p4.1": "s1",
+          "p3.0": "p4",
+          "p3.1": "s0",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "同时构造共轭点和中心反射点的非平凡零点证明。",
+      "hints": [
+        "两条规则都先接收复数 s。",
+        "再分别用非平凡性的证明。顺序由目标的两个分量决定。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.NontrivRoot": "非平凡零点($1)",
+          "Q.conjugate": "共轭($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "两个变换都能用",
+      "intro": "中心反射 s ↦ 1−s 使实部变成 1−σ，虚部变号。共轭 s ↦ s̄ 只让虚部变号。两种操作都保持非平凡性。同一个点和同一份证明可以分别交给两条规则。",
+      "example": "Q.NontrivRoot (Q.conjugate s) ∧ Q.NontrivRoot (1 - s)",
+      "outro": "现在有三处零点，其中有些可能重合。继续使用其中一份新证据，可以得到第四个位置。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "s = σ+it     s̄ = σ−it     1−s = (1−σ)−it",
+            "description": "两个变换都能用"
+          }
+        ],
+        "links": [],
+        "caption": "两个新位置的高度都是 −t。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "Q.NontrivRoot s",
+          "term": "h",
+          "role": "given",
+          "label": "原来的零点",
+          "id": "s0"
+        },
+        {
+          "type": "Q.NontrivRoot s → Q.NontrivRoot (Q.conjugate s) ∧ Q.NontrivRoot (1 - s)",
+          "term": "q_s9_1_quartet_1_0_0 s",
+          "role": "constant",
+          "label": "上一任务的两个位置",
+          "id": "s1"
+        },
+        {
+          "term": "Q.conjugate s",
+          "type": "Complex",
+          "role": "constant",
+          "label": "共轭点",
+          "id": "s2"
+        },
+        {
+          "type": "∀ s : Complex, Q.NontrivRoot s → Q.NontrivRoot (1 - s)",
+          "term": "fun _ => RiemannHypothesisProject.ComplexCompactExhaustion.isNontrivialZetaZero_one_sub",
+          "role": "constant",
+          "label": "中心反射保持非平凡性",
+          "id": "s3"
+        },
+        {
+          "type": "Complex.im (1 - Q.conjugate s) = Complex.im s",
+          "term": "Q.sameHeight s",
+          "role": "constant",
+          "label": "两次变号",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.NontrivRoot (1 - Q.conjugate s) ∧ Complex.im (1 - Q.conjugate s) = Complex.im s"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "app",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "left"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s3",
+          "p2.1": "s2",
+          "p1.0": "p2",
+          "p4.0": "s1",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "把这两个变换复合，找到与 s 同高、实部相加为 1 的非平凡零点。",
+      "hints": [
+        "目标位置是 1 减去某个点。把那个点先交给中心反射。",
+        "需要的是共轭点的非平凡性，从上一任务的合取中取出它。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.NontrivRoot": "非平凡零点($1)",
+          "Q.conjugate": "共轭($1)",
+          "Complex.im": "Im($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "证据要跟着点走",
+      "intro": "要保持高度，需要把虚部的符号翻两次。第二步需要的证明必须对应第一步得到的点。",
+      "example": "Q.NontrivRoot (1 - Q.conjugate s) ∧ Complex.im (1 - Q.conjugate s) = Complex.im s",
+      "outro": "s 落在临界线上时，s 和 1−s̄ 重合。若实部偏离 1/2，它们可以是关于临界线对称的两个位置。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "1−s̄ = (1−σ) + it",
+            "description": "证据要跟着点走"
+          }
+        ],
+        "links": [],
+        "caption": "对称点存在，与对称点固定不动，是两件事。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-1-strip"
+  ],
+  "teaches": []
+}

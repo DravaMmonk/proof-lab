@@ -49,7 +49,9 @@ function notationRules(symbols,aliases){
       }
       if(args.length!==rule.arity)continue
       single=token.index===0&&end===text.length
-      result+=text.slice(start,token.index)+rule.value.replace(/\$([1-9])/g,(_,n)=>args[n-1])
+      const value=rule.value.replace(/\$([1-9])/g,(_,n)=>args[n-1])
+      const negated=text[token.index-1]==='¬'&&/[=<>≤≥∈∼]/.test(value)
+      result+=text.slice(start,token.index)+(negated?'('+value+')':value)
       start=end
     }
     result+=text.slice(start)

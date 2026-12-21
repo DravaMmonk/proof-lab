@@ -1,0 +1,149 @@
+{
+  "version": 2,
+  "id": "s9-3-ideals",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "现代研究方法"
+  },
+  "title": "留数不同，函数能相同吗",
+  "encyclopedia": {
+    "title": "Dedekind ζ 函数与类数公式",
+    "formula": "Q.fieldZeta K = Q.fieldZeta L → False",
+    "definition": "把正整数换成数域的非零整理想，按范数分组，得到 Dedekind ζ 函数。类数公式给出 (s−1)ζ(s) 沿实轴从右侧趋近 1 时的极限 R，里面有类数、调节子和判别式等信息。 函数相等会迫使留数相等。反过来，只有一个共同的极限值，并不提供两个函数在每一点相等的证明。"
+  },
+  "tasks": [
+    {
+      "context": "(K L : Type) [Field K] [NumberField K] [Field L] [NumberField L]",
+      "inputs": [
+        {
+          "type": "Q.fieldResidue K = Q.fieldResidue L → False",
+          "term": "hr",
+          "role": "given",
+          "label": "两份留数不同",
+          "id": "s0"
+        },
+        {
+          "type": "Q.residueLimit (Q.fieldZeta K) (Q.fieldResidue K)",
+          "term": "Q.fieldLimit K",
+          "role": "constant",
+          "label": "K 的类数公式",
+          "id": "s1"
+        },
+        {
+          "type": "Q.residueLimit (Q.fieldZeta L) (Q.fieldResidue L)",
+          "term": "Q.fieldLimit L",
+          "role": "constant",
+          "label": "L 的类数公式",
+          "id": "s2"
+        },
+        {
+          "type": "Q.residueLimit (Q.fieldZeta L) (Q.fieldResidue K) → Q.residueLimit (Q.fieldZeta L) (Q.fieldResidue L) → Q.fieldResidue K = Q.fieldResidue L",
+          "term": "Q.uniqueResidue _ _ _",
+          "role": "constant",
+          "label": "同一函数的右极限唯一",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.fieldZeta K = Q.fieldZeta L → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p3.0": "s3",
+          "p4.0": "l0",
+          "p4.1": "s1",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p2.1": "s2",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "两个数域 K 和 L 的类数公式给出的留数不同，证明它们的 Dedekind ζ 函数不相同。",
+      "hints": [
+        "先假设这两个函数相同。",
+        "只在 K 的那条极限中替换函数，保留 K 的留数。现在两个极限属于同一个函数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.residueLimit": "在 1 处的留数极限($1) = $2",
+          "Q.fieldZeta": "ζ($1)",
+          "Q.fieldResidue": "R($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Dedekind ζ 函数与类数公式",
+      "intro": "把正整数换成数域的非零整理想，按范数分组，得到 Dedekind ζ 函数。类数公式给出 (s−1)ζ(s) 沿实轴从右侧趋近 1 时的极限 R，里面有类数、调节子和判别式等信息。",
+      "example": "Q.fieldZeta K = Q.fieldZeta L → False",
+      "outro": "函数相等会迫使留数相等。反过来，只有一个共同的极限值，并不提供两个函数在每一点相等的证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "R(K) = lim (s−1)ζ_K(s)    s → 1⁺",
+            "description": "Dedekind ζ 函数与类数公式"
+          }
+        ],
+        "links": [],
+        "caption": "函数由理想计数定义，极限揭示代数信息。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s9-3-spectrum"
+  ],
+  "teaches": [],
+  "optional": true
+}

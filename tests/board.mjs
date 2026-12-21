@@ -149,6 +149,13 @@ assert.deepEqual(app({'p0.0':'s0','p0.1':'s1'}),['p0.1'])
 assert.deepEqual(app({'p0.0':'s1','p0.1':'s2'}),['p0.0'])
 assert.deepEqual(app({'p0.0':'s0','p0.1':'s2'}),[])
 assert.deepEqual(app({'t0.0':'s1'}),['t0.0'])
+// In Lean a function into a proposition is itself a proof, even with a data parameter.
+{
+  const board={nodes:[{id:'p0',kind:'pair'}],links:{'p0.0':'s0'}}
+  const item=type=>({given:[{term:'f',type}],goals:['P']})
+  for(const t of ['Nat → P','∀ n : Nat, P n'])assert.deepEqual(check(board,item(t)),[])
+  for(const t of ['Nat → Bool','∀ n : Nat, Fin n'])assert.deepEqual(check(board,item(t)),['p0.0'])
+}
 assert.deepEqual(check({nodes:[{id:'p0',kind:'succ'},{id:'p1',kind:'succ'}],
   links:{'p0.0':'s1','p1.0':'p0','t0.0':'p1'}},task),['p0.0'])
 // Inferring an unconnected subproof must preserve the dependent outer binder.

@@ -206,7 +206,8 @@ function solve(task,conflictsOnly){
   for(const input of task.given)if(input.trial)declared.add(input.type)
   function isProp(t){
     t=deref(t)
-    if(t.op==='→')return isProp(t.left)&&isProp(t.right)
+    // The codomain determines whether a dependent function proves a proposition.
+    if(t.op==='→'||t.op==='∀')return isProp(t.body||t.right)
     if(t.op==='pred'&&['Option','List','Set','Finset','Fin','ZMod','Polynomial'].includes(t.left.text))return false
     return t.op!=='atom'||(!declared.has(t.text)&&!['Nat','Int','Rat','Real','Complex','Bool','String','Prop','Type','Type 1','Q.Body'].includes(t.text))
   }
@@ -522,7 +523,7 @@ function solve(task,conflictsOnly){
     if(d.kind==='app'){
       const f=deref(d.inputs[0].ty)
       if(f.op==='∀')d.rule='代入特例'
-      else if(f.op==='→'&&!show(f).includes('?')&&isProp(f)){
+      else if(f.op==='→'&&!show(f).includes('?')&&isProp(f.left)&&isProp(f.right)){
         d.rule=d.inputs[0].src&&deref(f.right).text==='False'?'导出矛盾':'应用条件'
       }
     }

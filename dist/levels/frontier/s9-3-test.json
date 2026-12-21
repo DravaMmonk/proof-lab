@@ -1,0 +1,163 @@
+{
+  "version": 2,
+  "id": "s9-3-test",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "现代研究方法"
+  },
+  "title": "少算了哪一项",
+  "encyclopedia": {
+    "title": "Guinand–Weil 显式公式",
+    "formula": "Q.gwRoots p = Q.gwPrimes p + Q.gwPoles p + Q.gwGamma p",
+    "definition": "把零点按重数加权，沿越来越大的圆盘求和。用实多项式 p 构成的偶函数 p(t²)exp(−πt²) 作检验时，Guinand–Weil 公式给出三项。P 从素数幂取样，B 来自极点，G 来自 Gamma 因子。 换一个测试函数，三项都可能改变。只有另行证明 G(p)=0 时，才可以把它从这份公式中删去。"
+  },
+  "tasks": [
+    {
+      "context": "(p : Polynomial Real)",
+      "inputs": [
+        {
+          "type": "Q.gwGamma p = 0 → False",
+          "term": "hg",
+          "role": "given",
+          "label": "该测试函数的 Gamma 项非零",
+          "id": "s0"
+        },
+        {
+          "type": "Q.gwLimit p (Q.gwRoots p)",
+          "term": "Q.gwExhaust p",
+          "role": "constant",
+          "label": "按重数求和的极限",
+          "id": "s1"
+        },
+        {
+          "type": "Q.gwRoots p = Q.gwPrimes p + Q.gwPoles p + Q.gwGamma p",
+          "term": "Q.gwIdentity p",
+          "role": "constant",
+          "label": "完整的显式公式",
+          "id": "s2"
+        },
+        {
+          "type": "Q.gwLimit p (Q.gwPrimes p + Q.gwPoles p + Q.gwGamma p) → Q.gwLimit p (Q.gwPrimes p + Q.gwPoles p) → Q.gwPrimes p + Q.gwPoles p + Q.gwGamma p = Q.gwPrimes p + Q.gwPoles p",
+          "term": "Q.gwUnique p _ _",
+          "role": "constant",
+          "label": "同一列的极限唯一",
+          "id": "s3"
+        },
+        {
+          "type": "Q.gwPrimes p + Q.gwPoles p + Q.gwGamma p = Q.gwPrimes p + Q.gwPoles p → Q.gwGamma p = 0",
+          "term": "Q.extraZero _ _",
+          "role": "constant",
+          "label": "消去相同的两项",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.gwLimit p (Q.gwPrimes p + Q.gwPoles p) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p2.0": "s4",
+          "p4.0": "s3",
+          "p5.0": "s2",
+          "p5.1": "s1",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p3.1": "l0",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "对一个 Gamma 项非零的测试函数，排除只保留素数项和极点项的极限公式。",
+      "hints": [
+        "先把已知的极限 Z(p) 改写为完整的三项和。",
+        "暂时假设漏了一项的公式也正确。两份极限相等会迫使被漏掉的那一项等于零。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.gwLimit": "lim Zₙ($1) = $2",
+          "Q.gwRoots": "Z($1)",
+          "Q.gwPrimes": "P($1)",
+          "Q.gwPoles": "B($1)",
+          "Q.gwGamma": "G($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Guinand–Weil 显式公式",
+      "intro": "把零点按重数加权，沿越来越大的圆盘求和。用实多项式 p 构成的偶函数 p(t²)exp(−πt²) 作检验时，Guinand–Weil 公式给出三项。P 从素数幂取样，B 来自极点，G 来自 Gamma 因子。",
+      "example": "Q.gwLimit p (Q.gwPrimes p + Q.gwPoles p) → False",
+      "outro": "换一个测试函数，三项都可能改变。只有另行证明 G(p)=0 时，才可以把它从这份公式中删去。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "Z(p) = P(p) + B(p) + G(p)",
+            "description": "Guinand–Weil 显式公式"
+          }
+        ],
+        "links": [],
+        "caption": "素数项用到 Fourier 变换在 ±log n/(2π) 处的值。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s9-2-li"
+  ],
+  "teaches": []
+}

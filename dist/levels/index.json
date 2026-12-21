@@ -262,5 +262,16 @@
   "analytic-number-theory/s8-9-window.json",
   "analytic-number-theory/s8-9-rvm.json",
   "analytic-number-theory/s8-9-margin.json",
-  "analytic-number-theory/s8-9-hardy.json"
+  "analytic-number-theory/s8-9-hardy.json",
+  "frontier/s9-1-strip.json",
+  "frontier/s9-1-quartet.json",
+  "frontier/s9-1-model.json",
+  "frontier/s9-2-half.json",
+  "frontier/s9-2-error.json",
+  "frontier/s9-2-li.json",
+  "frontier/s9-2-weil.json",
+  "frontier/s9-3-test.json",
+  "frontier/s9-3-spectrum.json",
+  "frontier/s9-3-ideals.json",
+  "frontier/s9-3-gaps.json"
 ]

@@ -1,0 +1,359 @@
+{
+  "version": 2,
+  "id": "s9-2-half",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "等价命题"
+  },
+  "title": "只证一边够吗",
+  "encyclopedia": {
+    "title": "黎曼猜想与单侧界",
+    "formula": "∀ s : Complex, Q.NontrivRoot s → Complex.re s = 1 / 2",
+    "definition": "黎曼猜想断言每个非平凡零点都在临界线上。现在把目标中的等号放宽为单侧不等式。要拿到另一边的界，需要在哪个点再次使用这个前提？ 两个函数都已构造。要得到一个没有前提的黎曼猜想证明，还需给第二个函数一份适合的输入。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "Q.NontrivRoot s",
+          "term": "h",
+          "role": "given",
+          "label": "给定非平凡零点",
+          "id": "s0"
+        },
+        {
+          "type": "∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s",
+          "term": "hb",
+          "role": "given",
+          "label": "所有非平凡零点的单侧界",
+          "id": "s1"
+        },
+        {
+          "term": "s",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s2"
+        },
+        {
+          "term": "1 - s",
+          "type": "Complex",
+          "role": "constant",
+          "label": "反射点",
+          "id": "s3"
+        },
+        {
+          "type": "Q.NontrivRoot s → Q.NontrivRoot (1 - s)",
+          "term": "RiemannHypothesisProject.ComplexCompactExhaustion.isNontrivialZetaZero_one_sub",
+          "role": "constant",
+          "label": "反射保持非平凡性",
+          "id": "s4"
+        },
+        {
+          "type": "1 / 2 ≤ Complex.re (1 - s) → Complex.re s ≤ 1 / 2",
+          "term": "Q.reflectedUpper s",
+          "role": "constant",
+          "label": "反射后不等号反向",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Complex.re s = 1 / 2"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "leAnti",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "leAnti"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s5",
+          "p3.0": "s1",
+          "p3.1": "s3",
+          "p2.0": "p3",
+          "p4.0": "s4",
+          "p4.1": "s0",
+          "p2.1": "p4",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p6.0": "s1",
+          "p6.1": "s2",
+          "p5.0": "p6",
+          "p5.1": "s0",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "如果每个非平凡零点的实部都至少是 1/2，证明给定零点 s 的实部就是 1/2。",
+      "hints": [
+        "单侧界需要点和对应的零点证明。对原来的 s 和反射点 1−s 各用一次。",
+        "把反射点的下界变成 s 的上界，用反对称性得到等号。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.NontrivRoot": "非平凡零点($1)",
+          "Complex.re": "Re($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "黎曼猜想与单侧界",
+      "intro": "黎曼猜想断言每个非平凡零点都在临界线上。现在把目标中的等号放宽为单侧不等式。要拿到另一边的界，需要在哪个点再次使用这个前提？",
+      "example": "Complex.re s = 1 / 2",
+      "outro": "没有“所有”这个量词，第二次应用就缺少依据。单独知道某个点在右侧，不足以断定它在线上。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "leAnti",
+            "label": "½ ≤ Re(1−s)   ⇒   Re(s) ≤ ½",
+            "description": "黎曼猜想与单侧界"
+          }
+        ],
+        "links": [],
+        "caption": "待研究的单侧界在此暂作前提。"
+      },
+      "scope": "conditional",
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "RiemannHypothesis → ∀ s : Complex, Q.NontrivRoot s → Complex.re s = 1 / 2",
+          "term": "RiemannHypothesisProject.RHStatement_iff_mathlib.mpr",
+          "role": "constant",
+          "label": "展开标准陈述",
+          "id": "s0"
+        },
+        {
+          "type": "(∀ s : Complex, Q.NontrivRoot s → Complex.re s = 1 / 2) → RiemannHypothesis",
+          "term": "RiemannHypothesisProject.RHStatement_iff_mathlib.mp",
+          "role": "constant",
+          "label": "合回标准陈述",
+          "id": "s1"
+        },
+        {
+          "type": "∀ s : Complex, Complex.re s = 1 / 2 → 1 / 2 ≤ Complex.re s",
+          "term": "fun _ h => le_of_eq h.symm",
+          "role": "constant",
+          "label": "等号给出下界",
+          "id": "s2"
+        },
+        {
+          "type": "∀ s : Complex, Q.NontrivRoot s → (∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) → Complex.re s = 1 / 2",
+          "term": "q_s9_2_half_1_0_0",
+          "role": "constant",
+          "label": "上一任务的双向夹逼",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(RiemannHypothesis → (∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s)) ∧ ((∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) → RiemannHypothesis)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "bind"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "bind"
+          },
+          {
+            "id": "p12",
+            "kind": "bind"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          },
+          {
+            "id": "p14",
+            "kind": "app"
+          },
+          {
+            "id": "p15",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p5.0": "s2",
+          "p5.1": "l2",
+          "p4.0": "p5",
+          "p8.0": "s0",
+          "p8.1": "l1",
+          "p7.0": "p8",
+          "p7.1": "l2",
+          "p6.0": "p7",
+          "p6.1": "l3",
+          "p4.1": "p6",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "p10.0": "s1",
+          "p15.0": "s3",
+          "p15.1": "l11",
+          "p14.0": "p15",
+          "p14.1": "l12",
+          "p13.0": "p14",
+          "p13.1": "l9",
+          "p12.0": "p13",
+          "p11.0": "p12",
+          "p10.1": "p11",
+          "p9.0": "p10",
+          "p0.1": "p9",
+          "t0.0": "p0"
+        },
+        "uid": 16,
+        "pos": {}
+      },
+      "objective": "把上一步用到的前提变成函数的输入，构造标准陈述和单侧界之间的两个方向。",
+      "hints": [
+        "左边先假设完整陈述，再任取 s 和零点证明，把等式放宽。",
+        "右边先接收整条单侧界，再把任意 s 和它的零点证明交给上一步的规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.NontrivRoot": "非平凡零点($1)",
+          "Complex.re": "Re($1)",
+          "RiemannHypothesis": "黎曼猜想"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "从一个实例到两个证明变换",
+      "intro": "第一次拿到的是一个给定零点和一条假设。现在没有任何给定的零点。请构造一个证明项，它能接收任意单侧界证明，返回完整陈述的证明。反方向还需要单独构造。",
+      "example": "(RiemannHypothesis → (∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s)) ∧ ((∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) → RiemannHypothesis)",
+      "outro": "两个函数都已构造。要得到一个没有前提的黎曼猜想证明，还需给第二个函数一份适合的输入。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "RH ⇔ 每个非平凡零点都满足 Re(s) ≥ ½",
+            "description": "从一个实例到两个证明变换"
+          }
+        ],
+        "links": [],
+        "caption": "两个方向都是函数。它们各自需要一个输入。"
+      },
+      "scope": "reduction",
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-1-model"
+  ],
+  "teaches": []
+}

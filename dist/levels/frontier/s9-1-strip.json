@@ -1,0 +1,168 @@
+{
+  "version": 2,
+  "id": "s9-1-strip",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "临界带"
+  },
+  "title": "从右边界推出左边界",
+  "encyclopedia": {
+    "title": "临界带的两个严格不等式",
+    "formula": "0 < Complex.re s ∧ Complex.re s < 1",
+    "definition": "已经证明零点 s 满足 Re s < 1。拿另一个零点 1−s 再用一次，会得到关于 s 的哪一侧的限制？ 严格小于把两条边界也排除了。负偶数在带外，不能把这里的“非平凡”删掉。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "Q.NontrivRoot s",
+          "term": "h",
+          "role": "given",
+          "label": "给定非平凡零点",
+          "id": "s0"
+        },
+        {
+          "type": "Q.NontrivRoot s → riemannZeta s = 0",
+          "term": "fun h => h.1",
+          "role": "constant",
+          "label": "取出零点条件",
+          "id": "s1"
+        },
+        {
+          "type": "Q.NontrivRoot s → riemannZeta (1 - s) = 0",
+          "term": "q_s8_6_reflect_1_0_0 s",
+          "role": "constant",
+          "label": "第八系列的反射结论",
+          "id": "s2"
+        },
+        {
+          "type": "riemannZeta s = 0 → Complex.re s < 1",
+          "term": "q_s8_9_margin_1_0_0 s",
+          "role": "constant",
+          "label": "对 s 用右界",
+          "id": "s3"
+        },
+        {
+          "type": "riemannZeta (1 - s) = 0 → Complex.re (1 - s) < 1",
+          "term": "q_s8_9_margin_1_0_0 (1-s)",
+          "role": "constant",
+          "label": "反射点处的右界",
+          "id": "s4"
+        },
+        {
+          "type": "Complex.re (1 - s) < 1 → 0 < Complex.re s",
+          "term": "Q.reflectedPositive s",
+          "role": "constant",
+          "label": "移项得到左界",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "0 < Complex.re s ∧ Complex.re s < 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s5",
+          "p2.0": "s4",
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p4.0": "s3",
+          "p5.0": "s1",
+          "p5.1": "s0",
+          "p4.1": "p5",
+          "p0.1": "p4",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "只用右侧的无零点结论，证明非平凡零点严格位于 0 和 1 两条直线之间。",
+      "hints": [
+        "把一个非平凡零点分别变成 ζ(s)=0 和 ζ(1−s)=0 的证明。",
+        "对两个点分别用严格右界。反射点的右界对应原来那个点的左界。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.NontrivRoot": "非平凡零点($1)",
+          "Complex.re": "Re($1)",
+          "riemannZeta": "ζ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "临界带的两个严格不等式",
+      "intro": "已经证明零点 s 满足 Re s < 1。拿另一个零点 1−s 再用一次，会得到关于 s 的哪一侧的限制？",
+      "example": "0 < Complex.re s ∧ Complex.re s < 1",
+      "outro": "严格小于把两条边界也排除了。负偶数在带外，不能把这里的“非平凡”删掉。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "Re(1−s) = 1−Re(s)",
+            "description": "临界带的两个严格不等式"
+          }
+        ],
+        "links": [],
+        "caption": "把 1−Re(s)<1 改写成 0<Re(s)。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-9-hardy"
+  ],
+  "teaches": []
+}

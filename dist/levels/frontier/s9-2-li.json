@@ -1,0 +1,326 @@
+{
+  "version": 2,
+  "id": "s9-2-li",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "等价命题"
+  },
+  "title": "让所有零点一起贡献",
+  "encyclopedia": {
+    "title": "Li 判别准则",
+    "formula": "(RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.liValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → RiemannHypothesis)",
+    "definition": "对每个非平凡零点 s，令 a(s,n) 为 1−(1−1/s)ⁿ 的实部。Li 系数 λ(n) 将这些贡献按重数相加，共轭零点配对。若 s 在线上，它到 0 和 1 等距，这如何控制每一项的符号？ 这里传递的是对任意 n 都有效的方法。把前一千个 n 的计算结果捆在一起，依然没有这个函数的类型。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "RiemannHypothesis → ∀ s : Complex, Q.NontrivRoot s → Complex.re s = 1 / 2",
+          "term": "RiemannHypothesisProject.RHStatement_iff_mathlib.mpr",
+          "role": "constant",
+          "label": "展开标准陈述",
+          "id": "s0"
+        },
+        {
+          "type": "∀ s : Complex, Complex.re s = 1 / 2 → Q.liRadius s = 1",
+          "term": "Q.lineRadius",
+          "role": "constant",
+          "label": "等距得到单位模",
+          "id": "s1"
+        },
+        {
+          "type": "∀ s : Complex, ∀ n : Nat, Q.liRadius s = 1 → 0 ≤ Q.liTerm s n",
+          "term": "Q.termPositive",
+          "role": "constant",
+          "label": "单位圆上的幂实部至多为 1",
+          "id": "s2"
+        },
+        {
+          "type": "∀ n : Nat, (∀ s : Complex, Q.NontrivRoot s → 0 ≤ Q.liTerm s n) → 0 ≤ Q.liValue n",
+          "term": "Q.liSum",
+          "role": "constant",
+          "label": "按重数汇总非负项",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "RiemannHypothesis → ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "bind"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          },
+          {
+            "id": "p14",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p4.0": "s3",
+          "p4.1": "l1",
+          "p3.0": "p4",
+          "p9.0": "s2",
+          "p9.1": "l5",
+          "p8.0": "p9",
+          "p8.1": "l1",
+          "p7.0": "p8",
+          "p11.0": "s1",
+          "p11.1": "l5",
+          "p10.0": "p11",
+          "p14.0": "s0",
+          "p14.1": "l0",
+          "p13.0": "p14",
+          "p13.1": "l5",
+          "p12.0": "p13",
+          "p12.1": "l6",
+          "p10.1": "p12",
+          "p7.1": "p10",
+          "p6.0": "p7",
+          "p5.0": "p6",
+          "p3.1": "p5",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 15,
+        "pos": {}
+      },
+      "objective": "给定一份黎曼猜想的证明，把它转换成对任意正整数 n 都有效的系数非负证明。",
+      "hints": [
+        "从目标依次引入黎曼猜想、任意 n 和 n>0。再对汇总规则所需的每个零点做一次抽象。",
+        "把 s 和它的证明送入标准陈述，得到等距，再得到单位模。最后使用同一个 n。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.NontrivRoot": "非平凡零点($1)",
+          "Complex.re": "Re($1)",
+          "RiemannHypothesis": "黎曼猜想",
+          "Q.liValue": "λ($1)",
+          "Q.liTerm": "a($1,$2)",
+          "Q.liRadius": "|1−1/$1|"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "从零点的位置到系数的符号",
+      "intro": "对每个非平凡零点 s，令 a(s,n) 为 1−(1−1/s)ⁿ 的实部。Li 系数 λ(n) 将这些贡献按重数相加，共轭零点配对。若 s 在线上，它到 0 和 1 等距，这如何控制每一项的符号？",
+      "example": "RiemannHypothesis → ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n",
+      "outro": "n 和 s 的位置不同。先固定 n，才能把所有 s 的贡献加成同一个 λ(n)。单位圆上的幂估计连 n=0 也成立，判别准则只需要正整数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "|1−1/s| = |s−1| / |s|",
+            "description": "从零点的位置到系数的符号"
+          }
+        ],
+        "links": [],
+        "caption": "单位模的数取 n 次幂，实部仍不超过 1。"
+      },
+      "scope": "reduction",
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "RiemannHypothesis → ∀ n : Nat, 0 < n → 0 ≤ Q.liValue n",
+          "term": "q_s9_2_li_1_0_0",
+          "role": "constant",
+          "label": "上一任务的正向变换",
+          "id": "s0"
+        },
+        {
+          "type": "(∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → ∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s",
+          "term": "fun h _ => RiemannHypothesisProject.ComplexCompactExhaustion.one_half_le_re_of_fullZetaLiCoefficient_nonneg h",
+          "role": "constant",
+          "label": "全部系数给出的单侧界",
+          "id": "s1"
+        },
+        {
+          "type": "(RiemannHypothesis → (∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s)) ∧ ((∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s) → RiemannHypothesis)",
+          "term": "q_s9_2_half_2_0_0",
+          "role": "constant",
+          "label": "本章的单侧界等价",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.liValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → RiemannHypothesis)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "bind",
+          "app",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "right"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p3.0": "s2",
+          "p2.0": "p3",
+          "p4.0": "s1",
+          "p4.1": "l1",
+          "p2.1": "p4",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "补上反方向，把两个变换交成 Li 判别准则。",
+      "hints": [
+        "右边函数的输入是一整条全称证明，先别代入某个 n。",
+        "从先前构造的两个方向中取出“单侧界 → 完整陈述”，把新得到的全称证明整体传给它。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.NontrivRoot": "非平凡零点($1)",
+          "Complex.re": "Re($1)",
+          "RiemannHypothesis": "黎曼猜想",
+          "Q.liValue": "λ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "从所有系数回到零点",
+      "intro": "正项的和非负，反过来却不能从一个非负和推出每项非负。Bombieri–Lagarias 定理用到所有正整数的系数，能把每个非平凡零点约束到临界线右侧或线上。还差哪一步？",
+      "example": "(RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.liValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → RiemannHypothesis)",
+      "outro": "这里传递的是对任意 n 都有效的方法。把前一千个 n 的计算结果捆在一起，依然没有这个函数的类型。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "对所有 n≥1 有 λ(n)≥0  ⇒  对所有零点有 Re(s)≥½",
+            "description": "从所有系数回到零点"
+          }
+        ],
+        "links": [],
+        "caption": "右侧的“所有零点”限于非平凡零点。"
+      },
+      "scope": "reduction",
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-2-error"
+  ],
+  "teaches": []
+}

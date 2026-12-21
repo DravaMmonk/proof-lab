@@ -3,6 +3,7 @@ import {displayType} from '../core/proof.js'
 import {parts,derived,component} from '../core/components.js'
 export const taskLabels={construction:'构造',definition:'定义',proof:'证明'}
 const proofScopes={
+  reduction:{label:'证明归约',result:'归约完成',note:'本题核验从一个陈述到另一个陈述的推导。要得到结论，还需提供起点的证明。'},
   conditional:{label:'条件推导',result:'条件推导完成',note:'本题检验从给定前提到结论的推导。前提本身仍需单独证明。'}
 }
 export const taskCaption=t=>t.scope?.label||t.kindLabel+'题'
