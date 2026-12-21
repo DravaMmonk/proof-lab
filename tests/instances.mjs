@@ -69,3 +69,8 @@ for(const [i,point] of triangle.given.entries()){
 const plane=targetCase('4·6-3')
 assert.equal(plane.given[1].type,'Q.Vec')
 assert.equal(notation(plane).givenLabel(1,'ℚ²'),'(1,0) : ℚ²')
+
+const radius=notation(targetCase('5·8-1'))
+assert.equal(radius.full('Q.geomValue Q.halfReal = 2'),'1/(1−½) = 2')
+assert.equal(radius.full('HasSum (Q.powers Q.halfReal) (Q.geomValue Q.halfReal)'),'求和((½ⁿ)ₙ, 1/(1−½))')
+assert.equal(radius.full('HasSum (Q.powers §0§) (Q.geomValue §1§)'),'求和((§0§ⁿ)ₙ, 1/(1−§1§))')

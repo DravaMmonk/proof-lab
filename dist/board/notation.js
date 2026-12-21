@@ -9,15 +9,52 @@ const binder=/([∀∃]) (\S+) : ([^,]+),/gu
 const alphabet='xyz'
 // Match arguments only in the course's prefix notation. This affects the
 // rendered formula, never substitution, grading or the exported statement.
-const argument='(\\((?:[^()]|\\([^()]*\\))*\\)|[?\\w.₀-₉\\x27]+)'
 function notationRules(symbols,aliases){
-  const rules=[]
+  const rules=new Map()
   for(const [name,value] of Object.entries(symbols||{})){
     const arity=Math.max(0,...Array.from(value.matchAll(/\$([1-9])/g),m=>+m[1]))
-    if(!arity)aliases.set(name,value)
-    else rules.push([new RegExp('(?<![\\w.])'+name.replaceAll('.','\\.')+(' '+argument).repeat(arity),'gu'),value])
+    if(!arity&&variable.test(name))aliases.set(name,value)
+    else rules.set(name,{arity,value})
   }
-  return rules
+  if(!rules.size)return text=>text
+  // Read parenthesized arguments before rendering aliases such as ½ or (1,0).
+  // A nested application can be displayed without a second pair of brackets.
+  const atom=/[?\w.₀-₉']+|§\d+§/uy
+  return function render(text,group=false){
+    let result='',start=0,single=false
+    for(const token of text.matchAll(identifier)){
+      const rule=rules.get(token[0])
+      if(!rule||token.index<start)continue
+      let end=token.index+token[0].length
+      const args=[]
+      while(args.length<rule.arity&&text[end]===' '){
+        const pos=end+1
+        if(text[pos]==='('){
+          let depth=1
+          end=pos+1
+          while(depth&&end<text.length){
+            depth+=+(text[end]==='(')-+(text[end]===')')
+            end++
+          }
+          if(depth)break
+          args.push(render(text.slice(pos+1,end-1),true))
+        }else{
+          atom.lastIndex=pos
+          const [arg]=atom.exec(text)||[]
+          if(!arg)break
+          const sub=rules.get(arg)
+          args.push(sub?.arity===0?sub.value:arg)
+          end=atom.lastIndex
+        }
+      }
+      if(args.length!==rule.arity)continue
+      single=token.index===0&&end===text.length
+      result+=text.slice(start,token.index)+rule.value.replace(/\$([1-9])/g,(_,n)=>args[n-1])
+      start=end
+    }
+    result+=text.slice(start)
+    return group&&!single?'('+result+')':result
+  }
 }
 const tokenPattern=new RegExp(binder.source+'|[()]|'+identifier.source,'gu')
 function available(letters,used){
@@ -58,7 +95,7 @@ export function notation(task,report){
   }
   for(const {term,label} of task.given)
     if(label&&/^q_\w+$/.test(term))aliases.set(term,label)
-  const rules=notationRules(task.symbols,aliases)
+  const format=notationRules(task.symbols,aliases)
   const binders=new Map(),nodes=report?.ir.nodes||[]
   const problem=new Set(used)
   const goals=report?report.ir.goals.map(g=>g.statement):task.goals
@@ -111,9 +148,7 @@ export function notation(task,report){
     if(local?.role==='arbitrary')binders.set(handler,names)
   }
   function full(text,key){
-    let value=rename(text,key)
-    for(const [pattern,symbol] of rules)value=value.replace(pattern,symbol)
-    return value
+    return format(rename(text,key))
   }
   function rename(text,key){
     const introduced=binders.get(key)
