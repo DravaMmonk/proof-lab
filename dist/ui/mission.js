@@ -49,7 +49,8 @@ function mission(){
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     (workspace.casesOpen?casePicker(session.lesson,session.task,session.caseIndex):'<div id="case-panel" hidden></div>')+
     '<div class="brief-text">'+taskSwitcher()+
-    '<p class="objective">'+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+esc(mathText(full(session.lesson.task)))+restriction()+'</p>'+
+    '<p class="objective">'+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+esc(mathText(full(session.lesson.task)))+restriction()+
+    (session.task.assessment==='noChoice'?textBtn('dependencies','查看依赖','code','review-button'):'')+'</p>'+
     (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(mathText(diagram.term))+'</b><small>项</small></span><em>:</em><span><b>'+esc(mathText(displayType(diagram.type)))+'</b><small>类型</small></span></div>':
     '<div class="formula'+(short.join(' ').length>48?' long':'')+'"'+detail+'>'+short.map(code).join(' ')+'</div>')+
@@ -89,6 +90,7 @@ function illustration(figure){
   return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(mathText(displayType(figure.caption)))+'</figcaption></figure>'
 }
 function gradingNote(lesson){
+  if(lesson.config.assessment==='noChoice')return '点「查看依赖」追踪用到的卡片。本题的证明不能依赖选择公理 Classical.choice。'
   if(lesson.scope)return lesson.scope.note
   if(lesson.taskKind==='construction')return '点底部「案例」可切换输入，接线保持不变。提交时，同一套接线要通过全部 '+lesson.cases.length+' 组输入。'
   if(lesson.taskKind==='definition'){

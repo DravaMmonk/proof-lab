@@ -521,6 +521,20 @@ noncomputable def neg (x : Real) := -x
 end Q
 
 namespace Q
+
+abbrev Draft (P R : Prop) := (¬¬(P ∨ R)) → ¬P → ¬¬R
+
+-- Both submissions elaborate. Only the first extracts a disjunction classically.
+theorem draftA (P R : Prop) : Draft P R :=
+  fun h hp hr => Or.elim (Classical.byContradiction h) hp hr
+theorem draftB (P R : Prop) : Draft P R :=
+  fun h hp hr => h (fun e => Or.elim e hp hr)
+theorem sameProof {P : Prop} (u v : P) : u = v := rfl
+theorem extractOr (P R : Prop) (h : ¬¬(P ∨ R)) : P ∨ R := Classical.byContradiction h
+
+end Q
+
+namespace Q
 open Complex
 open scoped ComplexConjugate
 
@@ -6101,3 +6115,59 @@ noncomputable abbrev q_s9_3_gaps_1_0_s3  : ∀ a : Q.Sample, Q.heights a = Q.hei
 #print axioms q_s9_3_gaps_1_0_s3
 theorem q_s9_3_gaps_1_0_0  : (∀ a : Q.Sample, Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample) → Q.onSample a) → False := fun (h : ∀ a : Q.Sample, Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample) → Q.onSample a) => (show Q.onSample Q.displaced → False from Q.displacedOff) (h Q.displaced ((show ∀ a : Q.Sample, Q.heights a = Q.heights Q.refSample → Q.pairStatistic (Q.heights a) = Q.pairStatistic (Q.heights Q.refSample) from fun _ => congrArg Q.pairStatistic) Q.displaced Q.sameHeights))
 #print axioms q_s9_3_gaps_1_0_0
+
+-- q_s9_4_prefix_1_0
+noncomputable abbrev q_s9_4_prefix_1_0_s0 (k : Nat) : Nat → Real := Q.truncatedTest k
+#print axioms q_s9_4_prefix_1_0_s0
+noncomputable abbrev q_s9_4_prefix_1_0_s1 (k : Nat) : Q.prefixOK (Q.truncatedTest k) k := Q.finiteTest k
+#print axioms q_s9_4_prefix_1_0_s1
+noncomputable abbrev q_s9_4_prefix_1_0_s2 (k : Nat) : Nat := k + 1
+#print axioms q_s9_4_prefix_1_0_s2
+noncomputable abbrev q_s9_4_prefix_1_0_s3 (k : Nat) : 0 < k + 1 := Nat.succ_pos k
+#print axioms q_s9_4_prefix_1_0_s3
+noncomputable abbrev q_s9_4_prefix_1_0_s4 (k : Nat) : 0 ≤ Q.truncatedTest k (k + 1) → False := Q.nextTest k
+#print axioms q_s9_4_prefix_1_0_s4
+theorem q_s9_4_prefix_1_0_0 (k : Nat) : (∀ f : Nat → Real, Q.prefixOK f k → ∀ n : Nat, 0 < n → 0 ≤ f n) → False := fun (h : ∀ f : Nat → Real, Q.prefixOK f k → (∀ n : Nat, 0 < n → 0 ≤ f n)) => Q.nextTest k (h (Q.truncatedTest k) (Q.finiteTest k) (k + 1) (Nat.succ_pos k))
+#print axioms q_s9_4_prefix_1_0_0
+
+-- q_s9_4_prefix_2_0
+noncomputable abbrev q_s9_4_prefix_2_0_s0  : ∀ n : Nat, ∀ k : Nat, Q.prefixOK Q.liValue k → 0 < n → n ≤ k → 0 ≤ Q.liValue n := fun n _ h hn hnk => h n hn hnk
+#print axioms q_s9_4_prefix_2_0_s0
+noncomputable abbrev q_s9_4_prefix_2_0_s1  : ∀ n : Nat, n ≤ n := fun _ => le_rfl
+#print axioms q_s9_4_prefix_2_0_s1
+noncomputable abbrev q_s9_4_prefix_2_0_s2  : (RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.liValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → RiemannHypothesis) := q_s9_2_li_2_0_0
+#print axioms q_s9_4_prefix_2_0_s2
+theorem q_s9_4_prefix_2_0_0  : (∀ k : Nat, Q.prefixOK Q.liValue k) → RiemannHypothesis := fun (h : ∀ k : Nat, Q.prefixOK Q.liValue k) => And.right q_s9_2_li_2_0_0 (fun (x₂ : Nat) => fun (h₂ : 0 < x₂) => (show ∀ n : Nat, ∀ k : Nat, Q.prefixOK Q.liValue k → 0 < n → n ≤ k → 0 ≤ Q.liValue n from fun n _ h hn hnk => h n hn hnk) x₂ x₂ (h x₂) h₂ ((show ∀ n : Nat, n ≤ n from fun _ => le_rfl) x₂))
+#print axioms q_s9_4_prefix_2_0_0
+
+-- q_s9_4_circle_1_0
+noncomputable abbrev q_s9_4_circle_1_0_s0  : Prop := True
+#print axioms q_s9_4_circle_1_0_s0
+noncomputable abbrev q_s9_4_circle_1_0_s1  : Prop := False
+#print axioms q_s9_4_circle_1_0_s1
+theorem q_s9_4_circle_1_0_0  : (∀ p : Prop, ∀ r : Prop, (p → r) ∧ (r → p) → p) → False := fun (h : ∀ p : Prop, ∀ r : Prop, (p → r) ∧ (r → p) → p) => h False False (And.intro (fun (h₂ : False) => h₂) (fun (h₂ : False) => h₂))
+#print axioms q_s9_4_circle_1_0_0
+
+-- q_s9_4_audit_1_0
+noncomputable abbrev q_s9_4_audit_1_0_s0 (P R : Prop) : Q.Draft P R := Q.draftA P R
+#print axioms q_s9_4_audit_1_0_s0
+noncomputable abbrev q_s9_4_audit_1_0_s1 (P R : Prop) : Q.Draft P R := Q.draftB P R
+#print axioms q_s9_4_audit_1_0_s1
+noncomputable abbrev q_s9_4_audit_1_0_s2 (P R : Prop) : ∀ a : Q.Draft P R, ∀ b : Q.Draft P R, a = b := Q.sameProof
+#print axioms q_s9_4_audit_1_0_s2
+theorem q_s9_4_audit_1_0_0 (P R : Prop) : Q.draftA P R = Q.draftB P R := Q.sameProof (Q.draftA P R) (Q.draftB P R)
+#print axioms q_s9_4_audit_1_0_0
+
+-- q_s9_4_audit_2_0
+noncomputable abbrev q_s9_4_audit_2_0_s2 (P R : Prop) (h : ((P ∨ R → False) → False)) (hp : P → False) : ((P ∨ R → False) → False) → (P → False) → (R → False) → False := Q.draftA P R
+#print axioms q_s9_4_audit_2_0_s2
+noncomputable abbrev q_s9_4_audit_2_0_s3 (P R : Prop) (h : ((P ∨ R → False) → False)) (hp : P → False) : ((P ∨ R → False) → False) → (P → False) → (R → False) → False := Q.draftB P R
+#print axioms q_s9_4_audit_2_0_s3
+theorem q_s9_4_audit_2_0_0 (P R : Prop) (h : ((P ∨ R → False) → False)) (hp : P → False) : (R → False) → False := Q.draftB P R h hp
+#print axioms q_s9_4_audit_2_0_0
+
+-- q_s9_4_audit_3_0
+noncomputable abbrev q_s9_4_audit_3_0_s2 (P R : Prop) (h : ((P ∨ R → False) → False)) (hp : P → False) : ((P ∨ R → False) → False) → P ∨ R := Q.extractOr P R
+#print axioms q_s9_4_audit_3_0_s2
+theorem q_s9_4_audit_3_0_0 (P R : Prop) (h : ((P ∨ R → False) → False)) (hp : P → False) : (R → False) → False := fun (h₂ : R → False) => h ((fun z₀ => Or.elim z₀ hp h₂))
+#print axioms q_s9_4_audit_3_0_0

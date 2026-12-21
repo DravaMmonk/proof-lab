@@ -1,0 +1,135 @@
+{
+  "version": 2,
+  "id": "s9-4-circle",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "AI 辅助数学发现"
+  },
+  "title": "两个方向能凭空启动吗",
+  "encyclopedia": {
+    "title": "循环论证与依赖分析",
+    "formula": "(∀ p : Prop, ∀ r : Prop, (p → r) ∧ (r → p) → p) → False",
+    "definition": "草稿把黎曼猜想变成 Li 系数的符号条件，又把符号条件变回来。拿掉名称后，它声称从 P→R 和 R→P 就能得到 P。用两个命题检验这条规则。 两边都取假时，两个方向都有证明。前言里的闭环至多给出一个从原命题出发、又回到原命题的函数。最后一章要找一条不依赖目标本身的起点。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "True",
+          "type": "Prop",
+          "role": "constant",
+          "label": "真命题",
+          "id": "s0"
+        },
+        {
+          "term": "False",
+          "type": "Prop",
+          "role": "constant",
+          "label": "假命题",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ p : Prop, ∀ r : Prop, (p → r) ∧ (r → p) → p) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "pair"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p3.0": "l0",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p5.0": "l5",
+          "p4.0": "p5",
+          "p4.1": "p5",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "推翻“只要有两个方向的变换，就能直接交出第一个命题的证明”。",
+      "hints": [
+        "让规则许诺的结论本身就是假。可以把同一个命题接到两个参数上。",
+        "假到假的函数不需要一份现成的假证明。接收假设，原样返回，再把同一个函数用两次。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "循环论证与依赖分析",
+      "intro": "草稿把黎曼猜想变成 Li 系数的符号条件，又把符号条件变回来。拿掉名称后，它声称从 P→R 和 R→P 就能得到 P。用两个命题检验这条规则。",
+      "example": "(∀ p : Prop, ∀ r : Prop, (p → r) ∧ (r → p) → p) → False",
+      "outro": "两边都取假时，两个方向都有证明。前言里的闭环至多给出一个从原命题出发、又回到原命题的函数。最后一章要找一条不依赖目标本身的起点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "P → R    R → P    还缺什么？",
+            "description": "循环论证与依赖分析"
+          }
+        ],
+        "links": [],
+        "caption": "试着同时给 P 和 R 选同一个命题。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s9-4-prefix"
+  ],
+  "teaches": []
+}

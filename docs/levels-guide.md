@@ -122,3 +122,7 @@ The developer settings provide the report and source. Run `lake env lean dist/ge
 - For a testable constant, `trial` contains a proposition in `type`, a Lean proof in `term` and an explanation in `detail`. Include a reason why a tempting choice fails. Probe results are usable evidence, including negations. An exercise with several valid witnesses must accept every valid proof.
 - Leave hypotheses in the context or use the given role. Constants must be justified in Lean. Make clear which theorem was provided and what the player actually derived.
 - For a task deriving a result from outstanding mathematical premises, set `scope` to `conditional` and provide each premise as a labeled input with role `given`. The mission and summary must identify the scope. The verification report lists the parameters of the implication.
+
+## Axiom review
+
+Use `assessment: "noChoice"` on a proof task to require a complete term without Classical.choice. Every constant in every case must list its Lean `axioms`, including an empty list for constructive cards. The offline verifier compares those lists against each declaration and checks the final reference independently. Trial cards are excluded. The player can inspect the dependencies of both active and unused inputs. Only connected dependencies, including classical rules below binders, affect the exercise result.

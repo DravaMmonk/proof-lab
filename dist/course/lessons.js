@@ -49,16 +49,19 @@ function compileTask(config){
   }else if(computationKind(config.behavior)!==taskKind)fail('缺少对应题型的计算规则')
   if(taskKind==='construction'&&!config.additionalCases?.length)fail('构造题需要多个案例')
   const assessment=config.assessment||'proof'
-  if(!['proof','subgoals'].includes(assessment))fail('未知的任务验收方式')
+  if(!['proof','subgoals','noChoice'].includes(assessment))fail('未知的任务验收方式')
+  if(assessment==='noChoice'&&taskKind!=='proof')fail('公理审查仅用于证明任务')
   const showTerms=presentation.showTerms===true
   if(presentation.showTerms!=null&&typeof presentation.showTerms!=='boolean')fail('显示项名设置无效')
   const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context,sample})=>{
     if(config.scope==='conditional'&&!inputs.some(v=>v.role==='given'))fail('条件推导缺少前提')
     if(inputs.length!==config.inputs.length||outputs.length!==config.outputs.length||!outputs.length)fail('案例端口数不同')
-    const given=inputs.map(({id,term,type,role,label,trial},i)=>{
+    const given=inputs.map(({id,term,type,role,label,trial,axioms},i)=>{
       if(id!=='s'+i||!term||!type||!['local','constant','given'].includes(role))fail('输入端口无效')
       if(trial&&(role!=='constant'||!trial.type||!trial.term||!trial.detail))fail('实例缺少核验依据')
-      return {term,type,...(label?{label}:{}),...(trial?{trial}:{}),local:role==='local',constant:role==='constant'}
+      if(assessment==='noChoice'&&role==='constant'&&
+        (!Array.isArray(axioms)||!axioms.every(s=>typeof s==='string')||trial))fail('需提供卡片的公理依赖')
+      return {term,type,...(label?{label}:{}),...(trial?{trial}:{}),...(axioms?{axioms}:{}),local:role==='local',constant:role==='constant'}
     })
     const goals=outputs.map(({id,type},i)=>{
       if(id!=='t'+i||!type)fail('输出端口无效')

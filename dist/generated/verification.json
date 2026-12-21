@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
-  "inputsSHA256": "3cac38d5684d166ad939da0b451f461270d59db869740c6d6d3d8201358521b9",
-  "sourceSHA256": "6f607d5dad69272cfa1f8efdea2b4857b8050777dfdcd13f97908e60dddc2208",
-  "referencesSHA256": "314903cc06074a2dd480485a978b246745f0ec2f0ffb19393b295e395f880ec2",
-  "levels": 275,
-  "tasks": 384,
-  "cases": 491,
+  "inputsSHA256": "3c0516c6ef2b9ddacd55171ddd41bec10a1d55fbbbfb163408d09aec23e2963c",
+  "sourceSHA256": "35239c7ba5f6300377094f9427eb5b869757ac8e7606c803619efba2d3094018",
+  "referencesSHA256": "5d524d9802c5285e9725d365e4f3b95d2957fcbf91c6ebc4d81d1f2e86bccfb1",
+  "levels": 278,
+  "tasks": 390,
+  "cases": 497,
   "subgoals": 0,
-  "declarations": 1566,
+  "declarations": 1588,
   "rows": [
     {
       "level": "01-01",
@@ -5576,6 +5576,78 @@
         "q_s9_3_gaps_1_0_s2",
         "q_s9_3_gaps_1_0_s3",
         "q_s9_3_gaps_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-4-prefix",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_4_prefix_1_0_s0",
+        "q_s9_4_prefix_1_0_s1",
+        "q_s9_4_prefix_1_0_s2",
+        "q_s9_4_prefix_1_0_s3",
+        "q_s9_4_prefix_1_0_s4",
+        "q_s9_4_prefix_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-4-prefix",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "scope": "reduction",
+      "assumptions": [],
+      "checks": [
+        "q_s9_4_prefix_2_0_s0",
+        "q_s9_4_prefix_2_0_s1",
+        "q_s9_4_prefix_2_0_s2",
+        "q_s9_4_prefix_2_0_0"
+      ]
+    },
+    {
+      "level": "s9-4-circle",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_4_circle_1_0_s0",
+        "q_s9_4_circle_1_0_s1",
+        "q_s9_4_circle_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-4-audit",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s9_4_audit_1_0_s0",
+        "q_s9_4_audit_1_0_s1",
+        "q_s9_4_audit_1_0_s2",
+        "q_s9_4_audit_1_0_0"
+      ]
+    },
+    {
+      "level": "s9-4-audit",
+      "task": "2",
+      "case": 1,
+      "kind": "noChoice",
+      "checks": [
+        "q_s9_4_audit_2_0_s2",
+        "q_s9_4_audit_2_0_s3",
+        "q_s9_4_audit_2_0_0"
+      ]
+    },
+    {
+      "level": "s9-4-audit",
+      "task": "3",
+      "case": 1,
+      "kind": "noChoice",
+      "checks": [
+        "q_s9_4_audit_3_0_s2",
+        "q_s9_4_audit_3_0_0"
       ]
     }
   ],
@@ -11168,6 +11240,72 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
-    ]
+    ],
+    "q_s9_4_prefix_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_prefix_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_prefix_1_0_s2": [],
+    "q_s9_4_prefix_1_0_s3": [],
+    "q_s9_4_prefix_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_prefix_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_prefix_2_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_prefix_2_0_s1": [],
+    "q_s9_4_prefix_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_prefix_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_circle_1_0_s0": [],
+    "q_s9_4_circle_1_0_s1": [],
+    "q_s9_4_circle_1_0_0": [],
+    "q_s9_4_audit_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_audit_1_0_s1": [],
+    "q_s9_4_audit_1_0_s2": [],
+    "q_s9_4_audit_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_audit_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_audit_2_0_s3": [],
+    "q_s9_4_audit_2_0_0": [],
+    "q_s9_4_audit_3_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s9_4_audit_3_0_0": []
   }
 }

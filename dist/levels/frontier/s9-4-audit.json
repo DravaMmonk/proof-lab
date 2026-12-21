@@ -1,0 +1,352 @@
+{
+  "version": 2,
+  "id": "s9-4-audit",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "AI 辅助数学发现"
+  },
+  "title": "类型相同，依据也相同吗",
+  "encyclopedia": {
+    "title": "证明无关性与公理依赖",
+    "formula": "((P ∨ R → False) → False) → (P → False) → (R → False) → False",
+    "definition": "同一命题的两份证明在 Lean 的 Prop 中相等。证明表达式、所调用的引理和公理依赖仍可分别检查。这里的规则把公理审查与类型检查分开。"
+  },
+  "tasks": [
+    {
+      "context": "(P R : Prop)",
+      "inputs": [
+        {
+          "type": "Q.Draft P R",
+          "term": "Q.draftA P R",
+          "role": "constant",
+          "label": "草稿甲",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Draft P R",
+          "term": "Q.draftB P R",
+          "role": "constant",
+          "label": "草稿乙",
+          "id": "s1"
+        },
+        {
+          "type": "∀ a : Q.Draft P R, ∀ b : Q.Draft P R, a = b",
+          "term": "Q.sameProof",
+          "role": "constant",
+          "label": "同一命题的证明相等",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.draftA P R = Q.draftB P R"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "把两份 AI 草稿交给证明无关性，证明甲和乙在 Lean 中相等。",
+      "hints": [
+        "检查等式两端各自的类型。它们都是 D 的证明。",
+        "把两份证明按目标次序交给同一条规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.draftA": "甲($1,$2)",
+          "Q.draftB": "乙($1,$2)",
+          "Q.Draft": "D($1,$2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "把两份证明当作项来比较",
+      "intro": "两份草稿都证明同一件事。如果 ¬¬(P∨R) 且 ¬P，那么 ¬¬R。记这整条命题为 D。甲先借经典逻辑得到 P∨R，乙直接构造一个否定。它们的写法不同，能否作为同一命题的证明相等？",
+      "example": "Q.draftA P R = Q.draftB P R",
+      "outro": "Lean 的 Prop 具有证明无关性。两个证明项可以写法不同，却在类型检查时被视为相等。这件事没有抹去它们各自用过哪些公理的记录。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "D = ¬¬(P∨R) → ¬P → ¬¬R",
+            "description": "把两份证明当作项来比较"
+          }
+        ],
+        "links": [],
+        "caption": "这一关把证明本身当作函数的参数。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(P R : Prop)",
+      "inputs": [
+        {
+          "type": "((P ∨ R → False) → False)",
+          "term": "h",
+          "role": "given",
+          "label": "无法同时排除 P 和 R",
+          "id": "s0"
+        },
+        {
+          "type": "P → False",
+          "term": "hp",
+          "role": "given",
+          "label": "已排除 P",
+          "id": "s1"
+        },
+        {
+          "type": "((P ∨ R → False) → False) → (P → False) → (R → False) → False",
+          "term": "Q.draftA P R",
+          "role": "constant",
+          "label": "草稿甲",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "id": "s2"
+        },
+        {
+          "type": "((P ∨ R → False) → False) → (P → False) → (R → False) → False",
+          "term": "Q.draftB P R",
+          "role": "constant",
+          "label": "草稿乙",
+          "axioms": [],
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(R → False) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "不使用选择公理，修正已接好的证明。",
+      "hints": [
+        "从目标回溯到正在使用的草稿。公理依赖会跟着它一起传递。",
+        "用另一份同类型草稿替换它。未接入目标的那份留在画布上也可以。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "检查实际用到的公理",
+      "intro": "两张草稿卡片现在都能直接使用。初始接线的结论正确，但它调用了带有选择公理的证明。打开「查看依赖」，找出需要替换的那张卡片。",
+      "example": "(R → False) → False",
+      "outro": "同一个类型允许不止一种构造。审查时沿实际接线检查依赖，不能把画布上所有可用的东西都算到证明头上。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "甲和乙都能把 ¬¬(P∨R)、¬P 变成 ¬¬R",
+            "description": "检查实际用到的公理"
+          }
+        ],
+        "links": [],
+        "caption": "这次还要求推导不依赖 Classical.choice。"
+      },
+      "assessment": "noChoice",
+      "taskId": "2"
+    },
+    {
+      "context": "(P R : Prop)",
+      "inputs": [
+        {
+          "type": "((P ∨ R → False) → False)",
+          "term": "h",
+          "role": "given",
+          "label": "无法同时排除 P 和 R",
+          "id": "s0"
+        },
+        {
+          "type": "P → False",
+          "term": "hp",
+          "role": "given",
+          "label": "已排除 P",
+          "id": "s1"
+        },
+        {
+          "type": "((P ∨ R → False) → False) → P ∨ R",
+          "term": "Q.extractOr P R",
+          "role": "constant",
+          "label": "从双重否定取出析取",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(R → False) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "either"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "either"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p2.0": "s1",
+          "p2.1": "l0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "不借助选择公理，从两条前提出发亲自重建 ¬¬R。",
+      "hints": [
+        "把 ¬R 当作局部假设。和已知的 ¬P 一起，能否排除 P∨R 的两个分支？",
+        "把两个分支交给分类讨论，得到 ¬(P∨R)。直接交给第一个前提。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "去掉隐藏的经典步骤",
+      "intro": "这次拿走两份完整草稿。剩下的捷径可以从 ¬¬(P∨R) 直接得到 P∨R。先查它的公理，再看目标。要证明 ¬¬R，临时接收 ¬R 就够了。",
+      "example": "(R → False) → False",
+      "outro": "原目标是一个否定，因此只需要构造从反例到矛盾的函数。直接证明这个函数，就省去了先提取析取的经典步骤。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "¬P 与 ¬R    ⇒    ¬(P∨R)",
+            "description": "去掉隐藏的经典步骤"
+          }
+        ],
+        "links": [],
+        "caption": "已有的 ¬¬(P∨R) 正好能接收这个结果。"
+      },
+      "assessment": "noChoice",
+      "taskId": "3"
+    }
+  ],
+  "requires": [
+    "s9-4-circle"
+  ],
+  "teaches": []
+}

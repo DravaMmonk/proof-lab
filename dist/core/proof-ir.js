@@ -52,7 +52,7 @@ export function annotate(graph,values,defs,goals,results){
     return {...goal,type:type(goals[i]),status:results[i].pass?'accepted':results[i].empty?'open':'invalid'}
   })
   const rules=[...new Set(graph.nodes.filter(n=>reachable.has(n.id)).map(n=>n.op))]
-  return {...graph,goals:targets,types,facts,rules,
+  return {...graph,goals:targets,types,facts,rules,used:[...reachable],
     verification:{local:results.every(r=>r.pass),lean:'unchecked'}}
 }
 

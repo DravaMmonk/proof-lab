@@ -16,6 +16,7 @@ const version=execFileSync(lean,['--version'],{encoding:'utf8'}).trim()
 if(!version.includes('version '+pin+','))throw Error('Expected Lean '+pin+'; '+version)
 const tasks=JSON.parse(execFileSync(process.execPath,['tools/verification/export-proofs.mjs'],{maxBuffer:32e6}))
 const lines=sources.map(f=>read(f,'utf8')),rows=[],checks=[]
+const declaredAxioms=new Map(),noChoice=new Set()
 function add(name,decl,kind='theorem'){
   if(/\b(sorry|admit|axiom|unsafe|native_decide)\b|…/.test(decl))throw Error(decl)
   lines.push(kind+' '+name+' '+decl,'#print axioms '+name)
@@ -66,7 +67,8 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
   const kind=g=>base.taskKind==='proof'||props.includes(g.statement)?'theorem':'noncomputable def'
   // Check every trial, including any counterexamples unused in the reference.
   for(const v of ir.given)if(v.constant){
-    if(/^s\d+-/.test(t.level))add(key+'_'+v.id,ctx+' : '+v.type+' := '+v.term,'noncomputable abbrev')
+    if(/^s\d+-/.test(t.level)||v.axioms)add(key+'_'+v.id,ctx+' : '+v.type+' := '+v.term,'noncomputable abbrev')
+    if(v.axioms)declaredAxioms.set(key+'_'+v.id,v.axioms)
     if(v.trial)add(key+'_trial_'+v.id,ctx+' : '+v.trial.type+' := '+v.trial.term)
   }
   const {terms}=preview(ir)
@@ -82,6 +84,7 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
       term='by\n  intro '+local+'\n  guard_hyp '+hyp+'\n  guard_target = '+target+'\n  exact ('+preview(next).terms[next.goals[i].root]+') '+local
     }else if(!term||!ir.verification.local)throw Error(key)
     add(name,ctx+' : '+g.statement+' := '+term,kind(g))
+    if(ir.assessment==='noChoice')noChoice.add(name)
     if(ir.behavior)behavior(ir,name,ctx,i)
   }
   const alt=base.config.alternativeAnswer
@@ -114,7 +117,9 @@ try{
     if(!match)throw Error('No axiom audit for '+name+' '+result.stdout.slice(0,250))
     const used=match[1]?.split(/,\s*/).filter(Boolean)||[]
     if(used.some(x=>!['propext','Quot.sound','Classical.choice'].includes(x)))throw Error(name+' '+used)
-    if(name.startsWith('q_08_equivalence_')&&used.includes('Classical.choice'))throw Error('Classical dependency '+name)
+    if((name.startsWith('q_08_equivalence_')||noChoice.has(name))&&used.includes('Classical.choice'))throw Error('Classical dependency '+name)
+    const expected=declaredAxioms.get(name)
+    if(expected&&expected.toSorted().join()!==used.toSorted().join())throw Error('Unexpected axioms for '+name+' '+used)
     axioms[name]=used
   }
   if(inputs!==inputsHash())throw Error('Verification inputs changed during run')

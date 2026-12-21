@@ -1,0 +1,316 @@
+{
+  "version": 2,
+  "id": "s9-4-prefix",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "AI 辅助数学发现"
+  },
+  "title": "再往后看一项",
+  "encyclopedia": {
+    "title": "审查 AI 草稿中的量词",
+    "formula": "(∀ k : Nat, Q.prefixOK Q.liValue k) → RiemannHypothesis",
+    "definition": "一份 AI 草稿先算了一批 Li 系数，接着声称没有负项。先把它依赖的推理单独拿出来，检查它对任意实数列是否有效。定义试验序列 fₖ，前 k 项都取 1，之后都取 −1。 能处理任意上限的输入本身就很强。写出这段转换没有自动生成该输入，还要检查它从哪里来。"
+  },
+  "tasks": [
+    {
+      "context": "(k : Nat)",
+      "inputs": [
+        {
+          "term": "Q.truncatedTest k",
+          "type": "Nat → Real",
+          "role": "constant",
+          "label": "前正后负的序列",
+          "id": "s0"
+        },
+        {
+          "type": "Q.prefixOK (Q.truncatedTest k) k",
+          "term": "Q.finiteTest k",
+          "role": "constant",
+          "label": "检查已覆盖的部分",
+          "id": "s1"
+        },
+        {
+          "term": "k + 1",
+          "type": "Nat",
+          "role": "constant",
+          "label": "下一个下标",
+          "id": "s2"
+        },
+        {
+          "type": "0 < k + 1",
+          "term": "Nat.succ_pos k",
+          "role": "constant",
+          "label": "下一个下标为正",
+          "id": "s3"
+        },
+        {
+          "type": "0 ≤ Q.truncatedTest k (k + 1) → False",
+          "term": "Q.nextTest k",
+          "role": "constant",
+          "label": "下一项为负",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ f : Nat → Real, Q.prefixOK f k → ∀ n : Nat, 0 < n → 0 ≤ f n) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p5.0": "l0",
+          "p5.1": "s0",
+          "p4.0": "p5",
+          "p4.1": "s1",
+          "p3.0": "p4",
+          "p3.1": "s2",
+          "p2.0": "p3",
+          "p2.1": "s3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "给任意截止位置 k，反驳“前 k 项非负，所以每一项都非负”这条通用规则。",
+      "hints": [
+        "先把通用规则用于 fₖ 和它的前 k 项非负证明。",
+        "在规则承诺的范围内选择 k+1，与真实的下一项比较。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.prefixOK": "前 $2 项非负($1)",
+          "Q.truncatedTest": "试验序列($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "审查 AI 草稿中的量词",
+      "intro": "一份 AI 草稿先算了一批 Li 系数，接着声称没有负项。先把它依赖的推理单独拿出来，检查它对任意实数列是否有效。定义试验序列 fₖ，前 k 项都取 1，之后都取 −1。",
+      "example": "(∀ f : Nat → Real, Q.prefixOK f k → ∀ n : Nat, 0 < n → 0 ≤ f n) → False",
+      "outro": "这个反例针对从有限检查到全称结论的跳步。fₖ 是试验序列，它没有提供负的 Li 系数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "1, …, 1, −1, −1, …",
+            "description": "审查 AI 草稿中的量词"
+          }
+        ],
+        "links": [],
+        "caption": "无论 k 选多大，都可以把第一次失败放在 k+1。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∀ n : Nat, ∀ k : Nat, Q.prefixOK Q.liValue k → 0 < n → n ≤ k → 0 ≤ Q.liValue n",
+          "term": "fun n _ h hn hnk => h n hn hnk",
+          "role": "constant",
+          "label": "从一段里取出某项",
+          "id": "s0"
+        },
+        {
+          "type": "∀ n : Nat, n ≤ n",
+          "term": "fun _ => le_rfl",
+          "role": "constant",
+          "label": "下标不超过自己",
+          "id": "s1"
+        },
+        {
+          "type": "(RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.liValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.liValue n) → RiemannHypothesis)",
+          "term": "q_s9_2_li_2_0_0",
+          "role": "constant",
+          "label": "Li 判别准则",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ k : Nat, Q.prefixOK Q.liValue k) → RiemannHypothesis"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "right"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p1.0": "p2",
+          "p9.0": "s0",
+          "p9.1": "l3",
+          "p8.0": "p9",
+          "p8.1": "l3",
+          "p7.0": "p8",
+          "p10.0": "l0",
+          "p10.1": "l3",
+          "p7.1": "p10",
+          "p6.0": "p7",
+          "p6.1": "l4",
+          "p5.0": "p6",
+          "p11.0": "s1",
+          "p11.1": "l3",
+          "p5.1": "p11",
+          "p4.0": "p5",
+          "p3.0": "p4",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 12,
+        "pos": {}
+      },
+      "objective": "把一个固定上限换成能处理任意上限的证明，修复从检查结果到黎曼猜想的推导。",
+      "hints": [
+        "先从 Li 判别取出需要全称证据的方向，再任取 n 和 0<n。",
+        "把任意上限规则用在 k=n，界内条件就缩成 n≤n。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "RiemannHypothesis": "黎曼猜想",
+          "Q.liValue": "λ",
+          "Q.prefixOK": "前 $2 项非负($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "修复量词顺序",
+      "intro": "现在输入是一条规则。每给它一个 k，它就能交出前 k 项非负的证明。Li 判别要的是一个任意的正下标 n。怎样选上限才一定够？",
+      "example": "(∀ k : Nat, Q.prefixOK Q.liValue k) → RiemannHypothesis",
+      "outro": "能处理任意上限的输入本身就很强。写出这段转换没有自动生成该输入，还要检查它从哪里来。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "给定 n，调用一次上限为 n 的证明",
+            "description": "修复量词顺序"
+          }
+        ],
+        "links": [],
+        "caption": "检查到一个很大的 k，和能接收任何 k，是两种不同的类型。"
+      },
+      "scope": "reduction",
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-3-gaps"
+  ],
+  "teaches": []
+}

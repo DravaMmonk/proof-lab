@@ -273,5 +273,8 @@
   "frontier/s9-3-test.json",
   "frontier/s9-3-spectrum.json",
   "frontier/s9-3-ideals.json",
-  "frontier/s9-3-gaps.json"
+  "frontier/s9-3-gaps.json",
+  "frontier/s9-4-prefix.json",
+  "frontier/s9-4-circle.json",
+  "frontier/s9-4-audit.json"
 ]

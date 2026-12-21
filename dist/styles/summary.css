@@ -6,6 +6,12 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .grading-note{margin-top:12px;padding:8px 12px;background:var(--play-mint);color:var(--play-link);border-radius:10px;font-size:.9rem}
 .proof-scope{display:inline-block;background:var(--play-mint);color:var(--play-link);border:1px solid currentColor;border-radius:.45em;line-height:1.35;padding:0 .4em;font-size:.83em;vertical-align:.08em}
 .maprow .proof-scope{margin-left:.45em}
+.review-button{display:inline-flex;align-items:center;vertical-align:middle;gap:5px;color:var(--play-link);background:var(--play-mint);padding:5px 9px;border:1px solid;border-radius:8px;font-size:.92rem}
+.review-button svg{width:17px;height:17px}
+.dependencies .dependency{padding:12px 0;border-top:var(--thin)}
+.dependency small{display:inline-block;margin-left:8px;font-weight:600}
+.dependency code{overflow-wrap:anywhere}
+.dependency .used{color:var(--play-link)}
 .outcomes{margin-top:16px}
 .outcomes h3{font-size:1.05rem}
 .outcomes ul{margin:8px 0 0;padding:4px 12px;border-radius:12px;background:var(--play-mint);color:var(--play-link)}

@@ -744,9 +744,25 @@ function solve(task,conflictsOnly){
   return {ir,values,ports,locals,results,conflicts,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}
 }
 
+// Axiom constraints are checked on the slice reachable from the goals.
+// The offline verifier checks the declared dependencies of every candidate.
+export function choiceSource(ir){
+  const used=new Set(ir.used)
+  return ir.given.find(g=>used.has(g.id)&&g.axioms?.includes('Classical.choice'))||
+    ir.nodes.find(n=>used.has(n.id)&&['em','dne'].includes(n.op))
+}
+
 // An exercise may ask for a proof state only. Keep infer().pass strict even then.
 export function assess(board,task){
   const proof=infer(board,task)
+  if(task.assessment==='noChoice'&&proof.pass){
+    const via=choiceSource(proof.ir)
+    if(via){
+      const name=via.label||via.term||component(via.op,task)[0]
+      const msg='类型正确，但「'+name+'」依赖选择公理。请查看依赖，换一条推导。'
+      return {...proof,pass:false,first:{id:via.id,msg}}
+    }
+  }
   if(task.assessment!=='subgoals')return proof
   const results=proof.results.map((r,i)=>{
     const id='t'+i,src=proof.ir.goals[i].root

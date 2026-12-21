@@ -15,6 +15,7 @@ import {fit,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/
 import {locateNode,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
+import {showDependencies} from './dependencies.js'
 import {showMap,locateLevel} from './map.js'
 import {exportConfig,showVerification,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
 import {catalog,drawCatalog,inspectPart} from './tray.js'
@@ -73,6 +74,7 @@ function action(act,el){
     case 'removeProfile':updateProfile('delete',i);break
     case 'settings':settings();break
     case 'preface':preface();break
+    case 'dependencies':showDependencies();break
     case 'guide':introduction();break
     case 'about':showAbout();break
     case 'changelog':showChangelog();break
