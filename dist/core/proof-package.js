@@ -16,6 +16,7 @@ export function proofPackage(lessons,task,board){
     }
   }
   return {format:'qed.task',version:1,level:task.id,task:task.taskId,
+    ...(task.scope?{scope:task.config.scope}:{}),
     policy:{tools:[...task.tools],canAdd:task.canAdd,canDelete:task.deletable,boardValid:validate(board,task)},
     origins,cases}
 }

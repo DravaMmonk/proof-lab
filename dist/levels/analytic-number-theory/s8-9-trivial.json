@@ -1,0 +1,145 @@
+{
+  "version": 2,
+  "id": "s8-9-trivial",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 9,
+    "title": "零点分布"
+  },
+  "title": "把负偶数从名单中挑出来",
+  "encyclopedia": {
+    "title": "平凡零点与临界带",
+    "formula": "(∃ n : Nat, s = Q.negEven n) → riemannZeta s = 0",
+    "definition": "负偶数处的零点来自函数方程的特殊因子。这一族称为平凡零点。用 n+1 而不直接用 n，能避免误收哪一个数？ 第一个成员是 −2，而 ζ(0)=−1/2。非平凡零点还需排除极点 1。接下来只看虚部为正的零点窗口。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "∀ n : Nat, riemannZeta (Q.negEven n) = 0",
+          "term": "riemannZeta_neg_two_mul_nat_add_one",
+          "role": "constant",
+          "label": "负偶数的特殊值",
+          "id": "s0"
+        },
+        {
+          "type": "riemannZeta 0 = Q.halfNeg",
+          "term": "riemannZeta_zero",
+          "role": "constant",
+          "label": "零点候选 0 的取值",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∃ n : Nat, s = Q.negEven n) → riemannZeta s = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "unpack",
+          "subst",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "symm"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p5.0": "l3",
+          "p4.0": "p5",
+          "p6.0": "s0",
+          "p6.1": "l2",
+          "p4.1": "p6",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "任取一个能写成 −2(n+1) 的复数 s，证明 ζ(s)=0。",
+      "hints": [
+        "取出 n 以及它与 s 的关系。",
+        "先证明那个负偶数是零点，再换回 s。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "riemannZeta": "ζ($1)",
+          "Q.halfNeg": "−½",
+          "Q.negEven": "−2($1+1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "平凡零点与临界带",
+      "intro": "负偶数处的零点来自函数方程的特殊因子。这一族称为平凡零点。用 n+1 而不直接用 n，能避免误收哪一个数？",
+      "example": "(∃ n : Nat, s = Q.negEven n) → riemannZeta s = 0",
+      "outro": "第一个成员是 −2，而 ζ(0)=−1/2。非平凡零点还需排除极点 1。接下来只看虚部为正的零点窗口。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "n = 0, 1, 2, …    ↦    −2, −4, −6, …",
+            "description": "平凡零点与临界带"
+          }
+        ],
+        "links": [],
+        "caption": "临界带是 0 < Re s < 1，临界线是正中的 Re s = 1/2。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-8-size"
+  ],
+  "teaches": []
+}

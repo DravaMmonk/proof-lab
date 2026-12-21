@@ -151,6 +151,21 @@ assert.deepEqual(app({'p0.0':'s0','p0.1':'s2'}),[])
 assert.deepEqual(app({'t0.0':'s1'}),['t0.0'])
 assert.deepEqual(check({nodes:[{id:'p0',kind:'succ'},{id:'p1',kind:'succ'}],
   links:{'p0.0':'s1','p1.0':'p0','t0.0':'p1'}},task),['p0.0'])
+// Inferring an unconnected subproof must preserve the dependent outer binder.
+{
+  const c={given:[{term:'a',type:'A'},{term:'f',type:'∀ n : Nat, P n → Q n'}],
+    goals:['A ∧ (∀ k : Nat, P k → Q k)']}
+  const nodes=['pair','bind','bind','app','app'].map((kind,i)=>({kind,id:'p'+i}))
+  const links={'p0.0':'s0','p0.1':'p1','p1.0':'p2','p2.0':'p3',
+    'p3.0':'p4','p3.1':'l2','p4.0':'s1','p4.1':'l1'}
+  for(const order of [nodes,[...nodes].reverse()]){
+    const board={nodes:order,links}
+    assert.deepEqual(check(board,c),[])
+    assert.match(assess(board,c).values.p1.type,/^∀ (\S+) : Nat, P \1 → Q \1$/u)
+    assert.deepEqual(matchingPorts(board,c,'p0',['t0.0']),['t0.0'])
+    assert(assess({...board,links:{...links,'t0.0':'p0'}},c).pass)
+  }
+}
 // A missing equality cannot turn a simultaneous swap into one rewrite.
 {
   const c=lessons.find(l=>l.number==='5-3').cases[0]

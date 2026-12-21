@@ -1,0 +1,175 @@
+{
+  "version": 2,
+  "id": "s8-2-product",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "Dirichlet 级数"
+  },
+  "title": "在同一点相乘",
+  "encyclopedia": {
+    "title": "级数乘积与卷积",
+    "formula": "LSeries (LSeries.convolution f g) c = LSeries f c * LSeries g c",
+    "definition": "把两项相乘会得到分母 (mn)^c。要按 mn 的值重新分组，先确认两个级数在同一个复数 c 处都绝对收敛。 系数上的 Dirichlet 卷积，经过求和变成函数值的普通乘法。上一章用来消去约数和的 μ，现在可以用来构造复数的乘法逆元。"
+  },
+  "tasks": [
+    {
+      "context": "(f g : Nat → Complex) (a b c : Complex)",
+      "inputs": [
+        {
+          "type": "LSeriesSummable f a",
+          "term": "ha",
+          "role": "given",
+          "label": "f 的起点",
+          "id": "s0"
+        },
+        {
+          "type": "LSeriesSummable g b",
+          "term": "hb",
+          "role": "given",
+          "label": "g 的起点",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.re a ≤ Complex.re c",
+          "term": "hac",
+          "role": "given",
+          "label": "从 a 向右",
+          "id": "s2"
+        },
+        {
+          "type": "Complex.re b ≤ Complex.re c",
+          "term": "hbc",
+          "role": "given",
+          "label": "从 b 向右",
+          "id": "s3"
+        },
+        {
+          "type": "Complex.re a ≤ Complex.re c → LSeriesSummable f a → LSeriesSummable f c",
+          "term": "LSeriesSummable.of_re_le_re",
+          "role": "constant",
+          "label": "f 的收敛区域",
+          "id": "s4"
+        },
+        {
+          "type": "Complex.re b ≤ Complex.re c → LSeriesSummable g b → LSeriesSummable g c",
+          "term": "LSeriesSummable.of_re_le_re",
+          "role": "constant",
+          "label": "g 的收敛区域",
+          "id": "s5"
+        },
+        {
+          "type": "LSeriesSummable f c → LSeriesSummable g c → LSeries (LSeries.convolution f g) c = LSeries f c * LSeries g c",
+          "term": "Q.lprod c f g",
+          "role": "constant",
+          "label": "按乘积分组",
+          "id": "s6"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "LSeries (LSeries.convolution f g) c = LSeries f c * LSeries g c"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s6",
+          "p3.0": "s4",
+          "p3.1": "s2",
+          "p2.0": "p3",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p5.0": "s5",
+          "p5.1": "s3",
+          "p4.0": "p5",
+          "p4.1": "s1",
+          "p0.1": "p4",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "f 在 a 收敛，g 在 b 收敛。把两份证据带到 c，再给出乘积公式。",
+      "hints": [
+        "比较的是实部，虚部不需要相同。",
+        "两条支路分别把 f 与 g 送到 c，然后才能重排。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "LSeriesSummable": "绝对收敛($1, $2)",
+          "LSeries": "D($1, $2)",
+          "LSeries.convolution": "($1 ∗ $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "级数乘积与卷积",
+      "intro": "把两项相乘会得到分母 (mn)^c。要按 mn 的值重新分组，先确认两个级数在同一个复数 c 处都绝对收敛。",
+      "example": "LSeries (LSeries.convolution f g) c = LSeries f c * LSeries g c",
+      "outro": "系数上的 Dirichlet 卷积，经过求和变成函数值的普通乘法。上一章用来消去约数和的 μ，现在可以用来构造复数的乘法逆元。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "(f ∗ g)(n) = ∑_{de=n} f(d)g(e)",
+            "description": "级数乘积与卷积"
+          }
+        ],
+        "links": [],
+        "caption": "每一对 d、e 只归入一个乘积 n。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-2-boundary"
+  ],
+  "teaches": []
+}

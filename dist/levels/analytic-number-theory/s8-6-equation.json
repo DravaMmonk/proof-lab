@@ -1,0 +1,168 @@
+{
+  "version": 2,
+  "id": "s8-6-equation",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "函数方程"
+  },
+  "title": "从倒数变换到镜像",
+  "encyclopedia": {
+    "title": "完备 ζ 函数的函数方程",
+    "formula": "∀ s : Complex, completedRiemannZeta (1 - s) = completedRiemannZeta s",
+    "definition": "记 Λζ(s) 为完备 ζ。收敛域内它是 π^(−s/2)Γ(s/2)ζ(s)。把 Theta 核的常数项单独处理，剩下的 Mellin 变换能延拓到两侧。 换元 t ↦ 1/t 把 Mellin 参数 s/2 送到 1/2−s/2，所以出现的是 1−s。0 和 1 是完备函数的极点，这里的等式使用形式库在这两点对称指定的值。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.swapPair Q.thetaPair = Q.thetaPair",
+          "term": "q_s8_6_dual_1_0_0",
+          "role": "constant",
+          "label": "刚证明的自对偶性",
+          "id": "s0"
+        },
+        {
+          "type": "∀ s : Complex, Q.thetaTransform Q.thetaPair (1 - s) = Q.thetaTransform (Q.swapPair Q.thetaPair) s",
+          "term": "Q.thetaReciprocity",
+          "role": "constant",
+          "label": "Mellin 变换的换元",
+          "id": "s1"
+        },
+        {
+          "type": "∀ s : Complex, completedRiemannZeta s = Q.thetaTransform Q.thetaPair s",
+          "term": "Q.thetaComplete",
+          "role": "constant",
+          "label": "完备函数的构造",
+          "id": "s2"
+        },
+        {
+          "type": "∀ s : Complex, completedRiemannZeta (1 - s) = Q.thetaTransform Q.thetaPair (1 - s)",
+          "term": "fun s => Q.thetaComplete (1-s)",
+          "role": "constant",
+          "label": "在反射点的构造",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ s : Complex, completedRiemannZeta (1 - s) = completedRiemannZeta s"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "trans",
+          "app",
+          "subst",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "trans"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "symm"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s3",
+          "p2.1": "l0",
+          "p1.0": "p2",
+          "p4.0": "s0",
+          "p5.0": "s1",
+          "p5.1": "l0",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p7.0": "s2",
+          "p7.1": "l0",
+          "p6.0": "p7",
+          "p3.1": "p6",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "证明对任意复数 s，完备 ζ 在 1−s 与 s 的值相同。",
+      "hints": [
+        "把 s 留在局部作用域里，对同一个 s 使用三条全称等式。",
+        "经过自对偶替换，换元公式的两边就成了同一个变换在两点的值。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.thetaPair": "Θ",
+          "Q.swapPair": "对偶($1)",
+          "Q.thetaTransform": "M($1, $2)",
+          "completedRiemannZeta": "Λζ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "完备 ζ 函数的函数方程",
+      "intro": "记 Λζ(s) 为完备 ζ。收敛域内它是 π^(−s/2)Γ(s/2)ζ(s)。把 Theta 核的常数项单独处理，剩下的 Mellin 变换能延拓到两侧。",
+      "example": "∀ s : Complex, completedRiemannZeta (1 - s) = completedRiemannZeta s",
+      "outro": "换元 t ↦ 1/t 把 Mellin 参数 s/2 送到 1/2−s/2，所以出现的是 1−s。0 和 1 是完备函数的极点，这里的等式使用形式库在这两点对称指定的值。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "M(Θ, 1−s) = M(对偶(Θ), s)",
+            "description": "完备 ζ 函数的函数方程"
+          }
+        ],
+        "links": [],
+        "caption": "Θ 指带有反演公式的这对核。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-6-dual"
+  ],
+  "teaches": []
+}

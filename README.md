@@ -36,8 +36,20 @@ The stamp script, tests and verifier read [the level manifest](dist/levels/index
 
 - To update the downloadable archive from the current JSON and guide, run `python3 -B tools/content/bundle.py`.
 - Edit the individual JSON files directly. They are authoritative for every series. Keep the manifest in prerequisite order. Packaging never regenerates or overwrites authored levels.
-- For offline proof checks install the version in `lean-toolchain` and run `lake exe cache get` once to fetch the pinned Mathlib build. After changing levels or verification inputs, run `lake env node tools/verification/verify.mjs`. This checks the reference graphs and every supplied trial (including negative results). Player submissions are checked by the local game only.
+- Run the offline checks below after changing a level or a proof dependency.
 - Run `node stamp.mjs`, review the pending changes in `dist/changelog.json`, then stamp again. Follow [AGENTS.md](AGENTS.md) for commit and push boundaries.
+
+## Offline verification
+
+Use the Lean version in `lean-toolchain` and the locked revisions in `lake-manifest.json`. [Mathlib](https://github.com/leanprover-community/mathlib4), [PNT+](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd) and [Riemann Hypothesis Lean](https://github.com/artifish26/riemann-hypothesis-lean) provide the imported mathematical results. An import supplies individual theorems. It makes no claim about every result in a library.
+
+```sh
+lake exe cache get
+lake build $(awk '/^import / && $2!="Mathlib" {print $2}' lean/Prelude.lean)
+lake env node tools/verification/verify.mjs
+```
+
+The first two commands prepare a new checkout or a changed dependency set. The last command checks each reference, alternative, constant and trial, including counterexamples. It also audits the transitive axioms of the resulting declarations. A conditional task binds its premises as parameters. Its conclusion only follows given those premises. The game checks player submissions locally, without invoking Lean.
 
 ## Automatic publishing
 

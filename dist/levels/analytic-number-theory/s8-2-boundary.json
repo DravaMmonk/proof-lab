@@ -1,0 +1,284 @@
+{
+  "version": 2,
+  "id": "s8-2-boundary",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "Dirichlet 级数"
+  },
+  "title": "边界上的那个点",
+  "encyclopedia": {
+    "title": "绝对收敛半平面",
+    "formula": "LSeriesSummable Q.unitSeq 1 → False",
+    "definition": "n^s 的模只由 s 的实部控制。系数全为 1 时，绝对值级数就是实指数的 p 级数。临界值能不能取到？ 边界上的发散说明原来那个无穷和失效了。要知道 ζ 函数在别处能否定义，还要另找表示。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "1",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "Complex.re 1 = 1",
+            "term": "by simp",
+            "detail": "落在边界，绝对值级数是调和级数。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "2",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "1 < Complex.re 2 ∧ Complex.re 2 < 3",
+            "term": "by norm_num",
+            "detail": "在边界右侧，且实部还不到 3。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "3",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "1 < Complex.re 3",
+            "term": "by norm_num",
+            "detail": "满足收敛条件，但已超过所选开区间。"
+          },
+          "id": "s2"
+        },
+        {
+          "type": "∀ z : Complex, 1 < Complex.re z → LSeriesSummable Q.unitSeq z",
+          "term": "fun _ => LSeriesSummable_one_iff.mpr",
+          "role": "constant",
+          "label": "平方倒数和的推广",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ s : Complex, Complex.re s < 3 ∧ LSeriesSummable Q.unitSeq s"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "right",
+          "probe",
+          "app",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "right"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p3.0": "s1",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p5.0": "s3",
+          "p5.1": "s1",
+          "p4.0": "p5",
+          "p6.0": "p3",
+          "p4.1": "p6",
+          "p1.1": "p4",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "选取实部小于 3 的 s，让 D(u,s) 绝对收敛。",
+      "hints": [
+        "目标同时限制上下界。",
+        "把满足严格下界的证据交给收敛定理，上界单独保留。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.unitSeq": "u",
+          "LSeriesSummable": "绝对收敛($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "绝对收敛半平面",
+      "intro": "n^s 的模只由 s 的实部控制。系数全为 1 时，绝对值级数就是实指数的 p 级数。临界值能不能取到？",
+      "example": "∃ s : Complex, Complex.re s < 3 ∧ LSeriesSummable Q.unitSeq s",
+      "outro": "对常数系数，Re s > 1 是绝对收敛的充要条件。换掉系数，边界可能移动，向右保持收敛的规律仍成立。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "|n⁻ˢ| = n^(−Re s)    n ≥ 1",
+            "description": "绝对收敛半平面"
+          }
+        ],
+        "links": [],
+        "caption": "虚部只改变相位。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "LSeriesSummable Q.unitSeq 1 → 1 < Complex.re 1",
+          "term": "LSeriesSummable_one_iff.mp",
+          "role": "constant",
+          "label": "必要条件",
+          "id": "s0"
+        },
+        {
+          "type": "1 < (1 : Real) → False",
+          "term": "lt_irrefl _",
+          "role": "constant",
+          "label": "严格不等式不能自反",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.re 1 = (1 : Real)",
+          "term": "rfl",
+          "role": "constant",
+          "label": "实部取实数",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "LSeriesSummable Q.unitSeq 1 → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p2.0": "s2",
+          "p3.0": "s0",
+          "p3.1": "l0",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "反驳“边界上 s = 1 仍绝对收敛”。",
+      "hints": [
+        "目标的箭头允许暂时假设收敛。",
+        "必要条件会导出 1 < Re 1。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.unitSeq": "u",
+          "LSeriesSummable": "绝对收敛($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "绝对收敛半平面",
+      "intro": "要反驳收敛，把它当成临时输入。刚才用了充分条件，这次需要把同一个判据反向使用。",
+      "example": "LSeriesSummable Q.unitSeq 1 → False",
+      "outro": "边界上的发散说明原来那个无穷和失效了。要知道 ζ 函数在别处能否定义，还要另找表示。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "收敛 ⇒ 1 < Re s    s = 1",
+            "description": "绝对收敛半平面"
+          }
+        ],
+        "links": [],
+        "caption": "充分条件失败本身不能推出发散。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s8-2-term"
+  ],
+  "teaches": []
+}

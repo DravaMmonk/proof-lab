@@ -93,7 +93,7 @@ assert.equal(verified.declarations,Object.keys(verified.axioms).length)
 const arithmetic=lessons.filter(l=>l.config.series.id===2)
 assert.equal(arithmetic.length,41)
 assert.equal(arithmetic.filter(l=>l.optional).length,8)
-assert.equal(chapters.length,49)
+assert.equal(chapters.length,58)
 assert.deepEqual(chapters.slice(0,8).map(c=>c.title),['类型与项','函数与证明','命题逻辑','谓词与量词','等式与代换','经典逻辑','集合与关系','归纳类型与数学归纳法'])
 assert.equal(new Set(lessons.map(l=>l.number)).size,lessons.length)
 assert(!lessons.filter(l=>l.config.series.id===1).some(l=>l.tools.some(k=>['succ','predNat','leChain','leAnti','strong'].includes(k))))
@@ -113,3 +113,15 @@ for(const id of ['s2-2-count','s2-6-fix']){
 const gate=lessons.find(l=>l.id==='s2-6-parity')
 assert.deepEqual(gate.requires.map(i=>lessons[i].id),['s2-5-dense','s2-6-fix'])
 console.log('Arithmetic paths, isolated progress, calculation laws and offline verification manifest passed.')
+
+const scoped=verified.rows.filter(r=>r.scope)
+for(const row of scoped){
+  const task=lessons.find(l=>l.id===row.level).tasks.find(t=>t.taskId===row.task)
+  const packet=proofPackage(lessons,task,task.config.referenceAnswer)
+  assert.equal(row.scope,packet.scope)
+  const expected=task.cases[row.case-1].given.filter(g=>!g.local&&!g.constant)
+  assert.deepEqual(row.assumptions,expected.map(({term,type})=>({term,type})))
+  if(row.scope==='conditional')assert(row.assumptions.length>0)
+}
+assert.deepEqual(scoped.filter(r=>r.scope==='conditional'&&r.level.startsWith('s8-')).map(r=>r.level),
+  ['s8-8-explicit','s8-8-explicit','s8-9-rvm'])

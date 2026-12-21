@@ -123,9 +123,8 @@ noncomputable def convolution (f g : ℝ → ℂ) := f ⋆[mul ℂ ℂ] g
 theorem recover (f : ℝ → ℂ) (hc : Continuous f) (hf : Integrable f) (ht : Integrable (transform f)) :
     inverseF (transform f) = f := hc.fourierInv_fourier_eq hf ht
 theorem convolved (f g : ℝ → ℂ) (t : ℝ) (hf : Integrable f) (hg : Integrable g)
-    (cf : Continuous f) (cg : Continuous g) :
-    transform (convolution f g) t = transform f t * transform g t :=
-  Real.fourier_mul_convolution_eq hf hg cf cg _
+    : transform (convolution f g) t = transform f t * transform g t :=
+  Real.fourier_mul_convolution_eq hf hg t
 theorem average (f : ℝ → ℂ) : transform f 0 = ∫ x, f x := by
   simp [transform,Real.fourier_eq]
 

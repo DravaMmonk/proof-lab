@@ -1,0 +1,284 @@
+{
+  "version": 2,
+  "id": "s8-1-mobius",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "算术函数"
+  },
+  "title": "重复一个素因子",
+  "encyclopedia": {
+    "title": "Möbius 函数与完全乘法性",
+    "formula": "(∀ m : Nat, ∀ n : Nat, Q.mu (m * n) = Q.mu m * Q.mu n) → False",
+    "definition": "μ(1) = 1。不同素因子每出现一个就变一次号，遇到平方因子就归零。把同一个素数乘两次会怎样？ “对所有输入”的证明可以在任意输入处使用。只要找出一处失败，就能构造从这个全称命题到 False 的函数。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "1",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.mu (1 * 1) = 1",
+            "term": "ArithmeticFunction.moebius_apply_one",
+            "detail": "1 没有素因子，μ(1) 仍为 1。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "2",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.mu (2 * 2) = (0 : Int)",
+            "term": "Q.muFour",
+            "detail": "4 含平方因子，μ(4) 变为 0。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "Q.mu 2 * Q.mu 2 = 1",
+          "term": "Q.muSquare",
+          "role": "constant",
+          "label": "两个负号抵消",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ n : Nat, Q.mu (n * n) = (0 : Int) ∧ Q.mu n * Q.mu n = 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p2.0": "s1",
+          "p1.0": "p2",
+          "p1.1": "s2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "找出一个 n，证明 μ(n×n) = 0 却有 μ(n)μ(n) = 1。",
+      "hints": [
+        "μ(2) 是 −1。",
+        "在同一见证下，一边先乘自变量，一边先求函数值。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.mu": "μ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Möbius 函数与完全乘法性",
+      "intro": "μ(1) = 1。不同素因子每出现一个就变一次号，遇到平方因子就归零。把同一个素数乘两次会怎样？",
+      "example": "∃ n : Nat, Q.mu (n * n) = (0 : Int) ∧ Q.mu n * Q.mu n = 1",
+      "outro": "用 2、2 这一对就能反驳“任意乘积都可拆”。这两个 2 不互素，所以没有推翻 μ 的乘法性。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "μ(2) = −1    μ(6) = 1    μ(12) = 0",
+            "description": "Möbius 函数与完全乘法性"
+          }
+        ],
+        "links": [],
+        "caption": "6 只有不同的素因子，12 中的 2 重复了。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∃ n : Nat, Q.mu (n * n) = (0 : Int) ∧ Q.mu n * Q.mu n = 1",
+          "term": "q_s8_1_mobius_1_0_0",
+          "role": "constant",
+          "label": "刚才的平方",
+          "id": "s0"
+        },
+        {
+          "type": "(0 : Int) = 1 → False",
+          "term": "by decide",
+          "role": "constant",
+          "label": "整数区分零和一",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ m : Nat, ∀ n : Nat, Q.mu (m * n) = Q.mu m * Q.mu n) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "unpack",
+          "app",
+          "trans",
+          "symm",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "trans"
+          },
+          {
+            "id": "p6",
+            "kind": "symm"
+          },
+          {
+            "id": "p7",
+            "kind": "left"
+          },
+          {
+            "id": "p8",
+            "kind": "trans"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p4.0": "s1",
+          "p7.0": "l3",
+          "p6.0": "p7",
+          "p5.0": "p6",
+          "p10.0": "l0",
+          "p10.1": "l2",
+          "p9.0": "p10",
+          "p9.1": "l2",
+          "p8.0": "p9",
+          "p11.0": "l3",
+          "p8.1": "p11",
+          "p5.1": "p8",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 12,
+        "pos": {}
+      },
+      "objective": "用刚才的反例，排除 μ 对所有 m、n 都保持乘法。",
+      "hints": [
+        "取出见证后，把 m 和 n 都取成它。",
+        "将两种顺序得到的值连成 0 = 1。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.mu": "μ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Möbius 函数与完全乘法性",
+      "intro": "先把“完全乘法性”当作一条全称假设。上一项的见证已经封存在证明里，打开它，把这条假设用两次在同一个数上。",
+      "example": "(∀ m : Nat, ∀ n : Nat, Q.mu (m * n) = Q.mu m * Q.mu n) → False",
+      "outro": "“对所有输入”的证明可以在任意输入处使用。只要找出一处失败，就能构造从这个全称命题到 False 的函数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "μ(n²) = μ(n)²   ⇒   0 = 1",
+            "description": "Möbius 函数与完全乘法性"
+          }
+        ],
+        "links": [],
+        "caption": "反例的具体数值可以忘掉，两条等式必须一起保留。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s8-1-totient"
+  ],
+  "teaches": []
+}

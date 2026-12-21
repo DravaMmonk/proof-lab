@@ -8,7 +8,7 @@ const binary=op=>(left,right)=>({op,left,right})
 const arrow=binary('→'),and=binary('∧'),or=binary('∨'),eq=binary('='),le=binary('≤'),apply=binary('pred')
 const not=p=>arrow(p,atom('False')),nat=atom('Nat')
 const fn=arrow(A,B),f=term(3,fn),x=term(1),y=term(2),z=term(3),w=term(4)
-const n=term(1,nat),m=term(2,nat),k=term(3,nat)
+const n=term(1,nat),m=term(2,nat)
 const predicate=slot('predicate',3)
 const family=right=>({op:'family',left:predicate,right})
 const all=(variable,body,implicit=false)=>({op:'∀',variable,body,implicit})
@@ -29,10 +29,12 @@ function rule(out,...inputs){
   return {out,inputs,slots:[...slots].sort((a,b)=>a.index-b.index)}
 }
 const deferred=(...args)=>({...rule(...args),deferred:true})
+const orderedNumbers=['Nat','Int','Rat','Real']
+const ordered=schema=>({...schema,domain:A,allowed:orderedNumbers,error:'不等式需要同一有序数系中的项。'})
 function arithmetic(op){
   const combine=binary(op)
   return {...rule(eq(combine(x,z),combine(y,w)),input('左等式',eq(x,y)),input('右等式',eq(z,w))),
-    domain:A,allowed:['Nat','Int','Rat'],error:'需要同一数系中的两条等式。'}
+    domain:A,allowed:[...orderedNumbers,'Complex'],error:'需要同一数系中的两条等式。'}
 }
 const rules={
   probe:rule(P,input('实例',A)),
@@ -59,8 +61,8 @@ const rules={
   subst:rule(family(y),input('等式',eq(x,y)),input('原证明',family(x))),
   addEq:arithmetic('+'),mulEq:arithmetic('*'),
   succ:rule(nat,input('自然数',nat)),predNat:rule(nat,input('自然数',nat)),
-  leChain:rule(le(n,k),input('前段',le(n,m)),input('后段',le(m,k))),
-  leAnti:rule(eq(n,m),input('正向',le(n,m)),input('反向',le(m,n))),
+  leChain:ordered(rule(le(x,z),input('前段',le(x,y)),input('后段',le(y,z)))),
+  leAnti:ordered(rule(eq(x,y),input('正向',le(x,y)),input('反向',le(y,x)))),
   choose:rule(arrow(atom('Bool'),A),input('假值分支',A,'⊥'),input('真值分支',A,'⊤')),
   recur:rule(arrow(nat,A),input('初值',A),input('递推规则',arrow(nat,arrow(A,A)))),
   induction:deferred(allNat,input('基础情形',family(atom('0'))),

@@ -41,9 +41,14 @@ async function showVerification(){
     const detail=l=>r.rows.filter(row=>row.level===l.id).map(row=>{
       const deps=[...new Set(row.checks.flatMap(n=>r.axioms[n]))]
       const n=l.tasks.findIndex(t=>t.taskId===row.task)+1
+      const task=l.tasks[n-1]
+      if(row.scope!==task.config.scope)throw Error()
+      const note=task.scope?task.scope.label+'已通过 Lean 核验。'+task.scope.note:
+        row.kind==='subgoals'?'已核对局部假设与剩余目标，由后续任务补全。':'参考答案已通过 Lean 核验。'
+      const assumptions=row.assumptions?.map(v=>v.term+' : '+v.type).join('\n')
       return '<details class="origin"><summary>'+esc(l.number+' '+l.name)+' · 任务 '+n+' · 案例 '+row.case+'</summary><p>'+
-        (row.kind==='subgoals'?'已核对局部假设与剩余目标，由后续任务补全。':'参考答案已通过 Lean 核验。')+
-        '</p><p>公理依赖　'+esc(deps.join('、')||'无')+'</p><pre>'+esc(row.checks.join('\n'))+'</pre></details>'
+        note+'</p>'+(assumptions?'<p>给定前提</p><pre>'+esc(assumptions)+'</pre>':'')+
+        '<p>公理依赖　'+esc(deps.join('、')||'无')+'</p><pre>'+esc(row.checks.join('\n'))+'</pre></details>'
     }).join('')
     const blocks=chapters.map(c=>{
       const levels=lessons.slice(c.start,c.start+c.count)
@@ -53,7 +58,7 @@ async function showVerification(){
       ' 已离线检查 '+(r.cases-r.subgoals)+' 个完整案例和 '+r.subgoals+' 个子目标练习。玩家接线仍由游戏本地判定。</p>'+
       actionBar('<a class="btn dev-control" href="./generated/References.lean" download>Lean 源码</a>','<a class="btn dev-control" href="./generated/verification.json" download>核验报告</a>')+
       '<h3>本关参考答案</h3>'+detail(lessons[session.at])+'<h3>全部章节</h3>'+blocks+
-      '<p class="sub">核验范围包括所有标有“可检验”的实例。在与报告同版本的 Lean 和 Mathlib 项目里运行</p><pre>lake env lean References.lean</pre><p class="sub">源码 SHA-256</p><pre>'+esc(r.sourceSHA256)+'</pre>'
+      '<p class="sub">核验范围包括所有标有“可检验”的实例。在按项目说明准备好 Mathlib、PNT+ 和零点理论依赖后，可单独检查源码。</p><pre>lake env lean References.lean</pre><p class="sub">源码 SHA-256</p><pre>'+esc(r.sourceSHA256)+'</pre>'
   }catch{section.textContent='未能获取与当前课程匹配的核验报告，请刷新后重试。'}
 }
 async function showCurriculum(){

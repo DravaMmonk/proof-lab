@@ -1,0 +1,278 @@
+{
+  "version": 2,
+  "id": "s8-9-window",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 9,
+    "title": "零点分布"
+  },
+  "title": "先数位置，再数重数",
+  "encyclopedia": {
+    "title": "零点计数与密度估计",
+    "formula": "∃ c : Real, 0 < c ∧ (∀ a : Real, ∀ t : Real, 0 ≤ t → Q.rightCount a t ≤ c * Q.countScale t)",
+    "definition": "固定 0 < Im s ≤ t。N(t) 把一个二重零点数两次，位置数只数一次。D(a,t) 还要求实部大于 a。先去掉哪个限制，才能接到总数？ 因为 c 在 a 和 t 之前选出，这对所有窗口都是统一估计。上界没有提供 N(t) 的精确主项。"
+  },
+  "tasks": [
+    {
+      "context": "(a t : Real)",
+      "inputs": [
+        {
+          "type": "Q.rightCount a t ≤ Q.distinctCount t",
+          "term": "Q.rightSubset a t",
+          "role": "constant",
+          "label": "放宽实部范围",
+          "id": "s0"
+        },
+        {
+          "type": "Q.distinctCount t ≤ Q.zeroCount t",
+          "term": "RiemannHypothesisProject.ComplexCompactExhaustion.canonicalPositiveOrdinateZetaZeroCount_le_multiplicityCount t",
+          "role": "constant",
+          "label": "每个位置至少贡献一次",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.rightCount a t ≤ Q.zeroCount t"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "leChain"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "leChain"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明右侧窗口中不同零点的位置数 D(a,t)，不超过按重数计的 N(t)。",
+      "hints": [
+        "找出两个估计共用的中间量。",
+        "先数拥有相同高度限制的全部位置，再加入重数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.rightCount": "D($1, $2)",
+          "Q.zeroCount": "N($1)",
+          "Q.distinctCount": "不同位置数($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "零点计数与密度估计",
+      "intro": "固定 0 < Im s ≤ t。N(t) 把一个二重零点数两次，位置数只数一次。D(a,t) 还要求实部大于 a。先去掉哪个限制，才能接到总数？",
+      "example": "Q.rightCount a t ≤ Q.zeroCount t",
+      "outro": "这是最粗的密度上界。若要知道越靠近 Re s = 1 的零点是否越少，需要一个会随 a 变小或变大的估计。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "leChain",
+            "label": "D(a,t) ≤ 全部位置数 ≤ N(t)",
+            "description": "零点计数与密度估计"
+          }
+        ],
+        "links": [],
+        "caption": "位置数等于重数和需要额外的单零点信息。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∃ c : Real, 0 < c ∧ (∀ t : Real, 0 ≤ t → Q.zeroCount t ≤ c * Q.countScale t)",
+          "term": "Q.countMajorant",
+          "role": "constant",
+          "label": "Jensen 计数上界",
+          "id": "s0"
+        },
+        {
+          "type": "∀ a : Real, ∀ t : Real, Q.rightCount a t ≤ Q.zeroCount t",
+          "term": "q_s8_9_window_1_0_0",
+          "role": "constant",
+          "label": "上一任务的位置数比较",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ c : Real, 0 < c ∧ (∀ a : Real, ∀ t : Real, 0 ≤ t → Q.rightCount a t ≤ c * Q.countScale t)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "witness",
+          "pair",
+          "left",
+          "leChain",
+          "app",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "witness"
+          },
+          {
+            "id": "p4",
+            "kind": "pair"
+          },
+          {
+            "id": "p5",
+            "kind": "left"
+          },
+          {
+            "id": "p6",
+            "kind": "bind"
+          },
+          {
+            "id": "p7",
+            "kind": "bind"
+          },
+          {
+            "id": "p8",
+            "kind": "bind"
+          },
+          {
+            "id": "p9",
+            "kind": "leChain"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          },
+          {
+            "id": "p14",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p3.0": "l1",
+          "p5.0": "l2",
+          "p4.0": "p5",
+          "p11.0": "s1",
+          "p11.1": "l6",
+          "p10.0": "p11",
+          "p10.1": "l7",
+          "p9.0": "p10",
+          "p14.0": "l2",
+          "p13.0": "p14",
+          "p13.1": "l7",
+          "p12.0": "p13",
+          "p12.1": "l8",
+          "p9.1": "p12",
+          "p8.0": "p9",
+          "p7.0": "p8",
+          "p6.0": "p7",
+          "p4.1": "p6",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 15,
+        "pos": {}
+      },
+      "objective": "找到与边界 a 无关的正数 c，使所有非负高度 t 都满足 D(a,t) ≤ c S(t)。",
+      "hints": [
+        "先打开 Jensen 估计的存在证明。",
+        "同一个 c 先作为见证交出，再证明它对任意 a、t 都有效。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.rightCount": "D($1, $2)",
+          "Q.zeroCount": "N($1)",
+          "Q.countScale": "S($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "零点计数与密度估计",
+      "intro": "Jensen 公式给出总数上界，其中 S(t)=(t+1)(log(t+1)+1)。请把这份上界里的同一个常数同时交给每个 a 和 t。",
+      "example": "∃ c : Real, 0 < c ∧ (∀ a : Real, ∀ t : Real, 0 ≤ t → Q.rightCount a t ≤ c * Q.countScale t)",
+      "outro": "因为 c 在 a 和 t 之前选出，这对所有窗口都是统一估计。上界没有提供 N(t) 的精确主项。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "N(t) ≤ c S(t)    S(t) = (t+1)(log(t+1)+1)",
+            "description": "零点计数与密度估计"
+          }
+        ],
+        "links": [],
+        "caption": "在大高度，S(t) 与 t log t 同阶。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s8-9-trivial"
+  ],
+  "teaches": []
+}

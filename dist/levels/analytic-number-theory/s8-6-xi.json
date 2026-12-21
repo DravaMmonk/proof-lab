@@ -1,0 +1,327 @@
+{
+  "version": 2,
+  "id": "s8-6-xi",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "函数方程"
+  },
+  "title": "消去两个极点",
+  "encyclopedia": {
+    "title": "黎曼 ξ 函数与整函数",
+    "formula": "Complex.riemannXi (1 - s) = Complex.riemannXi s",
+    "definition": "令 P(s)=1/s+1/(1−s)。完备函数加上 P 后两个极点同时消去，得到整函数 Λ₀。反射会交换两个分式。用这个事实说明 ξ(s)=[s(s−1)Λ₀(s)+1]/2 也保持对称。 ξ(1)=1/2。对称性又给出 ξ(0)=1/2。乘积公式只在避开极点时才能直接用，误删适用条件会多出两个假零点。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "Q.entirePart (1 - s) = completedRiemannZeta (1 - s) + Q.poleTerms (1 - s)",
+          "term": "Q.stripPoles (1-s)",
+          "role": "constant",
+          "label": "反射点消极点",
+          "id": "s0"
+        },
+        {
+          "type": "Q.entirePart s = completedRiemannZeta s + Q.poleTerms s",
+          "term": "Q.stripPoles s",
+          "role": "constant",
+          "label": "原处消极点",
+          "id": "s1"
+        },
+        {
+          "type": "completedRiemannZeta (1 - s) = completedRiemannZeta s",
+          "term": "q_s8_6_equation_1_0_0 s",
+          "role": "constant",
+          "label": "刚证明的函数方程",
+          "id": "s2"
+        },
+        {
+          "type": "Q.poleTerms (1 - s) = Q.poleTerms s",
+          "term": "Q.poleReflection s",
+          "role": "constant",
+          "label": "两个分式互换",
+          "id": "s3"
+        },
+        {
+          "type": "Q.xiFactor (1 - s) = Q.xiFactor s",
+          "term": "Q.reflectedFactor s",
+          "role": "constant",
+          "label": "二次因子保持不变",
+          "id": "s4"
+        },
+        {
+          "type": "Q.xiFactor (1 - s) = Q.xiFactor s → Q.entirePart (1 - s) = Q.entirePart s → Complex.riemannXi (1 - s) = Complex.riemannXi s",
+          "term": "fun ha he => by rw [Q.xiFormula, Q.xiFormula, ha, he]",
+          "role": "constant",
+          "label": "代入 ξ 的两个因子",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.entirePart (1 - s) = Q.entirePart s ∧ Complex.riemannXi (1 - s) = Complex.riemannXi s"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "trans",
+          "subst",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "symm"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s3",
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p4.0": "s1",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "p6.0": "s5",
+          "p6.1": "s4",
+          "p5.0": "p6",
+          "p5.1": "p1",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "证明消去极点后 Λ₀ 仍关于 1/2 对称，再把这份对称性传给 ξ。",
+      "hints": [
+        "展开反射点的 Λ₀，分别改写完备函数和两个分式的和，再反向使用原处的等式。",
+        "把刚得到的结果用两次，一次交给目标，一次证明 ξ 的对称性。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "completedRiemannZeta": "Λζ($1)",
+          "Q.entirePart": "Λ₀($1)",
+          "Q.poleTerms": "P($1)",
+          "Q.xiFactor": "A($1)",
+          "Complex.riemannXi": "ξ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "黎曼 ξ 函数与整函数",
+      "intro": "令 P(s)=1/s+1/(1−s)。完备函数加上 P 后两个极点同时消去，得到整函数 Λ₀。反射会交换两个分式。用这个事实说明 ξ(s)=[s(s−1)Λ₀(s)+1]/2 也保持对称。",
+      "example": "Q.entirePart (1 - s) = Q.entirePart s ∧ Complex.riemannXi (1 - s) = Complex.riemannXi s",
+      "outro": "两个因子 A(s)=s(s−1) 和 Λ₀(s) 各自保持不变，组成的函数也不变。公式里的常数 1 在下一步至关重要。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "Λ₀(s) = Λζ(s) + P(s)    A(s) = s(s−1)",
+            "description": "黎曼 ξ 函数与整函数"
+          }
+        ],
+        "links": [],
+        "caption": "在 ξ 的公式中，A 和 Λ₀ 相乘。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "1",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s0"
+        },
+        {
+          "type": "Q.xiFactor 1 = 0",
+          "term": "by simp [Q.xiFactor]",
+          "role": "constant",
+          "label": "二次因子在 1 消失",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.riemannXi 1 = (Q.xiFactor 1 * Q.entirePart 1 + 1) / 2",
+          "term": "Q.xiFormula 1",
+          "role": "constant",
+          "label": "整函数公式",
+          "id": "s2"
+        },
+        {
+          "type": "(0 * Q.entirePart 1 + 1) / 2 = (1 : Complex) / 2",
+          "term": "by ring",
+          "role": "constant",
+          "label": "剩下常数项",
+          "id": "s3"
+        },
+        {
+          "type": "(1 : Complex) / 2 = 0 → False",
+          "term": "by norm_num",
+          "role": "constant",
+          "label": "一半不为零",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ s : Complex, Q.xiFactor s = 0 → Complex.riemannXi s = 0) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "trans",
+          "symm",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "trans"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p5.0": "s1",
+          "p5.1": "s2",
+          "p4.0": "p5",
+          "p4.1": "s3",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p7.0": "l0",
+          "p7.1": "s0",
+          "p6.0": "p7",
+          "p6.1": "s1",
+          "p2.1": "p6",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "找出一个点，推翻“只要 s(s−1)=0，ξ(s) 就等于 0”。",
+      "hints": [
+        "在 1 检查二次因子。这条等式既能改写整函数公式，也能触发待反驳的规则。",
+        "两条路线分别算出 ξ(1)=1/2 和 ξ(1)=0。把它们接成 1/2=0。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.entirePart": "Λ₀($1)",
+          "Q.xiFactor": "A($1)",
+          "Complex.riemannXi": "ξ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "检验极点处的取值",
+      "intro": "离开 0 和 1 后，可以写 ξ(s)=s(s−1)Λζ(s)/2。若在 1 直接代入这个乘积，零因子会让人以为得到了零点。请用对所有点都有效的整函数公式来检查。",
+      "example": "(∀ s : Complex, Q.xiFactor s = 0 → Complex.riemannXi s = 0) → False",
+      "outro": "ξ(1)=1/2。对称性又给出 ξ(0)=1/2。乘积公式只在避开极点时才能直接用，误删适用条件会多出两个假零点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "ξ(s) = [A(s)Λ₀(s) + 1]/2",
+            "description": "检验极点处的取值"
+          }
+        ],
+        "links": [],
+        "caption": "Λ₀ 在 1 有定义，A(1)=0。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s8-6-equation"
+  ],
+  "teaches": []
+}

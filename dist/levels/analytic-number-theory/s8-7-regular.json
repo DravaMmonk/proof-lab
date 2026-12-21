@@ -1,0 +1,182 @@
+{
+  "version": 2,
+  "id": "s8-7-regular",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "素数定理"
+  },
+  "title": "减去极点还剩什么",
+  "encyclopedia": {
+    "title": "对数导数与边界延拓",
+    "formula": "∃ g : Complex → Complex, Q.boundaryRegular g ∧ (∀ s : Complex, 1 < Complex.re s → g s = Q.lambdaSeries s - Q.poleMain s)",
+    "definition": "对 Euler 乘积取对数导数后，每个 p 的局部因子贡献所有 p 的幂。取负号得到 D(Λ,s)。边界上 ζ 没有零点，在 1 处再减去主部，就能连续延拓。 这里交出的是函数连同它满足的两条性质。等式只在原级数收敛处使用，连续性则一直延伸到边界。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "Q.remainderZeta",
+          "type": "Complex → Complex",
+          "role": "constant",
+          "label": "去掉主部的延拓 G",
+          "id": "s0"
+        },
+        {
+          "type": "Q.boundaryRegular Q.remainderZeta",
+          "term": "Q.analyticBoundary",
+          "role": "constant",
+          "label": "边界非消失给出的连续性",
+          "id": "s1"
+        },
+        {
+          "type": "∀ s : Complex, 1 < Complex.re s → Q.remainderZeta s = Q.logWeight s - Q.poleMain s",
+          "term": "Q.residualLog",
+          "role": "constant",
+          "label": "开半平面里的 G",
+          "id": "s2"
+        },
+        {
+          "type": "∀ s : Complex, 1 < Complex.re s → Q.lambdaSeries s = Q.logWeight s",
+          "term": "fun _ h => ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div h",
+          "role": "constant",
+          "label": "对数导数的级数",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ g : Complex → Complex, Q.boundaryRegular g ∧ (∀ s : Complex, 1 < Complex.re s → g s = Q.lambdaSeries s - Q.poleMain s)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "bind",
+          "subst",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "symm"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s1",
+          "p7.0": "s3",
+          "p7.1": "l2",
+          "p6.0": "p7",
+          "p6.1": "l3",
+          "p5.0": "p6",
+          "p4.0": "p5",
+          "p9.0": "s2",
+          "p9.1": "l2",
+          "p8.0": "p9",
+          "p8.1": "l3",
+          "p4.1": "p8",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "交出一个在闭半平面连续的函数 g，并证明它在开半平面等于 D(Λ,s)−1/(s−1)。",
+      "hints": [
+        "存在量词要一个函数。提供它以后，要交出连续性和逐点等式两份证据。",
+        "任取 s 和开半平面的证明，反向替换负对数导数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.lambdaSeries": "D(Λ, $1)",
+          "Q.logWeight": "(−ζ′/ζ)($1)",
+          "Q.poleMain": "1/($1−1)",
+          "Q.remainderZeta": "G",
+          "Q.boundaryRegular": "闭半平面连续($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "对数导数与边界延拓",
+      "intro": "对 Euler 乘积取对数导数后，每个 p 的局部因子贡献所有 p 的幂。取负号得到 D(Λ,s)。边界上 ζ 没有零点，在 1 处再减去主部，就能连续延拓。",
+      "example": "∃ g : Complex → Complex, Q.boundaryRegular g ∧ (∀ s : Complex, 1 < Complex.re s → g s = Q.lambdaSeries s - Q.poleMain s)",
+      "outro": "这里交出的是函数连同它满足的两条性质。等式只在原级数收敛处使用，连续性则一直延伸到边界。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "witness",
+            "label": "G(s) = −ζ′(s)/ζ(s) − 1/(s−1)    Re s > 1",
+            "description": "对数导数与边界延拓"
+          }
+        ],
+        "links": [],
+        "caption": "G 在 s=1 的值由延拓给出。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-7-count"
+  ],
+  "teaches": []
+}

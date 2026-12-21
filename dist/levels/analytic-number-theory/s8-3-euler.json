@@ -1,0 +1,178 @@
+{
+  "version": 2,
+  "id": "s8-3-euler",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "Euler 乘积"
+  },
+  "title": "把每个素数幂级数求完",
+  "encyclopedia": {
+    "title": "ζ 函数的 Euler 乘积",
+    "formula": "HasProd (Q.geometricFactors s) (riemannZeta s)",
+    "definition": "在 Re s > 1，记 D(u,s) 为 ζ(s)。对 w(s)(n) = n⁻ˢ，即使两个因子相同也能拆开，因此可以对每个素数的幂求几何和。 ζ(s) = ∏ₚ (1−p⁻ˢ)⁻¹。同一个函数值有两种表示，一种便于估计收敛，一种把素数分布写进了函数。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "1 < Complex.re s",
+          "term": "hs",
+          "role": "given",
+          "label": "收敛半平面",
+          "id": "s0"
+        },
+        {
+          "type": "1 < Complex.re s → HasProd (Q.primeFactorsOf (Q.zWeights s)) (Q.totalNat (Q.zWeights s))",
+          "term": "q_s8_3_factors_1_0_0 s",
+          "role": "constant",
+          "label": "上一关的乘积",
+          "id": "s1"
+        },
+        {
+          "type": "1 < Complex.re s → Q.absNat (Q.zWeights s)",
+          "term": "Q.weightAbs s",
+          "role": "constant",
+          "label": "绝对可和",
+          "id": "s2"
+        },
+        {
+          "type": "1 < Complex.re s → Q.absNat (Q.zWeights s) → Q.geometricFactors s = Q.primeFactorsOf (Q.zWeights s)",
+          "term": "Q.weightGeom s",
+          "role": "constant",
+          "label": "局部几何和",
+          "id": "s3"
+        },
+        {
+          "type": "1 < Complex.re s → Q.totalNat (Q.zWeights s) = riemannZeta s",
+          "term": "Q.weightTotal s",
+          "role": "constant",
+          "label": "辨认全体整数的和",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "HasProd (Q.geometricFactors s) (riemannZeta s)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p5.0": "s3",
+          "p5.1": "s0",
+          "p4.0": "p5",
+          "p6.0": "s2",
+          "p6.1": "s0",
+          "p4.1": "p6",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p7.0": "s1",
+          "p7.1": "s0",
+          "p2.1": "p7",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "把上一关的乘积两侧分别改写，得到 ζ(s) 的 Euler 乘积。",
+      "hints": [
+        "一个等式处理每个素数，另一个处理总和。",
+        "几何级数的等式方向朝向旧表达式，先反转再替换。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "riemannZeta": "ζ($1)",
+          "Q.zWeights": "w($1)",
+          "Q.absNat": "绝对可和($1)",
+          "Q.primeFactorsOf": "素数幂级数($1)",
+          "Q.totalNat": "总和($1)",
+          "HasProd": "无穷乘积($1) = $2",
+          "Q.geometricFactors": "Euler 因子($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "ζ 函数的 Euler 乘积",
+      "intro": "在 Re s > 1，记 D(u,s) 为 ζ(s)。对 w(s)(n) = n⁻ˢ，即使两个因子相同也能拆开，因此可以对每个素数的幂求几何和。",
+      "example": "HasProd (Q.geometricFactors s) (riemannZeta s)",
+      "outro": "ζ(s) = ∏ₚ (1−p⁻ˢ)⁻¹。同一个函数值有两种表示，一种便于估计收敛，一种把素数分布写进了函数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "1 + p⁻ˢ + p⁻²ˢ + … = 1/(1−p⁻ˢ)",
+            "description": "ζ 函数的 Euler 乘积"
+          }
+        ],
+        "links": [],
+        "caption": "在收敛半平面内，公比的模严格小于 1。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-3-factors"
+  ],
+  "teaches": []
+}

@@ -20,17 +20,17 @@
       "context": "(f g : Real → Complex) (t : Real)",
       "inputs": [
         {
-          "type": "Continuous f ∧ MeasureTheory.Integrable f",
+          "type": "MeasureTheory.Integrable f",
           "term": "hf",
           "role": "given",
-          "label": "f 的条件",
+          "label": "f 可积",
           "id": "s0"
         },
         {
-          "type": "Continuous g ∧ MeasureTheory.Integrable g",
+          "type": "MeasureTheory.Integrable g",
           "term": "hg",
           "role": "given",
-          "label": "g 的条件",
+          "label": "g 可积",
           "id": "s1"
         },
         {
@@ -41,7 +41,7 @@
           "id": "s2"
         },
         {
-          "type": "MeasureTheory.Integrable f → MeasureTheory.Integrable g → Continuous f → Continuous g → Q.transform (Q.convolution f g) t = Q.transform f t * Q.transform g t",
+          "type": "MeasureTheory.Integrable f → MeasureTheory.Integrable g → Q.transform (Q.convolution f g) t = Q.transform f t * Q.transform g t",
           "term": "Q.convolved f g t",
           "role": "constant",
           "label": "卷积定理",
@@ -67,9 +67,7 @@
         "recommended": [
           "trans",
           "subst",
-          "app",
-          "right",
-          "left"
+          "app"
         ]
       },
       "initialBoard": {
@@ -95,57 +93,25 @@
           {
             "id": "p3",
             "kind": "app"
-          },
-          {
-            "id": "p4",
-            "kind": "app"
-          },
-          {
-            "id": "p5",
-            "kind": "app"
-          },
-          {
-            "id": "p6",
-            "kind": "right"
-          },
-          {
-            "id": "p7",
-            "kind": "right"
-          },
-          {
-            "id": "p8",
-            "kind": "left"
-          },
-          {
-            "id": "p9",
-            "kind": "left"
           }
         ],
         "links": {
           "p1.0": "s2",
-          "p5.0": "s3",
-          "p6.0": "s0",
-          "p5.1": "p6",
-          "p4.0": "p5",
-          "p7.0": "s1",
-          "p4.1": "p7",
-          "p3.0": "p4",
-          "p8.0": "s0",
-          "p3.1": "p8",
+          "p3.0": "s3",
+          "p3.1": "s0",
           "p2.0": "p3",
-          "p9.0": "s1",
-          "p2.1": "p9",
+          "p2.1": "s1",
           "p1.1": "p2",
           "p0.0": "p1",
           "p0.1": "s4",
           "t0.0": "p0"
         },
-        "uid": 10,
+        "uid": 4,
         "pos": {}
       },
       "objective": "已知滤波器 g 在频率 t 处的变换为 0，证明任意满足条件的输入 f 经卷积后都丢失这一频率。",
       "hints": [
-        "翻译卷积时，两条信号的可积性和连续性都要保留。",
+        "卷积定理需要两条信号各自的可积性。",
         "只需代入 g 的零点条件，不需要知道 f 在 t 的取值。"
       ],
       "presentation": {

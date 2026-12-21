@@ -1,0 +1,156 @@
+{
+  "version": 2,
+  "id": "s8-4-inverse",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "黎曼 ζ 函数"
+  },
+  "title": "找到一个乘法逆元",
+  "encyclopedia": {
+    "title": "ζ 函数在收敛半平面内非零",
+    "formula": "riemannZeta s = 0 → False",
+    "definition": "把 u 和 μ 卷积得到单位元 δ。求 Dirichlet 级数后，δ 只在 n=1 有贡献。想想哪一个复数能充当 ζ(s) 的乘法逆元。 这一步依赖绝对收敛。把 Re s > 1 直接改成 ≥ 1 会让级数论证失效，边界还需新的证明。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "1 < Complex.re s",
+          "term": "hs",
+          "role": "given",
+          "label": "可以相乘",
+          "id": "s0"
+        },
+        {
+          "type": "1 < Complex.re s → LSeries Q.unitSeq s * LSeries Q.muSeq s = 1",
+          "term": "LSeries_one_mul_Lseries_moebius",
+          "role": "constant",
+          "label": "约数反演的级数形式",
+          "id": "s1"
+        },
+        {
+          "type": "1 < Complex.re s → LSeries Q.unitSeq s = riemannZeta s",
+          "term": "LSeries_one_eq_riemannZeta",
+          "role": "constant",
+          "label": "ζ 的级数表示",
+          "id": "s2"
+        },
+        {
+          "type": "0 * LSeries Q.muSeq s = 1 → False",
+          "term": "by simp",
+          "role": "constant",
+          "label": "零乘任何复数都得不到一",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "riemannZeta s = 0 → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p2.0": "l0",
+          "p4.0": "s2",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p5.0": "s1",
+          "p5.1": "s0",
+          "p3.1": "p5",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "当 Re s > 1 时，证明 ζ(s) 不会等于 0。",
+      "hints": [
+        "先把 D(u,s) 替换成 ζ(s)。",
+        "若 ζ(s) 为 0，乘积等于 1 就会产生矛盾。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.unitSeq": "u",
+          "LSeries": "D($1, $2)",
+          "riemannZeta": "ζ($1)",
+          "Q.muSeq": "μ"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "ζ 函数在收敛半平面内非零",
+      "intro": "把 u 和 μ 卷积得到单位元 δ。求 Dirichlet 级数后，δ 只在 n=1 有贡献。想想哪一个复数能充当 ζ(s) 的乘法逆元。",
+      "example": "riemannZeta s = 0 → False",
+      "outro": "这一步依赖绝对收敛。把 Re s > 1 直接改成 ≥ 1 会让级数论证失效，边界还需新的证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "ζ(s) D(μ,s) = 1",
+            "description": "ζ 函数在收敛半平面内非零"
+          }
+        ],
+        "links": [],
+        "caption": "构造逆元是在复数域中证明非零的一种方法。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-3-euler"
+  ],
+  "teaches": []
+}

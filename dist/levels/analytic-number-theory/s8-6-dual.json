@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "id": "s8-6-dual",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "函数方程"
+  },
+  "title": "交换以后还是谁",
+  "encyclopedia": {
+    "title": "Theta 核的自对偶性",
+    "formula": "Q.swapPair Q.thetaPair = Q.thetaPair",
+    "definition": "对格点和作 Fourier 变换，平移会变成余弦权重。平移量为 0 时，两边都回到第七系列的 Jacobi Theta 函数。现在把这个观察用到 Mellin 变换前的两个核上。 这两个核已带有 t 与 1/t 之间的变换公式。交换后仍为自身，才能把两个不同变换之间的关系改成一个函数自身的对称性。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.thetaEven = Q.thetaReal",
+          "term": "Q.evenIsTheta",
+          "role": "constant",
+          "label": "不平移的格点和",
+          "id": "s0"
+        },
+        {
+          "type": "Q.thetaCos = Q.thetaReal",
+          "term": "Q.cosIsTheta",
+          "role": "constant",
+          "label": "频率为零的余弦和",
+          "id": "s1"
+        },
+        {
+          "type": "Q.thetaEven = Q.thetaCos → Q.swapPair Q.thetaPair = Q.thetaPair",
+          "term": "Q.thetaSelfDual",
+          "role": "constant",
+          "label": "等核可以对调",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.swapPair Q.thetaPair = Q.thetaPair"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s0",
+          "p2.0": "s1",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明互换两个核以后，得到的仍是同一个变换对。",
+      "hints": [
+        "两条等式的右端相同。",
+        "反转余弦核的等式，证明两个核本身相等。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.thetaEven": "偶核",
+          "Q.thetaCos": "余弦核",
+          "Q.thetaReal": "θ(it)",
+          "Q.thetaPair": "Θ",
+          "Q.swapPair": "对偶($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Theta 核的自对偶性",
+      "intro": "对格点和作 Fourier 变换，平移会变成余弦权重。平移量为 0 时，两边都回到第七系列的 Jacobi Theta 函数。现在把这个观察用到 Mellin 变换前的两个核上。",
+      "example": "Q.swapPair Q.thetaPair = Q.thetaPair",
+      "outro": "这两个核已带有 t 与 1/t 之间的变换公式。交换后仍为自身，才能把两个不同变换之间的关系改成一个函数自身的对称性。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "θ(it) = ∑ₙ exp(−πn²t)    t > 0",
+            "description": "Theta 核的自对偶性"
+          }
+        ],
+        "links": [],
+        "caption": "平移为 0，余弦权重就恒为 1。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-5-progression"
+  ],
+  "teaches": []
+}

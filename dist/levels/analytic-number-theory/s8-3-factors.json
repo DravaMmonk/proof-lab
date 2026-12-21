@@ -1,0 +1,164 @@
+{
+  "version": 2,
+  "id": "s8-3-factors",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "Euler 乘积"
+  },
+  "title": "素因子怎样生成每一项",
+  "encyclopedia": {
+    "title": "乘法函数的 Euler 乘积",
+    "formula": "HasProd (Q.primeFactorsOf (Q.zWeights s)) (Q.totalNat (Q.zWeights s))",
+    "definition": "每个素数 p 提供 1、p、p²、… 的选择。展开乘积时，算术基本定理保证每个正整数恰好出现一次。要把有限展开推到无穷，还要补上哪条条件？ 这里 w(s)(n) = n⁻ˢ。一般乘法函数要保留整个素数幂级数。只有进一步知道 f(pᵏ) = f(p)ᵏ，才可以把每个因子化为几何级数。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "1 < Complex.re s",
+          "term": "hs",
+          "role": "given",
+          "label": "指数的位置",
+          "id": "s0"
+        },
+        {
+          "type": "1 < Complex.re s → Q.zWeights s 0 = 0 ∧ Q.zWeights s 1 = 1",
+          "term": "Q.weightNormal s",
+          "role": "constant",
+          "label": "从 1 起求和",
+          "id": "s1"
+        },
+        {
+          "type": "1 < Complex.re s → Q.multNat (Q.zWeights s)",
+          "term": "Q.weightMult s",
+          "role": "constant",
+          "label": "互素因子可拆",
+          "id": "s2"
+        },
+        {
+          "type": "1 < Complex.re s → Q.absNat (Q.zWeights s)",
+          "term": "Q.weightAbs s",
+          "role": "constant",
+          "label": "可以交换求和顺序",
+          "id": "s3"
+        },
+        {
+          "type": "(Q.zWeights s 0 = 0 ∧ Q.zWeights s 1 = 1) → Q.multNat (Q.zWeights s) → Q.absNat (Q.zWeights s) → HasProd (Q.primeFactorsOf (Q.zWeights s)) (Q.totalNat (Q.zWeights s))",
+          "term": "Q.generalProduct (Q.zWeights s)",
+          "role": "constant",
+          "label": "乘法函数的展开",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "HasProd (Q.primeFactorsOf (Q.zWeights s)) (Q.totalNat (Q.zWeights s))"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s4",
+          "p3.0": "s1",
+          "p3.1": "s0",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p4.0": "s2",
+          "p4.1": "s0",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "p5.0": "s3",
+          "p5.1": "s0",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "对 Re s > 1，把所有正整数上的和写成按素数取的乘积。",
+      "hints": [
+        "从同一份半平面条件分别取出首项、乘法性和绝对可和的证据。",
+        "先看清展开规则第一个输入是一个合取。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.zWeights": "w($1)",
+          "Q.multNat": "乘法性($1)",
+          "Q.absNat": "绝对可和($1)",
+          "Q.primeFactorsOf": "素数幂级数($1)",
+          "Q.totalNat": "总和($1)",
+          "HasProd": "无穷乘积($1) = $2"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "乘法函数的 Euler 乘积",
+      "intro": "每个素数 p 提供 1、p、p²、… 的选择。展开乘积时，算术基本定理保证每个正整数恰好出现一次。要把有限展开推到无穷，还要补上哪条条件？",
+      "example": "HasProd (Q.primeFactorsOf (Q.zWeights s)) (Q.totalNat (Q.zWeights s))",
+      "outro": "这里 w(s)(n) = n⁻ˢ。一般乘法函数要保留整个素数幂级数。只有进一步知道 f(pᵏ) = f(p)ᵏ，才可以把每个因子化为几何级数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "12 = 2² × 3¹    ↦    f(4) f(3)",
+            "description": "乘法函数的 Euler 乘积"
+          }
+        ],
+        "links": [],
+        "caption": "其他素数都选零次幂，每个因子贡献 f(1) = 1。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-3-primes"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,316 @@
+{
+  "version": 2,
+  "id": "s8-8-explicit",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "显式公式"
+  },
+  "title": "把轮廓的四条边合起来",
+  "encyclopedia": {
+    "title": "von Mangoldt 显式公式的极限步骤",
+    "formula": "Q.seqLimit (Q.cutZeros x y) (Q.constantTerms x + Q.trivialValue x - Q.psiValue x)",
+    "definition": "取非整数 x > 1。沿高度 ±yₙ、左右边界 −2n−1 与 2 的矩形，积分 (−ζ′/ζ)(s)xˢ/s 并除以 2πi。Vₙ 是右边，Eₙ 合计其余三边，本题给出这两部分的极限。 在给定前提下，ψ(x) = x − lim Zₙ − log(2π) − log(1−x⁻²)/2。Zₙ 按 |Im ρ| < yₙ 成对截断，并计入重数。这个结论没有授权任意重排零点，也没有证明所需的轮廓估计。"
+  },
+  "tasks": [
+    {
+      "context": "(x : Real) (y : Nat → Real)",
+      "inputs": [
+        {
+          "type": "1 < x",
+          "term": "hx",
+          "role": "given",
+          "label": "截断点大于 1",
+          "id": "s0"
+        },
+        {
+          "type": "Q.nonIntegral x",
+          "term": "hni",
+          "role": "given",
+          "label": "避开跳跃点",
+          "id": "s1"
+        },
+        {
+          "type": "Q.goodHeights y",
+          "term": "hy",
+          "role": "given",
+          "label": "正高度趋于无穷",
+          "id": "s2"
+        },
+        {
+          "type": "1 < x → Q.nonIntegral x → Q.goodHeights y → Q.seqLimit (Q.verticalCut x y) (Q.psiValue x)",
+          "term": "hv",
+          "role": "given",
+          "label": "Perron 反演",
+          "id": "s3"
+        },
+        {
+          "type": "Q.seqLimit (Q.otherEdges x y) 0",
+          "term": "he",
+          "role": "given",
+          "label": "另外三边的估计",
+          "id": "s4"
+        },
+        {
+          "type": "Q.seqLimit (Q.verticalCut x y) (Q.psiValue x) → Q.seqLimit (Q.otherEdges x y) 0 → Q.seqLimit (Q.contourCut x y) (Q.psiValue x)",
+          "term": "Q.edgeLimits x y",
+          "role": "constant",
+          "label": "四条边相加",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.seqLimit (Q.contourCut x y) (Q.psiValue x)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s5",
+          "p4.0": "s3",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p2.1": "s2",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "用给定的 Perron 反演与边积分估计，证明矩形积分趋于 ψ(x)。",
+      "hints": [
+        "右边积分需要非整数条件，避免在跳跃处取左右极限的平均。",
+        "把两部分极限相加，只有 ψ 留下。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.verticalCut": "Vₙ($1,$2)",
+          "Q.contourCut": "Iₙ($1,$2)",
+          "Q.otherEdges": "Eₙ($1,$2)",
+          "Q.psiValue": "ψ($1)",
+          "Q.seqLimit": "lim $1 = $2",
+          "Q.goodHeights": "正高度趋于无穷($1)",
+          "Q.nonIntegral": "$1 不为整数"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "von Mangoldt 显式公式的极限步骤",
+      "intro": "取非整数 x > 1。沿高度 ±yₙ、左右边界 −2n−1 与 2 的矩形，积分 (−ζ′/ζ)(s)xˢ/s 并除以 2πi。Vₙ 是右边，Eₙ 合计其余三边，本题给出这两部分的极限。",
+      "example": "Q.seqLimit (Q.contourCut x y) (Q.psiValue x)",
+      "outro": "这里使用了给定的反演和衰减估计。只有在满足这些前提的高度序列上，才能把整个轮廓积分与 ψ 联系起来。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "Iₙ = Vₙ + Eₙ    Vₙ → ψ(x)    Eₙ → 0",
+            "description": "von Mangoldt 显式公式的极限步骤"
+          }
+        ],
+        "links": [],
+        "caption": "现在的分母是 s，上一关的平滑核公式不能直接套用。"
+      },
+      "scope": "conditional",
+      "taskId": "1"
+    },
+    {
+      "context": "(x : Real) (y : Nat → Real)",
+      "inputs": [
+        {
+          "type": "Q.perronData x y",
+          "term": "hd",
+          "role": "given",
+          "label": "上一步的五个前提",
+          "id": "s0"
+        },
+        {
+          "type": "Q.perronData x y → 1 < x",
+          "term": "fun h => h.1",
+          "role": "constant",
+          "label": "取出对数级数的条件",
+          "id": "s1"
+        },
+        {
+          "type": "Q.perronData x y → Q.seqLimit (Q.contourCut x y) (Q.psiValue x)",
+          "term": "fun d => q_s8_8_explicit_1_0_0 x y d.1 d.2.1 d.2.2.1 d.2.2.2.1 d.2.2.2.2",
+          "role": "constant",
+          "label": "上一步的四边极限",
+          "id": "s2"
+        },
+        {
+          "type": "Q.residueBalance x y",
+          "term": "hr",
+          "role": "given",
+          "label": "有限矩形的留数等式",
+          "id": "s3"
+        },
+        {
+          "type": "1 < x → Q.seqLimit (Q.trivialPart x) (Q.trivialValue x)",
+          "term": "Q.sumTrivial x",
+          "role": "constant",
+          "label": "负偶数的贡献求和",
+          "id": "s4"
+        },
+        {
+          "type": "Q.residueBalance x y → Q.seqLimit (Q.trivialPart x) (Q.trivialValue x) → Q.seqLimit (Q.contourCut x y) (Q.psiValue x) → Q.seqLimit (Q.cutZeros x y) (Q.constantTerms x + Q.trivialValue x - Q.psiValue x)",
+          "term": "Q.zeroLimits x y",
+          "role": "constant",
+          "label": "移项并取极限",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.seqLimit (Q.cutZeros x y) (Q.constantTerms x + Q.trivialValue x - Q.psiValue x)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s5",
+          "p2.1": "s3",
+          "p1.0": "p2",
+          "p3.0": "s4",
+          "p4.0": "s1",
+          "p4.1": "s0",
+          "p3.1": "p4",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "p5.0": "s2",
+          "p5.1": "s0",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "沿同一组截断高度，用留数等式求非平凡零点和的极限。",
+      "hints": [
+        "将 Iₙ = C(x) + Bₙ − Zₙ 改写为 Zₙ = C(x) + Bₙ − Iₙ。",
+        "平凡零点项的极限 B(x) 由 −log(1−x⁻²)/2 给出。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.constantTerms": "C($1)",
+          "Q.trivialValue": "B($1)",
+          "Q.trivialPart": "Bₙ($1)",
+          "Q.contourCut": "Iₙ($1,$2)",
+          "Q.cutZeros": "Zₙ($1,$2)",
+          "Q.psiValue": "ψ($1)",
+          "Q.seqLimit": "lim $1 = $2",
+          "Q.residueBalance": "留数等式($1,$2)",
+          "Q.perronData": "反演与边估计($1,$2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "von Mangoldt 显式公式的极限步骤",
+      "intro": "记 C(x)=x−log(2π)，来自 1 和 0 处的留数。负偶数贡献 Bₙ，非平凡零点贡献 −Zₙ。这次把上一步的五个前提合在一起。它们是 x>1、x 非整数、正高度趋于无穷、Perron 反演和其余三边的估计。",
+      "example": "Q.seqLimit (Q.cutZeros x y) (Q.constantTerms x + Q.trivialValue x - Q.psiValue x)",
+      "outro": "在给定前提下，ψ(x) = x − lim Zₙ − log(2π) − log(1−x⁻²)/2。Zₙ 按 |Im ρ| < yₙ 成对截断，并计入重数。这个结论没有授权任意重排零点，也没有证明所需的轮廓估计。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "Zₙ = ∑ x^ρ/ρ    Iₙ = C(x) + Bₙ − Zₙ",
+            "description": "von Mangoldt 显式公式的极限步骤"
+          }
+        ],
+        "links": [],
+        "caption": "有限矩形上的等式是前提。沿该序列取极限是本题要做的事。"
+      },
+      "scope": "conditional",
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s8-8-zeros"
+  ],
+  "teaches": []
+}

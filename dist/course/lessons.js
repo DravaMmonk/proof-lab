@@ -2,6 +2,10 @@ import {computationKind} from '../core/computation.js'
 import {displayType} from '../core/proof.js'
 import {parts,derived,component} from '../core/components.js'
 export const taskLabels={construction:'构造',definition:'定义',proof:'证明'}
+const proofScopes={
+  conditional:{label:'条件推导',result:'条件推导完成',note:'本题检验从给定前提到结论的推导。前提本身仍需单独证明。'}
+}
+export const taskCaption=t=>t.scope?.label||t.kindLabel+'题'
 const family=k=>/^bind\d+$/.test(k)?'bind':k
 
 export function inventory(lessons,lesson){
@@ -35,6 +39,8 @@ function compileTask(config){
     if(!config[field]?.trim())fail('缺少 '+field)
   }
   if(typeof taskKind!=='string'||!Object.hasOwn(taskLabels,taskKind))fail('任务题型无效')
+  if(config.scope!==undefined&&(!Object.hasOwn(proofScopes,config.scope)||taskKind!=='proof'))
+    fail('证明范围无效')
   const matching=presentation.mode==='match'
   if(matching&&taskKind!=='construction')fail('配对任务必须是构造题')
   if(taskKind==='proof'||matching){
@@ -46,6 +52,7 @@ function compileTask(config){
   const showTerms=presentation.showTerms===true
   if(presentation.showTerms!=null&&typeof presentation.showTerms!=='boolean')fail('显示项名设置无效')
   const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context,sample})=>{
+    if(config.scope==='conditional'&&!inputs.some(v=>v.role==='given'))fail('条件推导缺少前提')
     if(inputs.length!==config.inputs.length||outputs.length!==config.outputs.length||!outputs.length)fail('案例端口数不同')
     const given=inputs.map(({id,term,type,role,label,trial},i)=>{
       if(id!=='s'+i||!term||!type||!['local','constant','given'].includes(role))fail('输入端口无效')
@@ -85,7 +92,7 @@ function compileTask(config){
   const tools=kinds.filter(k=>(!only||only.includes(family(k)))&&!disabled.includes(family(k))&&
     (k!=='probe'||cases.every(c=>c.given.some(g=>g.trial))))
   const restriction=rules.length?'本关'+rules.join('，')+'。':''
-  return {config,id,chapter,presentation,taskKind,kindLabel:taskLabels[taskKind],cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
+  return {config,id,chapter,presentation,taskKind,kindLabel:taskLabels[taskKind],scope:proofScopes[config.scope],cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
     tray:canAdd?recommended.filter(k=>tools.includes(k)):[],deletable:canDelete,
     name:config.title,task:config.objective,text:config.intro||'',formula:config.example||'',
     hints:config.hints||[],outro:config.outro?.trim()||''}

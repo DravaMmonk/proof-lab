@@ -312,7 +312,7 @@ function solve(task,conflictsOnly){
   // Defer unknown signatures so nesting and node placement order are independent.
   function abstractionType(d){
     const local=values[d.local],body=deref(d.inputs[0].ty)
-    if(occurs(body,local.term))return {op:'∀',name:local.term,dom:local.ty,body}
+    if(dependsOn(body,local.term))return {op:'∀',name:local.term,dom:local.ty,body}
     const bindings=new Map([[d.schema.out.left,local.ty],[d.schema.inputs[0].type,body]])
     return instantiate(d.schema,fresh,bindings).out
   }
@@ -492,7 +492,10 @@ function solve(task,conflictsOnly){
         constrain(rule.ty,existential(open,{name,dom:type(),body:prop()}).inputs[1].ty,open.id)
         if(deref(rule.ty).op!=='meta')continue
       }
-      let i=pending.findIndex(d=>d.local)
+      // A completed inner body may reveal a dependency on an outer parameter.
+      // Keep the outer binder open until the inner proof has a type.
+      let i=pending.findIndex(d=>d.local&&!/[?…]/.test(show(d.inputs[0].ty)))
+      if(i<0)i=pending.findIndex(d=>d.local&&!pending.some(e=>e.local&&e.id===d.inputs[0].src))
       if(i<0)i=pending.findIndex(d=>d.kind==='app')
       resolve(pending.splice(Math.max(0,i),1)[0],true)
     }

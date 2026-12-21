@@ -1,0 +1,188 @@
+{
+  "version": 2,
+  "id": "s8-1-weight",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "算术函数"
+  },
+  "title": "素数的每一层幂",
+  "encyclopedia": {
+    "title": "von Mangoldt 函数",
+    "formula": "∃ k : Nat, 8 = 2 ^ k ∧ Q.mangoldt 8 = Real.log 2",
+    "definition": "Λ 只在素数幂上给权重。2、4、8 各贡献一份 log 2，累加正好是 log 8。先试指数 0，看看为什么公式要排除它。 Λ(pᵏ) = log p，其中 p 是素数且 k ≥ 1。因为每一层只贡献一次，累加 n 的所有约数的权重就得到 log n。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "0",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "2 ^ 0 = 1",
+            "term": "by decide",
+            "detail": "指数为零时得到 1，而 Λ(1) = 0。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "3",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "8 = 2 ^ 3 ∧ 3 ≠ 0",
+            "term": "by decide",
+            "detail": "指数为三，找到了第三层，还保留了非零证据。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "∀ k : Nat, k ≠ 0 → Q.mangoldt (2 ^ k) = Q.mangoldt 2",
+          "term": "Q.primePowerWeight 2",
+          "role": "constant",
+          "label": "正幂的权重",
+          "id": "s2"
+        },
+        {
+          "type": "Q.mangoldt 2 = Real.log 2",
+          "term": "Q.primeWeight 2 Nat.prime_two",
+          "role": "constant",
+          "label": "素数的权重",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ k : Nat, 8 = 2 ^ k ∧ Q.mangoldt 8 = Real.log 2"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "left",
+          "probe",
+          "trans",
+          "subst",
+          "symm",
+          "app",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "left"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          },
+          {
+            "id": "p4",
+            "kind": "trans"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
+          },
+          {
+            "id": "p6",
+            "kind": "symm"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p3.0": "s1",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p6.0": "p2",
+          "p5.0": "p6",
+          "p8.0": "s2",
+          "p8.1": "s1",
+          "p7.0": "p8",
+          "p9.0": "p3",
+          "p7.1": "p9",
+          "p5.1": "p7",
+          "p4.0": "p5",
+          "p4.1": "s3",
+          "p1.1": "p4",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "选一个正指数 k，使 8 = 2^k，并证明 Λ(8) = log 2。",
+      "hints": [
+        "检验合适的指数得到一对证据。",
+        "一条等式认出 8，另一条证据允许去掉指数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.mangoldt": "Λ($1)",
+          "Real.log": "log($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "von Mangoldt 函数",
+      "intro": "Λ 只在素数幂上给权重。2、4、8 各贡献一份 log 2，累加正好是 log 8。先试指数 0，看看为什么公式要排除它。",
+      "example": "∃ k : Nat, 8 = 2 ^ k ∧ Q.mangoldt 8 = Real.log 2",
+      "outro": "Λ(pᵏ) = log p，其中 p 是素数且 k ≥ 1。因为每一层只贡献一次，累加 n 的所有约数的权重就得到 log n。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "1, 2, 4, 8    ↦    0, log 2, log 2, log 2",
+            "description": "von Mangoldt 函数"
+          }
+        ],
+        "links": [],
+        "caption": "这正是 8 的全部正约数。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-1-mobius"
+  ],
+  "teaches": []
+}

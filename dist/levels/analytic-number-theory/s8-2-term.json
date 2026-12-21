@@ -1,0 +1,169 @@
+{
+  "version": 2,
+  "id": "s8-2-term",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "Dirichlet 级数"
+  },
+  "title": "哪一项贡献了四分之一",
+  "encyclopedia": {
+    "title": "Dirichlet 级数的系数与权重",
+    "formula": "∃ n : Nat, n ≠ 0 ∧ Q.dirTerm Q.unitSeq 2 n = 1 / 4",
+    "definition": "把第 n 个系数 f(n) 除以 n^s，再对正整数求和，就得到 D(f,s)。自然数从 0 开始，级数却从 1 开始，取通项时要说明下标非零。 这里 u(n) = 1。第 n 项是什么和能否把无穷多项相加，是两个独立的问题。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "0",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.dirTerm Q.unitSeq 2 0 = 0",
+            "term": "by simp [Q.dirTerm,LSeries.term_def]",
+            "detail": "约定编号 0 的项不贡献任何值。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "2",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "2 ≠ 0 ∧ Q.termWeight 2 2 = 4",
+            "term": "by norm_num [Q.termWeight, Complex.cpow_ofNat]",
+            "detail": "2² = 4，非零下标允许使用通项。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "∀ n : Nat, n ≠ 0 → Q.dirTerm Q.unitSeq 2 n = 1 / Q.termWeight n 2",
+          "term": "Q.unitTerm 2",
+          "role": "constant",
+          "label": "正下标的通项",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ n : Nat, n ≠ 0 ∧ Q.dirTerm Q.unitSeq 2 n = 1 / 4"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "left",
+          "probe",
+          "subst",
+          "right",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "left"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "right"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p3.0": "s1",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p5.0": "p3",
+          "p4.0": "p5",
+          "p7.0": "s2",
+          "p7.1": "s1",
+          "p6.0": "p7",
+          "p6.1": "p2",
+          "p4.1": "p6",
+          "p1.1": "p4",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "在系数全为 1、s = 2 的级数中，找出贡献 1/4 的正整数下标。",
+      "hints": [
+        "先检查哪个下标的平方是 4。",
+        "非零证据打开通项公式，另一条等式简化分母。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.unitSeq": "u",
+          "Q.dirTerm": "第 $3 项($1, $2)",
+          "Q.termWeight": "$1^$2"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Dirichlet 级数的系数与权重",
+      "intro": "把第 n 个系数 f(n) 除以 n^s，再对正整数求和，就得到 D(f,s)。自然数从 0 开始，级数却从 1 开始，取通项时要说明下标非零。",
+      "example": "∃ n : Nat, n ≠ 0 ∧ Q.dirTerm Q.unitSeq 2 n = 1 / 4",
+      "outro": "这里 u(n) = 1。第 n 项是什么和能否把无穷多项相加，是两个独立的问题。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "D(f,s) = f(1) + f(2)/2ˢ + f(3)/3ˢ + …",
+            "description": "Dirichlet 级数的系数与权重"
+          }
+        ],
+        "links": [],
+        "caption": "当 s = 2 时，可以认出上一系列的平方倒数和。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-1-invert"
+  ],
+  "teaches": []
+}

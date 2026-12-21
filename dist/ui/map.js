@@ -1,5 +1,5 @@
 import {taskMark,taskSymbol} from './task-mark.js'
-import {taskLabels} from '../course/lessons.js'
+import {taskLabels,taskCaption} from '../course/lessons.js'
 import {taskStatus} from '../course/progress.js'
 import {icon} from '../assets/art.js'
 import {emblem,scenery} from '../assets/scenery.js'
@@ -22,7 +22,7 @@ const challengeShape='<svg class="stop-star" aria-hidden="true" viewBox="0 0 44 
   '<path d="M20 4.6Q22 .6 24 4.6L29.2 14L39.7 16Q43 16.6 40.6 19.2L33.1 27L34.5 37.4Q35 40.8 31.8 39.3L22 34.8L12.2 39.3Q9 40.8 9.5 37.4L10.9 27L3.4 19.2Q1 16.6 4.3 16L14.8 14Z"/></svg>'
 const art=emblem('detach')
 const logo='<span class="course-seal">'+art+'</span>'
-const levelName=i=>(lessons[i].optional?'可选挑战 · ':'')+number(i)+' '+lessons[i].name+' · '+[...new Set(lessons[i].tasks.map(t=>t.kindLabel))].join('、')+(data.done.includes(i)?' · 已通关':'')
+const levelName=i=>(lessons[i].optional?'可选挑战 · ':'')+number(i)+' '+lessons[i].name+' · '+[...new Set(lessons[i].tasks.map(taskCaption))].join('、')+(data.done.includes(i)?' · 已通关':'')
 const navBtn=(i,style,content)=>btn('level:'+i,levelName(i),null,style+(lessons[i].optional?' challenge':''),
   (i===session.at?'aria-current="step" ':'')+(unlocked(i)?'':'aria-disabled="true" data-blocked'),content)
 // Current position and saved completion are independent, including across chapters.
@@ -102,14 +102,16 @@ function taskMarks(l,i){
   const labels={locked:'未解锁',ready:'已解锁',done:'已通过'}
   return '<span class="task-marks">'+l.tasks.map((t,j)=>{
     const status=taskStatus(data,l,j,unlocked(i))
-    return taskMark(t,status,' data-mark="任务'+(j+1)+' · '+t.kindLabel+'题 · '+labels[status]+'"')
+    return taskMark(t,status,' data-mark="任务'+(j+1)+' · '+taskCaption(t)+' · '+labels[status]+'"')
   }).join('')+'</span>'
 }
 function mapRows({id,start,count,title}){
   return '<details class="chapter" open><summary><span class="ordinal">'+id+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
     lessons.slice(start,start+count).map((l,k)=>{
       const i=start+k
-      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+'</span>'+taskMarks(l,i))
+      const scope=l.tasks.find(t=>t.scope)?.scope
+      const tag=scope?'<b class="proof-scope">'+scope.label+'</b>':''
+      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+tag+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
 }
 function showMap(){

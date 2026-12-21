@@ -19,7 +19,7 @@ function notationRules(symbols,aliases){
   if(!rules.size)return text=>text
   // Read parenthesized arguments before rendering aliases such as ½ or (1,0).
   // A nested application can be displayed without a second pair of brackets.
-  const atom=/[?\w.₀-₉']+|§\d+§/uy
+  const atom=/[?\p{L}\p{N}_.']+|§\d+§/uy
   return function render(text,group=false){
     let result='',start=0,single=false
     for(const token of text.matchAll(identifier)){

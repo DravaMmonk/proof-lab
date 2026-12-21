@@ -1,0 +1,263 @@
+{
+  "version": 2,
+  "id": "s8-7-pnt",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "素数定理"
+  },
+  "title": "去掉权重，数回素数",
+  "encyclopedia": {
+    "title": "素数定理",
+    "formula": "Q.equivalent Q.primeCount Q.countModel",
+    "definition": "ψ 与 θ 的差来自平方、立方等高次幂。这个差不超过 2√x log x，除以 x 后趋于 0。记作 ψ−θ = o(x)。 这就是素数定理。π(x) 与 x/log x 的比值趋于 1。它没有告诉我们差值的精确大小，下一章要把误差与 ζ 的零点联系起来。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.equivalent Chebyshev.psi Q.identityReal",
+          "term": "q_s8_7_ikehara_1_0_0",
+          "role": "constant",
+          "label": "带权部分和",
+          "id": "s0"
+        },
+        {
+          "type": "Q.lowerOrder Q.higherPowers Q.identityReal",
+          "term": "Q.powersSmall",
+          "role": "constant",
+          "label": "高次幂的贡献",
+          "id": "s1"
+        },
+        {
+          "type": "Q.equivalent Chebyshev.psi Q.identityReal → Q.lowerOrder Q.higherPowers Q.identityReal → Q.equivalent Chebyshev.theta Q.identityReal",
+          "term": "Q.skipPowers",
+          "role": "constant",
+          "label": "略去低阶项",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.equivalent Chebyshev.theta Q.identityReal"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "只保留素数本身，证明 θ(x) ∼ x。",
+      "hints": [
+        "保留 ψ 的主项。",
+        "差值要比 x 低阶，仅仅被某个常数倍的 x 控制还不够。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.identityReal": "x",
+          "Q.equivalent": "$1 ∼ $2",
+          "Q.lowerOrder": "$1 = o($2)",
+          "Q.higherPowers": "ψ(x)−θ(x)",
+          "Chebyshev.psi": "ψ(x)",
+          "Chebyshev.theta": "θ(x)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "素数定理",
+      "intro": "ψ 与 θ 的差来自平方、立方等高次幂。这个差不超过 2√x log x，除以 x 后趋于 0。记作 ψ−θ = o(x)。",
+      "example": "Q.equivalent Chebyshev.theta Q.identityReal",
+      "outro": "θ(x) ∼ x 描述了素数的对数权重总和。每个 p 加的是 log p，不能直接把它们同时看成 log x。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "ψ(x) − θ(x) = ∑_{pᵏ≤x, k≥2} log p",
+            "description": "素数定理"
+          }
+        ],
+        "links": [],
+        "caption": "这些权重的总量相对于 x 趋于零。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.equivalent Chebyshev.theta Q.identityReal",
+          "term": "q_s8_7_pnt_1_0_0",
+          "role": "constant",
+          "label": "只数素数的对数权重",
+          "id": "s0"
+        },
+        {
+          "type": "Q.equivalent Chebyshev.theta Q.identityReal → Q.equivalent Q.thetaScaled Q.countModel",
+          "term": "Q.removeLog",
+          "role": "constant",
+          "label": "两侧同除 log x",
+          "id": "s1"
+        },
+        {
+          "type": "Q.partialSummation",
+          "term": "Q.partialCounts",
+          "role": "constant",
+          "label": "分部求和",
+          "id": "s2"
+        },
+        {
+          "type": "Q.lowerOrder Q.primeRemainder Q.countModel",
+          "term": "Chebyshev.integral_theta_div_log_sq_isLittleO",
+          "role": "constant",
+          "label": "积分余项",
+          "id": "s3"
+        },
+        {
+          "type": "Q.equivalent Q.thetaScaled Q.countModel → Q.lowerOrder Q.primeRemainder Q.countModel → Q.partialSummation → Q.equivalent Q.primeCount Q.countModel",
+          "term": "Q.endCounts",
+          "role": "constant",
+          "label": "主项加低阶项",
+          "id": "s4"
+        },
+        {
+          "type": "Q.lowerOrder Q.higherPowers Q.identityReal",
+          "term": "Q.powersSmall",
+          "role": "constant",
+          "label": "高次幂的估计",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.equivalent Q.primeCount Q.countModel"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s4",
+          "p3.0": "s1",
+          "p3.1": "s0",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p1.1": "s3",
+          "p0.0": "p1",
+          "p0.1": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "用分部求和的余项估计，证明 π(x) ∼ x/log x。",
+      "hints": [
+        "同除 log x 会把主项缩小到 x/log x。",
+        "选出相对于新主项趋于零的误差，和分部求和等式一起使用。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.primeCount": "π(x)",
+          "Q.countModel": "x/log x",
+          "Q.identityReal": "x",
+          "Q.thetaScaled": "θ(x)/log x",
+          "Q.equivalent": "$1 ∼ $2",
+          "Q.lowerOrder": "$1 = o($2)",
+          "Q.higherPowers": "ψ(x)−θ(x)",
+          "Chebyshev.theta": "θ(x)",
+          "Q.primeRemainder": "R(x)",
+          "Q.partialSummation": "最终 π(x) = θ(x)/log x + R(x)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "素数定理",
+      "intro": "分部求和把 θ 变回 π。除了 θ(x)/log x，还会多出积分 R(x)。先判断这个积分要与哪个量比较。",
+      "example": "Q.equivalent Q.primeCount Q.countModel",
+      "outro": "这就是素数定理。π(x) 与 x/log x 的比值趋于 1。它没有告诉我们差值的精确大小，下一章要把误差与 ζ 的零点联系起来。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "R(x) = ∫₂ˣ θ(t)/(t log²t) dt",
+            "description": "素数定理"
+          }
+        ],
+        "links": [],
+        "caption": "需要 R(x) = o(x/log x)。只有 o(x) 还不够。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s8-7-ikehara"
+  ],
+  "teaches": []
+}

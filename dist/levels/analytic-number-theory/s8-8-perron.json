@@ -1,0 +1,209 @@
+{
+  "version": 2,
+  "id": "s8-8-perron",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "显式公式"
+  },
+  "title": "截断线两边的不同权重",
+  "encyclopedia": {
+    "title": "平滑 Perron 核",
+    "formula": "Q.perronKernel Q.beatHalf c = 0 ∧ Q.perronKernel 2 c = 1 / 2",
+    "definition": "取 u=x/n。沿 Re s=σ 积分 uˢ/[s(s+1)] 并除以 2πi，得到平滑 Perron 核 K(u,σ)。越过阈值 u=1 后，封闭路径所包围的极点发生变化。 多出的 s+1 让截断变得平滑。u > 1 时权重是 1−1/u。若要恢复未加权的 ψ，就需要处理只有 s 作分母的截断积分。"
+  },
+  "tasks": [
+    {
+      "context": "(c : Real)",
+      "inputs": [
+        {
+          "type": "0 < c",
+          "term": "hc",
+          "role": "given",
+          "label": "竖线在虚轴右侧",
+          "id": "s0"
+        },
+        {
+          "term": "Q.beatHalf",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "0 < Q.beatHalf ∧ Q.beatHalf < 1",
+            "term": "by norm_num [Q.beatHalf]",
+            "detail": "n 是 x 的两倍，超出截断范围。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "2",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "1 < (2 : Real) ∧ Q.ramp 2 = 1 / 2",
+            "term": "by norm_num [Q.ramp]",
+            "detail": "n 是 x 的一半，权重是 1−n/x。"
+          },
+          "id": "s2"
+        },
+        {
+          "type": "0 < Q.beatHalf → Q.beatHalf < 1 → 0 < c → Q.perronKernel Q.beatHalf c = 0",
+          "term": "Q.perronBelow _ _",
+          "role": "constant",
+          "label": "在阈值以下",
+          "id": "s3"
+        },
+        {
+          "type": "1 < (2 : Real) → 0 < c → Q.perronKernel 2 c = Q.ramp 2",
+          "term": "Q.perronAbove _ _",
+          "role": "constant",
+          "label": "越过两个极点",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.perronKernel Q.beatHalf c = 0 ∧ Q.perronKernel 2 c = 1 / 2"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "app",
+          "left",
+          "probe",
+          "right",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "left"
+          },
+          {
+            "id": "p5",
+            "kind": "probe"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          },
+          {
+            "id": "p7",
+            "kind": "trans"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "left"
+          },
+          {
+            "id": "p11",
+            "kind": "probe"
+          },
+          {
+            "id": "p12",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p3.0": "s3",
+          "p5.0": "s1",
+          "p4.0": "p5",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p6.0": "p5",
+          "p2.1": "p6",
+          "p1.0": "p2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p9.0": "s4",
+          "p11.0": "s2",
+          "p10.0": "p11",
+          "p9.1": "p10",
+          "p8.0": "p9",
+          "p8.1": "s0",
+          "p7.0": "p8",
+          "p12.0": "p11",
+          "p7.1": "p12",
+          "p0.1": "p7",
+          "t0.0": "p0"
+        },
+        "uid": 13,
+        "pos": {}
+      },
+      "objective": "沿同一条正实部直线积分，证明比值 1/2 的权重为零，比值 2 的权重为 1/2。",
+      "hints": [
+        "两个比值要使用两条不同的积分公式。",
+        "右边先得到 1−1/u，再用检验结果把它算出来。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.perronKernel": "K($1, $2)",
+          "Q.ramp": "1−1/$1",
+          "Q.beatHalf": "½"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "平滑 Perron 核",
+      "intro": "取 u=x/n。沿 Re s=σ 积分 uˢ/[s(s+1)] 并除以 2πi，得到平滑 Perron 核 K(u,σ)。越过阈值 u=1 后，封闭路径所包围的极点发生变化。",
+      "example": "Q.perronKernel Q.beatHalf c = 0 ∧ Q.perronKernel 2 c = 1 / 2",
+      "outro": "多出的 s+1 让截断变得平滑。u > 1 时权重是 1−1/u。若要恢复未加权的 ψ，就需要处理只有 s 作分母的截断积分。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "K(x/n, σ)    n > x 时为 0    n < x 时为 1−n/x",
+            "description": "平滑 Perron 核"
+          }
+        ],
+        "links": [],
+        "caption": "本关只比较严格不等的两侧。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-7-pnt"
+  ],
+  "teaches": []
+}

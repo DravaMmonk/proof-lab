@@ -255,3 +255,19 @@ const practice={
 }
 assert.deepEqual(faces(practice.cases[0],practice.start),['And ○1 ○2 : Prop','And ○1 : Prop → Prop','○2 : Prop'])
 assert.equal(faces(practice.cases[0],practice.start,'p1')[2],'○1 : Prop')
+
+// Numeric arguments must agree even when an operation is overloaded.
+for(const type of ['Nat','Int','Rat','Real','Complex']){
+  for(const [op,start,end,out] of [
+    ['leChain','x ≤ y','y ≤ z','x ≤ z'],['leAnti','x ≤ y','y ≤ x','x = y'],
+    ['addEq','x = y','y = z','x + y = y + z'],['mulEq','x = y','y = z','x * y = y * z']
+  ]){
+    const board=puzzle([op],{'p0.0':'s0','p0.1':'s1','t0.0':'p0'})
+    const task={context:'(x y z : '+type+')',given:[{term:'a',type:start},{term:'b',type:end}],goals:[out]}
+    const ordered=op.startsWith('le')
+    const report=assess(board,task)
+    assert.equal(report.pass,!(ordered&&type==='Complex'),op+' '+type)
+    if(report.pass&&ordered)assert(!report.code.includes('Nat.le_'))
+    assert(!assess(board,{...task,context:'(x : Bool) (y z : '+type+')'}).pass)
+  }
+}

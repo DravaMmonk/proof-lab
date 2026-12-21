@@ -5,7 +5,7 @@ import {notation,compact} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
 import {taskStatus,solved} from '../course/progress.js'
 import {parts} from '../core/components.js'
-import {findEntries} from '../course/lessons.js'
+import {findEntries,taskCaption} from '../course/lessons.js'
 import {icon,picture,partArt} from '../assets/art.js'
 import {$,esc,slotFormula,clamp,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,session,taskLabel} from '../course/session.js'
@@ -18,12 +18,12 @@ function taskSwitcher(){
   const level=lessons[session.at]
   if(level.tasks.length===1){
     const status=taskStatus(data,level,0,true)
-    const label=session.lesson.kindLabel+'题'+(status==='done'?' · 已通过':'')
+    const label=taskCaption(session.lesson)+(status==='done'?' · 已通过':'')
     return taskMark(session.lesson,status,' role="img" aria-label="'+label+'" title="'+label+'"')
   }
   return '<div class="task-switcher" role="group" aria-label="切换任务">'+level.tasks.map((item,i)=>{
     const status=taskStatus(data,level,i,true),locked=status==='locked'
-    const label='任务'+(i+1)+' · '+item.kindLabel+'题'+(locked?' · 未解锁':status==='done'?' · 已通过':'')
+    const label='任务'+(i+1)+' · '+taskCaption(item)+(locked?' · 未解锁':status==='done'?' · 已通过':'')
     const skip=status==='ready'&&level.tasks.slice(0,i).some(prev=>!solved(data,level,prev))
     return btn('task:'+i,label,null,skip?'dev-control':status,
       'aria-pressed="'+(i===session.taskIndex)+'"'+(locked?' disabled':' data-objective="'+esc(item.task)+'"'),taskMark(item,status))
@@ -49,7 +49,7 @@ function mission(){
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     (workspace.casesOpen?casePicker(session.lesson,session.task,session.caseIndex):'<div id="case-panel" hidden></div>')+
     '<div class="brief-text">'+taskSwitcher()+
-    '<p class="objective">'+esc(mathText(full(session.lesson.task)))+restriction()+'</p>'+
+    '<p class="objective">'+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+esc(mathText(full(session.lesson.task)))+restriction()+'</p>'+
     (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
     (diagram?'<div class="judgment"><span><b>'+esc(mathText(diagram.term))+'</b><small>项</small></span><em>:</em><span><b>'+esc(mathText(displayType(diagram.type)))+'</b><small>类型</small></span></div>':
     '<div class="formula'+(short.join(' ').length>48?' long':'')+'"'+detail+'>'+short.map(code).join(' ')+'</div>')+
@@ -89,6 +89,7 @@ function illustration(figure){
   return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(mathText(displayType(figure.caption)))+'</figcaption></figure>'
 }
 function gradingNote(lesson){
+  if(lesson.scope)return lesson.scope.note
   if(lesson.taskKind==='construction')return '点底部「案例」可切换输入，接线保持不变。提交时，同一套接线要通过全部 '+lesson.cases.length+' 组输入。'
   if(lesson.taskKind==='definition'){
     const preview='点底部「案例」可查看不同输入对应的预期输出。'
@@ -103,7 +104,7 @@ function gradingNote(lesson){
 }
 function preface(){
   const pages=session.lesson.config.introPages||[]
-  const d=dialog(number(session.at)+' '+esc(session.lesson.name)+(lessons[session.at].tasks.length>1?' · '+taskLabel():'')+' · '+session.lesson.kindLabel+'题','','reading preface bottom-sheet')
+  const d=dialog(number(session.at)+' '+esc(session.lesson.name)+(lessons[session.at].tasks.length>1?' · '+taskLabel():'')+' · '+taskCaption(session.lesson),'','reading preface bottom-sheet')
   const section=d.querySelector('section')
   section.innerHTML='<div class="intro-body" tabindex="0" aria-live="polite"></div><footer class="intro-nav"></footer>'
   const body=section.firstChild,nav=section.lastChild

@@ -114,10 +114,11 @@ Player grading uses assessTask. Constructions run the same circuit on at least t
 
 系列二使用 s2- 开头的稳定关卡编号。章节编号在系列内重新计数。带 label 的输入在画布上显示简称，term 保留 Lean 声明。角色为 constant 的规则及前置结论在核验时必须能够从标准库、配套证明或更早声明构造。addNat 检查加法递归，bits 检查二进制位数递归。算术的两条路线在平方奇偶性一关汇合。
 
-The developer settings provide the report and source. Run `lake env lean dist/generated/References.lean` in the pinned Mathlib project. Names encode the level, task, zero-based case and goal. The law suffix adds computation specifications.
+The developer settings provide the report and source. Run `lake env lean dist/generated/References.lean` in the pinned Lake project after preparing the imports in the repository README. Names encode the level, task, zero-based case and goal. The law suffix adds computation specifications.
 
 ## Mathematical examples
 
 - Use `presentation.symbols` to keep the variables of the problem and map complete Lean identifiers to readable mathematical symbols. Proof generation always uses the original statements. Supply a short label for each premise or library result.
 - For a testable constant, `trial` contains a proposition in `type`, a Lean proof in `term` and an explanation in `detail`. Include a reason why a tempting choice fails. Probe results are usable evidence, including negations. An exercise with several valid witnesses must accept every valid proof.
 - Leave hypotheses in the context or use the given role. Constants must be justified in Lean. Make clear which theorem was provided and what the player actually derived.
+- For a task deriving a result from outstanding mathematical premises, set `scope` to `conditional` and provide each premise as a labeled input with role `given`. The mission and summary must identify the scope. The verification report lists the parameters of the implication.

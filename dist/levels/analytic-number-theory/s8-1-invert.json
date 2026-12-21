@@ -1,0 +1,138 @@
+{
+  "version": 2,
+  "id": "s8-1-invert",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "算术函数"
+  },
+  "title": "从约数和找回原函数",
+  "encyclopedia": {
+    "title": "Dirichlet 卷积与 Möbius 反演",
+    "formula": "ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt",
+    "definition": "这里的 * 表示 Dirichlet 卷积，按 d×e=n 汇总 f(d)g(e)。在正整数上 u 恒为 1，所以卷积 u 就是取约数和。单位元 δ 只在 1 处取 1。 在 Λ * u = log 中消去 u，得到 log * μ = Λ。这是 Möbius 反演的一次实际应用。下一章要看同一个卷积如何变成复数乘法。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "ArithmeticFunction.vonMangoldt * Q.divisorOne = ArithmeticFunction.log",
+          "term": "ArithmeticFunction.vonMangoldt_mul_zeta",
+          "role": "constant",
+          "label": "累加约数的权重",
+          "id": "s0"
+        },
+        {
+          "type": "ArithmeticFunction.vonMangoldt * Q.divisorOne * Q.mobiusReal = ArithmeticFunction.vonMangoldt * (Q.divisorOne * Q.mobiusReal)",
+          "term": "mul_assoc _ _ _",
+          "role": "constant",
+          "label": "卷积结合律",
+          "id": "s1"
+        },
+        {
+          "type": "Q.divisorOne * Q.mobiusReal = Q.deltaDiv",
+          "term": "ArithmeticFunction.coe_zeta_mul_coe_moebius",
+          "role": "constant",
+          "label": "μ 消去约数和",
+          "id": "s2"
+        },
+        {
+          "type": "ArithmeticFunction.vonMangoldt * Q.deltaDiv = ArithmeticFunction.vonMangoldt",
+          "term": "mul_one _",
+          "role": "constant",
+          "label": "卷积单位元",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p2.0": "s0",
+          "p2.1": "s1",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "已知 Λ * u = log，把等式两边再卷积 μ，恢复 Λ。",
+      "hints": [
+        "结合律的一边已经出现 Λ * u，另一边出现 u * μ。",
+        "两边分别替换，再消去 δ。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.mobiusReal": "μ",
+          "ArithmeticFunction.log": "log",
+          "ArithmeticFunction.vonMangoldt": "Λ",
+          "Q.deltaDiv": "δ",
+          "Q.divisorOne": "u"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Dirichlet 卷积与 Möbius 反演",
+      "intro": "这里的 * 表示 Dirichlet 卷积，按 d×e=n 汇总 f(d)g(e)。在正整数上 u 恒为 1，所以卷积 u 就是取约数和。单位元 δ 只在 1 处取 1。",
+      "example": "ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt",
+      "outro": "在 Λ * u = log 中消去 u，得到 log * μ = Λ。这是 Möbius 反演的一次实际应用。下一章要看同一个卷积如何变成复数乘法。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "(Λ * u) * μ = Λ * (u * μ)",
+            "description": "Dirichlet 卷积与 Möbius 反演"
+          }
+        ],
+        "links": [],
+        "caption": "改括号，找出可以消去的那一对。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-1-weight"
+  ],
+  "teaches": []
+}

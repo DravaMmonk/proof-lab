@@ -61,7 +61,9 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
   const ctx=[ir.context,...ir.given.filter(v=>!v.local&&!v.constant).map(v=>'('+v.term+' : '+v.type+')')].filter(Boolean).join(' ')
   const first=checks.length
   const base=lessons.find(l=>l.id===t.level).tasks.find(l=>l.taskId===t.task)
-  const kind=base.taskKind==='proof'?'theorem':'noncomputable def'
+  // A wiring exercise can return both data and a proof of a named proposition.
+  const props=[...ctx.matchAll(/\(([^():]+) : Prop\)/g)].flatMap(m=>m[1].split(' '))
+  const kind=g=>base.taskKind==='proof'||props.includes(g.statement)?'theorem':'noncomputable def'
   // Check every trial, including any counterexamples unused in the reference.
   for(const v of ir.given)if(v.constant){
     if(/^s\d+-/.test(t.level))add(key+'_'+v.id,ctx+' : '+v.type+' := '+v.term,'noncomputable abbrev')
@@ -79,7 +81,7 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
       if(n.args[0]!==null)throw Error(key)
       term='by\n  intro '+local+'\n  guard_hyp '+hyp+'\n  guard_target = '+target+'\n  exact ('+preview(next).terms[next.goals[i].root]+') '+local
     }else if(!term||!ir.verification.local)throw Error(key)
-    add(name,ctx+' : '+g.statement+' := '+term,kind)
+    add(name,ctx+' : '+g.statement+' := '+term,kind(g))
     if(ir.behavior)behavior(ir,name,ctx,i)
   }
   const alt=base.config.alternativeAnswer
@@ -89,9 +91,11 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
     const answer=assess(alt,base.cases[index])
     if(!answer.pass)throw Error('Failed alternative '+key+' '+answer.first.msg)
     const printed=preview(answer.ir)
-    ir.goals.forEach((g,i)=>add(key+'_alt_'+i,ctx+' : '+g.statement+' := '+printed.terms[answer.ir.goals[i].root],kind))
+    ir.goals.forEach((g,i)=>add(key+'_alt_'+i,ctx+' : '+g.statement+' := '+printed.terms[answer.ir.goals[i].root],kind(g)))
   }
-  rows.push({level:t.level,task:t.task,case:index+1,kind:ir.assessment,checks:checks.slice(first)})
+  const scope=t.scope?{scope:t.scope,assumptions:ir.given.filter(g=>!g.constant&&!g.local)
+    .map(g=>({term:g.term,type:g.type}))}:{}
+  rows.push({level:t.level,task:t.task,case:index+1,kind:ir.assessment,...scope,checks:checks.slice(first)})
 }
 const source=lines.join('\n')+'\n'
 const tmp=mkdtempSync(join(tmpdir(),'qed-'))
@@ -108,7 +112,7 @@ try{
   for(const name of checks){
     const match=result.stdout.match(new RegExp("'"+name+"' (?:does not depend on any axioms|depends on axioms: \\[([^\\]]*)\\])"))
     if(!match)throw Error('No axiom audit for '+name+' '+result.stdout.slice(0,250))
-    const used=match[1]?.split(', ').filter(Boolean)||[]
+    const used=match[1]?.split(/,\s*/).filter(Boolean)||[]
     if(used.some(x=>!['propext','Quot.sound','Classical.choice'].includes(x)))throw Error(name+' '+used)
     if(name.startsWith('q_08_equivalence_')&&used.includes('Classical.choice'))throw Error('Classical dependency '+name)
     axioms[name]=used

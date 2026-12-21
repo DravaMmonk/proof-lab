@@ -1,0 +1,181 @@
+{
+  "version": 2,
+  "id": "s8-8-zeros",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "显式公式"
+  },
+  "title": "给每个零点补一项",
+  "encyclopedia": {
+    "title": "Hadamard 乘积与对数导数",
+    "formula": "Summable (Q.zeroTerm s) ∧ Q.lambdaSeries s = Q.archTerms s - (Q.xiDerivative 0 + Q.zeroSeries s)",
+    "definition": "记 Dξ=ξ′/ξ。按重数枚举 ξ 的零点 ρ，在 1/(s−ρ) 后补上 1/ρ，远处零点的贡献便降到平方倒数的量级。记修正后的和为 Z(s)。 A(s) 收集 s、s−1 和 Gamma 因子的对数导数。这个等式把素数幂放在一边，把按重数计算的零点放在另一边。下一步才是把它带回计数函数。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "1 < Complex.re s",
+          "term": "hs",
+          "role": "given",
+          "label": "右半平面",
+          "id": "s0"
+        },
+        {
+          "type": "1 < Complex.re s → Complex.riemannXi s ≠ 0",
+          "term": "Q.xiRight s",
+          "role": "constant",
+          "label": "此处 ξ 不为零",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.riemannXi s ≠ 0 → Q.awayXi s",
+          "term": "Q.xiAvoids s",
+          "role": "constant",
+          "label": "避开所有分母的零点",
+          "id": "s2"
+        },
+        {
+          "type": "Q.awayXi s → Summable (Q.zeroTerm s)",
+          "term": "Q.xiSeriesSum s",
+          "role": "constant",
+          "label": "修正项的可和性",
+          "id": "s3"
+        },
+        {
+          "type": "Q.awayXi s → Q.xiDerivative s = Q.xiDerivative 0 + Q.zeroSeries s",
+          "term": "Q.xiSeries s",
+          "role": "constant",
+          "label": "对 Hadamard 乘积求对数导数",
+          "id": "s4"
+        },
+        {
+          "type": "1 < Complex.re s → Q.lambdaSeries s = Q.archTerms s - Q.xiDerivative s",
+          "term": "Q.derivativeSeries s",
+          "role": "constant",
+          "label": "对完备因子求对数导数",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Summable (Q.zeroTerm s) ∧ Q.lambdaSeries s = Q.archTerms s - (Q.xiDerivative 0 + Q.zeroSeries s)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p2.0": "s2",
+          "p3.0": "s1",
+          "p3.1": "s0",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p5.0": "s4",
+          "p5.1": "p2",
+          "p4.0": "p5",
+          "p6.0": "s5",
+          "p6.1": "s0",
+          "p4.1": "p6",
+          "p0.1": "p4",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "对 Re s > 1，既证明修正后的零点项可求和，又把带权素数级数写成零点和。",
+      "hints": [
+        "避开零点的证据要用两遍，一遍保证收敛，一遍允许使用展开式。",
+        "把两种对数导数中的 Dξ(s) 接起来，别把 Dξ(0) 一起消掉。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Summable": "可求和($1)",
+          "Complex.riemannXi": "ξ($1)",
+          "Q.lambdaSeries": "D(Λ, $1)",
+          "Q.xiDerivative": "Dξ($1)",
+          "Q.archTerms": "A($1)",
+          "Q.awayXi": "避开 ξ 的零点($1)",
+          "Q.zeroTerm": "修正后的零点项($1)",
+          "Q.zeroSeries": "Z($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Hadamard 乘积与对数导数",
+      "intro": "记 Dξ=ξ′/ξ。按重数枚举 ξ 的零点 ρ，在 1/(s−ρ) 后补上 1/ρ，远处零点的贡献便降到平方倒数的量级。记修正后的和为 Z(s)。",
+      "example": "Summable (Q.zeroTerm s) ∧ Q.lambdaSeries s = Q.archTerms s - (Q.xiDerivative 0 + Q.zeroSeries s)",
+      "outro": "A(s) 收集 s、s−1 和 Gamma 因子的对数导数。这个等式把素数幂放在一边，把按重数计算的零点放在另一边。下一步才是把它带回计数函数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "1/(s−ρ) + 1/ρ = s/[ρ(s−ρ)]",
+            "description": "Hadamard 乘积与对数导数"
+          }
+        ],
+        "links": [],
+        "caption": "补偿项让远处的分母多出一个 ρ。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-8-perron"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,198 @@
+{
+  "version": 2,
+  "id": "s8-4-continue",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "黎曼 ζ 函数"
+  },
+  "title": "级数失效，函数还在吗",
+  "encyclopedia": {
+    "title": "解析延拓与特殊值",
+    "formula": "∃ s : Complex, (LSeriesSummable Q.unitSeq s → False) ∧ (AnalyticAt Complex riemannZeta s ∧ riemannZeta s = Q.halfNeg)",
+    "definition": "两个解析函数在一片开区域内相同，就能依靠恒等定理在连通的公共定义域上保持相同。延拓后，原来的求和公式未必仍然成立。 ζ(0) = −1/2 是延拓后的值。在原级数里直接代入 0，会得到 1 + 1 + ⋯，这个和发散。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "1",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "Complex.re 1 ≤ 1",
+            "term": "by simp",
+            "detail": "级数发散，但 s=1 恰好是极点。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "0",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "Complex.re 0 ≤ 1 ∧ Q.offPole 0",
+            "term": "by simp [Q.offPole]",
+            "detail": "这个点也不在收敛域，却避开了唯一极点。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "∀ s : Complex, Complex.re s ≤ 1 → LSeriesSummable Q.unitSeq s → False",
+          "term": "fun _ h a => (not_lt_of_ge h) (LSeriesSummable_one_iff.mp a)",
+          "role": "constant",
+          "label": "绝对收敛的必要条件",
+          "id": "s2"
+        },
+        {
+          "type": "∀ s : Complex, Q.offPole s → AnalyticAt Complex riemannZeta s",
+          "term": "fun _ h => analyticOn_riemannZeta _ h",
+          "role": "constant",
+          "label": "延拓后的解析性",
+          "id": "s3"
+        },
+        {
+          "type": "riemannZeta 0 = Q.halfNeg",
+          "term": "riemannZeta_zero",
+          "role": "constant",
+          "label": "延拓到零的值",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ s : Complex, (LSeriesSummable Q.unitSeq s → False) ∧ (AnalyticAt Complex riemannZeta s ∧ riemannZeta s = Q.halfNeg)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "app",
+          "left",
+          "probe",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "left"
+          },
+          {
+            "id": "p5",
+            "kind": "probe"
+          },
+          {
+            "id": "p6",
+            "kind": "pair"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p3.0": "s2",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p5.0": "s1",
+          "p4.0": "p5",
+          "p2.1": "p4",
+          "p1.0": "p2",
+          "p8.0": "s3",
+          "p8.1": "s1",
+          "p7.0": "p8",
+          "p9.0": "p5",
+          "p7.1": "p9",
+          "p6.0": "p7",
+          "p6.1": "s4",
+          "p1.1": "p6",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "找出一个点 s，使原级数不绝对收敛，但 ζ 在此解析，且 ζ(s) = −1/2。",
+      "hints": [
+        "既要离开原收敛域，也要避开极点 1。",
+        "同一份检验得到两件事，用它们分别处理收敛和解析。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.unitSeq": "u",
+          "LSeriesSummable": "绝对收敛($1, $2)",
+          "riemannZeta": "ζ($1)",
+          "Q.halfNeg": "−½",
+          "Q.offPole": "$1 ≠ 1",
+          "AnalyticAt": "$2 在 $3 解析"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "解析延拓与特殊值",
+      "intro": "两个解析函数在一片开区域内相同，就能依靠恒等定理在连通的公共定义域上保持相同。延拓后，原来的求和公式未必仍然成立。",
+      "example": "∃ s : Complex, (LSeriesSummable Q.unitSeq s → False) ∧ (AnalyticAt Complex riemannZeta s ∧ riemannZeta s = Q.halfNeg)",
+      "outro": "ζ(0) = −1/2 是延拓后的值。在原级数里直接代入 0，会得到 1 + 1 + ⋯，这个和发散。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "Re s > 1 时 ζ(s) = ∑ n⁻ˢ    ζ(0) = −1/2",
+            "description": "解析延拓与特殊值"
+          }
+        ],
+        "links": [],
+        "caption": "先检查表示式适用的范围。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-4-inverse"
+  ],
+  "teaches": []
+}

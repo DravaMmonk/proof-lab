@@ -1,0 +1,302 @@
+{
+  "version": 2,
+  "id": "s8-5-progression",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "Dirichlet L 函数"
+  },
+  "title": "越过任意一张素数表",
+  "encyclopedia": {
+    "title": "Dirichlet 算术级数素数定理",
+    "formula": "∃ a : Nat, ∀ n : Nat, ∃ p : Nat, n < p ∧ Nat.Prime p ∧ Nat.ModEq 6 p a",
+    "definition": "特征标正交性筛出指定余数类。用上一关的非消失定理处理非主特征标后，主特征标留下的极点迫使这一类素数上的 log p / p 之和发散。 余数固定在最外层，素数则可以随 n 改变。量词顺序描述了哪些数据必须预先决定，哪些可以等到收到输入后再选。"
+  },
+  "tasks": [
+    {
+      "context": "(q a : Nat)",
+      "inputs": [
+        {
+          "type": "q ≠ 0",
+          "term": "hq",
+          "role": "given",
+          "label": "模数非零",
+          "id": "s0"
+        },
+        {
+          "type": "Nat.Coprime a q",
+          "term": "ha",
+          "role": "given",
+          "label": "余数可逆",
+          "id": "s1"
+        },
+        {
+          "type": "q ≠ 0 → Nat.Coprime a q → Summable (Q.progressionWeight q a) → False",
+          "term": "Q.classDiverges q a",
+          "role": "constant",
+          "label": "指定余数类的发散定理",
+          "id": "s2"
+        },
+        {
+          "type": "Set.Finite (Q.inAP q a) → Summable (Q.progressionWeight q a)",
+          "term": "Q.finiteClass q a",
+          "role": "constant",
+          "label": "非零项只有有限个",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Set.Finite (Q.inAP q a) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p4.0": "s3",
+          "p4.1": "l0",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "若 q 非零且 a 与 q 互素，证明模 q 余 a 的素数集合不可能有限。",
+      "hints": [
+        "暂时假设这一类素数只有有限个。",
+        "权重只在这些素数处非零，有限支撑与发散冲突。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Nat.Coprime": "互素($1, $2)",
+          "Summable": "可求和($1)",
+          "Q.progressionWeight": "素数权重($1, $2)",
+          "Set.Finite": "有限($1)",
+          "Q.inAP": "素数类($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Dirichlet 算术级数素数定理",
+      "intro": "特征标正交性筛出指定余数类。用上一关的非消失定理处理非主特征标后，主特征标留下的极点迫使这一类素数上的 log p / p 之和发散。",
+      "example": "Set.Finite (Q.inAP q a) → False",
+      "outro": "对任意与 q 互素的余数类，里面都有无穷多个素数。比如模 4 余 2 的数却至多包含素数 2，互素条件不能省。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "w(p) = log p / p    当 p 是指定余数类里的素数",
+            "description": "Dirichlet 算术级数素数定理"
+          }
+        ],
+        "links": [],
+        "caption": "其他正整数的权重都是 0。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "3",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Nat.Coprime 3 6 → False",
+            "term": "by decide",
+            "detail": "余 3 的数都能被 3 整除。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "5",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Nat.Coprime 5 6",
+            "term": "by decide",
+            "detail": "5 与 6 互素，符合定理的前提。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "6 ≠ 0",
+          "term": "by decide",
+          "role": "constant",
+          "label": "6 非零",
+          "id": "s2"
+        },
+        {
+          "type": "∀ a : Nat, 6 ≠ 0 → Nat.Coprime a 6 → Set.Finite (Q.inAP 6 a) → False",
+          "term": "q_s8_5_progression_1_0_0 6",
+          "role": "constant",
+          "label": "上一任务的无限性",
+          "id": "s3"
+        },
+        {
+          "type": "∀ a : Nat, (Set.Finite (Q.inAP 6 a) → False) → ∀ n : Nat, ∃ p : Nat, n < p ∧ Nat.Prime p ∧ Nat.ModEq 6 p a",
+          "term": "Q.primesAbove 6",
+          "role": "constant",
+          "label": "无限集越过任意界",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ a : Nat, ∀ n : Nat, ∃ p : Nat, n < p ∧ Nat.Prime p ∧ Nat.ModEq 6 p a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "app",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p2.0": "s4",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p5.0": "s3",
+          "p5.1": "s1",
+          "p4.0": "p5",
+          "p4.1": "s2",
+          "p3.0": "p4",
+          "p6.0": "s1",
+          "p3.1": "p6",
+          "p1.1": "p3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "选一个余数 a，证明无论给出多大的界 n，都有素数 p 超过它且模 6 余 a。",
+      "hints": [
+        "从候选中选出与 6 互素的余数。",
+        "无限性可以转成以 n 为参数的全称证明，把它和余数一起封入存在证明。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Nat.Coprime": "互素($1, $2)",
+          "Nat.Prime": "素数($1)",
+          "Set.Finite": "有限($1)",
+          "Q.inAP": "素数类($1, $2)",
+          "Nat.ModEq": "$2 ≡ $3 (mod $1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Dirichlet 算术级数素数定理",
+      "intro": "把“无限”变成一条可以反复调用的保证。要先固定余数，再接受任意上界。交换两个量词，就允许每次换一个余数了。",
+      "example": "∃ a : Nat, ∀ n : Nat, ∃ p : Nat, n < p ∧ Nat.Prime p ∧ Nat.ModEq 6 p a",
+      "outro": "余数固定在最外层，素数则可以随 n 改变。量词顺序描述了哪些数据必须预先决定，哪些可以等到收到输入后再选。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "先选 a    再给 n    最后找 p",
+            "description": "Dirichlet 算术级数素数定理"
+          }
+        ],
+        "links": [],
+        "caption": "若先选 p，再让对手任意增大 n，同一个 p 就不能保证超过它。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s8-5-twist"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,138 @@
+{
+  "version": 2,
+  "id": "s8-8-size",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "显式公式"
+  },
+  "title": "哪个坐标控制误差",
+  "encyclopedia": {
+    "title": "零点项的振幅",
+    "formula": "Q.normPower x s = Real.sqrt x",
+    "definition": "显式公式中的一项形如 x^s/s。s 的实部和虚部分别控制幂的增长和相位。如果分别改变这两个坐标，哪一个会改变分子的模？ 一个临界线零点的贡献大小为 √x/|s|。要估计所有零点的总贡献，还得处理零点数目、重数和截断误差，不能把单项估计当成整个和的界。"
+  },
+  "tasks": [
+    {
+      "context": "(x : Real) (s : Complex)",
+      "inputs": [
+        {
+          "type": "0 < x",
+          "term": "hx",
+          "role": "given",
+          "label": "底数为正",
+          "id": "s0"
+        },
+        {
+          "type": "Complex.re s = 1 / 2",
+          "term": "hs",
+          "role": "given",
+          "label": "点在临界线上",
+          "id": "s1"
+        },
+        {
+          "type": "0 < x → Q.normPower x s = Q.realPower x (Complex.re s)",
+          "term": "Q.sizeOfPower x s",
+          "role": "constant",
+          "label": "复幂的模",
+          "id": "s2"
+        },
+        {
+          "type": "Q.realPower x (1 / 2) = Real.sqrt x",
+          "term": "Q.onLineSize x",
+          "role": "constant",
+          "label": "一半次幂",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.normPower x s = Real.sqrt x"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "给定 x > 0，当 s 落在临界线上时，证明 xˢ 的模为 √x。",
+      "hints": [
+        "取模后只留下实部。",
+        "最后用半次幂与平方根的等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.realPower": "$1^($2)",
+          "Q.normPower": "|$1^$2|",
+          "Real.sqrt": "√$1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "零点项的振幅",
+      "intro": "显式公式中的一项形如 x^s/s。s 的实部和虚部分别控制幂的增长和相位。如果分别改变这两个坐标，哪一个会改变分子的模？",
+      "example": "Q.normPower x s = Real.sqrt x",
+      "outro": "一个临界线零点的贡献大小为 √x/|s|。要估计所有零点的总贡献，还得处理零点数目、重数和截断误差，不能把单项估计当成整个和的界。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "|x^(σ+it)| = x^σ    x > 0",
+            "description": "零点项的振幅"
+          }
+        ],
+        "links": [],
+        "caption": "实部相同的两个零点能有相同的振幅、不同的相位。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-8-explicit"
+  ],
+  "teaches": []
+}

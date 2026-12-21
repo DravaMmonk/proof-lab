@@ -1,0 +1,272 @@
+{
+  "version": 2,
+  "id": "s8-5-twist",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "Dirichlet L 函数"
+  },
+  "title": "系数变了，哪些因子消失了",
+  "encyclopedia": {
+    "title": "L 函数与带权 Euler 乘积",
+    "formula": "DirichletCharacter.LFunction c 1 ≠ 0",
+    "definition": "把 ζ 的常数系数换成 χ(n)，就得到 L 级数。每个素数因子变为 1/(1−χ(p)p⁻ˢ)。在 Re s > 1，这个级数等于 L 函数。 分解各个余数类时，主特征标在 1 处贡献极点，非主特征标的非零性保证其对数导数在这里不会出现新的极点。"
+  },
+  "tasks": [
+    {
+      "context": "(q : Nat) [NeZero q] (c : DirichletCharacter Complex q) (s : Complex)",
+      "inputs": [
+        {
+          "type": "1 < Complex.re s",
+          "term": "hs",
+          "role": "given",
+          "label": "绝对收敛",
+          "id": "s0"
+        },
+        {
+          "type": "1 < Complex.re s → HasProd (Q.charFactor c s) (LSeries (Q.charSeq c) s)",
+          "term": "DirichletCharacter.LSeries_eulerProduct_hasProd c",
+          "role": "constant",
+          "label": "特征标的乘积",
+          "id": "s1"
+        },
+        {
+          "type": "1 < Complex.re s → DirichletCharacter.LFunction c s = LSeries (Q.charSeq c) s",
+          "term": "DirichletCharacter.LFunction_eq_LSeries c",
+          "role": "constant",
+          "label": "L 函数的级数表示",
+          "id": "s2"
+        },
+        {
+          "type": "1 < Complex.re s → LSeries (Q.charSeq c) s ≠ 0",
+          "term": "DirichletCharacter.LSeries_ne_zero_of_one_lt_re c",
+          "role": "constant",
+          "label": "带权级数的逆元保证非零",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "HasProd (Q.charFactor c s) (DirichletCharacter.LFunction c s) ∧ DirichletCharacter.LFunction c s ≠ 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "subst",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p4.0": "s1",
+          "p4.1": "s0",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "p5.0": "p2",
+          "p6.0": "s3",
+          "p6.1": "s0",
+          "p5.1": "p6",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "把按素数求积的极限值从特征标级数改写成 L(χ,s)，再证明它非零。",
+      "hints": [
+        "两条结论都含有 L 函数，输入卡片写的是级数。",
+        "反转同一个等式，分别替换乘积的值和非零证据里的级数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "LSeries": "D($1, $2)",
+          "HasProd": "无穷乘积($1) = $2",
+          "Q.charSeq": "系数($1)",
+          "Q.charFactor": "Euler 因子($1, $2)",
+          "DirichletCharacter.LFunction": "L($1, $2)",
+          "DirichletCharacter": "模 $2 特征标",
+          "c": "χ"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "L 函数与带权 Euler 乘积",
+      "intro": "把 ζ 的常数系数换成 χ(n)，就得到 L 级数。每个素数因子变为 1/(1−χ(p)p⁻ˢ)。在 Re s > 1，这个级数等于 L 函数。",
+      "example": "HasProd (Q.charFactor c s) (DirichletCharacter.LFunction c s) ∧ DirichletCharacter.LFunction c s ≠ 0",
+      "outro": "若 p 整除模数，则 χ(p)=0，对应的因子变成 1。只知道每一项非零，仍不能保证无穷乘积的极限非零，所以第二份证明有独立作用。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "L(χ,s) = ∑ χ(n)n⁻ˢ",
+            "description": "L 函数与带权 Euler 乘积"
+          }
+        ],
+        "links": [],
+        "caption": "模数的素因子被自动略去。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(q : Nat) [NeZero q] (c : DirichletCharacter Complex q)",
+      "inputs": [
+        {
+          "type": "c ≠ 1",
+          "term": "hc",
+          "role": "given",
+          "label": "不是主特征标",
+          "id": "s0"
+        },
+        {
+          "type": "1 ≤ Complex.re 1",
+          "term": "by simp",
+          "role": "constant",
+          "label": "边界的实部",
+          "id": "s1"
+        },
+        {
+          "type": "(c ≠ 1 ∨ Q.offPole 1) → 1 ≤ Complex.re 1 → DirichletCharacter.LFunction c 1 ≠ 0",
+          "term": "DirichletCharacter.LFunction_ne_zero_of_one_le_re c (s := 1)",
+          "role": "constant",
+          "label": "闭半平面的非消失定理",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "DirichletCharacter.LFunction c 1 ≠ 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "inl"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "inl"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p2.0": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "在边界 s = 1 证明非主特征标的 L 值不为零。",
+      "hints": [
+        "在 1 处无法证明 s ≠ 1。",
+        "使用析取的另一侧，指出 χ 不是主特征标。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.offPole": "$1 ≠ 1",
+          "DirichletCharacter.LFunction": "L($1, $2)",
+          "DirichletCharacter": "模 $2 特征标",
+          "c": "χ"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "L 函数与带权 Euler 乘积",
+      "intro": "乘积的绝对收敛论证到此为止。边界非消失定理排除了一个组合，主特征标与 s=1 同时出现。现在应当交出哪一侧的证据？",
+      "example": "DirichletCharacter.LFunction c 1 ≠ 0",
+      "outro": "分解各个余数类时，主特征标在 1 处贡献极点，非主特征标的非零性保证其对数导数在这里不会出现新的极点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "χ ≠ 1  或  s ≠ 1",
+            "description": "L 函数与带权 Euler 乘积"
+          }
+        ],
+        "links": [],
+        "caption": "1 在 χ 的位置表示主特征标，在 s 的位置表示复数。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s8-5-character"
+  ],
+  "teaches": []
+}

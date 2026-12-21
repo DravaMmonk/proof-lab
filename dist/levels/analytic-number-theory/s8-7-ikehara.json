@@ -1,0 +1,197 @@
+{
+  "version": 2,
+  "id": "s8-7-ikehara",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "素数定理"
+  },
+  "title": "把边界信息交给求和定理",
+  "encyclopedia": {
+    "title": "Wiener–Ikehara 定理与 ψ 的主项",
+    "formula": "Q.equivalent Chebyshev.psi Q.identityReal",
+    "definition": "Wiener–Ikehara 定理把非负系数、级数收敛和减去主部后的连续性，转成部分和的渐近式。它接受任何满足条件的同一个函数 g。 ψ(x) ∼ x 的意思是 ψ(x)/x 趋于 1。被取出的 g 没有出现在结论里，它的两条性质共同决定了部分和的主项。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∃ g : Complex → Complex, Q.boundaryRegular g ∧ (∀ s : Complex, 1 < Complex.re s → g s = Q.lambdaSeries s - Q.poleMain s)",
+          "term": "q_s8_7_regular_1_0_0",
+          "role": "constant",
+          "label": "上一关的延拓",
+          "id": "s0"
+        },
+        {
+          "type": "Q.weightsNonnegative",
+          "term": "fun _ => ArithmeticFunction.vonMangoldt_nonneg",
+          "role": "constant",
+          "label": "系数非负",
+          "id": "s1"
+        },
+        {
+          "type": "Q.summableWeights",
+          "term": "Q.weightsSum",
+          "role": "constant",
+          "label": "实轴上的绝对收敛",
+          "id": "s2"
+        },
+        {
+          "type": "∀ g : Complex → Complex, Q.weightsNonnegative → Q.summableWeights → Q.boundaryRegular g → (∀ s : Complex, 1 < Complex.re s → g s = Q.lambdaSeries s - Q.poleMain s) → Q.weightLimit",
+          "term": "fun g a b c d => Q.transferTauberian g a b c d",
+          "role": "constant",
+          "label": "Wiener–Ikehara 定理",
+          "id": "s3"
+        },
+        {
+          "type": "Q.weightLimit → Q.equivalent Chebyshev.psi Q.identityReal",
+          "term": "Q.convertToPsi",
+          "role": "constant",
+          "label": "取 N = ⌊x⌋+1",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.equivalent Chebyshev.psi Q.identityReal"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "app",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "left"
+          },
+          {
+            "id": "p10",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p3.0": "s4",
+          "p8.0": "s3",
+          "p8.1": "l1",
+          "p7.0": "p8",
+          "p7.1": "s1",
+          "p6.0": "p7",
+          "p6.1": "s2",
+          "p5.0": "p6",
+          "p9.0": "l2",
+          "p5.1": "p9",
+          "p4.0": "p5",
+          "p10.0": "l2",
+          "p4.1": "p10",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 11,
+        "pos": {}
+      },
+      "objective": "从上一关的存在证明中取出边界函数，证明 ψ(x) ∼ x。",
+      "hints": [
+        "打开存在证明，取出 g 以及两份指向这个 g 的证明。",
+        "先处理 n < N 的部分和，再把整数截断转换到实数 x。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.identityReal": "x",
+          "Q.equivalent": "$1 ∼ $2",
+          "Q.lambdaSeries": "D(Λ, $1)",
+          "Q.poleMain": "1/($1−1)",
+          "Q.boundaryRegular": "闭半平面连续($1)",
+          "Q.weightLimit": "lim (∑_{n<N} Λ(n) / N) = 1",
+          "Q.summableWeights": "D(Λ) 在实轴 σ > 1 绝对收敛",
+          "Q.weightsNonnegative": "Λ 非负",
+          "Chebyshev.psi": "ψ(x)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Wiener–Ikehara 定理与 ψ 的主项",
+      "intro": "Wiener–Ikehara 定理把非负系数、级数收敛和减去主部后的连续性，转成部分和的渐近式。它接受任何满足条件的同一个函数 g。",
+      "example": "Q.equivalent Chebyshev.psi Q.identityReal",
+      "outro": "ψ(x) ∼ x 的意思是 ψ(x)/x 趋于 1。被取出的 g 没有出现在结论里，它的两条性质共同决定了部分和的主项。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "∑_{n<N} Λ(n) / N → 1    ψ(x) = ∑_{n≤x} Λ(n)",
+            "description": "Wiener–Ikehara 定理与 ψ 的主项"
+          }
+        ],
+        "links": [],
+        "caption": "严格小于和小于等于差一个端点。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-7-regular"
+  ],
+  "teaches": []
+}

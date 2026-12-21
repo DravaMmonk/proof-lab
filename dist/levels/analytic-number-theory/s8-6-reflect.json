@@ -1,0 +1,155 @@
+{
+  "version": 2,
+  "id": "s8-6-reflect",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "函数方程"
+  },
+  "title": "反射一个零点",
+  "encyclopedia": {
+    "title": "非平凡零点的函数方程对称性",
+    "formula": "riemannZeta (1 - s) = 0",
+    "definition": "先排除负偶数处的平凡零点和 1 处的极点。这样才可以把 ζ 的零点传给完备函数。反射以后，还要回到 ζ。 一对反射点可以彼此不同。对称性允许零点成对出现在直线两侧，单凭它还推不出每个零点都落在直线上。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "Q.NontrivRoot s",
+          "term": "h",
+          "role": "given",
+          "label": "非平凡零点",
+          "id": "s0"
+        },
+        {
+          "type": "Q.NontrivRoot s → completedRiemannZeta s = 0",
+          "term": "RiemannHypothesisProject.ComplexCompactExhaustion.completedRiemannZeta_eq_zero_of_isNontrivialZetaZero",
+          "role": "constant",
+          "label": "补上 Gamma 因子",
+          "id": "s1"
+        },
+        {
+          "type": "completedRiemannZeta (1 - s) = completedRiemannZeta s",
+          "term": "q_s8_6_equation_1_0_0 s",
+          "role": "constant",
+          "label": "函数方程",
+          "id": "s2"
+        },
+        {
+          "type": "Q.NontrivRoot s → 1 - s ≠ 0",
+          "term": "Q.rootMirrorNotZero s",
+          "role": "constant",
+          "label": "反射点不为零",
+          "id": "s3"
+        },
+        {
+          "type": "1 - s ≠ 0 → completedRiemannZeta (1 - s) = 0 → riemannZeta (1 - s) = 0",
+          "term": "Q.fromCompletedZero (1-s)",
+          "role": "constant",
+          "label": "除去完备因子",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "riemannZeta (1 - s) = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "trans"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p3.0": "s2",
+          "p4.0": "s1",
+          "p4.1": "s0",
+          "p3.1": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "已知 s 是非平凡零点，证明 ζ(1−s) = 0。",
+      "hints": [
+        "一份输入负责把零点传入完备函数，一份确保反射点可用除法公式。",
+        "先得到 Λζ(1−s)=0，再转回 ζ。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "riemannZeta": "ζ($1)",
+          "completedRiemannZeta": "Λζ($1)",
+          "Q.NontrivRoot": "非平凡零点($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "非平凡零点的函数方程对称性",
+      "intro": "先排除负偶数处的平凡零点和 1 处的极点。这样才可以把 ζ 的零点传给完备函数。反射以后，还要回到 ζ。",
+      "example": "riemannZeta (1 - s) = 0",
+      "outro": "一对反射点可以彼此不同。对称性允许零点成对出现在直线两侧，单凭它还推不出每个零点都落在直线上。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "s = σ + it    1−s = (1−σ) − it",
+            "description": "非平凡零点的函数方程对称性"
+          }
+        ],
+        "links": [],
+        "caption": "这是以 1/2 为中心的点反射。再取共轭才能保持虚部不变。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-6-xi"
+  ],
+  "teaches": []
+}

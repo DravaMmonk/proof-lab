@@ -2,7 +2,7 @@ import {typeReader} from './proof-ir.js'
 import {show} from './type-text.js'
 // Teaching syntax only. The printer has no authority to accept a proof.
 const paren=x=>x.includes(' ')?'('+x+')':x
-const constructors={succ:'Nat.succ',predNat:'Nat.pred',leChain:'Nat.le_trans',leAnti:'Nat.le_antisymm',congr:'congrArg',pair:'And.intro',left:'And.left',right:'And.right',inl:'Or.inl',inr:'Or.inr',refl:'Eq.refl',symm:'Eq.symm',trans:'Eq.trans',witness:'Exists.intro'}
+const constructors={succ:'Nat.succ',predNat:'Nat.pred',leChain:'le_trans',leAnti:'le_antisymm',congr:'congrArg',pair:'And.intro',left:'And.left',right:'And.right',inl:'Or.inl',inr:'Or.inr',refl:'Eq.refl',symm:'Eq.symm',trans:'Eq.trans',witness:'Exists.intro'}
 function printStep(node,args,local,params){
   const [a,b]=args,x=a&&paren(a),y=b&&paren(b)
   switch(node.op){

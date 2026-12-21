@@ -1,0 +1,163 @@
+{
+  "version": 2,
+  "id": "s8-3-primes",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "Euler 乘积"
+  },
+  "title": "素数稀疏到可以求和吗",
+  "encyclopedia": {
+    "title": "素数倒数之和发散",
+    "formula": "Summable Q.primeRecip → False",
+    "definition": "对起点 k，取从 k 到 4^(π(k−1)+1) 的所有素数，记它们的倒数和为 B(k)。筛法给每一块同一个下界。若级数收敛，足够远的任意有限一块都应当很小。 矛盾来自同一个 k 同时满足 B(k) < 1/2 和 B(k) ≥ 1/2。只知道素数无穷多，无法得到这种定量结论。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Summable Q.primeRecip → ∃ k : Nat, Q.blockSum k < 1 / 2",
+          "term": "Q.smallBlock",
+          "role": "constant",
+          "label": "收敛级数的尾部",
+          "id": "s0"
+        },
+        {
+          "type": "∀ k : Nat, 1 / 2 ≤ Q.blockSum k",
+          "term": "Q.bigBlock",
+          "role": "constant",
+          "label": "筛法给出的统一下界",
+          "id": "s1"
+        },
+        {
+          "type": "∀ k : Nat, Q.blockSum k < 1 / 2 → 1 / 2 ≤ Q.blockSum k → False",
+          "term": "fun _ => not_le_of_gt",
+          "role": "constant",
+          "label": "同一块的上下界冲突",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Summable Q.primeRecip → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "unpack",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s0",
+          "p2.1": "l0",
+          "p1.0": "p2",
+          "p7.0": "s2",
+          "p7.1": "l3",
+          "p6.0": "p7",
+          "p6.1": "l4",
+          "p5.0": "p6",
+          "p8.0": "s1",
+          "p8.1": "l3",
+          "p5.1": "p8",
+          "p4.0": "p5",
+          "p3.0": "p4",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "证明只保留素数下标，倒数级数仍不可求和。",
+      "hints": [
+        "从收敛假设得到某一块很小。",
+        "取出那一块的起点，在同一个 k 上使用统一下界。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Summable": "可求和($1)",
+          "Q.primeRecip": "素数倒数列",
+          "Q.blockSum": "B($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "素数倒数之和发散",
+      "intro": "对起点 k，取从 k 到 4^(π(k−1)+1) 的所有素数，记它们的倒数和为 B(k)。筛法给每一块同一个下界。若级数收敛，足够远的任意有限一块都应当很小。",
+      "example": "Summable Q.primeRecip → False",
+      "outro": "矛盾来自同一个 k 同时满足 B(k) < 1/2 和 B(k) ≥ 1/2。只知道素数无穷多，无法得到这种定量结论。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "B(k) ≥ 1/2    对任意 k",
+            "description": "素数倒数之和发散"
+          }
+        ],
+        "links": [],
+        "caption": "π(k−1) 统计小于 k 的素数。非素数下标上的项记作 0。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-2-product"
+  ],
+  "teaches": []
+}

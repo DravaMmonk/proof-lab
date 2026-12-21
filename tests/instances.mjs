@@ -74,3 +74,11 @@ const radius=notation(targetCase('5·8-1'))
 assert.equal(radius.full('Q.geomValue Q.halfReal = 2'),'1/(1−½) = 2')
 assert.equal(radius.full('HasSum (Q.powers Q.halfReal) (Q.geomValue Q.halfReal)'),'求和((½ⁿ)ₙ, 1/(1−½))')
 assert.equal(radius.full('HasSum (Q.powers §0§) (Q.geomValue §1§)'),'求和((§0§ⁿ)ₙ, 1/(1−§1§))')
+
+const character=notation(targetCase('8·5-1'))
+assert.equal(character.full('Q.charSeq c 5 = 1'),'χ(5) = 1')
+const hardy=lessons.find(l=>l.id==='s8-9-hardy').tasks[0]
+const gap=structuredClone(hardy.config.referenceAnswer)
+const power=gap.nodes.find(n=>n.kind==='probe')
+gap.links[power.id+'.0']='s0'
+assert.equal(assess(gap,hardy.cases[0]).pass,false)

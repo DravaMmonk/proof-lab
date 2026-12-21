@@ -1,0 +1,461 @@
+{
+  "version": 2,
+  "id": "s8-9-hardy",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 9,
+    "title": "零点分布"
+  },
+  "title": "两种积分还会一直相等吗",
+  "encyclopedia": {
+    "title": "Hardy 定理",
+    "formula": "Set.Infinite Q.lineZeros",
+    "definition": "临界线上存在无穷多个不同的非平凡 ζ 零点。Hardy 函数的两种积分估计迫使它在任意高处仍会变号，正零点通过单射给出不同的临界线零点。"
+  },
+  "tasks": [
+    {
+      "context": "(b : Real)",
+      "inputs": [
+        {
+          "term": "1",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.upperZ 1",
+            "term": "Q.upperLinear",
+            "detail": "线性上界也成立，但未知常数 C 可能比 1/2 大。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "Q.threeQuarters",
+          "type": "Real",
+          "role": "constant",
+          "label": "3/4",
+          "trial": {
+            "type": "Q.upperZ Q.threeQuarters",
+            "term": "RiemannHypothesisProject.Hardy.exists_hardyUpperIntegralBound",
+            "detail": "这个上界增长得更慢。无论 C 多大，t 的四次方根最终都能超过 2C。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "Q.threeQuarters < 1",
+          "term": "by norm_num [Q.threeQuarters]",
+          "role": "constant",
+          "label": "指数小于一",
+          "id": "s2"
+        },
+        {
+          "type": "Q.lowerZ",
+          "term": "RiemannHypothesisProject.Hardy.exists_hardyLowerIntegralBound",
+          "role": "constant",
+          "label": "绝对值积分下界",
+          "id": "s3"
+        },
+        {
+          "type": "∀ p : Real, p < 1 → Q.lowerZ → Q.upperZ p → ∃ t : Real, b ≤ t ∧ Q.signedZ t < Q.absZ t",
+          "term": "Q.hardyGap b",
+          "role": "constant",
+          "label": "比较增长速度",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ t : Real, b ≤ t ∧ Q.signedZ t < Q.absZ t"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p3.0": "s4",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p2.1": "s2",
+          "p1.0": "p2",
+          "p1.1": "s3",
+          "p0.0": "p1",
+          "p4.0": "s1",
+          "p0.1": "p4",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "选一个足够强的上界。对任意起点 b，在它之后找出 S(t) 严格小于 A(t) 的区间。",
+      "hints": [
+        "两个候选上界都是真的。比较 t/2 和 C·tᵖ，看看 p 必须满足什么。",
+        "把同一个 p 接到增长比较和检验实例中，再补齐指数条件与两份估计。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.absZ": "A($1)",
+          "Q.signedZ": "S($1)",
+          "Q.lowerZ": "最终 A(t) ≥ t/2",
+          "Q.upperZ": "最终 S(t) ≤ C·t^($1)",
+          "Q.threeQuarters": "¾"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "比较有无抵消的两种积分",
+      "intro": "Hardy 的实函数 Z 把临界线上的 ζ 值转到实轴，保留零点。在区间 [t,2t] 上，A 是先取绝对值再积分，S 是先积分再取绝对值。正负抵消会让 S 变小。已知 A 最终至少为 t/2，哪个上界一定能把 S 压到它下面？",
+      "example": "∃ t : Real, b ≤ t ∧ Q.signedZ t < Q.absZ t",
+      "outro": "S(t) < A(t) 迫使 Z 在这个区间内变号。因为 b 任意，严格不等式没法从某个高度起永远消失。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "A(t) = ∫ |Z(u)| du     S(t) = |∫ Z(u) du|",
+            "description": "比较有无抵消的两种积分"
+          }
+        ],
+        "links": [],
+        "caption": "两次积分的区间都是 [t, 2t]。C 是某个固定正数。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.finiteHardy → ∃ b : Real, 2 ≤ b ∧ (∀ t : Real, b ≤ t → Q.signedZ t = Q.absZ t)",
+          "term": "RiemannHypothesisProject.Hardy.eventually_abs_integral_hardyFunctionReal_eq_integral_abs",
+          "role": "constant",
+          "label": "越过最后一个零点",
+          "id": "s0"
+        },
+        {
+          "type": "∀ b : Real, ∃ t : Real, b ≤ t ∧ Q.signedZ t < Q.absZ t",
+          "term": "q_s8_9_hardy_1_0_0",
+          "role": "constant",
+          "label": "上一任务的严格差距",
+          "id": "s1"
+        },
+        {
+          "type": "∀ t : Real, Q.signedZ t < Q.absZ t → Q.signedZ t = Q.absZ t → False",
+          "term": "fun _ => ne_of_lt",
+          "role": "constant",
+          "label": "严格小于排除相等",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.finiteHardy → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "unpack",
+          "app",
+          "right",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "unpack"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "bind"
+          },
+          {
+            "id": "p8",
+            "kind": "bind"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "right"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          },
+          {
+            "id": "p14",
+            "kind": "app"
+          },
+          {
+            "id": "p15",
+            "kind": "right"
+          },
+          {
+            "id": "p16",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p2.0": "s0",
+          "p2.1": "l0",
+          "p1.0": "p2",
+          "p6.0": "s1",
+          "p6.1": "l3",
+          "p5.0": "p6",
+          "p11.0": "s2",
+          "p11.1": "l7",
+          "p10.0": "p11",
+          "p12.0": "l8",
+          "p10.1": "p12",
+          "p9.0": "p10",
+          "p15.0": "l4",
+          "p14.0": "p15",
+          "p14.1": "l7",
+          "p13.0": "p14",
+          "p16.0": "l8",
+          "p13.1": "p16",
+          "p9.1": "p13",
+          "p8.0": "p9",
+          "p7.0": "p8",
+          "p5.1": "p7",
+          "p4.0": "p5",
+          "p3.0": "p4",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 17,
+        "pos": {}
+      },
+      "objective": "假设 Z 的正零点只有有限个，找出让两种积分既相等又不相等的同一个 t。",
+      "hints": [
+        "先假设有限，打开存在证明取出 b，并留下从 b 起总相等的规则。",
+        "把 b 传给上一任务，取出 t，用 b ≤ t 来取得同一点的等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.absZ": "A($1)",
+          "Q.signedZ": "S($1)",
+          "Q.finiteHardy": "Z 的正零点有限"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "用对方给出的界构造反例",
+      "intro": "若正零点有限，越过最后一个零点，连续函数 Z 就不能再变号了。此后每个区间都满足 S(t)=A(t)。上一任务可以取任意起点 b，这次该用哪一个？",
+      "example": "Q.finiteHardy → False",
+      "outro": "第二次打开存在证明时得到的 t 依赖第一次得到的 b。让 t 脱离这个作用域，就没法保证两个结论说的是同一个区间。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "∃ b, ∀ t ≥ b, S(t)=A(t)    与    ∀ b, ∃ t ≥ b, S(t)<A(t)",
+            "description": "用对方给出的界构造反例"
+          }
+        ],
+        "links": [],
+        "caption": "先拿到分界点，再找越过它的反例。"
+      },
+      "taskId": "2"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.finiteHardy → False",
+          "term": "q_s8_9_hardy_2_0_0",
+          "role": "constant",
+          "label": "Z 的正零点不可能有限",
+          "id": "s0"
+        },
+        {
+          "type": "(Q.finiteHardy → False) → Set.Infinite Q.hardyImage",
+          "term": "Q.hardyToImage",
+          "role": "constant",
+          "label": "单射保持无限性",
+          "id": "s1"
+        },
+        {
+          "type": "Q.hardyImage ⊆ Q.lineZeros",
+          "term": "Q.hardySubset",
+          "role": "constant",
+          "label": "像中的点都是所需的零点",
+          "id": "s2"
+        },
+        {
+          "type": "Q.hardyImage ⊆ Q.lineZeros → Set.Infinite Q.hardyImage → Set.Infinite Q.lineZeros",
+          "term": "fun h hi => hi.mono h",
+          "role": "constant",
+          "label": "包含无限子集",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Set.Infinite Q.lineZeros"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p1.1": "s2",
+          "p0.0": "p1",
+          "p2.0": "s1",
+          "p2.1": "s0",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "把 Z 的正零点送到复平面，证明临界线上有无穷多个不同的非平凡零点。",
+      "hints": [
+        "先用单射得到一个无限的像。",
+        "沿着包含关系，从像推到临界线上的零点集。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.finiteHardy": "Z 的正零点有限",
+          "Q.hardyImage": "正零点的像",
+          "Q.lineZeros": "临界线上的非平凡零点",
+          "Set.Infinite": "无限集($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "从实零点到复零点",
+      "intro": "把每个正零点 t 送到 1/2+it。要从无限多个 t 得到无限多个 ζ 零点，需要保证不同的 t 不会被送到同一个位置。",
+      "example": "Set.Infinite Q.lineZeros",
+      "outro": "Hardy 定理保证线上有无限多个零点。它允许线外也有零点。要证明黎曼猜想，还必须排除每一个线外的非平凡零点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "t ↦ 1/2 + it",
+            "description": "从实零点到复零点"
+          }
+        ],
+        "links": [],
+        "caption": "虚部保留 t，因此映射是单射。"
+      },
+      "taskId": "3"
+    }
+  ],
+  "requires": [
+    "s8-9-margin"
+  ],
+  "teaches": []
+}

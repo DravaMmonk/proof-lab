@@ -1,0 +1,159 @@
+{
+  "version": 2,
+  "id": "s8-9-rvm",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 9,
+    "title": "零点分布"
+  },
+  "title": "主项两边留多宽",
+  "encyclopedia": {
+    "title": "Riemann–von Mangoldt 计数公式",
+    "formula": "Q.countMain t - c * Real.log t ≤ Q.zeroCount t ∧ Q.rightCount a t ≤ Q.countMain t + c * Real.log t",
+    "definition": "精细计数写成 N(t)=M(t)+O(log t)，其中 M(t)=t/(2π) log(t/(2πe))。这里把大 O 展开为从 b 起误差的绝对值不超过 c log t。这份估计作为题目前提。 总数上界可以传给子集，总数下界却不能。即使知道 N(t) 的主项，也不能据此断言右侧某个窗口里一定有零点。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c t : Real)",
+      "inputs": [
+        {
+          "type": "Q.rvmEstimate b c",
+          "term": "hr",
+          "role": "given",
+          "label": "精细计数估计",
+          "id": "s0"
+        },
+        {
+          "type": "b ≤ t",
+          "term": "ht",
+          "role": "given",
+          "label": "已到适用高度",
+          "id": "s1"
+        },
+        {
+          "type": "Q.rvmEstimate b c → b ≤ t → Q.countMain t - c * Real.log t ≤ Q.zeroCount t ∧ Q.zeroCount t ≤ Q.countMain t + c * Real.log t",
+          "term": "Q.rvmBand b c t",
+          "role": "constant",
+          "label": "展开绝对值界",
+          "id": "s2"
+        },
+        {
+          "type": "Q.rightCount a t ≤ Q.zeroCount t",
+          "term": "q_s8_9_window_1_0_0 a t",
+          "role": "constant",
+          "label": "位置数与重数的比较",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.countMain t - c * Real.log t ≤ Q.zeroCount t ∧ Q.rightCount a t ≤ Q.countMain t + c * Real.log t"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "left",
+          "app",
+          "leChain",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "left"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "leChain"
+          },
+          {
+            "id": "p5",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "p4.0": "s3",
+          "p5.0": "p2",
+          "p4.1": "p5",
+          "p0.1": "p4",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "用给定的计数误差界，同时给 N(t) 一个下界，给右侧窗口一个上界。",
+      "hints": [
+        "拆开绝对值后会得到方向相反的两条不等式。",
+        "左边保留总数下界，右边把总数上界传给较小的窗口。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Real.log": "log($1)",
+          "Q.rightCount": "D($1, $2)",
+          "Q.zeroCount": "N($1)",
+          "Q.countMain": "M($1)",
+          "Q.rvmEstimate": "从 $1 起误差 ≤ $2 log t"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Riemann–von Mangoldt 计数公式",
+      "intro": "精细计数写成 N(t)=M(t)+O(log t)，其中 M(t)=t/(2π) log(t/(2πe))。这里把大 O 展开为从 b 起误差的绝对值不超过 c log t。这份估计作为题目前提。",
+      "example": "Q.countMain t - c * Real.log t ≤ Q.zeroCount t ∧ Q.rightCount a t ≤ Q.countMain t + c * Real.log t",
+      "outro": "总数上界可以传给子集，总数下界却不能。即使知道 N(t) 的主项，也不能据此断言右侧某个窗口里一定有零点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "|N(t) − M(t)| ≤ c log t",
+            "description": "Riemann–von Mangoldt 计数公式"
+          }
+        ],
+        "links": [],
+        "caption": "本题使用这条估计，前一关的粗上界推不出它。"
+      },
+      "scope": "conditional",
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-9-window"
+  ],
+  "teaches": [],
+  "optional": true
+}

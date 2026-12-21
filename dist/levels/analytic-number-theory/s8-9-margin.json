@@ -1,0 +1,314 @@
+{
+  "version": 2,
+  "id": "s8-9-margin",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 9,
+    "title": "零点分布"
+  },
+  "title": "每次只推进到给定高度",
+  "encyclopedia": {
+    "title": "有限高度的无零点区域",
+    "formula": "∀ t : Real, ∃ a : Real, a < 1 ∧ Q.rightCount a t = 0",
+    "definition": "Euler 乘积的绝对收敛只处理 Re s > 1。闭半平面非消失定理把结论推到边界。把这条信息用于一个任意零点。 这里证明了对每个 t 都有一个 a(t)。若交换量词，就变成对所有高度都有效的固定边界，已有证明不支持这个交换。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∀ s : Complex, 1 ≤ Complex.re s → riemannZeta s = 0 → False",
+          "term": "Q.excludeRight",
+          "role": "constant",
+          "label": "闭半平面上非零",
+          "id": "s0"
+        },
+        {
+          "type": "∀ s : Complex, (1 ≤ Complex.re s → False) → Complex.re s < 1",
+          "term": "fun _ => lt_of_not_ge",
+          "role": "constant",
+          "label": "排除另一种次序",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ s : Complex, riemannZeta s = 0 → Complex.re s < 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s1",
+          "p3.1": "l0",
+          "p2.0": "p3",
+          "p7.0": "s0",
+          "p7.1": "l0",
+          "p6.0": "p7",
+          "p6.1": "l4",
+          "p5.0": "p6",
+          "p5.1": "l1",
+          "p4.0": "p5",
+          "p2.1": "p4",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "证明所有零点的实部都小于 1，包括对边界的排除。",
+      "hints": [
+        "任取 s 并保留它是零点的假设。",
+        "再暂时假设实部至少为 1，引出矛盾并解除这个假设。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "riemannZeta": "ζ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "有限高度的无零点区域",
+      "intro": "Euler 乘积的绝对收敛只处理 Re s > 1。闭半平面非消失定理把结论推到边界。把这条信息用于一个任意零点。",
+      "example": "∀ s : Complex, riemannZeta s = 0 → Complex.re s < 1",
+      "outro": "每个零点离边界都有正距离。要在有限高度内对所有点选同一个距离，还要用到有限性。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "假设 Re s ≥ 1 且 ζ(s)=0",
+            "description": "有限高度的无零点区域"
+          }
+        ],
+        "links": [],
+        "caption": "在 s=1 处还需记住解析函数有极点。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∀ s : Complex, riemannZeta s = 0 → Complex.re s < 1",
+          "term": "q_s8_9_margin_1_0_0",
+          "role": "constant",
+          "label": "上一任务的严格不等式",
+          "id": "s0"
+        },
+        {
+          "type": "∀ t : Real, (∀ s : Complex, riemannZeta s = 0 → Complex.re s < 1) → ∃ a : Real, a < 1 ∧ Q.locationBound t a",
+          "term": "Q.windowMax",
+          "role": "constant",
+          "label": "在有限窗口中取上界",
+          "id": "s1"
+        },
+        {
+          "type": "∀ a : Real, ∀ t : Real, Q.locationBound t a → Q.rightCount a t = 0",
+          "term": "Q.emptyEdge",
+          "role": "constant",
+          "label": "严格越过上界的部分为空",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ t : Real, ∃ a : Real, a < 1 ∧ Q.rightCount a t = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "unpack",
+          "app",
+          "witness",
+          "pair",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "witness"
+          },
+          {
+            "id": "p7",
+            "kind": "pair"
+          },
+          {
+            "id": "p8",
+            "kind": "left"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p3.0": "s1",
+          "p3.1": "l0",
+          "p2.0": "p3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p6.0": "l4",
+          "p8.0": "l5",
+          "p7.0": "p8",
+          "p11.0": "s2",
+          "p11.1": "l4",
+          "p10.0": "p11",
+          "p10.1": "l0",
+          "p9.0": "p10",
+          "p12.0": "l5",
+          "p9.1": "p12",
+          "p7.1": "p9",
+          "p6.1": "p7",
+          "p5.0": "p6",
+          "p4.0": "p5",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 13,
+        "pos": {}
+      },
+      "objective": "对任意给定高度 t，找出一条 a < 1 的边界，使右侧窗口 D(a,t) 为空。",
+      "hints": [
+        "先固定 t，边界 a 才能依赖它。",
+        "取出上界 a，保留严格不等式，另一半证据用来排空窗口。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "riemannZeta": "ζ($1)",
+          "Q.locationBound": "窗口内实部 ≤ $2（高 $1）",
+          "Q.rightCount": "D($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "有限高度的无零点区域",
+      "intro": "截到高度 t，窗口内只有有限多个零点位置。若窗口非空，可以挑出最靠右的那个。若为空，取 a=0 即可。",
+      "example": "∀ t : Real, ∃ a : Real, a < 1 ∧ Q.rightCount a t = 0",
+      "outro": "这里证明了对每个 t 都有一个 a(t)。若交换量词，就变成对所有高度都有效的固定边界，已有证明不支持这个交换。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "∀ t, ∃ a < 1    D(a,t)=0",
+            "description": "有限高度的无零点区域"
+          }
+        ],
+        "links": [],
+        "caption": "随高度移动的边界可以逼近 1。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s8-9-window"
+  ],
+  "teaches": []
+}

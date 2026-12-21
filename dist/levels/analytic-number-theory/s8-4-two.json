@@ -1,0 +1,143 @@
+{
+  "version": 2,
+  "id": "s8-4-two",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "黎曼 ζ 函数"
+  },
+  "title": "三个式子，同一个数",
+  "encyclopedia": {
+    "title": "ζ(2)、Euler 乘积与巴塞尔问题",
+    "formula": "HasProd (Q.geometricFactors 2) Q.piSquaredSix",
+    "definition": "前面把一条傅里叶级数在整数处取值，算出了平方倒数和。现在还要把按素数求积的式子，接到那条实数级数上。 傅里叶分析算出了值，素因子分解给出了乘积。两条路线在 ζ(2) 处相遇。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "1 < Complex.re 2 → HasProd (Q.geometricFactors 2) (riemannZeta 2)",
+          "term": "q_s8_3_euler_1_0_0 2",
+          "role": "constant",
+          "label": "乘积公式在 2 处",
+          "id": "s0"
+        },
+        {
+          "type": "1 < Complex.re 2",
+          "term": "by norm_num",
+          "role": "constant",
+          "label": "2 在收敛域内",
+          "id": "s1"
+        },
+        {
+          "type": "HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6)",
+          "term": "q_s7_2_basel_2_0_0",
+          "role": "constant",
+          "label": "傅里叶级数的计算",
+          "id": "s2"
+        },
+        {
+          "type": "HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6) → riemannZeta 2 = Q.piSquaredSix",
+          "term": "Q.baselZeta",
+          "role": "constant",
+          "label": "把实级数嵌入复数",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "HasProd (Q.geometricFactors 2) Q.piSquaredSix"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p1.1": "s2",
+          "p0.0": "p1",
+          "p2.0": "s0",
+          "p2.1": "s1",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明所有素数上的因子 (1−p⁻²)⁻¹ 的乘积为 π²/6。",
+      "hints": [
+        "乘积先等于 ζ(2)。",
+        "平方倒数和原来是实数，移到复数里才能替换 ζ(2)。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Real.pi": "π",
+          "riemannZeta": "ζ($1)",
+          "HasProd": "无穷乘积($1) = $2",
+          "Q.geometricFactors": "Euler 因子($1)",
+          "Q.piSquaredSix": "π²/6",
+          "Q.reciprocalSquares": "平方倒数列",
+          "HasSum": "级数和($1) = $2"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "ζ(2)、Euler 乘积与巴塞尔问题",
+      "intro": "前面把一条傅里叶级数在整数处取值，算出了平方倒数和。现在还要把按素数求积的式子，接到那条实数级数上。",
+      "example": "HasProd (Q.geometricFactors 2) Q.piSquaredSix",
+      "outro": "傅里叶分析算出了值，素因子分解给出了乘积。两条路线在 ζ(2) 处相遇。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "∏ₚ (1−p⁻²)⁻¹ = ζ(2) = ∑ₙ 1/n²",
+            "description": "ζ(2)、Euler 乘积与巴塞尔问题"
+          }
+        ],
+        "links": [],
+        "caption": "同一个复数连接两种不同的索引。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-4-pole",
+    "s7-2-basel"
+  ],
+  "teaches": [],
+  "optional": true
+}

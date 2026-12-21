@@ -1,0 +1,144 @@
+{
+  "version": 2,
+  "id": "s8-4-pole",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "黎曼 ζ 函数"
+  },
+  "title": "乘回消失的因子",
+  "encyclopedia": {
+    "title": "简单极点与留数",
+    "formula": "∀ a : Complex, Q.zetaLimit a → False",
+    "definition": "在 1 附近，(s−1)ζ(s) 趋于 1。假如 ζ 本身趋于某个有限复数，前面的因子会把乘积带向哪里？ ζ 在 1 处有简单极点，留数为 1。即便形式系统为函数在 1 处指定了一个值，也不能用这个值代替附近的极限。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∀ a : Complex, Q.zetaLimit a → Q.poleLimit 0",
+          "term": "Q.finitePole",
+          "role": "constant",
+          "label": "有限极限相乘",
+          "id": "s0"
+        },
+        {
+          "type": "Q.poleLimit 1",
+          "term": "riemannZeta_residue_one",
+          "role": "constant",
+          "label": "留数为 1",
+          "id": "s1"
+        },
+        {
+          "type": "Q.poleLimit 0 → Q.poleLimit 1 → False",
+          "term": "Q.poleClash",
+          "role": "constant",
+          "label": "极限唯一",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ a : Complex, Q.zetaLimit a → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s2",
+          "p5.0": "s0",
+          "p5.1": "l0",
+          "p4.0": "p5",
+          "p4.1": "l1",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "证明在 s 趋于 1 时，ζ(s) 不可能有任何有限极限。",
+      "hints": [
+        "先任取一个可能的有限极限，再假设它存在。",
+        "同一个乘积在同一个去心邻域得到了两个不同极限。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.zetaLimit": "ζ 在 1 处趋于 $1",
+          "Q.poleLimit": "(s−1)ζ(s) 在 1 处趋于 $1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "简单极点与留数",
+      "intro": "在 1 附近，(s−1)ζ(s) 趋于 1。假如 ζ 本身趋于某个有限复数，前面的因子会把乘积带向哪里？",
+      "example": "∀ a : Complex, Q.zetaLimit a → False",
+      "outro": "ζ 在 1 处有简单极点，留数为 1。即便形式系统为函数在 1 处指定了一个值，也不能用这个值代替附近的极限。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "s−1 → 0    (s−1)ζ(s) → 1",
+            "description": "简单极点与留数"
+          }
+        ],
+        "links": [],
+        "caption": "极点信息来自附近的行为。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s8-4-continue"
+  ],
+  "teaches": []
+}
