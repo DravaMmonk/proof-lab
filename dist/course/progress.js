@@ -1,4 +1,5 @@
 import {validate,assess} from '../core/proof.js'
+import {restoreJointGoals} from './merged-boards.js'
 
 // Keep the original key for boards, notebook entries and completed tasks.
 export const taskKey=(level,task)=>task.config?.formerLevel??(task.taskId==='1'?level.id:level.id+'@'+task.taskId)
@@ -6,6 +7,9 @@ export const taskKey=(level,task)=>task.config?.formerLevel??(task.taskId==='1'?
 export function restoreLevelIds(state,lessons){
   state.taskDone??=[...state.done]
   state.taskAt??={}
+  restoreJointGoals(state,lessons)
+  if(state.at==='09-chain')state.at='09-final'
+  if(state.at==='s2-1-recur')state.at='s2-1-all'
   const done=new Set(state.done)
   for(const level of lessons)for(const task of level.tasks){
     const previous=task.config.formerLevel
@@ -20,9 +24,11 @@ export function restoreLevelIds(state,lessons){
   }
   // Old routes can have evidence of a later milestone but no entry for its new prerequisite.
   const known=new Set([...done,...state.taskDone])
+  if(!state.developer&&state.at)known.add(state.at)
   const waived=new Set()
   for(const [later,earlier] of [
     ['07-bool','07-fare'],['07-select','07-fare'],['08-dne','08-conflict'],['08-dne','08-branch'],
+    ['08-em','08-conflict'],['08-em','08-branch'],
     ['08-refute','08-em'],['01-02','01-letters'],['05-subst','05-refl'],
     ['s2-6-strong','s2-6-list'],['s2-3-order','s2-3-move']
   ])if(known.has(later)&&!done.has(earlier))waived.add(earlier)
@@ -60,7 +66,7 @@ export function resumeTasks(state,lessons){
   state.retained=[...retained]
   // Earlier completions still satisfy prerequisites without credit for the new tasks.
   const previousPasses=[
-    ['01-03'],['01-04','02-04'],['02-05'],['07-option'],
+    ['01-03'],['01-04','02-04'],['02-nested','02-fixed-id'],['02-05'],['07-option'],
     ['08-em','08-refute'],['07-fare','07-bool']
   ]
   for(const [level,...rest] of previousPasses){
@@ -86,7 +92,12 @@ export function recordTask(state,level,index,task,board,personalName){
 export const hasGrant=(state,level)=>state.developer&&(state.open||state.grants.includes(level.id))
 export function canEnter(state,lessons,i){
   const l=lessons[i]
-  return !!l&&(hasGrant(state,l)||l.ancestors.every(j=>state.done.includes(j)||state.waived?.includes(lessons[j].id)))
+  if(!l)return false
+  if(hasGrant(state,l))return true
+  // Only these optional detours originally preceded the second task of their prerequisite.
+  const early=l.id==='06-embed'?'06-inj':l.id==='s2-2-mulEq'?'s2-2-product':null
+  return l.ancestors.every(j=>state.done.includes(j)||state.waived?.includes(lessons[j].id)||
+    lessons[j].id===early&&state.retained?.includes(early)&&state.taskDone.includes(early))
 }
 export function nextMain(state,lessons,after=-1){
   const ready=(l,i)=>!l.optional&&!state.done.includes(i)&&canEnter(state,lessons,i)

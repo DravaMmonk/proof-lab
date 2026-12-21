@@ -20,7 +20,7 @@
       "taskKind": "proof",
       "taskId": "1",
       "intro": "一项检查同时证明了 P 和 Q。另一条规则却要求分别收到 P 和 Q。怎样把整份检查结果交给它？",
-      "objective": "证明两项条件所对应的结论。",
+      "objective": "把 P ∧ Q 的证明交给需要两个条件的规则，推出 R。",
       "example": "引入规定如何构造，消去规定如何使用。",
       "context": "(P Q R : Prop)",
       "inputs": [

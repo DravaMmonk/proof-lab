@@ -140,9 +140,27 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
         "pos": {}
       },
       "referenceAnswer": {
@@ -239,7 +257,7 @@
       },
       "objective": "找到与边界 a 无关的正数 c，使所有非负高度 t 都满足 D(a,t) ≤ c S(t)。",
       "hints": [
-        "先打开 Jensen 估计的存在证明。",
+        "先用 c 构造存在证明的见证。取出它为正的证据，再引入 a 和 t。",
         "同一个 c 先作为见证交出，再证明它对任意 a、t 都有效。"
       ],
       "presentation": {
@@ -254,7 +272,7 @@
       },
       "taskKind": "proof",
       "introHeading": "零点计数与密度估计",
-      "intro": "Jensen 公式给出总数上界，其中 S(t)=(t+1)(log(t+1)+1)。请把这份上界里的同一个常数同时交给每个 a 和 t。",
+      "intro": "Jensen 公式给出总数上界，其中 S(t)=(t+1)(log(t+1)+1)。已取出估计里的 c。能把它用在所有窗口上吗？",
       "example": "∃ c : Real, 0 < c ∧ (∀ a : Real, ∀ t : Real, 0 ≤ t → Q.rightCount a t ≤ c * Q.countScale t)",
       "outro": "因为 c 在 a 和 t 之前选出，这对所有窗口都是统一估计。上界没有提供 N(t) 的精确主项。",
       "introFigure": {

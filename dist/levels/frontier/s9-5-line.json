@@ -1,0 +1,336 @@
+{
+  "version": 2,
+  "id": "s9-5-line",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "黎曼猜想的形式化证明"
+  },
+  "title": "把两侧合成一条线",
+  "encyclopedia": {
+    "title": "黎曼猜想的最终证明项",
+    "formula": "∀ s : Complex, Q.zero s → Complex.re s = 1 / 2",
+    "definition": "黎曼猜想断言 ζ 的所有非平凡零点实部都等于 ½。这里用公开证明的单侧估计和判据推出右界，再由函数方程得到左界。两边合成的等式对任意非平凡零点成立。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "Q.zero s",
+          "term": "hz",
+          "role": "given",
+          "label": "给定非平凡零点",
+          "id": "s0"
+        },
+        {
+          "type": "Q.zero s → riemannZeta s = 0",
+          "term": "fun h => h.1",
+          "role": "constant",
+          "label": "取出零点条件",
+          "id": "s1"
+        },
+        {
+          "type": "Q.zero s → Q.notTrivial s",
+          "term": "fun h => h.2.1",
+          "role": "constant",
+          "label": "排除平凡零点",
+          "id": "s2"
+        },
+        {
+          "type": "riemannZeta s = 0 → Q.notTrivial s → riemannZeta (1 - s) = 0",
+          "term": "TauCeti.riemannZeta_one_sub_eq_zero",
+          "role": "constant",
+          "label": "函数方程的零点反射",
+          "id": "s3"
+        },
+        {
+          "type": "∀ z : Complex, riemannZeta z = 0 → Complex.re z ≤ 1 / 2",
+          "term": "q_s9_5_transfer_2_0_0",
+          "role": "constant",
+          "label": "所有零点的右界",
+          "id": "s4"
+        },
+        {
+          "term": "1 - s",
+          "type": "Complex",
+          "role": "constant",
+          "label": "反射点",
+          "id": "s5"
+        },
+        {
+          "type": "Complex.re (1 - s) ≤ 1 / 2 → 1 / 2 ≤ Complex.re s",
+          "term": "Q.mirrorLe s",
+          "role": "constant",
+          "label": "把反射点的右界移项",
+          "id": "s6"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "1 / 2 ≤ Complex.re s"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s6",
+          "p2.0": "s4",
+          "p2.1": "s5",
+          "p1.0": "p2",
+          "p4.0": "s3",
+          "p5.0": "s1",
+          "p5.1": "s0",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p6.0": "s2",
+          "p6.1": "s0",
+          "p3.1": "p6",
+          "p1.1": "p3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "对任意非平凡零点 s，把右界用在反射点上，得到 ½≤Re s。",
+      "hints": [
+        "从同一个假设取出零点条件和排除负偶数的证明，交给函数方程。",
+        "把右界定理用在 1−s 及其零点证明上。最后用 Re(1−s)=1−Re(s) 移项。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "riemannZeta": "ζ($1)",
+          "Q.notTrivial": "$1 不是负偶数",
+          "Q.zero": "非平凡零点($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "把右界转成左界",
+      "intro": "前面只知道零点在宽度为 1 的带中，现在右界已经压到 ½。请重新使用函数方程。非平凡性包含 ζ(s)=0、s 不是负偶数和 s≠1。哪两条能送进反射公式？",
+      "example": "1 / 2 ≤ Complex.re s",
+      "outro": "这就补上了左界。若 s 是负偶数，它的反射点实部会大于 1，反射步骤需要的条件恰好缺失。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "Re(1−s) ≤ ½    ⇒    ½ ≤ Re(s)",
+            "description": "把右界转成左界"
+          }
+        ],
+        "links": [],
+        "caption": "这里要用在另一个点上的，是你上一关完成的定理。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "(∀ s : Complex, Q.zero s → Complex.re s = 1 / 2) → RiemannHypothesis",
+          "term": "Q.assemble",
+          "role": "constant",
+          "label": "按定义封装全称证明",
+          "id": "s0"
+        },
+        {
+          "type": "∀ s : Complex, Q.zero s → riemannZeta s = 0",
+          "term": "fun _ h => h.1",
+          "role": "constant",
+          "label": "取出零点条件",
+          "id": "s1"
+        },
+        {
+          "type": "∀ s : Complex, riemannZeta s = 0 → Complex.re s ≤ 1 / 2",
+          "term": "q_s9_5_transfer_2_0_0",
+          "role": "constant",
+          "label": "右界",
+          "id": "s2"
+        },
+        {
+          "type": "∀ s : Complex, Q.zero s → 1 / 2 ≤ Complex.re s",
+          "term": "q_s9_5_line_1_0_0",
+          "role": "constant",
+          "label": "左界",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "RiemannHypothesis"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind",
+          "leAnti"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "leAnti"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p5.0": "s2",
+          "p5.1": "l1",
+          "p4.0": "p5",
+          "p7.0": "s1",
+          "p7.1": "l1",
+          "p6.0": "p7",
+          "p6.1": "l2",
+          "p4.1": "p6",
+          "p3.0": "p4",
+          "p9.0": "s3",
+          "p9.1": "l1",
+          "p8.0": "p9",
+          "p8.1": "l2",
+          "p3.1": "p8",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "不额外假设任何结论，构造黎曼猜想的证明项。",
+      "hints": [
+        "先把封装规则接到目标。它需要一个函数，输入任意复数 s，再输入 s 的非平凡零点证明。",
+        "用小于等于的反对称性合并两边。右界取出 ζ(s)=0 后才能用，左界可以直接接收整份证据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "riemannZeta": "ζ($1)",
+          "RiemannHypothesis": "黎曼猜想",
+          "Q.zero": "非平凡零点($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "一个项，覆盖所有非平凡零点",
+      "intro": "目标要求对每个非平凡零点都能给出实部等于 ½ 的证明。先任取 s，再临时接收它是非平凡零点的证据。右界只需要零点条件，左界需要完整证据。把两个方向合成等式，再收起这两层假设。",
+      "example": "RiemannHypothesis",
+      "outro": "最初你把一份证明接到一个命题上。现在交出的项包含一个能处理任意非平凡零点的函数。你拼出了从公开单侧估计和无零点判据到黎曼猜想的推导。参考核验列出了这两条定理的出处和用到的前序步骤。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "∀s，非平凡零点(s) → Re(s) = ½",
+            "description": "一个项，覆盖所有非平凡零点"
+          }
+        ],
+        "links": [],
+        "caption": "这次没有给定零点，也没有把黎曼猜想作为前提。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-5-transfer"
+  ],
+  "teaches": [],
+  "proofWorkspace": "frontier"
+}

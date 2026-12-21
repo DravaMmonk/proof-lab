@@ -108,6 +108,31 @@ theorem weightedEq (c w : ℂ) (r : ℝ) (f g : ℂ → ℂ) (hw : Inside c w r)
 noncomputable def taylorTerms (f : ℂ → ℂ) (c z : ℂ) (n : Nat) :=
   (n.factorial : ℂ)⁻¹ • (z - c) ^ n • iteratedDeriv n f c
 def SameNear (f g : ℂ → ℂ) (c : ℂ) := f =ᶠ[𝓝 c] g
+
+-- Removing the imaginary axis leaves two regions on which the constants can differ.
+def islands : Set ℂ := {z | z.re ≠ 0}
+def flat (_ : ℂ) : ℂ := 0
+noncomputable def jump (z : ℂ) : ℂ := if z.re < 0 then 0 else 1
+
+theorem jumpLeft {z : ℂ} (h : z.re < 0) : SameNear flat jump z := by
+  filter_upwards [(isOpen_lt continuous_re continuous_const).mem_nhds h] with w hw
+  exact (if_pos (show w.re < 0 from hw)).symm
+
+theorem analyticPair : AnalyticOnNhd ℂ flat islands ∧ AnalyticOnNhd ℂ jump islands := by
+  refine ⟨fun _ _ => analyticAt_const, ?_⟩
+  intro z hz
+  rcases lt_or_gt_of_ne (show z.re ≠ 0 from hz) with h | h
+  · exact analyticAt_const.congr (jumpLeft h)
+  · apply (analyticAt_const (v := (1 : ℂ))).congr
+    filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds h] with w hw
+    exact (if_neg (not_lt.mpr (show 0 < w.re from hw).le)).symm
+
+theorem agreeLeft : minusOne ∈ islands ∧ SameNear flat jump minusOne :=
+  ⟨by simp [islands, minusOne], jumpLeft (by simp [minusOne])⟩
+
+theorem differRight : (1 : ℂ) ∈ islands ∧ flat 1 ≠ jump 1 := by
+  simp [islands, flat, jump]
+
 def Peak (f : ℂ → ℂ) (s : Set ℂ) (c : ℂ) := IsMaxOn (norm ∘ f) s c
 def BoundedImage (f : ℂ → ℂ) := Bornology.IsBounded (Set.range f)
 def VanishesFar (f : ℂ → ℂ) := Tendsto f (cocompact ℂ) (𝓝 0)

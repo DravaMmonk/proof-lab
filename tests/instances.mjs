@@ -82,3 +82,25 @@ const gap=structuredClone(hardy.config.referenceAnswer)
 const power=gap.nodes.find(n=>n.kind==='probe')
 gap.links[power.id+'.0']='s0'
 assert.equal(assess(gap,hardy.cases[0]).pass,false)
+
+// Zero is outside both open components. It cannot witness disagreement there.
+const islands=lessons.find(l=>l.id==='s6-5-identity').tasks[0]
+const outside=structuredClone(islands.config.referenceAnswer)
+outside.links['p3.0']='s1'
+const missing=assess(outside,islands.cases[0])
+assert(!missing.pass)
+assert.match(missing.first.msg,/0 ∉ Q.islands/)
+
+// The estimate away from zero heights does not by itself cover all heights.
+const zeroCount=lessons.find(l=>l.id==='s8-9-rvm').tasks[2]
+const partial=assess(puzzle([],{'t0.0':'s0'}),zeroCount.cases[0])
+assert(!partial.pass)
+assert.match(partial.first.msg,/Q.goodHeight/)
+
+// Replacing the other occurrence gives a true equality with the wrong orientation.
+const weight=lessons.find(l=>l.id==='s9-5-weight').tasks[1]
+const reversed=structuredClone(weight.config.referenceAnswer)
+reversed.nodes.find(n=>n.kind==='subst').positions=[0]
+const mismatch=assess(reversed,weight.cases[0])
+assert(!mismatch.pass)
+assert.match(mismatch.first.msg,/1 \/ x - 1 \/ Q.realIndex n/)

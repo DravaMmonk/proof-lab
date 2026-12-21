@@ -141,7 +141,7 @@
       },
       "taskKind": "proof",
       "introHeading": "von Mangoldt 显式公式的极限步骤",
-      "intro": "取非整数 x > 1。沿高度 ±yₙ、左右边界 −2n−1 与 2 的矩形，积分 (−ζ′/ζ)(s)xˢ/s 并除以 2πi。Vₙ 是右边，Eₙ 合计其余三边，本题给出这两部分的极限。",
+      "intro": "取消平滑后，ψ 在素数幂处跳变。取非整数 x > 1。沿高度 ±yₙ、左右边界 −2n−1 与 2 的矩形，积分 (−ζ′/ζ)(s)xˢ/s 并除以 2πi。Vₙ 是右边，Eₙ 合计其余三边。本题给出右边的 Perron 反演和其余三边的衰减估计。",
       "example": "Q.seqLimit (Q.contourCut x y) (Q.psiValue x)",
       "outro": "这里使用了给定的反演和衰减估计。只有在满足这些前提的高度序列上，才能把整个轮廓积分与 ψ 联系起来。",
       "introFigure": {
@@ -310,7 +310,7 @@
     }
   ],
   "requires": [
-    "s8-8-zeros"
+    "s8-8-riesz"
   ],
   "teaches": []
 }

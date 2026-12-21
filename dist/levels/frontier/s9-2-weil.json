@@ -199,9 +199,54 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p12.0": "s0",
+          "p11.0": "p12",
+          "p11.1": "l1",
+          "p10.0": "p11",
+          "p10.1": "l2",
+          "p9.0": "p10",
+          "p9.1": "l3",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 13,
         "pos": {}
       },
       "referenceAnswer": {
@@ -325,7 +370,7 @@
       },
       "taskKind": "proof",
       "introHeading": "替换等价判据",
-      "intro": "正方向先取出每个 λ(n) 的符号，再乘以 2。逆方向可以直接复用上一项的整个函数。",
+      "intro": "在正方向中，已从 Li 判别准则得到任意正整数 n 对应的 λ(n) 非负。请把它转成 W(n) 非负。再反过来，从一整族 W 的非负证明推出黎曼猜想。",
       "example": "(RiemannHypothesis → (∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n)) ∧ ((∀ n : Nat, 0 < n → 0 ≤ Q.weilValue n) → RiemannHypothesis)",
       "outro": "这族特定的测试函数已经足够。我们没有声称任意一个配对、任意一个测试函数都可以替换这整族条件。",
       "introFigure": {

@@ -1,0 +1,283 @@
+{
+  "version": 2,
+  "id": "s9-5-weight",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "黎曼猜想的形式化证明"
+  },
+  "title": "什么会从和里消失",
+  "encyclopedia": {
+    "title": "加权素数和的两种消去",
+    "formula": "Q.weight d n * (1 / Q.realIndex n - 1 / x)",
+    "definition": "w(n) 在 n≡1 (mod 18480) 时取 Λ(n)，其余取零。λ(d,n)=w(n)(1−χ(d,n))。R(d,x) 是把 λ(d,n)(1/n−1/x) 在 1≤n≤x 上求和，再减去 log(x)/φ(18480) 和使余项趋零的常数。"
+  },
+  "tasks": [
+    {
+      "context": "(d : Nat.Primes) (n : Nat)",
+      "inputs": [
+        {
+          "type": "Q.weight d n = Q.baseWeight n * ((1 : Real) - Q.character d n)",
+          "term": "Q.expandWeight d n",
+          "role": "constant",
+          "label": "展开权重",
+          "id": "s0"
+        },
+        {
+          "type": "(1 : Real) - 1 = 0",
+          "term": "sub_self (1:ℝ)",
+          "role": "constant",
+          "label": "同数相减",
+          "id": "s1"
+        },
+        {
+          "type": "Q.baseWeight n * 0 = 0",
+          "term": "mul_zero _",
+          "role": "constant",
+          "label": "乘零",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.character d n = 1 → Q.weight d n = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "trans",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p2.0": "s1",
+          "p3.0": "l0",
+          "p3.1": "s0",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p1.1": "s2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "若二次特征 χ(d,n) 取值 1，证明这一项的权重是零。",
+      "hints": [
+        "用临时接收的等式替换 χ(d,n)。",
+        "把 1−1 换成零，最后用等式传递接上乘零的结果。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Nat.Primes": "素数",
+          "Q.weight": "λ($1,$2)",
+          "Q.character": "χ($1,$2)",
+          "Q.baseWeight": "w($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "用特征筛选权重",
+      "intro": "模数仍是 18480。先把 n 不与 1 同余的 von Mangoldt 权重置零，得到 w(n)。再用关于素数 d 的二次特征 χ(d,n) 调节它。即使 w(n) 很大，乘上的因子也可能使整项消失。",
+      "example": "Q.character d n = 1 → Q.weight d n = 0",
+      "outro": "χ=1 的项会消失。若 χ=−1，因子就变成 2，原权重会加倍。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "λ(d,n) = w(n)·(1−χ(d,n))",
+            "description": "用特征筛选权重"
+          }
+        ],
+        "links": [],
+        "caption": "χ(d,n) 是勒让德符号 (n/d)。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(d : Nat.Primes) (n : Nat) (x : Real)",
+      "inputs": [
+        {
+          "type": "Q.character d n = 1 → Q.weight d n = 0",
+          "term": "q_s9_5_weight_1_0_0 d n",
+          "role": "constant",
+          "label": "上一题的结论",
+          "id": "s0"
+        },
+        {
+          "type": "1 / Q.realIndex n - 1 / Q.realIndex n = 0",
+          "term": "sub_self _",
+          "role": "constant",
+          "label": "上限处的差",
+          "id": "s1"
+        },
+        {
+          "type": "Q.weight d n = 0 → Q.weight d n * (1 / Q.realIndex n - 1 / x) = 0",
+          "term": "fun h => mul_eq_zero_of_left h _",
+          "role": "constant",
+          "label": "左因子为零",
+          "id": "s2"
+        },
+        {
+          "type": "1 / Q.realIndex n - 1 / x = 0 → Q.weight d n * (1 / Q.realIndex n - 1 / x) = 0",
+          "term": "fun h => mul_eq_zero_of_right _ h",
+          "role": "constant",
+          "label": "右因子为零",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(Q.character d n = 1 ∨ x = Q.realIndex n) → Q.weight d n * (1 / Q.realIndex n - 1 / x) = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "either",
+          "bind",
+          "app",
+          "subst",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "either"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "subst",
+            "positions": [
+              1
+            ]
+          },
+          {
+            "id": "p7",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p3.0": "s0",
+          "p3.1": "l1",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "p5.0": "s3",
+          "p7.0": "l4",
+          "p6.0": "p7",
+          "p6.1": "s1",
+          "p5.1": "p6",
+          "p4.0": "p5",
+          "p0.1": "p4",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "若特征等于 1，或 n 恰好在求和上限，证明平滑和中的这一项为零。",
+      "hints": [
+        "分类讨论本身就是从析取到目标的函数。给它准备两个分支。",
+        "左支用上一题。右支把上限等式反向，将同数相减中第二处实数 n 换成 x。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Nat.Primes": "素数",
+          "Q.weight": "λ($1,$2)",
+          "Q.character": "χ($1,$2)",
+          "Q.realIndex": "实数($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "把求和的边缘压到零",
+      "intro": "余项 R(d,x) 要用到对 1≤n≤x 的求和。每项又乘了 1/n−1/x。现在遇到析取条件，两个分支各能消掉哪个因子？",
+      "example": "(Q.character d n = 1 ∨ x = Q.realIndex n) → Q.weight d n * (1 / Q.realIndex n - 1 / x) = 0",
+      "outro": "二次特征筛选一部分素数幂，因子 1/n−1/x 使刚到上限的项从零开始贡献。把这个和减去 log(x)/φ(18480) 和一个固定常数，就得到接下来估计的 R(d,x)。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "either",
+            "label": "∑ λ(d,n)·(1/n−1/x)",
+            "description": "把求和的边缘压到零"
+          }
+        ],
+        "links": [],
+        "caption": "x 经过整数 n 时，这一项从零开始。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-5-residue"
+  ],
+  "teaches": [],
+  "proofWorkspace": "frontier"
+}

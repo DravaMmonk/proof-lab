@@ -3,7 +3,7 @@ import {taskStatus,actions,targets,applyProgress,aboutGesture} from '../course/p
 import {icon} from '../assets/art.js'
 import {soundSettings,audible} from '../assets/sound.js'
 import {all,esc,btn,textBtn} from './dom.js'
-import {lessons,chapters,number,archive,profileId,data,locate,session,persist,save,unlocked,nextOpen,activatePlayer,playerProgress} from '../course/session.js'
+import {lessons,number,archive,profileId,data,locate,session,persist,save,unlocked,nextOpen,activatePlayer,playerProgress} from '../course/session.js'
 import {levelTitle,circle,art,showMap} from './map.js'
 import {render,go} from '../board/board.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
@@ -26,40 +26,6 @@ function exportConfig(){
     '<p class="sub">证明图 JSON 包含当前接线在所有案例中的推断结果，保留未完成的输入。仅供开发检查，不包含个人档案。</p>'+
     '<pre class="config-preview" tabindex="0">'+esc(src)+'</pre>'+
     actionBar(textBtn('copy','复制 JSON','copy','btn dev-control'),textBtn('get-config','下载 '+filename,'save','btn dev-control')),'reading')
-}
-async function showVerification(){
-  if(!data.developer)return
-  const d=dialog('Lean 离线核验','正在读取本版报告…','reading')
-  const section=d.querySelector('section')
-  try{
-    const response=await fetch('./generated/verification.json',{cache:'no-store'})
-    if(!response.ok)throw Error()
-    const r=await response.json()
-    if(!d.open||!data.developer)return
-    const expected=lessons.flatMap(l=>l.tasks.flatMap(t=>t.cases.map((_,i)=>[l.id,t.taskId,i+1])))
-    if(r.rows.length!==expected.length||r.rows.some((row,i)=>[row.level,row.task,row.case].some((v,j)=>v!==expected[i][j])))throw Error()
-    const detail=l=>r.rows.filter(row=>row.level===l.id).map(row=>{
-      const deps=[...new Set(row.checks.flatMap(n=>r.axioms[n]))]
-      const n=l.tasks.findIndex(t=>t.taskId===row.task)+1
-      const task=l.tasks[n-1]
-      if(row.scope!==task.config.scope)throw Error()
-      const note=task.scope?task.scope.label+'已通过 Lean 核验。'+task.scope.note:
-        row.kind==='subgoals'?'已核对局部假设与剩余目标，由后续任务补全。':'参考答案已通过 Lean 核验。'
-      const assumptions=row.assumptions?.map(v=>v.term+' : '+v.type).join('\n')
-      return '<details class="origin"><summary>'+esc(l.number+' '+l.name)+' · 任务 '+n+' · 案例 '+row.case+'</summary><p>'+
-        note+'</p>'+(assumptions?'<p>给定前提</p><pre>'+esc(assumptions)+'</pre>':'')+
-        '<p>公理依赖　'+esc(deps.join('、')||'无')+'</p><pre>'+esc(row.checks.join('\n'))+'</pre></details>'
-    }).join('')
-    const blocks=chapters.map(c=>{
-      const levels=lessons.slice(c.start,c.start+c.count)
-      return '<details class="origin"><summary>'+esc(c.series.title+' · '+c.title)+'　'+c.count+' 关</summary>'+levels.map(detail).join('')+'</details>'
-    }).join('')
-    section.innerHTML='<h3>'+r.levels+' 关 · '+r.tasks+' 个任务 · '+r.cases+' 个案例</h3><p>'+esc(r.version.split(',')[0].replace(' (version',''))+
-      ' 已离线检查 '+(r.cases-r.subgoals)+' 个完整案例和 '+r.subgoals+' 个子目标练习。玩家接线仍由游戏本地判定。</p>'+
-      actionBar('<a class="btn dev-control" href="./generated/References.lean" download>Lean 源码</a>','<a class="btn dev-control" href="./generated/verification.json" download>核验报告</a>')+
-      '<h3>本关参考答案</h3>'+detail(lessons[session.at])+'<h3>全部章节</h3>'+blocks+
-      '<p class="sub">核验范围包括所有标有“可检验”的实例。在按项目说明准备好 Mathlib、PNT+ 和零点理论依赖后，可单独检查源码。</p><pre>lake env lean References.lean</pre><p class="sub">源码 SHA-256</p><pre>'+esc(r.sourceSHA256)+'</pre>'
-  }catch{section.textContent='未能获取与当前课程匹配的核验报告，请刷新后重试。'}
 }
 async function showCurriculum(){
   if(!data.developer)return
@@ -214,4 +180,4 @@ function settings(){
     '<div class="settings-links">'+textBtn('profiles','游玩档案','file')+textBtn('about','关于证明完毕','info')+'</div><div class="developer-tools">'+developerLinks()+'</div>'+logButton()+'<p class="sub">当前档案 · '+esc(archive.profiles.find(p=>p.id===profileId).name)+'，自动保存在此浏览器。</p>')
 }
 
-export {exportConfig,showVerification,showCurriculum,syncDeveloper,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings}
+export {exportConfig,showCurriculum,syncDeveloper,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings}

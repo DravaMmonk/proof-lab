@@ -6,14 +6,15 @@
 [data-theme=night] .kit-board{background-image:radial-gradient(circle,#283134 1.1px,transparent 1.4px)}
 .kit-board:active{cursor:grabbing}
 .board-layer,.board-wires{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0;overflow:visible}
-/* Highlighted sockets sit above wires and below the dragged card. */
+/* Keep all formulas above wires, even when a dragged card blocks the route. */
+#pieces .node{z-index:2}
 #ports{position:absolute;inset:0;pointer-events:none}
 #ports .port{z-index:5;pointer-events:auto}
 #ports .port:not(:where(.unmatched)):is(:hover,:focus-visible,.lit,.armed,.possible,.term-lit){z-index:9}
 #pieces .node.moving{z-index:10;cursor:grabbing}
 #ports .port.moving{z-index:11}
 .kit-board .port-anchor{visibility:hidden;pointer-events:none}
-.board-wires{z-index:8;width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.board-wires{z-index:1;width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .halo{stroke:var(--play-canvas);stroke-width:10}
 .lead{stroke:currentColor;stroke-width:4}
 .lit .lead{stroke-width:5.5}

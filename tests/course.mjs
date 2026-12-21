@@ -5,7 +5,7 @@ import {findEntries,componentLabels,inventory,playableTask,compile} from '../dis
 import {validate,infer,assess} from '../dist/core/proof.js'
 import {parts} from '../dist/core/components.js'
 import {partArt,picture} from '../dist/assets/art.js'
-import {pages as planPages,series as syllabus,directory} from '../dist/developer/curriculum.js'
+import {pages as planPages,series as syllabus,directory,stages} from '../dist/developer/curriculum.js'
 import {guideKeys,projection,reviewCount,syncReview} from '../dist/developer/design-guide.js'
 
 for(const [width,height,layout,short] of [
@@ -21,7 +21,7 @@ assert.equal(new Set(icons).size,icons.length)
 
 const kinds=id=>lessons.find(l=>l.id===id).tasks.map(t=>t.taskKind)
 assert.deepEqual(kinds('01-04'),['construction','proof','proof'])
-assert.deepEqual(kinds('02-nested'),['proof','definition'])
+assert.deepEqual(kinds('02-nested'),['proof','proof','definition'])
 assert.deepEqual(kinds('02-03'),['definition','construction'])
 assert.deepEqual(kinds('09-quot'),['proof','proof','definition'])
 assert.deepEqual(kinds('07-option'),['construction','definition','proof'])
@@ -118,12 +118,21 @@ console.log('Catalog progression, earlier levels, local bindings, restrictions a
 const sections=planPages(lessons)
 assert.deepEqual(syllabus.map(s=>s.chapters.length),[8,6,7,8,8,7,5,9,5])
 assert(syllabus.every(s=>s.chapters.every(c=>c.en&&c.title&&c.topics.length>=3)))
+assert.deepEqual(chapters.map(c=>[c.series.id,c.series.title,c.id,c.title]),
+  syllabus.flatMap(s=>s.chapters.map((c,i)=>[s.id,s.title,i+1,c.title])))
+assert(chapters.every(c=>lessons.slice(c.start,c.start+c.count).some(l=>!l.optional)))
 assert.equal(sections.length,27)
 assert.equal(sections[10][1].match(/class="plan-step"/g).length,19)
 assert.equal(sections[13][1].match(/<small>/g).length,11)
 assert.equal(sections[1][1].match(/class="live"/g).length,8)
 assert(sections[0][1].includes('63 个章节'))
-assert(sections[9][1].includes('开放研究目标'))
+assert(sections[9][1].includes('单侧估计')&&!sections[9][1].includes('开放研究目标'))
+const milestones=stages.map(([id])=>lessons.findIndex(l=>l.id===id))
+assert(milestones.every((index,i)=>index>=0&&(!i||milestones[i-1]<index)))
+for(const i of milestones){
+  const l=lessons[i]
+  assert(sections[10][1].includes('data-page="'+l.config.series.id+'" data-chapter="'+l.chapter.id+'">'+l.number))
+}
 assert(lessons.every(l=>sections[l.config.series.id][1].includes(l.number+' '+l.name)))
 console.log('Curriculum: 9 series, 63 chapters, 19 milestones, 11 extensions and live lesson counts passed.')
 

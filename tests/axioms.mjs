@@ -4,6 +4,7 @@ import {lessons,puzzle} from './helpers/course.mjs'
 import {compile} from '../dist/course/lessons.js'
 import {assess,infer,choiceSource} from '../dist/core/proof.js'
 import {proofPackage} from '../dist/core/proof-package.js'
+import {checkGroups} from '../dist/ui/reference-data.js'
 
 const audit=lessons.find(l=>l.id==='s9-4-audit')
 const [,review,rebuild]=audit.tasks
@@ -40,9 +41,14 @@ assert.throws(()=>compile(incomplete),/公理依赖/)
 const {rows,axioms}=JSON.parse(readFileSync('dist/generated/verification.json'))
 for(const task of [review,rebuild]){
   const row=rows.find(r=>r.level===audit.id&&r.task===task.taskId)
+  const [target,candidates]=checkGroups(row,axioms)
+  assert.deepEqual(target.dependencies,[])
+  assert(candidates.dependencies.includes('Classical.choice'))
   for(const item of task.config.inputs.filter(g=>g.role==='constant')){
     assert.deepEqual(axioms[row.checks.find(k=>k.endsWith('_'+item.id))].toSorted(),item.axioms.toSorted())
   }
   assert.deepEqual(axioms[row.checks.find(k=>k.endsWith('_0'))],[])
 }
+const choices=rows.find(r=>r.level==='02-nested'&&r.task==='choose')
+assert.deepEqual(checkGroups(choices,axioms).map(g=>g.title),['参考答案','另一种答案'])
 console.log('Axiom checks distinguish reachable dependencies from unused terms and well-typed shortcuts.')

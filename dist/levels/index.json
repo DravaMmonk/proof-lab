@@ -256,6 +256,7 @@
   "analytic-number-theory/s8-7-pnt.json",
   "analytic-number-theory/s8-8-perron.json",
   "analytic-number-theory/s8-8-zeros.json",
+  "analytic-number-theory/s8-8-riesz.json",
   "analytic-number-theory/s8-8-explicit.json",
   "analytic-number-theory/s8-8-size.json",
   "analytic-number-theory/s8-9-trivial.json",
@@ -276,5 +277,12 @@
   "frontier/s9-3-gaps.json",
   "frontier/s9-4-prefix.json",
   "frontier/s9-4-circle.json",
-  "frontier/s9-4-audit.json"
+  "frontier/s9-4-audit.json",
+  "frontier/s9-5-epsilon.json",
+  "frontier/s9-5-residue.json",
+  "frontier/s9-5-weight.json",
+  "frontier/s9-5-power.json",
+  "frontier/s9-5-gap.json",
+  "frontier/s9-5-transfer.json",
+  "frontier/s9-5-line.json"
 ]

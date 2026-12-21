@@ -1,12 +1,32 @@
 import {parts} from '../core/components.js'
 import {assess} from '../core/proof.js'
 
-// Compare each goal separately so a mixed submission can differ on both rows.
+// Show the choices behind a long library expression while leaving its Lean
+// rendering intact in the preview. In particular, retain the actual witness.
+function comparisonTerm(report,index){
+  const {ir,values,results}=report
+  const term=results[index].term
+  if(term.startsWith('fun '))return '('+term+')'
+  if(!ir.symbols||term.length<38)return term
+  const nodes=new Map(ir.nodes.map(n=>[n.id,n]))
+  function render(id){
+    const n=nodes.get(id)
+    if(!n)return ir.given.find(g=>g.id===id)?.label||values[id].term
+    if(n.op==='probe')return '检验('+render(n.args[0])+')'
+    if(n.op==='witness')return '⟨'+n.args.map(render).join('，')+'⟩'
+    if(n.op==='app')return render(n.args[0])+'('+render(n.args[1])+')'
+    if(['subst','trans'].includes(n.op))return parts[n.op][0]+'('+n.args.map(render).join('，')+')'
+    return values[id].term
+  }
+  return render(ir.goals[index].root)
+}
+
+// Compare each goal separately so mixed submissions can differ on both rows.
 export function compareTerms(config,task,report){
-  const answers=[config.referenceAnswer,config.alternativeAnswer].map(board=>assess(board,task).results)
+  const answers=[config.referenceAnswer,config.alternativeAnswer].map(board=>assess(board,task))
   return report.results.map(({term,goal},i)=>{
-    const other=answers.map(results=>results[i].term).find(value=>value!==term)
-    return {term,other,goal}
+    const other=answers.find(a=>a.results[i].term!==term)
+    return {term:comparisonTerm(report,i),other:comparisonTerm(other,i),goal}
   })
 }
 

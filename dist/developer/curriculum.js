@@ -4,8 +4,8 @@ import {guidePages,guideKeys,projection,syncReview} from './design-guide.js'
 export const series=`数学基础|Foundations
 掌握形式化语言的基本规则，建立数学推理的基础。
 德摩根定律（De Morgan’s Laws）|经典逻辑基本原理的等价性
-类型与项|Types and Terms|类型、项与类型判断|自然数、整数与字符串|类型名与变量|类型宇宙 Type 与 Type 1|类型检查与类型推断|命题即类型，证明即项
-函数与证明|Functions and Proofs|函数应用与条件推理|连续应用与分步传参|函数抽象、恒等函数与常值函数|嵌套抽象与外层假设的复用|函数作为参数|在假设下推理与函数复合
+类型与项|Types and Terms|类型、项与类型判断|自然数、整数与字符串|类型名与变量|类型宇宙 Type 与 Type 1|类型检查与类型推断|命题即类型，证明即项|同一命题的不同证明
+函数与证明|Functions and Proofs|函数应用与条件推理|连续应用与分步传参|函数抽象、恒等函数与常值函数|嵌套抽象与外层假设的复用|证明无关性与数据的计算结果|函数作为参数|在假设下推理与函数复合
 命题逻辑|Propositional Logic|合取与析取的引入和消去|前向推理、后向推理与元变量|必做 · 析取消去与分类讨论|必做 · 真、假与爆炸定理 False.elim|必做 · 否定的定义 ¬P ≡ P → ⊥|必做 · 双向蕴含与逻辑等价|必做 · 构造性逆否推理 (P → Q) → (¬Q → ¬P)|挑战 · 德摩根定律 ¬(P ∨ Q) ↔ (¬P ∧ ¬Q)
 谓词与量词|Predicates and Quantifiers|谓词与依赖函数类型|全称引入、全称消去与局部作用域|存在引入与见证构造|必做 · 存在消去与局部见证的使用范围|必做 · 嵌套全称量词与同类量词交换|必做 · ¬(∃ x, P x) ↔ ∀ x, ¬P x|挑战 · 量词顺序与反例，区分 ∀ x, ∃ y 和 ∃ y, ∀ x
 等式与代换|Equality and Substitution|自反性与等式消去|等量代换与替换位置|证明对称性、传递性和函数保等（Congruence）|必做 · 区分定义等价（Definitional Equality）和命题等式（Propositional Equality）|比较按定义计算即可相同的表达式与需要提供等式证明的表达式
@@ -48,7 +48,7 @@ Lagrange 定理|群同态基本定理|Galois 理论基本定理|Abel–Ruffini �
 
 实分析|Real Analysis
 建立描述连续性、无限过程和极限的严格数学语言。
-调和级数发散|Bolzano–Weierstrass 定理|微积分基本定理|巴塞尔问题（Basel Problem）|Cantor 不可数性定理（扩展挑战）
+调和级数发散|Bolzano–Weierstrass 定理|微积分基本定理|巴塞尔问题（第七系列的 Fourier 级数挑战）|Cantor 不可数性定理（扩展挑战）
 实数|Real Numbers|实数的构造|有序域|完备性|上确界与下确界|Archimedean 性质
 数列与极限|Sequences and Limits|数列|ε-N 定义|极限运算|单调收敛|Cauchy 数列
 无穷级数|Infinite Series|部分和|收敛与发散|绝对收敛|条件收敛|收敛判别法|无穷乘积
@@ -65,7 +65,7 @@ Euler 公式|Cauchy 积分定理|Liouville 定理|代数基本定理（Fundament
 复函数|Complex Functions|复指数函数|复对数函数|复三角函数|多值函数与分支
 全纯函数|Holomorphic Functions|复可微性|Cauchy–Riemann 方程|全纯性|解析性
 路径积分|Contour Integration|复平面上的路径|路径积分|Cauchy 积分定理|Cauchy 积分公式
-解析函数|Analytic Functions|Taylor 展开|恒等定理|最大模原理|Liouville 定理
+解析函数|Analytic Functions|Taylor 展开|恒等定理与断开区域的反例|最大模原理|Liouville 定理
 奇点与留数|Singularities and Residues|Laurent 级数|可去奇点|极点|本性奇点|留数计算|留数定理
 解析延拓|Analytic Continuation|解析延拓的唯一性|亚纯函数|函数零点|辐角原理|Rouché 定理
 
@@ -88,17 +88,17 @@ Euler 乘积|Euler Products|素因子分解与无穷乘积|乘法函数的 Euler
 Dirichlet L 函数|Dirichlet L-functions|Dirichlet 特征标|L 函数的构造|Euler 乘积|非消失性|算术级数中的素数
 函数方程|Functional Equations|Theta 函数与 ζ 函数|完备 ζ 函数|黎曼 ξ 函数|函数方程|零点对称性
 素数定理|Prime Number Theorem|素数计数函数|Chebyshev 函数|渐近等价|ζ 函数零点排除|素数定理的解析证明
-显式公式|Explicit Formulae|Perron 公式|von Mangoldt 显式公式|素数分布与 ζ 函数零点|素数计数误差项
-零点分布|Zero Distribution|平凡零点与非平凡零点|临界带与临界线|Riemann–von Mangoldt 零点计数公式|Hardy 定理|零点密度估计|无零点区域
+显式公式|Explicit Formulae|Perron 公式|von Mangoldt 的平滑显式公式|非平滑公式所需的轮廓估计|素数分布与 ζ 函数零点|素数计数误差项
+零点分布|Zero Distribution|平凡零点与非平凡零点|临界带与临界线|Riemann–von Mangoldt 零点计数公式与右连续性|Hardy 定理|零点密度估计|无零点区域
 
 数学前沿|The Frontier
-从经典数学理论进入现代研究，探索并最终尝试完成黎曼猜想的形式化证明。
-黎曼猜想（Riemann Hypothesis） · 开放研究目标
+比较等价判据和研究路线，审查证明草稿的前提，最后从公开定理构造黎曼猜想的证明项。
+黎曼猜想（Riemann Hypothesis） · 由公开单侧估计和无零点判据推导
 临界带|The Critical Strip|非平凡零点的分布范围|临界带边界的零点排除|临界线上的零点|零点对称性
 等价命题|Equivalent Formulations|黎曼猜想的标准陈述|素数分布误差界|Li 判别准则|其他等价命题
 现代研究方法|Modern Approaches|现代解析数论|谱理论|代数数论|随机矩阵理论|不同证明路线的探索
 AI 辅助数学发现|AI-assisted Discovery|AI 生成的数学证明|非形式化证明与形式化证明|证明依赖分析|核心引理重构|公理依赖审查|独立证明验证
-最终猜想|The Final Hypothesis|整合此前解锁的数学理论|完成核心证明模块|构造最终证明项|由可信证明内核验证最终结果`.split('\n\n').map((block,i)=>{
+黎曼猜想的形式化证明|A Formal Proof of the Riemann Hypothesis|误差界与单侧判据|剩余类和加权求和|为任意素数构造统一的估计规则|从无零点判据到 ζ 的右界|函数方程与非平凡零点|闭合证明项与独立复核`.split('\n\n').map((block,i)=>{
   const [header,goal,awards,...rows]=block.split('\n')
   const [title,en]=header.split('|')
   return {id:i+1,title,en,goal,awards:awards.split('|'),chapters:rows.map(row=>{
@@ -107,26 +107,26 @@ AI 辅助数学发现|AI-assisted Discovery|AI 生成的数学证明|非形式�
   })}
 })
 
-const stages=[
-  [1, "德摩根定律", "基础逻辑里程碑"],
-  [2, "√2 的无理性", "算术综合挑战"],
-  [3, "素数无穷定理", "首个大型 Boss"],
-  [3, "算术基本定理", "主线核心"],
-  [3, "Bertrand 猜想", "扩展挑战"],
-  [3, "二次互反律", "扩展挑战"],
-  [4, "Galois 理论基本定理", "独立分支 Boss"],
-  [5, "微积分基本定理", "主线核心"],
-  [5, "巴塞尔问题", "扩展挑战", 7],
-  [6, "代数基本定理", "综合里程碑"],
-  [6, "留数定理", "主线核心"],
-  [7, "Poisson 求和公式", "经典证明路线核心"],
-  [8, "Euler 乘积公式", "主线核心"],
-  [8, "Dirichlet 算术级数素数定理", "解析数论分支 Boss"],
-  [8, "ζ 函数的函数方程", "主线核心"],
-  [8, "素数定理", "大型主线 Boss"],
-  [8, "von Mangoldt 显式公式", "主线核心"],
-  [8, "Hardy 定理", "高级研究挑战"],
-  [9, "黎曼猜想", "最终开放研究目标"]
+export const stages=[
+  ['03-morgan','德摩根定律','分别构造否定析取的两个方向。'],
+  ['s2-6-sqrt','√2 的无理性','用最小分母排除有理根。'],
+  ['s3-2-infinitude','素数无穷定理','给定上界，在阶乘加一的因子里找更大的素数。'],
+  ['s3-3-unique','算术基本定理','从素因子清单恢复原数，证明分解只差一个排列。'],
+  ['s3-6-bertrand','Bertrand 猜想','用含端点的版本排除恰好等于两倍的情形。'],
+  ['s3-7-reciprocity','二次互反律','应用互反律，判断两个指定同余类的素数能否互为平方剩余。'],
+  ['s4-8-galois','Galois 理论基本定理','应用 Galois 对应，证明包含关系反向并构造双向推理。'],
+  ['s5-7-fundamental','微积分基本定理','把积分的导数与原函数在端点的差联系起来。'],
+  ['s6-5-fta','代数基本定理','用 Liouville 定理反驳非常数复多项式没有根的假设。'],
+  ['s6-6-residues','留数定理','处理圆盘内有限主部，比较两个极点的贡献。'],
+  ['s7-2-basel','巴塞尔问题','用两个不同端点的 Fourier 展开计算平方倒数和。'],
+  ['s7-4-poisson','Poisson 求和公式','把周期化和重建公式用在同一个时刻。'],
+  ['s8-3-euler','Euler 乘积公式','把素数幂级数化为几何级数，得到 ζ 的乘积。'],
+  ['s8-5-progression','Dirichlet 算术级数素数定理','利用给定的发散定理，反驳互素剩余类中只有有限个素数的假设。'],
+  ['s8-6-equation','ζ 函数的函数方程','用 Theta 变换比较完备 ζ 在 s 和 1−s 的值。'],
+  ['s8-7-pnt','素数定理','从加权求和过渡到素数计数的渐近式。'],
+  ['s8-8-riesz','von Mangoldt 显式公式','用 Mellin 唯一性得到平滑公式。下一关在给定轮廓估计下处理非平滑公式。'],
+  ['s8-9-hardy','Hardy 定理','用两种积分的差距证明临界线上有无穷多个零点。'],
+  ['s9-5-line','黎曼猜想','把无零点区域、特征的提升和零点反射合成一个没有额外假设的证明项。']
 ]
 const extensions=[
   ['集合论','Set Theory','Cantor 定理、连续统假设独立性'],
@@ -144,13 +144,15 @@ const extensions=[
 const pad=n=>String(n).padStart(2,'0')
 const jump=(id,label)=>'<button type="button" data-page="'+id+'">'+label+'</button>'
 const list=items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
-const research='黎曼猜想断言，黎曼 ζ 函数的所有非平凡零点都位于临界线 Re(s) = ½ 上。最终章节将依据可靠核验的研究证明调整。在此之前，它作为开放研究目标，不设预定答案，也不阻挡通关。'
+const research='黎曼猜想断言，黎曼 ζ 函数的所有非平凡零点都在直线 Re(s) = ½ 上。终章引用 Alpöge 公开证明社区整理版的两条定理，分别给出加权余项的单侧估计和 L 函数的无零点判据。玩家要选择参数、构造判据的输入，再把两侧的界合成等式。通关页的「参考核验」可查看引用、前序步骤和独立复核记录。'
 const row=(title,body)=>'<div class="plan-row"><strong>'+title+'</strong><div>'+body+'</div></div>'
 const group=(title,body)=>'<article><h3>'+title+'</h3>'+body+'</article>'
 const blocks=entries=>entries.map(([title,body])=>group(title,body)).join('')
 const language=blocks([
   ['教学边界','先判断一项机制能否帮助玩家理解证明，再决定讲到哪一层。可以先通过接线使用，等玩家遇到需要解释的现象时再给出名称。'],
   ['核心数学语言','正式教授 Type、Type 1、Prop、项、函数、依赖类型和局部假设。玩家需要理解每个证明项为什么具有目标类型。'],
+  ['为什么证明要写成项','第 1 章尝试把不同理由交给同一命题。第 2 章把一份证明当作函数，再把它整体交给另一条规则。到显式公式时，Mellin 唯一性要求玩家交出处理整条直线的函数，单点相等的证明不够用。'],
+  ['同型的两份输入','在 P → P → P 中，两种投影都能完成目标。切换到 A → A → A 时，返回哪一项会影响计算。之后用实例检验见证与证据的配对，最后追查两份证明各自依赖的公理。'],
   ['辅助证明机制','元变量、双向类型推断、子目标和隐式参数随课程逐步显示。接线可以传递类型约束，但推断出需要什么证据并不等于已有证据。'],
   ['自动处理','复杂宇宙约束、合一算法、类型类搜索与证明项细化（elaboration）交给系统处理。玩家可以查看生成的表达式，无需手动操作这些过程。'],
   ['首次接触与正式讲解',[
@@ -214,7 +216,7 @@ const progression=blocks([
 const verification=
   group('当前阶段 · 参考答案离线核验','<p>玩家在画布上操作，游戏根据当前题面生成证明图。拖动、缩放和端口位置只影响阅读。改变一条连接才可能改变证明。旧档案仍保存接线，每次载入都重新推断。</p>'+
     row('已经实现','类型推断、作用域检查、函数行为检查和 Lean 代码预览共用同一份证明结构。开发者可在「导出本关配置」中下载当前任务所有案例的证明图。')+
-    row('参考答案','数学基础和算术共用 Lean 4.31.0 与标准库，在发布前逐个检查全部案例。打开设置中的「Lean 核验」，可查看依赖、下载源码和报告。')+
+    row('参考答案','全部系列的参考接线逐例送交 Lean。普通课程与前沿证明分用两个固定版本的数学库。通关后可查看本题参考源码和公理依赖，开发者可在设置中查看全部章节。')+
     row('我的解法','从当前档案提取亲自通过的接线，保留内部连线与局部绑定，去掉原题输入、目标和代换位置。放入后仍受当前关卡的元件限制，必须重新验证。')+
     row('挑战关验收','「只换一处」练习选择代换位置。「同一张图纸」可以直接代换，也可以复用挑战关证明的加法与乘法保等性。两条路线分别做离线核验。')+
     row('玩家接线','游戏实时推断并在本地判定。个人方案尚未送入 Lean，代码预览中的 Q 命名空间和前置声明可在完整源码中查阅。')+
@@ -227,12 +229,11 @@ const verification=
   group('三项判定分别记录',row('教学目标','检查当前题面的目标、允许的元件和前置知识。展开子目标的练习可以通过，仍须保留未完成的证明。构造题检查各组输入的结果，定义题检查函数的计算规则。')+
     row('数学正确性','完整证明才送交 Lean。由受信课程重建目标和上下文，精化后检查证明项。类型正确的恒等函数不能凭类型通过“应用两次”的任务。')+
     row('依赖与信任','检查实际传递依赖，拒绝占位证明、未许可公理及循环引用。证明对称性时排除直接引用待证定理。构造性关卡须检查间接使用的经典原则。'))+
-  group('接入路线与验收',row('系列一 · 本地验证','每次改动回放参考答案、不同解法与反例。证明图序列化后应能独立复查，布局变化不能改变结果。')+
-    row('系列二 · 离线核对','已接入。每段参考接线生成独立声明。函数构造另验计算规格。子目标练习核对上下文与剩余目标，再由后续答案补全。修改课程或证明转换后必须重新核验。')+
-    row('系列三 · 玩家提交','接线即时反馈留在本地，提交时核对当前方案。结果绑定题目版本与提交内容。超时或离线保留方案并标为待核验，旧结果不得覆盖新接线。')+
-    row('系列四 · 玩家数学库','保存已核验定义和定理的声明、证明、版本与来源。上游定义变化时重新检查依赖项。')+
-    row('系列五至八 · 自动化','按需接入 Mathlib，固定依赖版本。自动化工具生成可独立复核的证明项，提供来源和展开视图。')+
-    row('系列九 · 开放研究','导出可复现工程，在独立环境重建并审查公理。未核验的结果保留为研究记录。'))+
+  group('接入路线与验收',row('本地判定','接线即时检查类型、作用域和任务要求。可用同一张证明图重建推导，改变布局不会改变结论。')+
+    row('离线核对','每段内置参考接线生成独立声明。函数定义另验计算规则，实例同时核对证据和反例。展开子目标的练习由后续答案补全。')+
+    row('前沿证明','平滑显式公式、精细零点计数和最后一章在同一个前沿工程中核验。终章最终项另由 con-leche 独立复核，检查它所引用的声明。')+
+    row('条件与归约','非平滑显式公式保留轮廓估计等前提。谱方法要额外给出能覆盖全部零点的算子。等价命题的双向转换只说明如何把一份证明变成另一份。')+
+    row('后续工具','玩家自建数学库、自动化编辑和个人提交的独立 Lean 核验属于后续工具规划。'))+
   group('出现分歧时',list(['游戏通过、Lean 拒绝，先核对题意翻译和作用域，再检查本地规则。保留原始接线与最小反例。','Lean 通过、游戏拒绝，区分明确的教学限制与判定缺陷。符合规则的新解法应加入回归测试。','任何核验失败都应定位到案例和元件。玩家可以继续编辑，技术故障不计作数学错误。']))
 const topics=[['语言与教学',language],['元件来源',origins],['自动化路线',automation],['00　证明工坊',workshop],['证明结构与 Lean 接入',verification]]
 const guideStart=14+topics.length
@@ -248,17 +249,22 @@ export function pages(lessons){
   const count=series.reduce((n,s)=>n+s.chapters.length,0)
   const optional=lessons.filter(l=>l.optional).length
   const live=new Set(lessons.map(l=>(l.config.series?.id??1)+'/'+l.chapter.id))
-  const overview=group('从公理到发现',`<div class="plan-lead"><b>From Axioms to Discovery</b><p>玩家从类型、逻辑规则和公理出发，用 Lean 风格的形式化语言定义数学对象、证明定理、构建自动化工具，最终进入开放研究。</p>
+  const overview=group('从公理到发现',`<div class="plan-lead"><b>From Axioms to Discovery</b><p>从区分一个命题和它的证明开始，把小证明组成函数，用反例找出缺少的条件，最后审查并重建一条研究证明的关键步骤。</p>
     <div class="plan-stats">${jump('series',series.length+' 个系列')}${jump(allChapters,count+' 个章节')}${jump(10,stages.length+' 个里程碑')}</div></div>`)+
     group('首条主线 · 黎曼猜想',research)+
-    group('开发范围',row('当前版本',live.size+' 章 · '+(lessons.length-optional)+' 个主线关 · '+optional+' 个挑战关。上线关卡按当前配置统计，章节中的知识点为规划范围。')+
-      row('建议 MVP','数学基础、算术与初等数论的基础章节。首个大型 Boss 为素数无穷定理。')+
-      row('规划状态','初稿汇总为 65 章，实际列出 62 章。数学基础新增两章后共 '+count+' 章。证明工坊独立于九个系列。后续根据证明内核的表达能力、数学库规模、学习成本和真实证明依赖调整。'))+
-    group('近期开发顺序',list(['保留全量离线核验，优先处理本地与 Lean 的判定分歧。','用新档案无讲解试玩数学基础八章，特别记录量词、递归与商类型的首次卡点。','复查算术两条分支的难度，重点观察良序原理和无穷递降能否顺利衔接。','在个人接线复用的基础上，引入自定义定义与定理封装，记录来源，逐步开放自动化和证明工坊。']))+
+    group('课程范围',row('当前版本',live.size+' 章 · '+(lessons.length-optional)+' 个主线关 · '+optional+' 个挑战关 · '+lessons.reduce((n,l)=>n+l.tasks.length,0)+' 个任务。挑战可以跳过。')+
+      row('内容深度','有的关卡从定义开始构造，有的调用已核验的数学库定理，练习它的适用条件和推论。里程碑列出每一步实际要做的事。')+
+      row('独立规划','证明工坊、自动化工具和扩展系列不计入这条主线。'))+
+    group('复查重点',list(['两个同类型的项是否都能通过？若要求特定的计算，哪一组输入能看出差别？','去掉一个前提时，能否给出真正的反例？给定引理是否确实需要这些条件？','长证明中，已练过的部分可以预先接好。留给玩家的应是见证、方向、依赖关系或作用域的选择。']))+
     group('专题规划',topics.map(([title],i)=>jump(14+i,title+'　›')).join(''))+
     group('主线系列',series.map(s=>jump(s.id,pad(s.id)+'　'+s.title+'　·　'+s.chapters.length+' 章')).join(''))
-  const milestones=group('主线里程碑','<p>编号表示建议学习顺序。主线核心按当前设想标注，实际前置取决于证明路线。扩展挑战和独立分支可以跳过。点击系列名称查看章节。</p>')+
-    stages.map(([id,title,role,other],i)=>'<article class="plan-step"><b>'+pad(i+1)+'</b><strong>'+title+'<small>'+role+'</small></strong><div>'+[id,other].filter(Boolean).map(n=>jump(n,series[n-1].title)).join('')+'</div></article>').join('')+group('开放研究',research)
+  const milestones=group('主线里程碑','<p>按实际关卡顺序列出。点击关卡编号，查看它在系列中的位置和需要的知识。</p>')+
+    stages.map(([key,title,goal],i)=>{
+      const l=lessons.find(l=>l.id===key)
+      return '<article class="plan-step"><b>'+pad(i+1)+'</b><div><strong>'+title+'</strong><small>'+
+        (l.optional?'挑战':'主线')+' · '+l.name+'</small><p>'+goal+'</p></div><button type="button" data-page="'+
+        l.config.series.id+'" data-chapter="'+l.chapter.id+'">'+l.number+' ›</button></article>'
+    }).join('')+group('终章的证明来源',research)
   const design=group('系列依赖','<p>系列和章节组织教学。实际解锁取决于用到的定义、定理和工具，允许不同领域交叉推进。</p>')+
     [ ['共同基础','数学基础支撑所有系列，算术建立在数学基础之上。'],['并行推进','初等数论、抽象代数和实分析可以交叉学习。'],['复分析','主要依赖抽象代数和实分析。'],['调和分析','主要依赖实分析，与复分析交叉。'],['解析数论','汇合初等数论、抽象代数、实分析、复分析和调和分析。'],['数学前沿','依赖解析数论及所选现代证明路线需要的高级理论。'] ].map(x=>group(...x)).join('')
   const rules=group('内容组织',[
@@ -271,9 +277,10 @@ export function pages(lessons){
     const head=group(pad(s.id)+'　'+s.title+' <small>'+s.en+'</small>',s.goal+(s.id===9?'<p>'+research+'</p>':''))
     const chapters=s.chapters.map((c,i)=>{
       const levels=lessons.filter(l=>(l.config.series?.id??1)===s.id&&l.chapter.id===i+1)
-      const badge=levels.length?'已上线 '+levels.length+' 关':'规划中'
-      return '<article><details><summary><b>'+pad(i+1)+'</b><span>'+c.title+'<small>'+c.en+'</small></span><em class="'+(levels.length?'live':'')+'">'+badge+'</em></summary>'+
-        (levels.length?'<p>现有关卡 · '+levels.map(l=>l.number+' '+l.name+(l.optional?' ★':'')).join('、')+'</p>':'')+'<strong class="plan-label">规划知识点</strong>'+list(c.topics)+'</details></article>'
+      const challenges=levels.filter(l=>l.optional).length
+      const badge='主线 '+(levels.length-challenges)+(challenges?' · 挑战 '+challenges:'')
+      return '<article><details><summary><b>'+pad(i+1)+'</b><span>'+c.title+'<small>'+c.en+'</small></span><em class="live">'+badge+'</em></summary>'+
+        '<ol class="plan-levels">'+levels.map(l=>'<li>'+l.number+' '+l.name+(l.optional?' ★':'')+'</li>').join('')+'</ol><strong class="plan-label">知识要点</strong>'+list(c.topics)+'</details></article>'
     }).join('')
     return [pad(s.id)+'　'+s.title,head+chapters+group('系列里程碑',list(s.awards))]
   }),['主线里程碑',milestones],['系列依赖',design],['关卡与课程结构',rules+progression],['扩展系列',group('后续扩展','以下专题独立于黎曼猜想主线，可用于后续战役。开放问题或尚未核验的证明声明只作为研究挑战。')+extensions.map(([cn,en,text])=>group(cn+' <small>'+en+'</small>',text)).join('')],...topics,...guidePages(lessons)]
@@ -353,8 +360,14 @@ export function mountPlan(d,lessons){
     if(b.dataset.page==='series'){
       if(search.value)goto(0)
       main.lastElementChild.scrollIntoView({block:'start'})
-    }else if(b.dataset.page)goto(+b.dataset.page,!!b.closest('.gd-footer'))
-    else if(b.dataset.guide)goto(guideStart+guideKeys.indexOf(b.dataset.guide),true)
+    }else if(b.dataset.page){
+      goto(+b.dataset.page,!!b.closest('.gd-footer'))
+      if(b.dataset.chapter){
+        const chapter=main.querySelectorAll('details')[+b.dataset.chapter-1]
+        chapter.open=true
+        chapter.scrollIntoView({block:'start'})
+      }
+    }else if(b.dataset.guide)goto(guideStart+guideKeys.indexOf(b.dataset.guide),true)
     else if(b.dataset.result){
       const diagram=b.closest('.gd-figure')
       diagram.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el===b))

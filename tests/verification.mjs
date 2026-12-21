@@ -5,7 +5,8 @@ import assert from 'node:assert/strict'
 import {assess,infer,checkGraph} from '../dist/core/proof.js'
 import {preview} from '../dist/core/lean-preview.js'
 import {proofPath,formatLean,summaryKind} from '../dist/ui/proof-summary.js'
-import {checkRelease} from '../tools/verification/verification-inputs.mjs'
+import {checkRelease,projects} from '../tools/verification/verification-inputs.mjs'
+import {referenceDeclaration} from '../dist/ui/reference-data.js'
 import {applyProgress} from '../dist/course/progress.js'
 
 const cases=lessons.flatMap(l=>l.tasks.flatMap(t=>t.cases)).length
@@ -90,10 +91,48 @@ assert.equal(verified.rows.length,cases)
 assert.deepEqual(verified.rows.map(r=>[r.level,r.task,r.case]),lessons.flatMap(l=>l.tasks.flatMap(t=>t.cases.map((c,i)=>[l.id,t.taskId,i+1]))))
 assert(verified.rows.every(r=>r.checks.length&&r.checks.every(k=>Array.isArray(verified.axioms[k]))))
 assert.equal(verified.declarations,Object.keys(verified.axioms).length)
+assert.deepEqual(Object.keys(verified.projects),Object.keys(projects))
+for(const [id,project] of Object.entries(projects)){
+  const source=readFileSync('dist/generated/'+project.module+'.lean','utf8')
+  const rows=verified.rows.filter(r=>r.workspace===id)
+  assert.equal(rows.flatMap(r=>r.checks).length,verified.projects[id].declarations)
+  for(const row of rows){
+    const level=lessons.find(l=>l.id===row.level)
+    assert.equal(level.config.proofWorkspace??'course',id)
+    const task=level.tasks.find(t=>t.taskId===row.task)
+    assert.equal(row.targets.length,task.cases[row.case-1].goals.length)
+    for(const name of row.targets.concat(row.alternatives||[])){
+      assert(row.checks.includes(name))
+      const text=referenceDeclaration(source,name)
+      assert(text.includes(' '+name+' ')&&text.includes(' :=')&&!text.includes('#print'),name)
+    }
+  }
+}
+const frontier=verified.projects.frontier
+const replay=JSON.parse(readFileSync('dist/generated/frontier-check.json'))
+assert.equal(replay.root,frontier.trace.root)
+assert.equal(replay.sourceSHA256,frontier.sourceSHA256)
+assert.equal(replay.mode,'verified')
+assert.equal(replay.checker,'con-leche')
+assert(frontier.trace.steps.includes('q_s9_5_residue_1_0_0'))
+assert(frontier.trace.steps.includes('q_s9_5_power_3_0_0'))
+assert(frontier.trace.steps.includes('q_s9_5_gap_2_0_0'))
+assert(frontier.trace.steps.includes('q_s9_5_transfer_2_0_0'))
+assert(frontier.trace.steps.every(n=>verified.axioms[n]&&!n.includes('epsilon')&&!n.includes('weight')))
+assert(frontier.trace.required.includes('New.eventually_primeRemainder_le_mul_rpow'))
+assert(frontier.trace.required.includes('New.LFunction_ne_zero_of_primeRemainder_le'))
+assert(frontier.trace.excluded.includes('New.grh'))
+const end=lessons.at(-1).tasks.at(-1)
+assert.equal(end.id,'s9-5-line')
+assert(!end.cases[0].given.some(g=>!g.constant))
+assert.deepEqual(end.cases[0].goals,['RiemannHypothesis'])
+assert.deepEqual(verified.rows.at(-1).targets,[frontier.trace.root])
+assert.match(referenceDeclaration(readFileSync('dist/generated/Frontier.lean','utf8'),frontier.trace.root),
+  /^theorem q_s9_5_line_2_0_0\s+: RiemannHypothesis := Q\.assemble /)
 const arithmetic=lessons.filter(l=>l.config.series.id===2)
 assert.equal(arithmetic.length,41)
 assert.equal(arithmetic.filter(l=>l.optional).length,8)
-assert.equal(chapters.length,62)
+assert.equal(chapters.length,63)
 assert.deepEqual(chapters.slice(0,8).map(c=>c.title),['类型与项','函数与证明','命题逻辑','谓词与量词','等式与代换','经典逻辑','集合与关系','归纳类型与数学归纳法'])
 assert.equal(new Set(lessons.map(l=>l.number)).size,lessons.length)
 assert(!lessons.filter(l=>l.config.series.id===1).some(l=>l.tools.some(k=>['succ','predNat','leChain','leAnti','strong'].includes(k))))
@@ -124,4 +163,7 @@ for(const row of scoped){
   if(row.scope==='conditional')assert(row.assumptions.length>0)
 }
 assert.deepEqual(scoped.filter(r=>r.scope==='conditional'&&r.level.startsWith('s8-')).map(r=>r.level),
-  ['s8-8-explicit','s8-8-explicit','s8-9-rvm'])
+  ['s8-8-explicit','s8-8-explicit'])
+const rvm=lessons.find(l=>l.id==='s8-9-rvm').tasks[2]
+assert(rvm.cases[0].given.every(g=>g.constant))
+assert.deepEqual(rvm.cases[0].goals,['∃ c : Real, ∀ t : Real, Q.large t → Q.countError t ≤ Q.logBound c t'])

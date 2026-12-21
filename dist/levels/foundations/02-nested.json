@@ -12,8 +12,8 @@
   "title": "两层函数抽象",
   "encyclopedia": {
     "title": "嵌套抽象与返回恒等函数",
-    "formula": "P → (Q → R)",
-    "definition": "箭头向右结合。在两层假设下证明 R 时，可以使用外层的假设，也可以使用内层的假设。一个证明不必用到所有假设。 恒等函数也能作为常值函数的固定结果。外层函数忽略自己的输入，内层函数原样返回自己的输入。"
+    "formula": "P → (P → P)　与　A → (A → A)",
+    "definition": "箭头向右结合。在两层假设下可以引用任一层的证明。若两份假设都证明 P，取哪一份都能证明 P。改为两份同类型的数据，选择会影响计算。总是返回第二个值，就等于外层忽略输入，返回恒等函数。"
   },
   "tasks": [
     {
@@ -125,17 +125,124 @@
       ]
     },
     {
-      "taskKind": "definition",
-      "taskId": "2",
-      "intro": "刚才要保留第一次收到的证据。现在改成返回第二次收到的值。哪一层可以不使用自己的输入？",
-      "objective": "定义函数 B → (A → A)，让它对每个输入都返回恒等函数。",
-      "example": "外层接收 B，内层接收 A。",
-      "context": "(A B : Type)",
+      "taskKind": "proof",
+      "taskId": "choose",
+      "intro": "把刚才第二个假设 Q 换成 P。现在有两份 P 的证明，目标仍是 P。返回哪一份，会改变你能证明的命题吗？",
+      "objective": "补上最后一根线，证明 P → P → P。",
+      "example": "h : P，k : P　⊢　P",
+      "context": "(P : Prop)",
       "inputs": [],
       "outputs": [
         {
           "id": "t0",
-          "type": "B → A → A"
+          "type": "P → P → P"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "compareTerms": true
+      },
+      "hints": [
+        "看清两层假设各自给出的证明。它们的类型有什么不同？",
+        "试着从任意一层取出 P 的证明。两种接法都能完成这个目标。"
+      ],
+      "outro": "两条线记录了不同的取证过程。无论返回第一次还是第二次收到的证明，得到的都是 P 的证明。下一题把证明换成数据，再看这两条线。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "h : P",
+            "description": "外层假设"
+          },
+          {
+            "icon": "bind",
+            "label": "k : P",
+            "description": "内层假设"
+          }
+        ],
+        "links": [
+          "→"
+        ],
+        "caption": "两份假设都在内层的作用域里。"
+      },
+      "introHeading": "两份假设都能用",
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p1.0": "l1",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      }
+    },
+    {
+      "taskKind": "definition",
+      "taskId": "2",
+      "intro": "这次接收两个同类型的值。眼前的函数保留第一个。把 2 和 5 依次传进去，它给出 2。若要外层返回恒等函数，这次应该得到几？",
+      "objective": "修改接线，定义 A → (A → A)，让它始终返回第二个输入。",
+      "example": "先传 2，再传 5，结果应为 5。",
+      "context": "(A : Type)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "A → A → A"
         }
       ],
       "additionalCases": [
@@ -145,7 +252,7 @@
           "outputs": [
             {
               "id": "t0",
-              "type": "Nat → String → String"
+              "type": "Nat → Nat → Nat"
             }
           ]
         }
@@ -157,10 +264,23 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "pos": {},
-        "uid": 0
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
       },
       "referenceAnswer": {
         "nodes": [
@@ -186,16 +306,16 @@
         "layout": "auto"
       },
       "hints": [
-        "把 B → A → A 读作 B → (A → A)。哪一层接收类型为 A 的输入？",
-        "用两个函数抽象。内层原样返回自己的输入，外层把整个内层函数作为结果。"
+        "两种接法都是 A → A → A。先看给定接法把哪一层的输入送到了结果。",
+        "改接内层的输入。外层每次都给出同一个恒等函数，内层原样返回它收到的值。"
       ],
-      "outro": "外层是常值函数，每次都返回同一个恒等函数。内层返回自己的输入。",
+      "outro": "同样是从两层里选一层，返回 2 和返回 5 算出了不同的值。A → A → A 只说明能接收和返回哪类数据。要定义特定的函数，还要检查它实际返回什么。",
       "introFigure": {
         "items": [
           {
             "icon": "num",
-            "label": "B",
-            "description": "输入类型"
+            "label": "A",
+            "description": "第一次输入"
           },
           {
             "icon": "bind",
@@ -206,9 +326,9 @@
         "links": [
           "→"
         ],
-        "caption": "外层接收 B，内层接收 A。"
+        "caption": "先传 2，再传 5，结果应为 5。"
       },
-      "introHeading": "返回恒等函数",
+      "introHeading": "同一类型，不同的计算",
       "formerLevel": "02-fixed-id",
       "behavior": "nested"
     }

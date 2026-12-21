@@ -18,7 +18,13 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .outcomes li{display:grid;grid-template-columns:minmax(0,2fr) auto minmax(0,3fr) auto;align-items:center;gap:10px;padding:7px 0;font-size:.92rem}
 .outcomes li+li{border-top:var(--thin)}
 .outcomes svg{stroke-width:3}
-.proof-heading { margin: 18px 0 10px; }
+.proof-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:18px 0 10px; }
+.verification :is(pre,code,p,summary){overflow-wrap:anywhere}
+.verification pre{white-space:pre-wrap;line-height:1.55}
+.verification .origin{border-top:var(--thin);padding:6px 0}
+.verification .origin .origin{margin-left:8px}
+.verification .origin summary{cursor:pointer;padding:6px 0;font-weight:650}
+.verification a:not(.btn){color:var(--play-link);text-decoration:underline}
 .proof-heading h3 { font-size: 1.05rem; margin: 0; }
 .proof-statement { background: var(--play-canvas); border: var(--thin); border-radius: 12px; padding: 10px 13px; }
 .proof-statement > div { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: baseline; }
@@ -31,6 +37,8 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .proof-steps li { position: relative; display: grid; grid-template-columns: 26px minmax(0,1fr); gap: 10px; padding-bottom: 15px; }
 .proof-steps li:not(:last-child)::before { content: ''; position: absolute; inset: 26px auto 0 12px; width: 2px; background: var(--play-hair); }
 .proof-ordinal { display: grid; place-items: center; height: 26px; background: var(--play-mint); color: var(--play-link); border-radius: 50%; font-weight: 800; font-size: .9rem; }
+.proof-steps .step-link{display:inline-flex;align-items:center;gap:5px;min-height:30px;color:var(--play-link);font-size:inherit;font-weight:750;border-radius:5px}
+.proof-steps .step-link:hover,.proof-steps .step-link:focus-visible{background:var(--play-mint);text-decoration:underline}
 .proof-steps small { margin-left: 10px; color: var(--muted); }
 .proof-steps p { margin-top: 2px; line-height: 1.65; }
 .proof-path .origin { border-top: var(--thin); }

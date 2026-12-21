@@ -1,277 +1,454 @@
 {
-  "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
-  "inputsSHA256": "3c0516c6ef2b9ddacd55171ddd41bec10a1d55fbbbfb163408d09aec23e2963c",
-  "sourceSHA256": "35239c7ba5f6300377094f9427eb5b869757ac8e7606c803619efba2d3094018",
-  "referencesSHA256": "5d524d9802c5285e9725d365e4f3b95d2957fcbf91c6ebc4d81d1f2e86bccfb1",
-  "levels": 278,
-  "tasks": 390,
-  "cases": 497,
+  "projects": {
+    "course": {
+      "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
+      "module": "References",
+      "sourceSHA256": "114f44f389ddcd623e4ddce9f26d4664661cabad02efc6d2922a8340a2fdf6d5",
+      "declarations": 1595
+    },
+    "frontier": {
+      "version": "Lean (version 4.38.0-rc2, arm64-apple-darwin24.6.0, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)",
+      "module": "Frontier",
+      "sourceSHA256": "3f2d4d4d0eeaf6ad2a3578267e6b4c1dec906c21bf53fdb5bfe1b84798207dc1",
+      "declarations": 99,
+      "trace": {
+        "root": "q_s9_5_line_2_0_0",
+        "reachable": 268008,
+        "steps": [
+          "q_s9_5_gap_1_0_0",
+          "q_s9_5_gap_2_0_0",
+          "q_s9_5_line_1_0_0",
+          "q_s9_5_line_2_0_0",
+          "q_s9_5_power_1_0_0",
+          "q_s9_5_power_2_0_0",
+          "q_s9_5_power_3_0_0",
+          "q_s9_5_residue_1_0_0",
+          "q_s9_5_transfer_1_0_0",
+          "q_s9_5_transfer_2_0_0"
+        ],
+        "required": [
+          "New.eventually_primeRemainder_le_mul_rpow",
+          "New.LFunction_ne_zero_of_primeRemainder_le",
+          "TauCeti.riemannZeta_one_sub_eq_zero"
+        ],
+        "excluded": [
+          "New.grh",
+          "New.zeta_zeros_on_line",
+          "riemannHypothesis",
+          "q_s9_5_epsilon_2_0_0"
+        ]
+      }
+    }
+  },
+  "inputsSHA256": "0c648d2579afeb82e44a450d172227e65414cf011bee1b3ce1e91e6beec4e462",
+  "referencesSHA256": "52e115389cfa002b7be4f1c9603150139a6820651a9b5dc7f26b6115640f8117",
+  "levels": 286,
+  "tasks": 411,
+  "cases": 518,
   "subgoals": 0,
-  "declarations": 1588,
+  "declarations": 1694,
   "rows": [
     {
       "level": "01-01",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_01_1_0_0",
+        "q_01_01_1_0_1",
+        "q_01_01_1_0_2"
+      ],
       "checks": [
         "q_01_01_1_0_0",
         "q_01_01_1_0_1",
         "q_01_01_1_0_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-01",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_01_1_1_0",
+        "q_01_01_1_1_1",
+        "q_01_01_1_1_2"
+      ],
       "checks": [
         "q_01_01_1_1_0",
         "q_01_01_1_1_1",
         "q_01_01_1_1_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-letters",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_letters_2_0_0",
+        "q_01_letters_2_0_1",
+        "q_01_letters_2_0_2"
+      ],
       "checks": [
         "q_01_letters_2_0_0",
         "q_01_letters_2_0_1",
         "q_01_letters_2_0_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-letters",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_letters_2_1_0",
+        "q_01_letters_2_1_1",
+        "q_01_letters_2_1_2"
+      ],
       "checks": [
         "q_01_letters_2_1_0",
         "q_01_letters_2_1_1",
         "q_01_letters_2_1_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-letters",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_letters_1_0_0",
+        "q_01_letters_1_0_1",
+        "q_01_letters_1_0_2"
+      ],
       "checks": [
         "q_01_letters_1_0_0",
         "q_01_letters_1_0_1",
         "q_01_letters_1_0_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-letters",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_letters_1_1_0",
+        "q_01_letters_1_1_1",
+        "q_01_letters_1_1_2"
+      ],
       "checks": [
         "q_01_letters_1_1_0",
         "q_01_letters_1_1_1",
         "q_01_letters_1_1_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-02",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_02_1_0_0",
+        "q_01_02_1_0_1",
+        "q_01_02_1_0_2"
+      ],
       "checks": [
         "q_01_02_1_0_0",
         "q_01_02_1_0_1",
         "q_01_02_1_0_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-02",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_02_1_1_0",
+        "q_01_02_1_1_1",
+        "q_01_02_1_1_2"
+      ],
       "checks": [
         "q_01_02_1_1_0",
         "q_01_02_1_1_1",
         "q_01_02_1_1_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-03",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_03_1_0_0",
+        "q_01_03_1_0_1",
+        "q_01_03_1_0_2"
+      ],
       "checks": [
         "q_01_03_1_0_0",
         "q_01_03_1_0_1",
         "q_01_03_1_0_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-03",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_03_1_1_0",
+        "q_01_03_1_1_1",
+        "q_01_03_1_1_2"
+      ],
       "checks": [
         "q_01_03_1_1_0",
         "q_01_03_1_1_1",
         "q_01_03_1_1_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-03",
       "task": "choice",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_03_choice_0_0",
+        "q_01_03_choice_0_1"
+      ],
+      "alternatives": [
+        "q_01_03_choice_0_alt_0",
+        "q_01_03_choice_0_alt_1"
+      ],
       "checks": [
         "q_01_03_choice_0_0",
         "q_01_03_choice_0_1",
         "q_01_03_choice_0_alt_0",
         "q_01_03_choice_0_alt_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-03",
       "task": "choice",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_03_choice_1_0",
+        "q_01_03_choice_1_1"
+      ],
+      "alternatives": [
+        "q_01_03_choice_1_alt_0",
+        "q_01_03_choice_1_alt_1"
+      ],
       "checks": [
         "q_01_03_choice_1_0",
         "q_01_03_choice_1_1",
         "q_01_03_choice_1_alt_0",
         "q_01_03_choice_1_alt_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-04",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_04_1_0_0"
+      ],
       "checks": [
         "q_01_04_1_0_0",
         "q_01_04_1_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-04",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_04_1_1_0"
+      ],
       "checks": [
         "q_01_04_1_1_0",
         "q_01_04_1_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-04",
       "task": "1",
       "case": 3,
       "kind": "proof",
+      "targets": [
+        "q_01_04_1_2_0"
+      ],
       "checks": [
         "q_01_04_1_2_0",
         "q_01_04_1_2_0_law0",
         "q_01_04_1_2_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-04",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_04_2_0_0"
+      ],
       "checks": [
         "q_01_04_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-04",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_04_2_1_0"
+      ],
       "checks": [
         "q_01_04_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-04",
       "task": "routes",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_04_routes_0_0"
+      ],
+      "alternatives": [
+        "q_01_04_routes_0_alt_0"
+      ],
       "checks": [
         "q_01_04_routes_0_0",
         "q_01_04_routes_0_alt_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-04",
       "task": "routes",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_04_routes_1_0"
+      ],
+      "alternatives": [
+        "q_01_04_routes_1_alt_0"
+      ],
       "checks": [
         "q_01_04_routes_1_0",
         "q_01_04_routes_1_alt_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-05",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_05_1_0_0"
+      ],
       "checks": [
         "q_01_05_1_0_0",
         "q_01_05_1_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-05",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_05_1_1_0"
+      ],
       "checks": [
         "q_01_05_1_1_0",
         "q_01_05_1_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-05",
       "task": "1",
       "case": 3,
       "kind": "proof",
+      "targets": [
+        "q_01_05_1_2_0"
+      ],
       "checks": [
         "q_01_05_1_2_0",
         "q_01_05_1_2_0_law0",
         "q_01_05_1_2_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-05",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_01_05_2_0_0",
+        "q_01_05_2_0_1"
+      ],
       "checks": [
         "q_01_05_2_0_0",
         "q_01_05_2_0_0_law1",
         "q_01_05_2_0_1",
         "q_01_05_2_0_1_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-05",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_01_05_2_1_0",
+        "q_01_05_2_1_1"
+      ],
       "checks": [
         "q_01_05_2_1_0",
         "q_01_05_2_1_0_law1",
         "q_01_05_2_1_1",
         "q_01_05_2_1_1_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "01-05",
       "task": "2",
       "case": 3,
       "kind": "proof",
+      "targets": [
+        "q_01_05_2_2_0",
+        "q_01_05_2_2_1"
+      ],
       "checks": [
         "q_01_05_2_2_0",
         "q_01_05_2_2_0_law0",
@@ -279,2253 +456,3220 @@
         "q_01_05_2_2_1",
         "q_01_05_2_2_1_law0",
         "q_01_05_2_2_1_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-06",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_06_1_0_0"
+      ],
       "checks": [
         "q_02_06_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-06",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_06_1_1_0"
+      ],
       "checks": [
         "q_02_06_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-01",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_01_1_0_0"
+      ],
       "checks": [
         "q_02_01_1_0_0",
         "q_02_01_1_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-01",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_01_1_1_0"
+      ],
       "checks": [
         "q_02_01_1_1_0",
         "q_02_01_1_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-01",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_01_2_0_0"
+      ],
       "checks": [
         "q_02_01_2_0_0",
         "q_02_01_2_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-01",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_01_2_1_0"
+      ],
       "checks": [
         "q_02_01_2_1_0",
         "q_02_01_2_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-nested",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_nested_1_0_0"
+      ],
       "checks": [
         "q_02_nested_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-nested",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_nested_1_1_0"
+      ],
       "checks": [
         "q_02_nested_1_1_0"
-      ]
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "02-nested",
+      "task": "choose",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_02_nested_choose_0_0"
+      ],
+      "alternatives": [
+        "q_02_nested_choose_0_alt_0"
+      ],
+      "checks": [
+        "q_02_nested_choose_0_0",
+        "q_02_nested_choose_0_alt_0"
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-nested",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_nested_2_0_0"
+      ],
       "checks": [
         "q_02_nested_2_0_0",
         "q_02_nested_2_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-nested",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_nested_2_1_0"
+      ],
       "checks": [
         "q_02_nested_2_1_0",
         "q_02_nested_2_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-pass-id",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_pass_id_1_0_0"
+      ],
       "checks": [
         "q_02_pass_id_1_0_0",
         "q_02_pass_id_1_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-pass-id",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_pass_id_1_1_0"
+      ],
       "checks": [
         "q_02_pass_id_1_1_0",
         "q_02_pass_id_1_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-pass-id",
       "task": "1",
       "case": 3,
       "kind": "proof",
+      "targets": [
+        "q_02_pass_id_1_2_0"
+      ],
       "checks": [
         "q_02_pass_id_1_2_0",
         "q_02_pass_id_1_2_0_law0",
         "q_02_pass_id_1_2_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-pass-id",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_pass_id_2_0_0"
+      ],
       "checks": [
         "q_02_pass_id_2_0_0",
         "q_02_pass_id_2_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-pass-id",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_pass_id_2_1_0"
+      ],
       "checks": [
         "q_02_pass_id_2_1_0",
         "q_02_pass_id_2_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-pass-id",
       "task": "2",
       "case": 3,
       "kind": "proof",
+      "targets": [
+        "q_02_pass_id_2_2_0"
+      ],
       "checks": [
         "q_02_pass_id_2_2_0",
         "q_02_pass_id_2_2_0_law0",
         "q_02_pass_id_2_2_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-pass-id",
       "task": "fixed",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_pass_id_fixed_0_0"
+      ],
       "checks": [
         "q_02_pass_id_fixed_0_0",
         "q_02_pass_id_fixed_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-pass-id",
       "task": "fixed",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_pass_id_fixed_1_0"
+      ],
       "checks": [
         "q_02_pass_id_fixed_1_0",
         "q_02_pass_id_fixed_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-05",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_05_1_0_0"
+      ],
       "checks": [
         "q_02_05_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-05",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_05_1_1_0"
+      ],
       "checks": [
         "q_02_05_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-05",
       "task": "consume",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_05_consume_0_0"
+      ],
       "checks": [
         "q_02_05_consume_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-05",
       "task": "consume",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_05_consume_1_0"
+      ],
       "checks": [
         "q_02_05_consume_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-03",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_03_1_0_0"
+      ],
       "checks": [
         "q_02_03_1_0_0",
         "q_02_03_1_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-03",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_03_1_1_0"
+      ],
       "checks": [
         "q_02_03_1_1_0",
         "q_02_03_1_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-03",
       "task": "1",
       "case": 3,
       "kind": "proof",
+      "targets": [
+        "q_02_03_1_2_0"
+      ],
       "checks": [
         "q_02_03_1_2_0",
         "q_02_03_1_2_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-03",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_03_2_0_0"
+      ],
       "checks": [
         "q_02_03_2_0_0",
         "q_02_03_2_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-03",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_03_2_1_0"
+      ],
       "checks": [
         "q_02_03_2_1_0",
         "q_02_03_2_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-03",
       "task": "2",
       "case": 3,
       "kind": "proof",
+      "targets": [
+        "q_02_03_2_2_0"
+      ],
       "checks": [
         "q_02_03_2_2_0",
         "q_02_03_2_2_0_law0",
         "q_02_03_2_2_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-two-modes",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_02_two_modes_1_0_0"
+      ],
       "checks": [
         "q_02_two_modes_1_0_0",
         "q_02_two_modes_1_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-two-modes",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_02_two_modes_1_1_0"
+      ],
       "checks": [
         "q_02_two_modes_1_1_0",
         "q_02_two_modes_1_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "02-two-modes",
       "task": "1",
       "case": 3,
       "kind": "proof",
+      "targets": [
+        "q_02_two_modes_1_2_0"
+      ],
       "checks": [
         "q_02_two_modes_1_2_0",
         "q_02_two_modes_1_2_0_law0",
         "q_02_two_modes_1_2_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-01",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_01_1_0_0"
+      ],
       "checks": [
         "q_03_01_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-01",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_01_1_1_0"
+      ],
       "checks": [
         "q_03_01_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-elim",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_elim_1_0_0"
+      ],
       "checks": [
         "q_03_elim_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-elim",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_elim_1_1_0"
+      ],
       "checks": [
         "q_03_elim_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-03-reverse",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_03_reverse_2_0_0"
+      ],
       "checks": [
         "q_04_03_reverse_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-03-reverse",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_03_reverse_2_1_0"
+      ],
       "checks": [
         "q_04_03_reverse_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-project",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_project_1_0_0"
+      ],
       "checks": [
         "q_03_project_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-project",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_project_1_1_0"
+      ],
       "checks": [
         "q_03_project_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-project",
       "task": "right",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_project_right_0_0"
+      ],
       "checks": [
         "q_03_project_right_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-project",
       "task": "right",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_project_right_1_0"
+      ],
       "checks": [
         "q_03_project_right_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-02",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_02_1_0_0",
+        "q_03_02_1_0_1"
+      ],
       "checks": [
         "q_03_02_1_0_0",
         "q_03_02_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-02",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_02_1_1_0",
+        "q_03_02_1_1_1"
+      ],
       "checks": [
         "q_03_02_1_1_0",
         "q_03_02_1_1_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-03",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_03_1_0_0"
+      ],
       "checks": [
         "q_03_03_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-03",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_03_1_1_0"
+      ],
       "checks": [
         "q_03_03_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-04",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_04_1_0_0"
+      ],
       "checks": [
         "q_03_04_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-04",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_04_1_1_0"
+      ],
       "checks": [
         "q_03_04_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-04",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_04_2_0_0"
+      ],
       "checks": [
         "q_03_04_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-04",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_04_2_1_0"
+      ],
       "checks": [
         "q_03_04_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-04",
       "task": "3",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_04_3_0_0"
+      ],
       "checks": [
         "q_03_04_3_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-04",
       "task": "3",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_04_3_1_0"
+      ],
       "checks": [
         "q_03_04_3_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-06",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_06_1_0_0"
+      ],
       "checks": [
         "q_03_06_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-06",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_06_1_1_0"
+      ],
       "checks": [
         "q_03_06_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-cases",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_cases_1_0_0"
+      ],
       "checks": [
         "q_03_cases_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-cases",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_cases_1_1_0"
+      ],
       "checks": [
         "q_03_cases_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-cases",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_cases_2_0_0"
+      ],
       "checks": [
         "q_03_cases_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-cases",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_cases_2_1_0"
+      ],
       "checks": [
         "q_03_cases_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-false",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_false_1_0_0"
+      ],
       "checks": [
         "q_03_false_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-false",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_false_1_1_0"
+      ],
       "checks": [
         "q_03_false_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-false",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_false_2_0_0"
+      ],
       "checks": [
         "q_03_false_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-false",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_false_2_1_0"
+      ],
       "checks": [
         "q_03_false_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-neg",
       "task": "warmup",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_neg_warmup_0_0"
+      ],
       "checks": [
         "q_03_neg_warmup_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-neg",
       "task": "warmup",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_neg_warmup_1_0"
+      ],
       "checks": [
         "q_03_neg_warmup_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-neg",
       "task": "explode",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_neg_explode_0_0"
+      ],
       "checks": [
         "q_03_neg_explode_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-neg",
       "task": "explode",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_neg_explode_1_0"
+      ],
       "checks": [
         "q_03_neg_explode_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-neg",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_neg_1_0_0"
+      ],
       "checks": [
         "q_03_neg_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-neg",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_neg_1_1_0"
+      ],
       "checks": [
         "q_03_neg_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-contra",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_contra_1_0_0"
+      ],
       "checks": [
         "q_03_contra_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-contra",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_contra_1_1_0"
+      ],
       "checks": [
         "q_03_contra_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-iff",
       "task": "warmup",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_iff_warmup_0_0"
+      ],
       "checks": [
         "q_03_iff_warmup_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-iff",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_iff_1_0_0"
+      ],
       "checks": [
         "q_03_iff_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-iff",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_iff_1_1_0"
+      ],
       "checks": [
         "q_03_iff_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-morgan",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_morgan_1_0_0"
+      ],
       "checks": [
         "q_03_morgan_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-morgan",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_morgan_1_1_0"
+      ],
       "checks": [
         "q_03_morgan_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-morgan",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_morgan_2_0_0"
+      ],
       "checks": [
         "q_03_morgan_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-morgan",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_morgan_2_1_0"
+      ],
       "checks": [
         "q_03_morgan_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-mirror",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_mirror_1_0_0"
+      ],
       "checks": [
         "q_03_mirror_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-mirror",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_mirror_1_1_0"
+      ],
       "checks": [
         "q_03_mirror_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-mirror",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_03_mirror_2_0_0"
+      ],
       "checks": [
         "q_03_mirror_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "03-mirror",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_03_mirror_2_1_0"
+      ],
       "checks": [
         "q_03_mirror_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-01",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_01_1_0_0"
+      ],
       "checks": [
         "q_04_01_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-01",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_01_1_1_0"
+      ],
       "checks": [
         "q_04_01_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-02",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_02_1_0_0"
+      ],
       "checks": [
         "q_04_02_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-02",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_02_1_1_0"
+      ],
       "checks": [
         "q_04_02_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-03",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_03_1_0_0"
+      ],
       "checks": [
         "q_04_03_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-03",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_03_1_1_0"
+      ],
       "checks": [
         "q_04_03_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-03",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_03_2_0_0"
+      ],
       "checks": [
         "q_04_03_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-03",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_03_2_1_0"
+      ],
       "checks": [
         "q_04_03_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-06",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_06_1_0_0"
+      ],
       "checks": [
         "q_04_06_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-06",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_06_1_1_0"
+      ],
       "checks": [
         "q_04_06_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-06",
       "task": "dependent",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_06_dependent_0_0"
+      ],
       "checks": [
         "q_04_06_dependent_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-open",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_open_1_0_0"
+      ],
       "checks": [
         "q_04_open_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-open",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_open_1_1_0"
+      ],
       "checks": [
         "q_04_open_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-none",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_none_1_0_0"
+      ],
       "checks": [
         "q_04_none_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-none",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_none_1_1_0"
+      ],
       "checks": [
         "q_04_none_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-none",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_none_2_0_0"
+      ],
       "checks": [
         "q_04_none_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-none",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_none_2_1_0"
+      ],
       "checks": [
         "q_04_none_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-carry",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_carry_1_0_0"
+      ],
       "checks": [
         "q_04_carry_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-carry",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_carry_1_1_0"
+      ],
       "checks": [
         "q_04_carry_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-refl",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_refl_1_0_0",
+        "q_05_refl_1_0_1",
+        "q_05_refl_1_0_2"
+      ],
       "checks": [
         "q_05_refl_1_0_0",
         "q_05_refl_1_0_1",
         "q_05_refl_1_0_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-refl",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_refl_1_1_0",
+        "q_05_refl_1_1_1",
+        "q_05_refl_1_1_2"
+      ],
       "checks": [
         "q_05_refl_1_1_0",
         "q_05_refl_1_1_1",
         "q_05_refl_1_1_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-subst",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_subst_1_0_0"
+      ],
       "checks": [
         "q_05_subst_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-subst",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_subst_1_1_0"
+      ],
       "checks": [
         "q_05_subst_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-symm",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_symm_1_0_0"
+      ],
       "checks": [
         "q_05_symm_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-symm",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_symm_1_1_0"
+      ],
       "checks": [
         "q_05_symm_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-trans",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_trans_1_0_0"
+      ],
       "checks": [
         "q_05_trans_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-trans",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_trans_1_1_0"
+      ],
       "checks": [
         "q_05_trans_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-04",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_04_04_2_0_0"
+      ],
       "checks": [
         "q_04_04_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "04-04",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_04_04_2_1_0"
+      ],
       "checks": [
         "q_04_04_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-congr",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_congr_1_0_0"
+      ],
       "checks": [
         "q_05_congr_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-congr",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_congr_1_1_0"
+      ],
       "checks": [
         "q_05_congr_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-chain",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_chain_1_0_0"
+      ],
       "checks": [
         "q_05_chain_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-chain",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_chain_1_1_0"
+      ],
       "checks": [
         "q_05_chain_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-def",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_def_1_0_0"
+      ],
       "checks": [
         "q_05_def_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-def",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_def_1_1_0"
+      ],
       "checks": [
         "q_05_def_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-def",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_def_2_0_0"
+      ],
       "checks": [
         "q_05_def_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-def",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_def_2_1_0"
+      ],
       "checks": [
         "q_05_def_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-counter",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_counter_1_0_0"
+      ],
       "checks": [
         "q_05_counter_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-counter",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_counter_1_1_0"
+      ],
       "checks": [
         "q_05_counter_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-places",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_places_1_0_0"
+      ],
       "checks": [
         "q_05_places_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-places",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_places_1_1_0"
+      ],
       "checks": [
         "q_05_places_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-places",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_05_places_2_0_0"
+      ],
       "checks": [
         "q_05_places_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "05-places",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_05_places_2_1_0"
+      ],
       "checks": [
         "q_05_places_2_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-conflict",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_08_conflict_1_0_0"
+      ],
       "checks": [
         "q_08_conflict_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-conflict",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_08_conflict_1_1_0"
+      ],
       "checks": [
         "q_08_conflict_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-conflict",
       "task": "intro",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_08_conflict_intro_0_0"
+      ],
       "checks": [
         "q_08_conflict_intro_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-conflict",
       "task": "intro",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_08_conflict_intro_1_0"
+      ],
       "checks": [
         "q_08_conflict_intro_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-branch",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_08_branch_1_0_0"
+      ],
       "checks": [
         "q_08_branch_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-branch",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_08_branch_1_1_0"
+      ],
       "checks": [
         "q_08_branch_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-em",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_08_em_1_0_0"
+      ],
       "checks": [
         "q_08_em_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-em",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_08_em_1_1_0"
+      ],
       "checks": [
         "q_08_em_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-em",
       "task": "cases",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_08_em_cases_0_0"
+      ],
       "checks": [
         "q_08_em_cases_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-em",
       "task": "cases",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_08_em_cases_1_0"
+      ],
       "checks": [
         "q_08_em_cases_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-dne",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_08_dne_1_0_0"
+      ],
       "checks": [
         "q_08_dne_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-dne",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_08_dne_1_1_0"
+      ],
       "checks": [
         "q_08_dne_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-refute",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_08_refute_1_0_0"
+      ],
       "checks": [
         "q_08_refute_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-refute",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_08_refute_1_1_0"
+      ],
       "checks": [
         "q_08_refute_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-deny",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_08_deny_1_0_0"
+      ],
       "checks": [
         "q_08_deny_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-deny",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_08_deny_1_1_0"
+      ],
       "checks": [
         "q_08_deny_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-equivalence",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_08_equivalence_1_0_0"
+      ],
       "checks": [
         "q_08_equivalence_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-equivalence",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_08_equivalence_1_1_0"
+      ],
       "checks": [
         "q_08_equivalence_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-morgan",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_08_morgan_1_0_0"
+      ],
       "checks": [
         "q_08_morgan_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "08-morgan",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_08_morgan_1_1_0"
+      ],
       "checks": [
         "q_08_morgan_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-member",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_09_member_1_0_0"
+      ],
       "checks": [
         "q_09_member_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-member",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_09_member_1_1_0"
+      ],
       "checks": [
         "q_09_member_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-meet",
       "task": "warmup",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_09_meet_warmup_0_0"
+      ],
       "checks": [
         "q_09_meet_warmup_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-meet",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_09_meet_1_0_0"
+      ],
       "checks": [
         "q_09_meet_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-meet",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_09_meet_1_1_0"
+      ],
       "checks": [
         "q_09_meet_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "06-inj",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_06_inj_1_0_0"
+      ],
       "checks": [
         "q_06_inj_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "06-inj",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_06_inj_1_1_0"
+      ],
       "checks": [
         "q_06_inj_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "06-inj",
       "task": "onto",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_06_inj_onto_0_0"
+      ],
       "checks": [
         "q_06_inj_onto_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "06-inj",
       "task": "onto",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_06_inj_onto_1_0"
+      ],
       "checks": [
         "q_06_inj_onto_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "06-embed",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_06_embed_1_0_0"
+      ],
       "checks": [
         "q_06_embed_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "06-embed",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_06_embed_1_1_0"
+      ],
       "checks": [
         "q_06_embed_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-relation",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_09_relation_1_0_0",
+        "q_09_relation_1_0_1",
+        "q_09_relation_1_0_2"
+      ],
       "checks": [
         "q_09_relation_1_0_0",
         "q_09_relation_1_0_1",
         "q_09_relation_1_0_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-relation",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_09_relation_1_1_0",
+        "q_09_relation_1_1_1",
+        "q_09_relation_1_1_2"
+      ],
       "checks": [
         "q_09_relation_1_1_0",
         "q_09_relation_1_1_1",
         "q_09_relation_1_1_2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-quot",
       "task": "warmup",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_09_quot_warmup_0_0"
+      ],
       "checks": [
         "q_09_quot_warmup_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-quot",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_09_quot_1_0_0"
+      ],
       "checks": [
         "q_09_quot_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-quot",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_09_quot_1_1_0"
+      ],
       "checks": [
         "q_09_quot_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-quot",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_09_quot_2_0_0"
+      ],
       "checks": [
         "q_09_quot_2_0_0",
         "q_09_quot_2_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-quot",
       "task": "2",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_09_quot_2_1_0"
+      ],
       "checks": [
         "q_09_quot_2_1_0",
         "q_09_quot_2_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-distinguish",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_09_distinguish_1_0_0"
+      ],
       "checks": [
         "q_09_distinguish_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-final",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_09_final_1_0_0"
+      ],
       "checks": [
         "q_09_final_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "09-final",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_09_final_1_1_0"
+      ],
       "checks": [
         "q_09_final_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-option",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_option_1_0_0"
+      ],
       "checks": [
         "q_07_option_1_0_0",
         "q_07_option_1_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-option",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_07_option_1_1_0"
+      ],
       "checks": [
         "q_07_option_1_1_0",
         "q_07_option_1_1_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-option",
       "task": "1",
       "case": 3,
       "kind": "proof",
+      "targets": [
+        "q_07_option_1_2_0"
+      ],
       "checks": [
         "q_07_option_1_2_0",
         "q_07_option_1_2_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-option",
       "task": "1",
       "case": 4,
       "kind": "proof",
+      "targets": [
+        "q_07_option_1_3_0"
+      ],
       "checks": [
         "q_07_option_1_3_0",
         "q_07_option_1_3_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-option",
       "task": "1",
       "case": 5,
       "kind": "proof",
+      "targets": [
+        "q_07_option_1_4_0"
+      ],
       "checks": [
         "q_07_option_1_4_0",
         "q_07_option_1_4_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-option",
       "task": "1",
       "case": 6,
       "kind": "proof",
+      "targets": [
+        "q_07_option_1_5_0"
+      ],
       "checks": [
         "q_07_option_1_5_0",
         "q_07_option_1_5_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-option",
       "task": "wrap",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_option_wrap_0_0"
+      ],
       "checks": [
         "q_07_option_wrap_0_0",
         "q_07_option_wrap_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-option",
       "task": "nonempty",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_option_nonempty_0_0"
+      ],
       "checks": [
         "q_07_option_nonempty_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-fare",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_fare_1_0_0"
+      ],
       "checks": [
         "q_07_fare_1_0_0",
         "q_07_fare_1_0_0_law0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-fare",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_07_fare_1_1_0"
+      ],
       "checks": [
         "q_07_fare_1_1_0",
         "q_07_fare_1_1_0_law0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-fare",
       "task": "price",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_fare_price_0_0"
+      ],
       "checks": [
         "q_07_fare_price_0_0",
         "q_07_fare_price_0_0_law1",
         "q_07_fare_price_0_0_law2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-select",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_select_1_0_0"
+      ],
       "checks": [
         "q_07_select_1_0_0",
         "q_07_select_1_0_0_law1",
         "q_07_select_1_0_0_law2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-select",
       "task": "branches",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_select_branches_0_0"
+      ],
       "checks": [
         "q_07_select_branches_0_0",
         "q_07_select_branches_0_0_law1",
         "q_07_select_branches_0_0_law2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-select",
       "task": "branches",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_07_select_branches_1_0"
+      ],
       "checks": [
         "q_07_select_branches_1_0",
         "q_07_select_branches_1_0_law1",
         "q_07_select_branches_1_0_law2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-rec",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_rec_1_0_0"
+      ],
       "checks": [
         "q_07_rec_1_0_0",
         "q_07_rec_1_0_0_law1",
         "q_07_rec_1_0_0_law2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-rec",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_07_rec_1_1_0"
+      ],
       "checks": [
         "q_07_rec_1_1_0",
         "q_07_rec_1_1_0_law1",
         "q_07_rec_1_1_0_law2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-rec",
       "task": "iterate",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_rec_iterate_0_0"
+      ],
       "checks": [
         "q_07_rec_iterate_0_0",
         "q_07_rec_iterate_0_0_law1",
         "q_07_rec_iterate_0_0_law2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-rec",
       "task": "iterate",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_07_rec_iterate_1_0"
+      ],
       "checks": [
         "q_07_rec_iterate_1_0",
         "q_07_rec_iterate_1_0_law1",
         "q_07_rec_iterate_1_0_law2"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-induct",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_induct_1_0_0"
+      ],
       "checks": [
         "q_07_induct_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-induct",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_07_induct_1_1_0"
+      ],
       "checks": [
         "q_07_induct_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-invariant",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_07_invariant_1_0_0"
+      ],
       "checks": [
         "q_07_invariant_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "07-invariant",
       "task": "1",
       "case": 2,
       "kind": "proof",
+      "targets": [
+        "q_07_invariant_1_1_0"
+      ],
       "checks": [
         "q_07_invariant_1_1_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-1-step",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_1_step_1_0_0"
+      ],
       "checks": [
         "q_s2_1_step_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-1-step",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_1_step_2_0_0"
+      ],
       "checks": [
         "q_s2_1_step_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-1-back",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_1_back_1_0_0"
+      ],
       "checks": [
         "q_s2_1_back_1_0_s1",
         "q_s2_1_back_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-1-back",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_1_back_2_0_0"
+      ],
       "checks": [
         "q_s2_1_back_2_0_s3",
         "q_s2_1_back_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-1-zero",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_1_zero_1_0_0"
+      ],
       "checks": [
         "q_s2_1_zero_1_0_s0",
         "q_s2_1_zero_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-1-zero",
       "task": "injective",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_1_zero_injective_0_0"
+      ],
       "checks": [
         "q_s2_1_zero_injective_0_s1",
         "q_s2_1_zero_injective_0_s2",
         "q_s2_1_zero_injective_0_s3",
         "q_s2_1_zero_injective_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-1-all",
       "task": "warmup",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_1_all_warmup_0_0"
+      ],
       "checks": [
         "q_s2_1_all_warmup_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-1-all",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_1_all_1_0_0"
+      ],
       "checks": [
         "q_s2_1_all_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-1-gap",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_1_gap_1_0_0"
+      ],
       "checks": [
         "q_s2_1_gap_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-count",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_count_1_0_0"
+      ],
       "checks": [
         "q_s2_2_count_1_0_0",
         "q_s2_2_count_1_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-add",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_add_1_0_0"
+      ],
       "checks": [
         "q_s2_2_add_1_0_s0",
         "q_s2_2_add_1_0_s1",
         "q_s2_2_add_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-comm",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_comm_1_0_0"
+      ],
       "checks": [
         "q_s2_2_comm_1_0_s1",
         "q_s2_2_comm_1_0_s2",
         "q_s2_2_comm_1_0_s3",
         "q_s2_2_comm_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-comm",
       "task": "all",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_comm_all_0_0"
+      ],
       "checks": [
         "q_s2_2_comm_all_0_s0",
         "q_s2_2_comm_all_0_s1",
         "q_s2_2_comm_all_0_s2",
         "q_s2_2_comm_all_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-assoc",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_assoc_1_0_0"
+      ],
       "checks": [
         "q_s2_2_assoc_1_0_s0",
         "q_s2_2_assoc_1_0_s1",
         "q_s2_2_assoc_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-addEq",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_addEq_1_0_0"
+      ],
       "checks": [
         "q_s2_2_addEq_1_0_s2",
         "q_s2_2_addEq_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-cancel",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_cancel_1_0_0"
+      ],
       "checks": [
         "q_s2_2_cancel_1_0_s1",
         "q_s2_2_cancel_1_0_s2",
         "q_s2_2_cancel_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-sub",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_sub_1_0_0"
+      ],
       "checks": [
         "q_s2_2_sub_1_0_s1",
         "q_s2_2_sub_1_0_s2",
         "q_s2_2_sub_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-sub",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_sub_2_0_0"
+      ],
       "checks": [
         "q_s2_2_sub_2_0_s0",
         "q_s2_2_sub_2_0_s1",
         "q_s2_2_sub_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-product",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_product_1_0_0"
+      ],
       "checks": [
         "q_s2_2_product_1_0_s0",
         "q_s2_2_product_1_0_s1",
         "q_s2_2_product_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-product",
       "task": "split",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_product_split_0_0"
+      ],
       "checks": [
         "q_s2_2_product_split_0_s0",
         "q_s2_2_product_split_0_s1",
         "q_s2_2_product_split_0_s2",
         "q_s2_2_product_split_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-mulEq",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_mulEq_1_0_0"
+      ],
       "checks": [
         "q_s2_2_mulEq_1_0_s2",
         "q_s2_2_mulEq_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-pow",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_pow_1_0_0"
+      ],
       "checks": [
         "q_s2_2_pow_1_0_s0",
         "q_s2_2_pow_1_0_s1",
         "q_s2_2_pow_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-pow",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_pow_2_0_0"
+      ],
       "checks": [
         "q_s2_2_pow_2_0_s0",
         "q_s2_2_pow_2_0_s1",
         "q_s2_2_pow_2_0_s2",
         "q_s2_2_pow_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-frame",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_frame_1_0_0"
+      ],
+      "alternatives": [
+        "q_s2_2_frame_1_0_alt_0"
+      ],
       "checks": [
         "q_s2_2_frame_1_0_s2",
         "q_s2_2_frame_1_0_s3",
         "q_s2_2_frame_1_0_s4",
         "q_s2_2_frame_1_0_0",
         "q_s2_2_frame_1_0_alt_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-2-div",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_2_div_1_0_0"
+      ],
       "checks": [
         "q_s2_2_div_1_0_s1",
         "q_s2_2_div_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-3-chain",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_3_chain_1_0_0"
+      ],
       "checks": [
         "q_s2_3_chain_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-3-chain",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_3_chain_2_0_0"
+      ],
       "checks": [
         "q_s2_3_chain_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-3-chain",
       "task": "cycle",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_3_chain_cycle_0_0"
+      ],
       "checks": [
         "q_s2_3_chain_cycle_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-3-move",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_3_move_1_0_0"
+      ],
       "checks": [
         "q_s2_3_move_1_0_s2",
         "q_s2_3_move_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-3-order",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_3_order_1_0_0"
+      ],
       "checks": [
         "q_s2_3_order_1_0_s0",
         "q_s2_3_order_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-3-strict",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_3_strict_1_0_0"
+      ],
       "checks": [
         "q_s2_3_strict_1_0_s1",
         "q_s2_3_strict_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-3-min",
       "task": "warmup",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_3_min_warmup_0_0"
+      ],
       "checks": [
         "q_s2_3_min_warmup_0_s2",
         "q_s2_3_min_warmup_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-3-min",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_3_min_1_0_0"
+      ],
       "checks": [
         "q_s2_3_min_1_0_s1",
         "q_s2_3_min_1_0_s2",
         "q_s2_3_min_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-4-sign",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_4_sign_1_0_0"
+      ],
       "checks": [
         "q_s2_4_sign_1_0_s0",
         "q_s2_4_sign_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-4-sign",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_4_sign_2_0_0"
+      ],
       "checks": [
         "q_s2_4_sign_2_0_s1",
         "q_s2_4_sign_2_0_s2",
         "q_s2_4_sign_2_0_s3",
         "q_s2_4_sign_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-4-difference",
       "task": "inverse",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_4_difference_inverse_0_0"
+      ],
       "checks": [
         "q_s2_4_difference_inverse_0_s0",
         "q_s2_4_difference_inverse_0_s1",
         "q_s2_4_difference_inverse_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-4-difference",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_4_difference_1_0_0"
+      ],
       "checks": [
         "q_s2_4_difference_1_0_s0",
         "q_s2_4_difference_1_0_s1",
         "q_s2_4_difference_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-4-difference",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_4_difference_2_0_0"
+      ],
       "checks": [
         "q_s2_4_difference_2_0_s0",
         "q_s2_4_difference_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-4-times",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_4_times_1_0_0"
+      ],
       "checks": [
         "q_s2_4_times_1_0_s0",
         "q_s2_4_times_1_0_s1",
         "q_s2_4_times_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-4-abs",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_4_abs_1_0_0"
+      ],
       "checks": [
         "q_s2_4_abs_1_0_s0",
         "q_s2_4_abs_1_0_s1",
         "q_s2_4_abs_1_0_s2",
         "q_s2_4_abs_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-4-square",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_4_square_1_0_0"
+      ],
       "checks": [
         "q_s2_4_square_1_0_s1",
         "q_s2_4_square_1_0_s2",
         "q_s2_4_square_1_0_s3",
         "q_s2_4_square_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-5-fraction",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_5_fraction_1_0_0"
+      ],
       "checks": [
         "q_s2_5_fraction_1_0_s3",
         "q_s2_5_fraction_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-5-inverse",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_5_inverse_1_0_0"
+      ],
       "checks": [
         "q_s2_5_inverse_1_0_s0",
         "q_s2_5_inverse_1_0_s1",
         "q_s2_5_inverse_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-5-inverse",
       "task": "divide",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_5_inverse_divide_0_0"
+      ],
       "checks": [
         "q_s2_5_inverse_divide_0_s0",
         "q_s2_5_inverse_divide_0_s1",
         "q_s2_5_inverse_divide_0_s2",
         "q_s2_5_inverse_divide_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-5-sum",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_5_sum_1_0_0"
+      ],
       "checks": [
         "q_s2_5_sum_1_0_s0",
         "q_s2_5_sum_1_0_s1",
         "q_s2_5_sum_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-5-field",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_5_field_1_0_0"
+      ],
       "checks": [
         "q_s2_5_field_1_0_s0",
         "q_s2_5_field_1_0_s1",
         "q_s2_5_field_1_0_s2",
         "q_s2_5_field_1_0_s3",
         "q_s2_5_field_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-5-field",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_5_field_2_0_0"
+      ],
       "checks": [
         "q_s2_5_field_2_0_s0",
         "q_s2_5_field_2_0_s1",
         "q_s2_5_field_2_0_s2",
         "q_s2_5_field_2_0_s3",
         "q_s2_5_field_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-5-dense",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_5_dense_1_0_0",
+        "q_s2_5_dense_1_0_1"
+      ],
       "checks": [
         "q_s2_5_dense_1_0_s1",
         "q_s2_5_dense_1_0_s2",
@@ -2533,172 +3677,233 @@
         "q_s2_5_dense_1_0_s4",
         "q_s2_5_dense_1_0_0",
         "q_s2_5_dense_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-5-dense",
       "task": "3",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_5_dense_3_0_0"
+      ],
       "checks": [
         "q_s2_5_dense_3_0_s1",
         "q_s2_5_dense_3_0_s2",
         "q_s2_5_dense_3_0_s3",
         "q_s2_5_dense_3_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-5-unique",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_5_unique_1_0_0"
+      ],
       "checks": [
         "q_s2_5_unique_1_0_s2",
         "q_s2_5_unique_1_0_s3",
         "q_s2_5_unique_1_0_s4",
         "q_s2_5_unique_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-list",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_list_1_0_0",
+        "q_s2_6_list_1_0_1"
+      ],
       "checks": [
         "q_s2_6_list_1_0_s2",
         "q_s2_6_list_1_0_s6",
         "q_s2_6_list_1_0_0",
         "q_s2_6_list_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-strong",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_strong_2_0_0"
+      ],
       "checks": [
         "q_s2_6_strong_2_0_s1",
         "q_s2_6_strong_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-strong",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_strong_1_0_0"
+      ],
       "checks": [
         "q_s2_6_strong_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-half",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_half_1_0_0"
+      ],
       "checks": [
         "q_s2_6_half_1_0_s0",
         "q_s2_6_half_1_0_s1",
         "q_s2_6_half_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-fix",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_fix_1_0_0"
+      ],
       "checks": [
         "q_s2_6_fix_1_0_s0",
         "q_s2_6_fix_1_0_s1",
         "q_s2_6_fix_1_0_s2",
         "q_s2_6_fix_1_0_0",
         "q_s2_6_fix_1_0_0_law1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-fix",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_fix_2_0_0"
+      ],
       "checks": [
         "q_s2_6_fix_2_0_s0",
         "q_s2_6_fix_2_0_s1",
         "q_s2_6_fix_2_0_s2",
         "q_s2_6_fix_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-parity",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_parity_1_0_0"
+      ],
       "checks": [
         "q_s2_6_parity_1_0_s1",
         "q_s2_6_parity_1_0_s2",
         "q_s2_6_parity_1_0_s3",
         "q_s2_6_parity_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-shrink",
       "task": "warmup",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_shrink_warmup_0_0"
+      ],
       "checks": [
         "q_s2_6_shrink_warmup_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-shrink",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_shrink_1_0_0"
+      ],
       "checks": [
         "q_s2_6_shrink_1_0_s0",
         "q_s2_6_shrink_1_0_s1",
         "q_s2_6_shrink_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-min",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_min_1_0_0"
+      ],
       "checks": [
         "q_s2_6_min_1_0_s0",
         "q_s2_6_min_1_0_s1",
         "q_s2_6_min_1_0_s2",
         "q_s2_6_min_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-sqrt",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_sqrt_1_0_0"
+      ],
       "checks": [
         "q_s2_6_sqrt_1_0_s0",
         "q_s2_6_sqrt_1_0_s1",
         "q_s2_6_sqrt_1_0_s2",
         "q_s2_6_sqrt_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s2-6-sqrt",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s2_6_sqrt_2_0_0"
+      ],
       "checks": [
         "q_s2_6_sqrt_2_0_s0",
         "q_s2_6_sqrt_2_0_s1",
         "q_s2_6_sqrt_2_0_s2",
         "q_s2_6_sqrt_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-1-witness",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_1_witness_1_0_0"
+      ],
       "checks": [
         "q_s3_1_witness_1_0_s0",
         "q_s3_1_witness_1_0_trial_s0",
@@ -2707,48 +3912,65 @@
         "q_s3_1_witness_1_0_s2",
         "q_s3_1_witness_1_0_trial_s2",
         "q_s3_1_witness_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-1-witness",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_1_witness_2_0_0"
+      ],
       "checks": [
         "q_s3_1_witness_2_0_s2",
         "q_s3_1_witness_2_0_s3",
         "q_s3_1_witness_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-1-bounds",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_1_bounds_1_0_0",
+        "q_s3_1_bounds_1_0_1"
+      ],
       "checks": [
         "q_s3_1_bounds_1_0_s2",
         "q_s3_1_bounds_1_0_s3",
         "q_s3_1_bounds_1_0_0",
         "q_s3_1_bounds_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-1-euclid",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_1_euclid_1_0_0"
+      ],
       "checks": [
         "q_s3_1_euclid_1_0_s0",
         "q_s3_1_euclid_1_0_s1",
         "q_s3_1_euclid_1_0_s2",
         "q_s3_1_euclid_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-1-euclid",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_1_euclid_2_0_0"
+      ],
       "checks": [
         "q_s3_1_euclid_2_0_s0",
         "q_s3_1_euclid_2_0_trial_s0",
@@ -2758,13 +3980,17 @@
         "q_s3_1_euclid_2_0_trial_s2",
         "q_s3_1_euclid_2_0_s3",
         "q_s3_1_euclid_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-1-cancel",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_1_cancel_1_0_0"
+      ],
       "checks": [
         "q_s3_1_cancel_1_0_s0",
         "q_s3_1_cancel_1_0_trial_s0",
@@ -2773,25 +3999,36 @@
         "q_s3_1_cancel_1_0_s2",
         "q_s3_1_cancel_1_0_trial_s2",
         "q_s3_1_cancel_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-1-cancel",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_1_cancel_2_0_0"
+      ],
       "checks": [
         "q_s3_1_cancel_2_0_s1",
         "q_s3_1_cancel_2_0_s2",
         "q_s3_1_cancel_2_0_s3",
         "q_s3_1_cancel_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-2-factor",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_2_factor_1_0_0"
+      ],
+      "alternatives": [
+        "q_s3_2_factor_1_0_alt_0"
+      ],
       "checks": [
         "q_s3_2_factor_1_0_s0",
         "q_s3_2_factor_1_0_trial_s0",
@@ -2803,123 +4040,164 @@
         "q_s3_2_factor_1_0_trial_s3",
         "q_s3_2_factor_1_0_0",
         "q_s3_2_factor_1_0_alt_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-2-test",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_2_test_1_0_0"
+      ],
       "checks": [
         "q_s3_2_test_1_0_s1",
         "q_s3_2_test_1_0_s2",
         "q_s3_2_test_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-2-test",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_2_test_2_0_0"
+      ],
       "checks": [
         "q_s3_2_test_2_0_s0",
         "q_s3_2_test_2_0_s1",
         "q_s3_2_test_2_0_s2",
         "q_s3_2_test_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-2-factorial",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_2_factorial_1_0_0"
+      ],
       "checks": [
         "q_s3_2_factorial_1_0_s1",
         "q_s3_2_factorial_1_0_s2",
         "q_s3_2_factorial_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-2-factorial",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_2_factorial_2_0_0"
+      ],
       "checks": [
         "q_s3_2_factorial_2_0_s1",
         "q_s3_2_factorial_2_0_s2",
         "q_s3_2_factorial_2_0_s3",
         "q_s3_2_factorial_2_0_s4",
         "q_s3_2_factorial_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-2-infinitude",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_2_infinitude_1_0_0"
+      ],
       "checks": [
         "q_s3_2_infinitude_1_0_s0",
         "q_s3_2_infinitude_1_0_s1",
         "q_s3_2_infinitude_1_0_s2",
         "q_s3_2_infinitude_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-3-multiset",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_3_multiset_1_0_0"
+      ],
       "checks": [
         "q_s3_3_multiset_1_0_s0",
         "q_s3_3_multiset_1_0_s1",
         "q_s3_3_multiset_1_0_s2",
         "q_s3_3_multiset_1_0_s3",
         "q_s3_3_multiset_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-3-exist",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_3_exist_1_0_0"
+      ],
       "checks": [
         "q_s3_3_exist_1_0_s0",
         "q_s3_3_exist_1_0_s2",
         "q_s3_3_exist_1_0_s3",
         "q_s3_3_exist_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-3-unique",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_3_unique_1_0_0"
+      ],
       "checks": [
         "q_s3_3_unique_1_0_s2",
         "q_s3_3_unique_1_0_s3",
         "q_s3_3_unique_1_0_s4",
         "q_s3_3_unique_1_0_s5",
         "q_s3_3_unique_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-4-remainder",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_4_remainder_1_0_0"
+      ],
       "checks": [
         "q_s3_4_remainder_1_0_s0",
         "q_s3_4_remainder_1_0_s1",
         "q_s3_4_remainder_1_0_s2",
         "q_s3_4_remainder_1_0_s3",
         "q_s3_4_remainder_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-4-inverse",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_4_inverse_1_0_0",
+        "q_s3_4_inverse_1_0_1"
+      ],
       "checks": [
         "q_s3_4_inverse_1_0_s0",
         "q_s3_4_inverse_1_0_trial_s0",
@@ -2930,25 +4208,33 @@
         "q_s3_4_inverse_1_0_s3",
         "q_s3_4_inverse_1_0_0",
         "q_s3_4_inverse_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-4-totient",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_4_totient_1_0_0"
+      ],
       "checks": [
         "q_s3_4_totient_1_0_s2",
         "q_s3_4_totient_1_0_s3",
         "q_s3_4_totient_1_0_s4",
         "q_s3_4_totient_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-4-crt",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_4_crt_1_0_0"
+      ],
       "checks": [
         "q_s3_4_crt_1_0_s0",
         "q_s3_4_crt_1_0_trial_s0",
@@ -2957,25 +4243,34 @@
         "q_s3_4_crt_1_0_s2",
         "q_s3_4_crt_1_0_trial_s2",
         "q_s3_4_crt_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-4-crt",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_4_crt_2_0_0",
+        "q_s3_4_crt_2_0_1"
+      ],
       "checks": [
         "q_s3_4_crt_2_0_s3",
         "q_s3_4_crt_2_0_s4",
         "q_s3_4_crt_2_0_0",
         "q_s3_4_crt_2_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-5-linear",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_5_linear_1_0_0"
+      ],
       "checks": [
         "q_s3_5_linear_1_0_s0",
         "q_s3_5_linear_1_0_s1",
@@ -2983,61 +4278,81 @@
         "q_s3_5_linear_1_0_s2",
         "q_s3_5_linear_1_0_trial_s2",
         "q_s3_5_linear_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-5-linear",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_5_linear_2_0_0"
+      ],
       "checks": [
         "q_s3_5_linear_2_0_s0",
         "q_s3_5_linear_2_0_s1",
         "q_s3_5_linear_2_0_s2",
         "q_s3_5_linear_2_0_s3",
         "q_s3_5_linear_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-5-pyth",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_5_pyth_1_0_0"
+      ],
       "checks": [
         "q_s3_5_pyth_1_0_s2",
         "q_s3_5_pyth_1_0_s3",
         "q_s3_5_pyth_1_0_s4",
         "q_s3_5_pyth_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-5-four",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_5_four_1_0_0"
+      ],
       "checks": [
         "q_s3_5_four_1_0_s0",
         "q_s3_5_four_1_0_s1",
         "q_s3_5_four_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-5-four",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_5_four_2_0_0"
+      ],
       "checks": [
         "q_s3_5_four_2_0_s1",
         "q_s3_5_four_2_0_s2",
         "q_s3_5_four_2_0_s3",
         "q_s3_5_four_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-6-sieve",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_6_sieve_1_0_0"
+      ],
       "checks": [
         "q_s3_6_sieve_1_0_s0",
         "q_s3_6_sieve_1_0_trial_s0",
@@ -3047,26 +4362,34 @@
         "q_s3_6_sieve_1_0_trial_s2",
         "q_s3_6_sieve_1_0_s3",
         "q_s3_6_sieve_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-6-count",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_6_count_1_0_0"
+      ],
       "checks": [
         "q_s3_6_count_1_0_s0",
         "q_s3_6_count_1_0_s1",
         "q_s3_6_count_1_0_s2",
         "q_s3_6_count_1_0_s3",
         "q_s3_6_count_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-6-gap",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_6_gap_1_0_0"
+      ],
       "checks": [
         "q_s3_6_gap_1_0_s1",
         "q_s3_6_gap_1_0_s2",
@@ -3074,24 +4397,32 @@
         "q_s3_6_gap_1_0_s4",
         "q_s3_6_gap_1_0_s5",
         "q_s3_6_gap_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-6-bertrand",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_6_bertrand_1_0_0"
+      ],
       "checks": [
         "q_s3_6_bertrand_1_0_s1",
         "q_s3_6_bertrand_1_0_s2",
         "q_s3_6_bertrand_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-7-square",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_7_square_1_0_0"
+      ],
       "checks": [
         "q_s3_7_square_1_0_s0",
         "q_s3_7_square_1_0_trial_s0",
@@ -3102,13 +4433,18 @@
         "q_s3_7_square_1_0_s3",
         "q_s3_7_square_1_0_s4",
         "q_s3_7_square_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-7-symbol",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_7_symbol_1_0_0",
+        "q_s3_7_symbol_1_0_1"
+      ],
       "checks": [
         "q_s3_7_symbol_1_0_s0",
         "q_s3_7_symbol_1_0_s1",
@@ -3117,70 +4453,94 @@
         "q_s3_7_symbol_1_0_s4",
         "q_s3_7_symbol_1_0_0",
         "q_s3_7_symbol_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s3-7-reciprocity",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s3_7_reciprocity_1_0_0"
+      ],
       "checks": [
         "q_s3_7_reciprocity_1_0_s3",
         "q_s3_7_reciprocity_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-1-inverse",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_1_inverse_1_0_0"
+      ],
       "checks": [
         "q_s4_1_inverse_1_0_s2",
         "q_s4_1_inverse_1_0_s3",
         "q_s4_1_inverse_1_0_s4",
         "q_s4_1_inverse_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-1-inverse",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_1_inverse_2_0_0"
+      ],
       "checks": [
         "q_s4_1_inverse_2_0_s2",
         "q_s4_1_inverse_2_0_s3",
         "q_s4_1_inverse_2_0_s4",
         "q_s4_1_inverse_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-1-pigeon",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_1_pigeon_1_0_0"
+      ],
       "checks": [
         "q_s4_1_pigeon_1_0_s1",
         "q_s4_1_pigeon_1_0_s2",
         "q_s4_1_pigeon_1_0_s3",
         "q_s4_1_pigeon_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-1-quot",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_1_quot_1_0_0"
+      ],
       "checks": [
         "q_s4_1_quot_1_0_s2",
         "q_s4_1_quot_1_0_s3",
         "q_s4_1_quot_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-2-order",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_2_order_1_0_0"
+      ],
       "checks": [
         "q_s4_2_order_1_0_s0",
         "q_s4_2_order_1_0_trial_s0",
@@ -3191,63 +4551,83 @@
         "q_s4_2_order_1_0_s3",
         "q_s4_2_order_1_0_trial_s3",
         "q_s4_2_order_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-2-cancel",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_2_cancel_1_0_0"
+      ],
       "checks": [
         "q_s4_2_cancel_1_0_s1",
         "q_s4_2_cancel_1_0_s2",
         "q_s4_2_cancel_1_0_s3",
         "q_s4_2_cancel_1_0_s4",
         "q_s4_2_cancel_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-2-lagrange",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_2_lagrange_1_0_0"
+      ],
       "checks": [
         "q_s4_2_lagrange_1_0_s0",
         "q_s4_2_lagrange_1_0_s1",
         "q_s4_2_lagrange_1_0_s2",
         "q_s4_2_lagrange_1_0_s3",
         "q_s4_2_lagrange_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-2-kernel",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_2_kernel_1_0_0"
+      ],
       "checks": [
         "q_s4_2_kernel_1_0_s1",
         "q_s4_2_kernel_1_0_s2",
         "q_s4_2_kernel_1_0_s3",
         "q_s4_2_kernel_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-2-kernel",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_2_kernel_2_0_0"
+      ],
       "checks": [
         "q_s4_2_kernel_2_0_s0",
         "q_s4_2_kernel_2_0_s1",
         "q_s4_2_kernel_2_0_s2",
         "q_s4_2_kernel_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-3-zero",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_3_zero_1_0_0"
+      ],
       "checks": [
         "q_s4_3_zero_1_0_s0",
         "q_s4_3_zero_1_0_trial_s0",
@@ -3256,23 +4636,34 @@
         "q_s4_3_zero_1_0_s2",
         "q_s4_3_zero_1_0_trial_s2",
         "q_s4_3_zero_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-3-zero",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_3_zero_2_0_0"
+      ],
       "checks": [
         "q_s4_3_zero_2_0_s2",
         "q_s4_3_zero_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-3-ideal",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_3_ideal_1_0_0"
+      ],
+      "alternatives": [
+        "q_s4_3_ideal_1_0_alt_0"
+      ],
       "checks": [
         "q_s4_3_ideal_1_0_s1",
         "q_s4_3_ideal_1_0_s2",
@@ -3281,24 +4672,32 @@
         "q_s4_3_ideal_1_0_s5",
         "q_s4_3_ideal_1_0_0",
         "q_s4_3_ideal_1_0_alt_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-3-hom",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_3_hom_1_0_0"
+      ],
       "checks": [
         "q_s4_3_hom_1_0_s1",
         "q_s4_3_hom_1_0_s2",
         "q_s4_3_hom_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-4-division",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_4_division_1_0_0"
+      ],
       "checks": [
         "q_s4_4_division_1_0_s1",
         "q_s4_4_division_1_0_s2",
@@ -3306,102 +4705,134 @@
         "q_s4_4_division_1_0_s4",
         "q_s4_4_division_1_0_s5",
         "q_s4_4_division_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-4-finite",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_4_finite_1_0_0"
+      ],
       "checks": [
         "q_s4_4_finite_1_0_s0",
         "q_s4_4_finite_1_0_s1",
         "q_s4_4_finite_1_0_s2",
         "q_s4_4_finite_1_0_s3",
         "q_s4_4_finite_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-4-ordered",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_4_ordered_1_0_0"
+      ],
       "checks": [
         "q_s4_4_ordered_1_0_s0",
         "q_s4_4_ordered_1_0_s1",
         "q_s4_4_ordered_1_0_s2",
         "q_s4_4_ordered_1_0_s3",
         "q_s4_4_ordered_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-5-eval",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_5_eval_1_0_0"
+      ],
       "checks": [
         "q_s4_5_eval_1_0_s2",
         "q_s4_5_eval_1_0_s3",
         "q_s4_5_eval_1_0_s4",
         "q_s4_5_eval_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-5-factor",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_5_factor_1_0_0"
+      ],
       "checks": [
         "q_s4_5_factor_1_0_s0",
         "q_s4_5_factor_1_0_s1",
         "q_s4_5_factor_1_0_s3",
         "q_s4_5_factor_1_0_s4",
         "q_s4_5_factor_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-5-double",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_5_double_1_0_0"
+      ],
       "checks": [
         "q_s4_5_double_1_0_s1",
         "q_s4_5_double_1_0_s2",
         "q_s4_5_double_1_0_s3",
         "q_s4_5_double_1_0_s4",
         "q_s4_5_double_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-6-rank",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_6_rank_1_0_0"
+      ],
       "checks": [
         "q_s4_6_rank_1_0_s1",
         "q_s4_6_rank_1_0_s2",
         "q_s4_6_rank_1_0_s3",
         "q_s4_6_rank_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-6-det",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_6_det_1_0_0"
+      ],
       "checks": [
         "q_s4_6_det_1_0_s1",
         "q_s4_6_det_1_0_s2",
         "q_s4_6_det_1_0_s3",
         "q_s4_6_det_1_0_s4",
         "q_s4_6_det_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-6-eigen",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_6_eigen_1_0_0"
+      ],
       "checks": [
         "q_s4_6_eigen_1_0_s0",
         "q_s4_6_eigen_1_0_trial_s0",
@@ -3410,25 +4841,34 @@
         "q_s4_6_eigen_1_0_s2",
         "q_s4_6_eigen_1_0_trial_s2",
         "q_s4_6_eigen_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-7-character",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_7_character_1_0_0"
+      ],
       "checks": [
         "q_s4_7_character_1_0_s1",
         "q_s4_7_character_1_0_s2",
         "q_s4_7_character_1_0_s3",
         "q_s4_7_character_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-7-dual",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_7_dual_1_0_0",
+        "q_s4_7_dual_1_0_1"
+      ],
       "checks": [
         "q_s4_7_dual_1_0_s0",
         "q_s4_7_dual_1_0_s1",
@@ -3438,93 +4878,126 @@
         "q_s4_7_dual_1_0_s6",
         "q_s4_7_dual_1_0_0",
         "q_s4_7_dual_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-7-orthogonal",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_7_orthogonal_1_0_0"
+      ],
       "checks": [
         "q_s4_7_orthogonal_1_0_s2",
         "q_s4_7_orthogonal_1_0_s3",
         "q_s4_7_orthogonal_1_0_s4",
         "q_s4_7_orthogonal_1_0_s5",
         "q_s4_7_orthogonal_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-8-algebraic",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_8_algebraic_1_0_0"
+      ],
       "checks": [
         "q_s4_8_algebraic_1_0_s2",
         "q_s4_8_algebraic_1_0_s3",
         "q_s4_8_algebraic_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-8-splitting",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_8_splitting_1_0_0"
+      ],
       "checks": [
         "q_s4_8_splitting_1_0_s2",
         "q_s4_8_splitting_1_0_s3",
         "q_s4_8_splitting_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-8-galois",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_8_galois_1_0_0"
+      ],
       "checks": [
         "q_s4_8_galois_1_0_s1",
         "q_s4_8_galois_1_0_s2",
         "q_s4_8_galois_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-8-galois",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_8_galois_2_0_0",
+        "q_s4_8_galois_2_0_1"
+      ],
       "checks": [
         "q_s4_8_galois_2_0_s0",
         "q_s4_8_galois_2_0_s1",
         "q_s4_8_galois_2_0_0",
         "q_s4_8_galois_2_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s4-8-radicals",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s4_8_radicals_1_0_0"
+      ],
       "checks": [
         "q_s4_8_radicals_1_0_s3",
         "q_s4_8_radicals_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-1-completion",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_1_completion_1_0_0"
+      ],
       "checks": [
         "q_s5_1_completion_1_0_s1",
         "q_s5_1_completion_1_0_s2",
         "q_s5_1_completion_1_0_s3",
         "q_s5_1_completion_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-1-root",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_1_root_1_0_0"
+      ],
       "checks": [
         "q_s5_1_root_1_0_s0",
         "q_s5_1_root_1_0_s1",
@@ -3532,25 +5005,33 @@
         "q_s5_1_root_1_0_s3",
         "q_s5_1_root_1_0_s4",
         "q_s5_1_root_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-1-root",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_1_root_2_0_0"
+      ],
       "checks": [
         "q_s5_1_root_2_0_s0",
         "q_s5_1_root_2_0_s1",
         "q_s5_1_root_2_0_s2",
         "q_s5_1_root_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-1-bounds",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_1_bounds_1_0_0"
+      ],
       "checks": [
         "q_s5_1_bounds_1_0_s0",
         "q_s5_1_bounds_1_0_trial_s0",
@@ -3559,25 +5040,34 @@
         "q_s5_1_bounds_1_0_s2",
         "q_s5_1_bounds_1_0_trial_s2",
         "q_s5_1_bounds_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-1-bounds",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_1_bounds_2_0_0",
+        "q_s5_1_bounds_2_0_1"
+      ],
       "checks": [
         "q_s5_1_bounds_2_0_s2",
         "q_s5_1_bounds_2_0_s3",
         "q_s5_1_bounds_2_0_0",
         "q_s5_1_bounds_2_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-2-threshold",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_2_threshold_1_0_0"
+      ],
       "checks": [
         "q_s5_2_threshold_1_0_s0",
         "q_s5_2_threshold_1_0_trial_s0",
@@ -3587,37 +5077,49 @@
         "q_s5_2_threshold_1_0_trial_s2",
         "q_s5_2_threshold_1_0_s3",
         "q_s5_2_threshold_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-2-threshold",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_2_threshold_2_0_0"
+      ],
       "checks": [
         "q_s5_2_threshold_2_0_s0",
         "q_s5_2_threshold_2_0_s1",
         "q_s5_2_threshold_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-2-uniform",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_2_uniform_1_0_0"
+      ],
       "checks": [
         "q_s5_2_uniform_1_0_s0",
         "q_s5_2_uniform_1_0_s1",
         "q_s5_2_uniform_1_0_s2",
         "q_s5_2_uniform_1_0_s3",
         "q_s5_2_uniform_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-2-limit",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_2_limit_1_0_0"
+      ],
       "checks": [
         "q_s5_2_limit_1_0_s0",
         "q_s5_2_limit_1_0_s1",
@@ -3625,46 +5127,62 @@
         "q_s5_2_limit_1_0_s4",
         "q_s5_2_limit_1_0_s6",
         "q_s5_2_limit_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-2-cauchy",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_2_cauchy_1_0_0"
+      ],
       "checks": [
         "q_s5_2_cauchy_1_0_s1",
         "q_s5_2_cauchy_1_0_s2",
         "q_s5_2_cauchy_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-2-cauchy",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_2_cauchy_2_0_0"
+      ],
       "checks": [
         "q_s5_2_cauchy_2_0_s2",
         "q_s5_2_cauchy_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-3-harmonic",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_3_harmonic_1_0_0"
+      ],
       "checks": [
         "q_s5_3_harmonic_1_0_s0",
         "q_s5_3_harmonic_1_0_s1",
         "q_s5_3_harmonic_1_0_s2",
         "q_s5_3_harmonic_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-3-alternate",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_3_alternate_1_0_0"
+      ],
       "checks": [
         "q_s5_3_alternate_1_0_s0",
         "q_s5_3_alternate_1_0_s1",
@@ -3672,85 +5190,114 @@
         "q_s5_3_alternate_1_0_s3",
         "q_s5_3_alternate_1_0_s4",
         "q_s5_3_alternate_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-3-product",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_3_product_1_0_0"
+      ],
       "checks": [
         "q_s5_3_product_1_0_s2",
         "q_s5_3_product_1_0_s3",
         "q_s5_3_product_1_0_s4",
         "q_s5_3_product_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-4-open",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_4_open_1_0_0"
+      ],
       "checks": [
         "q_s5_4_open_1_0_s2",
         "q_s5_4_open_1_0_s3",
         "q_s5_4_open_1_0_s4",
         "q_s5_4_open_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-4-closed",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_4_closed_1_0_0",
+        "q_s5_4_closed_1_0_1"
+      ],
       "checks": [
         "q_s5_4_closed_1_0_s2",
         "q_s5_4_closed_1_0_s3",
         "q_s5_4_closed_1_0_s4",
         "q_s5_4_closed_1_0_0",
         "q_s5_4_closed_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-4-subsequence",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_4_subsequence_1_0_0"
+      ],
       "checks": [
         "q_s5_4_subsequence_1_0_s1",
         "q_s5_4_subsequence_1_0_s2",
         "q_s5_4_subsequence_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-4-cantor",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_4_cantor_1_0_0"
+      ],
       "checks": [
         "q_s5_4_cantor_1_0_s0",
         "q_s5_4_cantor_1_0_s1",
         "q_s5_4_cantor_1_0_s2",
         "q_s5_4_cantor_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-4-cantor",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_4_cantor_2_0_0"
+      ],
       "checks": [
         "q_s5_4_cantor_2_0_s0",
         "q_s5_4_cantor_2_0_s1",
         "q_s5_4_cantor_2_0_s2",
         "q_s5_4_cantor_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-5-delta",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_5_delta_1_0_0"
+      ],
       "checks": [
         "q_s5_5_delta_1_0_s0",
         "q_s5_5_delta_1_0_trial_s0",
@@ -3759,13 +5306,17 @@
         "q_s5_5_delta_1_0_s2",
         "q_s5_5_delta_1_0_trial_s2",
         "q_s5_5_delta_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-5-delta",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_5_delta_2_0_0"
+      ],
       "checks": [
         "q_s5_5_delta_2_0_s0",
         "q_s5_5_delta_2_0_s1",
@@ -3773,150 +5324,205 @@
         "q_s5_5_delta_2_0_s3",
         "q_s5_5_delta_2_0_s4",
         "q_s5_5_delta_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-5-ivt",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_5_ivt_1_0_0"
+      ],
       "checks": [
         "q_s5_5_ivt_1_0_s3",
         "q_s5_5_ivt_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-5-max",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_5_max_1_0_0",
+        "q_s5_5_max_1_0_1"
+      ],
       "checks": [
         "q_s5_5_max_1_0_s2",
         "q_s5_5_max_1_0_s3",
         "q_s5_5_max_1_0_0",
         "q_s5_5_max_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-6-slope",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_6_slope_1_0_0",
+        "q_s5_6_slope_1_0_1"
+      ],
       "checks": [
         "q_s5_6_slope_1_0_s2",
         "q_s5_6_slope_1_0_s3",
         "q_s5_6_slope_1_0_s4",
         "q_s5_6_slope_1_0_0",
         "q_s5_6_slope_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-6-chain",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_6_chain_1_0_0"
+      ],
       "checks": [
         "q_s5_6_chain_1_0_s4",
         "q_s5_6_chain_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-6-rolle",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_6_rolle_1_0_0"
+      ],
       "checks": [
         "q_s5_6_rolle_1_0_s3",
         "q_s5_6_rolle_1_0_s4",
         "q_s5_6_rolle_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-6-taylor",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_6_taylor_1_0_0"
+      ],
       "checks": [
         "q_s5_6_taylor_1_0_s3",
         "q_s5_6_taylor_1_0_s4",
         "q_s5_6_taylor_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-7-riemann",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_7_riemann_1_0_0"
+      ],
       "checks": [
         "q_s5_7_riemann_1_0_s1",
         "q_s5_7_riemann_1_0_s2",
         "q_s5_7_riemann_1_0_s3",
         "q_s5_7_riemann_1_0_s4",
         "q_s5_7_riemann_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-7-split",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_7_split_1_0_0"
+      ],
       "checks": [
         "q_s5_7_split_1_0_s3",
         "q_s5_7_split_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-7-fundamental",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_7_fundamental_1_0_0"
+      ],
       "checks": [
         "q_s5_7_fundamental_1_0_s1",
         "q_s5_7_fundamental_1_0_s2",
         "q_s5_7_fundamental_1_0_s3",
         "q_s5_7_fundamental_1_0_s4",
         "q_s5_7_fundamental_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-7-fundamental",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_7_fundamental_2_0_0"
+      ],
       "checks": [
         "q_s5_7_fundamental_2_0_s3",
         "q_s5_7_fundamental_2_0_s4",
         "q_s5_7_fundamental_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-7-measure",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_7_measure_1_0_0"
+      ],
       "checks": [
         "q_s5_7_measure_1_0_s1",
         "q_s5_7_measure_1_0_s2",
         "q_s5_7_measure_1_0_s3",
         "q_s5_7_measure_1_0_s4",
         "q_s5_7_measure_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-7-improper",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_7_improper_1_0_0"
+      ],
       "checks": [
         "q_s5_7_improper_1_0_s4",
         "q_s5_7_improper_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-8-radius",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_8_radius_1_0_0",
+        "q_s5_8_radius_1_0_1"
+      ],
       "checks": [
         "q_s5_8_radius_1_0_s0",
         "q_s5_8_radius_1_0_trial_s0",
@@ -3927,46 +5533,63 @@
         "q_s5_8_radius_1_0_s4",
         "q_s5_8_radius_1_0_0",
         "q_s5_8_radius_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-8-integrate",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_8_integrate_1_0_0"
+      ],
       "checks": [
         "q_s5_8_integrate_1_0_s1",
         "q_s5_8_integrate_1_0_s2",
         "q_s5_8_integrate_1_0_s3",
         "q_s5_8_integrate_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-8-differentiate",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_8_differentiate_1_0_0"
+      ],
       "checks": [
         "q_s5_8_differentiate_1_0_s3",
         "q_s5_8_differentiate_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-8-parity",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_8_parity_1_0_0"
+      ],
       "checks": [
         "q_s5_8_parity_1_0_s1",
         "q_s5_8_parity_1_0_s2",
         "q_s5_8_parity_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s5-8-parity",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s5_8_parity_2_0_0",
+        "q_s5_8_parity_2_0_1"
+      ],
       "checks": [
         "q_s5_8_parity_2_0_s0",
         "q_s5_8_parity_2_0_s1",
@@ -3976,62 +5599,82 @@
         "q_s5_8_parity_2_0_s6",
         "q_s5_8_parity_2_0_0",
         "q_s5_8_parity_2_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-1-axes",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_1_axes_1_0_0"
+      ],
       "checks": [
         "q_s6_1_axes_1_0_s0",
         "q_s6_1_axes_1_0_trial_s0",
         "q_s6_1_axes_1_0_s1",
         "q_s6_1_axes_1_0_trial_s1",
         "q_s6_1_axes_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-1-axes",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_1_axes_2_0_0"
+      ],
       "checks": [
         "q_s6_1_axes_2_0_s1",
         "q_s6_1_axes_2_0_s2",
         "q_s6_1_axes_2_0_s3",
         "q_s6_1_axes_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-1-norm",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_1_norm_1_0_0"
+      ],
       "checks": [
         "q_s6_1_norm_1_0_s0",
         "q_s6_1_norm_1_0_s1",
         "q_s6_1_norm_1_0_s2",
         "q_s6_1_norm_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-1-polar",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_1_polar_1_0_0"
+      ],
       "checks": [
         "q_s6_1_polar_1_0_s2",
         "q_s6_1_polar_1_0_s3",
         "q_s6_1_polar_1_0_s4",
         "q_s6_1_polar_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-2-euler",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_2_euler_1_0_0"
+      ],
       "checks": [
         "q_s6_2_euler_1_0_s0",
         "q_s6_2_euler_1_0_s1",
@@ -4039,26 +5682,34 @@
         "q_s6_2_euler_1_0_s3",
         "q_s6_2_euler_1_0_s4",
         "q_s6_2_euler_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-2-euler",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_2_euler_2_0_0"
+      ],
       "checks": [
         "q_s6_2_euler_2_0_s0",
         "q_s6_2_euler_2_0_s1",
         "q_s6_2_euler_2_0_s2",
         "q_s6_2_euler_2_0_s3",
         "q_s6_2_euler_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-2-log",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_2_log_1_0_0"
+      ],
       "checks": [
         "q_s6_2_log_1_0_s0",
         "q_s6_2_log_1_0_s1",
@@ -4066,13 +5717,17 @@
         "q_s6_2_log_1_0_s3",
         "q_s6_2_log_1_0_s4",
         "q_s6_2_log_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-2-log",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_2_log_2_0_0"
+      ],
       "checks": [
         "q_s6_2_log_2_0_s0",
         "q_s6_2_log_2_0_trial_s0",
@@ -4080,13 +5735,17 @@
         "q_s6_2_log_2_0_trial_s1",
         "q_s6_2_log_2_0_s2",
         "q_s6_2_log_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-3-cr",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_3_cr_1_0_0"
+      ],
       "checks": [
         "q_s6_3_cr_1_0_s0",
         "q_s6_3_cr_1_0_s1",
@@ -4095,87 +5754,115 @@
         "q_s6_3_cr_1_0_s4",
         "q_s6_3_cr_1_0_s5",
         "q_s6_3_cr_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-3-isolated",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_3_isolated_1_0_0"
+      ],
       "checks": [
         "q_s6_3_isolated_1_0_s0",
         "q_s6_3_isolated_1_0_s1",
         "q_s6_3_isolated_1_0_s2",
         "q_s6_3_isolated_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-3-isolated",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_3_isolated_2_0_0"
+      ],
       "checks": [
         "q_s6_3_isolated_2_0_s1",
         "q_s6_3_isolated_2_0_s2",
         "q_s6_3_isolated_2_0_s3",
         "q_s6_3_isolated_2_0_s4",
         "q_s6_3_isolated_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-3-analytic",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_3_analytic_1_0_0"
+      ],
       "checks": [
         "q_s6_3_analytic_1_0_s1",
         "q_s6_3_analytic_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-4-path",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_4_path_1_0_0"
+      ],
       "checks": [
         "q_s6_4_path_1_0_s0",
         "q_s6_4_path_1_0_s1",
         "q_s6_4_path_1_0_s2",
         "q_s6_4_path_1_0_s3",
         "q_s6_4_path_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-4-path",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_4_path_2_0_0"
+      ],
       "checks": [
         "q_s6_4_path_2_0_s2",
         "q_s6_4_path_2_0_s3",
         "q_s6_4_path_2_0_s4",
         "q_s6_4_path_2_0_s5",
         "q_s6_4_path_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-4-hole",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_4_hole_1_0_0"
+      ],
       "checks": [
         "q_s6_4_hole_1_0_s1",
         "q_s6_4_hole_1_0_s2",
         "q_s6_4_hole_1_0_s3",
         "q_s6_4_hole_1_0_s4",
         "q_s6_4_hole_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-4-recover",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_4_recover_1_0_0"
+      ],
       "checks": [
         "q_s6_4_recover_1_0_s3",
         "q_s6_4_recover_1_0_s4",
@@ -4183,46 +5870,82 @@
         "q_s6_4_recover_1_0_s6",
         "q_s6_4_recover_1_0_s7",
         "q_s6_4_recover_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-5-taylor",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_5_taylor_1_0_0"
+      ],
       "checks": [
         "q_s6_5_taylor_1_0_s3",
         "q_s6_5_taylor_1_0_s4",
         "q_s6_5_taylor_1_0_s5",
         "q_s6_5_taylor_1_0_s6",
         "q_s6_5_taylor_1_0_0"
-      ]
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s6-5-identity",
+      "task": "islands",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s6_5_identity_islands_0_0"
+      ],
+      "checks": [
+        "q_s6_5_identity_islands_0_s0",
+        "q_s6_5_identity_islands_0_trial_s0",
+        "q_s6_5_identity_islands_0_s1",
+        "q_s6_5_identity_islands_0_trial_s1",
+        "q_s6_5_identity_islands_0_s2",
+        "q_s6_5_identity_islands_0_trial_s2",
+        "q_s6_5_identity_islands_0_s3",
+        "q_s6_5_identity_islands_0_0"
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-5-identity",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_5_identity_1_0_0"
+      ],
       "checks": [
         "q_s6_5_identity_1_0_s4",
         "q_s6_5_identity_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-5-maximum",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_5_maximum_1_0_0"
+      ],
       "checks": [
         "q_s6_5_maximum_1_0_s4",
         "q_s6_5_maximum_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-5-bounded",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_5_bounded_1_0_0"
+      ],
       "checks": [
         "q_s6_5_bounded_1_0_s0",
         "q_s6_5_bounded_1_0_s1",
@@ -4230,38 +5953,50 @@
         "q_s6_5_bounded_1_0_s3",
         "q_s6_5_bounded_1_0_s4",
         "q_s6_5_bounded_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-5-fta",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_5_fta_1_0_0"
+      ],
       "checks": [
         "q_s6_5_fta_1_0_s2",
         "q_s6_5_fta_1_0_s3",
         "q_s6_5_fta_1_0_s4",
         "q_s6_5_fta_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-5-fta",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_5_fta_2_0_0"
+      ],
       "checks": [
         "q_s6_5_fta_2_0_s1",
         "q_s6_5_fta_2_0_s2",
         "q_s6_5_fta_2_0_s3",
         "q_s6_5_fta_2_0_s4",
         "q_s6_5_fta_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-6-patch",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_6_patch_1_0_0"
+      ],
       "checks": [
         "q_s6_6_patch_1_0_s0",
         "q_s6_6_patch_1_0_trial_s0",
@@ -4270,38 +6005,50 @@
         "q_s6_6_patch_1_0_s2",
         "q_s6_6_patch_1_0_s3",
         "q_s6_6_patch_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-6-singular",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_6_singular_1_0_0"
+      ],
       "checks": [
         "q_s6_6_singular_1_0_s0",
         "q_s6_6_singular_1_0_s1",
         "q_s6_6_singular_1_0_s2",
         "q_s6_6_singular_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-6-singular",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_6_singular_2_0_0"
+      ],
       "checks": [
         "q_s6_6_singular_2_0_s0",
         "q_s6_6_singular_2_0_s1",
         "q_s6_6_singular_2_0_s2",
         "q_s6_6_singular_2_0_s3",
         "q_s6_6_singular_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-6-mode",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_6_mode_1_0_0"
+      ],
       "checks": [
         "q_s6_6_mode_1_0_s1",
         "q_s6_6_mode_1_0_trial_s1",
@@ -4312,26 +6059,34 @@
         "q_s6_6_mode_1_0_s4",
         "q_s6_6_mode_1_0_s5",
         "q_s6_6_mode_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-6-residues",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_6_residues_1_0_0"
+      ],
       "checks": [
         "q_s6_6_residues_1_0_s3",
         "q_s6_6_residues_1_0_s4",
         "q_s6_6_residues_1_0_s5",
         "q_s6_6_residues_1_0_s6",
         "q_s6_6_residues_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-6-residues",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_6_residues_2_0_0"
+      ],
       "checks": [
         "q_s6_6_residues_2_0_s0",
         "q_s6_6_residues_2_0_s1",
@@ -4339,25 +6094,33 @@
         "q_s6_6_residues_2_0_s3",
         "q_s6_6_residues_2_0_s4",
         "q_s6_6_residues_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-7-unique",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_7_unique_1_0_0"
+      ],
       "checks": [
         "q_s6_7_unique_1_0_s5",
         "q_s6_7_unique_1_0_s6",
         "q_s6_7_unique_1_0_s7",
         "q_s6_7_unique_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-7-argument",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_7_argument_1_0_0"
+      ],
       "checks": [
         "q_s6_7_argument_1_0_s0",
         "q_s6_7_argument_1_0_s1",
@@ -4367,13 +6130,17 @@
         "q_s6_7_argument_1_0_s5",
         "q_s6_7_argument_1_0_s6",
         "q_s6_7_argument_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-7-rouche",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_7_rouche_1_0_0"
+      ],
       "checks": [
         "q_s6_7_rouche_1_0_s3",
         "q_s6_7_rouche_1_0_s4",
@@ -4382,13 +6149,17 @@
         "q_s6_7_rouche_1_0_s7",
         "q_s6_7_rouche_1_0_s8",
         "q_s6_7_rouche_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s6-7-rouche",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s6_7_rouche_2_0_0"
+      ],
       "checks": [
         "q_s6_7_rouche_2_0_s0",
         "q_s6_7_rouche_2_0_trial_s0",
@@ -4397,26 +6168,34 @@
         "q_s6_7_rouche_2_0_s2",
         "q_s6_7_rouche_2_0_s3",
         "q_s6_7_rouche_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-1-period",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_1_period_1_0_0"
+      ],
       "checks": [
         "q_s7_1_period_1_0_s0",
         "q_s7_1_period_1_0_s1",
         "q_s7_1_period_1_0_s2",
         "q_s7_1_period_1_0_s3",
         "q_s7_1_period_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-1-alias",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_1_alias_1_0_0"
+      ],
       "checks": [
         "q_s7_1_alias_1_0_s0",
         "q_s7_1_alias_1_0_trial_s0",
@@ -4426,24 +6205,33 @@
         "q_s7_1_alias_1_0_trial_s2",
         "q_s7_1_alias_1_0_s3",
         "q_s7_1_alias_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-1-alias",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_1_alias_2_0_0"
+      ],
       "checks": [
         "q_s7_1_alias_2_0_s0",
         "q_s7_1_alias_2_0_s1",
         "q_s7_1_alias_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-1-ortho",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_1_ortho_1_0_0",
+        "q_s7_1_ortho_1_0_1"
+      ],
       "checks": [
         "q_s7_1_ortho_1_0_s1",
         "q_s7_1_ortho_1_0_s2",
@@ -4451,13 +6239,17 @@
         "q_s7_1_ortho_1_0_s4",
         "q_s7_1_ortho_1_0_0",
         "q_s7_1_ortho_1_0_1"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-2-filter",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_2_filter_1_0_0"
+      ],
       "checks": [
         "q_s7_2_filter_1_0_s0",
         "q_s7_2_filter_1_0_s1",
@@ -4465,25 +6257,33 @@
         "q_s7_2_filter_1_0_s3",
         "q_s7_2_filter_1_0_s4",
         "q_s7_2_filter_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-2-synthesis",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_2_synthesis_1_0_0"
+      ],
       "checks": [
         "q_s7_2_synthesis_1_0_s2",
         "q_s7_2_synthesis_1_0_s3",
         "q_s7_2_synthesis_1_0_s4",
         "q_s7_2_synthesis_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-2-parseval",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_2_parseval_1_0_0"
+      ],
       "checks": [
         "q_s7_2_parseval_1_0_s0",
         "q_s7_2_parseval_1_0_s1",
@@ -4491,13 +6291,20 @@
         "q_s7_2_parseval_1_0_s3",
         "q_s7_2_parseval_1_0_s4",
         "q_s7_2_parseval_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-2-basel",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_2_basel_1_0_0"
+      ],
+      "alternatives": [
+        "q_s7_2_basel_1_0_alt_0"
+      ],
       "checks": [
         "q_s7_2_basel_1_0_s0",
         "q_s7_2_basel_1_0_trial_s0",
@@ -4507,60 +6314,80 @@
         "q_s7_2_basel_1_0_trial_s2",
         "q_s7_2_basel_1_0_0",
         "q_s7_2_basel_1_0_alt_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-2-basel",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_2_basel_2_0_0"
+      ],
       "checks": [
         "q_s7_2_basel_2_0_s0",
         "q_s7_2_basel_2_0_s1",
         "q_s7_2_basel_2_0_s2",
         "q_s7_2_basel_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-3-zero",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_3_zero_1_0_0"
+      ],
       "checks": [
         "q_s7_3_zero_1_0_s2",
         "q_s7_3_zero_1_0_s3",
         "q_s7_3_zero_1_0_s4",
         "q_s7_3_zero_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-3-convolution",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_3_convolution_1_0_0"
+      ],
       "checks": [
         "q_s7_3_convolution_1_0_s3",
         "q_s7_3_convolution_1_0_s4",
         "q_s7_3_convolution_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-3-inverse",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_3_inverse_1_0_0"
+      ],
       "checks": [
         "q_s7_3_inverse_1_0_s4",
         "q_s7_3_inverse_1_0_s5",
         "q_s7_3_inverse_1_0_s6",
         "q_s7_3_inverse_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-3-gaussian",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_3_gaussian_1_0_0"
+      ],
       "checks": [
         "q_s7_3_gaussian_1_0_s0",
         "q_s7_3_gaussian_1_0_s1",
@@ -4568,13 +6395,17 @@
         "q_s7_3_gaussian_1_0_s3",
         "q_s7_3_gaussian_1_0_s4",
         "q_s7_3_gaussian_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-4-periodize",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_4_periodize_1_0_0"
+      ],
       "checks": [
         "q_s7_4_periodize_1_0_s1",
         "q_s7_4_periodize_1_0_s2",
@@ -4582,37 +6413,49 @@
         "q_s7_4_periodize_1_0_s4",
         "q_s7_4_periodize_1_0_s5",
         "q_s7_4_periodize_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-4-poisson",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_4_poisson_1_0_0"
+      ],
       "checks": [
         "q_s7_4_poisson_1_0_s3",
         "q_s7_4_poisson_1_0_s4",
         "q_s7_4_poisson_1_0_s5",
         "q_s7_4_poisson_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-4-poisson",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_4_poisson_2_0_0"
+      ],
       "checks": [
         "q_s7_4_poisson_2_0_s2",
         "q_s7_4_poisson_2_0_s3",
         "q_s7_4_poisson_2_0_s4",
         "q_s7_4_poisson_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-4-theta",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_4_theta_1_0_0"
+      ],
       "checks": [
         "q_s7_4_theta_1_0_s1",
         "q_s7_4_theta_1_0_s2",
@@ -4620,39 +6463,51 @@
         "q_s7_4_theta_1_0_s4",
         "q_s7_4_theta_1_0_s5",
         "q_s7_4_theta_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-5-gamma",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_5_gamma_1_0_0"
+      ],
       "checks": [
         "q_s7_5_gamma_1_0_s1",
         "q_s7_5_gamma_1_0_s2",
         "q_s7_5_gamma_1_0_s3",
         "q_s7_5_gamma_1_0_s4",
         "q_s7_5_gamma_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-5-gamma",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_5_gamma_2_0_0"
+      ],
       "checks": [
         "q_s7_5_gamma_2_0_s1",
         "q_s7_5_gamma_2_0_s2",
         "q_s7_5_gamma_2_0_s3",
         "q_s7_5_gamma_2_0_s4",
         "q_s7_5_gamma_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-5-beta",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_5_beta_1_0_0"
+      ],
       "checks": [
         "q_s7_5_beta_1_0_s1",
         "q_s7_5_beta_1_0_s2",
@@ -4660,38 +6515,50 @@
         "q_s7_5_beta_1_0_s4",
         "q_s7_5_beta_1_0_s5",
         "q_s7_5_beta_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-5-mellin",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_5_mellin_1_0_0"
+      ],
       "checks": [
         "q_s7_5_mellin_1_0_s2",
         "q_s7_5_mellin_1_0_s3",
         "q_s7_5_mellin_1_0_s4",
         "q_s7_5_mellin_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s7-5-jacobi",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s7_5_jacobi_1_0_0"
+      ],
       "checks": [
         "q_s7_5_jacobi_1_0_s1",
         "q_s7_5_jacobi_1_0_s2",
         "q_s7_5_jacobi_1_0_s3",
         "q_s7_5_jacobi_1_0_s4",
         "q_s7_5_jacobi_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-1-totient",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_1_totient_1_0_0"
+      ],
       "checks": [
         "q_s8_1_totient_1_0_s0",
         "q_s8_1_totient_1_0_trial_s0",
@@ -4700,13 +6567,17 @@
         "q_s8_1_totient_1_0_s2",
         "q_s8_1_totient_1_0_s3",
         "q_s8_1_totient_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-1-mobius",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_1_mobius_1_0_0"
+      ],
       "checks": [
         "q_s8_1_mobius_1_0_s0",
         "q_s8_1_mobius_1_0_trial_s0",
@@ -4714,24 +6585,32 @@
         "q_s8_1_mobius_1_0_trial_s1",
         "q_s8_1_mobius_1_0_s2",
         "q_s8_1_mobius_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-1-mobius",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_1_mobius_2_0_0"
+      ],
       "checks": [
         "q_s8_1_mobius_2_0_s0",
         "q_s8_1_mobius_2_0_s1",
         "q_s8_1_mobius_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-1-weight",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_1_weight_1_0_0"
+      ],
       "checks": [
         "q_s8_1_weight_1_0_s0",
         "q_s8_1_weight_1_0_trial_s0",
@@ -4740,26 +6619,34 @@
         "q_s8_1_weight_1_0_s2",
         "q_s8_1_weight_1_0_s3",
         "q_s8_1_weight_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-1-invert",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_1_invert_1_0_0"
+      ],
       "checks": [
         "q_s8_1_invert_1_0_s0",
         "q_s8_1_invert_1_0_s1",
         "q_s8_1_invert_1_0_s2",
         "q_s8_1_invert_1_0_s3",
         "q_s8_1_invert_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-2-term",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_2_term_1_0_0"
+      ],
       "checks": [
         "q_s8_2_term_1_0_s0",
         "q_s8_2_term_1_0_trial_s0",
@@ -4767,13 +6654,17 @@
         "q_s8_2_term_1_0_trial_s1",
         "q_s8_2_term_1_0_s2",
         "q_s8_2_term_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-2-boundary",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_2_boundary_1_0_0"
+      ],
       "checks": [
         "q_s8_2_boundary_1_0_s0",
         "q_s8_2_boundary_1_0_trial_s0",
@@ -4783,87 +6674,115 @@
         "q_s8_2_boundary_1_0_trial_s2",
         "q_s8_2_boundary_1_0_s3",
         "q_s8_2_boundary_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-2-boundary",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_2_boundary_2_0_0"
+      ],
       "checks": [
         "q_s8_2_boundary_2_0_s0",
         "q_s8_2_boundary_2_0_s1",
         "q_s8_2_boundary_2_0_s2",
         "q_s8_2_boundary_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-2-product",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_2_product_1_0_0"
+      ],
       "checks": [
         "q_s8_2_product_1_0_s4",
         "q_s8_2_product_1_0_s5",
         "q_s8_2_product_1_0_s6",
         "q_s8_2_product_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-3-primes",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_3_primes_1_0_0"
+      ],
       "checks": [
         "q_s8_3_primes_1_0_s0",
         "q_s8_3_primes_1_0_s1",
         "q_s8_3_primes_1_0_s2",
         "q_s8_3_primes_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-3-factors",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_3_factors_1_0_0"
+      ],
       "checks": [
         "q_s8_3_factors_1_0_s1",
         "q_s8_3_factors_1_0_s2",
         "q_s8_3_factors_1_0_s3",
         "q_s8_3_factors_1_0_s4",
         "q_s8_3_factors_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-3-euler",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_3_euler_1_0_0"
+      ],
       "checks": [
         "q_s8_3_euler_1_0_s1",
         "q_s8_3_euler_1_0_s2",
         "q_s8_3_euler_1_0_s3",
         "q_s8_3_euler_1_0_s4",
         "q_s8_3_euler_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-4-inverse",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_4_inverse_1_0_0"
+      ],
       "checks": [
         "q_s8_4_inverse_1_0_s1",
         "q_s8_4_inverse_1_0_s2",
         "q_s8_4_inverse_1_0_s3",
         "q_s8_4_inverse_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-4-continue",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_4_continue_1_0_0"
+      ],
       "checks": [
         "q_s8_4_continue_1_0_s0",
         "q_s8_4_continue_1_0_trial_s0",
@@ -4873,85 +6792,113 @@
         "q_s8_4_continue_1_0_s3",
         "q_s8_4_continue_1_0_s4",
         "q_s8_4_continue_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-4-pole",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_4_pole_1_0_0"
+      ],
       "checks": [
         "q_s8_4_pole_1_0_s0",
         "q_s8_4_pole_1_0_s1",
         "q_s8_4_pole_1_0_s2",
         "q_s8_4_pole_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-4-two",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_4_two_1_0_0"
+      ],
       "checks": [
         "q_s8_4_two_1_0_s0",
         "q_s8_4_two_1_0_s1",
         "q_s8_4_two_1_0_s2",
         "q_s8_4_two_1_0_s3",
         "q_s8_4_two_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-5-character",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_5_character_1_0_0"
+      ],
       "checks": [
         "q_s8_5_character_1_0_s0",
         "q_s8_5_character_1_0_trial_s0",
         "q_s8_5_character_1_0_s1",
         "q_s8_5_character_1_0_trial_s1",
         "q_s8_5_character_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-5-twist",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_5_twist_1_0_0"
+      ],
       "checks": [
         "q_s8_5_twist_1_0_s1",
         "q_s8_5_twist_1_0_s2",
         "q_s8_5_twist_1_0_s3",
         "q_s8_5_twist_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-5-twist",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_5_twist_2_0_0"
+      ],
       "checks": [
         "q_s8_5_twist_2_0_s1",
         "q_s8_5_twist_2_0_s2",
         "q_s8_5_twist_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-5-progression",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_5_progression_1_0_0"
+      ],
       "checks": [
         "q_s8_5_progression_1_0_s2",
         "q_s8_5_progression_1_0_s3",
         "q_s8_5_progression_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-5-progression",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_5_progression_2_0_0"
+      ],
       "checks": [
         "q_s8_5_progression_2_0_s0",
         "q_s8_5_progression_2_0_trial_s0",
@@ -4961,38 +6908,50 @@
         "q_s8_5_progression_2_0_s3",
         "q_s8_5_progression_2_0_s4",
         "q_s8_5_progression_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-6-dual",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_6_dual_1_0_0"
+      ],
       "checks": [
         "q_s8_6_dual_1_0_s0",
         "q_s8_6_dual_1_0_s1",
         "q_s8_6_dual_1_0_s2",
         "q_s8_6_dual_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-6-equation",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_6_equation_1_0_0"
+      ],
       "checks": [
         "q_s8_6_equation_1_0_s0",
         "q_s8_6_equation_1_0_s1",
         "q_s8_6_equation_1_0_s2",
         "q_s8_6_equation_1_0_s3",
         "q_s8_6_equation_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-6-xi",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_6_xi_1_0_0"
+      ],
       "checks": [
         "q_s8_6_xi_1_0_s0",
         "q_s8_6_xi_1_0_s1",
@@ -5001,13 +6960,17 @@
         "q_s8_6_xi_1_0_s4",
         "q_s8_6_xi_1_0_s5",
         "q_s8_6_xi_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-6-xi",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_6_xi_2_0_0"
+      ],
       "checks": [
         "q_s8_6_xi_2_0_s0",
         "q_s8_6_xi_2_0_s1",
@@ -5015,26 +6978,34 @@
         "q_s8_6_xi_2_0_s3",
         "q_s8_6_xi_2_0_s4",
         "q_s8_6_xi_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-6-reflect",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_6_reflect_1_0_0"
+      ],
       "checks": [
         "q_s8_6_reflect_1_0_s1",
         "q_s8_6_reflect_1_0_s2",
         "q_s8_6_reflect_1_0_s3",
         "q_s8_6_reflect_1_0_s4",
         "q_s8_6_reflect_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-7-count",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_7_count_1_0_0"
+      ],
       "checks": [
         "q_s8_7_count_1_0_s0",
         "q_s8_7_count_1_0_trial_s0",
@@ -5043,26 +7014,34 @@
         "q_s8_7_count_1_0_s2",
         "q_s8_7_count_1_0_s3",
         "q_s8_7_count_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-7-regular",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_7_regular_1_0_0"
+      ],
       "checks": [
         "q_s8_7_regular_1_0_s0",
         "q_s8_7_regular_1_0_s1",
         "q_s8_7_regular_1_0_s2",
         "q_s8_7_regular_1_0_s3",
         "q_s8_7_regular_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-7-ikehara",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_7_ikehara_1_0_0"
+      ],
       "checks": [
         "q_s8_7_ikehara_1_0_s0",
         "q_s8_7_ikehara_1_0_s1",
@@ -5070,25 +7049,33 @@
         "q_s8_7_ikehara_1_0_s3",
         "q_s8_7_ikehara_1_0_s4",
         "q_s8_7_ikehara_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-7-pnt",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_7_pnt_1_0_0"
+      ],
       "checks": [
         "q_s8_7_pnt_1_0_s0",
         "q_s8_7_pnt_1_0_s1",
         "q_s8_7_pnt_1_0_s2",
         "q_s8_7_pnt_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-7-pnt",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_7_pnt_2_0_0"
+      ],
       "checks": [
         "q_s8_7_pnt_2_0_s0",
         "q_s8_7_pnt_2_0_s1",
@@ -5097,13 +7084,17 @@
         "q_s8_7_pnt_2_0_s4",
         "q_s8_7_pnt_2_0_s5",
         "q_s8_7_pnt_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-8-perron",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_8_perron_1_0_0"
+      ],
       "checks": [
         "q_s8_8_perron_1_0_s1",
         "q_s8_8_perron_1_0_trial_s1",
@@ -5112,13 +7103,17 @@
         "q_s8_8_perron_1_0_s3",
         "q_s8_8_perron_1_0_s4",
         "q_s8_8_perron_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-8-zeros",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_8_zeros_1_0_0"
+      ],
       "checks": [
         "q_s8_8_zeros_1_0_s1",
         "q_s8_8_zeros_1_0_s2",
@@ -5126,7 +7121,44 @@
         "q_s8_8_zeros_1_0_s4",
         "q_s8_8_zeros_1_0_s5",
         "q_s8_8_zeros_1_0_0"
-      ]
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s8-8-riesz",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s8_8_riesz_1_0_0"
+      ],
+      "checks": [
+        "q_s8_8_riesz_1_0_s0",
+        "q_s8_8_riesz_1_0_s1",
+        "q_s8_8_riesz_1_0_s2",
+        "q_s8_8_riesz_1_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s8-8-riesz",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s8_8_riesz_2_0_0"
+      ],
+      "checks": [
+        "q_s8_8_riesz_2_0_s1",
+        "q_s8_8_riesz_2_0_s2",
+        "q_s8_8_riesz_2_0_s3",
+        "q_s8_8_riesz_2_0_s4",
+        "q_s8_8_riesz_2_0_s5",
+        "q_s8_8_riesz_2_0_s6",
+        "q_s8_8_riesz_2_0_s7",
+        "q_s8_8_riesz_2_0_0"
+      ],
+      "workspace": "frontier"
     },
     {
       "level": "s8-8-explicit",
@@ -5156,10 +7188,14 @@
           "type": "Q.seqLimit (Q.otherEdges x y) 0"
         }
       ],
+      "targets": [
+        "q_s8_8_explicit_1_0_0"
+      ],
       "checks": [
         "q_s8_8_explicit_1_0_s5",
         "q_s8_8_explicit_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-8-explicit",
@@ -5177,108 +7213,186 @@
           "type": "Q.residueBalance x y"
         }
       ],
+      "targets": [
+        "q_s8_8_explicit_2_0_0"
+      ],
       "checks": [
         "q_s8_8_explicit_2_0_s1",
         "q_s8_8_explicit_2_0_s2",
         "q_s8_8_explicit_2_0_s4",
         "q_s8_8_explicit_2_0_s5",
         "q_s8_8_explicit_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-8-size",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_8_size_1_0_0"
+      ],
       "checks": [
         "q_s8_8_size_1_0_s2",
         "q_s8_8_size_1_0_s3",
         "q_s8_8_size_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-9-trivial",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_9_trivial_1_0_0"
+      ],
       "checks": [
         "q_s8_9_trivial_1_0_s0",
         "q_s8_9_trivial_1_0_s1",
         "q_s8_9_trivial_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-9-window",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_9_window_1_0_0"
+      ],
       "checks": [
         "q_s8_9_window_1_0_s0",
         "q_s8_9_window_1_0_s1",
         "q_s8_9_window_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-9-window",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_9_window_2_0_0"
+      ],
       "checks": [
         "q_s8_9_window_2_0_s0",
         "q_s8_9_window_2_0_s1",
         "q_s8_9_window_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-9-rvm",
       "task": "1",
       "case": 1,
       "kind": "proof",
-      "scope": "conditional",
-      "assumptions": [
-        {
-          "term": "hr",
-          "type": "Q.rvmEstimate b c"
-        },
-        {
-          "term": "ht",
-          "type": "b ≤ t"
-        }
+      "targets": [
+        "q_s8_9_rvm_1_0_0"
       ],
       "checks": [
-        "q_s8_9_rvm_1_0_s2",
         "q_s8_9_rvm_1_0_s3",
+        "q_s8_9_rvm_1_0_s4",
+        "q_s8_9_rvm_1_0_s5",
+        "q_s8_9_rvm_1_0_s6",
+        "q_s8_9_rvm_1_0_s7",
+        "q_s8_9_rvm_1_0_s8",
         "q_s8_9_rvm_1_0_0"
-      ]
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s8-9-rvm",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s8_9_rvm_2_0_0"
+      ],
+      "checks": [
+        "q_s8_9_rvm_2_0_s0",
+        "q_s8_9_rvm_2_0_s1",
+        "q_s8_9_rvm_2_0_s2",
+        "q_s8_9_rvm_2_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s8-9-rvm",
+      "task": "3",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s8_9_rvm_3_0_0"
+      ],
+      "checks": [
+        "q_s8_9_rvm_3_0_s0",
+        "q_s8_9_rvm_3_0_s1",
+        "q_s8_9_rvm_3_0_s2",
+        "q_s8_9_rvm_3_0_s3",
+        "q_s8_9_rvm_3_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s8-9-rvm",
+      "task": "4",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s8_9_rvm_4_0_0"
+      ],
+      "checks": [
+        "q_s8_9_rvm_4_0_s0",
+        "q_s8_9_rvm_4_0_s2",
+        "q_s8_9_rvm_4_0_s3",
+        "q_s8_9_rvm_4_0_s4",
+        "q_s8_9_rvm_4_0_0"
+      ],
+      "workspace": "frontier"
     },
     {
       "level": "s8-9-margin",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_9_margin_1_0_0"
+      ],
       "checks": [
         "q_s8_9_margin_1_0_s0",
         "q_s8_9_margin_1_0_s1",
         "q_s8_9_margin_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-9-margin",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_9_margin_2_0_0"
+      ],
       "checks": [
         "q_s8_9_margin_2_0_s0",
         "q_s8_9_margin_2_0_s1",
         "q_s8_9_margin_2_0_s2",
         "q_s8_9_margin_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-9-hardy",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_9_hardy_1_0_0"
+      ],
       "checks": [
         "q_s8_9_hardy_1_0_s0",
         "q_s8_9_hardy_1_0_trial_s0",
@@ -5288,38 +7402,50 @@
         "q_s8_9_hardy_1_0_s3",
         "q_s8_9_hardy_1_0_s4",
         "q_s8_9_hardy_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-9-hardy",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_9_hardy_2_0_0"
+      ],
       "checks": [
         "q_s8_9_hardy_2_0_s0",
         "q_s8_9_hardy_2_0_s1",
         "q_s8_9_hardy_2_0_s2",
         "q_s8_9_hardy_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s8-9-hardy",
       "task": "3",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s8_9_hardy_3_0_0"
+      ],
       "checks": [
         "q_s8_9_hardy_3_0_s0",
         "q_s8_9_hardy_3_0_s1",
         "q_s8_9_hardy_3_0_s2",
         "q_s8_9_hardy_3_0_s3",
         "q_s8_9_hardy_3_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-1-strip",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_1_strip_1_0_0"
+      ],
       "checks": [
         "q_s9_1_strip_1_0_s1",
         "q_s9_1_strip_1_0_s2",
@@ -5327,51 +7453,67 @@
         "q_s9_1_strip_1_0_s4",
         "q_s9_1_strip_1_0_s5",
         "q_s9_1_strip_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-1-quartet",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_1_quartet_1_0_0"
+      ],
       "checks": [
         "q_s9_1_quartet_1_0_s1",
         "q_s9_1_quartet_1_0_s2",
         "q_s9_1_quartet_1_0_s3",
         "q_s9_1_quartet_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-1-quartet",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_1_quartet_2_0_0"
+      ],
       "checks": [
         "q_s9_1_quartet_2_0_s1",
         "q_s9_1_quartet_2_0_s2",
         "q_s9_1_quartet_2_0_s3",
         "q_s9_1_quartet_2_0_s4",
         "q_s9_1_quartet_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-1-model",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_1_model_1_0_0"
+      ],
       "checks": [
         "q_s9_1_model_1_0_s0",
         "q_s9_1_model_1_0_s1",
         "q_s9_1_model_1_0_s2",
         "q_s9_1_model_1_0_s3",
         "q_s9_1_model_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-1-model",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_1_model_2_0_0"
+      ],
       "checks": [
         "q_s9_1_model_2_0_s0",
         "q_s9_1_model_2_0_s1",
@@ -5381,7 +7523,8 @@
         "q_s9_1_model_2_0_trial_s3",
         "q_s9_1_model_2_0_s4",
         "q_s9_1_model_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-2-half",
@@ -5399,13 +7542,17 @@
           "type": "∀ s : Complex, Q.NontrivRoot s → 1 / 2 ≤ Complex.re s"
         }
       ],
+      "targets": [
+        "q_s9_2_half_1_0_0"
+      ],
       "checks": [
         "q_s9_2_half_1_0_s2",
         "q_s9_2_half_1_0_s3",
         "q_s9_2_half_1_0_s4",
         "q_s9_2_half_1_0_s5",
         "q_s9_2_half_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-2-half",
@@ -5414,19 +7561,26 @@
       "kind": "proof",
       "scope": "reduction",
       "assumptions": [],
+      "targets": [
+        "q_s9_2_half_2_0_0"
+      ],
       "checks": [
         "q_s9_2_half_2_0_s0",
         "q_s9_2_half_2_0_s1",
         "q_s9_2_half_2_0_s2",
         "q_s9_2_half_2_0_s3",
         "q_s9_2_half_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-2-error",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_2_error_1_0_0"
+      ],
       "checks": [
         "q_s9_2_error_1_0_s0",
         "q_s9_2_error_1_0_s1",
@@ -5434,13 +7588,17 @@
         "q_s9_2_error_1_0_s3",
         "q_s9_2_error_1_0_s4",
         "q_s9_2_error_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-2-error",
       "task": "2",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_2_error_2_0_0"
+      ],
       "checks": [
         "q_s9_2_error_2_0_s0",
         "q_s9_2_error_2_0_s1",
@@ -5448,7 +7606,8 @@
         "q_s9_2_error_2_0_s3",
         "q_s9_2_error_2_0_s4",
         "q_s9_2_error_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-2-li",
@@ -5457,13 +7616,17 @@
       "kind": "proof",
       "scope": "reduction",
       "assumptions": [],
+      "targets": [
+        "q_s9_2_li_1_0_0"
+      ],
       "checks": [
         "q_s9_2_li_1_0_s0",
         "q_s9_2_li_1_0_s1",
         "q_s9_2_li_1_0_s2",
         "q_s9_2_li_1_0_s3",
         "q_s9_2_li_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-2-li",
@@ -5472,23 +7635,31 @@
       "kind": "proof",
       "scope": "reduction",
       "assumptions": [],
+      "targets": [
+        "q_s9_2_li_2_0_0"
+      ],
       "checks": [
         "q_s9_2_li_2_0_s0",
         "q_s9_2_li_2_0_s1",
         "q_s9_2_li_2_0_s2",
         "q_s9_2_li_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-2-weil",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_2_weil_1_0_0"
+      ],
       "checks": [
         "q_s9_2_weil_1_0_s0",
         "q_s9_2_weil_1_0_s1",
         "q_s9_2_weil_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-2-weil",
@@ -5497,37 +7668,49 @@
       "kind": "proof",
       "scope": "reduction",
       "assumptions": [],
+      "targets": [
+        "q_s9_2_weil_2_0_0"
+      ],
       "checks": [
         "q_s9_2_weil_2_0_s0",
         "q_s9_2_weil_2_0_s1",
         "q_s9_2_weil_2_0_s2",
         "q_s9_2_weil_2_0_s3",
         "q_s9_2_weil_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-3-test",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_3_test_1_0_0"
+      ],
       "checks": [
         "q_s9_3_test_1_0_s1",
         "q_s9_3_test_1_0_s2",
         "q_s9_3_test_1_0_s3",
         "q_s9_3_test_1_0_s4",
         "q_s9_3_test_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-3-spectrum",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_3_spectrum_1_0_0"
+      ],
       "checks": [
         "q_s9_3_spectrum_1_0_s3",
         "q_s9_3_spectrum_1_0_s4",
         "q_s9_3_spectrum_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-3-spectrum",
@@ -5545,29 +7728,40 @@
           "type": "∀ s : Complex, Q.NontrivRoot s → ∃ z : Complex, Q.eigen u z ∧ s = Q.shift z"
         }
       ],
+      "targets": [
+        "q_s9_3_spectrum_2_0_0"
+      ],
       "checks": [
         "q_s9_3_spectrum_2_0_s2",
         "q_s9_3_spectrum_2_0_s3",
         "q_s9_3_spectrum_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-3-ideals",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_3_ideals_1_0_0"
+      ],
       "checks": [
         "q_s9_3_ideals_1_0_s1",
         "q_s9_3_ideals_1_0_s2",
         "q_s9_3_ideals_1_0_s3",
         "q_s9_3_ideals_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-3-gaps",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_3_gaps_1_0_0"
+      ],
       "checks": [
         "q_s9_3_gaps_1_0_s0",
         "q_s9_3_gaps_1_0_trial_s0",
@@ -5576,13 +7770,17 @@
         "q_s9_3_gaps_1_0_s2",
         "q_s9_3_gaps_1_0_s3",
         "q_s9_3_gaps_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-4-prefix",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_4_prefix_1_0_0"
+      ],
       "checks": [
         "q_s9_4_prefix_1_0_s0",
         "q_s9_4_prefix_1_0_s1",
@@ -5590,7 +7788,8 @@
         "q_s9_4_prefix_1_0_s3",
         "q_s9_4_prefix_1_0_s4",
         "q_s9_4_prefix_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-4-prefix",
@@ -5599,56 +7798,314 @@
       "kind": "proof",
       "scope": "reduction",
       "assumptions": [],
+      "targets": [
+        "q_s9_4_prefix_2_0_0"
+      ],
       "checks": [
         "q_s9_4_prefix_2_0_s0",
         "q_s9_4_prefix_2_0_s1",
         "q_s9_4_prefix_2_0_s2",
         "q_s9_4_prefix_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-4-circle",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_4_circle_1_0_0"
+      ],
       "checks": [
         "q_s9_4_circle_1_0_s0",
         "q_s9_4_circle_1_0_s1",
         "q_s9_4_circle_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-4-audit",
       "task": "1",
       "case": 1,
       "kind": "proof",
+      "targets": [
+        "q_s9_4_audit_1_0_0"
+      ],
       "checks": [
         "q_s9_4_audit_1_0_s0",
         "q_s9_4_audit_1_0_s1",
         "q_s9_4_audit_1_0_s2",
         "q_s9_4_audit_1_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-4-audit",
       "task": "2",
       "case": 1,
       "kind": "noChoice",
+      "targets": [
+        "q_s9_4_audit_2_0_0"
+      ],
       "checks": [
         "q_s9_4_audit_2_0_s2",
         "q_s9_4_audit_2_0_s3",
         "q_s9_4_audit_2_0_0"
-      ]
+      ],
+      "workspace": "course"
     },
     {
       "level": "s9-4-audit",
       "task": "3",
       "case": 1,
       "kind": "noChoice",
+      "targets": [
+        "q_s9_4_audit_3_0_0"
+      ],
       "checks": [
         "q_s9_4_audit_3_0_s2",
         "q_s9_4_audit_3_0_0"
-      ]
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s9-5-epsilon",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "scope": "reduction",
+      "assumptions": [],
+      "targets": [
+        "q_s9_5_epsilon_1_0_0"
+      ],
+      "checks": [
+        "q_s9_5_epsilon_1_0_s0",
+        "q_s9_5_epsilon_1_0_s1",
+        "q_s9_5_epsilon_1_0_s2",
+        "q_s9_5_epsilon_1_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-epsilon",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "scope": "reduction",
+      "assumptions": [],
+      "targets": [
+        "q_s9_5_epsilon_2_0_0"
+      ],
+      "checks": [
+        "q_s9_5_epsilon_2_0_s0",
+        "q_s9_5_epsilon_2_0_s1",
+        "q_s9_5_epsilon_2_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-residue",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_residue_1_0_0"
+      ],
+      "checks": [
+        "q_s9_5_residue_1_0_s0",
+        "q_s9_5_residue_1_0_trial_s0",
+        "q_s9_5_residue_1_0_s1",
+        "q_s9_5_residue_1_0_trial_s1",
+        "q_s9_5_residue_1_0_s2",
+        "q_s9_5_residue_1_0_trial_s2",
+        "q_s9_5_residue_1_0_s3",
+        "q_s9_5_residue_1_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-weight",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_weight_1_0_0"
+      ],
+      "checks": [
+        "q_s9_5_weight_1_0_s0",
+        "q_s9_5_weight_1_0_s1",
+        "q_s9_5_weight_1_0_s2",
+        "q_s9_5_weight_1_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-weight",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_weight_2_0_0"
+      ],
+      "checks": [
+        "q_s9_5_weight_2_0_s0",
+        "q_s9_5_weight_2_0_s1",
+        "q_s9_5_weight_2_0_s2",
+        "q_s9_5_weight_2_0_s3",
+        "q_s9_5_weight_2_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-power",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_power_1_0_0"
+      ],
+      "checks": [
+        "q_s9_5_power_1_0_s1",
+        "q_s9_5_power_1_0_s2",
+        "q_s9_5_power_1_0_s3",
+        "q_s9_5_power_1_0_s4",
+        "q_s9_5_power_1_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-power",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_power_2_0_0"
+      ],
+      "checks": [
+        "q_s9_5_power_2_0_s2",
+        "q_s9_5_power_2_0_s3",
+        "q_s9_5_power_2_0_s4",
+        "q_s9_5_power_2_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-power",
+      "task": "3",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_power_3_0_0"
+      ],
+      "checks": [
+        "q_s9_5_power_3_0_s0",
+        "q_s9_5_power_3_0_s1",
+        "q_s9_5_power_3_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-gap",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_gap_1_0_0"
+      ],
+      "checks": [
+        "q_s9_5_gap_1_0_s1",
+        "q_s9_5_gap_1_0_s2",
+        "q_s9_5_gap_1_0_s3",
+        "q_s9_5_gap_1_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-gap",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_gap_2_0_0"
+      ],
+      "checks": [
+        "q_s9_5_gap_2_0_s2",
+        "q_s9_5_gap_2_0_s3",
+        "q_s9_5_gap_2_0_s4",
+        "q_s9_5_gap_2_0_s5",
+        "q_s9_5_gap_2_0_s6",
+        "q_s9_5_gap_2_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-transfer",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_transfer_1_0_0"
+      ],
+      "checks": [
+        "q_s9_5_transfer_1_0_s2",
+        "q_s9_5_transfer_1_0_s3",
+        "q_s9_5_transfer_1_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-transfer",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_transfer_2_0_0"
+      ],
+      "checks": [
+        "q_s9_5_transfer_2_0_s1",
+        "q_s9_5_transfer_2_0_s2",
+        "q_s9_5_transfer_2_0_s3",
+        "q_s9_5_transfer_2_0_s4",
+        "q_s9_5_transfer_2_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-line",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_line_1_0_0"
+      ],
+      "checks": [
+        "q_s9_5_line_1_0_s1",
+        "q_s9_5_line_1_0_s2",
+        "q_s9_5_line_1_0_s3",
+        "q_s9_5_line_1_0_s4",
+        "q_s9_5_line_1_0_s5",
+        "q_s9_5_line_1_0_s6",
+        "q_s9_5_line_1_0_0"
+      ],
+      "workspace": "frontier"
+    },
+    {
+      "level": "s9-5-line",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s9_5_line_2_0_0"
+      ],
+      "checks": [
+        "q_s9_5_line_2_0_s0",
+        "q_s9_5_line_2_0_s1",
+        "q_s9_5_line_2_0_s2",
+        "q_s9_5_line_2_0_s3",
+        "q_s9_5_line_2_0_0"
+      ],
+      "workspace": "frontier"
     }
   ],
   "axioms": {
@@ -5736,6 +8193,8 @@
     "q_02_01_2_1_0_law1": [],
     "q_02_nested_1_0_0": [],
     "q_02_nested_1_1_0": [],
+    "q_02_nested_choose_0_0": [],
+    "q_02_nested_choose_0_alt_0": [],
     "q_02_nested_2_0_0": [],
     "q_02_nested_2_0_0_law1": [],
     "q_02_nested_2_1_0": [],
@@ -8800,6 +11259,46 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s6_5_identity_islands_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s6_5_identity_islands_0_trial_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s6_5_identity_islands_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s6_5_identity_islands_0_trial_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s6_5_identity_islands_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s6_5_identity_islands_0_trial_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s6_5_identity_islands_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s6_5_identity_islands_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_s6_5_identity_1_0_s4": [
       "propext",
       "Classical.choice",
@@ -10661,21 +13160,6 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_9_rvm_1_0_s2": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_s8_9_rvm_1_0_s3": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_s8_9_rvm_1_0_0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
     "q_s8_9_margin_1_0_s0": [
       "propext",
       "Classical.choice",
@@ -11306,6 +13790,469 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s9_4_audit_3_0_0": []
+    "q_s9_4_audit_3_0_0": [],
+    "q_s8_8_riesz_1_0_s0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_1_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_1_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_1_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_2_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_2_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_2_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_2_0_s4": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_2_0_s5": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_2_0_s6": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_2_0_s7": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_8_riesz_2_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_1_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_1_0_s4": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_1_0_s5": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_1_0_s6": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_1_0_s7": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_1_0_s8": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_1_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_2_0_s0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_2_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_2_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_2_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_3_0_s0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_3_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_3_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_3_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_3_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_4_0_s0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_4_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_4_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_4_0_s4": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s8_9_rvm_4_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_epsilon_1_0_s0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_epsilon_1_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_epsilon_1_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_epsilon_1_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_epsilon_2_0_s0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_epsilon_2_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_epsilon_2_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_residue_1_0_s0": [],
+    "q_s9_5_residue_1_0_trial_s0": [],
+    "q_s9_5_residue_1_0_s1": [],
+    "q_s9_5_residue_1_0_trial_s1": [],
+    "q_s9_5_residue_1_0_s2": [],
+    "q_s9_5_residue_1_0_trial_s2": [],
+    "q_s9_5_residue_1_0_s3": [],
+    "q_s9_5_residue_1_0_0": [],
+    "q_s9_5_weight_1_0_s0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_weight_1_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_weight_1_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_weight_1_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_weight_2_0_s0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_weight_2_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_weight_2_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_weight_2_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_weight_2_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_1_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_1_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_1_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_1_0_s4": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_1_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_2_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_2_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_2_0_s4": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_2_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_3_0_s0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_3_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_power_3_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_gap_1_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_gap_1_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_gap_1_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_gap_1_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_gap_2_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_gap_2_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_gap_2_0_s4": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_gap_2_0_s5": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_gap_2_0_s6": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_gap_2_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_transfer_1_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_transfer_1_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_transfer_1_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_transfer_2_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_transfer_2_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_transfer_2_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_transfer_2_0_s4": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_transfer_2_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_1_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_1_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_1_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_1_0_s4": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_1_0_s5": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_1_0_s6": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_1_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_2_0_s0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_2_0_s1": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_2_0_s2": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_2_0_s3": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ],
+    "q_s9_5_line_2_0_0": [
+      "Quot.sound",
+      "Classical.choice",
+      "propext"
+    ]
   }
 }

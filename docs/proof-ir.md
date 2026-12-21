@@ -23,12 +23,17 @@
 
 ## Offline verification
 
-The release pins both Lean and Mathlib. Fetch the package cache once with `lake exe cache get`. Run `lake env node tools/verification/verify.mjs`, `python3 -B tools/content/bundle.py`, `node stamp.mjs` and `npm test` in that order. Never pass user submissions to this script.
+Prepare both pinned projects as described in the repository README. Run `node tools/verification/verify.mjs`, `node tools/verification/replay.mjs`, `python3 -B tools/content/bundle.py`, `node stamp.mjs` and `npm test` in that order. Never pass user submissions to these scripts.
 
 A probe reads the trial attached to a single source ID in the trusted task. Lowering preserves the type, proof, and explanation. Disconnecting the trial input leaves an open goal. Moving the wire to another instance replaces the evidence even if both terms have the same type. Nothing in a player save can add a certificate.
 
 The verifier rebuilds the reference graphs and checks the resulting file in a temporary directory. It checks all trial certificates, supplied constants in series 2 onward, function equations, and the guard_hyp and guard_target exercises closed by the next task. Each named check may depend only on propext, Quot.sound and Classical.choice. The constructive equivalence exercise also forbids Classical.choice.
 
-The hashes in dist/generated/verification.json cover the toolchain and package pins, course, proof helpers, conversion code and generated References.lean. The verifier checks conditional statements in their declared context. It does not discharge the hypotheses of a conditional exercise or certify any individual player submission.
+The hashes in dist/generated/verification.json cover the toolchain and package pins, course, proof helpers, conversion code and both generated Lean files. The independent checker report binds the frontier source, toolchain, package manifest and replay script. The verifier checks conditional statements in their declared context. It does not discharge the hypotheses of a conditional exercise or certify any individual player submission.
 
 The annotated graph exposes `used` as the set of IDs reachable from all goal roots, including local binders. The game recomputes it for each board. In an axiom review a well-typed term can have `verification.local` true and `exercisePassed` false. The review traces the submitted wiring and the catalog of audited constants. Only the offline reference has a Lean axiom report.
+
+
+A task inherits the level's `proofWorkspace`. The default project supplies `References.lean`. A level marked `frontier` uses `Frontier.lean` and its own imports. References can only call preceding declarations in the same project. The two sources never import one another. See [the replay guide](lean-replay.md).
+
+The frontier trace visits the checked declaration bodies and types, starting at the final term. It rejects unknown axioms and checks the required and excluded constants. When auditing another root, a previously checked subtree can only be skipped after the current root has independently reached every permitted axiom. This preserves the separate dependency report for each answer.

@@ -9,8 +9,6 @@ def distinctCount := canonicalPositiveOrdinateZetaZeroCount
 def rightWindow (a t : ℝ) := (zeroWindow t).filter (fun r => a < (windowRoot r).re)
 def rightCount (a t : ℝ) := ((rightWindow a t).card : ℝ)
 def countScale (t : ℝ) := (t + 1) * (Real.log (t + 1) + 1)
-def countMain := riemannVonMangoldtMainTerm
-def rvmEstimate (b c : ℝ) := ∀ t : ℝ, b ≤ t → |zeroCount t - countMain t| ≤ c * Real.log t
 def locationBound (t a : ℝ) := ∀ r ∈ zeroWindow t, (windowRoot r).re ≤ a
 
 theorem rightSubset (a t : ℝ) : rightCount a t ≤ distinctCount t := by
@@ -19,11 +17,6 @@ theorem rightSubset (a t : ℝ) : rightCount a t ≤ distinctCount t := by
 theorem countMajorant : ∃ c : ℝ, 0 < c ∧ ∀ t : ℝ, 0 ≤ t → zeroCount t ≤ c * countScale t := by
   obtain ⟨c,hc,hb⟩ := exists_unconditional_canonicalMultiplicityCount_mulLog_bound
   exact ⟨c,hc,fun t ht => by simpa [countScale,zeroCount,mul_assoc] using hb t ht⟩
-theorem rvmBand (b c t : ℝ) (h : rvmEstimate b c) (ht : b ≤ t) :
-    countMain t - c * Real.log t ≤ zeroCount t ∧ zeroCount t ≤ countMain t + c * Real.log t := by
-  obtain ⟨hl,hh⟩ := abs_le.mp (h t ht)
-  constructor <;> linarith
-
 theorem windowMax (t : ℝ) (h : ∀ s : ℂ, riemannZeta s = 0 → s.re < 1) :
     ∃ a : ℝ, a < 1 ∧ locationBound t a := by
   by_cases hn : (zeroWindow t).Nonempty

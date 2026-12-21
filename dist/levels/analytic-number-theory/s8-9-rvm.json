@@ -12,52 +12,676 @@
   "title": "主项两边留多宽",
   "encyclopedia": {
     "title": "Riemann–von Mangoldt 计数公式",
-    "formula": "Q.countMain t - c * Real.log t ≤ Q.zeroCount t ∧ Q.rightCount a t ≤ Q.countMain t + c * Real.log t",
-    "definition": "精细计数写成 N(t)=M(t)+O(log t)，其中 M(t)=t/(2π) log(t/(2πe))。这里把大 O 展开为从 b 起误差的绝对值不超过 c log t。这份估计作为题目前提。 总数上界可以传给子集，总数下界却不能。即使知道 N(t) 的主项，也不能据此断言右侧某个窗口里一定有零点。"
+    "formula": "N(t) = t/(2π) log(t/(2πe)) + O(log t)",
+    "definition": "把 0 < Im ρ ≤ t 的非平凡零点按重数计入 N(t)。沿避开零点的路径用辐角原理数零点，再用 Stirling 估计和 Backlund 的辐角界控制误差。最后用右连续性补上所有遗漏的高度。"
   },
   "tasks": [
     {
-      "context": "(a b c t : Real)",
+      "context": "(t c : Real)",
       "inputs": [
         {
-          "type": "Q.rvmEstimate b c",
-          "term": "hr",
+          "type": "Q.large t",
+          "term": "ht",
           "role": "given",
-          "label": "精细计数估计",
+          "label": "高度不小于 e",
           "id": "s0"
         },
         {
-          "type": "b ≤ t",
-          "term": "ht",
+          "type": "Q.goodHeight t",
+          "term": "ha",
           "role": "given",
-          "label": "已到适用高度",
+          "label": "路径避开零点",
           "id": "s1"
         },
         {
-          "type": "Q.rvmEstimate b c → b ≤ t → Q.countMain t - c * Real.log t ≤ Q.zeroCount t ∧ Q.zeroCount t ≤ Q.countMain t + c * Real.log t",
-          "term": "Q.rvmBand b c t",
-          "role": "constant",
-          "label": "展开绝对值界",
+          "type": "Q.argError t ≤ Q.logBound c t",
+          "term": "hc",
+          "role": "given",
+          "label": "辐角的界",
           "id": "s2"
         },
         {
-          "type": "Q.rightCount a t ≤ Q.zeroCount t",
-          "term": "q_s8_9_window_1_0_0 a t",
+          "type": "Q.large t → 0 < t",
+          "term": "Q.largePos t",
           "role": "constant",
-          "label": "位置数与重数的比较",
+          "label": "这样的高度为正",
           "id": "s3"
+        },
+        {
+          "type": "0 < t → Q.goodHeight t → Q.countZeta t = Q.phase t + Q.fluctuation t",
+          "term": "Q.countPhase t",
+          "role": "constant",
+          "label": "沿路径数零点",
+          "id": "s4"
+        },
+        {
+          "type": "Q.countZeta t = Q.phase t + Q.fluctuation t → Q.countError t ≤ Q.phaseError t + Q.argError t",
+          "term": "Q.splitError t",
+          "role": "constant",
+          "label": "三角不等式",
+          "id": "s5"
+        },
+        {
+          "type": "Q.large t → Q.phaseError t ≤ 1",
+          "term": "Q.phaseBound t",
+          "role": "constant",
+          "label": "Stirling 估计",
+          "id": "s6"
+        },
+        {
+          "type": "Q.phaseError t ≤ 1 → Q.argError t ≤ Q.logBound c t → Q.phaseError t + Q.argError t ≤ 1 + Q.logBound c t",
+          "term": "Q.mergeBounds t c",
+          "role": "constant",
+          "label": "两边分别相加",
+          "id": "s7"
+        },
+        {
+          "type": "Q.large t → 1 + Q.logBound c t ≤ Q.logBound (Q.more c) t",
+          "term": "Q.absorbOne t c",
+          "role": "constant",
+          "label": "用 log t 吸收常数项",
+          "id": "s8"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Q.countMain t - c * Real.log t ≤ Q.zeroCount t ∧ Q.rightCount a t ≤ Q.countMain t + c * Real.log t"
+          "type": "Q.countError t ≤ Q.logBound (Q.more c) t"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "leChain",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "leChain"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "leChain"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s5",
+          "p3.0": "s4",
+          "p4.0": "s3",
+          "p4.1": "s0",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p7.0": "s7",
+          "p8.0": "s6",
+          "p8.1": "s0",
+          "p7.1": "p8",
+          "p6.0": "p7",
+          "p6.1": "s2",
+          "p5.0": "p6",
+          "p9.0": "s8",
+          "p9.1": "s0",
+          "p5.1": "p9",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "在路径避开零点的高度 t，把两份误差合成一个 (c+1) log t 的上界。",
+      "hints": [
+        "先用辐角原理把总误差分到两项上，各自找上界。",
+        "现在只有 1+c log t。利用 t≥e 推出 1≤log t，再把两个不等式串起来。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.large": "$1 ≥ e",
+          "Q.goodHeight": "避开零点($1)",
+          "Q.countZeta": "N($1)",
+          "Q.phase": "A($1)",
+          "Q.fluctuation": "S($1)",
+          "Q.countError": "|N($1)−M($1)|",
+          "Q.phaseError": "|A($1)−M($1)|",
+          "Q.argError": "|S($1)|",
+          "Q.logBound": "$1 log($2)",
+          "Q.more": "($1+1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "把主项和误差分开",
+      "intro": "N(t) 按重数计入 0 < Im ρ ≤ t 的零点。用辐角原理数零点，得到 N(t)=A(t)+S(t)。A 来自 Gamma 因子和消去极点的因子，S 是沿路径连续追踪的 ζ 辐角除以 π。用 M(t)=t/(2π) log(t/(2πe)) 近似 A(t)，还会留下多大误差？",
+      "example": "Q.countError t ≤ Q.logBound (Q.more c) t",
+      "outro": "把常数误差吸收到 log t 中，系数就从 c 变成 c+1。这里还用到了一个限制，路径不能穿过零点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "leChain",
+            "label": "N(t) − M(t) = A(t) − M(t) + S(t)",
+            "description": "把主项和误差分开"
+          }
+        ],
+        "links": [],
+        "caption": "路径从 2 出发，经过 2+it，到达 ½+it。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∃ c : Real, ∀ t : Real, Q.large t → Q.goodHeight t → Q.argError t ≤ Q.logBound c t",
+          "term": "Q.argumentBound",
+          "role": "constant",
+          "label": "统一的辐角估计",
+          "id": "s0"
+        },
+        {
+          "type": "Real → Real",
+          "term": "Q.more",
+          "role": "constant",
+          "label": "系数加一",
+          "id": "s1"
+        },
+        {
+          "type": "∀ t : Real, ∀ c : Real, Q.large t → Q.goodHeight t → Q.argError t ≤ Q.logBound c t → Q.countError t ≤ Q.logBound (Q.more c) t",
+          "term": "q_s8_9_rvm_1_0_0",
+          "role": "constant",
+          "label": "刚构造的逐点估计",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ c : Real, ∀ t : Real, Q.large t → Q.goodHeight t → Q.countError t ≤ Q.logBound c t"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "witness",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "witness"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "bind"
+          },
+          {
+            "id": "p7",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p6.0": "p7",
+          "p5.0": "p6",
+          "p3.1": "p5",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "pos": {},
+        "uid": 8
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "witness"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "bind"
+          },
+          {
+            "id": "p7",
+            "kind": "bind"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          },
+          {
+            "id": "p14",
+            "kind": "app"
+          },
+          {
+            "id": "p15",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p4.0": "s1",
+          "p4.1": "l1",
+          "p3.0": "p4",
+          "p12.0": "s2",
+          "p12.1": "l5",
+          "p11.0": "p12",
+          "p11.1": "l1",
+          "p10.0": "p11",
+          "p10.1": "l6",
+          "p9.0": "p10",
+          "p9.1": "l7",
+          "p8.0": "p9",
+          "p15.0": "l2",
+          "p15.1": "l5",
+          "p14.0": "p15",
+          "p14.1": "l6",
+          "p13.0": "p14",
+          "p13.1": "l7",
+          "p8.1": "p13",
+          "p7.0": "p8",
+          "p6.0": "p7",
+          "p5.0": "p6",
+          "p3.1": "p5",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 16,
+        "pos": {}
+      },
+      "objective": "挑出一个常数，保证它对所有 t ≥ e 且路径避开零点的高度都有效。",
+      "hints": [
+        "把辐角估计的 c 转成总误差的系数，作为新的存在见证。",
+        "先固定这个见证，再取 t 和两份条件。把原来的 c 传给上一题的规则，用同一个 t 取得它需要的辐角估计。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.large": "$1 ≥ e",
+          "Q.goodHeight": "避开零点($1)",
+          "Q.countError": "|N($1)−M($1)|",
+          "Q.argError": "|S($1)|",
+          "Q.logBound": "$1 log($2)",
+          "Q.more": "($1+1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "从一个高度到统一估计",
+      "intro": "上一题给了固定高度上的估计。这次用 Backlund 的辐角估计，它给出一个统一的 c，使每个合适的 t 都满足 |S(t)|≤c log t。先选常数还是先取高度，会改变你证明的命题。",
+      "example": "∃ c : Real, ∀ t : Real, Q.large t → Q.goodHeight t → Q.countError t ≤ Q.logBound c t",
+      "outro": "误差系数在 t 之前确定。这样即使把高度推向无穷，也不必随着 t 增大系数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "∃ c, ∀ t, …",
+            "description": "从一个高度到统一估计"
+          }
+        ],
+        "links": [],
+        "caption": "c 在 t 之前出现，不能依赖 t。"
+      },
+      "taskId": "2"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∃ c : Real, ∀ t : Real, Q.large t → Q.goodHeight t → Q.countError t ≤ Q.logBound c t",
+          "term": "q_s8_9_rvm_2_0_0",
+          "role": "constant",
+          "label": "上一任务的统一估计",
+          "id": "s0"
+        },
+        {
+          "type": "∀ t : Real, Q.approach t",
+          "term": "Q.avoidNearby",
+          "role": "constant",
+          "label": "右侧可取合适的高度",
+          "id": "s1"
+        },
+        {
+          "type": "∀ t : Real, Q.rightLimit t",
+          "term": "Q.countRight",
+          "role": "constant",
+          "label": "计数含上端点",
+          "id": "s2"
+        },
+        {
+          "type": "∀ c : Real, ∀ t : Real, Q.large t → Q.approach t → Q.rightLimit t → (∀ u : Real, Q.large u → Q.goodHeight u → Q.countError u ≤ Q.logBound c u) → Q.countError t ≤ Q.logBound c t",
+          "term": "Q.passToHeight",
+          "role": "constant",
+          "label": "沿右侧取极限",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ c : Real, ∀ t : Real, Q.large t → Q.countError t ≤ Q.logBound c t"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "witness",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "pos": {},
+        "uid": 3
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "witness"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p3.0": "l1",
+          "p11.0": "s3",
+          "p11.1": "l1",
+          "p10.0": "p11",
+          "p10.1": "l4",
+          "p9.0": "p10",
+          "p9.1": "l5",
+          "p8.0": "p9",
+          "p12.0": "s1",
+          "p12.1": "l4",
+          "p8.1": "p12",
+          "p7.0": "p8",
+          "p13.0": "s2",
+          "p13.1": "l4",
+          "p7.1": "p13",
+          "p6.0": "p7",
+          "p6.1": "l2",
+          "p5.0": "p6",
+          "p4.0": "p5",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 14,
+        "pos": {}
+      },
+      "objective": "保留同一个系数，去掉路径避开零点这一限制，完成 Riemann–von Mangoldt 计数公式。",
+      "hints": [
+        "沿用刚才的常数，把 t 当作任意高度。这次并没有给出它避开零点的证明。",
+        "取极限这一步需要的，是能处理所有合适高度的整条规则。把上一任务提供的函数全部交给它。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.large": "$1 ≥ e",
+          "Q.goodHeight": "避开零点($1)",
+          "Q.countError": "|N($1)−M($1)|",
+          "Q.logBound": "$1 log($2)",
+          "Q.approach": "右侧能避开零点($1)",
+          "Q.rightLimit": "N 右连续于 $1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "补上撞到零点的高度",
+      "intro": "若高度 t 正好遇到零点，不能沿原路径算辐角。但 N(t) 已经计入上边界的零点，从右侧靠近时计数趋向 N(t)。又因为零点是孤立的，总能在右侧任意近处避开它们。怎样让估计也传到 t？",
+      "example": "∃ c : Real, ∀ t : Real, Q.large t → Q.countError t ≤ Q.logBound c t",
+      "outro": "现在得到 N(t)=M(t)+O(log t)，也包括上边界恰好有零点的情形。若把计数约定改为严格小于 t，就要从另一侧逼近。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "0 < Im ρ ≤ t",
+            "description": "补上撞到零点的高度"
+          }
+        ],
+        "links": [],
+        "caption": "包含高度 t 的零点，才与从右侧逼近相配。"
+      },
+      "taskId": "3"
+    },
+    {
+      "context": "(a t : Real)",
+      "inputs": [
+        {
+          "term": "t",
+          "type": "Real",
+          "role": "constant",
+          "label": "当前高度",
+          "id": "s0"
+        },
+        {
+          "type": "Q.large t",
+          "term": "ht",
+          "role": "given",
+          "label": "高度不小于 e",
+          "id": "s1"
+        },
+        {
+          "type": "∃ c : Real, ∀ t : Real, Q.large t → Q.countError t ≤ Q.logBound c t",
+          "term": "q_s8_9_rvm_3_0_0",
+          "role": "constant",
+          "label": "刚证明的计数公式",
+          "id": "s2"
+        },
+        {
+          "type": "∀ c : Real, Q.countError t ≤ Q.logBound c t → Q.mainTerm t - Q.logBound c t ≤ Q.countZeta t ∧ Q.countZeta t ≤ Q.mainTerm t + Q.logBound c t",
+          "term": "fun c => Q.countInterval c t",
+          "role": "constant",
+          "label": "把绝对值拆成两边",
+          "id": "s3"
+        },
+        {
+          "type": "Q.windowCount a t ≤ Q.countZeta t",
+          "term": "Q.windowLe a t",
+          "role": "constant",
+          "label": "窗口包含在总数内",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ c : Real, Q.mainTerm t - Q.logBound c t ≤ Q.countZeta t ∧ Q.windowCount a t ≤ Q.mainTerm t + Q.logBound c t"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "witness",
           "pair",
           "left",
           "app",
@@ -75,85 +699,120 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "pair"
+            "kind": "unpack"
           },
           {
             "id": "p1",
-            "kind": "left"
+            "kind": "bind"
           },
           {
             "id": "p2",
-            "kind": "app"
+            "kind": "bind"
           },
           {
             "id": "p3",
-            "kind": "app"
+            "kind": "witness"
           },
           {
             "id": "p4",
-            "kind": "leChain"
+            "kind": "pair"
           },
           {
             "id": "p5",
+            "kind": "left"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "leChain"
+          },
+          {
+            "id": "p11",
             "kind": "right"
           }
         ],
         "links": {
-          "p3.0": "s2",
-          "p3.1": "s0",
+          "p0.0": "s2",
+          "p3.0": "l1",
+          "p7.0": "s3",
+          "p7.1": "l1",
+          "p6.0": "p7",
+          "p9.0": "l2",
+          "p9.1": "s0",
+          "p8.0": "p9",
+          "p8.1": "s1",
+          "p6.1": "p8",
+          "p5.0": "p6",
+          "p4.0": "p5",
+          "p10.0": "s4",
+          "p11.0": "p6",
+          "p10.1": "p11",
+          "p4.1": "p10",
+          "p3.1": "p4",
           "p2.0": "p3",
-          "p2.1": "s1",
           "p1.0": "p2",
-          "p0.0": "p1",
-          "p4.0": "s3",
-          "p5.0": "p2",
-          "p4.1": "p5",
-          "p0.1": "p4",
+          "p0.1": "p1",
           "t0.0": "p0"
         },
-        "uid": 6,
+        "uid": 12,
         "pos": {}
       },
-      "objective": "用给定的计数误差界，同时给 N(t) 一个下界，给右侧窗口一个上界。",
+      "objective": "同时给总数一个下界，给右侧窗口中的零点数一个上界。",
       "hints": [
-        "拆开绝对值后会得到方向相反的两条不等式。",
-        "左边保留总数下界，右边把总数上界传给较小的窗口。"
+        "取出系数及其全称证明，代入当前高度 t。",
+        "把同一条误差界拆成两边。总数下界留下，窗口上界通过不等式的传递性得到。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto",
         "showTerms": true,
         "symbols": {
-          "Real.log": "log($1)",
-          "Q.rightCount": "D($1, $2)",
-          "Q.zeroCount": "N($1)",
-          "Q.countMain": "M($1)",
-          "Q.rvmEstimate": "从 $1 起误差 ≤ $2 log t"
+          "Q.large": "$1 ≥ e",
+          "Q.countZeta": "N($1)",
+          "Q.mainTerm": "M($1)",
+          "Q.countError": "|N($1)−M($1)|",
+          "Q.logBound": "$1 log($2)",
+          "Q.windowCount": "W($1,$2)"
         }
       },
       "taskKind": "proof",
-      "introHeading": "Riemann–von Mangoldt 计数公式",
-      "intro": "精细计数写成 N(t)=M(t)+O(log t)，其中 M(t)=t/(2π) log(t/(2πe))。这里把大 O 展开为从 b 起误差的绝对值不超过 c log t。这份估计作为题目前提。",
-      "example": "Q.countMain t - c * Real.log t ≤ Q.zeroCount t ∧ Q.rightCount a t ≤ Q.countMain t + c * Real.log t",
-      "outro": "总数上界可以传给子集，总数下界却不能。即使知道 N(t) 的主项，也不能据此断言右侧某个窗口里一定有零点。",
+      "introHeading": "哪些界能传给子集",
+      "intro": "只看实部大于 a 的那部分零点，这次也计入重数，记作 W(a,t)。上一关只数位置的 D 和这里的 W 有所区别。总数的上下界，哪一个能直接传给窗口？",
+      "example": "∃ c : Real, Q.mainTerm t - Q.logBound c t ≤ Q.countZeta t ∧ Q.windowCount a t ≤ Q.mainTerm t + Q.logBound c t",
+      "outro": "子集的数量不超过总数，因此总数上界也限制了窗口。总数下界没有这种作用，哪怕总数很大，也不能据此断定这个窗口里有零点。",
       "introFigure": {
         "items": [
           {
-            "icon": "pair",
-            "label": "|N(t) − M(t)| ≤ c log t",
-            "description": "Riemann–von Mangoldt 计数公式"
+            "icon": "unpack",
+            "label": "W(a,t) ≤ N(t)",
+            "description": "哪些界能传给子集"
           }
         ],
         "links": [],
-        "caption": "本题使用这条估计，前一关的粗上界推不出它。"
+        "caption": "计数公式给出的是总数的精细估计。"
       },
-      "scope": "conditional",
-      "taskId": "1"
+      "taskId": "4"
     }
   ],
   "requires": [
     "s8-9-window"
   ],
   "teaches": [],
-  "optional": true
+  "optional": true,
+  "proofWorkspace": "frontier"
 }

@@ -25,5 +25,6 @@ export function mathText(value){
     .replace(/Int\.natAbs (?:\(([^()]*)\)|(\w+))/g,'|$1$2|')
     .replace(/Rat\.divInt (\w+) (\w+)/g,'$1/$2')
     .replace(application,(_,fn,x,y)=>fn+(x==='('?'(':'('+x+(y?', '+y:'')+')'))
+    .replace(/\b(\d+) \/ (\d+)\b/g,'$1/$2')
     .replaceAll(' * ',' × ').replaceAll(' % ',' mod ')
 }

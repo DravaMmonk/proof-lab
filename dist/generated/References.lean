@@ -644,6 +644,31 @@ theorem weightedEq (c w : ℂ) (r : ℝ) (f g : ℂ → ℂ) (hw : Inside c w r)
 noncomputable def taylorTerms (f : ℂ → ℂ) (c z : ℂ) (n : Nat) :=
   (n.factorial : ℂ)⁻¹ • (z - c) ^ n • iteratedDeriv n f c
 def SameNear (f g : ℂ → ℂ) (c : ℂ) := f =ᶠ[𝓝 c] g
+
+-- Removing the imaginary axis leaves two regions on which the constants can differ.
+def islands : Set ℂ := {z | z.re ≠ 0}
+def flat (_ : ℂ) : ℂ := 0
+noncomputable def jump (z : ℂ) : ℂ := if z.re < 0 then 0 else 1
+
+theorem jumpLeft {z : ℂ} (h : z.re < 0) : SameNear flat jump z := by
+  filter_upwards [(isOpen_lt continuous_re continuous_const).mem_nhds h] with w hw
+  exact (if_pos (show w.re < 0 from hw)).symm
+
+theorem analyticPair : AnalyticOnNhd ℂ flat islands ∧ AnalyticOnNhd ℂ jump islands := by
+  refine ⟨fun _ _ => analyticAt_const, ?_⟩
+  intro z hz
+  rcases lt_or_gt_of_ne (show z.re ≠ 0 from hz) with h | h
+  · exact analyticAt_const.congr (jumpLeft h)
+  · apply (analyticAt_const (v := (1 : ℂ))).congr
+    filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds h] with w hw
+    exact (if_neg (not_lt.mpr (show 0 < w.re from hw).le)).symm
+
+theorem agreeLeft : minusOne ∈ islands ∧ SameNear flat jump minusOne :=
+  ⟨by simp [islands, minusOne], jumpLeft (by simp [minusOne])⟩
+
+theorem differRight : (1 : ℂ) ∈ islands ∧ flat 1 ≠ jump 1 := by
+  simp [islands, flat, jump]
+
 def Peak (f : ℂ → ℂ) (s : Set ℂ) (c : ℂ) := IsMaxOn (norm ∘ f) s c
 def BoundedImage (f : ℂ → ℂ) := Bornology.IsBounded (Set.range f)
 def VanishesFar (f : ℂ → ℂ) := Tendsto f (cocompact ℂ) (𝓝 0)
@@ -1095,8 +1120,6 @@ def distinctCount := canonicalPositiveOrdinateZetaZeroCount
 def rightWindow (a t : ℝ) := (zeroWindow t).filter (fun r => a < (windowRoot r).re)
 def rightCount (a t : ℝ) := ((rightWindow a t).card : ℝ)
 def countScale (t : ℝ) := (t + 1) * (Real.log (t + 1) + 1)
-def countMain := riemannVonMangoldtMainTerm
-def rvmEstimate (b c : ℝ) := ∀ t : ℝ, b ≤ t → |zeroCount t - countMain t| ≤ c * Real.log t
 def locationBound (t a : ℝ) := ∀ r ∈ zeroWindow t, (windowRoot r).re ≤ a
 
 theorem rightSubset (a t : ℝ) : rightCount a t ≤ distinctCount t := by
@@ -1105,11 +1128,6 @@ theorem rightSubset (a t : ℝ) : rightCount a t ≤ distinctCount t := by
 theorem countMajorant : ∃ c : ℝ, 0 < c ∧ ∀ t : ℝ, 0 ≤ t → zeroCount t ≤ c * countScale t := by
   obtain ⟨c,hc,hb⟩ := exists_unconditional_canonicalMultiplicityCount_mulLog_bound
   exact ⟨c,hc,fun t ht => by simpa [countScale,zeroCount,mul_assoc] using hb t ht⟩
-theorem rvmBand (b c t : ℝ) (h : rvmEstimate b c) (ht : b ≤ t) :
-    countMain t - c * Real.log t ≤ zeroCount t ∧ zeroCount t ≤ countMain t + c * Real.log t := by
-  obtain ⟨hl,hh⟩ := abs_le.mp (h t ht)
-  constructor <;> linarith
-
 theorem windowMax (t : ℝ) (h : ∀ s : ℂ, riemannZeta s = 0 → s.re < 1) :
     ∃ a : ℝ, a < 1 ∧ locationBound t a := by
   by_cases hn : (zeroWindow t).Nonempty
@@ -2234,14 +2252,20 @@ theorem q_02_nested_1_0_0 (P Q : Prop) : P → Q → P := fun (h : P) => fun (h�
 theorem q_02_nested_1_1_0 (A B : Prop) : A → B → A := fun (h : A) => fun (h₂ : B) => h
 #print axioms q_02_nested_1_1_0
 
+-- q_02_nested_choose_0
+theorem q_02_nested_choose_0_0 (P : Prop) : P → P → P := fun (h : P) => fun (h₂ : P) => h
+#print axioms q_02_nested_choose_0_0
+theorem q_02_nested_choose_0_alt_0 (P : Prop) : P → P → P := fun (h : P) => fun (h₂ : P) => h₂
+#print axioms q_02_nested_choose_0_alt_0
+
 -- q_02_nested_2_0
-noncomputable def q_02_nested_2_0_0 (A B : Type) : B → A → A := fun (x : B) => fun (x₂ : A) => x₂
+noncomputable def q_02_nested_2_0_0 (A : Type) : A → A → A := fun (x : A) => fun (x₂ : A) => x₂
 #print axioms q_02_nested_2_0_0
-theorem q_02_nested_2_0_0_law1 (A B : Type) : q_02_nested_2_0_0 A B = fun _ x => x := rfl
+theorem q_02_nested_2_0_0_law1 (A : Type) : q_02_nested_2_0_0 A = fun _ x => x := rfl
 #print axioms q_02_nested_2_0_0_law1
 
 -- q_02_nested_2_1
-noncomputable def q_02_nested_2_1_0  : Nat → String → String := fun (x : Nat) => fun (x₂ : String) => x₂
+noncomputable def q_02_nested_2_1_0  : Nat → Nat → Nat := fun (x : Nat) => fun (x₂ : Nat) => x₂
 #print axioms q_02_nested_2_1_0
 theorem q_02_nested_2_1_0_law1  : q_02_nested_2_1_0 = fun _ x => x := rfl
 #print axioms q_02_nested_2_1_0_law1
@@ -4906,10 +4930,28 @@ noncomputable abbrev q_s6_5_taylor_1_0_s6 (f g : Complex → Complex) (c z : Com
 theorem q_s6_5_taylor_1_0_0 (f g : Complex → Complex) (c z : Complex) (r : Real) (hd : DifferentiableOn Complex f (Metric.ball c r) ∧ DifferentiableOn Complex g (Metric.ball c r)) (hz : Q.Inside c z r) (he : Q.taylorTerms f c z = Q.taylorTerms g c z) : f z = g z := (show HasSum (Q.taylorTerms f c z) (f z) → HasSum (Q.taylorTerms f c z) (g z) → f z = g z from fun h k => h.unique k) ((show ∀ u : Complex → Complex, DifferentiableOn Complex u (Metric.ball c r) → Q.Inside c z r → HasSum (Q.taylorTerms u c z) (u z) from fun _ h a => Complex.hasSum_taylorSeries_on_ball h a) f (And.left hd) hz) (Eq.rec (motive := fun w _ => HasSum w (g z)) ((show ∀ u : Complex → Complex, DifferentiableOn Complex u (Metric.ball c r) → Q.Inside c z r → HasSum (Q.taylorTerms u c z) (u z) from fun _ h a => Complex.hasSum_taylorSeries_on_ball h a) g (And.right hd) hz) (Eq.symm he))
 #print axioms q_s6_5_taylor_1_0_0
 
+-- q_s6_5_identity_islands_0
+noncomputable abbrev q_s6_5_identity_islands_0_s0  : Complex := Q.minusOne
+#print axioms q_s6_5_identity_islands_0_s0
+theorem q_s6_5_identity_islands_0_trial_s0  : Q.minusOne ∈ Q.islands ∧ Q.SameNear Q.flat Q.jump Q.minusOne := Q.agreeLeft
+#print axioms q_s6_5_identity_islands_0_trial_s0
+noncomputable abbrev q_s6_5_identity_islands_0_s1  : Complex := 0
+#print axioms q_s6_5_identity_islands_0_s1
+theorem q_s6_5_identity_islands_0_trial_s1  : 0 ∉ Q.islands := by simp [Q.islands]
+#print axioms q_s6_5_identity_islands_0_trial_s1
+noncomputable abbrev q_s6_5_identity_islands_0_s2  : Complex := 1
+#print axioms q_s6_5_identity_islands_0_s2
+theorem q_s6_5_identity_islands_0_trial_s2  : 1 ∈ Q.islands ∧ (Q.flat 1 = Q.jump 1 → False) := Q.differRight
+#print axioms q_s6_5_identity_islands_0_trial_s2
+noncomputable abbrev q_s6_5_identity_islands_0_s3  : AnalyticOnNhd Complex Q.flat Q.islands ∧ AnalyticOnNhd Complex Q.jump Q.islands := Q.analyticPair
+#print axioms q_s6_5_identity_islands_0_s3
+theorem q_s6_5_identity_islands_0_0  : ((AnalyticOnNhd Complex Q.flat Q.islands ∧ AnalyticOnNhd Complex Q.jump Q.islands) → (∃ c : Complex, c ∈ Q.islands ∧ Q.SameNear Q.flat Q.jump c) → ∀ z : Complex, z ∈ Q.islands → Q.flat z = Q.jump z) → False := fun (h : AnalyticOnNhd Complex Q.flat Q.islands ∧ AnalyticOnNhd Complex Q.jump Q.islands → (∃ c : Complex, c ∈ Q.islands ∧ Q.SameNear Q.flat Q.jump c) → (∀ z : Complex, z ∈ Q.islands → Q.flat z = Q.jump z)) => And.right ((show 1 ∈ Q.islands ∧ (Q.flat 1 = Q.jump 1 → False) from Q.differRight)) (h Q.analyticPair (Exists.intro Q.minusOne ((show Q.minusOne ∈ Q.islands ∧ Q.SameNear Q.flat Q.jump Q.minusOne from Q.agreeLeft))) 1 (And.left ((show 1 ∈ Q.islands ∧ (Q.flat 1 = Q.jump 1 → False) from Q.differRight))))
+#print axioms q_s6_5_identity_islands_0_0
+
 -- q_s6_5_identity_1_0
-noncomputable abbrev q_s6_5_identity_1_0_s4 (f g : Complex → Complex) (S : Set Complex) (z : Complex) (ha : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) (hs : IsPreconnected S) (he : ∃ c : Complex, c ∈ S ∧ Q.SameNear f g c) (hz : z ∈ S) : ∀ c : Complex, AnalyticOnNhd Complex f S → AnalyticOnNhd Complex g S → IsPreconnected S → c ∈ S → Q.SameNear f g c → z ∈ S → f z = g z := fun _ a b h u e v => (a.eqOn_of_preconnected_of_eventuallyEq b h u e) v
+noncomputable abbrev q_s6_5_identity_1_0_s4 (f g : Complex → Complex) (S : Set Complex) (z : Complex) (ha : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) (hs : IsPreconnected S) (he : ∃ c : Complex, c ∈ S ∧ Q.SameNear f g c) (hz : z ∈ S) : ∀ c : Complex, (AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) → IsPreconnected S → (c ∈ S ∧ Q.SameNear f g c) → z ∈ S → f z = g z := fun _ a h e v => (a.1.eqOn_of_preconnected_of_eventuallyEq a.2 h e.1 e.2) v
 #print axioms q_s6_5_identity_1_0_s4
-theorem q_s6_5_identity_1_0_0 (f g : Complex → Complex) (S : Set Complex) (z : Complex) (ha : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) (hs : IsPreconnected S) (he : ∃ c : Complex, c ∈ S ∧ Q.SameNear f g c) (hz : z ∈ S) : f z = g z := Exists.elim he (fun (x : Complex) => fun (h : x ∈ S ∧ Q.SameNear f g x) => (show ∀ c : Complex, AnalyticOnNhd Complex f S → AnalyticOnNhd Complex g S → IsPreconnected S → c ∈ S → Q.SameNear f g c → z ∈ S → f z = g z from fun _ a b h u e v => (a.eqOn_of_preconnected_of_eventuallyEq b h u e) v) x (And.left ha) (And.right ha) hs (And.left h) (And.right h) hz)
+theorem q_s6_5_identity_1_0_0 (f g : Complex → Complex) (S : Set Complex) (z : Complex) (ha : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) (hs : IsPreconnected S) (he : ∃ c : Complex, c ∈ S ∧ Q.SameNear f g c) (hz : z ∈ S) : f z = g z := Exists.elim he (fun (x : Complex) => fun (h : x ∈ S ∧ Q.SameNear f g x) => (show ∀ c : Complex, AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S → IsPreconnected S → c ∈ S ∧ Q.SameNear f g c → z ∈ S → f z = g z from fun _ a h e v => (a.1.eqOn_of_preconnected_of_eventuallyEq a.2 h e.1 e.2) v) x ha hs h hz)
 #print axioms q_s6_5_identity_1_0_0
 
 -- q_s6_5_maximum_1_0
@@ -5835,14 +5877,6 @@ noncomputable abbrev q_s8_9_window_2_0_s1  : ∀ a : Real, ∀ t : Real, Q.right
 #print axioms q_s8_9_window_2_0_s1
 theorem q_s8_9_window_2_0_0  : ∃ c : Real, 0 < c ∧ (∀ a : Real, ∀ t : Real, 0 ≤ t → Q.rightCount a t ≤ c * Q.countScale t) := Exists.elim Q.countMajorant (fun (x : Real) => fun (h : 0 < x ∧ (∀ t : Real, 0 ≤ t → Q.zeroCount t ≤ x * Q.countScale t)) => Exists.intro x (And.intro (And.left h) (fun (x₃ : Real) => fun (x₄ : Real) => fun (h₂ : 0 ≤ x₄) => le_trans (q_s8_9_window_1_0_0 x₃ x₄) (And.right h x₄ h₂))))
 #print axioms q_s8_9_window_2_0_0
-
--- q_s8_9_rvm_1_0
-noncomputable abbrev q_s8_9_rvm_1_0_s2 (a b c t : Real) (hr : Q.rvmEstimate b c) (ht : b ≤ t) : Q.rvmEstimate b c → b ≤ t → Q.countMain t - c * Real.log t ≤ Q.zeroCount t ∧ Q.zeroCount t ≤ Q.countMain t + c * Real.log t := Q.rvmBand b c t
-#print axioms q_s8_9_rvm_1_0_s2
-noncomputable abbrev q_s8_9_rvm_1_0_s3 (a b c t : Real) (hr : Q.rvmEstimate b c) (ht : b ≤ t) : Q.rightCount a t ≤ Q.zeroCount t := q_s8_9_window_1_0_0 a t
-#print axioms q_s8_9_rvm_1_0_s3
-theorem q_s8_9_rvm_1_0_0 (a b c t : Real) (hr : Q.rvmEstimate b c) (ht : b ≤ t) : Q.countMain t - c * Real.log t ≤ Q.zeroCount t ∧ Q.rightCount a t ≤ Q.countMain t + c * Real.log t := And.intro (And.left (Q.rvmBand b c t hr ht)) (le_trans (q_s8_9_window_1_0_0 a t) (And.right (Q.rvmBand b c t hr ht)))
-#print axioms q_s8_9_rvm_1_0_0
 
 -- q_s8_9_margin_1_0
 noncomputable abbrev q_s8_9_margin_1_0_s0  : ∀ s : Complex, 1 ≤ Complex.re s → riemannZeta s = 0 → False := Q.excludeRight

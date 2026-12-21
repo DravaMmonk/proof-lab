@@ -1,0 +1,298 @@
+{
+  "version": 2,
+  "id": "s9-5-transfer",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "黎曼猜想的形式化证明"
+  },
+  "title": "从 L 回到 ζ",
+  "encyclopedia": {
+    "title": "特征标提升与零点传递",
+    "formula": "riemannZeta s = 0 → Complex.re s ≤ 1 / 2",
+    "definition": "对 s≠1，模数提升给出 L(s)=ζ(s)·E(s)。因此 ζ 的零点也是 L 的零点。将此与 L 在临界线右侧的非消失性合用，可得 ζ 所有零点的实部都不超过 ½。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "s ≠ 1",
+          "term": "hne",
+          "role": "given",
+          "label": "避开极点",
+          "id": "s0"
+        },
+        {
+          "type": "riemannZeta s = 0",
+          "term": "hz",
+          "role": "given",
+          "label": "假设 ζ 在此为零",
+          "id": "s1"
+        },
+        {
+          "type": "s ≠ 1 → Q.lifted s = riemannZeta s * Q.factors s",
+          "term": "Q.lifted_eq s",
+          "role": "constant",
+          "label": "提升公式",
+          "id": "s2"
+        },
+        {
+          "type": "0 * Q.factors s = 0",
+          "term": "zero_mul _",
+          "role": "constant",
+          "label": "零乘任何数",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.lifted s = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "在 s≠1 处，证明如果 ζ(s)=0，那么提升后的 L(s) 也等于零。",
+      "hints": [
+        "先在避开极点的前提下展开 L(s)。",
+        "把乘积中的 ζ(s) 换成零，用等式传递接上零乘法。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "riemannZeta": "ζ($1)",
+          "Q.lifted": "L($1)",
+          "Q.factors": "E($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "选择不需要除法的方向",
+      "intro": "模 1 的平凡特征标给出 ζ。提升到模 18480 后，Euler 乘积少了一些因子，L(s) 等于 ζ(s) 乘一个有限乘积 E(s)。想把零点从 ζ 送到 L，需要知道 E(s) 不为零吗？",
+      "example": "Q.lifted s = 0",
+      "outro": "这个方向不需要除以 E(s)。即使还不知道 E(s) 是否为零，ζ 的零点也一定传给 L。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "L(s) = ζ(s)·E(s)    E(s) = ∏ (1−p^(−s))",
+            "description": "选择不需要除法的方向"
+          }
+        ],
+        "links": [],
+        "caption": "有限乘积只取整除 18480 的素数 p。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "riemannZeta s = 0",
+          "term": "hz",
+          "role": "given",
+          "label": "任意零点",
+          "id": "s0"
+        },
+        {
+          "type": "riemannZeta 1 = 0 → False",
+          "term": "riemannZeta_one_ne_zero",
+          "role": "constant",
+          "label": "极点处的约定值不为零",
+          "id": "s1"
+        },
+        {
+          "type": "(1 / 2 < Complex.re s → False) → Complex.re s ≤ 1 / 2",
+          "term": "not_lt.mp",
+          "role": "constant",
+          "label": "否定严格大于",
+          "id": "s2"
+        },
+        {
+          "type": "(s = 1 → False) → riemannZeta s = 0 → Q.lifted s = 0",
+          "term": "q_s9_5_transfer_1_0_0 s",
+          "role": "constant",
+          "label": "零点传给 L",
+          "id": "s3"
+        },
+        {
+          "type": "(s = 1 → False) → 1 / 2 < Complex.re s → Q.lifted s = 0 → False",
+          "term": "q_s9_5_gap_2_0_0 s",
+          "role": "constant",
+          "label": "上一关的无零点结论",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Complex.re s ≤ 1 / 2"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "subst"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p4.0": "s4",
+          "p6.0": "s1",
+          "p7.0": "l5",
+          "p7.1": "s0",
+          "p6.1": "p7",
+          "p5.0": "p6",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p3.1": "l1",
+          "p2.0": "p3",
+          "p9.0": "s3",
+          "p9.1": "p5",
+          "p8.0": "p9",
+          "p8.1": "s0",
+          "p2.1": "p8",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "对任意 ζ 的零点 s，排除 Re s>½，从而证明 Re s≤½。",
+      "hints": [
+        "若 s=1，代换 ζ(s)=0 得到 ζ(1)=0。由此构造 s≠1 的证明，供两条规则共用。",
+        "再假设 Re s>½。一条规则给出 L(s)=0，另一条规则排除它。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "riemannZeta": "ζ($1)",
+          "Q.lifted": "L($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "消去极点例外",
+      "intro": "上一步的提升公式避开了极点 1。Mathlib 为了把 ζ 写成处处有定义的函数，给极点指定了一个非零值。因此给定 ζ(s)=0，就能先排除 s=1。接着用刚才两关的结论制造矛盾。",
+      "example": "Complex.re s ≤ 1 / 2",
+      "outro": "得到的是所有零点的右界，负偶数也满足。要得到另一侧的不等式就必须排除平凡零点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "ζ(s)=0    ⇒    L(s)=0    与 L(s)≠0 冲突",
+            "description": "消去极点例外"
+          }
+        ],
+        "links": [],
+        "caption": "避开极点的同一份证明可以用两次。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-5-gap"
+  ],
+  "teaches": [],
+  "proofWorkspace": "frontier"
+}

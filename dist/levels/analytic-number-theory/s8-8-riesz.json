@@ -1,0 +1,349 @@
+{
+  "version": 2,
+  "id": "s8-8-riesz",
+  "series": {
+    "id": 8,
+    "title": "解析数论"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "显式公式"
+  },
+  "title": "平滑后，两边如何相遇",
+  "encyclopedia": {
+    "title": "von Mangoldt 的平滑显式公式",
+    "formula": "∑ₙ≤ᵧ Λ(n)(y/n−1) = Z(y) + B(y) − C(y)",
+    "definition": "当 y ≥ 1，令 Z(y) 为按重数求和的 y^ρ/[ρ(1−ρ)]，B(y) 为负偶数修正加 log(2π)，C(y)=y(1+γ)−y log y。通过比较两个连续函数在同一条竖线上的 Mellin 变换，就能得到平滑显式公式。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∀ s : Complex, Complex.re s = 2 → 1 < Complex.re s",
+          "term": "fun _ h => h.symm ▸ (one_lt_two : (1 : ℝ) < 2)",
+          "role": "constant",
+          "label": "整条直线在收敛域内",
+          "id": "s0"
+        },
+        {
+          "type": "∀ s : Complex, 1 < Complex.re s → Q.kernelTransform Q.primeSide s = Q.commonTransform s",
+          "term": "Q.transformPrimes",
+          "role": "constant",
+          "label": "从素数幂求变换",
+          "id": "s1"
+        },
+        {
+          "type": "∀ s : Complex, 1 < Complex.re s → Q.kernelTransform Q.zeroSide s = Q.commonTransform s",
+          "term": "Q.transformZeros",
+          "role": "constant",
+          "label": "从零点求变换",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ s : Complex, Complex.re s = 2 → Q.kernelTransform Q.primeSide s = Q.kernelTransform Q.zeroSide s"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "trans",
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "symm"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p4.0": "s1",
+          "p4.1": "l0",
+          "p3.0": "p4",
+          "p6.0": "s0",
+          "p6.1": "l0",
+          "p5.0": "p6",
+          "p5.1": "l1",
+          "p3.1": "p5",
+          "p2.0": "p3",
+          "p9.0": "s2",
+          "p9.1": "l0",
+          "p8.0": "p9",
+          "p8.1": "p5",
+          "p7.0": "p8",
+          "p2.1": "p7",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "构造一个函数，对直线 Re s = 2 上的每个 s 都能给出两个变换相等的证明。",
+      "hints": [
+        "先任取 s 并假设它的实部为 2。两个变换都只在实部大于 1 时给出等式。",
+        "同一份收敛域证明可以用两次。两条等式都以 H(s) 结束，先反转其中一条。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.primeSide": "F",
+          "Q.zeroSide": "G",
+          "Q.kernelTransform": "M($1,$2)",
+          "Q.commonTransform": "H($1)",
+          "Complex.re": "Re($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "在变换之后相遇",
+      "intro": "把每个素数幂 n 的 Λ(n) 乘以 y/n−1，再对 1≤n≤y 求和，记作 S(y)。新项进入求和时权重为 0，跳跃就被抹平了。给 S 加上主项修正得到 F。用零点、负偶数和常数项写出的另一边记作 G。要比较 F 和 G，先做 Mellin 变换 M。",
+      "example": "∀ s : Complex, Complex.re s = 2 → Q.kernelTransform Q.primeSide s = Q.kernelTransform Q.zeroSide s",
+      "outro": "H(s) 来自 ζ 的对数导数。两侧都给出 H(s)，说明它们的变换在一整条直线上相同。只有某一个 s 的相等，还不能反推出函数相同。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "M(F,s) = H(s) = M(G,s)",
+            "description": "在变换之后相遇"
+          }
+        ],
+        "links": [],
+        "caption": "这里 M(f,s) 是从 1 到无穷对 f(y) y^(−s−1) 的积分。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(y : Real)",
+      "inputs": [
+        {
+          "type": "1 ≤ y",
+          "term": "hy",
+          "role": "given",
+          "label": "取值范围",
+          "id": "s0"
+        },
+        {
+          "type": "Q.admissible Q.primeSide",
+          "term": "Q.primeReady",
+          "role": "constant",
+          "label": "素数侧连续且加权可积",
+          "id": "s1"
+        },
+        {
+          "type": "Q.admissible Q.zeroSide",
+          "term": "Q.zerosReady",
+          "role": "constant",
+          "label": "零点侧连续且加权可积",
+          "id": "s2"
+        },
+        {
+          "type": "∀ s : Complex, Complex.re s = 2 → Q.kernelTransform Q.primeSide s = Q.kernelTransform Q.zeroSide s",
+          "term": "q_s8_8_riesz_1_0_0",
+          "role": "constant",
+          "label": "上一任务的整个函数",
+          "id": "s3"
+        },
+        {
+          "type": "Q.admissible Q.primeSide → Q.admissible Q.zeroSide → (∀ s : Complex, Complex.re s = 2 → Q.kernelTransform Q.primeSide s = Q.kernelTransform Q.zeroSide s) → 1 ≤ y → Q.primeSide y = Q.zeroSide y",
+          "term": "fun a b h => Q.matchTransforms Q.primeSide Q.zeroSide a b h y",
+          "role": "constant",
+          "label": "Mellin 变换的唯一性",
+          "id": "s4"
+        },
+        {
+          "type": "Q.primeSide y = Q.smoothSum y + Q.smoothShift y",
+          "term": "Q.primeExpanded y",
+          "role": "constant",
+          "label": "展开素数侧",
+          "id": "s5"
+        },
+        {
+          "type": "Q.zeroSide y = Q.smoothedZeros y + Q.correction y",
+          "term": "Q.zerosExpanded y",
+          "role": "constant",
+          "label": "展开零点侧",
+          "id": "s6"
+        },
+        {
+          "type": "Q.smoothSum y + Q.smoothShift y = Q.smoothedZeros y + Q.correction y → Q.smoothSum y = Q.smoothedZeros y + Q.correction y - Q.smoothShift y",
+          "term": "eq_sub_of_add_eq",
+          "role": "constant",
+          "label": "移走主项修正",
+          "id": "s7"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.smoothSum y = Q.smoothedZeros y + Q.correction y - Q.smoothShift y"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "trans"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s7",
+          "p2.0": "s5",
+          "p1.0": "p2",
+          "p7.0": "s4",
+          "p7.1": "s1",
+          "p6.0": "p7",
+          "p6.1": "s2",
+          "p5.0": "p6",
+          "p5.1": "s3",
+          "p4.0": "p5",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p3.1": "s6",
+          "p1.1": "p3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "用整条直线上的等式，求出每个 y ≥ 1 对应的平滑素数幂和 S(y)。",
+      "hints": [
+        "唯一性要求的是处理整个垂直线的函数。无需选取某个 s，直接交出上一步的证明项。",
+        "把 F(y) 和 G(y) 的等式夹在两条展开式之间，注意第一条展开的方向。最后移走 C(y)。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.primeSide": "F",
+          "Q.zeroSide": "G",
+          "Q.kernelTransform": "M($1,$2)",
+          "Q.admissible": "可反演($1)",
+          "Q.smoothSum": "S($1)",
+          "Q.smoothShift": "C($1)",
+          "Q.smoothedZeros": "Z($1)",
+          "Q.correction": "B($1)",
+          "Complex.re": "Re($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "将整条直线交给唯一性定理",
+      "intro": "连续性和加权可积性让 Mellin 变换唯一确定这两条函数。F(y)=S(y)+C(y)，其中 C(y)=y(1+γ)−y log y。G(y)=Z(y)+B(y)，其中 Z 按重数汇总每个非平凡零点的 y^ρ/[ρ(1−ρ)]，B 收集负偶数的贡献和 log(2π)。",
+      "example": "Q.smoothSum y = Q.smoothedZeros y + Q.correction y - Q.smoothShift y",
+      "outro": "平滑权重让这条公式在 y 是整数时也成立，包含 y = 1。Z 的分母有两个因子，远处零点的影响衰减更快。接下来取消平滑，看看多出了哪些前提。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "S(y) + C(y) = Z(y) + B(y)",
+            "description": "将整条直线交给唯一性定理"
+          }
+        ],
+        "links": [],
+        "caption": "γ 是 Euler 常数。不要把 γ 和 Gamma 函数混淆。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s8-8-zeros"
+  ],
+  "teaches": [],
+  "proofWorkspace": "frontier"
+}

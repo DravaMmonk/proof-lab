@@ -4,7 +4,7 @@
 
 ## 版本 2
 
-每关共用 version、id、series、chapter、title、encyclopedia、requires 和 teaches。其余字段放入 tasks 数组，每项代表一段任务。单任务关也使用一个元素的数组。任务按数组顺序解锁。03-04.json 展示了两段任务的写法。
+每关共用 version、id、series、chapter、title、encyclopedia、requires 和 teaches。其余字段放入 tasks 数组，每项代表一段任务。单任务关也使用一个元素的数组。任务按数组顺序解锁。03-04.json 展示了多段任务的写法。
 
 每段任务的 taskId 在本关内唯一且稳定，请使用字母、数字、下划线或连字符。原有任务使用 "1" 以兼容旧存档。任务沿用关卡标题，可分别设置 intro、introPages、introFigure、objective、参考答案及结语。任务之间的方案独立保存。
 
@@ -114,7 +114,13 @@ Player grading uses assessTask. Constructions run the same circuit on at least t
 
 系列二使用 s2- 开头的稳定关卡编号。章节编号在系列内重新计数。带 label 的输入在画布上显示简称，term 保留 Lean 声明。角色为 constant 的规则及前置结论在核验时必须能够从标准库、配套证明或更早声明构造。addNat 检查加法递归，bits 检查二进制位数递归。算术的两条路线在平方奇偶性一关汇合。
 
-The developer settings provide the report and source. Run `lake env lean dist/generated/References.lean` in the pinned Lake project after preparing the imports in the repository README. Names encode the level, task, zero-based case and goal. The law suffix adds computation specifications.
+The success dialog links to the current reference and the developer settings provide the whole report. Download the replay kit for both pinned Lean workspaces. The project root supplies `References.lean`. Set `proofWorkspace` to `frontier` on a level that needs the other project. Its declarations are generated in `Frontier.lean`. Only refer to earlier declarations in the same workspace. Names encode the level, task, zero-based case and goal. The law suffix adds computation specifications.
+
+## Teaching through the board
+
+- Vary one condition at a time. In `02-nested`, either projection is a proof of P → P → P. Reusing the first projection for a function returning its second input fails on 2 and 5. Model that difference with an actual computation rule.
+- Keep witness selection, scope, necessary hypotheses and rewrite positions in the player's hands. A long exercise may start with the already-practiced half of the argument. Check that its initial board still leaves a decision to make.
+- Use `scope: "reduction"` when the player constructs a proof transformation. Name what must still be supplied to obtain the conclusion. Use a separate conditional scope for results with outstanding premises.
 
 ## Mathematical examples
 

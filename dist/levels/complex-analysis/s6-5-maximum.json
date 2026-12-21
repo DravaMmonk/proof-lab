@@ -72,9 +72,39 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
+        "nodes": [
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "left"
+          },
+          {
+            "id": "p9",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p7.0": "s4",
+          "p8.0": "s0",
+          "p7.1": "p8",
+          "p6.0": "p7",
+          "p9.0": "s0",
+          "p6.1": "p9",
+          "p5.0": "p6",
+          "p5.1": "s1"
+        },
+        "uid": 10,
         "pos": {}
       },
       "referenceAnswer": {
@@ -171,7 +201,7 @@
       },
       "taskKind": "proof",
       "introHeading": "最大模原理",
-      "intro": "全纯函数的模若在内部取到最大值，函数就会被迫为常量。用已知的两点制造矛盾。",
+      "intro": "已把连通、开放和全纯三份证据交给最大模原理。它还需要什么，才能从局部峰顶推出函数处处取同一个值？",
       "example": "Q.Peak f S c → False",
       "outro": "排除的是非恒定全纯函数的内部峰顶。边界上的极值或恒定函数的最大值都不会造成这个矛盾。",
       "introFigure": {

@@ -83,9 +83,39 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p3.0": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 5,
         "pos": {}
       },
       "referenceAnswer": {
@@ -200,7 +230,7 @@
       },
       "taskKind": "proof",
       "introHeading": "周期化的系数与采样",
-      "intro": "周期化所得的波 F 暂时藏在存在证明里。把每个单位区间拼回实线可知 F 的第 n 个系数恰好是 ℱf(n)。请找出能保证 F 的展开收敛的那份证据。",
+      "intro": "把每个单位区间拼回实线，可知周期波 F 的第 n 个系数恰好是 ℱf(n)。已和上题一样取出 F。请找出能保证 F 的展开收敛的那份证据。",
       "example": "Q.periodicSum f 0 = Q.rebuild (Q.samplesFT f) 0",
       "outro": "F 是连接两边的中间对象。构造证明时必须取出它，最后的等式中却不再需要 F。",
       "introFigure": {

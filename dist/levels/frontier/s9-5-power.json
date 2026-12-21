@@ -1,0 +1,434 @@
+{
+  "version": 2,
+  "id": "s9-5-power",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "黎曼猜想的形式化证明"
+  },
+  "title": "两种指数，一份估计",
+  "encyclopedia": {
+    "title": "把公开估计改写成判据的输入",
+    "formula": "∀ d : Nat.Primes, Q.inClass d → ∃ a : Real, Q.bound d a (b - 1)",
+    "definition": "取 ε=b−½，把已知界中的指数 −½+ε 改写为 b−1。常数 A₀=128φ(18480)+32 可作存在见证。这里的最终上界对每个给定素数 d 和正 ε 各自成立。"
+  },
+  "tasks": [
+    {
+      "context": "(b : Real)",
+      "inputs": [
+        {
+          "type": "1 / 2 < b",
+          "term": "hb",
+          "role": "given",
+          "label": "指数参数在右侧",
+          "id": "s0"
+        },
+        {
+          "term": "b - 1 / 2",
+          "type": "Real",
+          "role": "constant",
+          "label": "与临界线的距离",
+          "id": "s1"
+        },
+        {
+          "type": "1 / 2 < b → 0 < b - 1 / 2",
+          "term": "sub_pos.mpr",
+          "role": "constant",
+          "label": "较大数减较小数为正",
+          "id": "s2"
+        },
+        {
+          "type": "b - 1 / 2 + 1 / 2 = b",
+          "term": "sub_add_cancel _ _",
+          "role": "constant",
+          "label": "减后加回",
+          "id": "s3"
+        },
+        {
+          "type": "∀ e : Real, e + 1 / 2 = b → Q.exponent e = b - 1",
+          "term": "Q.adjust b",
+          "role": "constant",
+          "label": "移项",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ e : Real, 0 < e ∧ Q.exponent e = b - 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p4.0": "s4",
+          "p4.1": "s1",
+          "p3.0": "p4",
+          "p3.1": "s3",
+          "p1.1": "p3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "给定 b>½，构造一个正的 ε，使 −½+ε 恰好等于 b−1。",
+      "hints": [
+        "解 −½+ε=b−1，得到 ε=b−½。",
+        "把这个项同时接到见证和移项规则。用 b>½ 证明正性，再把两份证明合起来。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.exponent": "(−½+$1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "把可调参数变成存在见证",
+      "intro": "公开证明给出的上界是 A₀·x^(−½+ε)，对每个正 ε 都有效。判据需要的却是某个常数乘 x^(b−1)。先解决两个指数怎样对齐。",
+      "example": "∃ e : Real, 0 < e ∧ Q.exponent e = b - 1",
+      "outro": "正性是使用估计的前提。若把 b 直接选在临界线上，就只能得到 ε=0，无法调用这条估计。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "witness",
+            "label": "−½+ε = b−1    ε > 0",
+            "description": "把可调参数变成存在见证"
+          }
+        ],
+        "links": [],
+        "caption": "把选择和它必须满足的条件一起带走。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(b : Real) (d : Nat.Primes)",
+      "inputs": [
+        {
+          "type": "1 / 2 < b",
+          "term": "hb",
+          "role": "given",
+          "label": "指数条件",
+          "id": "s0"
+        },
+        {
+          "type": "Q.inClass d",
+          "term": "hd",
+          "role": "given",
+          "label": "剩余类条件",
+          "id": "s1"
+        },
+        {
+          "type": "1 / 2 < b → ∃ e : Real, 0 < e ∧ Q.exponent e = b - 1",
+          "term": "q_s9_5_power_1_0_0 b",
+          "role": "constant",
+          "label": "上一题给出的选择",
+          "id": "s2"
+        },
+        {
+          "type": "Q.inClass d → ∀ e : Real, 0 < e → Q.bound d Q.fixedA (Q.exponent e)",
+          "term": "Q.primeEstimate d",
+          "role": "constant",
+          "label": "公开证明 · 单侧估计",
+          "id": "s3"
+        },
+        {
+          "term": "Q.fixedA",
+          "type": "Real",
+          "role": "constant",
+          "label": "常数 A₀",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ a : Real, Q.bound d a (b - 1)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "app",
+          "bind",
+          "witness",
+          "subst",
+          "right",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "witness"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p4.0": "s4",
+          "p6.0": "l3",
+          "p5.0": "p6",
+          "p9.0": "s3",
+          "p9.1": "s1",
+          "p8.0": "p9",
+          "p8.1": "l2",
+          "p7.0": "p8",
+          "p10.0": "l3",
+          "p7.1": "p10",
+          "p5.1": "p7",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 11,
+        "pos": {}
+      },
+      "objective": "对任意符合剩余类条件的素数 d，交出常数 a 和指数为 b−1 的上界证明。",
+      "hints": [
+        "先从存在证明中取出 ε 以及正性和等式。给估计依次送入剩余类条件、ε 和正性。",
+        "用指数等式改写上界。现在固定常数 A₀ 和改写后的证明可以组成存在证明。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Nat.Primes": "素数",
+          "Q.exponent": "(−½+$1)",
+          "Q.fixedA": "A₀",
+          "Q.inClass": "$1 ≡ r (mod 18480)",
+          "Q.bound": "最终 R($1,x) ≤ $2·x^($3)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "展开一个存在证明，再构造另一个",
+      "intro": "现在接入公开证明中最深的一步。对这样的 d 和每个正 ε，已有定理保证 x 足够大时 R(d,x) ≤ A₀·x^(−½+ε)，其中 A₀=128φ(18480)+32。请把刚才选出的 ε 用进去。",
+      "example": "∃ a : Real, Q.bound d a (b - 1)",
+      "outro": "判据允许 a 随 d 改变。公开估计给出的固定 A₀ 对每个 d 都能用。上界从哪个 x 开始成立仍可以随 d 和 ε 改变。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "最终 R(d,x) ≤ a·x^(b−1)",
+            "description": "展开一个存在证明，再构造另一个"
+          }
+        ],
+        "links": [],
+        "caption": "单侧只要求上界，R(d,x) 可以为负。"
+      },
+      "taskId": "2"
+    },
+    {
+      "context": "(b : Real)",
+      "inputs": [
+        {
+          "type": "∀ d : Nat.Primes, 1 / 2 < b → Q.inClass d → ∃ a : Real, Q.bound d a (b - 1)",
+          "term": "q_s9_5_power_2_0_0 b",
+          "role": "constant",
+          "label": "上一题的估计",
+          "id": "s0"
+        },
+        {
+          "type": "(∀ d : Nat.Primes, Q.inClass d → ∃ a : Real, Q.bound d a (b - 1)) → Q.forPrimes b",
+          "term": "fun h => h",
+          "role": "constant",
+          "label": "按定义封装 U(b)",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "1 / 2 < b → Q.forPrimes b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p4.0": "s0",
+          "p4.1": "l2",
+          "p3.0": "p4",
+          "p3.1": "l0",
+          "p2.0": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "先收下 ½<b 的证明，再构造一个能用于每个素数 d 的函数，把它封装成 U(b)。",
+      "hints": [
+        "先用抽象接收 ½<b。封装规则要求一个能接收任意素数 d 的函数。",
+        "再任取 d，依次把 d 和 ½<b 交给上一题的估计。剩下的函数正好等待 d 的剩余类条件。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Nat.Primes": "素数",
+          "Q.inClass": "$1 ≡ r (mod 18480)",
+          "Q.bound": "最终 R($1,x) ≤ $2·x^($3)",
+          "Q.forPrimes": "U($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "把一族证明当作一个项",
+      "intro": "U(b) 表示每个符合剩余类条件的素数 d 都有指数为 b−1 的上界。判据会自己选 d，所以你交出的证明要能处理任意 d。先收下 ½<b 的证明，再取 d，最后才有意义检查 d 的剩余类。",
+      "example": "1 / 2 < b → Q.forPrimes b",
+      "outro": "U(b) 是一个全称命题。它的一份证明能被反复调用，每次换一个 d 都可以，给出的常数也可以依赖这个 d。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "U(b) = ∀素数 d，d ≡ r (mod 18480) → ∃a，最终 R(d,x) ≤ a·x^(b−1)",
+            "description": "把一族证明当作一个项"
+          }
+        ],
+        "links": [],
+        "caption": "先有 b，再给任意 d 交出它需要的证明。"
+      },
+      "taskId": "3"
+    }
+  ],
+  "requires": [
+    "s9-5-weight"
+  ],
+  "teaches": [],
+  "proofWorkspace": "frontier"
+}

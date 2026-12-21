@@ -125,7 +125,8 @@ export function compute(task,index){
     const display=x=>String(x).replace(previous,prior?'('+prior+')':previous)
     const checks=[],calls=[]
     const sample=examples[task.behavior]
-    for(const spec of sample===rule?[rule]:[rule,sample]){
+    // Show a concrete counterexample first. Passing the examples still requires the general law.
+    for(const spec of sample===rule?[rule]:[sample,rule]){
       const fn=spec===rule?value:evaluate(spec.inputs)
       for(const test of spec.tests){
         const args=test.slice(0,-1),expected=test.at(-1)

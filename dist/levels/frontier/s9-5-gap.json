@@ -1,0 +1,312 @@
+{
+  "version": 2,
+  "id": "s9-5-gap",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "黎曼猜想的形式化证明"
+  },
+  "title": "留出一条缝",
+  "encyclopedia": {
+    "title": "从单侧估计到无零点半平面",
+    "formula": "1 / 2 < Complex.re s → s ≠ 1 → Q.lifted s = 0 → False",
+    "definition": "给定临界线右侧的 s≠1，先选 ½<b<Re s。把每个合适素数 d 的余项上界组成函数 U(b)，交给公开证明中的单侧判据。它排除对应的 L 函数在 s 的零点。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex) (b : Real)",
+      "inputs": [
+        {
+          "type": "1 / 2 < b ∧ b < Complex.re s",
+          "term": "h",
+          "role": "given",
+          "label": "中间参数",
+          "id": "s0"
+        },
+        {
+          "type": "Q.residue % 8 = 7 ∧ Nat.Coprime Q.residue 18480",
+          "term": "q_s9_5_residue_1_0_0",
+          "role": "constant",
+          "label": "已检验的代表元",
+          "id": "s1"
+        },
+        {
+          "type": "1 / 2 < b → Q.forPrimes b",
+          "term": "q_s9_5_power_3_0_0 b",
+          "role": "constant",
+          "label": "上一关的全称估计",
+          "id": "s2"
+        },
+        {
+          "type": "(Q.residue % 8 = 7 ∧ Nat.Coprime Q.residue 18480) → 1 / 2 < b → Q.forPrimes b → b < Complex.re s → s ≠ 1 → Q.lifted s = 0 → False",
+          "term": "Q.criterion s b",
+          "role": "constant",
+          "label": "公开证明 · 无零点判据",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "s ≠ 1 → Q.lifted s = 0 → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "left"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p3.0": "s3",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p4.0": "s0",
+          "p2.1": "p4",
+          "p1.0": "p2",
+          "p5.0": "s2",
+          "p5.1": "p4",
+          "p1.1": "p5",
+          "p0.0": "p1",
+          "p6.0": "s0",
+          "p0.1": "p6",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "假设 b 已经夹在 ½ 和 Re s 之间。把 U(b) 交给判据，得到还在等待 s≠1 的函数。",
+      "hints": [
+        "从中间参数的证明取出两边。½<b 同时用于判据和 U(b)，b<Re s 留到后面。",
+        "给出这四份证据后就停。目标要求的是一个等待 s≠1 的函数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.residue": "r",
+          "Nat.Coprime": "互素($1,$2)",
+          "Q.lifted": "L($1)",
+          "Q.forPrimes": "U($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "把一族估计交给判据",
+      "intro": "把模 1 的平凡特征标提升到模 18480，记对应函数为 L。公开证明中的判据适用于这个模数下的所有特征标。它需要代表元 r 的性质、两个严格不等式和上一关封装的一族上界 U(b)。",
+      "example": "s ≠ 1 → Q.lifted s = 0 → False",
+      "outro": "把函数交给函数，是合并两项研究结果的关键一步。现在只差选出 b，并确认 s 避开了极点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "U(b) 给每个合适的素数 d 提供余项上界",
+            "description": "把一族估计交给判据"
+          }
+        ],
+        "links": [],
+        "caption": "判据收到一整个函数，就能自行选择 d。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "s ≠ 1",
+          "term": "hne",
+          "role": "given",
+          "label": "避开极点",
+          "id": "s0"
+        },
+        {
+          "type": "1 / 2 < Complex.re s",
+          "term": "hs",
+          "role": "given",
+          "label": "实部在右侧",
+          "id": "s1"
+        },
+        {
+          "type": "∀ b : Real, (1 / 2 < b ∧ b < Complex.re s) → s ≠ 1 → Q.lifted s = 0 → False",
+          "term": "q_s9_5_gap_1_0_0 s",
+          "role": "constant",
+          "label": "上一题的函数",
+          "id": "s2"
+        },
+        {
+          "term": "Complex.re s",
+          "type": "Real",
+          "role": "constant",
+          "label": "右端点",
+          "id": "s3"
+        },
+        {
+          "term": "(1 / 2 + Complex.re s) / 2",
+          "type": "Real",
+          "role": "constant",
+          "label": "两端的中点",
+          "id": "s4"
+        },
+        {
+          "type": "1 / 2 < Complex.re s → 1 / 2 < (1 / 2 + Complex.re s) / 2",
+          "term": "left_lt_add_div_two.mpr",
+          "role": "constant",
+          "label": "严格大于左端",
+          "id": "s5"
+        },
+        {
+          "type": "1 / 2 < Complex.re s → (1 / 2 + Complex.re s) / 2 < Complex.re s",
+          "term": "add_div_two_lt_right.mpr",
+          "role": "constant",
+          "label": "严格小于右端",
+          "id": "s6"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.lifted s = 0 → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "pair"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p2.1": "s4",
+          "p1.0": "p2",
+          "p4.0": "s5",
+          "p4.1": "s1",
+          "p3.0": "p4",
+          "p5.0": "s6",
+          "p5.1": "s1",
+          "p3.1": "p5",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "给临界线右侧的任意 s≠1 选出参数 b，证明 L(s) 不为零。",
+      "hints": [
+        "两个严格不等式共享同一个前提。若直接取右端点，判据会要求 Re s<Re s。",
+        "选择中点，合并左右两边的证明。把避开极点的证据交给最后返回的函数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Q.lifted": "L($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "参数应当在什么时候选",
+      "intro": "若预先固定 b>½，上一题只能排除 Re s>b 的点，还会漏掉 ½ 与 b 之间的区域。现在 s 已经给出，怎样选 b 才能同时留出两段严格的距离？",
+      "example": "Q.lifted s = 0 → False",
+      "outro": "这个 b 随点 s 改变。任何临界线右侧的点与 ½ 之间都能再选一个数，所以再窄的缝也不会漏掉。接下来从 L 回到 ζ。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "½ < b < Re s",
+            "description": "参数应当在什么时候选"
+          }
+        ],
+        "links": [],
+        "caption": "把两个端点的平均值放进空隙。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-5-power"
+  ],
+  "teaches": [],
+  "proofWorkspace": "frontier"
+}

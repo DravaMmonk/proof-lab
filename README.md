@@ -34,22 +34,37 @@ Keep proof logic independent of player state. `course/session.js` owns the curre
 
 The stamp script, tests and verifier read [the level manifest](dist/levels/index.json). Stamping combines the listed levels into `dist/generated/course.json` for one browser request. Preserve level and task IDs when moving files. See [the level guide](docs/levels-guide.md) and [the proof format](docs/proof-ir.md).
 
-- To update the downloadable archive from the current JSON and guide, run `python3 -B tools/content/bundle.py`.
+- The two downloads contain the authored levels and a standalone Lean replay kit. Run `python3 -B tools/content/bundle.py` after refreshing the verification reports.
 - Edit the individual JSON files directly. They are authoritative for every series. Keep the manifest in prerequisite order. Packaging never regenerates or overwrites authored levels.
 - Run the offline checks below after changing a level or a proof dependency.
 - Run `node stamp.mjs`, review the pending changes in `dist/changelog.json`, then stamp again. Follow [AGENTS.md](AGENTS.md) for commit and push boundaries.
 
 ## Offline verification
 
-Use the Lean version in `lean-toolchain` and the locked revisions in `lake-manifest.json`. [Mathlib](https://github.com/leanprover-community/mathlib4), [PNT+](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd) and [Riemann Hypothesis Lean](https://github.com/artifish26/riemann-hypothesis-lean) provide the imported mathematical results. An import supplies individual theorems. It makes no claim about every result in a library.
+The course and frontier use different versions of Lean and Mathlib. Prepare both pinned projects after a checkout or a dependency change. Let elan select the toolchain in each directory. See [the replay guide](docs/lean-replay.md) for source provenance, caches and the independent check.
 
 ```sh
 lake exe cache get
 lake build $(awk '/^import / && $2!="Mathlib" {print $2}' lean/Prelude.lean)
-lake env node tools/verification/verify.mjs
+(
+  cd lean/frontier
+  lake exe mathlib/cache get
+  lake build $(awk '/^import / {print $2}' Prelude.lean)
+)
 ```
 
-The first two commands prepare a new checkout or a changed dependency set. The last command checks each reference, alternative, constant and trial, including counterexamples. It also audits the transitive axioms of the resulting declarations. A conditional task binds its premises as parameters. Its conclusion only follows given those premises. The game checks player submissions locally, without invoking Lean.
+Run the following from the repository root after changing the levels or proof code.
+
+```sh
+node tools/verification/verify.mjs
+node tools/verification/replay.mjs
+python3 -B tools/content/bundle.py
+node stamp.mjs
+npm test
+node test-versions.mjs
+```
+
+The verifier checks each reference, alternative, constant, trial and computation law. It audits the axiom dependencies and checks conditional statements in their declared context. The replay script uses con-leche to check the final closed term and its dependencies independently. Reuse the existing replay report when the frontier source, pins and replay script have not changed. The browser evaluates player submissions locally.
 
 ## Automatic publishing
 

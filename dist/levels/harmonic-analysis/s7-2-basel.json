@@ -195,9 +195,27 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
         "pos": {}
       },
       "referenceAnswer": {
@@ -294,7 +312,7 @@
       },
       "taskKind": "proof",
       "introHeading": "用 Fourier 级数求平方倒数和",
-      "intro": "在 [0,1] 上，二次 Bernoulli 多项式的余弦展开给出 ∑ Cₙ(t) = π² B₂(t)。取出刚找到的 t，把通项和总和分别改写。",
+      "intro": "在 [0,1] 上，二次 Bernoulli 多项式的余弦展开给出 ∑ Cₙ(t) = π² B₂(t)。已经从存在证明里取出了 t。用它的三条性质，把通项和总和分别改写。",
       "example": "HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6)",
       "outro": "这个证明既用到了无穷级数收敛，也用到了周期函数展开。两个不同的端点证明最终给出相同的和。",
       "introFigure": {

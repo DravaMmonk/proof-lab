@@ -12,10 +12,198 @@
   "title": "从一小片推到整片",
   "encyclopedia": {
     "title": "解析函数恒等定理",
-    "formula": "f z = g z",
-    "definition": "只知道两个函数在一点同值，远远不够。这里有一整片相同的值，但藏在存在命题里。将它交给要求连通性的恒等定理。 若 S 断成两块，两个函数可以在第一块都为 0，在第二块分别为 0 和 1。连通性负责把局部信息传到远处。"
+    "formula": "f = g 在 c 附近    ⇒    ∀ z ∈ S, f(z) = g(z)",
+    "definition": "在连通集合 S 上，两函数在 S 中每一点的邻域里解析。如果它们在某个 c ∈ S 的一个邻域内相等，就在整个 S 上相等。删去虚轴后，左右两片可以各自取不同的常数。"
   },
   "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "Q.minusOne",
+          "type": "Complex",
+          "role": "constant",
+          "label": "−1",
+          "trial": {
+            "type": "Q.minusOne ∈ Q.islands ∧ Q.SameNear Q.flat Q.jump Q.minusOne",
+            "term": "Q.agreeLeft",
+            "detail": "−1 左右足够近的点都在左半平面。两个函数在这整个邻域都为 0。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "0",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "0 ∉ Q.islands",
+            "term": "by simp [Q.islands]",
+            "detail": "原点在删去的虚轴上，不能用作 S 中的见证。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "1",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "1 ∈ Q.islands ∧ (Q.flat 1 = Q.jump 1 → False)",
+            "term": "Q.differRight",
+            "detail": "1 在右半平面。f(1) = 0，g(1) = 1。"
+          },
+          "id": "s2"
+        },
+        {
+          "type": "AnalyticOnNhd Complex Q.flat Q.islands ∧ AnalyticOnNhd Complex Q.jump Q.islands",
+          "term": "Q.analyticPair",
+          "role": "constant",
+          "label": "两函数均解析",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "((AnalyticOnNhd Complex Q.flat Q.islands ∧ AnalyticOnNhd Complex Q.jump Q.islands) → (∃ c : Complex, c ∈ Q.islands ∧ Q.SameNear Q.flat Q.jump c) → ∀ z : Complex, z ∈ Q.islands → Q.flat z = Q.jump z) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "right",
+          "probe",
+          "witness",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p7.0": "l0",
+          "p7.1": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "right"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "witness"
+          },
+          {
+            "id": "p9",
+            "kind": "probe"
+          },
+          {
+            "id": "p10",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p3.0": "s2",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p7.0": "l0",
+          "p7.1": "s3",
+          "p6.0": "p7",
+          "p8.0": "s0",
+          "p9.0": "s0",
+          "p8.1": "p9",
+          "p6.1": "p8",
+          "p5.0": "p6",
+          "p5.1": "s2",
+          "p4.0": "p5",
+          "p10.0": "p3",
+          "p4.1": "p10",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 11,
+        "pos": {}
+      },
+      "objective": "反驳这个推论。请找一处能交出邻域内相等的证明，再找一处让推论失效。",
+      "hints": [
+        "检验候选点。一个点要能提供整片邻域里的相等，另一个点要在 S 中且两函数值不同。",
+        "假设推论成立。把解析性和存在证明交给它，再把得到的全称命题用在另一个点，导出矛盾。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "AnalyticOnNhd": "解析于($2,$3)",
+          "Q.SameNear": "附近相等($1,$2,$3)",
+          "Q.flat": "f",
+          "Q.jump": "g",
+          "Q.islands": "S",
+          "Q.minusOne": "−1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "为什么恒等定理需要连通性",
+      "intro": "从复平面删去虚轴，剩下的集合 S 分成左右两片。f 处处为 0，g 在左半平面为 0，在右半平面为 1。它们在 S 上都解析。先假设“一处附近重合就处处相等”，再检验这句话。",
+      "example": "((AnalyticOnNhd Complex Q.flat Q.islands ∧ AnalyticOnNhd Complex Q.jump Q.islands) → (∃ c : Complex, c ∈ Q.islands ∧ Q.SameNear Q.flat Q.jump c) → ∀ z : Complex, z ∈ Q.islands → Q.flat z = Q.jump z) → False",
+      "outro": "解析性在每一点都成立，仍然跨不过中间删掉的虚轴。想把局部相等传到任意点，需要把两个点放在同一连通分支里。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "Re z < 0    │    Re z > 0",
+            "description": "为什么恒等定理需要连通性"
+          }
+        ],
+        "links": [],
+        "caption": "虚轴不在 S 中。检验 −1、0 和 1，看看它们能提供什么证据。"
+      },
+      "taskId": "islands"
+    },
     {
       "context": "(f g : Complex → Complex) (S : Set Complex) (z : Complex)",
       "inputs": [
@@ -48,8 +236,8 @@
           "id": "s3"
         },
         {
-          "type": "∀ c : Complex, AnalyticOnNhd Complex f S → AnalyticOnNhd Complex g S → IsPreconnected S → c ∈ S → Q.SameNear f g c → z ∈ S → f z = g z",
-          "term": "fun _ a b h u e v => (a.eqOn_of_preconnected_of_eventuallyEq b h u e) v",
+          "type": "∀ c : Complex, (AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) → IsPreconnected S → (c ∈ S ∧ Q.SameNear f g c) → z ∈ S → f z = g z",
+          "term": "fun _ a h e v => (a.1.eqOn_of_preconnected_of_eventuallyEq a.2 h e.1 e.2) v",
           "role": "constant",
           "label": "恒等定理",
           "id": "s4"
@@ -67,9 +255,7 @@
         "recommended": [
           "unpack",
           "bind",
-          "app",
-          "left",
-          "right"
+          "app"
         ]
       },
       "initialBoard": {
@@ -111,50 +297,18 @@
           {
             "id": "p7",
             "kind": "app"
-          },
-          {
-            "id": "p8",
-            "kind": "app"
-          },
-          {
-            "id": "p9",
-            "kind": "app"
-          },
-          {
-            "id": "p10",
-            "kind": "left"
-          },
-          {
-            "id": "p11",
-            "kind": "right"
-          },
-          {
-            "id": "p12",
-            "kind": "left"
-          },
-          {
-            "id": "p13",
-            "kind": "right"
           }
         ],
         "links": {
           "p0.0": "s2",
-          "p9.0": "s4",
-          "p9.1": "l1",
-          "p8.0": "p9",
-          "p10.0": "s0",
-          "p8.1": "p10",
-          "p7.0": "p8",
-          "p11.0": "s0",
-          "p7.1": "p11",
+          "p7.0": "s4",
+          "p7.1": "l1",
           "p6.0": "p7",
-          "p6.1": "s1",
+          "p6.1": "s0",
           "p5.0": "p6",
-          "p12.0": "l2",
-          "p5.1": "p12",
+          "p5.1": "s1",
           "p4.0": "p5",
-          "p13.0": "l2",
-          "p4.1": "p13",
+          "p4.1": "l2",
           "p3.0": "p4",
           "p3.1": "s3",
           "p2.0": "p3",
@@ -162,7 +316,7 @@
           "p0.1": "p1",
           "t0.0": "p0"
         },
-        "uid": 14,
+        "uid": 8,
         "pos": {}
       },
       "objective": "两函数在 S 中某点的邻域内相等。把这份局部相等推广到 S 内指定的 z。",
@@ -182,9 +336,9 @@
       },
       "taskKind": "proof",
       "introHeading": "解析函数恒等定理",
-      "intro": "只知道两个函数在一点同值，远远不够。这里有一整片相同的值，但藏在存在命题里。将它交给要求连通性的恒等定理。",
+      "intro": "现在加上连通性。从存在证明里取出重合邻域的中心 c，看看恒等定理怎样将这个局部结论传到任意 z。",
       "example": "f z = g z",
-      "outro": "若 S 断成两块，两个函数可以在第一块都为 0，在第二块分别为 0 和 1。连通性负责把局部信息传到远处。",
+      "outro": "给定 c 附近相等的证明，还得交出 S 连通的证明，才能把相等传到 z。前一题的集合交不出这份证据。",
       "introFigure": {
         "items": [
           {

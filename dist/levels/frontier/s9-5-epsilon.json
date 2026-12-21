@@ -1,0 +1,273 @@
+{
+  "version": 2,
+  "id": "s9-5-epsilon",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "黎曼猜想的形式化证明"
+  },
+  "title": "只保留误差的上界",
+  "encyclopedia": {
+    "title": "从平方根误差到单侧判据",
+    "formula": "Q.bigBound Q.psiError Q.errorScale → RiemannHypothesis",
+    "definition": "第 2 章比较了 √x log²x 和 x 的增长。现在要对任意小的 ε>0，把对数因子吸收到 x^ε 里。“最终”指存在一道门槛，过了门槛，所有 x 都满足不等式。常数和门槛都可以随 ε 改变。 这条归约需要精细的 ψ 误差界。接下来的主线改用另一种加权余项，公开证明为它提供了已经证明的单侧估计。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∀ e : Real, 0 < e → Q.bigBound Q.errorScale (Q.powerScale e)",
+          "term": "Q.logToPower",
+          "role": "constant",
+          "label": "对数幂可以被吸收",
+          "id": "s0"
+        },
+        {
+          "type": "∀ e : Real, Q.bigBound Q.psiError Q.errorScale → Q.bigBound Q.errorScale (Q.powerScale e) → Q.bigBound Q.psiError (Q.powerScale e)",
+          "term": "fun _ h k => Asymptotics.IsBigO.trans h k",
+          "role": "constant",
+          "label": "按同一尺度传递",
+          "id": "s1"
+        },
+        {
+          "type": "∀ e : Real, Q.bigBound Q.psiError (Q.powerScale e) → ∃ c : Real, Q.psiUpper e c",
+          "term": "Q.upperFromNorm",
+          "role": "constant",
+          "label": "去掉左侧的绝对值",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.bigBound Q.psiError Q.errorScale → ∀ e : Real, 0 < e → ∃ c : Real, Q.psiUpper e c"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p4.0": "s2",
+          "p4.1": "l1",
+          "p3.0": "p4",
+          "p7.0": "s1",
+          "p7.1": "l1",
+          "p6.0": "p7",
+          "p6.1": "l0",
+          "p5.0": "p6",
+          "p9.0": "s0",
+          "p9.1": "l1",
+          "p8.0": "p9",
+          "p8.1": "l2",
+          "p5.1": "p8",
+          "p3.1": "p5",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "假设已经有平方根误差界。给出能为任意正 ε 产生一个单侧上界的函数。",
+      "hints": [
+        "先收下精细估计，接着任取 ε 和它为正的证明。",
+        "把同一个 ε 交给三个步骤。先传递大 O，再用一个实数不超过它的绝对值。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.bigBound": "$1 = O($2)",
+          "Q.psiError": "ψ(x)−x",
+          "Q.errorScale": "√x·log²x",
+          "Q.powerScale": "x^(½+$1)",
+          "Q.psiUpper": "最终 ψ(x)−x ≤ $2·x^(½+$1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "从平方根误差到单侧判据",
+      "intro": "第 2 章比较了 √x log²x 和 x 的增长。现在要对任意小的 ε>0，把对数因子吸收到 x^ε 里。“最终”指存在一道门槛，过了门槛，所有 x 都满足不等式。常数和门槛都可以随 ε 改变。",
+      "example": "Q.bigBound Q.psiError Q.errorScale → ∀ e : Real, 0 < e → ∃ c : Real, Q.psiUpper e c",
+      "outro": "这里的量词顺序是先选 ε，再给常数。交换它们会提出更强的要求。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "∀ε > 0，∃C，最终 ψ(x)−x ≤ C·x^(½+ε)",
+            "description": "从平方根误差到单侧判据"
+          }
+        ],
+        "links": [],
+        "caption": "同一个正 ε 决定新的比较尺度。"
+      },
+      "scope": "reduction",
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "(∀ e : Real, 0 < e → ∃ c : Real, Q.psiUpper e c) → RiemannHypothesis",
+          "term": "TauCeti.riemannHypothesis_of_eventually_psi_sub_le_rpow",
+          "role": "constant",
+          "label": "ψ 的单侧判据",
+          "id": "s0"
+        },
+        {
+          "type": "Q.bigBound Q.psiError Q.errorScale → ∀ e : Real, 0 < e → ∃ c : Real, Q.psiUpper e c",
+          "term": "q_s9_5_epsilon_1_0_0",
+          "role": "constant",
+          "label": "刚构造的变换",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.bigBound Q.psiError Q.errorScale → RiemannHypothesis"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p2.0": "s1",
+          "p2.1": "l0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "把刚构造的函数接到 ψ 的单侧判据上，得到从精细误差界到黎曼猜想的证明。",
+      "hints": [
+        "观察两条规则交接处的量词。",
+        "用抽象收下暂时假定的误差界，转换后再交给单侧判据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "RiemannHypothesis": "黎曼猜想",
+          "Q.bigBound": "$1 = O($2)",
+          "Q.psiError": "ψ(x)−x",
+          "Q.errorScale": "√x·log²x",
+          "Q.psiUpper": "最终 ψ(x)−x ≤ $2·x^(½+$1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "接上判据，还缺什么",
+      "intro": "Tau Ceti 库有一条判据。只要对每个 ε>0 都有刚才那种上界，就能排除临界线右边的零点。它对 ψ 的要求比双侧估计少了哪一半？",
+      "example": "Q.bigBound Q.psiError Q.errorScale → RiemannHypothesis",
+      "outro": "这条归约需要精细的 ψ 误差界。接下来的主线改用另一种加权余项，公开证明为它提供了已经证明的单侧估计。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "精细误差界 → 一族上界 → 黎曼猜想",
+            "description": "接上判据，还缺什么"
+          }
+        ],
+        "links": [],
+        "caption": "沿线回看，函数的起点仍需单独证明。"
+      },
+      "scope": "reduction",
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s9-4-audit"
+  ],
+  "teaches": [],
+  "optional": true,
+  "proofWorkspace": "frontier"
+}

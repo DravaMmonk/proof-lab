@@ -15,9 +15,10 @@ import {fit,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/
 import {locateNode,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
+import {showVerification} from './verification.js'
 import {showDependencies} from './dependencies.js'
 import {showMap,locateLevel} from './map.js'
-import {exportConfig,showVerification,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
+import {exportConfig,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
 import {catalog,drawCatalog,inspectPart} from './tray.js'
 import {choosePositions,detail,notebook} from './inspector.js'
 import {closeSlots,slots,naming,downloadJSON,transfer,addSlot,copyText} from './slots.js'
@@ -111,6 +112,17 @@ function action(act,el){
       workspace.casesOpen=false
       mission();controls();break
     case 'copy':copyText();break
+    case 'proof-step':{
+      const node=$('node-'+k)
+      if(!node||!el.closest('dialog.success'))return
+      close()
+      workspace.port=workspace.moveTarget=null
+      workspace.sel=k
+      workspace.camera.z=Math.max(1,workspace.camera.z)
+      locateNode(k)
+      node.focus({preventScroll:true})
+      break
+    }
     case 'summary':summary();break
     case 'submit':submit();break
     case 'confirm-restart':
@@ -169,7 +181,8 @@ function action(act,el){
       else{slot().name=name;save();closeAll();tools()}
       break}
     case 'export':case 'import':transfer(cmd==='export');break
-    case 'lean-report':showVerification();break
+    case 'lean-report':showVerification(true);break
+    case 'reference-check':showVerification();break
     case 'curriculum':showCurriculum();break
     case 'config':exportConfig();break
     case 'get-proof':

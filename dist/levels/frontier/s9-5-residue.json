@@ -1,0 +1,147 @@
+{
+  "version": 2,
+  "id": "s9-5-residue",
+  "series": {
+    "id": 9,
+    "title": "数学前沿"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "黎曼猜想的形式化证明"
+  },
+  "title": "哪一类素数",
+  "encyclopedia": {
+    "title": "单侧估计与剩余类",
+    "formula": "Q.residue % 8 = 7 ∧ Nat.Coprime Q.residue 18480",
+    "definition": "取 q=18480，r=q/2−1=9239。单侧估计要求 d 是模 q 余 r 的素数。无零点判据还需要 r 除以 8 余 7，且 r 与 q 互素。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "7",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "7 % 8 = 7 ∧ (Nat.Coprime 7 18480 → False)",
+            "term": "by decide",
+            "detail": "7 的余数正确，但它本身也是 18480 的因子。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "9239",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "9239 % 8 = 7 ∧ Nat.Coprime 9239 18480",
+            "term": "by decide",
+            "detail": "9239 除以 8 余 7，与 18480 的最大公因数是 1。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "9241",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "9241 % 8 = 1 ∧ Nat.Coprime 9241 18480",
+            "term": "by decide",
+            "detail": "9241 与模数互素，除以 8 却余 1。"
+          },
+          "id": "s2"
+        },
+        {
+          "type": "Q.residue = 9239",
+          "term": "rfl",
+          "role": "constant",
+          "label": "按定义计算 r",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.residue % 8 = 7 ∧ Nat.Coprime Q.residue 18480"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "symm",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p0.0": "p1",
+          "p2.0": "s1",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "选出与 r 相等的代表元，把检验得到的两条性质都转给 r。",
+      "hints": [
+        "检验候选代表元。余数、互素性都要符合，而且要与 r 相等。",
+        "检验证明写的是具体数字。先把 r 的等式反向，再把数字代换成 r。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.residue": "r",
+          "Nat.Coprime": "互素($1,$2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "单侧估计与剩余类",
+      "intro": "终章接入 Alpöge 公开证明中的两个结果。估计适用于模数 q 为 18480 的倍数、素数 d 与 r=q/2−1 同余的情形。无零点判据要求 8 整除 q、r 除以 8 余 7 且 r 与 q 互素。取 q=18480，第一条已满足，另外两条能同时满足吗？",
+      "example": "Q.residue % 8 = 7 ∧ Nat.Coprime Q.residue 18480",
+      "outro": "r 只负责指定一个剩余类。后续证明要能处理这个类中的任意素数 d，检验一个代表元还没有给出这族估计。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "q = 18480    r = q/2−1    d ≡ r (mod q)",
+            "description": "单侧估计与剩余类"
+          }
+        ],
+        "links": [],
+        "caption": "r 是剩余类的代表，素数条件加在 d 上。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s9-4-audit"
+  ],
+  "teaches": [],
+  "proofWorkspace": "frontier"
+}

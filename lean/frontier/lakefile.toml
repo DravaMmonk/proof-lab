@@ -1,0 +1,7 @@
+name = "proof_lab_frontier"
+platformIndependent = true
+
+[[require]]
+name = "GRH"
+git = "https://github.com/leanprover-community/riemann-hypothesis.git"
+rev = "90056462036bae07b5ed614d7b705ab39f3d53fb"

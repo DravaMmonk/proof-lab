@@ -367,3 +367,20 @@ for(const [i,level] of lessons.entries())for(const [j,t] of level.tasks.entries(
     state.done=state.done.map(i=>lessons[i].id)
   }
 }
+
+// Both projections used to follow the first task. Preserve later access without
+// awarding the new middle task or moving an existing solution to a new key.
+{
+  const l=atNumber('2-5'),next=lessons.indexOf(l)+1
+  const done=lessons.slice(0,next)
+  const state={done:done.map(x=>x.id),grants:[],taskDone:done.flatMap(x=>
+    x.tasks.filter(t=>t.taskId!=='choose').map(t=>taskKey(x,t)))}
+  restoreLevelIds(state,lessons)
+  resumeTasks(state,lessons)
+  assert(canEnter(state,lessons,next))
+  assert.equal(taskStatus(state,l,1,true),'ready')
+  assert.equal(taskStatus(state,l,2,true),'done')
+  assert(!state.done.includes(next-1))
+  recordTask(state,l,next-1,l.tasks[1])
+  assert(state.done.includes(next-1))
+}

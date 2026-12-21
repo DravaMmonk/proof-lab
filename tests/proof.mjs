@@ -372,6 +372,26 @@ for(const c of routes.cases){
     assert(!assess(crossed,c).pass)
   }
 }
+// The same projection can be swapped freely in a proof. For data the
+// signature still matches but the specified result changes.
+const [,projections,selectSecond]=atNumber('2-5').tasks
+for(const board of [projections.config.referenceAnswer,projections.config.alternativeAnswer]){
+  const c=projections.cases[0],report=assess(board,c)
+  assert(report.pass)
+  const [row]=compareTerms(projections.config,c,report)
+  assert.notEqual(row.term,row.other)
+}
+for(const c of selectSecond.cases){
+  const wrong=assess(selectSecond.start,c)
+  assert(!wrong.pass)
+  assert.match(wrong.first.msg,/类型正确.*2、5.*应得到 5.*实际得到 2/)
+  assert(assess(projections.config.alternativeAnswer,c).pass)
+}
+for(const [id,a,b] of [['s3-2-factor',3,7],['s7-2-basel',0,1]]){
+  const t=lessons.find(l=>l.id===id).tasks[0],c=t.cases[0]
+  const [row]=compareTerms(t.config,c,assess(t.config.referenceAnswer,c))
+  assert.deepEqual([row.term,row.other],[a,b].map(x=>'⟨'+x+'，检验('+x+')⟩'))
+}
 const consume=atNumber('2-7').tasks[1]
 for(const c of consume.cases){
   assert(!assess(consume.start,c).pass)

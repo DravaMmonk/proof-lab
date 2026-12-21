@@ -4,7 +4,7 @@ import {compareTerms,proofPath,formatLean,summaryKind} from './proof-summary.js'
 import {parts} from '../core/components.js'
 import {icon} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
-import {esc,textBtn,code} from './dom.js'
+import {esc,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,taskLabel,hasNextTask,session,unlocked} from '../course/session.js'
 import {nextMain} from '../course/progress.js'
 import {levelTitle} from './map.js'
@@ -18,9 +18,11 @@ function pathPanel(res,preview=false){
     items.map(g=>code(full((g.label||g.term)+' : '+displayType(g.type)))).join('')+'</div></div>':''
   const inputs=res.ir.symbols?
     facts('前提',given.filter(g=>!g.constant))+facts('已知',given.filter(g=>g.constant)):facts('已知',given)
-  const rows=steps.map(({title,text,refs},i)=>{
+  const rows=steps.map(({id,title,text,refs},i)=>{
+    const locate=res===session.report&&document.getElementById('node-'+id)
+    const label=locate?btn('proof-step:'+id,'在画布上查看第 '+(i+1)+' 步 · '+title,null,'step-link','',esc(title)+icon('fit',15)):'<strong>'+esc(title)+'</strong>'
     const body=text.map(fragment=>typeof fragment==='string'?esc(fragment):code(full(displayType(fragment.math)))).join('')
-    return '<li><span class="proof-ordinal" aria-hidden="true">'+(i+1)+'</span><div><strong>'+esc(title)+'</strong>'+
+    return '<li><span class="proof-ordinal" aria-hidden="true">'+(i+1)+'</span><div>'+label+
       (refs.length?'<small>由第 '+refs.join('、')+' 步</small>':'')+'<p>'+body+'</p></div></li>'
   }).join('')
   return '<div class="proof-path">'+
@@ -34,7 +36,8 @@ function pathPanel(res,preview=false){
 function outcomePanel(lesson,report){
   if(lesson.presentation.compareTerms){
     const pairs=compareTerms(lesson.config,session.task,report)
-    const line=(label,key)=>'<div><b>'+label+'</b><div>'+pairs.map(p=>code(p[key]+' : '+p.goal)).join('、')+'</div></div>'
+    const {full}=notation(session.task,report)
+    const line=(label,key)=>'<div><b>'+label+'</b><div>'+pairs.map(p=>code(full(p[key]+' : '+displayType(p.goal)))).join('、')+'</div></div>'
     return '<div class="outcomes"><h3>同一个目标，不同的项</h3><div class="proof-statement">'+
       line('你的答案','term')+line('另一种答案','other')+'</div></div>'
   }
@@ -85,7 +88,7 @@ function summary(){
   dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+'　'+levelTitle(session.lesson)+'</h3>'+
     (session.lesson.outro?'<p>'+esc(session.lesson.outro)+'</p>':'')+
     (scope?'<p class="grading-note">'+scope.note+'</p>':'')+'</div>'+
-    prize+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3></div>'+pathPanel(session.report,kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
+    prize+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+textBtn('reference-check','参考核验','check','review-button')+'</div>'+pathPanel(session.report,kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
     actionBar(textBtn('close','留在本关'),summaryAdvance()),'success bottom-sheet')
 }
 

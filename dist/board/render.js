@@ -3,6 +3,7 @@ import {mathText} from './math-text.js'
 import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
+import {curve,wireRouter} from './wire-path.js'
 import {scopeColors} from './scope-colors.js'
 import {portSymbols,inputLabel,portDetail,faceType,socketLabels} from './port-display.js'
 import {portState,matchingPorts,stateLabels} from './port-state.js'
@@ -302,27 +303,22 @@ function positionPorts(){
     const r=anchor.getBoundingClientRect()
     centers.set(button.dataset.port,[(r.left+r.width/2-origin.left)/workspace.camera.z,(r.top+r.height/2-origin.top)/workspace.camera.z])
   }
+  const {z}=workspace.camera
+  const boxes=all('.node',$('pieces')).map(el=>{
+    const r=el.getBoundingClientRect()
+    return {from:[(r.left-origin.left)/z,(r.top-origin.top)/z],to:[(r.right-origin.left)/z,(r.bottom-origin.top)/z]}
+  })
   for(const {button,owner} of sockets){
     const [x,y]=centers.get(button.dataset.port)
     button.classList.toggle('moving',owner.classList.contains('moving'))
     button.style.left=x+'px'
     button.style.top=y+'px'
   }
-  return centers
+  return {centers,route:wireRouter(boxes,workspace.phone)}
 }
 function point(k){
   const el=portEl(k).getBoundingClientRect(),origin=$('world').getBoundingClientRect()
   return [(el.left+el.width/2-origin.left)/workspace.camera.z,(el.top+el.height/2-origin.top)/workspace.camera.z]
-}
-function curve([x,y],[u,v]){
-  const dx=workspace.phone?0:Math.abs(x-u)*.51
-  const dy=workspace.phone?Math.abs(y-v)*.51:0
-  const d='M'+x+' '+y+' C'+[x+dx,y+dy,u-dx,v-dy,u,v].join(' ')
-  // Reverse wires bend past both sockets. Bound the full control polygon plus the halo.
-  const left=Math.min(x,u-dx)-6,top=Math.min(y,v-dy)-6
-  const right=Math.max(u,x+dx)+6,bottom=Math.max(v,y+dy)+6
-  const bounds=`x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"`
-  return {d,bounds}
 }
 const tone=id=>id[0]==='s'?(+id.slice(1)%6):(+id.slice(1)+3)%6
 function wireColor(id){
@@ -337,21 +333,23 @@ function maskedWire(index,[x,y],[u,v],bounds,content,snapped=true){
     `<g mask="url(#${id})">${content}</g>`
 }
 function draw(ghost=null,hover=''){
-  const centers=positionPorts()
-  const svg=[]
+  const {centers,route}=positionPorts()
+  const svg=[],raised=[]
   const lit=new Set()
   const pairs=Object.entries(session.board.links)
   for(const [input,output] of pairs){
     const active=(!workspace.port&&workspace.sel&&(workspace.sel===output||workspace.sel===nodeOf(input)))||hover===output||hover===input||workspace.port===output||workspace.port===input
     if(active){lit.add(input);lit.add(output)}
-    const start=centers.get(output),end=centers.get(input),{d,bounds}=curve(start,end)
+    const start=centers.get(output),end=centers.get(input),{d,bounds}=route(start,end)
     const c=wireColor(output)
-    svg.push(maskedWire(svg.length,start,end,bounds,
+    const layer=active?raised:svg
+    layer.push(maskedWire(svg.length+raised.length,start,end,bounds,
       `<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`))
   }
+  svg.push(...raised)
   if(ghost&&workspace.port){
     const start=centers.get(workspace.port)
-    const {d,bounds}=isIn(workspace.port)?curve(ghost,start):curve(start,ghost)
+    const {d,bounds}=isIn(workspace.port)?curve(ghost,start,workspace.phone):curve(start,ghost,workspace.phone)
     svg.push(maskedWire(svg.length,start,ghost,bounds,`<path class="ghost" d="${d}"/>`,!!hover))
   }
   $('wires').classList.toggle('focus-wires',lit.size>0)
