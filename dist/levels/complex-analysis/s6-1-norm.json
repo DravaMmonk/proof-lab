@@ -1,0 +1,117 @@
+{
+  "version": 2,
+  "id": "s6-1-norm",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "复数"
+  },
+  "title": "把虚部消掉",
+  "encyclopedia": {
+    "title": "共轭、模与实数嵌入",
+    "formula": "z * Q.conjugate z = Q.liftReal (Q.modulus z ^ 2)",
+    "definition": "共轭把 a + bi 变成 a − bi。乘出的 a² + b² 是实数，而目标的乘法在复数里。实数等式能否用到复数表达式的内部？ 实数与复数是不同的类型。这里可以替换嵌入中的实数，同时保留整个乘积的复数类型。"
+  },
+  "tasks": [
+    {
+      "context": "(z : Complex)",
+      "inputs": [
+        {
+          "type": "z * Q.conjugate z = Q.liftReal (Complex.normSq z)",
+          "term": "Complex.mul_conj z",
+          "role": "constant",
+          "label": "共轭乘积",
+          "id": "s0"
+        },
+        {
+          "type": "Complex.normSq z = Q.modulus z ^ 2",
+          "term": "Complex.normSq_eq_norm_sq z",
+          "role": "constant",
+          "label": "模的平方",
+          "id": "s1"
+        },
+        {
+          "type": "Q.conjugate (Q.conjugate z) = z",
+          "term": "by simp [Q.conjugate]",
+          "role": "constant",
+          "label": "反射两次",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "z * Q.conjugate z = Q.liftReal (Q.modulus z ^ 2)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明 z 乘上它的共轭，恰好是实数 |z|² 在复平面中的像。",
+      "hints": [
+        "等式传递要求中间项类型一致。",
+        "在嵌入 ι 的内部改写 N(z)。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.conjugate": "共轭($1)",
+          "Q.liftReal": "ι($1)",
+          "Complex.normSq": "N($1)",
+          "Q.modulus": "|$1|"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "共轭、模与实数嵌入",
+      "intro": "共轭把 a + bi 变成 a − bi。乘出的 a² + b² 是实数，而目标的乘法在复数里。实数等式能否用到复数表达式的内部？",
+      "example": "z * Q.conjugate z = Q.liftReal (Q.modulus z ^ 2)",
+      "outro": "实数与复数是不同的类型。这里可以替换嵌入中的实数，同时保留整个乘积的复数类型。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "ι(a² + b²) = (a + bi)(a − bi)",
+            "description": "共轭、模与实数嵌入"
+          }
+        ],
+        "links": [],
+        "caption": "N(z) = a² + b²。嵌入 ι 把实数放到实轴上。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-1-axes"
+  ],
+  "teaches": []
+}

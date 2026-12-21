@@ -1,0 +1,262 @@
+{
+  "version": 2,
+  "id": "s6-6-singular",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "奇点与留数"
+  },
+  "title": "走向同一个洞",
+  "encyclopedia": {
+    "title": "极点、本性奇点与亚纯性",
+    "formula": "Q.Punctured Q.burst 0 ∧ (MeromorphicAt Q.burst 0 → False)",
+    "definition": "亚纯函数在一点的阶可以是负的。原点处 1/z 的阶是 −1，表示一个一阶极点。沿所有方向趋近它，模都会逃向无穷大。 只考察正方向，会误判成极点。两条不同路径各排除一个可能性，合起来才足够。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.NegativeOrder Q.invZ",
+          "term": "Q.invPole",
+          "role": "constant",
+          "label": "倒数的阶为负",
+          "id": "s0"
+        },
+        {
+          "type": "Q.NegativeOrder Q.invZ → Q.InfiniteNear Q.invZ 0",
+          "term": "fun h => tendsto_cobounded_of_meromorphicOrderAt_neg h",
+          "role": "constant",
+          "label": "负阶导致发散",
+          "id": "s1"
+        },
+        {
+          "type": "Q.FiniteNear Q.invZ 0 → Q.InfiniteNear Q.invZ 0 → False",
+          "term": "fun ⟨v,h⟩ k => not_tendsto_atTop_of_tendsto_nhds h.norm (tendsto_norm_atTop_iff_cobounded.mpr k)",
+          "role": "constant",
+          "label": "排斥有限极限",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.FiniteNear Q.invZ 0 → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p2.1": "l0",
+          "p1.0": "p2",
+          "p3.0": "s1",
+          "p3.1": "s0",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明 1/z 在原点附近没有有限极限。",
+      "hints": [
+        "先从负阶推出模趋于无穷。",
+        "假设存在有限极限与它相撞。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.FiniteNear": "有有限极限($1,$2)",
+          "Q.InfiniteNear": "模趋于无穷($1,$2)",
+          "Q.NegativeOrder": "原点负阶($1)",
+          "Q.invZ": "1/z"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "极点、本性奇点与亚纯性",
+      "intro": "亚纯函数在一点的阶可以是负的。原点处 1/z 的阶是 −1，表示一个一阶极点。沿所有方向趋近它，模都会逃向无穷大。",
+      "example": "Q.FiniteNear Q.invZ 0 → False",
+      "outro": "极点比一般无界更强。每条趋近它的路径，函数的模都要最终超过任意给定的界。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "1/z    |1/z| = 1/|z|",
+            "description": "极点、本性奇点与亚纯性"
+          }
+        ],
+        "links": [],
+        "caption": "模趋于无穷不要求辐角相同。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.Punctured Q.burst 0",
+          "term": "Q.burstRegular",
+          "role": "constant",
+          "label": "去心全纯",
+          "id": "s0"
+        },
+        {
+          "type": "MeromorphicAt Q.burst 0 → Q.FiniteNear Q.burst 0 ∨ Q.InfiniteNear Q.burst 0",
+          "term": "Q.meroLimits Q.burst 0",
+          "role": "constant",
+          "label": "亚纯函数的两种可能",
+          "id": "s1"
+        },
+        {
+          "type": "Q.FiniteNear Q.burst 0 → False",
+          "term": "Q.burstNotFinite",
+          "role": "constant",
+          "label": "沿正实轴",
+          "id": "s2"
+        },
+        {
+          "type": "Q.InfiniteNear Q.burst 0 → False",
+          "term": "Q.burstNotInfinite",
+          "role": "constant",
+          "label": "沿负实轴",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.Punctured Q.burst 0 ∧ (MeromorphicAt Q.burst 0 → False)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "bind",
+          "app",
+          "either"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "either"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p3.0": "s2",
+          "p3.1": "s3",
+          "p2.0": "p3",
+          "p4.0": "s1",
+          "p4.1": "l1",
+          "p2.1": "p4",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "证明 exp(1/z) 在原点是本性奇点，即去心全纯且在原点不亚纯。",
+      "hints": [
+        "正方向无界排除有限极限，负方向趋零排除极点。",
+        "分类讨论的两个出口都要通向矛盾，最后还要保留去心全纯的证据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.Punctured": "去心全纯($1,$2)",
+          "Q.FiniteNear": "有有限极限($1,$2)",
+          "Q.InfiniteNear": "模趋于无穷($1,$2)",
+          "Q.burst": "exp(1/z)",
+          "MeromorphicAt": "亚纯于($1,$2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "极点、本性奇点与亚纯性",
+      "intro": "沿正实轴走向 0，函数趋于无穷。沿负实轴走向 0，函数却趋于 0。亚纯性只留下有限极限或模趋于无穷两种可能。",
+      "example": "Q.Punctured Q.burst 0 ∧ (MeromorphicAt Q.burst 0 → False)",
+      "outro": "只考察正方向，会误判成极点。两条不同路径各排除一个可能性，合起来才足够。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "t → +∞    z = 1/t 或 −1/t",
+            "description": "极点、本性奇点与亚纯性"
+          }
+        ],
+        "links": [],
+        "caption": "分别得到 exp(t) 和 exp(−t)。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s6-6-patch"
+  ],
+  "teaches": []
+}

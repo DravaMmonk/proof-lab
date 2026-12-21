@@ -1,0 +1,296 @@
+{
+  "version": 2,
+  "id": "s6-2-log",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "复函数"
+  },
+  "title": "撤销指数会丢什么",
+  "encyclopedia": {
+    "title": "复对数与分支",
+    "formula": "∃ z : Complex, Q.Edge z ∧ Complex.log (Complex.exp z) = z",
+    "definition": "试着让同一个 log 撤销所有的指数运算。若输入分别是 0 和 2πi，它会收到什么？找出一个让全称命题失败的输入。 删去哪一条边界决定取哪个值。规定主值带给出了单值选择，要让它处处全纯还得避开分支切线。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "Q.fullTurn",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s0"
+        },
+        {
+          "term": "0",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.exp Q.fullTurn = 1",
+          "term": "q_s6_2_euler_2_0_0",
+          "role": "constant",
+          "label": "转一整圈",
+          "id": "s2"
+        },
+        {
+          "type": "Complex.log 1 = 0",
+          "term": "Complex.log_one",
+          "role": "constant",
+          "label": "主值",
+          "id": "s3"
+        },
+        {
+          "type": "Q.fullTurn = 0 → False",
+          "term": "Q.turnNonzero",
+          "role": "constant",
+          "label": "整圈角非零",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ z : Complex, Complex.log (Complex.exp z) = z) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "symm",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p3.0": "s3",
+          "p4.0": "s2",
+          "p5.0": "l0",
+          "p5.1": "s0",
+          "p4.1": "p5",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "推翻“对每个 z 都有 log(exp z) = z”。",
+      "hints": [
+        "把假设用到会绕一整圈的那个输入。",
+        "改写得到 0 = 2πi，再和非零性比较。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.fullTurn": "2πi"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "复对数与分支",
+      "intro": "试着让同一个 log 撤销所有的指数运算。若输入分别是 0 和 2πi，它会收到什么？找出一个让全称命题失败的输入。",
+      "example": "(∀ z : Complex, Complex.log (Complex.exp z) = z) → False",
+      "outro": "指数把整圈差异抹去了。对数主值只能选回一个代表，无法恢复输入曾绕过多少圈。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "exp(0) = exp(2πi) = 1",
+            "description": "复对数与分支"
+          }
+        ],
+        "links": [],
+        "caption": "若能完全撤销，数字 1 要同时返回什么？"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "Q.lowerCut",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "Q.Edge Q.lowerCut ∧ (Q.Principal Q.lowerCut → False)",
+            "term": "⟨by simp [Q.Edge,Q.lowerCut,Q.cpi,Real.pi_pos.le], Q.lowerExcluded⟩",
+            "detail": "下边界的虚部是 −π，严格不等式失败。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "Q.cpi * Complex.I",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "Q.Edge (Q.cpi * Complex.I) ∧ Q.Principal (Q.cpi * Complex.I)",
+            "term": "⟨by simp [Q.Edge,Q.cpi,Real.pi_pos.le], Q.upperPrincipal⟩",
+            "detail": "上边界的虚部是 π，等号允许。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "∀ z : Complex, Q.Principal z → Complex.log (Complex.exp z) = z",
+          "term": "Q.logExpInStrip",
+          "role": "constant",
+          "label": "带内反演",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ z : Complex, Q.Edge z ∧ Complex.log (Complex.exp z) = z"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "left",
+          "probe",
+          "app",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "left"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p3.0": "s1",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p5.0": "s2",
+          "p5.1": "s1",
+          "p4.0": "p5",
+          "p6.0": "p3",
+          "p4.1": "p6",
+          "p1.1": "p4",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "找出虚部绝对值等于 π 的一个 z，使 z 落在主值带内且 log(exp z) = z。",
+      "hints": [
+        "两个端点都满足绝对值条件。",
+        "把检验结果一分为二，保留边界证据，把主值带证据交给反演规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.cpi": "π",
+          "Q.lowerCut": "−πi",
+          "Q.Principal": "主值带($1)",
+          "Q.Edge": "|Im($1)| = π"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "复对数与分支",
+      "intro": "主值带约定 −π < Im z ≤ π。两端的指数相同，检查哪一端真的满足条件，再用这份证据调用反演规则。",
+      "example": "∃ z : Complex, Q.Edge z ∧ Complex.log (Complex.exp z) = z",
+      "outro": "删去哪一条边界决定取哪个值。规定主值带给出了单值选择，要让它处处全纯还得避开分支切线。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "−π < Im z ≤ π",
+            "description": "复对数与分支"
+          }
+        ],
+        "links": [],
+        "caption": "严格不等号在哪一端？"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s6-2-euler"
+  ],
+  "teaches": []
+}

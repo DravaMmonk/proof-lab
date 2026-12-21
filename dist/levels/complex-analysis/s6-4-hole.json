@@ -1,0 +1,175 @@
+{
+  "version": 2,
+  "id": "s6-4-hole",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "路径积分"
+  },
+  "title": "闭合的路一定积出零吗",
+  "encyclopedia": {
+    "title": "Cauchy 积分定理",
+    "formula": "Q.OnDisk (Q.kernel w) c r → False",
+    "definition": "K(w) 表示函数 z ↦ 1/(z−w)。直接沿包围 w 的圆积分得到 2πi。假如忽略 w 处的奇点，套用 Cauchy 积分定理，会得到什么？ 圆周本身没有穿过 w，仍不足以保证积分为零。Cauchy 积分定理在这里需要控制圆内，不能跳过点 w。"
+  },
+  "tasks": [
+    {
+      "context": "(c w : Complex) (r : Real)",
+      "inputs": [
+        {
+          "type": "Q.Inside c w r",
+          "term": "hw",
+          "role": "given",
+          "label": "内点",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Inside c w r → (0 : Real) ≤ r",
+          "term": "fun h => (Metric.pos_of_mem_ball h).le",
+          "role": "constant",
+          "label": "有内点则半径非负",
+          "id": "s1"
+        },
+        {
+          "type": "(0 : Real) ≤ r → Q.OnDisk (Q.kernel w) c r → Q.contour (Q.kernel w) c r = 0",
+          "term": "Q.circleZero c r _",
+          "role": "constant",
+          "label": "Cauchy 积分定理",
+          "id": "s2"
+        },
+        {
+          "type": "Q.Inside c w r → Q.contour (Q.kernel w) c r = Q.fullTurn",
+          "term": "Q.circleResidue c w r",
+          "role": "constant",
+          "label": "核函数的环路积分",
+          "id": "s3"
+        },
+        {
+          "type": "Q.fullTurn = 0 → False",
+          "term": "Q.turnNonzero",
+          "role": "constant",
+          "label": "整圈非零",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.OnDisk (Q.kernel w) c r → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p4.0": "s3",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p6.0": "s2",
+          "p7.0": "s1",
+          "p7.1": "s0",
+          "p6.1": "p7",
+          "p5.0": "p6",
+          "p5.1": "l0",
+          "p2.1": "p5",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "对圆盘内一点 w，证明 K(w) 不可能在整个闭圆盘上复可微。",
+      "hints": [
+        "同一个积分要算两遍。只有其中一遍用到假设。",
+        "让两份结果组成 2πi = 0。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.fullTurn": "2πi",
+          "Q.contour": "∮[$2,$3] $1",
+          "Q.kernel": "K($1)",
+          "Q.OnDisk": "闭盘可微($1,$2,$3)",
+          "Q.Inside": "$2 ∈ B($1,$3)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Cauchy 积分定理",
+      "intro": "K(w) 表示函数 z ↦ 1/(z−w)。直接沿包围 w 的圆积分得到 2πi。假如忽略 w 处的奇点，套用 Cauchy 积分定理，会得到什么？",
+      "example": "Q.OnDisk (Q.kernel w) c r → False",
+      "outro": "圆周本身没有穿过 w，仍不足以保证积分为零。Cauchy 积分定理在这里需要控制圆内，不能跳过点 w。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "∮ K(w) dz = 2πi    w ∈ B(c,r)",
+            "description": "Cauchy 积分定理"
+          }
+        ],
+        "links": [],
+        "caption": "检查定理对圆盘内部有什么要求。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-4-path"
+  ],
+  "teaches": []
+}

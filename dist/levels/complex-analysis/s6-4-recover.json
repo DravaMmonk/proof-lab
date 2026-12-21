@@ -1,0 +1,225 @@
+{
+  "version": 2,
+  "id": "s6-4-recover",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "路径积分"
+  },
+  "title": "边界能确定内部吗",
+  "encyclopedia": {
+    "title": "Cauchy 积分公式",
+    "formula": "f w = g w",
+    "definition": "上一关的核函数在内部留下贡献。把它乘到 f 上，路径积分就能读出 f(w)。同一个内点要分别用于两条还原公式。 边界积分只采样圆周。全纯性通过积分公式把它与任意内点连接，这种强约束在一般连续函数上并不存在。"
+  },
+  "tasks": [
+    {
+      "context": "(c w : Complex) (r : Real) (f g : Complex → Complex)",
+      "inputs": [
+        {
+          "type": "Q.OnDisk f c r ∧ Q.OnDisk g c r",
+          "term": "hd",
+          "role": "given",
+          "label": "闭盘上复可微",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Inside c w r",
+          "term": "hw",
+          "role": "given",
+          "label": "取内点",
+          "id": "s1"
+        },
+        {
+          "type": "Q.BoundaryEq f g c r",
+          "term": "hb",
+          "role": "given",
+          "label": "边界相同",
+          "id": "s2"
+        },
+        {
+          "type": "∀ u : Complex → Complex, Q.OnDisk u c r → Q.Inside c w r → Q.contour (Q.weighted u w) c r = Q.fullTurn * u w",
+          "term": "Q.circleValue c w r",
+          "role": "constant",
+          "label": "Cauchy 积分公式",
+          "id": "s3"
+        },
+        {
+          "type": "Q.Inside c w r → Q.BoundaryEq f g c r → Q.contour (Q.weighted f w) c r = Q.contour (Q.weighted g w) c r",
+          "term": "Q.weightedEq c w r f g",
+          "role": "constant",
+          "label": "同权重的边界积分",
+          "id": "s4"
+        },
+        {
+          "type": "Q.fullTurn * f w = Q.fullTurn * g w → f w = g w",
+          "term": "mul_left_cancel₀ Q.turnNonzero",
+          "role": "constant",
+          "label": "约去非零的 2πi",
+          "id": "s5"
+        },
+        {
+          "term": "f",
+          "type": "Complex → Complex",
+          "role": "constant",
+          "id": "s6"
+        },
+        {
+          "term": "g",
+          "type": "Complex → Complex",
+          "role": "constant",
+          "id": "s7"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "f w = g w"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "subst",
+          "right",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "right"
+          },
+          {
+            "id": "p6",
+            "kind": "subst"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "left"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s5",
+          "p4.0": "s3",
+          "p4.1": "s7",
+          "p3.0": "p4",
+          "p5.0": "s0",
+          "p3.1": "p5",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p9.0": "s3",
+          "p9.1": "s6",
+          "p8.0": "p9",
+          "p10.0": "s0",
+          "p8.1": "p10",
+          "p7.0": "p8",
+          "p7.1": "s1",
+          "p6.0": "p7",
+          "p12.0": "s4",
+          "p12.1": "s1",
+          "p11.0": "p12",
+          "p11.1": "s2",
+          "p6.1": "p11",
+          "p1.1": "p6",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 13,
+        "pos": {}
+      },
+      "objective": "f 与 g 在闭圆盘上复可微、在圆周上值相同。证明在给定的内点 w 也有 f(w) = g(w)。",
+      "hints": [
+        "先让带有相同核函数的两个积分相等。",
+        "分别使用两次积分公式，把两端换成常数倍，再消去 2πi。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.fullTurn": "2πi",
+          "Q.BoundaryEq": "圆周相等($1,$2,$3,$4)",
+          "Q.contour": "∮[$2,$3] $1",
+          "Q.weighted": "K($2)·$1",
+          "Q.OnDisk": "闭盘可微($1,$2,$3)",
+          "Q.Inside": "$2 ∈ B($1,$3)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Cauchy 积分公式",
+      "intro": "上一关的核函数在内部留下贡献。把它乘到 f 上，路径积分就能读出 f(w)。同一个内点要分别用于两条还原公式。",
+      "example": "f w = g w",
+      "outro": "边界积分只采样圆周。全纯性通过积分公式把它与任意内点连接，这种强约束在一般连续函数上并不存在。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "∮ f(z)/(z−w) dz = 2πi f(w)",
+            "description": "Cauchy 积分公式"
+          }
+        ],
+        "links": [],
+        "caption": "把 f 和 g 放在同一条圆周上。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-4-hole"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,294 @@
+{
+  "version": 2,
+  "id": "s6-4-path",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "路径积分"
+  },
+  "title": "沿圆周走一圈",
+  "encyclopedia": {
+    "title": "路径参数与路径积分",
+    "formula": "Q.contour f c r = Q.contour g c r",
+    "definition": "把 θ 送入 γ(c,r,θ) = c + r exp(iθ)，得到圆上的一个点。角度增加 2π，指数里的增量才是 2πi。 路径积分只读到路径上的值。接下来，利用全纯性，边界上的值甚至可以确定内部的值。"
+  },
+  "tasks": [
+    {
+      "context": "(c : Complex) (r t : Real)",
+      "inputs": [
+        {
+          "type": "circleMap c r (t + Q.roundTrip) = c + Q.liftReal r * (Complex.exp (Q.liftReal t * Complex.I) * Complex.exp Q.fullTurn)",
+          "term": "by simp [circleMap,Q.roundTrip,Q.fullTurn,Q.liftReal,Q.cpi,add_mul,Complex.exp_add]",
+          "role": "constant",
+          "label": "角度加法",
+          "id": "s0"
+        },
+        {
+          "type": "Complex.exp Q.fullTurn = 1",
+          "term": "q_s6_2_euler_2_0_0",
+          "role": "constant",
+          "label": "整圈的指数",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.exp (Q.liftReal t * Complex.I) * 1 = Complex.exp (Q.liftReal t * Complex.I)",
+          "term": "mul_one _",
+          "role": "constant",
+          "label": "去掉乘法单位元",
+          "id": "s2"
+        },
+        {
+          "type": "circleMap c r t = c + Q.liftReal r * Complex.exp (Q.liftReal t * Complex.I)",
+          "term": "rfl",
+          "role": "constant",
+          "label": "参数化",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "circleMap c r (t + Q.roundTrip) = circleMap c r t"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p2.0": "s1",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p3.0": "s3",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明在任意时刻 t 出发，转一整圈后回到出发点。",
+      "hints": [
+        "先找含有整圈指数的等式。",
+        "将增量化为 1，再用参数化的反向等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.liftReal": "ι($1)",
+          "Q.cpi": "π",
+          "Q.fullTurn": "2πi",
+          "Q.roundTrip": "2π",
+          "circleMap": "γ($1,$2,$3)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "路径参数与路径积分",
+      "intro": "把 θ 送入 γ(c,r,θ) = c + r exp(iθ)，得到圆上的一个点。角度增加 2π，指数里的增量才是 2πi。",
+      "example": "circleMap c r (t + Q.roundTrip) = circleMap c r t",
+      "outro": "闭合只说明终点等于起点。路径积分累加的是沿途的函数值乘以位移，闭合本身不能保证积分为 0。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "γ(t) = c + r exp(it)    0 ≤ t ≤ 2π",
+            "description": "路径参数与路径积分"
+          }
+        ],
+        "links": [],
+        "caption": "r 表示半径，t 控制走到哪一点。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(c : Complex) (r : Real) (f g : Complex → Complex)",
+      "inputs": [
+        {
+          "type": "(0 : Real) ≤ r",
+          "term": "hr",
+          "role": "given",
+          "label": "半径",
+          "id": "s0"
+        },
+        {
+          "type": "Q.BoundaryEq f g c r",
+          "term": "hb",
+          "role": "given",
+          "label": "只在圆周上相等",
+          "id": "s1"
+        },
+        {
+          "type": "(0 : Real) ≤ r → Q.BoundaryEq f g c r → Q.travel f c r = Q.travel g c r",
+          "term": "Q.travelEq f g c r",
+          "role": "constant",
+          "label": "沿圆参数相同",
+          "id": "s2"
+        },
+        {
+          "type": "∀ u : Complex → Complex, Q.contour u c r = Q.totalTravel (Q.travel u c r)",
+          "term": "fun _ => rfl",
+          "role": "constant",
+          "label": "路径积分定义",
+          "id": "s3"
+        },
+        {
+          "term": "f",
+          "type": "Complex → Complex",
+          "role": "constant",
+          "id": "s4"
+        },
+        {
+          "term": "g",
+          "type": "Complex → Complex",
+          "role": "constant",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.contour f c r = Q.contour g c r"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "symm"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p4.0": "s3",
+          "p4.1": "s4",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "p6.0": "s3",
+          "p6.1": "s5",
+          "p5.0": "p6",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "只知道 f 和 g 在圆周上相同，证明两者沿该圆周的积分相同。",
+      "hints": [
+        "路径上访问不到圆盘内部的点。",
+        "将定义分别作用于两个函数，替换被积函数后再合并。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.travel": "沿圆参数($1,$2,$3)",
+          "Q.totalTravel": "∫₀²π $1",
+          "Q.BoundaryEq": "圆周相等($1,$2,$3,$4)",
+          "Q.contour": "∮[$2,$3] $1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "路径参数与路径积分",
+      "intro": "把每个微小位移写作 γ′(t)dt。沿圆参数的函数就是 γ′(t)f(γ(t))。请把两条复路径积分都还原为对实变量 t 的积分。",
+      "example": "Q.contour f c r = Q.contour g c r",
+      "outro": "路径积分只读到路径上的值。接下来，利用全纯性，边界上的值甚至可以确定内部的值。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "∮ f(z) dz = ∫₀²π f(γ(t))γ′(t) dt",
+            "description": "路径参数与路径积分"
+          }
+        ],
+        "links": [],
+        "caption": "路径速度决定每一步的权重。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s6-3-analytic"
+  ],
+  "teaches": []
+}

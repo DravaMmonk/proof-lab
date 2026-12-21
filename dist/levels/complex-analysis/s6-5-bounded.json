@@ -1,0 +1,162 @@
+{
+  "version": 2,
+  "id": "s6-5-bounded",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "解析函数"
+  },
+  "title": "指数能被一个数压住吗",
+  "encyclopedia": {
+    "title": "Liouville 定理",
+    "formula": "Q.BoundedImage Complex.exp → False",
+    "definition": "复指数处处全纯，称为整函数。Liouville 定理说有界整函数必为常数。前面计算过的半圈正好可以用来检验这个结论。 虚轴上的指数值全在单位圆上。给全平面找同一个上界是更强的要求，刚才的反证恰好排除了这个要求。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.Entire Complex.exp",
+          "term": "Complex.differentiable_exp",
+          "role": "constant",
+          "label": "指数是整函数",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Entire Complex.exp → Q.BoundedImage Complex.exp → Complex.exp 0 = Complex.exp (Q.cpi * Complex.I)",
+          "term": "fun h b => Differentiable.apply_eq_apply_of_bounded h b 0 _",
+          "role": "constant",
+          "label": "Liouville 定理",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.exp 0 = 1",
+          "term": "Complex.exp_zero",
+          "role": "constant",
+          "label": "初始值",
+          "id": "s2"
+        },
+        {
+          "type": "Complex.exp (Q.cpi * Complex.I) = Q.minusOne",
+          "term": "q_s6_2_euler_1_0_0",
+          "role": "constant",
+          "label": "半圈的值",
+          "id": "s3"
+        },
+        {
+          "type": "1 = Q.minusOne → False",
+          "term": "by norm_num [Q.minusOne]",
+          "role": "constant",
+          "label": "相反数不同",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.BoundedImage Complex.exp → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p2.0": "s3",
+          "p3.0": "s2",
+          "p5.0": "s1",
+          "p5.1": "s0",
+          "p4.0": "p5",
+          "p4.1": "l0",
+          "p3.1": "p4",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "证明复指数函数在整个复平面上无界。",
+      "hints": [
+        "以全平面有界为假设，用 Liouville 定理比较两点。",
+        "代入 0 与 πi 处的值，得到 1 = −1。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.minusOne": "−1",
+          "Q.cpi": "π",
+          "Q.Entire": "整函数($1)",
+          "Q.BoundedImage": "值域有界($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Liouville 定理",
+      "intro": "复指数处处全纯，称为整函数。Liouville 定理说有界整函数必为常数。前面计算过的半圈正好可以用来检验这个结论。",
+      "example": "Q.BoundedImage Complex.exp → False",
+      "outro": "虚轴上的指数值全在单位圆上。给全平面找同一个上界是更强的要求，刚才的反证恰好排除了这个要求。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "exp(0) = 1    exp(πi) = −1",
+            "description": "Liouville 定理"
+          }
+        ],
+        "links": [],
+        "caption": "如果它有界，这两处的函数值要满足什么？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-5-identity"
+  ],
+  "teaches": []
+}

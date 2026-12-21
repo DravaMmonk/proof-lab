@@ -1,0 +1,206 @@
+{
+  "version": 2,
+  "id": "s6-5-identity",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "解析函数"
+  },
+  "title": "从一小片推到整片",
+  "encyclopedia": {
+    "title": "解析函数恒等定理",
+    "formula": "f z = g z",
+    "definition": "只知道两个函数在一点同值，远远不够。这里有一整片相同的值，但藏在存在命题里。将它交给要求连通性的恒等定理。 若 S 断成两块，两个函数可以在第一块都为 0，在第二块分别为 0 和 1。连通性负责把局部信息传到远处。"
+  },
+  "tasks": [
+    {
+      "context": "(f g : Complex → Complex) (S : Set Complex) (z : Complex)",
+      "inputs": [
+        {
+          "type": "AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S",
+          "term": "ha",
+          "role": "given",
+          "label": "两函数均解析",
+          "id": "s0"
+        },
+        {
+          "type": "IsPreconnected S",
+          "term": "hs",
+          "role": "given",
+          "label": "连通性",
+          "id": "s1"
+        },
+        {
+          "type": "∃ c : Complex, c ∈ S ∧ Q.SameNear f g c",
+          "term": "he",
+          "role": "given",
+          "label": "有一块重合的邻域",
+          "id": "s2"
+        },
+        {
+          "type": "z ∈ S",
+          "term": "hz",
+          "role": "given",
+          "label": "要比较的点",
+          "id": "s3"
+        },
+        {
+          "type": "∀ c : Complex, AnalyticOnNhd Complex f S → AnalyticOnNhd Complex g S → IsPreconnected S → c ∈ S → Q.SameNear f g c → z ∈ S → f z = g z",
+          "term": "fun _ a b h u e v => (a.eqOn_of_preconnected_of_eventuallyEq b h u e) v",
+          "role": "constant",
+          "label": "恒等定理",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "f z = g z"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "app",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "left"
+          },
+          {
+            "id": "p11",
+            "kind": "right"
+          },
+          {
+            "id": "p12",
+            "kind": "left"
+          },
+          {
+            "id": "p13",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p9.0": "s4",
+          "p9.1": "l1",
+          "p8.0": "p9",
+          "p10.0": "s0",
+          "p8.1": "p10",
+          "p7.0": "p8",
+          "p11.0": "s0",
+          "p7.1": "p11",
+          "p6.0": "p7",
+          "p6.1": "s1",
+          "p5.0": "p6",
+          "p12.0": "l2",
+          "p5.1": "p12",
+          "p4.0": "p5",
+          "p13.0": "l2",
+          "p4.1": "p13",
+          "p3.0": "p4",
+          "p3.1": "s3",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 14,
+        "pos": {}
+      },
+      "objective": "两函数在 S 中某点的邻域内相等。把这份局部相等推广到 S 内指定的 z。",
+      "hints": [
+        "重合邻域的中心 c 可以和待比较点 z 不同。",
+        "把 c 及其两份证据留在局部，结束时只交出目标点的等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "AnalyticOnNhd": "解析于($2,$3)",
+          "Q.SameNear": "附近相等($1,$2,$3)",
+          "IsPreconnected": "连通或空($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "解析函数恒等定理",
+      "intro": "只知道两个函数在一点同值，远远不够。这里有一整片相同的值，但藏在存在命题里。将它交给要求连通性的恒等定理。",
+      "example": "f z = g z",
+      "outro": "若 S 断成两块，两个函数可以在第一块都为 0，在第二块分别为 0 和 1。连通性负责把局部信息传到远处。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "f = g 在 c 附近    ⇒    f(z) = g(z)",
+            "description": "解析函数恒等定理"
+          }
+        ],
+        "links": [],
+        "caption": "c 和 z 之间要有同一个连通域。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-5-taylor"
+  ],
+  "teaches": []
+}

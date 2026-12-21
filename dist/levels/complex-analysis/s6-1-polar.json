@@ -1,0 +1,160 @@
+{
+  "version": 2,
+  "id": "s6-1-polar",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "复数"
+  },
+  "title": "长度和角度是否足够",
+  "encyclopedia": {
+    "title": "模、辐角与极坐标",
+    "formula": "u = v",
+    "definition": "极坐标用长度 r 和角度 θ 表示 r(cos θ + i sin θ)。本关给出从极坐标还原任意复数的规则，请把两个数还原到同一个表达式。 长度和角度能确定点。反向需要小心，转过整圈仍是同一点，原点的角度还可以任取。主辐角用约定选取一个值。"
+  },
+  "tasks": [
+    {
+      "context": "(u v : Complex)",
+      "inputs": [
+        {
+          "type": "Q.modulus u = Q.modulus v",
+          "term": "hr",
+          "role": "given",
+          "label": "等长",
+          "id": "s0"
+        },
+        {
+          "type": "Complex.arg u = Complex.arg v",
+          "term": "ha",
+          "role": "given",
+          "label": "同角",
+          "id": "s1"
+        },
+        {
+          "type": "∀ w : Complex, Q.polar (Q.modulus w) (Complex.arg w) = w",
+          "term": "Complex.norm_mul_exp_arg_mul_I",
+          "role": "constant",
+          "label": "极坐标还原",
+          "id": "s2"
+        },
+        {
+          "term": "u",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s3"
+        },
+        {
+          "term": "v",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "u = v"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p2.0": "s0",
+          "p4.0": "s2",
+          "p4.1": "s3",
+          "p3.0": "p4",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p5.0": "s2",
+          "p5.1": "s4",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "已知两个复数的模相同、主辐角相同，证明它们相等。",
+      "hints": [
+        "把还原规则分别作用到两个数上。",
+        "把 u 写成极坐标，再替换其中的长度与角度。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.modulus": "|$1|",
+          "Q.polar": "极坐标($1, $2)",
+          "Complex.arg": "arg($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "模、辐角与极坐标",
+      "intro": "极坐标用长度 r 和角度 θ 表示 r(cos θ + i sin θ)。本关给出从极坐标还原任意复数的规则，请把两个数还原到同一个表达式。",
+      "example": "u = v",
+      "outro": "长度和角度能确定点。反向需要小心，转过整圈仍是同一点，原点的角度还可以任取。主辐角用约定选取一个值。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "r ≥ 0    −π < arg(z) ≤ π",
+            "description": "模、辐角与极坐标"
+          }
+        ],
+        "links": [],
+        "caption": "取主辐角是为了让读出的角度唯一。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-1-norm"
+  ],
+  "teaches": []
+}

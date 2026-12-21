@@ -1,0 +1,163 @@
+{
+  "version": 2,
+  "id": "s6-6-patch",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "奇点与留数"
+  },
+  "title": "在洞里填哪个值",
+  "encyclopedia": {
+    "title": "可去奇点",
+    "formula": "∃ a : Complex, AnalyticAt Complex (Q.patch a) 0",
+    "definition": "记补值(a) 为在原点写入 a 的函数。改动这一个值不影响去心邻域的全纯性，究竟是哪一条条件决定了 a？ 补值只改变一点。连续性把这一点和邻域联系起来，全纯性才得以延伸到洞里。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "0",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "ContinuousAt (Q.patch 0) 0 → False",
+            "term": "Q.patchZero",
+            "detail": "附近的值恒为 1，填入 0 会破坏连续性。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "1",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "ContinuousAt (Q.patch 1) 0",
+            "term": "Q.patchOne",
+            "detail": "此时补值后处处等于 1。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "∀ a : Complex, Q.Punctured (Q.patch a) 0",
+          "term": "Q.puncturedPatch",
+          "role": "constant",
+          "label": "去心全纯",
+          "id": "s2"
+        },
+        {
+          "type": "∀ a : Complex, Q.Punctured (Q.patch a) 0 → ContinuousAt (Q.patch a) 0 → AnalyticAt Complex (Q.patch a) 0",
+          "term": "fun _ h k => Complex.analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt h k",
+          "role": "constant",
+          "label": "可去奇点定理",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ a : Complex, AnalyticAt Complex (Q.patch a) 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "app",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p3.0": "s3",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p4.0": "s2",
+          "p4.1": "s1",
+          "p2.1": "p4",
+          "p1.0": "p2",
+          "p5.0": "s1",
+          "p1.1": "p5",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "函数在 z ≠ 0 时等于 z/z。选一个原点值 a，使补值后的函数在原点解析。",
+      "hints": [
+        "两种填法都能通过去心检查。",
+        "把同一个 a 同时交给两条规则，再接入连续性证明。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "AnalyticAt": "解析($2, $3)",
+          "Q.patch": "补值($1)",
+          "Q.Punctured": "去心全纯($1,$2)",
+          "ContinuousAt": "连续于($1,$2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "可去奇点",
+      "intro": "记补值(a) 为在原点写入 a 的函数。改动这一个值不影响去心邻域的全纯性，究竟是哪一条条件决定了 a？",
+      "example": "∃ a : Complex, AnalyticAt Complex (Q.patch a) 0",
+      "outro": "补值只改变一点。连续性把这一点和邻域联系起来，全纯性才得以延伸到洞里。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "z ≠ 0 时 z/z = 1",
+            "description": "可去奇点"
+          }
+        ],
+        "links": [],
+        "caption": "补值(a) 在原点等于 a，其他点照旧。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-5-fta"
+  ],
+  "teaches": []
+}

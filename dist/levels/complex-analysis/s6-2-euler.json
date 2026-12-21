@@ -1,0 +1,268 @@
+{
+  "version": 2,
+  "id": "s6-2-euler",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "复函数"
+  },
+  "title": "转过半圈和一整圈",
+  "encyclopedia": {
+    "title": "Euler 公式与复指数的周期",
+    "formula": "Complex.exp Q.fullTurn = 1",
+    "definition": "实幂级数那一章把奇、偶次幂分开。这次把 i 乘到变量上，偶次幂带来交替符号，奇次幂还多留下一个 i。 转角相差 2π 时，复指数看不出差别。这会挡住我们在整个复平面上给它找双向逆。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∀ w : Complex, Complex.exp (w * Complex.I) = Complex.cos w + Complex.sin w * Complex.I",
+          "term": "Complex.exp_mul_I",
+          "role": "constant",
+          "label": "Euler 公式",
+          "id": "s0"
+        },
+        {
+          "term": "Q.cpi",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.sin Q.cpi = 0",
+          "term": "Complex.sin_pi",
+          "role": "constant",
+          "label": "半圈的正弦",
+          "id": "s2"
+        },
+        {
+          "type": "Complex.cos Q.cpi = Q.minusOne",
+          "term": "Complex.cos_pi",
+          "role": "constant",
+          "label": "半圈的余弦",
+          "id": "s3"
+        },
+        {
+          "type": "Q.minusOne + 0 * Complex.I = Q.minusOne",
+          "term": "Q.eulerFinish",
+          "role": "constant",
+          "label": "整理零项",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Complex.exp (Q.cpi * Complex.I) = Q.minusOne"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p2.0": "s2",
+          "p3.0": "s0",
+          "p3.1": "s1",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "从 Euler 公式推出 exp(πi) = −1。",
+      "hints": [
+        "角度是 π。公式本身已经包含 i。",
+        "用正弦值消去虚部，再代入余弦值。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.minusOne": "−1",
+          "Q.cpi": "π",
+          "Complex.sin": "sin($1)",
+          "Complex.cos": "cos($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Euler 公式与复指数的周期",
+      "intro": "实幂级数那一章把奇、偶次幂分开。这次把 i 乘到变量上，偶次幂带来交替符号，奇次幂还多留下一个 i。",
+      "example": "Complex.exp (Q.cpi * Complex.I) = Q.minusOne",
+      "outro": "π 对应半圈，乘 exp(πi) 就是乘 −1。Euler 公式把指数的乘法与角度的加法联系起来。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "exp(iθ) = cos θ + i sin θ",
+            "description": "Euler 公式与复指数的周期"
+          }
+        ],
+        "links": [],
+        "caption": "交替的奇偶次幂在此重新合并。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.fullTurn = Q.cpi * Complex.I + Q.cpi * Complex.I",
+          "term": "by unfold Q.fullTurn; ring",
+          "role": "constant",
+          "label": "分成两次半圈",
+          "id": "s0"
+        },
+        {
+          "type": "Complex.exp (Q.cpi * Complex.I + Q.cpi * Complex.I) = Complex.exp (Q.cpi * Complex.I) * Complex.exp (Q.cpi * Complex.I)",
+          "term": "Complex.exp_add _ _",
+          "role": "constant",
+          "label": "指数加法",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.exp (Q.cpi * Complex.I) = Q.minusOne",
+          "term": "q_s6_2_euler_1_0_0",
+          "role": "constant",
+          "label": "前一任务的半圈",
+          "id": "s2"
+        },
+        {
+          "type": "Q.minusOne * Q.minusOne = 1",
+          "term": "by simp [Q.minusOne]",
+          "role": "constant",
+          "label": "两次取反",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Complex.exp Q.fullTurn = 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p2.0": "s0",
+          "p1.0": "p2",
+          "p3.0": "s2",
+          "p3.1": "s1",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "p0.1": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "再转半圈，得到 exp(2πi) = 1。",
+      "hints": [
+        "半圈的结果可以在乘积里用两次。",
+        "整圈等式需要反向，才能收起指数中的和。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.minusOne": "−1",
+          "Q.cpi": "π",
+          "Q.fullTurn": "2πi"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Euler 公式与复指数的周期",
+      "intro": "将刚刚证明的结果当作一个可以复用的项。要使用指数加法公式，先选好如何拆分 2πi。",
+      "example": "Complex.exp Q.fullTurn = 1",
+      "outro": "转角相差 2π 时，复指数看不出差别。这会挡住我们在整个复平面上给它找双向逆。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "exp(a+b) = exp(a) exp(b)",
+            "description": "Euler 公式与复指数的周期"
+          }
+        ],
+        "links": [],
+        "caption": "前一任务的结论能否重复使用？"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s6-1-polar"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,177 @@
+{
+  "version": 2,
+  "id": "s6-6-mode",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "奇点与留数"
+  },
+  "title": "绕一圈还剩哪项",
+  "encyclopedia": {
+    "title": "Laurent 展开与留数",
+    "formula": "∃ n : Int, Q.contour (Q.powerAt w n) c r = Q.fullTurn",
+    "definition": "Laurent 展开允许负整数次幂。n ≠ −1 时，(z−w)ⁿ⁺¹/(n+1) 给出单值原函数。缺失的那一次正好是之前用过的核函数。 积分留下 2πi 倍的 −1 次项系数。这个系数叫留数。即使有更高阶的极点，它们对应的更低次幂也会在整圈中抵消。"
+  },
+  "tasks": [
+    {
+      "context": "(c w : Complex) (r : Real)",
+      "inputs": [
+        {
+          "type": "Q.Inside c w r",
+          "term": "hw",
+          "role": "given",
+          "label": "圆内的点",
+          "id": "s0"
+        },
+        {
+          "term": "Q.minusTwoI",
+          "type": "Int",
+          "role": "constant",
+          "trial": {
+            "type": "Q.minusTwoI ≠ Q.minusOneI",
+            "term": "by decide",
+            "detail": "−2 次幂有单值原函数 −1/(z−w)。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "Q.minusOneI",
+          "type": "Int",
+          "role": "constant",
+          "trial": {
+            "type": "Q.minusOneI = Q.minusOneI",
+            "term": "rfl",
+            "detail": "分母 n+1 变为 0，普通幂次积分规则失效。"
+          },
+          "id": "s2"
+        },
+        {
+          "term": "0",
+          "type": "Int",
+          "role": "constant",
+          "trial": {
+            "type": "(0 : Int) ≠ Q.minusOneI",
+            "term": "by decide",
+            "detail": "常数项沿闭合路径积分为 0。"
+          },
+          "id": "s3"
+        },
+        {
+          "type": "∀ n : Int, n = Q.minusOneI → Q.Inside c w r → Q.contour (Q.powerAt w n) c r = Q.fullTurn",
+          "term": "fun _ e h => e.symm ▸ Q.modeResidue c w r h",
+          "role": "constant",
+          "label": "核的贡献",
+          "id": "s4"
+        },
+        {
+          "type": "∀ n : Int, n ≠ Q.minusOneI → Q.contour (Q.powerAt w n) c r = 0",
+          "term": "Q.modeVanishes c w r",
+          "role": "constant",
+          "label": "其余幂的贡献",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ n : Int, Q.contour (Q.powerAt w n) c r = Q.fullTurn"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "app",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p3.0": "s4",
+          "p3.1": "s2",
+          "p2.0": "p3",
+          "p4.0": "s2",
+          "p2.1": "p4",
+          "p1.0": "p2",
+          "p1.1": "s0",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "在整数次幂中选出一个 n，使 (z−w)ⁿ 沿包围 w 的圆周积分非零。",
+      "hints": [
+        "分母 n+1 何时不能用？",
+        "将例外指数和内点证据一起交给核函数规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.fullTurn": "2πi",
+          "Q.contour": "∮[$2,$3] $1",
+          "Q.Inside": "$2 ∈ B($1,$3)",
+          "Q.minusTwoI": "−2",
+          "Q.minusOneI": "−1",
+          "Q.powerAt": "(z−$1)^$2"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Laurent 展开与留数",
+      "intro": "Laurent 展开允许负整数次幂。n ≠ −1 时，(z−w)ⁿ⁺¹/(n+1) 给出单值原函数。缺失的那一次正好是之前用过的核函数。",
+      "example": "∃ n : Int, Q.contour (Q.powerAt w n) c r = Q.fullTurn",
+      "outro": "积分留下 2πi 倍的 −1 次项系数。这个系数叫留数。即使有更高阶的极点，它们对应的更低次幂也会在整圈中抵消。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "⋯ + a₋₂/(z−w)² + a₋₁/(z−w) + a₀ + ⋯",
+            "description": "Laurent 展开与留数"
+          }
+        ],
+        "links": [],
+        "caption": "指数越负，绕圈积分就一定越大吗？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-6-singular"
+  ],
+  "teaches": []
+}

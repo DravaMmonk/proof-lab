@@ -1,0 +1,175 @@
+{
+  "version": 2,
+  "id": "s6-3-analytic",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "全纯函数"
+  },
+  "title": "把邻域交给展开式",
+  "encyclopedia": {
+    "title": "全纯性与解析性",
+    "formula": "AnalyticAt Complex f c",
+    "definition": "解析意味着能在某个邻域用收敛幂级数表示。现在有一份存在证明，但开集的名字还藏在里面。取出的开集只能在推理过程中使用。 全纯性给了整个邻域，解析性把这份局部信息转化成一条收敛的幂级数。取出的集合只出现在证明项内部。"
+  },
+  "tasks": [
+    {
+      "context": "(f : Complex → Complex) (c : Complex)",
+      "inputs": [
+        {
+          "type": "∃ S : Set Complex, IsOpen S ∧ (c ∈ S ∧ DifferentiableOn Complex f S)",
+          "term": "hs",
+          "role": "given",
+          "label": "一个全纯邻域",
+          "id": "s0"
+        },
+        {
+          "type": "∀ S : Set Complex, IsOpen S → DifferentiableOn Complex f S → c ∈ S → AnalyticAt Complex f c",
+          "term": "fun s => Q.openAnalytic s f c",
+          "role": "constant",
+          "label": "开集上的全纯函数可展开",
+          "id": "s1"
+        },
+        {
+          "type": "DifferentiableAt Complex f c",
+          "term": "hc",
+          "role": "given",
+          "label": "单点信息",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "AnalyticAt Complex f c"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "app",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "left"
+          },
+          {
+            "id": "p8",
+            "kind": "right"
+          },
+          {
+            "id": "p9",
+            "kind": "right"
+          },
+          {
+            "id": "p10",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p6.0": "s1",
+          "p6.1": "l1",
+          "p5.0": "p6",
+          "p7.0": "l2",
+          "p5.1": "p7",
+          "p4.0": "p5",
+          "p9.0": "l2",
+          "p8.0": "p9",
+          "p4.1": "p8",
+          "p3.0": "p4",
+          "p10.0": "p9",
+          "p3.1": "p10",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 11,
+        "pos": {}
+      },
+      "objective": "已知 f 在某个包含 c 的开集上全纯，请证明 f 在 c 处解析。",
+      "hints": [
+        "单点信息在上一关已经显示了局限。",
+        "取出的开集必须同时出现在三份证据中。结论里无需保留它的名字。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "DifferentiableAt": "$1可微($2, $3)",
+          "DifferentiableOn": "$1可微于($2, $3)",
+          "AnalyticAt": "解析($2, $3)",
+          "IsOpen": "开集($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "全纯性与解析性",
+      "intro": "解析意味着能在某个邻域用收敛幂级数表示。现在有一份存在证明，但开集的名字还藏在里面。取出的开集只能在推理过程中使用。",
+      "example": "AnalyticAt Complex f c",
+      "outro": "全纯性给了整个邻域，解析性把这份局部信息转化成一条收敛的幂级数。取出的集合只出现在证明项内部。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "存在 S    c ∈ S    f 在 S 上全纯",
+            "description": "全纯性与解析性"
+          }
+        ],
+        "links": [],
+        "caption": "想得到以 c 为中心的展开，必须找到一个邻域。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-3-isolated"
+  ],
+  "teaches": []
+}

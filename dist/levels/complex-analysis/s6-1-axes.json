@@ -1,0 +1,264 @@
+{
+  "version": 2,
+  "id": "s6-1-axes",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "复数"
+  },
+  "title": "谁在实轴上方",
+  "encyclopedia": {
+    "title": "复数的构造与坐标",
+    "formula": "z = Complex.I",
+    "definition": "实数中没有平方为 −1 的数。把有序实数对 (a,b) 写成 a + bi，乘法按 i² = −1 展开。现在两个候选项的平方都符合要求，要靠什么分出它们？ 复数相等可以拆成两个实数等式。一个复等式的证明项，正是由两份坐标证据构成的。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "Q.minusI",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "Q.minusI * Q.minusI = Q.minusOne ∧ (0 < Complex.im Q.minusI → False)",
+            "term": "Q.negIRoot",
+            "detail": "平方等于 −1，虚部却是 −1。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "Complex.I",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "Complex.I * Complex.I = Q.minusOne ∧ 0 < Complex.im Complex.I",
+            "term": "Q.iRoot",
+            "detail": "平方为 −1，虚部为 1。"
+          },
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ w : Complex, w * w = Q.minusOne ∧ 0 < Complex.im w"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s1",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "交出一个平方为 −1 且虚部为正的复数。",
+      "hints": [
+        "比较两条检验结果中合取的后一半。",
+        "给出见证时，具体的数和性质里的数必须一致。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.minusOne": "−1",
+          "Q.minusI": "−i",
+          "Complex.im": "Im($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "复数的构造与坐标",
+      "intro": "实数中没有平方为 −1 的数。把有序实数对 (a,b) 写成 a + bi，乘法按 i² = −1 展开。现在两个候选项的平方都符合要求，要靠什么分出它们？",
+      "example": "∃ w : Complex, w * w = Q.minusOne ∧ 0 < Complex.im w",
+      "outro": "只问平方时有两种选择。多加一个正性条件，原来的一个见证就失效了。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "i = (0,1)    −i = (0,−1)",
+            "description": "复数的构造与坐标"
+          }
+        ],
+        "links": [],
+        "caption": "平方会丢失哪个信息？"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(z : Complex)",
+      "inputs": [
+        {
+          "type": "Complex.re z = 0 ∧ Complex.im z = 1",
+          "term": "h",
+          "role": "given",
+          "label": "给定的坐标",
+          "id": "s0"
+        },
+        {
+          "type": "Complex.re Complex.I = 0",
+          "term": "Complex.I_re",
+          "role": "constant",
+          "label": "虚数单位的横坐标",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.im Complex.I = 1",
+          "term": "Complex.I_im",
+          "role": "constant",
+          "label": "虚数单位的纵坐标",
+          "id": "s2"
+        },
+        {
+          "type": "Complex.re z = Complex.re Complex.I → Complex.im z = Complex.im Complex.I → z = Complex.I",
+          "term": "Complex.ext",
+          "role": "constant",
+          "label": "坐标逐一相同",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "z = Complex.I"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "trans",
+          "left",
+          "symm",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "left"
+          },
+          {
+            "id": "p4",
+            "kind": "symm"
+          },
+          {
+            "id": "p5",
+            "kind": "trans"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          },
+          {
+            "id": "p7",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p3.0": "s0",
+          "p2.0": "p3",
+          "p4.0": "s1",
+          "p2.1": "p4",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p6.0": "s0",
+          "p5.0": "p6",
+          "p7.0": "s2",
+          "p5.1": "p7",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "不使用平方，只凭坐标证明 z = i。",
+      "hints": [
+        "先让两个实部相等，再让两个虚部相等。",
+        "把 i 的两个坐标等式反向，接到 z 的对应坐标后面。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Complex.im": "Im($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "复数的构造与坐标",
+      "intro": "同一个平方未必确定同一个数。现在给你两个坐标值，它们能把复数唯一确定下来吗？",
+      "example": "z = Complex.I",
+      "outro": "复数相等可以拆成两个实数等式。一个复等式的证明项，正是由两份坐标证据构成的。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "z = (a,b)    i = (0,1)",
+            "description": "复数的构造与坐标"
+          }
+        ],
+        "links": [],
+        "caption": "相同的虚部只确定一条水平线。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s4-8-splitting",
+    "s5-8-parity"
+  ],
+  "teaches": []
+}

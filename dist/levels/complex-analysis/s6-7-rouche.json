@@ -1,0 +1,432 @@
+{
+  "version": 2,
+  "id": "s6-7-rouche",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "解析延拓"
+  },
+  "title": "扰动会把根推出去吗",
+  "encyclopedia": {
+    "title": "Rouché 定理",
+    "formula": "∃ a : Complex, a ≠ 0 ∧ (Q.SmallChange Q.cube (Q.shifted a) 0 1 ∧ Q.indexSum (Q.shifted a) 0 1 = 3)",
+    "definition": "记 J(f) 为对数导数的圆周积分，N(f) 为按重数计算的零点数。小扰动让 g/f 留在以 1 为中心的开单位圆盘，选择单值对数就能证明两个 J 相等。还要让两个函数都满足辐角原理的边界条件。 一个三重零点可以分成不同的零点。整个证明只比较圆周上的大小，没有去求出这三个根。"
+  },
+  "tasks": [
+    {
+      "context": "(c : Complex) (r : Real) (f g : Complex → Complex)",
+      "inputs": [
+        {
+          "type": "(0 : Real) < r",
+          "term": "hr",
+          "role": "given",
+          "label": "半径为正",
+          "id": "s0"
+        },
+        {
+          "type": "Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r",
+          "term": "ha",
+          "role": "given",
+          "label": "两条解析函数",
+          "id": "s1"
+        },
+        {
+          "type": "Q.SmallChange f g c r",
+          "term": "hs",
+          "role": "given",
+          "label": "边界上的严格估计",
+          "id": "s2"
+        },
+        {
+          "type": "Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r → Q.SmallChange f g c r → Q.RegularRim f c r ∧ Q.RegularRim g c r",
+          "term": "fun h => Q.changeRim f g c r h.1 h.2",
+          "role": "constant",
+          "label": "同时排除边界零点",
+          "id": "s3"
+        },
+        {
+          "type": "(0 : Real) < r → Q.RegularRim f c r ∧ Q.RegularRim g c r → Q.SmallChange f g c r → Q.indexIntegral f c r = Q.indexIntegral g c r",
+          "term": "fun p h => Q.changeIntegral f g c r p h.1 h.2",
+          "role": "constant",
+          "label": "对数导数之差有单值原函数",
+          "id": "s4"
+        },
+        {
+          "type": "∀ u : Complex → Complex, (0 : Real) < r → Q.AnalyticDisk u c r → Q.RegularRim u c r → Q.indexIntegral u c r = Q.weight (Q.indexSum u c r)",
+          "term": "fun u p a => Q.argumentPrinciple u c r p (AnalyticOnNhd.meromorphicOn a)",
+          "role": "constant",
+          "label": "辐角原理",
+          "id": "s5"
+        },
+        {
+          "type": "Q.weight (Q.indexSum f c r) = Q.weight (Q.indexSum g c r) → Q.indexSum f c r = Q.indexSum g c r",
+          "term": "Q.weightInjective _ _",
+          "role": "constant",
+          "label": "读出两个计数",
+          "id": "s6"
+        },
+        {
+          "term": "f",
+          "type": "Complex → Complex",
+          "role": "constant",
+          "id": "s7"
+        },
+        {
+          "term": "g",
+          "type": "Complex → Complex",
+          "role": "constant",
+          "id": "s8"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.indexSum f c r = Q.indexSum g c r"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "subst",
+          "right",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          },
+          {
+            "id": "p7",
+            "kind": "right"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "subst"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          },
+          {
+            "id": "p14",
+            "kind": "app"
+          },
+          {
+            "id": "p15",
+            "kind": "left"
+          },
+          {
+            "id": "p16",
+            "kind": "left"
+          },
+          {
+            "id": "p17",
+            "kind": "app"
+          },
+          {
+            "id": "p18",
+            "kind": "app"
+          },
+          {
+            "id": "p19",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s6",
+          "p5.0": "s5",
+          "p5.1": "s8",
+          "p4.0": "p5",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p6.0": "s1",
+          "p3.1": "p6",
+          "p2.0": "p3",
+          "p9.0": "s3",
+          "p9.1": "s1",
+          "p8.0": "p9",
+          "p8.1": "s2",
+          "p7.0": "p8",
+          "p2.1": "p7",
+          "p1.0": "p2",
+          "p14.0": "s5",
+          "p14.1": "s7",
+          "p13.0": "p14",
+          "p13.1": "s0",
+          "p12.0": "p13",
+          "p15.0": "s1",
+          "p12.1": "p15",
+          "p11.0": "p12",
+          "p16.0": "p8",
+          "p11.1": "p16",
+          "p10.0": "p11",
+          "p19.0": "s4",
+          "p19.1": "s0",
+          "p18.0": "p19",
+          "p18.1": "p8",
+          "p17.0": "p18",
+          "p17.1": "s2",
+          "p10.1": "p17",
+          "p1.1": "p10",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 20,
+        "pos": {}
+      },
+      "objective": "f 和 g 在闭盘上解析，圆周上满足 |g−f| < |f|。证明它们在圆内按重数计有同样多的零点。",
+      "hints": [
+        "先得到两份边界证据。它们除了用来比较积分，还要交给辐角原理。",
+        "分别代入 f 和 g，把相等的积分换成 2πi 乘以计数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.RegularRim": "边界解析且非零($1,$2,$3)",
+          "Q.AnalyticDisk": "盘上解析($1,$2,$3)",
+          "Q.SmallChange": "边界小扰动($1,$2,$3,$4)",
+          "Q.indexIntegral": "J($1,$2,$3)",
+          "Q.indexSum": "N($1,$2,$3)",
+          "Q.weight": "2πi·$1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Rouché 定理",
+      "intro": "记 J(f) 为对数导数的圆周积分，N(f) 为按重数计算的零点数。小扰动让 g/f 留在以 1 为中心的开单位圆盘，选择单值对数就能证明两个 J 相等。还要让两个函数都满足辐角原理的边界条件。",
+      "example": "Q.indexSum f c r = Q.indexSum g c r",
+      "outro": "小扰动保证的是零点总数不变，零点的位置和各自的重数可以改变。接下来检验严格不等式能否放宽。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "|g/f − 1| < 1    J(g) − J(f) = ∮ (log(g/f))′",
+            "description": "Rouché 定理"
+          }
+        ],
+        "links": [],
+        "caption": "边界上可以给比值选出单值的对数。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "1",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "Q.SmallChange Q.cube (Q.shifted 1) 0 1 → False",
+            "term": "Q.shiftFails",
+            "detail": "在 z = −1 处，z³ + 1 正好为零。非严格估计无法排除边界上的零点。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "Q.halfC",
+          "type": "Complex",
+          "role": "constant",
+          "trial": {
+            "type": "Q.halfC ≠ 0 ∧ Q.SmallChange Q.cube (Q.shifted Q.halfC) 0 1",
+            "term": "⟨by norm_num [Q.halfC], Q.shiftSmall⟩",
+            "detail": "扰动的模为 ½，严格小于圆周上的 1。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "∀ a : Complex, Q.SmallChange Q.cube (Q.shifted a) 0 1 → Q.indexSum Q.cube 0 1 = Q.indexSum (Q.shifted a) 0 1",
+          "term": "fun a => q_s6_7_rouche_1_0_0 0 1 Q.cube (Q.shifted a) (by norm_num) ⟨Q.cubeAnalytic,Q.shiftAnalytic _⟩",
+          "role": "constant",
+          "label": "上一任务的 Rouché 定理",
+          "id": "s2"
+        },
+        {
+          "type": "Q.indexSum Q.cube 0 1 = 3",
+          "term": "q_s6_7_argument_1_0_0",
+          "role": "constant",
+          "label": "原有重数",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ a : Complex, a ≠ 0 ∧ (Q.SmallChange Q.cube (Q.shifted a) 0 1 ∧ Q.indexSum (Q.shifted a) 0 1 = 3)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "left",
+          "probe",
+          "right",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "left"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          },
+          {
+            "id": "p4",
+            "kind": "pair"
+          },
+          {
+            "id": "p5",
+            "kind": "right"
+          },
+          {
+            "id": "p6",
+            "kind": "subst"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p3.0": "s1",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p5.0": "p3",
+          "p4.0": "p5",
+          "p8.0": "s2",
+          "p8.1": "s1",
+          "p7.0": "p8",
+          "p7.1": "p5",
+          "p6.0": "p7",
+          "p6.1": "s3",
+          "p4.1": "p6",
+          "p1.1": "p4",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "选出一个非零常数 a，使 G(a) = z³ + a 满足小扰动条件，证明它在单位圆内按重数计仍有三个零点。",
+      "hints": [
+        "a = 1 时，严格不等式刚好失效。",
+        "把通过检验的估计分成两路，一路保留，一路用来把原有计数换成新计数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.SmallChange": "边界小扰动($1,$2,$3,$4)",
+          "Q.indexSum": "N($1,$2,$3)",
+          "Q.cube": "F",
+          "Q.shifted": "G($1)",
+          "Q.halfC": "½"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Rouché 定理",
+      "intro": "单位圆上 |z³| = 1。无需解三次方程，先检验常数扰动会不会把某个零点推到边界上，再调用上一任务构造的证明。",
+      "example": "∃ a : Complex, a ≠ 0 ∧ (Q.SmallChange Q.cube (Q.shifted a) 0 1 ∧ Q.indexSum (Q.shifted a) 0 1 = 3)",
+      "outro": "一个三重零点可以分成不同的零点。整个证明只比较圆周上的大小，没有去求出这三个根。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "G(a)(z) = z³ + a    |z| = 1",
+            "description": "Rouché 定理"
+          }
+        ],
+        "links": [],
+        "caption": "哪一个 a 把零点放在了圆周上？"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s6-7-argument"
+  ],
+  "teaches": []
+}

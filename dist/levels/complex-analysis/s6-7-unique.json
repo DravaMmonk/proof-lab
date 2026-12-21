@@ -1,0 +1,201 @@
+{
+  "version": 2,
+  "id": "s6-7-unique",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "解析延拓"
+  },
+  "title": "一串重合点够不够",
+  "encyclopedia": {
+    "title": "零点孤立与解析延拓的唯一性",
+    "formula": "f z = g z",
+    "definition": "若解析函数的零点在域内聚集，它在聚点附近只能恒为零。把这件事用到 f−g，得到一小块重合区域，再调用前章的恒等定理。 聚点必须在能展开的地方。只在域外的边界上聚集，不能这样推出恒等。这就是以后沿重叠区域延拓时唯一性的来源。"
+  },
+  "tasks": [
+    {
+      "context": "(f g : Complex → Complex) (S : Set Complex) (c z : Complex)",
+      "inputs": [
+        {
+          "type": "AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S",
+          "term": "ha",
+          "role": "given",
+          "label": "两条候选延拓",
+          "id": "s0"
+        },
+        {
+          "type": "IsPreconnected S",
+          "term": "hs",
+          "role": "given",
+          "label": "连通的定义域",
+          "id": "s1"
+        },
+        {
+          "type": "c ∈ S",
+          "term": "hc",
+          "role": "given",
+          "label": "聚点在域内",
+          "id": "s2"
+        },
+        {
+          "type": "Q.Accumulate f g c",
+          "term": "hp",
+          "role": "given",
+          "label": "重合点聚于 c",
+          "id": "s3"
+        },
+        {
+          "type": "z ∈ S",
+          "term": "hz",
+          "role": "given",
+          "label": "要比较的点",
+          "id": "s4"
+        },
+        {
+          "type": "AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S → c ∈ S → Q.Accumulate f g c → Q.SameNear f g c",
+          "term": "fun h u => Q.agreeNear f g c (h.1 c u) (h.2 c u)",
+          "role": "constant",
+          "label": "局部零点定理",
+          "id": "s5"
+        },
+        {
+          "type": "AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S → IsPreconnected S → (∃ b : Complex, b ∈ S ∧ Q.SameNear f g b) → z ∈ S → f z = g z",
+          "term": "q_s6_5_identity_1_0_0 f g S z",
+          "role": "constant",
+          "label": "前章恒等定理",
+          "id": "s6"
+        },
+        {
+          "term": "c",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s7"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "f z = g z"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "witness",
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "witness"
+          },
+          {
+            "id": "p5",
+            "kind": "pair"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s6",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p4.0": "s7",
+          "p5.0": "s2",
+          "p8.0": "s5",
+          "p8.1": "s0",
+          "p7.0": "p8",
+          "p7.1": "s2",
+          "p6.0": "p7",
+          "p6.1": "s3",
+          "p5.1": "p6",
+          "p4.1": "p5",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "两条解析延拓在 S 内有一串重合点聚向 c。证明它们在给定的 z 处也相等。",
+      "hints": [
+        "先用聚点得到邻域。",
+        "恒等定理要的是“存在一块邻域”，用 c 作见证。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "AnalyticOnNhd": "解析于($2,$3)",
+          "Q.SameNear": "附近相等($1,$2,$3)",
+          "IsPreconnected": "连通或空($1)",
+          "Q.Accumulate": "重合点聚于($1,$2,$3)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "零点孤立与解析延拓的唯一性",
+      "intro": "若解析函数的零点在域内聚集，它在聚点附近只能恒为零。把这件事用到 f−g，得到一小块重合区域，再调用前章的恒等定理。",
+      "example": "f z = g z",
+      "outro": "聚点必须在能展开的地方。只在域外的边界上聚集，不能这样推出恒等。这就是以后沿重叠区域延拓时唯一性的来源。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "f−g 的零点聚于 c    ⇒    f = g 在 c 附近",
+            "description": "零点孤立与解析延拓的唯一性"
+          }
+        ],
+        "links": [],
+        "caption": "重合点可以有间隔，但要在域内聚集。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-6-residues"
+  ],
+  "teaches": []
+}

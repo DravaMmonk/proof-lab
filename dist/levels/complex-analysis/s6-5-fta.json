@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "id": "s6-5-fta",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "解析函数"
+  },
+  "title": "代数基本定理",
+  "encyclopedia": {
+    "title": "无根假设、倒数与整函数",
+    "formula": "∃ z : Complex, Polynomial.IsRoot p z",
+    "definition": "两个条件各有一个用途。次数为正决定无穷远处的行为，没有根才允许倒数在整个复平面上全纯。把它们合起来，用 Liouville 定理的极限形式确定常数。 无根假设已被消去，最后只剩次数为正。这条经典存在证明不提供求根算法，它说明每个非常数复多项式都有根。"
+  },
+  "tasks": [
+    {
+      "context": "(p : Polynomial Complex)",
+      "inputs": [
+        {
+          "type": "Q.Nonconstant p",
+          "term": "hd",
+          "role": "given",
+          "label": "次数为正",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Rootless p",
+          "term": "hn",
+          "role": "given",
+          "label": "暂设无根",
+          "id": "s1"
+        },
+        {
+          "type": "Q.Rootless p → Q.Entire (Q.reciprocalPoly p)",
+          "term": "Q.invEntire p",
+          "role": "constant",
+          "label": "倒数无奇点",
+          "id": "s2"
+        },
+        {
+          "type": "Q.Nonconstant p → Q.VanishesFar (Q.reciprocalPoly p)",
+          "term": "Q.invFar p",
+          "role": "constant",
+          "label": "无穷远的极限",
+          "id": "s3"
+        },
+        {
+          "type": "Q.Entire (Q.reciprocalPoly p) → Q.VanishesFar (Q.reciprocalPoly p) → Q.reciprocalPoly p 0 = 0",
+          "term": "fun h v => Differentiable.apply_eq_of_tendsto_cocompact h 0 v",
+          "role": "constant",
+          "label": "整函数趋零则恒零",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.reciprocalPoly p 0 = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p2.0": "s2",
+          "p2.1": "s1",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p3.0": "s3",
+          "p3.1": "s0",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "假设多项式 p 次数为正且没有复根，推出 1/p 在原点等于 0。",
+      "hints": [
+        "无根保证不除以零。次数为正保证分母在远处越来越大。",
+        "两条分支最后汇入整函数的极限规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.Entire": "整函数($1)",
+          "Q.VanishesFar": "无穷远趋零($1)",
+          "Q.Nonconstant": "次数为正($1)",
+          "Q.reciprocalPoly": "(1/$1)",
+          "Q.Rootless": "处处非零($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "倒数的两份证据",
+      "intro": "两个条件各有一个用途。次数为正决定无穷远处的行为，没有根才允许倒数在整个复平面上全纯。把它们合起来，用 Liouville 定理的极限形式确定常数。",
+      "example": "Q.reciprocalPoly p 0 = 0",
+      "outro": "刚刚得到的结论依赖“无根”。倒数在原点真的能为零吗？下一步把这个条件移到假设里。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "g(z) = 1/p(z)    |z| → ∞ 时 g(z) → 0",
+            "description": "倒数的两份证据"
+          }
+        ],
+        "links": [],
+        "caption": "无根和次数为正分别保证什么？"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(p : Polynomial Complex)",
+      "inputs": [
+        {
+          "type": "Q.Nonconstant p",
+          "term": "hd",
+          "role": "given",
+          "label": "次数为正",
+          "id": "s0"
+        },
+        {
+          "type": "((∃ z : Complex, Polynomial.IsRoot p z) → False) → Q.Rootless p",
+          "term": "Q.noRoots p",
+          "role": "constant",
+          "label": "否定存在就处处非零",
+          "id": "s1"
+        },
+        {
+          "type": "Q.Nonconstant p → Q.Rootless p → Q.reciprocalPoly p 0 = 0",
+          "term": "q_s6_5_fta_1_0_0 p",
+          "role": "constant",
+          "label": "上一任务的倒数结论",
+          "id": "s2"
+        },
+        {
+          "type": "Q.Rootless p → Q.reciprocalPoly p 0 = 0 → False",
+          "term": "Q.invAtZero p",
+          "role": "constant",
+          "label": "非零数的倒数非零",
+          "id": "s3"
+        },
+        {
+          "type": "(((∃ z : Complex, Polynomial.IsRoot p z) → False) → False) → ∃ z : Complex, Polynomial.IsRoot p z",
+          "term": "Classical.byContradiction",
+          "role": "constant",
+          "label": "经典反证法",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ z : Complex, Polynomial.IsRoot p z"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s4",
+          "p3.0": "s3",
+          "p4.0": "s1",
+          "p4.1": "l1",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p6.0": "s2",
+          "p6.1": "s0",
+          "p5.0": "p6",
+          "p5.1": "p4",
+          "p2.1": "p5",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "现在只给出次数为正，证明 p 至少有一个复根。",
+      "hints": [
+        "从反证法需要的输入开始构造，假设不存在根。",
+        "从假设提取的无根证据可以重复使用，一路推出倒数为零，另一路排除它。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.Nonconstant": "次数为正($1)",
+          "Q.reciprocalPoly": "(1/$1)",
+          "Q.Rootless": "处处非零($1)",
+          "Polynomial.IsRoot": "根($1,$2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "无根假设、倒数与整函数",
+      "intro": "上一任务的证明项要接收两份前提。这次少了无根条件。尝试否定存在性，看看能否从这条临时假设中补出缺失的输入。",
+      "example": "∃ z : Complex, Polynomial.IsRoot p z",
+      "outro": "无根假设已被消去，最后只剩次数为正。这条经典存在证明不提供求根算法，它说明每个非常数复多项式都有根。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "无根 ⇒ g(0) = 0    无根 ⇒ g(0) ≠ 0",
+            "description": "无根假设、倒数与整函数"
+          }
+        ],
+        "links": [],
+        "caption": "最终结论还允许依赖无根假设吗？"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s6-5-bounded"
+  ],
+  "teaches": []
+}

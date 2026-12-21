@@ -1,0 +1,334 @@
+{
+  "version": 2,
+  "id": "s6-6-residues",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "奇点与留数"
+  },
+  "title": "留数定理",
+  "encyclopedia": {
+    "title": "圆盘内有限主部的留数定理",
+    "formula": "Q.contour Q.canceling 0 2 = 0",
+    "definition": "P(E) 把各个内点处有限多个负幂项相加，叫主部之和。把全纯部分与这些项分开，决定哪一部分能用 Cauchy 积分定理消去。 一份积分为零的证据不能充当圆内全纯的证据。两个留数一正一负，积分恰好看不到它们各自的存在。"
+  },
+  "tasks": [
+    {
+      "context": "(E : Q.Expansion) (c : Complex) (r : Real) (g : Complex → Complex)",
+      "inputs": [
+        {
+          "type": "(0 : Real) ≤ r",
+          "term": "hr",
+          "role": "given",
+          "label": "半径非负",
+          "id": "s0"
+        },
+        {
+          "type": "Q.OnDisk g c r",
+          "term": "hg",
+          "role": "given",
+          "label": "正则部分",
+          "id": "s1"
+        },
+        {
+          "type": "Q.AllInside E c r",
+          "term": "hi",
+          "role": "given",
+          "label": "所有展开中心在盘内",
+          "id": "s2"
+        },
+        {
+          "type": "(0 : Real) ≤ r → Q.OnDisk g c r → Q.AllInside E c r → Q.contour (g + Q.principalPart E) c r = Q.contour g c r + Q.contour (Q.principalPart E) c r",
+          "term": "Q.splitContour E c r g",
+          "role": "constant",
+          "label": "沿圆积分可加",
+          "id": "s3"
+        },
+        {
+          "type": "(0 : Real) ≤ r → Q.OnDisk g c r → Q.contour g c r = 0",
+          "term": "Q.circleZero c r g",
+          "role": "constant",
+          "label": "Cauchy 积分定理",
+          "id": "s4"
+        },
+        {
+          "type": "Q.AllInside E c r → Q.contour (Q.principalPart E) c r = Q.fullTurn * Q.residueSum E",
+          "term": "Q.principalIntegral E c r",
+          "role": "constant",
+          "label": "逐个幂次积分",
+          "id": "s5"
+        },
+        {
+          "type": "0 + Q.contour (Q.principalPart E) c r = Q.contour (Q.principalPart E) c r",
+          "term": "zero_add _",
+          "role": "constant",
+          "label": "去掉零项",
+          "id": "s6"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.contour (g + Q.principalPart E) c r = Q.fullTurn * Q.residueSum E"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p4.0": "s4",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p7.0": "s3",
+          "p7.1": "s0",
+          "p6.0": "p7",
+          "p6.1": "s1",
+          "p5.0": "p6",
+          "p5.1": "s2",
+          "p2.1": "p5",
+          "p1.0": "p2",
+          "p1.1": "s6",
+          "p0.0": "p1",
+          "p8.0": "s5",
+          "p8.1": "s2",
+          "p0.1": "p8",
+          "t0.0": "p0"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "给定闭盘上复可微的 g 和一份有限展开 E。证明 g + P(E) 的圆周积分为 2πi 乘以留数和。",
+      "hints": [
+        "正则部分的等式只作用于 g。",
+        "分拆后用 0 替换第一项，再接上所有 −1 次项的贡献。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.fullTurn": "2πi",
+          "Q.contour": "∮[$2,$3] $1",
+          "Q.OnDisk": "闭盘可微($1,$2,$3)",
+          "Q.Expansion": "有限展开",
+          "Q.principalPart": "P($1)",
+          "Q.AllInside": "各中心在盘内($1,$2,$3)",
+          "Q.residueSum": "留数和($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "圆盘内有限主部的留数定理",
+      "intro": "P(E) 把各个内点处有限多个负幂项相加，叫主部之和。把全纯部分与这些项分开，决定哪一部分能用 Cauchy 积分定理消去。",
+      "example": "Q.contour (g + Q.principalPart E) c r = Q.fullTurn * Q.residueSum E",
+      "outro": "这里证明了已拆成正则部分与有限主部之和时的圆盘版本。每个中心只贡献自己的留数，最后再把它们相加。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "∮ (g + P) dz = ∮ g dz + ∮ P dz",
+            "description": "圆盘内有限主部的留数定理"
+          }
+        ],
+        "links": [],
+        "caption": "留数和按中心收集所有 −1 次项系数。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.AllInside Q.twoPoles 0 2",
+          "term": "Q.bothInside",
+          "role": "constant",
+          "label": "两个中心 ±1 都在内部",
+          "id": "s0"
+        },
+        {
+          "type": "Q.canceling = Q.principalPart Q.twoPoles",
+          "term": "Q.cancelExpansion",
+          "role": "constant",
+          "label": "部分分式",
+          "id": "s1"
+        },
+        {
+          "type": "Q.AllInside Q.twoPoles 0 2 → Q.contour (Q.principalPart Q.twoPoles) 0 2 = Q.fullTurn * Q.residueSum Q.twoPoles",
+          "term": "Q.principalIntegral Q.twoPoles 0 2",
+          "role": "constant",
+          "label": "主部的积分",
+          "id": "s2"
+        },
+        {
+          "type": "Q.residueSum Q.twoPoles = 0",
+          "term": "Q.cancelResidues",
+          "role": "constant",
+          "label": "两个留数相消",
+          "id": "s3"
+        },
+        {
+          "type": "Q.fullTurn * 0 = 0",
+          "term": "mul_zero _",
+          "role": "constant",
+          "label": "乘零",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.contour Q.canceling 0 2 = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s1",
+          "p1.0": "p2",
+          "p3.0": "s3",
+          "p4.0": "s2",
+          "p4.1": "s0",
+          "p3.1": "p4",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "F(z) = 1/(z−1) − 1/(z+1)。证明它沿半径为 2 的圆周积分为 0。",
+      "hints": [
+        "先算主部积分，再代入 1 + (−1) = 0。",
+        "把展开式换回 F。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.fullTurn": "2πi",
+          "Q.contour": "∮[$2,$3] $1",
+          "Q.principalPart": "P($1)",
+          "Q.AllInside": "各中心在盘内($1,$2,$3)",
+          "Q.residueSum": "留数和($1)",
+          "Q.twoPoles": "E",
+          "Q.canceling": "F"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "圆盘内有限主部的留数定理",
+      "intro": "圆内有两个真正的极点。上面算出的公式能否反过来用，看到积分为 0 就断定里面没有极点？",
+      "example": "Q.contour Q.canceling 0 2 = 0",
+      "outro": "一份积分为零的证据不能充当圆内全纯的证据。两个留数一正一负，积分恰好看不到它们各自的存在。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "E = {(1,−1,1), (−1,−1,−1)}",
+            "description": "圆盘内有限主部的留数定理"
+          }
+        ],
+        "links": [],
+        "caption": "三个位置依次是中心、指数和系数。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s6-6-mode"
+  ],
+  "teaches": []
+}

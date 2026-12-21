@@ -511,6 +511,475 @@ noncomputable def neg (x : Real) := -x
 end Q
 
 namespace Q
+open Complex
+open scoped ComplexConjugate
+
+noncomputable def minusOne : ℂ := -1
+noncomputable def minusI : ℂ := -I
+noncomputable def conjugate (z : ℂ) := conj z
+noncomputable def liftReal (x : ℝ) : ℂ := x
+noncomputable def modulus (z : ℂ) := ‖z‖
+noncomputable def polar (r a : ℝ) : ℂ := r * exp (a * I)
+noncomputable def cpi := (Real.pi : ℂ)
+noncomputable def fullTurn : ℂ := 2 * cpi * I
+noncomputable def lowerCut : ℂ := -(cpi * I)
+noncomputable def lowerPi := -Real.pi
+def Principal (z : ℂ) := lowerPi < z.im ∧ z.im ≤ Real.pi
+
+theorem negIRoot : minusI * minusI = minusOne ∧ (0 < minusI.im → False) := by
+  simp [minusI,minusOne]
+theorem iRoot : I * I = minusOne ∧ 0 < I.im := by simp [minusOne]
+theorem eulerFinish : minusOne + 0 * I = minusOne := by simp
+
+theorem turnNonzero : fullTurn = 0 → False := by
+  unfold fullTurn cpi
+  exact mul_ne_zero (mul_ne_zero (by norm_num) (ofReal_ne_zero.mpr Real.pi_ne_zero)) I_ne_zero
+
+theorem upperPrincipal : Principal (cpi * I) := by
+  simp [Principal,cpi,lowerPi,Real.pi_pos]
+theorem lowerExcluded : Principal lowerCut → False := by
+  simp [Principal,lowerCut,cpi,lowerPi]
+theorem logExpInStrip (z : ℂ) (h : Principal z) : log (exp z) = z := log_exp h.1 h.2
+
+noncomputable def along (f : ℂ → ℂ) (z u : ℂ) := fderiv ℝ f z u
+def CR (f : ℂ → ℂ) (z : ℂ) := along f z I = I * along f z 1
+theorem cauchyRiemann (f : ℂ → ℂ) (z : ℂ) :
+    DifferentiableAt ℂ f z ↔ DifferentiableAt ℝ f z ∧ CR f z :=
+  differentiableAt_complex_iff_differentiableAt_real
+theorem conjDerivative (z u : ℂ) : along conjugate z u = conjugate u := by
+  exact DFunLike.congr_fun (conjCLE.hasFDerivAt (x := z)).fderiv u
+theorem conjObstruction : conjugate I = I * conjugate 1 → False := by
+  intro h
+  have hh := congrArg Complex.im h
+  norm_num [conjugate] at hh
+
+end Q
+
+namespace Q
+def Edge (z : ℂ) := |z.im| = Real.pi
+end Q
+namespace Q
+open Complex Metric Filter Topology
+open scoped ComplexConjugate
+
+noncomputable def squareLength (z : ℂ) := z * conjugate z
+
+theorem squareLinear (z : ℂ) : DifferentiableAt ℝ squareLength z :=
+  differentiableAt_id.mul conjCLE.differentiableAt
+theorem atDirection (z t : ℂ) : along squareLength z t = z * conj t + conj z * t := by
+  have h := (hasFDerivAt_id (𝕜 := ℝ) z).mul (conjCLE.hasFDerivAt (x := z))
+  rw [along, show squareLength = id * ⇑conjCLE from rfl, h.fderiv]
+  simp
+theorem squareCR (z : ℂ) : CR squareLength z ↔ z = 0 := by
+  rw [CR, atDirection, atDirection]
+  simp only [conj_I, map_one, mul_one]
+  constructor
+  · intro h
+    apply (mul_eq_zero.mp (show (2 * I) * z = 0 by linear_combination -h)).resolve_left
+    exact mul_ne_zero (by norm_num) I_ne_zero
+  · rintro rfl
+    simp
+
+theorem anotherPoint (s : Set ℂ) (o : IsOpen s) (h : (0:ℂ) ∈ s) :
+    ∃ w : ℂ, w ∈ s ∧ (w = 0 → False) := by
+  have hs : ∀ᶠ w : ℂ in 𝓝[≠] 0, w ∈ s := mem_nhdsWithin_of_mem_nhds (o.mem_nhds h)
+  exact (hs.and (self_mem_nhdsWithin : ∀ᶠ w : ℂ in 𝓝[≠] 0, w ≠ 0)).exists
+
+theorem openAnalytic (s : Set ℂ) (f : ℂ → ℂ) (c : ℂ) (o : IsOpen s)
+    (h : DifferentiableOn ℂ f s) (hc : c ∈ s) : AnalyticAt ℂ f c := h.analyticAt (o.mem_nhds hc)
+theorem onOpen (s : Set ℂ) (f : ℂ → ℂ) (o : IsOpen s)
+    (h : DifferentiableOn ℂ f s) (c : ℂ) (hc : c ∈ s) : DifferentiableAt ℂ f c :=
+  h.differentiableAt (o.mem_nhds hc)
+end Q
+
+namespace Q
+open Complex Metric Filter Topology
+open scoped Real
+
+noncomputable def roundTrip : ℝ := 2 * Real.pi
+noncomputable def contour (f : ℂ → ℂ) (c : ℂ) (r : ℝ) := ∮ z in C(c,r), f z
+noncomputable def kernel (w z : ℂ) := (z - w)⁻¹
+noncomputable def weighted (f : ℂ → ℂ) (w z : ℂ) := kernel w z * f z
+def BoundaryEq (f g : ℂ → ℂ) (c : ℂ) (r : ℝ) := Set.EqOn f g (sphere c r)
+def OnDisk (f : ℂ → ℂ) (c : ℂ) (r : ℝ) := DifferentiableOn ℂ f (closedBall c r)
+def Inside (c w : ℂ) (r : ℝ) := w ∈ ball c r
+theorem circleZero (c : ℂ) (r : ℝ) (f : ℂ → ℂ) (hr : 0 ≤ r)
+    (h : OnDisk f c r) : contour f c r = 0 :=
+  DiffContOnCl.circleIntegral_eq_zero hr (h.mono closure_ball_subset_closedBall).diffContOnCl
+theorem circleResidue (c w : ℂ) (r : ℝ) (hw : Inside c w r) :
+    contour (kernel w) c r = fullTurn := circleIntegral.integral_sub_inv_of_mem_ball hw
+theorem circleValue (c w : ℂ) (r : ℝ) (f : ℂ → ℂ) (h : OnDisk f c r) (hw : Inside c w r) :
+    contour (weighted f w) c r = fullTurn * f w := h.circleIntegral_sub_inv_smul hw
+theorem weightedEq (c w : ℂ) (r : ℝ) (f g : ℂ → ℂ) (hw : Inside c w r)
+    (h : BoundaryEq f g c r) :
+    contour (weighted f w) c r = contour (weighted g w) c r := by
+  apply circleIntegral.integral_congr (pos_of_mem_ball hw).le
+  intro z hz
+  simp only [weighted, h hz]
+
+noncomputable def taylorTerms (f : ℂ → ℂ) (c z : ℂ) (n : Nat) :=
+  (n.factorial : ℂ)⁻¹ • (z - c) ^ n • iteratedDeriv n f c
+def SameNear (f g : ℂ → ℂ) (c : ℂ) := f =ᶠ[𝓝 c] g
+def Peak (f : ℂ → ℂ) (s : Set ℂ) (c : ℂ) := IsMaxOn (norm ∘ f) s c
+def BoundedImage (f : ℂ → ℂ) := Bornology.IsBounded (Set.range f)
+def VanishesFar (f : ℂ → ℂ) := Tendsto f (cocompact ℂ) (𝓝 0)
+def Entire (f : ℂ → ℂ) := Differentiable ℂ f
+def Nonconstant (p : Polynomial ℂ) := 0 < p.degree
+noncomputable def reciprocalPoly (p : Polynomial ℂ) (z : ℂ) := (p.eval z)⁻¹
+def Rootless (p : Polynomial ℂ) := ∀ z : ℂ, p.eval z ≠ 0
+
+theorem invEntire (p : Polynomial ℂ) (h : Rootless p) : Entire (reciprocalPoly p) :=
+  p.differentiable.inv h
+theorem invFar (p : Polynomial ℂ) (h : Nonconstant p) : VanishesFar (reciprocalPoly p) := by
+  rw [VanishesFar, ← Metric.cobounded_eq_cocompact]
+  exact Filter.tendsto_inv₀_cobounded.comp (by
+    simpa only [tendsto_norm_atTop_iff_cobounded]
+      using p.tendsto_norm_atTop h tendsto_norm_cobounded_atTop)
+theorem invAtZero (p : Polynomial ℂ) (h : Rootless p) :
+    reciprocalPoly p 0 = 0 → False := inv_ne_zero (h 0)
+theorem noRoots (p : Polynomial ℂ) (h : (∃ z : ℂ, p.IsRoot z) → False) : Rootless p :=
+  fun z hz => h ⟨z,hz⟩
+
+end Q
+
+namespace Q
+noncomputable def travel (f : ℂ → ℂ) (c : ℂ) (r : ℝ) (t : ℝ) :=
+  deriv (circleMap c r) t * f (circleMap c r t)
+noncomputable def totalTravel (u : ℝ → ℂ) := ∫ t in (0:ℝ)..roundTrip, u t
+
+theorem travelEq (f g : ℂ → ℂ) (c : ℂ) (r : ℝ) (hr : 0 ≤ r) (h : BoundaryEq f g c r) :
+    travel f c r = travel g c r := by
+  ext t
+  simp only [travel, h (circleMap_mem_sphere c hr t)]
+end Q
+namespace Q
+open Complex Filter Topology Metric
+
+def Punctured (f : ℂ → ℂ) (w : ℂ) := ∀ᶠ z in 𝓝[≠] w, DifferentiableAt ℂ f z
+def FiniteNear (f : ℂ → ℂ) (w : ℂ) := ∃ v, Tendsto f (𝓝[≠] w) (𝓝 v)
+def InfiniteNear (f : ℂ → ℂ) (w : ℂ) := Tendsto f (𝓝[≠] w) (Bornology.cobounded ℂ)
+noncomputable def burst (z : ℂ) := exp z⁻¹
+
+theorem meroLimits (f : ℂ → ℂ) (w : ℂ) (h : MeromorphicAt f w) :
+    FiniteNear f w ∨ InfiniteNear f w := by
+  rcases le_or_gt 0 (meromorphicOrderAt f w) with h' | h'
+  · exact Or.inl (tendsto_nhds_of_meromorphicOrderAt_nonneg h h')
+  · exact Or.inr (tendsto_cobounded_of_meromorphicOrderAt_neg h')
+
+theorem burstRegular : Punctured burst 0 := by
+  filter_upwards [self_mem_nhdsWithin] with z hz
+  exact (differentiableAt_id.inv (show z ≠ 0 from hz)).cexp
+
+theorem burstNotFinite (h : FiniteNear burst 0) : False := by
+  obtain ⟨v,hv⟩ := h
+  have along : Tendsto (fun t : ℝ => (t : ℂ)⁻¹) atTop (𝓝[≠] 0) :=
+    tendsto_inv₀_cobounded'.comp (RCLike.tendsto_ofReal_atTop_cobounded ℂ)
+  apply not_tendsto_atTop_of_tendsto_nhds (hv.comp along).norm
+  simpa [burst,Function.comp_def,Complex.norm_exp] using Real.tendsto_exp_atTop
+
+theorem burstNotInfinite (h : InfiniteNear burst 0) : False := by
+  have along : Tendsto (fun t : ℝ => (t : ℂ)⁻¹) atBot (𝓝[≠] 0) :=
+    tendsto_inv₀_cobounded'.comp (RCLike.tendsto_ofReal_atBot_cobounded ℂ)
+  apply not_tendsto_atTop_of_tendsto_nhds Real.tendsto_exp_atBot
+  have hg := tendsto_norm_atTop_iff_cobounded.mpr (Tendsto.comp h along)
+  simpa [burst,Function.comp_def,Complex.norm_exp] using hg
+
+noncomputable def invZ (z : ℂ) := z⁻¹
+def NegativeOrder (f : ℂ → ℂ) := meromorphicOrderAt f 0 < 0
+theorem invPole : NegativeOrder invZ := by
+  change meromorphicOrderAt (id : ℂ → ℂ)⁻¹ 0 < 0
+  rw [meromorphicOrderAt_inv, meromorphicOrderAt_id]
+  exact WithTop.coe_lt_coe.mpr (show (-1 : ℤ) < 0 by decide)
+
+noncomputable def minusTwoI : ℤ := -2
+noncomputable def minusOneI : ℤ := -1
+noncomputable def powerAt (w : ℂ) (n : ℤ) (z : ℂ) := (z-w)^n
+theorem modeVanishes (c w : ℂ) (r : ℝ) (n : ℤ) (h : n ≠ minusOneI) :
+    contour (powerAt w n) c r = 0 := circleIntegral.integral_sub_zpow_of_ne h c w r
+theorem modeResidue (c w : ℂ) (r : ℝ) (hw : Inside c w r) :
+    contour (powerAt w minusOneI) c r = fullTurn := by
+  have h : powerAt w minusOneI = kernel w := by ext z; simp [powerAt, kernel,minusOneI]
+  rw [h,circleResidue c w r hw]
+
+structure Expansion where
+  indices : Finset Nat
+  point : Nat → ℂ
+  exponent : Nat → ℤ
+  coefficient : Nat → ℂ
+
+def AllInside (e : Expansion) (c : ℂ) (r : ℝ) := ∀ i ∈ e.indices, Inside c (e.point i) r
+noncomputable def part (e : Expansion) (i : Nat) (z : ℂ) :=
+  e.coefficient i * powerAt (e.point i) (e.exponent i) z
+noncomputable def principalPart (e : Expansion) (z : ℂ) := ∑ i ∈ e.indices, part e i z
+noncomputable def residueSum (e : Expansion) :=
+  ∑ i ∈ e.indices, if e.exponent i = minusOneI then e.coefficient i else 0
+
+theorem partOK {e : Expansion} {c : ℂ} {r : ℝ} (h : AllInside e c r) (i : Nat) (hi : i ∈ e.indices) :
+    CircleIntegrable (part e i) c r := by
+  have hw := h i hi
+  have hne : e.point i ∉ sphere c |r| := by
+    rw [abs_of_pos (pos_of_mem_ball hw), mem_sphere]
+    exact (mem_ball.mp hw).ne
+  exact (circleIntegrable_sub_zpow_iff.mpr (.inr (.inr hne))).const_fun_smul
+
+theorem principalIntegral (e : Expansion) (c : ℂ) (r : ℝ) (h : AllInside e c r) :
+    contour (principalPart e) c r = fullTurn * residueSum e := by
+  unfold contour principalPart residueSum
+  rw [circleIntegral.integral_fun_sum (partOK h), Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i hi
+  unfold part
+  rw [circleIntegral.integral_const_mul]
+  change e.coefficient i * contour _ _ _ = _
+  by_cases hn : e.exponent i = minusOneI
+  · rw [if_pos hn, hn, modeResidue c _ r (h i hi), mul_comm]
+  · rw [if_neg hn, modeVanishes c _ r _ hn, mul_zero, mul_zero]
+
+theorem splitContour (e : Expansion) (c : ℂ) (r : ℝ) (g : ℂ → ℂ) (hr : 0 ≤ r)
+    (hg : OnDisk g c r) (h : AllInside e c r) :
+    contour (g + principalPart e) c r = contour g c r + contour (principalPart e) c r := by
+  have h₁ := ContinuousOn.circleIntegrable hr (hg.continuousOn.mono sphere_subset_closedBall)
+  exact circleIntegral.integral_add h₁ (CircleIntegrable.fun_sum _ (partOK h))
+
+end Q
+
+namespace Q
+noncomputable def twoPoles : Expansion where
+  indices := {0,1}
+  point i := if i = 0 then 1 else -1
+  exponent _ := -1
+  coefficient i := if i = 0 then 1 else -1
+
+noncomputable def canceling (z : ℂ) := (z-1)⁻¹ - (z+1)⁻¹
+theorem cancelExpansion : canceling = principalPart twoPoles := by
+  ext z
+  simp [principalPart, twoPoles, part, powerAt, canceling,sub_eq_add_neg]
+theorem bothInside : AllInside twoPoles 0 2 := by
+  simp [AllInside,twoPoles,Inside, Metric.mem_ball]
+theorem cancelResidues : residueSum twoPoles = 0 := by
+  simp [residueSum,twoPoles,minusOneI]
+end Q
+
+namespace Q
+open Filter Topology
+noncomputable def patch (a z : ℂ) := if z = 0 then a else z/z
+theorem puncturedPatch (a : ℂ) : Punctured (patch a) 0 := by
+  filter_upwards [self_mem_nhdsWithin] with z hz
+  have hz0 : z ≠ 0 := hz
+  apply (differentiableAt_const (1 : ℂ)).congr_of_eventuallyEq
+  filter_upwards [eventually_ne_nhds hz0] with w hw
+  simp [patch,hw]
+theorem patchOne : ContinuousAt (patch 1) 0 := by
+  have he : patch 1 = fun _ => 1 := by
+    ext z
+    by_cases hz : z = 0 <;> simp [patch,hz]
+  rw [he]
+  exact continuousAt_const
+theorem patchZero (h : ContinuousAt (patch 0) 0) : False := by
+  have he : patch 0 =ᶠ[𝓝[≠] (0:ℂ)] fun _ => 1 := by
+    filter_upwards [self_mem_nhdsWithin] with z hz
+    simp [patch,show z ≠ 0 from hz]
+  have q := tendsto_nhds_unique (h.continuousWithinAt (s := {(0:ℂ)}ᶜ)).tendsto
+      (tendsto_const_nhds.congr' he.symm)
+  simp [patch] at q
+end Q
+namespace Q
+open Filter Topology Metric Complex MeromorphicOn
+
+def RegularRim (f : ℂ → ℂ) (c : ℂ) (r : ℝ) :=
+  ∀ z ∈ sphere c r, AnalyticAt ℂ f z ∧ f z ≠ 0
+def MeroDisk (f : ℂ → ℂ) (c : ℂ) (r : ℝ) := MeromorphicOn f (closedBall c r)
+def AnalyticDisk (f : ℂ → ℂ) (c : ℂ) (r : ℝ) := AnalyticOnNhd ℂ f (closedBall c r)
+noncomputable def active (f : ℂ → ℂ) (c : ℂ) (r : ℝ) :=
+  ((divisor f (closedBall c r)).finiteSupport (isCompact_closedBall c r)).toFinset
+noncomputable def indexSum (f : ℂ → ℂ) (c : ℂ) (r : ℝ) : ℤ :=
+  ∑ z ∈ active f c r, divisor f (closedBall c r) z
+noncomputable def indexIntegral (f : ℂ → ℂ) (c : ℂ) (r : ℝ) := contour (logDeriv f) c r
+noncomputable def weight (n : ℤ) : ℂ := fullTurn * n
+
+private theorem activeInterior {f : ℂ → ℂ} {c : ℂ} {r : ℝ} (hf : MeroDisk f c r)
+    (hb : RegularRim f c r) {z : ℂ} (hz : z ∈ active f c r) : z ∈ ball c r := by
+  let D := divisor f (closedBall c r)
+  have hs : z ∈ D.support := by simpa [active,D] using hz
+  have hu := D.supportWithinDomain hs
+  refine (mem_closedBall.mp hu).lt_of_ne ?_
+  intro h
+  obtain ⟨ha,hn⟩ := hb z (mem_sphere.mpr h)
+  exact hs (by simp [D,hf.divisor_apply hu,ha.meromorphicNFAt.meromorphicOrderAt_eq_zero_iff.mpr hn])
+
+private theorem logProduct {s : Finset ℂ} {d : ℂ → ℤ} {z : ℂ} (hne : ∀ w ∈ s, z ≠ w)
+    (g : ℂ → ℂ) (hg : AnalyticAt ℂ g z) (hn : g z ≠ 0) :
+    logDeriv ((∏ w ∈ s, (· - w) ^ d w) • g) z =
+      (∑ w ∈ s, (d w : ℂ) * (z-w)⁻¹) + logDeriv g z := by
+  let v : ℂ → ℂ → ℂ := fun w x => (x-w) ^ d w
+  have nz : ∀ w ∈ s, v w z ≠ 0 := fun w hw => zpow_ne_zero _ (sub_ne_zero.mpr (hne w hw))
+  have hd : ∀ w ∈ s, DifferentiableAt ℂ (v w) z :=
+    fun w hw => (differentiableAt_id.sub_const w).zpow (Or.inl (sub_ne_zero.mpr (hne w hw)))
+  have he : (∏ w ∈ s, (· - w) ^ d w) • g = fun x => (∏ w ∈ s, v w x) * g x := by
+    ext x
+    simp [v,Finset.prod_apply]
+  rw [he,logDeriv_mul z (Finset.prod_ne_zero_iff.mpr nz) hn
+    (DifferentiableAt.fun_finsetProd hd) hg.differentiableAt,logDeriv_prod nz hd]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro w hw
+  refine (logDeriv_fun_zpow (f := fun x : ℂ => x - w) (differentiableAt_id.sub_const w) (d w)).trans ?_
+  simp [logDeriv_apply]
+
+private theorem extractRim {f : ℂ → ℂ} {c : ℂ} {r : ℝ} (hr : 0 < r)
+    (hf : MeroDisk f c r) (hb : RegularRim f c r) :
+    ∃ g : ℂ → ℂ, OnDisk g c r ∧ ∀ z ∈ sphere c r, logDeriv f z =
+      (∑ w ∈ active f c r, ((divisor f (closedBall c r) w : ℤ) : ℂ) * (z-w)⁻¹) + g z := by
+  let U := closedBall c r
+  let D := divisor f U
+  have hU : Preperfect U := by
+    unfold U
+    rw [← closure_ball c hr.ne']
+    exact isOpen_ball.preperfect.perfect_closure.acc
+  have ha := circleMap_mem_sphere c hr.le 0
+  obtain ⟨hd,hn⟩ := hb _ ha
+  have ht : ∀ z : U, meromorphicOrderAt f z ≠ ⊤ := fun z =>
+    hf.meromorphicOrderAt_ne_top_of_isPreconnected (convex_closedBall c r).isPreconnected
+      (sphere_subset_closedBall ha) z.property (by rw [hd.meromorphicNFAt.meromorphicOrderAt_eq_zero_iff.mpr hn]; simp)
+  obtain ⟨g,hg,hgn,he⟩ := hf.extract_zeros_poles ht (D.finiteSupport (isCompact_closedBall c r))
+  rw [finprod_eq_prod_of_mulSupport_subset _ (s := active f c r)
+    (by simp [Function.FactorizedRational.mulSupport,active])] at he
+  refine ⟨logDeriv g, ?_, ?_⟩
+  · intro z hz
+    exact ((hg z hz).deriv.div (hg z hz) (hgn ⟨z,hz⟩)).differentiableAt.differentiableWithinAt
+  intro z hz
+  have hu := sphere_subset_closedBall hz
+  have hne : ∀ w ∈ active f c r, z ≠ w := by
+    rintro _ hw rfl
+    exact (mem_ball.mp (activeInterior hf hb hw)).ne (mem_sphere.mp hz)
+  have hv : DifferentiableAt ℂ ((∏ w ∈ active f c r, (· - w) ^ D w) • g) z := by
+    apply DifferentiableAt.smul _ (hg z hu).differentiableAt
+    exact DifferentiableAt.finsetProd fun w hw =>
+      (differentiableAt_id.sub_const w).zpow (Or.inl (sub_ne_zero.mpr (hne w hw)))
+  have hmf := (hb z hz).1
+  have hEq : f =ᶠ[𝓝 z] ((∏ w ∈ active f c r, (· - w) ^ D w) • g) := by
+    apply (hmf.continuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE hv.continuousAt).mp
+    have hmg : MeromorphicAt ((∏ w ∈ active f c r, (· - w) ^ D w) • g) z := by
+      apply MeromorphicAt.smul _ (hg z hu).meromorphicAt
+      fun_prop
+    exact hmf.meromorphicAt.eventuallyEq_nhdsNE_of_eventuallyEq_codiscreteWithin_preperfect
+      hmg hu hU he
+  rw [← logProduct (d := D) hne g (hg z hu) (hgn ⟨z,hu⟩)]
+  simp only [logDeriv_apply, hEq.deriv_eq,hEq.eq_of_nhds]
+end Q
+
+namespace Q
+open Filter Metric Complex MeromorphicOn
+
+theorem argumentPrinciple (f : ℂ → ℂ) (c : ℂ) (r : ℝ) (hr : 0 < r)
+    (hf : MeroDisk f c r) (hb : RegularRim f c r) :
+    indexIntegral f c r = weight (indexSum f c r) := by
+  obtain ⟨g,hg,he⟩ := extractRim hr hf hb
+  let d := divisor f (closedBall c r)
+  let v := fun w z : ℂ => (d w : ℂ) * (z-w)⁻¹
+  have hi : ∀ w ∈ active f c r, CircleIntegrable (v w) c r := by
+    intro w hw
+    have hne : w ∉ sphere c |r| := by
+      rw [abs_of_pos hr,mem_sphere]
+      exact (mem_ball.mp (activeInterior hf hb hw)).ne
+    exact (circleIntegrable_sub_inv_iff.mpr (.inr hne)).const_fun_smul
+  have hgi := ContinuousOn.circleIntegrable hr.le (hg.continuousOn.mono sphere_subset_closedBall)
+  have hzero : (∮ z in C(c,r), g z) = 0 := circleZero c r g hr.le hg
+  unfold indexIntegral contour
+  rw [circleIntegral.integral_congr (g := fun z => (∑ w ∈ active f c r, v w z) + g z) hr.le he,
+    circleIntegral.integral_add (CircleIntegrable.fun_sum _ hi) hgi,hzero,add_zero,
+    circleIntegral.integral_fun_sum hi,weight,indexSum,Int.cast_sum,Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro w hw
+  unfold v
+  rw [circleIntegral.integral_const_mul, circleIntegral.integral_sub_inv_of_mem_ball
+    (activeInterior hf hb hw),mul_comm]
+  rfl
+
+def SmallChange (f g : ℂ → ℂ) (c : ℂ) (r : ℝ) :=
+  ∀ z ∈ sphere c r, ‖g z - f z‖ < ‖f z‖
+
+theorem changeRim (f g : ℂ → ℂ) (c : ℂ) (r : ℝ)
+    (hf : AnalyticDisk f c r) (hg : AnalyticDisk g c r) (hs : SmallChange f g c r) :
+    RegularRim f c r ∧ RegularRim g c r := by
+  constructor
+  · intro z hz
+    exact ⟨hf z (sphere_subset_closedBall hz), norm_pos_iff.mp ((norm_nonneg _).trans_lt (hs z hz))⟩
+  · intro z hz
+    refine ⟨hg z (sphere_subset_closedBall hz), fun h => ?_⟩
+    simpa [h] using hs z hz
+
+theorem changeIntegral (f g : ℂ → ℂ) (c : ℂ) (r : ℝ) (hr : 0 < r)
+    (hf : RegularRim f c r) (hg : RegularRim g c r) (hs : SmallChange f g c r) :
+    indexIntegral f c r = indexIntegral g c r := by
+  have integrable {h : ℂ → ℂ} (hh : RegularRim h c r) : CircleIntegrable (logDeriv h) c r := by
+    apply ContinuousOn.circleIntegrable hr.le
+    intro z hz
+    obtain ⟨ha,hn⟩ := hh z hz
+    exact (ha.deriv.div ha hn).continuousAt.continuousWithinAt
+  unfold indexIntegral contour
+  symm
+  rw [← sub_eq_zero, ← circleIntegral.integral_sub (integrable hg) (integrable hf)]
+  apply circleIntegral.integral_eq_zero_of_hasDerivWithinAt (f := fun z => log (g z / f z)) hr.le
+  intro z hz
+  obtain ⟨df,nf⟩ := hf z hz
+  obtain ⟨dg,ng⟩ := hg z hz
+  have hsmall : ‖g z / f z - 1‖ < 1 := by
+    rw [div_sub_one nf,norm_div,div_lt_one (norm_pos_iff.mpr nf)]
+    exact hs z hz
+  have hslit : g z / f z ∈ slitPlane := by
+    have hle := (abs_re_le_norm (g z / f z - 1)).trans_lt hsmall
+    rw [sub_re,one_re] at hle
+    exact mem_slitPlane_iff.mpr (Or.inl (by linarith [(abs_lt.mp hle).1]))
+  rw [← logDeriv_div z ng nf dg.differentiableAt df.differentiableAt]
+  exact (((dg.differentiableAt.fun_div df.differentiableAt nf).hasDerivAt).clog hslit).hasDerivWithinAt
+
+theorem weightInjective (n m : ℤ) (h : weight n = weight m) : n = m := by
+  exact_mod_cast (mul_left_cancel₀ turnNonzero h : (n : ℂ) = m)
+end Q
+namespace Q
+open Filter Metric Complex Topology
+
+def Accumulate (f g : ℂ → ℂ) (z : ℂ) := ∃ᶠ w in 𝓝[≠] z, f w = g w
+theorem agreeNear (f g : ℂ → ℂ) (z : ℂ) (a : AnalyticAt ℂ f z) (b : AnalyticAt ℂ g z)
+    (h : Accumulate f g z) : SameNear f g z := (a.frequently_eq_iff_eventually_eq b).mp h
+
+noncomputable def cube (z : ℂ) := z^3
+noncomputable def halfC : ℂ := 1/2
+noncomputable def shifted (a z : ℂ) := cube z + a
+theorem cubeAnalytic : AnalyticDisk cube 0 1 := by
+  intro z _
+  unfold cube
+  fun_prop
+theorem shiftAnalytic (a : ℂ) : AnalyticDisk (shifted a) 0 1 := by
+  intro z hz
+  exact (cubeAnalytic z hz).add analyticAt_const
+theorem cubeRim : RegularRim cube 0 1 := by
+  intro z hz
+  refine ⟨cubeAnalytic z (sphere_subset_closedBall hz),pow_ne_zero _ ?_⟩
+  have he : ‖z‖ = 1 := by simpa [Metric.mem_sphere] using hz
+  exact norm_ne_zero_iff.mp (by rw [he]; exact one_ne_zero)
+
+theorem shiftSmall : SmallChange cube (shifted halfC) 0 1 := by
+  intro z hz
+  have he : ‖z‖ = 1 := by simpa [Metric.mem_sphere] using hz
+  norm_num [shifted, cube, halfC, norm_pow, he, norm_div]
+theorem shiftOnRim : shifted 1 (-1) = 0 := by norm_num [shifted,cube]
+theorem shiftFails (h : SmallChange cube (shifted 1) 0 1) : False :=
+  (changeRim _ _ _ _ cubeAnalytic (shiftAnalytic _) h).2 (-1)
+    (by simp) |>.2 <| shiftOnRim
+
+theorem cubeLogDeriv : logDeriv cube = fun z => (3:ℂ) * kernel 0 z := by
+  ext z
+  change logDeriv (· ^ (3:ℕ)) z = 3 * kernel 0 z
+  rw [logDeriv_pow z 3]
+  norm_num [kernel,div_eq_mul_inv]
+theorem cubeIntegral : indexIntegral cube 0 1 = 3 * contour (kernel 0) 0 1 := by
+  unfold indexIntegral contour
+  rw [cubeLogDeriv, circleIntegral.integral_const_mul]
+end Q
+
+namespace Q
 
 def NoSmall (n : Nat) := ∀ m : Nat, 2 ≤ m → m ≤ n.sqrt → ¬ m ∣ n
 
@@ -3313,3 +3782,397 @@ theorem q_s5_8_parity_2_0_0 (x : Real) (h : Real.cos x = 0) : Q.seriesValue (Q.c
 #print axioms q_s5_8_parity_2_0_0
 theorem q_s5_8_parity_2_0_1 (x : Real) (h : Real.cos x = 0) : Q.seriesValue (Q.sineTerms (Q.neg x)) = Q.neg (Q.seriesValue (Q.sineTerms x)) := Eq.rec (motive := fun w _ => Q.seriesValue (Q.sineTerms (Q.neg x)) = Q.neg w) (Eq.trans ((show ∀ y : Real, Q.seriesValue (Q.sineTerms y) = Real.sin y from fun y => (Real.hasSum_sin y).tsum_eq) (Q.neg x)) (Real.sin_neg x)) (Eq.symm ((show ∀ y : Real, Q.seriesValue (Q.sineTerms y) = Real.sin y from fun y => (Real.hasSum_sin y).tsum_eq) x))
 #print axioms q_s5_8_parity_2_0_1
+
+-- q_s6_1_axes_1_0
+noncomputable abbrev q_s6_1_axes_1_0_s0  : Complex := Q.minusI
+#print axioms q_s6_1_axes_1_0_s0
+theorem q_s6_1_axes_1_0_trial_s0  : Q.minusI * Q.minusI = Q.minusOne ∧ (0 < Complex.im Q.minusI → False) := Q.negIRoot
+#print axioms q_s6_1_axes_1_0_trial_s0
+noncomputable abbrev q_s6_1_axes_1_0_s1  : Complex := Complex.I
+#print axioms q_s6_1_axes_1_0_s1
+theorem q_s6_1_axes_1_0_trial_s1  : Complex.I * Complex.I = Q.minusOne ∧ 0 < Complex.im Complex.I := Q.iRoot
+#print axioms q_s6_1_axes_1_0_trial_s1
+theorem q_s6_1_axes_1_0_0  : ∃ w : Complex, w * w = Q.minusOne ∧ 0 < Complex.im w := Exists.intro Complex.I ((show Complex.I * Complex.I = Q.minusOne ∧ 0 < Complex.im Complex.I from Q.iRoot))
+#print axioms q_s6_1_axes_1_0_0
+
+-- q_s6_1_axes_2_0
+noncomputable abbrev q_s6_1_axes_2_0_s1 (z : Complex) (h : Complex.re z = 0 ∧ Complex.im z = 1) : Complex.re Complex.I = 0 := Complex.I_re
+#print axioms q_s6_1_axes_2_0_s1
+noncomputable abbrev q_s6_1_axes_2_0_s2 (z : Complex) (h : Complex.re z = 0 ∧ Complex.im z = 1) : Complex.im Complex.I = 1 := Complex.I_im
+#print axioms q_s6_1_axes_2_0_s2
+noncomputable abbrev q_s6_1_axes_2_0_s3 (z : Complex) (h : Complex.re z = 0 ∧ Complex.im z = 1) : Complex.re z = Complex.re Complex.I → Complex.im z = Complex.im Complex.I → z = Complex.I := Complex.ext
+#print axioms q_s6_1_axes_2_0_s3
+theorem q_s6_1_axes_2_0_0 (z : Complex) (h : Complex.re z = 0 ∧ Complex.im z = 1) : z = Complex.I := Complex.ext (Eq.trans (And.left h) (Eq.symm Complex.I_re)) (Eq.trans (And.right h) (Eq.symm Complex.I_im))
+#print axioms q_s6_1_axes_2_0_0
+
+-- q_s6_1_norm_1_0
+noncomputable abbrev q_s6_1_norm_1_0_s0 (z : Complex) : z * Q.conjugate z = Q.liftReal (Complex.normSq z) := Complex.mul_conj z
+#print axioms q_s6_1_norm_1_0_s0
+noncomputable abbrev q_s6_1_norm_1_0_s1 (z : Complex) : Complex.normSq z = Q.modulus z ^ 2 := Complex.normSq_eq_norm_sq z
+#print axioms q_s6_1_norm_1_0_s1
+noncomputable abbrev q_s6_1_norm_1_0_s2 (z : Complex) : Q.conjugate (Q.conjugate z) = z := by simp [Q.conjugate]
+#print axioms q_s6_1_norm_1_0_s2
+theorem q_s6_1_norm_1_0_0 (z : Complex) : z * Q.conjugate z = Q.liftReal (Q.modulus z ^ 2) := Eq.rec (motive := fun w _ => z * Q.conjugate z = Q.liftReal w) (Complex.mul_conj z) (Complex.normSq_eq_norm_sq z)
+#print axioms q_s6_1_norm_1_0_0
+
+-- q_s6_1_polar_1_0
+noncomputable abbrev q_s6_1_polar_1_0_s2 (u v : Complex) (hr : Q.modulus u = Q.modulus v) (ha : Complex.arg u = Complex.arg v) : ∀ w : Complex, Q.polar (Q.modulus w) (Complex.arg w) = w := Complex.norm_mul_exp_arg_mul_I
+#print axioms q_s6_1_polar_1_0_s2
+noncomputable abbrev q_s6_1_polar_1_0_s3 (u v : Complex) (hr : Q.modulus u = Q.modulus v) (ha : Complex.arg u = Complex.arg v) : Complex := u
+#print axioms q_s6_1_polar_1_0_s3
+noncomputable abbrev q_s6_1_polar_1_0_s4 (u v : Complex) (hr : Q.modulus u = Q.modulus v) (ha : Complex.arg u = Complex.arg v) : Complex := v
+#print axioms q_s6_1_polar_1_0_s4
+theorem q_s6_1_polar_1_0_0 (u v : Complex) (hr : Q.modulus u = Q.modulus v) (ha : Complex.arg u = Complex.arg v) : u = v := Eq.trans (Eq.rec (motive := fun w _ => u = Q.polar (Q.modulus v) w) (Eq.rec (motive := fun w _ => u = Q.polar w (Complex.arg u)) (Eq.symm (Complex.norm_mul_exp_arg_mul_I u)) hr) ha) (Complex.norm_mul_exp_arg_mul_I v)
+#print axioms q_s6_1_polar_1_0_0
+
+-- q_s6_2_euler_1_0
+noncomputable abbrev q_s6_2_euler_1_0_s0  : ∀ w : Complex, Complex.exp (w * Complex.I) = Complex.cos w + Complex.sin w * Complex.I := Complex.exp_mul_I
+#print axioms q_s6_2_euler_1_0_s0
+noncomputable abbrev q_s6_2_euler_1_0_s1  : Complex := Q.cpi
+#print axioms q_s6_2_euler_1_0_s1
+noncomputable abbrev q_s6_2_euler_1_0_s2  : Complex.sin Q.cpi = 0 := Complex.sin_pi
+#print axioms q_s6_2_euler_1_0_s2
+noncomputable abbrev q_s6_2_euler_1_0_s3  : Complex.cos Q.cpi = Q.minusOne := Complex.cos_pi
+#print axioms q_s6_2_euler_1_0_s3
+noncomputable abbrev q_s6_2_euler_1_0_s4  : Q.minusOne + 0 * Complex.I = Q.minusOne := Q.eulerFinish
+#print axioms q_s6_2_euler_1_0_s4
+theorem q_s6_2_euler_1_0_0  : Complex.exp (Q.cpi * Complex.I) = Q.minusOne := Eq.trans (Eq.rec (motive := fun w _ => Complex.exp (Q.cpi * Complex.I) = w + 0 * Complex.I) (Eq.rec (motive := fun w _ => Complex.exp (Q.cpi * Complex.I) = Complex.cos Q.cpi + w * Complex.I) (Complex.exp_mul_I Q.cpi) Complex.sin_pi) Complex.cos_pi) Q.eulerFinish
+#print axioms q_s6_2_euler_1_0_0
+
+-- q_s6_2_euler_2_0
+noncomputable abbrev q_s6_2_euler_2_0_s0  : Q.fullTurn = Q.cpi * Complex.I + Q.cpi * Complex.I := by unfold Q.fullTurn; ring
+#print axioms q_s6_2_euler_2_0_s0
+noncomputable abbrev q_s6_2_euler_2_0_s1  : Complex.exp (Q.cpi * Complex.I + Q.cpi * Complex.I) = Complex.exp (Q.cpi * Complex.I) * Complex.exp (Q.cpi * Complex.I) := Complex.exp_add _ _
+#print axioms q_s6_2_euler_2_0_s1
+noncomputable abbrev q_s6_2_euler_2_0_s2  : Complex.exp (Q.cpi * Complex.I) = Q.minusOne := q_s6_2_euler_1_0_0
+#print axioms q_s6_2_euler_2_0_s2
+noncomputable abbrev q_s6_2_euler_2_0_s3  : Q.minusOne * Q.minusOne = 1 := by simp [Q.minusOne]
+#print axioms q_s6_2_euler_2_0_s3
+theorem q_s6_2_euler_2_0_0  : Complex.exp Q.fullTurn = 1 := Eq.trans (Eq.rec (motive := fun w _ => Complex.exp w = Q.minusOne * Q.minusOne) (Eq.rec (motive := fun w _ => Complex.exp (Q.cpi * Complex.I + Q.cpi * Complex.I) = w * w) (Complex.exp_add _ _) q_s6_2_euler_1_0_0) (Eq.symm ((show Q.fullTurn = Q.cpi * Complex.I + Q.cpi * Complex.I from by unfold Q.fullTurn; ring)))) ((show Q.minusOne * Q.minusOne = 1 from by simp [Q.minusOne]))
+#print axioms q_s6_2_euler_2_0_0
+
+-- q_s6_2_log_1_0
+noncomputable abbrev q_s6_2_log_1_0_s0  : Complex := Q.fullTurn
+#print axioms q_s6_2_log_1_0_s0
+noncomputable abbrev q_s6_2_log_1_0_s1  : Complex := 0
+#print axioms q_s6_2_log_1_0_s1
+noncomputable abbrev q_s6_2_log_1_0_s2  : Complex.exp Q.fullTurn = 1 := q_s6_2_euler_2_0_0
+#print axioms q_s6_2_log_1_0_s2
+noncomputable abbrev q_s6_2_log_1_0_s3  : Complex.log 1 = 0 := Complex.log_one
+#print axioms q_s6_2_log_1_0_s3
+noncomputable abbrev q_s6_2_log_1_0_s4  : Q.fullTurn = 0 → False := Q.turnNonzero
+#print axioms q_s6_2_log_1_0_s4
+theorem q_s6_2_log_1_0_0  : (∀ z : Complex, Complex.log (Complex.exp z) = z) → False := fun (h : ∀ z : Complex, Complex.log (Complex.exp z) = z) => Q.turnNonzero (Eq.symm (Eq.rec (motive := fun w _ => w = Q.fullTurn) (Eq.rec (motive := fun w _ => Complex.log w = Q.fullTurn) (h Q.fullTurn) q_s6_2_euler_2_0_0) Complex.log_one))
+#print axioms q_s6_2_log_1_0_0
+
+-- q_s6_2_log_2_0
+noncomputable abbrev q_s6_2_log_2_0_s0  : Complex := Q.lowerCut
+#print axioms q_s6_2_log_2_0_s0
+theorem q_s6_2_log_2_0_trial_s0  : Q.Edge Q.lowerCut ∧ (Q.Principal Q.lowerCut → False) := ⟨by simp [Q.Edge,Q.lowerCut,Q.cpi,Real.pi_pos.le], Q.lowerExcluded⟩
+#print axioms q_s6_2_log_2_0_trial_s0
+noncomputable abbrev q_s6_2_log_2_0_s1  : Complex := Q.cpi * Complex.I
+#print axioms q_s6_2_log_2_0_s1
+theorem q_s6_2_log_2_0_trial_s1  : Q.Edge (Q.cpi * Complex.I) ∧ Q.Principal (Q.cpi * Complex.I) := ⟨by simp [Q.Edge,Q.cpi,Real.pi_pos.le], Q.upperPrincipal⟩
+#print axioms q_s6_2_log_2_0_trial_s1
+noncomputable abbrev q_s6_2_log_2_0_s2  : ∀ z : Complex, Q.Principal z → Complex.log (Complex.exp z) = z := Q.logExpInStrip
+#print axioms q_s6_2_log_2_0_s2
+theorem q_s6_2_log_2_0_0  : ∃ z : Complex, Q.Edge z ∧ Complex.log (Complex.exp z) = z := Exists.intro (Q.cpi * Complex.I) (And.intro (And.left ((show Q.Edge (Q.cpi * Complex.I) ∧ Q.Principal (Q.cpi * Complex.I) from ⟨by simp [Q.Edge,Q.cpi,Real.pi_pos.le], Q.upperPrincipal⟩))) (Q.logExpInStrip (Q.cpi * Complex.I) (And.right ((show Q.Edge (Q.cpi * Complex.I) ∧ Q.Principal (Q.cpi * Complex.I) from ⟨by simp [Q.Edge,Q.cpi,Real.pi_pos.le], Q.upperPrincipal⟩)))))
+#print axioms q_s6_2_log_2_0_0
+
+-- q_s6_3_cr_1_0
+noncomputable abbrev q_s6_3_cr_1_0_s0 (z : Complex) : DifferentiableAt Complex Q.conjugate z → Q.along Q.conjugate z Complex.I = Complex.I * Q.along Q.conjugate z 1 := fun h => ((Q.cauchyRiemann Q.conjugate z).mp h).2
+#print axioms q_s6_3_cr_1_0_s0
+noncomputable abbrev q_s6_3_cr_1_0_s1 (z : Complex) : ∀ u : Complex, Q.along Q.conjugate z u = Q.conjugate u := Q.conjDerivative z
+#print axioms q_s6_3_cr_1_0_s1
+noncomputable abbrev q_s6_3_cr_1_0_s2 (z : Complex) : Complex := Complex.I
+#print axioms q_s6_3_cr_1_0_s2
+noncomputable abbrev q_s6_3_cr_1_0_s3 (z : Complex) : Complex := 1
+#print axioms q_s6_3_cr_1_0_s3
+noncomputable abbrev q_s6_3_cr_1_0_s4 (z : Complex) : Q.conjugate Complex.I = Complex.I * Q.conjugate 1 → False := Q.conjObstruction
+#print axioms q_s6_3_cr_1_0_s4
+noncomputable abbrev q_s6_3_cr_1_0_s5 (z : Complex) : DifferentiableAt Real Q.conjugate z := Complex.conjCLE.differentiableAt
+#print axioms q_s6_3_cr_1_0_s5
+theorem q_s6_3_cr_1_0_0 (z : Complex) : DifferentiableAt Complex Q.conjugate z → False := fun (h : DifferentiableAt Complex Q.conjugate z) => Q.conjObstruction (Eq.rec (motive := fun w _ => Q.conjugate Complex.I = Complex.I * w) (Eq.rec (motive := fun w _ => w = Complex.I * Q.along Q.conjugate z 1) ((show DifferentiableAt Complex Q.conjugate z → Q.along Q.conjugate z Complex.I = Complex.I * Q.along Q.conjugate z 1 from fun h => ((Q.cauchyRiemann Q.conjugate z).mp h).2) h) (Q.conjDerivative z Complex.I)) (Q.conjDerivative z 1))
+#print axioms q_s6_3_cr_1_0_0
+
+-- q_s6_3_isolated_1_0
+noncomputable abbrev q_s6_3_isolated_1_0_s0  : DifferentiableAt Real Q.squareLength 0 := Q.squareLinear 0
+#print axioms q_s6_3_isolated_1_0_s0
+noncomputable abbrev q_s6_3_isolated_1_0_s1  : Q.CR Q.squareLength 0 := (Q.squareCR 0).mpr rfl
+#print axioms q_s6_3_isolated_1_0_s1
+noncomputable abbrev q_s6_3_isolated_1_0_s2  : DifferentiableAt Real Q.squareLength 0 ∧ Q.CR Q.squareLength 0 → DifferentiableAt Complex Q.squareLength 0 := (Q.cauchyRiemann Q.squareLength 0).mpr
+#print axioms q_s6_3_isolated_1_0_s2
+theorem q_s6_3_isolated_1_0_0  : DifferentiableAt Complex Q.squareLength 0 := (Q.cauchyRiemann Q.squareLength 0).mpr (And.intro (Q.squareLinear 0) ((Q.squareCR 0).mpr rfl))
+#print axioms q_s6_3_isolated_1_0_0
+
+-- q_s6_3_isolated_2_0
+noncomputable abbrev q_s6_3_isolated_2_0_s1 (S : Set Complex) (hs : IsOpen S ∧ (0 : Complex) ∈ S) : IsOpen S → (0 : Complex) ∈ S → ∃ w : Complex, w ∈ S ∧ (w = 0 → False) := Q.anotherPoint S
+#print axioms q_s6_3_isolated_2_0_s1
+noncomputable abbrev q_s6_3_isolated_2_0_s2 (S : Set Complex) (hs : IsOpen S ∧ (0 : Complex) ∈ S) : IsOpen S → DifferentiableOn Complex Q.squareLength S → ∀ w : Complex, w ∈ S → DifferentiableAt Complex Q.squareLength w := Q.onOpen S Q.squareLength
+#print axioms q_s6_3_isolated_2_0_s2
+noncomputable abbrev q_s6_3_isolated_2_0_s3 (S : Set Complex) (hs : IsOpen S ∧ (0 : Complex) ∈ S) : ∀ w : Complex, DifferentiableAt Complex Q.squareLength w → w = 0 := fun w hw => (Q.squareCR w).mp ((Q.cauchyRiemann Q.squareLength w).mp hw).2
+#print axioms q_s6_3_isolated_2_0_s3
+noncomputable abbrev q_s6_3_isolated_2_0_s4 (S : Set Complex) (hs : IsOpen S ∧ (0 : Complex) ∈ S) : DifferentiableAt Complex Q.squareLength 0 := q_s6_3_isolated_1_0_0
+#print axioms q_s6_3_isolated_2_0_s4
+theorem q_s6_3_isolated_2_0_0 (S : Set Complex) (hs : IsOpen S ∧ (0 : Complex) ∈ S) : DifferentiableOn Complex Q.squareLength S → False := fun (h : DifferentiableOn Complex Q.squareLength S) => Exists.elim (Q.anotherPoint S (And.left hs) (And.right hs)) (fun (x₂ : Complex) => fun (h₂ : x₂ ∈ S ∧ (x₂ = 0 → False)) => And.right h₂ ((show ∀ w : Complex, DifferentiableAt Complex Q.squareLength w → w = 0 from fun w hw => (Q.squareCR w).mp ((Q.cauchyRiemann Q.squareLength w).mp hw).2) x₂ (Q.onOpen S Q.squareLength (And.left hs) h x₂ (And.left h₂))))
+#print axioms q_s6_3_isolated_2_0_0
+
+-- q_s6_3_analytic_1_0
+noncomputable abbrev q_s6_3_analytic_1_0_s1 (f : Complex → Complex) (c : Complex) (hs : ∃ S : Set Complex, IsOpen S ∧ (c ∈ S ∧ DifferentiableOn Complex f S)) (hc : DifferentiableAt Complex f c) : ∀ S : Set Complex, IsOpen S → DifferentiableOn Complex f S → c ∈ S → AnalyticAt Complex f c := fun s => Q.openAnalytic s f c
+#print axioms q_s6_3_analytic_1_0_s1
+theorem q_s6_3_analytic_1_0_0 (f : Complex → Complex) (c : Complex) (hs : ∃ S : Set Complex, IsOpen S ∧ (c ∈ S ∧ DifferentiableOn Complex f S)) (hc : DifferentiableAt Complex f c) : AnalyticAt Complex f c := Exists.elim hs (fun (x : Set Complex) => fun (h : IsOpen x ∧ c ∈ x ∧ DifferentiableOn Complex f x) => (show ∀ S : Set Complex, IsOpen S → DifferentiableOn Complex f S → c ∈ S → AnalyticAt Complex f c from fun s => Q.openAnalytic s f c) x (And.left h) (And.right (And.right h)) (And.left (And.right h)))
+#print axioms q_s6_3_analytic_1_0_0
+
+-- q_s6_4_path_1_0
+noncomputable abbrev q_s6_4_path_1_0_s0 (c : Complex) (r t : Real) : circleMap c r (t + Q.roundTrip) = c + Q.liftReal r * (Complex.exp (Q.liftReal t * Complex.I) * Complex.exp Q.fullTurn) := by simp [circleMap,Q.roundTrip,Q.fullTurn,Q.liftReal,Q.cpi,add_mul,Complex.exp_add]
+#print axioms q_s6_4_path_1_0_s0
+noncomputable abbrev q_s6_4_path_1_0_s1 (c : Complex) (r t : Real) : Complex.exp Q.fullTurn = 1 := q_s6_2_euler_2_0_0
+#print axioms q_s6_4_path_1_0_s1
+noncomputable abbrev q_s6_4_path_1_0_s2 (c : Complex) (r t : Real) : Complex.exp (Q.liftReal t * Complex.I) * 1 = Complex.exp (Q.liftReal t * Complex.I) := mul_one _
+#print axioms q_s6_4_path_1_0_s2
+noncomputable abbrev q_s6_4_path_1_0_s3 (c : Complex) (r t : Real) : circleMap c r t = c + Q.liftReal r * Complex.exp (Q.liftReal t * Complex.I) := rfl
+#print axioms q_s6_4_path_1_0_s3
+theorem q_s6_4_path_1_0_0 (c : Complex) (r t : Real) : circleMap c r (t + Q.roundTrip) = circleMap c r t := Eq.trans (Eq.rec (motive := fun w _ => circleMap c r (t + Q.roundTrip) = c + Q.liftReal r * w) (Eq.rec (motive := fun w _ => circleMap c r (t + Q.roundTrip) = c + Q.liftReal r * (Complex.exp (Q.liftReal t * Complex.I) * w)) ((show circleMap c r (t + Q.roundTrip) = c + Q.liftReal r * (Complex.exp (Q.liftReal t * Complex.I) * Complex.exp Q.fullTurn) from by simp [circleMap,Q.roundTrip,Q.fullTurn,Q.liftReal,Q.cpi,add_mul,Complex.exp_add])) q_s6_2_euler_2_0_0) (mul_one _)) (Eq.symm rfl)
+#print axioms q_s6_4_path_1_0_0
+
+-- q_s6_4_path_2_0
+noncomputable abbrev q_s6_4_path_2_0_s2 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) ≤ r) (hb : Q.BoundaryEq f g c r) : (0 : Real) ≤ r → Q.BoundaryEq f g c r → Q.travel f c r = Q.travel g c r := Q.travelEq f g c r
+#print axioms q_s6_4_path_2_0_s2
+noncomputable abbrev q_s6_4_path_2_0_s3 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) ≤ r) (hb : Q.BoundaryEq f g c r) : ∀ u : Complex → Complex, Q.contour u c r = Q.totalTravel (Q.travel u c r) := fun _ => rfl
+#print axioms q_s6_4_path_2_0_s3
+noncomputable abbrev q_s6_4_path_2_0_s4 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) ≤ r) (hb : Q.BoundaryEq f g c r) : Complex → Complex := f
+#print axioms q_s6_4_path_2_0_s4
+noncomputable abbrev q_s6_4_path_2_0_s5 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) ≤ r) (hb : Q.BoundaryEq f g c r) : Complex → Complex := g
+#print axioms q_s6_4_path_2_0_s5
+theorem q_s6_4_path_2_0_0 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) ≤ r) (hb : Q.BoundaryEq f g c r) : Q.contour f c r = Q.contour g c r := Eq.trans (Eq.rec (motive := fun w _ => Q.contour f c r = Q.totalTravel w) ((show ∀ u : Complex → Complex, Q.contour u c r = Q.totalTravel (Q.travel u c r) from fun _ => rfl) f) (Q.travelEq f g c r hr hb)) (Eq.symm ((show ∀ u : Complex → Complex, Q.contour u c r = Q.totalTravel (Q.travel u c r) from fun _ => rfl) g))
+#print axioms q_s6_4_path_2_0_0
+
+-- q_s6_4_hole_1_0
+noncomputable abbrev q_s6_4_hole_1_0_s1 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : Q.Inside c w r → (0 : Real) ≤ r := fun h => (Metric.pos_of_mem_ball h).le
+#print axioms q_s6_4_hole_1_0_s1
+noncomputable abbrev q_s6_4_hole_1_0_s2 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : (0 : Real) ≤ r → Q.OnDisk (Q.kernel w) c r → Q.contour (Q.kernel w) c r = 0 := Q.circleZero c r _
+#print axioms q_s6_4_hole_1_0_s2
+noncomputable abbrev q_s6_4_hole_1_0_s3 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : Q.Inside c w r → Q.contour (Q.kernel w) c r = Q.fullTurn := Q.circleResidue c w r
+#print axioms q_s6_4_hole_1_0_s3
+noncomputable abbrev q_s6_4_hole_1_0_s4 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : Q.fullTurn = 0 → False := Q.turnNonzero
+#print axioms q_s6_4_hole_1_0_s4
+theorem q_s6_4_hole_1_0_0 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : Q.OnDisk (Q.kernel w) c r → False := fun (h : Q.OnDisk (Q.kernel w) c r) => Q.turnNonzero (Eq.trans (Eq.symm (Q.circleResidue c w r hw)) (Q.circleZero c r _ ((show Q.Inside c w r → (0 : Real) ≤ r from fun h => (Metric.pos_of_mem_ball h).le) hw) h))
+#print axioms q_s6_4_hole_1_0_0
+
+-- q_s6_4_recover_1_0
+noncomputable abbrev q_s6_4_recover_1_0_s3 (c w : Complex) (r : Real) (f g : Complex → Complex) (hd : Q.OnDisk f c r ∧ Q.OnDisk g c r) (hw : Q.Inside c w r) (hb : Q.BoundaryEq f g c r) : ∀ u : Complex → Complex, Q.OnDisk u c r → Q.Inside c w r → Q.contour (Q.weighted u w) c r = Q.fullTurn * u w := Q.circleValue c w r
+#print axioms q_s6_4_recover_1_0_s3
+noncomputable abbrev q_s6_4_recover_1_0_s4 (c w : Complex) (r : Real) (f g : Complex → Complex) (hd : Q.OnDisk f c r ∧ Q.OnDisk g c r) (hw : Q.Inside c w r) (hb : Q.BoundaryEq f g c r) : Q.Inside c w r → Q.BoundaryEq f g c r → Q.contour (Q.weighted f w) c r = Q.contour (Q.weighted g w) c r := Q.weightedEq c w r f g
+#print axioms q_s6_4_recover_1_0_s4
+noncomputable abbrev q_s6_4_recover_1_0_s5 (c w : Complex) (r : Real) (f g : Complex → Complex) (hd : Q.OnDisk f c r ∧ Q.OnDisk g c r) (hw : Q.Inside c w r) (hb : Q.BoundaryEq f g c r) : Q.fullTurn * f w = Q.fullTurn * g w → f w = g w := mul_left_cancel₀ Q.turnNonzero
+#print axioms q_s6_4_recover_1_0_s5
+noncomputable abbrev q_s6_4_recover_1_0_s6 (c w : Complex) (r : Real) (f g : Complex → Complex) (hd : Q.OnDisk f c r ∧ Q.OnDisk g c r) (hw : Q.Inside c w r) (hb : Q.BoundaryEq f g c r) : Complex → Complex := f
+#print axioms q_s6_4_recover_1_0_s6
+noncomputable abbrev q_s6_4_recover_1_0_s7 (c w : Complex) (r : Real) (f g : Complex → Complex) (hd : Q.OnDisk f c r ∧ Q.OnDisk g c r) (hw : Q.Inside c w r) (hb : Q.BoundaryEq f g c r) : Complex → Complex := g
+#print axioms q_s6_4_recover_1_0_s7
+theorem q_s6_4_recover_1_0_0 (c w : Complex) (r : Real) (f g : Complex → Complex) (hd : Q.OnDisk f c r ∧ Q.OnDisk g c r) (hw : Q.Inside c w r) (hb : Q.BoundaryEq f g c r) : f w = g w := mul_left_cancel₀ Q.turnNonzero (Eq.rec (motive := fun w1 _ => Q.fullTurn * f w = w1) (Eq.rec (motive := fun w1 _ => w1 = Q.contour (Q.weighted g w) c r) (Q.weightedEq c w r f g hw hb) (Q.circleValue c w r f (And.left hd) hw)) (Q.circleValue c w r g (And.right hd) hw))
+#print axioms q_s6_4_recover_1_0_0
+
+-- q_s6_5_taylor_1_0
+noncomputable abbrev q_s6_5_taylor_1_0_s3 (f g : Complex → Complex) (c z : Complex) (r : Real) (hd : DifferentiableOn Complex f (Metric.ball c r) ∧ DifferentiableOn Complex g (Metric.ball c r)) (hz : Q.Inside c z r) (he : Q.taylorTerms f c z = Q.taylorTerms g c z) : ∀ u : Complex → Complex, DifferentiableOn Complex u (Metric.ball c r) → Q.Inside c z r → HasSum (Q.taylorTerms u c z) (u z) := fun _ h a => Complex.hasSum_taylorSeries_on_ball h a
+#print axioms q_s6_5_taylor_1_0_s3
+noncomputable abbrev q_s6_5_taylor_1_0_s4 (f g : Complex → Complex) (c z : Complex) (r : Real) (hd : DifferentiableOn Complex f (Metric.ball c r) ∧ DifferentiableOn Complex g (Metric.ball c r)) (hz : Q.Inside c z r) (he : Q.taylorTerms f c z = Q.taylorTerms g c z) : HasSum (Q.taylorTerms f c z) (f z) → HasSum (Q.taylorTerms f c z) (g z) → f z = g z := fun h k => h.unique k
+#print axioms q_s6_5_taylor_1_0_s4
+noncomputable abbrev q_s6_5_taylor_1_0_s5 (f g : Complex → Complex) (c z : Complex) (r : Real) (hd : DifferentiableOn Complex f (Metric.ball c r) ∧ DifferentiableOn Complex g (Metric.ball c r)) (hz : Q.Inside c z r) (he : Q.taylorTerms f c z = Q.taylorTerms g c z) : Complex → Complex := f
+#print axioms q_s6_5_taylor_1_0_s5
+noncomputable abbrev q_s6_5_taylor_1_0_s6 (f g : Complex → Complex) (c z : Complex) (r : Real) (hd : DifferentiableOn Complex f (Metric.ball c r) ∧ DifferentiableOn Complex g (Metric.ball c r)) (hz : Q.Inside c z r) (he : Q.taylorTerms f c z = Q.taylorTerms g c z) : Complex → Complex := g
+#print axioms q_s6_5_taylor_1_0_s6
+theorem q_s6_5_taylor_1_0_0 (f g : Complex → Complex) (c z : Complex) (r : Real) (hd : DifferentiableOn Complex f (Metric.ball c r) ∧ DifferentiableOn Complex g (Metric.ball c r)) (hz : Q.Inside c z r) (he : Q.taylorTerms f c z = Q.taylorTerms g c z) : f z = g z := (show HasSum (Q.taylorTerms f c z) (f z) → HasSum (Q.taylorTerms f c z) (g z) → f z = g z from fun h k => h.unique k) ((show ∀ u : Complex → Complex, DifferentiableOn Complex u (Metric.ball c r) → Q.Inside c z r → HasSum (Q.taylorTerms u c z) (u z) from fun _ h a => Complex.hasSum_taylorSeries_on_ball h a) f (And.left hd) hz) (Eq.rec (motive := fun w _ => HasSum w (g z)) ((show ∀ u : Complex → Complex, DifferentiableOn Complex u (Metric.ball c r) → Q.Inside c z r → HasSum (Q.taylorTerms u c z) (u z) from fun _ h a => Complex.hasSum_taylorSeries_on_ball h a) g (And.right hd) hz) (Eq.symm he))
+#print axioms q_s6_5_taylor_1_0_0
+
+-- q_s6_5_identity_1_0
+noncomputable abbrev q_s6_5_identity_1_0_s4 (f g : Complex → Complex) (S : Set Complex) (z : Complex) (ha : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) (hs : IsPreconnected S) (he : ∃ c : Complex, c ∈ S ∧ Q.SameNear f g c) (hz : z ∈ S) : ∀ c : Complex, AnalyticOnNhd Complex f S → AnalyticOnNhd Complex g S → IsPreconnected S → c ∈ S → Q.SameNear f g c → z ∈ S → f z = g z := fun _ a b h u e v => (a.eqOn_of_preconnected_of_eventuallyEq b h u e) v
+#print axioms q_s6_5_identity_1_0_s4
+theorem q_s6_5_identity_1_0_0 (f g : Complex → Complex) (S : Set Complex) (z : Complex) (ha : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) (hs : IsPreconnected S) (he : ∃ c : Complex, c ∈ S ∧ Q.SameNear f g c) (hz : z ∈ S) : f z = g z := Exists.elim he (fun (x : Complex) => fun (h : x ∈ S ∧ Q.SameNear f g x) => (show ∀ c : Complex, AnalyticOnNhd Complex f S → AnalyticOnNhd Complex g S → IsPreconnected S → c ∈ S → Q.SameNear f g c → z ∈ S → f z = g z from fun _ a b h u e v => (a.eqOn_of_preconnected_of_eventuallyEq b h u e) v) x (And.left ha) (And.right ha) hs (And.left h) (And.right h) hz)
+#print axioms q_s6_5_identity_1_0_0
+
+-- q_s6_5_maximum_1_0
+noncomputable abbrev q_s6_5_maximum_1_0_s4 (S : Set Complex) (f : Complex → Complex) (c w : Complex) (hs : IsPreconnected S ∧ IsOpen S) (hd : DifferentiableOn Complex f S) (hp : c ∈ S ∧ w ∈ S) (hne : f w = f c → False) : IsPreconnected S → IsOpen S → DifferentiableOn Complex f S → c ∈ S → Q.Peak f S c → w ∈ S → f w = f c := fun a b h u m v => Complex.eqOn_of_isPreconnected_of_isMaxOn_norm a b h u m v
+#print axioms q_s6_5_maximum_1_0_s4
+theorem q_s6_5_maximum_1_0_0 (S : Set Complex) (f : Complex → Complex) (c w : Complex) (hs : IsPreconnected S ∧ IsOpen S) (hd : DifferentiableOn Complex f S) (hp : c ∈ S ∧ w ∈ S) (hne : f w = f c → False) : Q.Peak f S c → False := fun (h : Q.Peak f S c) => hne ((show IsPreconnected S → IsOpen S → DifferentiableOn Complex f S → c ∈ S → Q.Peak f S c → w ∈ S → f w = f c from fun a b h u m v => Complex.eqOn_of_isPreconnected_of_isMaxOn_norm a b h u m v) (And.left hs) (And.right hs) hd (And.left hp) h (And.right hp))
+#print axioms q_s6_5_maximum_1_0_0
+
+-- q_s6_5_bounded_1_0
+noncomputable abbrev q_s6_5_bounded_1_0_s0  : Q.Entire Complex.exp := Complex.differentiable_exp
+#print axioms q_s6_5_bounded_1_0_s0
+noncomputable abbrev q_s6_5_bounded_1_0_s1  : Q.Entire Complex.exp → Q.BoundedImage Complex.exp → Complex.exp 0 = Complex.exp (Q.cpi * Complex.I) := fun h b => Differentiable.apply_eq_apply_of_bounded h b 0 _
+#print axioms q_s6_5_bounded_1_0_s1
+noncomputable abbrev q_s6_5_bounded_1_0_s2  : Complex.exp 0 = 1 := Complex.exp_zero
+#print axioms q_s6_5_bounded_1_0_s2
+noncomputable abbrev q_s6_5_bounded_1_0_s3  : Complex.exp (Q.cpi * Complex.I) = Q.minusOne := q_s6_2_euler_1_0_0
+#print axioms q_s6_5_bounded_1_0_s3
+noncomputable abbrev q_s6_5_bounded_1_0_s4  : 1 = Q.minusOne → False := by norm_num [Q.minusOne]
+#print axioms q_s6_5_bounded_1_0_s4
+theorem q_s6_5_bounded_1_0_0  : Q.BoundedImage Complex.exp → False := fun (h : Q.BoundedImage Complex.exp) => (show 1 = Q.minusOne → False from by norm_num [Q.minusOne]) (Eq.rec (motive := fun w _ => 1 = w) (Eq.rec (motive := fun w _ => w = Complex.exp (Q.cpi * Complex.I)) ((show Q.Entire Complex.exp → Q.BoundedImage Complex.exp → Complex.exp 0 = Complex.exp (Q.cpi * Complex.I) from fun h b => Differentiable.apply_eq_apply_of_bounded h b 0 _) Complex.differentiable_exp h) Complex.exp_zero) q_s6_2_euler_1_0_0)
+#print axioms q_s6_5_bounded_1_0_0
+
+-- q_s6_5_fta_1_0
+noncomputable abbrev q_s6_5_fta_1_0_s2 (p : Polynomial Complex) (hd : Q.Nonconstant p) (hn : Q.Rootless p) : Q.Rootless p → Q.Entire (Q.reciprocalPoly p) := Q.invEntire p
+#print axioms q_s6_5_fta_1_0_s2
+noncomputable abbrev q_s6_5_fta_1_0_s3 (p : Polynomial Complex) (hd : Q.Nonconstant p) (hn : Q.Rootless p) : Q.Nonconstant p → Q.VanishesFar (Q.reciprocalPoly p) := Q.invFar p
+#print axioms q_s6_5_fta_1_0_s3
+noncomputable abbrev q_s6_5_fta_1_0_s4 (p : Polynomial Complex) (hd : Q.Nonconstant p) (hn : Q.Rootless p) : Q.Entire (Q.reciprocalPoly p) → Q.VanishesFar (Q.reciprocalPoly p) → Q.reciprocalPoly p 0 = 0 := fun h v => Differentiable.apply_eq_of_tendsto_cocompact h 0 v
+#print axioms q_s6_5_fta_1_0_s4
+theorem q_s6_5_fta_1_0_0 (p : Polynomial Complex) (hd : Q.Nonconstant p) (hn : Q.Rootless p) : Q.reciprocalPoly p 0 = 0 := (show Q.Entire (Q.reciprocalPoly p) → Q.VanishesFar (Q.reciprocalPoly p) → Q.reciprocalPoly p 0 = 0 from fun h v => Differentiable.apply_eq_of_tendsto_cocompact h 0 v) (Q.invEntire p hn) (Q.invFar p hd)
+#print axioms q_s6_5_fta_1_0_0
+
+-- q_s6_5_fta_2_0
+noncomputable abbrev q_s6_5_fta_2_0_s1 (p : Polynomial Complex) (hd : Q.Nonconstant p) : ((∃ z : Complex, Polynomial.IsRoot p z) → False) → Q.Rootless p := Q.noRoots p
+#print axioms q_s6_5_fta_2_0_s1
+noncomputable abbrev q_s6_5_fta_2_0_s2 (p : Polynomial Complex) (hd : Q.Nonconstant p) : Q.Nonconstant p → Q.Rootless p → Q.reciprocalPoly p 0 = 0 := q_s6_5_fta_1_0_0 p
+#print axioms q_s6_5_fta_2_0_s2
+noncomputable abbrev q_s6_5_fta_2_0_s3 (p : Polynomial Complex) (hd : Q.Nonconstant p) : Q.Rootless p → Q.reciprocalPoly p 0 = 0 → False := Q.invAtZero p
+#print axioms q_s6_5_fta_2_0_s3
+noncomputable abbrev q_s6_5_fta_2_0_s4 (p : Polynomial Complex) (hd : Q.Nonconstant p) : (((∃ z : Complex, Polynomial.IsRoot p z) → False) → False) → ∃ z : Complex, Polynomial.IsRoot p z := Classical.byContradiction
+#print axioms q_s6_5_fta_2_0_s4
+theorem q_s6_5_fta_2_0_0 (p : Polynomial Complex) (hd : Q.Nonconstant p) : ∃ z : Complex, Polynomial.IsRoot p z := Classical.byContradiction (fun (h : (∃ z : Complex, Polynomial.IsRoot p z) → False) => Q.invAtZero p (Q.noRoots p h) (q_s6_5_fta_1_0_0 p hd (Q.noRoots p h)))
+#print axioms q_s6_5_fta_2_0_0
+
+-- q_s6_6_patch_1_0
+noncomputable abbrev q_s6_6_patch_1_0_s0  : Complex := 0
+#print axioms q_s6_6_patch_1_0_s0
+theorem q_s6_6_patch_1_0_trial_s0  : ContinuousAt (Q.patch 0) 0 → False := Q.patchZero
+#print axioms q_s6_6_patch_1_0_trial_s0
+noncomputable abbrev q_s6_6_patch_1_0_s1  : Complex := 1
+#print axioms q_s6_6_patch_1_0_s1
+theorem q_s6_6_patch_1_0_trial_s1  : ContinuousAt (Q.patch 1) 0 := Q.patchOne
+#print axioms q_s6_6_patch_1_0_trial_s1
+noncomputable abbrev q_s6_6_patch_1_0_s2  : ∀ a : Complex, Q.Punctured (Q.patch a) 0 := Q.puncturedPatch
+#print axioms q_s6_6_patch_1_0_s2
+noncomputable abbrev q_s6_6_patch_1_0_s3  : ∀ a : Complex, Q.Punctured (Q.patch a) 0 → ContinuousAt (Q.patch a) 0 → AnalyticAt Complex (Q.patch a) 0 := fun _ h k => Complex.analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt h k
+#print axioms q_s6_6_patch_1_0_s3
+theorem q_s6_6_patch_1_0_0  : ∃ a : Complex, AnalyticAt Complex (Q.patch a) 0 := Exists.intro 1 ((show ∀ a : Complex, Q.Punctured (Q.patch a) 0 → ContinuousAt (Q.patch a) 0 → AnalyticAt Complex (Q.patch a) 0 from fun _ h k => Complex.analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt h k) 1 (Q.puncturedPatch 1) ((show ContinuousAt (Q.patch 1) 0 from Q.patchOne)))
+#print axioms q_s6_6_patch_1_0_0
+
+-- q_s6_6_singular_1_0
+noncomputable abbrev q_s6_6_singular_1_0_s0  : Q.NegativeOrder Q.invZ := Q.invPole
+#print axioms q_s6_6_singular_1_0_s0
+noncomputable abbrev q_s6_6_singular_1_0_s1  : Q.NegativeOrder Q.invZ → Q.InfiniteNear Q.invZ 0 := fun h => tendsto_cobounded_of_meromorphicOrderAt_neg h
+#print axioms q_s6_6_singular_1_0_s1
+noncomputable abbrev q_s6_6_singular_1_0_s2  : Q.FiniteNear Q.invZ 0 → Q.InfiniteNear Q.invZ 0 → False := fun ⟨v,h⟩ k => not_tendsto_atTop_of_tendsto_nhds h.norm (tendsto_norm_atTop_iff_cobounded.mpr k)
+#print axioms q_s6_6_singular_1_0_s2
+theorem q_s6_6_singular_1_0_0  : Q.FiniteNear Q.invZ 0 → False := fun (h : Q.FiniteNear Q.invZ 0) => (show Q.FiniteNear Q.invZ 0 → Q.InfiniteNear Q.invZ 0 → False from fun ⟨v,h⟩ k => not_tendsto_atTop_of_tendsto_nhds h.norm (tendsto_norm_atTop_iff_cobounded.mpr k)) h ((show Q.NegativeOrder Q.invZ → Q.InfiniteNear Q.invZ 0 from fun h => tendsto_cobounded_of_meromorphicOrderAt_neg h) Q.invPole)
+#print axioms q_s6_6_singular_1_0_0
+
+-- q_s6_6_singular_2_0
+noncomputable abbrev q_s6_6_singular_2_0_s0  : Q.Punctured Q.burst 0 := Q.burstRegular
+#print axioms q_s6_6_singular_2_0_s0
+noncomputable abbrev q_s6_6_singular_2_0_s1  : MeromorphicAt Q.burst 0 → Q.FiniteNear Q.burst 0 ∨ Q.InfiniteNear Q.burst 0 := Q.meroLimits Q.burst 0
+#print axioms q_s6_6_singular_2_0_s1
+noncomputable abbrev q_s6_6_singular_2_0_s2  : Q.FiniteNear Q.burst 0 → False := Q.burstNotFinite
+#print axioms q_s6_6_singular_2_0_s2
+noncomputable abbrev q_s6_6_singular_2_0_s3  : Q.InfiniteNear Q.burst 0 → False := Q.burstNotInfinite
+#print axioms q_s6_6_singular_2_0_s3
+theorem q_s6_6_singular_2_0_0  : Q.Punctured Q.burst 0 ∧ (MeromorphicAt Q.burst 0 → False) := And.intro Q.burstRegular (fun (h : MeromorphicAt Q.burst 0) => (fun z₀ => Or.elim z₀ Q.burstNotFinite Q.burstNotInfinite) (Q.meroLimits Q.burst 0 h))
+#print axioms q_s6_6_singular_2_0_0
+
+-- q_s6_6_mode_1_0
+noncomputable abbrev q_s6_6_mode_1_0_s1 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : Int := Q.minusTwoI
+#print axioms q_s6_6_mode_1_0_s1
+theorem q_s6_6_mode_1_0_trial_s1 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : Q.minusTwoI ≠ Q.minusOneI := by decide
+#print axioms q_s6_6_mode_1_0_trial_s1
+noncomputable abbrev q_s6_6_mode_1_0_s2 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : Int := Q.minusOneI
+#print axioms q_s6_6_mode_1_0_s2
+theorem q_s6_6_mode_1_0_trial_s2 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : Q.minusOneI = Q.minusOneI := rfl
+#print axioms q_s6_6_mode_1_0_trial_s2
+noncomputable abbrev q_s6_6_mode_1_0_s3 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : Int := 0
+#print axioms q_s6_6_mode_1_0_s3
+theorem q_s6_6_mode_1_0_trial_s3 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : (0 : Int) ≠ Q.minusOneI := by decide
+#print axioms q_s6_6_mode_1_0_trial_s3
+noncomputable abbrev q_s6_6_mode_1_0_s4 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : ∀ n : Int, n = Q.minusOneI → Q.Inside c w r → Q.contour (Q.powerAt w n) c r = Q.fullTurn := fun _ e h => e.symm ▸ Q.modeResidue c w r h
+#print axioms q_s6_6_mode_1_0_s4
+noncomputable abbrev q_s6_6_mode_1_0_s5 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : ∀ n : Int, n ≠ Q.minusOneI → Q.contour (Q.powerAt w n) c r = 0 := Q.modeVanishes c w r
+#print axioms q_s6_6_mode_1_0_s5
+theorem q_s6_6_mode_1_0_0 (c w : Complex) (r : Real) (hw : Q.Inside c w r) : ∃ n : Int, Q.contour (Q.powerAt w n) c r = Q.fullTurn := Exists.intro Q.minusOneI ((show ∀ n : Int, n = Q.minusOneI → Q.Inside c w r → Q.contour (Q.powerAt w n) c r = Q.fullTurn from fun _ e h => e.symm ▸ Q.modeResidue c w r h) Q.minusOneI ((show Q.minusOneI = Q.minusOneI from rfl)) hw)
+#print axioms q_s6_6_mode_1_0_0
+
+-- q_s6_6_residues_1_0
+noncomputable abbrev q_s6_6_residues_1_0_s3 (E : Q.Expansion) (c : Complex) (r : Real) (g : Complex → Complex) (hr : (0 : Real) ≤ r) (hg : Q.OnDisk g c r) (hi : Q.AllInside E c r) : (0 : Real) ≤ r → Q.OnDisk g c r → Q.AllInside E c r → Q.contour (g + Q.principalPart E) c r = Q.contour g c r + Q.contour (Q.principalPart E) c r := Q.splitContour E c r g
+#print axioms q_s6_6_residues_1_0_s3
+noncomputable abbrev q_s6_6_residues_1_0_s4 (E : Q.Expansion) (c : Complex) (r : Real) (g : Complex → Complex) (hr : (0 : Real) ≤ r) (hg : Q.OnDisk g c r) (hi : Q.AllInside E c r) : (0 : Real) ≤ r → Q.OnDisk g c r → Q.contour g c r = 0 := Q.circleZero c r g
+#print axioms q_s6_6_residues_1_0_s4
+noncomputable abbrev q_s6_6_residues_1_0_s5 (E : Q.Expansion) (c : Complex) (r : Real) (g : Complex → Complex) (hr : (0 : Real) ≤ r) (hg : Q.OnDisk g c r) (hi : Q.AllInside E c r) : Q.AllInside E c r → Q.contour (Q.principalPart E) c r = Q.fullTurn * Q.residueSum E := Q.principalIntegral E c r
+#print axioms q_s6_6_residues_1_0_s5
+noncomputable abbrev q_s6_6_residues_1_0_s6 (E : Q.Expansion) (c : Complex) (r : Real) (g : Complex → Complex) (hr : (0 : Real) ≤ r) (hg : Q.OnDisk g c r) (hi : Q.AllInside E c r) : 0 + Q.contour (Q.principalPart E) c r = Q.contour (Q.principalPart E) c r := zero_add _
+#print axioms q_s6_6_residues_1_0_s6
+theorem q_s6_6_residues_1_0_0 (E : Q.Expansion) (c : Complex) (r : Real) (g : Complex → Complex) (hr : (0 : Real) ≤ r) (hg : Q.OnDisk g c r) (hi : Q.AllInside E c r) : Q.contour (g + Q.principalPart E) c r = Q.fullTurn * Q.residueSum E := Eq.trans (Eq.trans (Eq.rec (motive := fun w _ => Q.contour (g + Q.principalPart E) c r = w + Q.contour (Q.principalPart E) c r) (Q.splitContour E c r g hr hg hi) (Q.circleZero c r g hr hg)) (zero_add _)) (Q.principalIntegral E c r hi)
+#print axioms q_s6_6_residues_1_0_0
+
+-- q_s6_6_residues_2_0
+noncomputable abbrev q_s6_6_residues_2_0_s0  : Q.AllInside Q.twoPoles 0 2 := Q.bothInside
+#print axioms q_s6_6_residues_2_0_s0
+noncomputable abbrev q_s6_6_residues_2_0_s1  : Q.canceling = Q.principalPart Q.twoPoles := Q.cancelExpansion
+#print axioms q_s6_6_residues_2_0_s1
+noncomputable abbrev q_s6_6_residues_2_0_s2  : Q.AllInside Q.twoPoles 0 2 → Q.contour (Q.principalPart Q.twoPoles) 0 2 = Q.fullTurn * Q.residueSum Q.twoPoles := Q.principalIntegral Q.twoPoles 0 2
+#print axioms q_s6_6_residues_2_0_s2
+noncomputable abbrev q_s6_6_residues_2_0_s3  : Q.residueSum Q.twoPoles = 0 := Q.cancelResidues
+#print axioms q_s6_6_residues_2_0_s3
+noncomputable abbrev q_s6_6_residues_2_0_s4  : Q.fullTurn * 0 = 0 := mul_zero _
+#print axioms q_s6_6_residues_2_0_s4
+theorem q_s6_6_residues_2_0_0  : Q.contour Q.canceling 0 2 = 0 := Eq.trans (Eq.rec (motive := fun w _ => Q.contour w 0 2 = Q.fullTurn * 0) (Eq.rec (motive := fun w _ => Q.contour (Q.principalPart Q.twoPoles) 0 2 = Q.fullTurn * w) (Q.principalIntegral Q.twoPoles 0 2 Q.bothInside) Q.cancelResidues) (Eq.symm Q.cancelExpansion)) (mul_zero _)
+#print axioms q_s6_6_residues_2_0_0
+
+-- q_s6_7_unique_1_0
+noncomputable abbrev q_s6_7_unique_1_0_s5 (f g : Complex → Complex) (S : Set Complex) (c z : Complex) (ha : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) (hs : IsPreconnected S) (hc : c ∈ S) (hp : Q.Accumulate f g c) (hz : z ∈ S) : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S → c ∈ S → Q.Accumulate f g c → Q.SameNear f g c := fun h u => Q.agreeNear f g c (h.1 c u) (h.2 c u)
+#print axioms q_s6_7_unique_1_0_s5
+noncomputable abbrev q_s6_7_unique_1_0_s6 (f g : Complex → Complex) (S : Set Complex) (c z : Complex) (ha : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) (hs : IsPreconnected S) (hc : c ∈ S) (hp : Q.Accumulate f g c) (hz : z ∈ S) : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S → IsPreconnected S → (∃ b : Complex, b ∈ S ∧ Q.SameNear f g b) → z ∈ S → f z = g z := q_s6_5_identity_1_0_0 f g S z
+#print axioms q_s6_7_unique_1_0_s6
+noncomputable abbrev q_s6_7_unique_1_0_s7 (f g : Complex → Complex) (S : Set Complex) (c z : Complex) (ha : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) (hs : IsPreconnected S) (hc : c ∈ S) (hp : Q.Accumulate f g c) (hz : z ∈ S) : Complex := c
+#print axioms q_s6_7_unique_1_0_s7
+theorem q_s6_7_unique_1_0_0 (f g : Complex → Complex) (S : Set Complex) (c z : Complex) (ha : AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S) (hs : IsPreconnected S) (hc : c ∈ S) (hp : Q.Accumulate f g c) (hz : z ∈ S) : f z = g z := q_s6_5_identity_1_0_0 f g S z ha hs (Exists.intro c (And.intro hc ((show AnalyticOnNhd Complex f S ∧ AnalyticOnNhd Complex g S → c ∈ S → Q.Accumulate f g c → Q.SameNear f g c from fun h u => Q.agreeNear f g c (h.1 c u) (h.2 c u)) ha hc hp))) hz
+#print axioms q_s6_7_unique_1_0_0
+
+-- q_s6_7_argument_1_0
+noncomputable abbrev q_s6_7_argument_1_0_s0  : Q.RegularRim Q.cube 0 1 := Q.cubeRim
+#print axioms q_s6_7_argument_1_0_s0
+noncomputable abbrev q_s6_7_argument_1_0_s1  : Q.MeroDisk Q.cube 0 1 := AnalyticOnNhd.meromorphicOn Q.cubeAnalytic
+#print axioms q_s6_7_argument_1_0_s1
+noncomputable abbrev q_s6_7_argument_1_0_s2  : Q.MeroDisk Q.cube 0 1 → Q.RegularRim Q.cube 0 1 → Q.indexIntegral Q.cube 0 1 = Q.weight (Q.indexSum Q.cube 0 1) := Q.argumentPrinciple _ _ _ (by norm_num)
+#print axioms q_s6_7_argument_1_0_s2
+noncomputable abbrev q_s6_7_argument_1_0_s3  : Q.indexIntegral Q.cube 0 1 = 3 * Q.contour (Q.kernel 0) 0 1 := Q.cubeIntegral
+#print axioms q_s6_7_argument_1_0_s3
+noncomputable abbrev q_s6_7_argument_1_0_s4  : Q.contour (Q.kernel 0) 0 1 = Q.fullTurn := Q.circleResidue 0 0 1 (by simp [Q.Inside])
+#print axioms q_s6_7_argument_1_0_s4
+noncomputable abbrev q_s6_7_argument_1_0_s5  : 3 * Q.fullTurn = Q.weight 3 := by norm_num [Q.weight,mul_comm]
+#print axioms q_s6_7_argument_1_0_s5
+noncomputable abbrev q_s6_7_argument_1_0_s6  : Q.weight (Q.indexSum Q.cube 0 1) = Q.weight 3 → Q.indexSum Q.cube 0 1 = 3 := Q.weightInjective _ _
+#print axioms q_s6_7_argument_1_0_s6
+theorem q_s6_7_argument_1_0_0  : Q.indexSum Q.cube 0 1 = 3 := Q.weightInjective _ _ (Eq.trans (Eq.symm (Q.argumentPrinciple _ _ _ (by norm_num) (AnalyticOnNhd.meromorphicOn Q.cubeAnalytic) Q.cubeRim)) (Eq.trans (Eq.rec (motive := fun w _ => Q.indexIntegral Q.cube 0 1 = 3 * w) Q.cubeIntegral (Q.circleResidue 0 0 1 (by simp [Q.Inside]))) ((show 3 * Q.fullTurn = Q.weight 3 from by norm_num [Q.weight,mul_comm]))))
+#print axioms q_s6_7_argument_1_0_0
+
+-- q_s6_7_rouche_1_0
+noncomputable abbrev q_s6_7_rouche_1_0_s3 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) < r) (ha : Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r) (hs : Q.SmallChange f g c r) : Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r → Q.SmallChange f g c r → Q.RegularRim f c r ∧ Q.RegularRim g c r := fun h => Q.changeRim f g c r h.1 h.2
+#print axioms q_s6_7_rouche_1_0_s3
+noncomputable abbrev q_s6_7_rouche_1_0_s4 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) < r) (ha : Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r) (hs : Q.SmallChange f g c r) : (0 : Real) < r → Q.RegularRim f c r ∧ Q.RegularRim g c r → Q.SmallChange f g c r → Q.indexIntegral f c r = Q.indexIntegral g c r := fun p h => Q.changeIntegral f g c r p h.1 h.2
+#print axioms q_s6_7_rouche_1_0_s4
+noncomputable abbrev q_s6_7_rouche_1_0_s5 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) < r) (ha : Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r) (hs : Q.SmallChange f g c r) : ∀ u : Complex → Complex, (0 : Real) < r → Q.AnalyticDisk u c r → Q.RegularRim u c r → Q.indexIntegral u c r = Q.weight (Q.indexSum u c r) := fun u p a => Q.argumentPrinciple u c r p (AnalyticOnNhd.meromorphicOn a)
+#print axioms q_s6_7_rouche_1_0_s5
+noncomputable abbrev q_s6_7_rouche_1_0_s6 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) < r) (ha : Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r) (hs : Q.SmallChange f g c r) : Q.weight (Q.indexSum f c r) = Q.weight (Q.indexSum g c r) → Q.indexSum f c r = Q.indexSum g c r := Q.weightInjective _ _
+#print axioms q_s6_7_rouche_1_0_s6
+noncomputable abbrev q_s6_7_rouche_1_0_s7 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) < r) (ha : Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r) (hs : Q.SmallChange f g c r) : Complex → Complex := f
+#print axioms q_s6_7_rouche_1_0_s7
+noncomputable abbrev q_s6_7_rouche_1_0_s8 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) < r) (ha : Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r) (hs : Q.SmallChange f g c r) : Complex → Complex := g
+#print axioms q_s6_7_rouche_1_0_s8
+theorem q_s6_7_rouche_1_0_0 (c : Complex) (r : Real) (f g : Complex → Complex) (hr : (0 : Real) < r) (ha : Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r) (hs : Q.SmallChange f g c r) : Q.indexSum f c r = Q.indexSum g c r := Q.weightInjective _ _ (Eq.rec (motive := fun w _ => Q.weight (Q.indexSum f c r) = w) (Eq.rec (motive := fun w _ => w = Q.indexIntegral g c r) ((show (0 : Real) < r → Q.RegularRim f c r ∧ Q.RegularRim g c r → Q.SmallChange f g c r → Q.indexIntegral f c r = Q.indexIntegral g c r from fun p h => Q.changeIntegral f g c r p h.1 h.2) hr ((show Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r → Q.SmallChange f g c r → Q.RegularRim f c r ∧ Q.RegularRim g c r from fun h => Q.changeRim f g c r h.1 h.2) ha hs) hs) ((show ∀ u : Complex → Complex, (0 : Real) < r → Q.AnalyticDisk u c r → Q.RegularRim u c r → Q.indexIntegral u c r = Q.weight (Q.indexSum u c r) from fun u p a => Q.argumentPrinciple u c r p (AnalyticOnNhd.meromorphicOn a)) f hr (And.left ha) (And.left ((show Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r → Q.SmallChange f g c r → Q.RegularRim f c r ∧ Q.RegularRim g c r from fun h => Q.changeRim f g c r h.1 h.2) ha hs)))) ((show ∀ u : Complex → Complex, (0 : Real) < r → Q.AnalyticDisk u c r → Q.RegularRim u c r → Q.indexIntegral u c r = Q.weight (Q.indexSum u c r) from fun u p a => Q.argumentPrinciple u c r p (AnalyticOnNhd.meromorphicOn a)) g hr (And.right ha) (And.right ((show Q.AnalyticDisk f c r ∧ Q.AnalyticDisk g c r → Q.SmallChange f g c r → Q.RegularRim f c r ∧ Q.RegularRim g c r from fun h => Q.changeRim f g c r h.1 h.2) ha hs))))
+#print axioms q_s6_7_rouche_1_0_0
+
+-- q_s6_7_rouche_2_0
+noncomputable abbrev q_s6_7_rouche_2_0_s0  : Complex := 1
+#print axioms q_s6_7_rouche_2_0_s0
+theorem q_s6_7_rouche_2_0_trial_s0  : Q.SmallChange Q.cube (Q.shifted 1) 0 1 → False := Q.shiftFails
+#print axioms q_s6_7_rouche_2_0_trial_s0
+noncomputable abbrev q_s6_7_rouche_2_0_s1  : Complex := Q.halfC
+#print axioms q_s6_7_rouche_2_0_s1
+theorem q_s6_7_rouche_2_0_trial_s1  : Q.halfC ≠ 0 ∧ Q.SmallChange Q.cube (Q.shifted Q.halfC) 0 1 := ⟨by norm_num [Q.halfC], Q.shiftSmall⟩
+#print axioms q_s6_7_rouche_2_0_trial_s1
+noncomputable abbrev q_s6_7_rouche_2_0_s2  : ∀ a : Complex, Q.SmallChange Q.cube (Q.shifted a) 0 1 → Q.indexSum Q.cube 0 1 = Q.indexSum (Q.shifted a) 0 1 := fun a => q_s6_7_rouche_1_0_0 0 1 Q.cube (Q.shifted a) (by norm_num) ⟨Q.cubeAnalytic,Q.shiftAnalytic _⟩
+#print axioms q_s6_7_rouche_2_0_s2
+noncomputable abbrev q_s6_7_rouche_2_0_s3  : Q.indexSum Q.cube 0 1 = 3 := q_s6_7_argument_1_0_0
+#print axioms q_s6_7_rouche_2_0_s3
+theorem q_s6_7_rouche_2_0_0  : ∃ a : Complex, a ≠ 0 ∧ (Q.SmallChange Q.cube (Q.shifted a) 0 1 ∧ Q.indexSum (Q.shifted a) 0 1 = 3) := Exists.intro Q.halfC (And.intro (And.left ((show Q.halfC ≠ 0 ∧ Q.SmallChange Q.cube (Q.shifted Q.halfC) 0 1 from ⟨by norm_num [Q.halfC], Q.shiftSmall⟩))) (And.intro (And.right ((show Q.halfC ≠ 0 ∧ Q.SmallChange Q.cube (Q.shifted Q.halfC) 0 1 from ⟨by norm_num [Q.halfC], Q.shiftSmall⟩))) (Eq.rec (motive := fun w _ => w = 3) q_s6_7_argument_1_0_0 ((show ∀ a : Complex, Q.SmallChange Q.cube (Q.shifted a) 0 1 → Q.indexSum Q.cube 0 1 = Q.indexSum (Q.shifted a) 0 1 from fun a => q_s6_7_rouche_1_0_0 0 1 Q.cube (Q.shifted a) (by norm_num) ⟨Q.cubeAnalytic,Q.shiftAnalytic _⟩) Q.halfC (And.right ((show Q.halfC ≠ 0 ∧ Q.SmallChange Q.cube (Q.shifted Q.halfC) 0 1 from ⟨by norm_num [Q.halfC], Q.shiftSmall⟩)))))))
+#print axioms q_s6_7_rouche_2_0_0

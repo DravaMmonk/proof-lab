@@ -1,0 +1,196 @@
+{
+  "version": 2,
+  "id": "s6-5-maximum",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "解析函数"
+  },
+  "title": "峰顶不能在里面",
+  "encyclopedia": {
+    "title": "最大模原理",
+    "formula": "Q.Peak f S c → False",
+    "definition": "全纯函数的模若在内部取到最大值，函数就会被迫为常量。用已知的两点制造矛盾。 排除的是非恒定全纯函数的内部峰顶。边界上的极值或恒定函数的最大值都不会造成这个矛盾。"
+  },
+  "tasks": [
+    {
+      "context": "(S : Set Complex) (f : Complex → Complex) (c w : Complex)",
+      "inputs": [
+        {
+          "type": "IsPreconnected S ∧ IsOpen S",
+          "term": "hs",
+          "role": "given",
+          "label": "连通开集",
+          "id": "s0"
+        },
+        {
+          "type": "DifferentiableOn Complex f S",
+          "term": "hd",
+          "role": "given",
+          "label": "全纯",
+          "id": "s1"
+        },
+        {
+          "type": "c ∈ S ∧ w ∈ S",
+          "term": "hp",
+          "role": "given",
+          "label": "两个内点",
+          "id": "s2"
+        },
+        {
+          "type": "f w = f c → False",
+          "term": "hne",
+          "role": "given",
+          "label": "两值不同",
+          "id": "s3"
+        },
+        {
+          "type": "IsPreconnected S → IsOpen S → DifferentiableOn Complex f S → c ∈ S → Q.Peak f S c → w ∈ S → f w = f c",
+          "term": "fun a b h u m v => Complex.eqOn_of_isPreconnected_of_isMaxOn_norm a b h u m v",
+          "role": "constant",
+          "label": "最大模原理",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.Peak f S c → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "left"
+          },
+          {
+            "id": "p9",
+            "kind": "right"
+          },
+          {
+            "id": "p10",
+            "kind": "left"
+          },
+          {
+            "id": "p11",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p7.0": "s4",
+          "p8.0": "s0",
+          "p7.1": "p8",
+          "p6.0": "p7",
+          "p9.0": "s0",
+          "p6.1": "p9",
+          "p5.0": "p6",
+          "p5.1": "s1",
+          "p4.0": "p5",
+          "p10.0": "s2",
+          "p4.1": "p10",
+          "p3.0": "p4",
+          "p3.1": "l0",
+          "p2.0": "p3",
+          "p11.0": "s2",
+          "p2.1": "p11",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 12,
+        "pos": {}
+      },
+      "objective": "在连通开集 S 内，f 的两个值不同。排除模在内点 c 达到全域最大值的可能。",
+      "hints": [
+        "假设在 c 取到最大模。",
+        "由最大模原理比较 w 和 c 的函数值。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "DifferentiableOn": "$1可微于($2, $3)",
+          "IsOpen": "开集($1)",
+          "Q.Peak": "模在点取最大值($1,$2,$3)",
+          "IsPreconnected": "连通或空($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "最大模原理",
+      "intro": "全纯函数的模若在内部取到最大值，函数就会被迫为常量。用已知的两点制造矛盾。",
+      "example": "Q.Peak f S c → False",
+      "outro": "排除的是非恒定全纯函数的内部峰顶。边界上的极值或恒定函数的最大值都不会造成这个矛盾。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "c,w ∈ S    f(c) ≠ f(w)",
+            "description": "最大模原理"
+          }
+        ],
+        "links": [],
+        "caption": "给出一个不同值就足以反驳恒定。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-5-identity"
+  ],
+  "teaches": [],
+  "optional": true
+}

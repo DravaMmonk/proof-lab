@@ -1,0 +1,189 @@
+{
+  "version": 2,
+  "id": "s6-7-argument",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "解析延拓"
+  },
+  "title": "一个点算几次",
+  "encyclopedia": {
+    "title": "辐角原理与重数",
+    "formula": "Q.indexSum Q.cube 0 1 = 3",
+    "definition": "记 J 为 f′/f 的圆周积分，N 为圆内零点重数之和减去极点阶数之和。若圆周上解析且非零，就有 J = 2πi·N。F 的对数导数在圆上等于 3/z。 圆内只有原点一个位置，但 z³ 有三重零点。积分读出的是带重数的 3。若有极点，它们的阶要从总数中减掉。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.RegularRim Q.cube 0 1",
+          "term": "Q.cubeRim",
+          "role": "constant",
+          "label": "边界解析且非零",
+          "id": "s0"
+        },
+        {
+          "type": "Q.MeroDisk Q.cube 0 1",
+          "term": "AnalyticOnNhd.meromorphicOn Q.cubeAnalytic",
+          "role": "constant",
+          "label": "圆盘上亚纯",
+          "id": "s1"
+        },
+        {
+          "type": "Q.MeroDisk Q.cube 0 1 → Q.RegularRim Q.cube 0 1 → Q.indexIntegral Q.cube 0 1 = Q.weight (Q.indexSum Q.cube 0 1)",
+          "term": "Q.argumentPrinciple _ _ _ (by norm_num)",
+          "role": "constant",
+          "label": "辐角原理",
+          "id": "s2"
+        },
+        {
+          "type": "Q.indexIntegral Q.cube 0 1 = 3 * Q.contour (Q.kernel 0) 0 1",
+          "term": "Q.cubeIntegral",
+          "role": "constant",
+          "label": "对数导数的积分",
+          "id": "s3"
+        },
+        {
+          "type": "Q.contour (Q.kernel 0) 0 1 = Q.fullTurn",
+          "term": "Q.circleResidue 0 0 1 (by simp [Q.Inside])",
+          "role": "constant",
+          "label": "原点的核",
+          "id": "s4"
+        },
+        {
+          "type": "3 * Q.fullTurn = Q.weight 3",
+          "term": "by norm_num [Q.weight,mul_comm]",
+          "role": "constant",
+          "label": "交换乘法次序",
+          "id": "s5"
+        },
+        {
+          "type": "Q.weight (Q.indexSum Q.cube 0 1) = Q.weight 3 → Q.indexSum Q.cube 0 1 = 3",
+          "term": "Q.weightInjective _ _",
+          "role": "constant",
+          "label": "从积分读出整数",
+          "id": "s6"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.indexSum Q.cube 0 1 = 3"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "trans",
+          "symm",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "trans"
+          },
+          {
+            "id": "p6",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p0.0": "s6",
+          "p4.0": "s2",
+          "p4.1": "s1",
+          "p3.0": "p4",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p6.0": "s4",
+          "p6.1": "s3",
+          "p5.0": "p6",
+          "p5.1": "s5",
+          "p1.1": "p5",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "用辐角原理算出 F(z) = z³ 在单位圆内的计数 N。",
+      "hints": [
+        "将积分一边改写为计数的倍数，另一边改写为 3 倍的核积分。",
+        "方向从 2πi·N 到 J，再到 2πi·3。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.fullTurn": "2πi",
+          "Q.contour": "∮[$2,$3] $1",
+          "Q.kernel": "K($1)",
+          "Q.Inside": "$2 ∈ B($1,$3)",
+          "Q.MeroDisk": "盘上亚纯($1,$2,$3)",
+          "Q.RegularRim": "边界解析且非零($1,$2,$3)",
+          "Q.indexIntegral": "J($1,$2,$3)",
+          "Q.indexSum": "N($1,$2,$3)",
+          "Q.weight": "2πi·$1",
+          "Q.cube": "F"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "辐角原理与重数",
+      "intro": "记 J 为 f′/f 的圆周积分，N 为圆内零点重数之和减去极点阶数之和。若圆周上解析且非零，就有 J = 2πi·N。F 的对数导数在圆上等于 3/z。",
+      "example": "Q.indexSum Q.cube 0 1 = 3",
+      "outro": "圆内只有原点一个位置，但 z³ 有三重零点。积分读出的是带重数的 3。若有极点，它们的阶要从总数中减掉。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "F′(z)/F(z) = 3/z    J = ∮ F′/F",
+            "description": "辐角原理与重数"
+          }
+        ],
+        "links": [],
+        "caption": "这个圆周内有几个不同的零点？计数会相同吗？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-7-unique"
+  ],
+  "teaches": []
+}

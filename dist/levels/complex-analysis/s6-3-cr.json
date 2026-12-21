@@ -1,0 +1,172 @@
+{
+  "version": 2,
+  "id": "s6-3-cr",
+  "series": {
+    "id": 6,
+    "title": "复分析"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "全纯函数"
+  },
+  "title": "转向与镜像",
+  "encyclopedia": {
+    "title": "Cauchy–Riemann 方程",
+    "formula": "DifferentiableAt Complex Q.conjugate z → False",
+    "definition": "沿实轴移动 1，共轭后的位移仍是 1。沿虚轴移动 i，共轭后的位移却是 −i。复线性要求先转九十度和后转九十度的结果相同。 对实可微的函数，D(i) = iD(1) 等价于两条 Cauchy–Riemann 方程。共轭满足实可微，却破坏了这个等式。"
+  },
+  "tasks": [
+    {
+      "context": "(z : Complex)",
+      "inputs": [
+        {
+          "type": "DifferentiableAt Complex Q.conjugate z → Q.along Q.conjugate z Complex.I = Complex.I * Q.along Q.conjugate z 1",
+          "term": "fun h => ((Q.cauchyRiemann Q.conjugate z).mp h).2",
+          "role": "constant",
+          "label": "复可微的必要条件",
+          "id": "s0"
+        },
+        {
+          "type": "∀ u : Complex, Q.along Q.conjugate z u = Q.conjugate u",
+          "term": "Q.conjDerivative z",
+          "role": "constant",
+          "label": "实微分的作用",
+          "id": "s1"
+        },
+        {
+          "term": "Complex.I",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s2"
+        },
+        {
+          "term": "1",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s3"
+        },
+        {
+          "type": "Q.conjugate Complex.I = Complex.I * Q.conjugate 1 → False",
+          "term": "Q.conjObstruction",
+          "role": "constant",
+          "label": "镜像反转方向",
+          "id": "s4"
+        },
+        {
+          "type": "DifferentiableAt Real Q.conjugate z",
+          "term": "Complex.conjCLE.differentiableAt",
+          "role": "constant",
+          "label": "作为实函数可微",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "DifferentiableAt Complex Q.conjugate z → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p3.0": "s1",
+          "p3.1": "s3",
+          "p2.0": "p3",
+          "p5.0": "s1",
+          "p5.1": "s2",
+          "p4.0": "p5",
+          "p6.0": "s0",
+          "p6.1": "l0",
+          "p4.1": "p6",
+          "p2.1": "p4",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "证明共轭函数在任意一点 z 都不可复微。",
+      "hints": [
+        "暂时假设复可微，取出它对两个方向的约束。",
+        "将实微分规则分别用在 1 和 i，把方向等式化为矛盾。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.conjugate": "共轭",
+          "Q.along": "D($1,$2)[$3]",
+          "DifferentiableAt": "$1可微($2, $3)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Cauchy–Riemann 方程",
+      "intro": "沿实轴移动 1，共轭后的位移仍是 1。沿虚轴移动 i，共轭后的位移却是 −i。复线性要求先转九十度和后转九十度的结果相同。",
+      "example": "DifferentiableAt Complex Q.conjugate z → False",
+      "outro": "对实可微的函数，D(i) = iD(1) 等价于两条 Cauchy–Riemann 方程。共轭满足实可微，却破坏了这个等式。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "D(i) = iD(1)    共轭(i) = −i",
+            "description": "Cauchy–Riemann 方程"
+          }
+        ],
+        "links": [],
+        "caption": "D(f,z)[u] 表示实微分沿方向 u 的作用。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-2-log"
+  ],
+  "teaches": []
+}
