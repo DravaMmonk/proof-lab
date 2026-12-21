@@ -1,5 +1,26 @@
 import {assess,validate} from '../core/proof.js'
 
+// These exercises have no equivalent board. Keep the port meanings with the
+// personal circuits so that an exported draft can still be read on its own.
+const retired=[
+  ['04-03-reverse','从目标出发','(P Q : Prop)',['hq : Q','hp : P'],'P ∧ Q'],
+  ['04-04','等式的反向与传递','',['x : Nat','y : Nat','h : x = y'],'y = x'],
+  ['09-chain','看不见的中间人','(A B C : Type) (f : A → B) (x y z : A)',
+    ['k : B → C','h : f y = f x','l : f y = f z'],'k (f x) = k (f z)'],
+  ['s2-1-recur','计数器','(n : Nat)',['Nat.succ_eq_add_one n : Nat.succ n = n + 1',
+    'Nat.add_one n : n + 1 = Nat.succ n','Nat.pred_succ n : Nat.pred (Nat.succ n) = n','Nat.pred : Nat → Nat'],
+    'Nat.pred (n + 1) = n']
+]
+export function retiredBoards(state){
+  return retired.flatMap(([level,title,context,inputs,goal])=>{
+    const saves=state.sets?.[level]?.saves?.filter(s=>!s.reference)||[]
+    const notebook=state.notebook?.[level]
+    if(!saves.length&&!notebook)return []
+    const sources=Object.fromEntries(inputs.map((text,i)=>['s'+i,text]))
+    return [{level,taskId:'1',title,context,sources,targets:{'t0.0':goal},saves,notebook}]
+  })
+}
+
 // Each old board proved one goal. Keep its local binders and substitutions
 // intact when moving it into a board with shared input cards.
 function combine(parts,inputs){
@@ -24,10 +45,10 @@ function combine(parts,inputs){
 }
 
 // Keep each alternative once alongside the selected solutions to the other goals.
-function joinSaves(state,lesson,inputs){
+function joinSaves(state,lesson,inputs,keys){
   const id=lesson.id
-  const keys=inputs.map((_,i)=>i?id+'@'+(i+1):id)
   const groups=keys.map(key=>state.sets?.[key])
+  if(!groups.slice(1).some(Boolean))return
   if(groups.some(g=>g&&(!g.saves?.[g.index]||g.saves.some(s=>!Array.isArray(s.board?.nodes)||!s.board.links))))return
   const active=groups.map(g=>g?.saves[g.index])
   const saves=[]
@@ -46,19 +67,32 @@ function joinSaves(state,lesson,inputs){
   }
   state.sets[id]={index:0,saves}
   for(const key of keys.slice(1))delete state.sets[key]
-  if(keys.slice(1).includes(id+'@'+state.taskAt[id]))state.taskAt[id]='1'
-  if(!state.done.includes(id)&&!keys.every(k=>state.taskDone.includes(k)))
-    state.taskDone=state.taskDone.filter(k=>k!==id)
 }
 
 export function restoreJointGoals(state,lessons){
+  // Run once. A new solution can be edited or replaced with a partial draft.
+  if(state.jointGoals)return
+  state.jointGoals=true
   for(const [id,inputs] of [
     ['09-relation',[[0,1],[2],[2,3]]],
     ['s2-5-dense',[[0,1,2],[0,3,4]]]
   ]){
-    if(!state.sets?.[id+'@2']&&!(inputs.length===3&&state.sets?.[id+'@3']))continue
     const task=lessons.find(l=>l.id===id)?.tasks[0]
-    if(task)joinSaves(state,task,inputs)
+    if(!task)continue
+    const keys=inputs.map((_,i)=>i?id+'@'+(i+1):id)
+    // The first task could be completed before the next board was ever opened.
+    if(!state.done.includes(id)&&!keys.every(k=>state.taskDone.includes(k)))
+      state.taskDone=state.taskDone.filter(k=>k!==id)
+    if(keys.slice(1).includes(id+'@'+state.taskAt[id]))state.taskAt[id]='1'
+    joinSaves(state,task,inputs,keys)
+    const notes=keys.map(k=>state.notebook?.[k])
+    if(notes.every(n=>n?.board?.nodes&&n.board.links)){
+      const board=combine(notes,inputs)
+      if(validate(board,task)&&assess(board,task.cases[0]).pass){
+        state.notebook[id]={name:notes[0].name,board}
+        for(const key of keys.slice(1))delete state.notebook[key]
+      }
+    }
   }
   const group=state.sets?.['s2-6-list']
   if(!group)return

@@ -1,5 +1,6 @@
 import {applyTheme} from './theme.js'
 import {taskStatus,actions,targets,applyProgress,aboutGesture} from '../course/progress.js'
+import {retiredBoards} from '../course/merged-boards.js'
 import {icon} from '../assets/art.js'
 import {soundSettings,audible} from '../assets/sound.js'
 import {all,esc,btn,textBtn} from './dom.js'
@@ -93,6 +94,7 @@ function showAbout(){
 }
 function manageProfiles(){
   save()
+  const past=retiredBoards(data)
   const rows=archive.profiles.map(({id,name})=>{
     const current=id===profileId
     const play=current?data:playerProgress(id)
@@ -105,7 +107,9 @@ function manageProfiles(){
       (current?'':textBtn('deleteProfile:'+id,'删除','','btn danger'))+'</div></article>'
   }).join('')
   dialog('游玩档案','<p>每个档案单独保存通关进度、元件和拼装方案。新档案从第一关开始。</p>'+
-    actionBar(primary('newProfile','新建档案','plus'))+'<p class="form-error" role="alert"></p><div class="stack">'+rows+'</div>','bottom-sheet')
+    actionBar(primary('newProfile','新建档案','plus'))+'<p class="form-error" role="alert"></p><div class="stack">'+rows+'</div>'+
+    (past.length?'<h3>当前档案的旧题方案</h3><p>有 '+past.length+' 道旧题已从课程移除。可下载原题的输入、目标和个人接线，供查阅。文件不能直接导入新题。</p>'+
+      actionBar(textBtn('retired','导出旧题方案','save')):''),'bottom-sheet')
 }
 function editProfile(id){
   const entry=archive.profiles.find(p=>p.id===id)

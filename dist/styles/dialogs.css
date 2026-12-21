@@ -16,6 +16,12 @@ dialog .sub{font-size:.9rem;margin-top:16px;color:var(--muted)}
 .stack{display:grid;gap:10px}
 .volume+.stack{margin-top:20px}
 .stack .btn{justify-content:flex-start;min-width:0;overflow-wrap:anywhere}
+.profile-row{border-top:var(--thin);padding-top:14px;overflow-wrap:anywhere}
+.profile-row:first-child{margin-top:20px}
+.profile-row h3{margin:0 0 4px}
+.profile-row small{color:var(--play-link);margin-left:6px}
+.profile-row>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stack:has(.profile-row)+h3{border-top:var(--thin);padding-top:16px;margin-top:18px}
 .form-part{margin-bottom:14px;font-weight:700}
 .form-part svg{width:36px;height:36px}
 .guide-list article{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:var(--thin)}

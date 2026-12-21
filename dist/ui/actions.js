@@ -2,6 +2,7 @@ import {applyTheme} from './theme.js'
 import {insertSketch} from './notebook.js'
 import {proofPackage} from '../core/proof-package.js'
 import {nextMain,migrateCircuit,taskStatus} from '../course/progress.js'
+import {retiredBoards} from '../course/merged-boards.js'
 import {starter,validate} from '../core/proof.js'
 import {restoreAudio,toggleAudio,cue} from '../assets/sound.js'
 import {$,all,esc,btn,textBtn,toast,slotFormula} from './dom.js'
@@ -62,6 +63,7 @@ function action(act,el){
     case 'apply-progress':if(data.developer)confirmProgress();break
     case 'emblem':break
     case 'profiles':manageProfiles();break
+    case 'retired':downloadJSON(JSON.stringify(retiredBoards(data),null,2)+'\n','QED-旧题方案.json');break
     case 'newProfile':editProfile();break
     case 'renameProfile':editProfile(i);break
     case 'switchProfile':updateProfile('switch',i);break
