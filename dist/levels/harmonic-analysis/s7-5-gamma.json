@@ -1,0 +1,292 @@
+{
+  "version": 2,
+  "id": "s7-5-gamma",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "特殊函数"
+  },
+  "title": "阶乘向哪边延伸",
+  "encyclopedia": {
+    "title": "Gamma 函数与递推的定义域",
+    "formula": "(∀ z : Complex, G (z + 1) = z * G z) → False",
+    "definition": "Γ(s) 的积分是 ∫₀^∞ t^(s−1) exp(−t) dt。分部积分给出 Γ(s+1) = sΓ(s)，配合 Γ(1) = 1 可以延伸阶乘。每向前递推一次，都要检查参数。 Γ 在 0 有极点。把 0 当作普通取值点，再要求原递推照常成立，就会逼出 1 = 0。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "0 < Complex.re s",
+          "term": "h",
+          "role": "given",
+          "label": "起点在右半平面",
+          "id": "s0"
+        },
+        {
+          "type": "0 < Complex.re s → 0 < Complex.re (s + 1)",
+          "term": "fun h => by simpa using (show (0 : Real) < s.re + 1 by linarith)",
+          "role": "constant",
+          "label": "加一仍在右半平面",
+          "id": "s1"
+        },
+        {
+          "type": "∀ z : Complex, 0 < Complex.re z → Complex.Gamma (z + 1) = z * Complex.Gamma z",
+          "term": "Q.gammaNext",
+          "role": "constant",
+          "label": "右半平面上的递推",
+          "id": "s2"
+        },
+        {
+          "term": "s",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s3"
+        },
+        {
+          "term": "s + 1",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Complex.Gamma (s + 1 + 1) = (s + 1) * (s * Complex.Gamma s)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p2.1": "s3",
+          "p1.0": "p2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p4.0": "s2",
+          "p4.1": "s4",
+          "p3.0": "p4",
+          "p5.0": "s1",
+          "p5.1": "s0",
+          "p3.1": "p5",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "在 Re s > 0 时，把 Γ((s+1)+1) 完全化为 Γ(s) 的倍数。",
+      "hints": [
+        "外层递推的参数是 s + 1。",
+        "用 s 的递推改写内层的 Γ(s+1)。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Complex.Gamma": "Γ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Gamma 函数与递推的定义域",
+      "intro": "Γ(s) 的积分是 ∫₀^∞ t^(s−1) exp(−t) dt。分部积分给出 Γ(s+1) = sΓ(s)，配合 Γ(1) = 1 可以延伸阶乘。每向前递推一次，都要检查参数。",
+      "example": "Complex.Gamma (s + 1 + 1) = (s + 1) * (s * Complex.Gamma s)",
+      "outro": "对自然数 n 有 Γ(n+1) = n!。若想把递推一路用回 0，必须检验这一步还是否合法。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "Γ(1) = 1    Γ(s+1) = sΓ(s)",
+            "description": "Gamma 函数与递推的定义域"
+          }
+        ],
+        "links": [],
+        "caption": "每次调用递推，参数都会改变。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(G : Complex → Complex)",
+      "inputs": [
+        {
+          "type": "G 1 = (1 : Complex)",
+          "term": "h",
+          "role": "given",
+          "label": "起始值",
+          "id": "s0"
+        },
+        {
+          "term": "Q.zeroC",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s1"
+        },
+        {
+          "type": "Q.zeroC + 1 = 1",
+          "term": "zero_add _",
+          "role": "constant",
+          "label": "零的后继",
+          "id": "s2"
+        },
+        {
+          "type": "Q.zeroC * G Q.zeroC = 0",
+          "term": "zero_mul _",
+          "role": "constant",
+          "label": "乘零",
+          "id": "s3"
+        },
+        {
+          "type": "(1 : Complex) = 0 → False",
+          "term": "one_ne_zero",
+          "role": "constant",
+          "label": "单位元不同",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ z : Complex, G (z + 1) = z * G z) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p2.0": "s3",
+          "p3.0": "s0",
+          "p4.0": "s2",
+          "p5.0": "l0",
+          "p5.1": "s1",
+          "p4.1": "p5",
+          "p3.1": "p4",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "设 G(1) = 1，证明不存在一条对所有复数都成立的 G(z+1) = zG(z) 规则。",
+      "hints": [
+        "哪个乘数会让右侧无论如何都变成零？",
+        "将递推假设用在 0，左侧读出 G(1)，右侧读出 0。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.zeroC": "0"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Gamma 函数与递推的定义域",
+      "intro": "试着去掉递推的参数限制。只要找到一个使等式两边不同的 z，就能挡住这种延伸。",
+      "example": "(∀ z : Complex, G (z + 1) = z * G z) → False",
+      "outro": "Γ 在 0 有极点。把 0 当作普通取值点，再要求原递推照常成立，就会逼出 1 = 0。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "G(1) = 1    G(0+1) = 0·G(0)",
+            "description": "Gamma 函数与递推的定义域"
+          }
+        ],
+        "links": [],
+        "caption": "这两条要求能同时保留吗？"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s7-4-theta"
+  ],
+  "teaches": []
+}

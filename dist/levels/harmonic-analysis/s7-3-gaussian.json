@@ -1,0 +1,153 @@
+{
+  "version": 2,
+  "id": "s7-3-gaussian",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "Fourier 变换"
+  },
+  "title": "变换后仍是自己",
+  "encyclopedia": {
+    "title": "Gaussian 函数的 Fourier 变换",
+    "formula": "Q.transform (Q.gaussian 1) = Q.gaussian 1",
+    "definition": "取 G(b)(x) = exp(−πbx²)。若 b 的实部为正，变换使参数 b 变成 1/b，同时乘上 A(b) = 1/√b。两个变化必须同时消失。 归一化中的 π 决定了这个漂亮的不动点。若 b 改成 4，参数将变为 1/4，振幅还会变成原来的一半。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "0 < Complex.re 1 → Q.transform (Q.gaussian 1) = Q.amplitude (Q.scaleGauss 1) (Q.gaussian (Q.inverseWidth 1))",
+          "term": "Q.gaussianFT 1",
+          "role": "constant",
+          "label": "Gaussian 变换",
+          "id": "s0"
+        },
+        {
+          "type": "0 < Complex.re 1",
+          "term": "by simp",
+          "role": "constant",
+          "label": "参数合法",
+          "id": "s1"
+        },
+        {
+          "type": "Q.inverseWidth 1 = 1",
+          "term": "by simp [Q.inverseWidth]",
+          "role": "constant",
+          "label": "参数保持",
+          "id": "s2"
+        },
+        {
+          "type": "Q.scaleGauss 1 = 1",
+          "term": "by simp [Q.scaleGauss]",
+          "role": "constant",
+          "label": "振幅保持",
+          "id": "s3"
+        },
+        {
+          "type": "Q.amplitude 1 (Q.gaussian 1) = Q.gaussian 1",
+          "term": "by ext x; simp [Q.amplitude]",
+          "role": "constant",
+          "label": "恒等缩放",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.transform (Q.gaussian 1) = Q.gaussian 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p2.0": "s2",
+          "p3.0": "s0",
+          "p3.1": "s1",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "用宽度变换公式证明 G(1) 经 Fourier 变换保持不变。",
+      "hints": [
+        "只让参数保持不变还没有消掉前面的系数。",
+        "先化简参数和振幅，再消去恒等缩放。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.transform": "ℱ($1)",
+          "Q.gaussian": "G($1)",
+          "Q.inverseWidth": "1/$1",
+          "Q.amplitude": "$1·$2",
+          "Q.scaleGauss": "A($1)",
+          "Complex.re": "Re($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Gaussian 函数的 Fourier 变换",
+      "intro": "取 G(b)(x) = exp(−πbx²)。若 b 的实部为正，变换使参数 b 变成 1/b，同时乘上 A(b) = 1/√b。两个变化必须同时消失。",
+      "example": "Q.transform (Q.gaussian 1) = Q.gaussian 1",
+      "outro": "归一化中的 π 决定了这个漂亮的不动点。若 b 改成 4，参数将变为 1/4，振幅还会变成原来的一半。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "ℱG(b) = A(b)·G(1/b)",
+            "description": "Gaussian 函数的 Fourier 变换"
+          }
+        ],
+        "links": [],
+        "caption": "检查宽度和高度两处变化。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-3-inverse"
+  ],
+  "teaches": []
+}

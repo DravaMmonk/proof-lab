@@ -1,0 +1,371 @@
+{
+  "version": 2,
+  "id": "s7-4-poisson",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "Poisson 求和"
+  },
+  "title": "Poisson 求和公式",
+  "encyclopedia": {
+    "title": "周期化的系数与采样",
+    "formula": "Q.lattice f = Q.lattice (Q.transform f)",
+    "definition": "周期化所得的波 F 暂时藏在存在证明里。把每个单位区间拼回实线可知 F 的第 n 个系数恰好是 ℱf(n)。请找出能保证 F 的展开收敛的那份证据。 这说明两列数有相同的和。每个 f(n) 仍然可能与 ℱf(n) 不同。"
+  },
+  "tasks": [
+    {
+      "context": "(f : Real → Complex)",
+      "inputs": [
+        {
+          "type": "Continuous f",
+          "term": "hc",
+          "role": "given",
+          "label": "f 连续",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Decays f",
+          "term": "hf",
+          "role": "given",
+          "label": "原函数衰减",
+          "id": "s1"
+        },
+        {
+          "type": "Q.Decays (Q.transform f)",
+          "term": "ht",
+          "role": "given",
+          "label": "变换也衰减",
+          "id": "s2"
+        },
+        {
+          "type": "Continuous f → Q.Decays f → ∃ F : Q.Wave, Q.periodicSum f 0 = Q.sample F 0 ∧ Q.coefficient F = Q.samplesFT f",
+          "term": "Q.periodicWave f",
+          "role": "constant",
+          "label": "周期化及系数",
+          "id": "s3"
+        },
+        {
+          "type": "Q.Decays (Q.transform f) → Summable (Q.samplesFT f)",
+          "term": "Q.dualSummable f",
+          "role": "constant",
+          "label": "频率样本可求和",
+          "id": "s4"
+        },
+        {
+          "type": "∀ F : Q.Wave, Summable (Q.coefficient F) → Q.sample F 0 = Q.rebuild (Q.coefficient F) 0",
+          "term": "fun F h => (Q.pointwiseSeries F 0 h).tsum_eq.symm",
+          "role": "constant",
+          "label": "逐点重建",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.periodicSum f 0 = Q.rebuild (Q.samplesFT f) 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "app",
+          "bind",
+          "trans",
+          "left",
+          "subst",
+          "right",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "trans"
+          },
+          {
+            "id": "p6",
+            "kind": "left"
+          },
+          {
+            "id": "p7",
+            "kind": "subst"
+          },
+          {
+            "id": "p8",
+            "kind": "right"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "subst"
+          },
+          {
+            "id": "p12",
+            "kind": "symm"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p6.0": "l4",
+          "p5.0": "p6",
+          "p8.0": "l4",
+          "p7.0": "p8",
+          "p10.0": "s5",
+          "p10.1": "l3",
+          "p9.0": "p10",
+          "p12.0": "p8",
+          "p11.0": "p12",
+          "p13.0": "s4",
+          "p13.1": "s2",
+          "p11.1": "p13",
+          "p9.1": "p11",
+          "p7.1": "p9",
+          "p5.1": "p7",
+          "p4.0": "p5",
+          "p3.0": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 14,
+        "pos": {}
+      },
+      "objective": "将 P(f,0) 表示为全部整数频率样本在时刻 0 重建出的值。",
+      "hints": [
+        "原函数衰减保证周期化，变换衰减保证整数频率样本可求和。",
+        "在局部把系数等式反向用来传递可求和性，再正向用来消去 F。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.sample": "采样($1, $2)",
+          "Q.Wave": "连续周期函数",
+          "Q.coefficient": "系数列($1)",
+          "Summable": "可求和($1)",
+          "Q.transform": "ℱ($1)",
+          "Continuous": "连续($1)",
+          "Q.periodicSum": "P($1,$2)",
+          "Q.samplesFT": "频率采样($1)",
+          "Q.rebuild": "重建($1,$2)",
+          "Q.Decays": "二次衰减($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "周期化的系数与采样",
+      "intro": "周期化所得的波 F 暂时藏在存在证明里。把每个单位区间拼回实线可知 F 的第 n 个系数恰好是 ℱf(n)。请找出能保证 F 的展开收敛的那份证据。",
+      "example": "Q.periodicSum f 0 = Q.rebuild (Q.samplesFT f) 0",
+      "outro": "F 是连接两边的中间对象。构造证明时必须取出它，最后的等式中却不再需要 F。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "F 的第 n 个系数 = ℱf(n)",
+            "description": "周期化的系数与采样"
+          }
+        ],
+        "links": [],
+        "caption": "原函数端的采样和频率端的采样在同一条周期波相遇。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(f : Real → Complex)",
+      "inputs": [
+        {
+          "type": "Continuous f",
+          "term": "hc",
+          "role": "given",
+          "label": "连续",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Decays f ∧ Q.Decays (Q.transform f)",
+          "term": "h",
+          "role": "given",
+          "label": "双侧衰减",
+          "id": "s1"
+        },
+        {
+          "type": "Continuous f → Q.Decays f → Q.Decays (Q.transform f) → Q.periodicSum f 0 = Q.rebuild (Q.samplesFT f) 0",
+          "term": "q_s7_4_poisson_1_0_0 f",
+          "role": "constant",
+          "label": "前一任务的重建",
+          "id": "s2"
+        },
+        {
+          "type": "Q.periodicSum f 0 = Q.lattice f",
+          "term": "Q.sumZero f",
+          "role": "constant",
+          "label": "原点的周期化",
+          "id": "s3"
+        },
+        {
+          "type": "Q.rebuild (Q.samplesFT f) 0 = Q.lattice (Q.transform f)",
+          "term": "Q.zeroRebuild f",
+          "role": "constant",
+          "label": "所有旋转因子为一",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.lattice f = Q.lattice (Q.transform f)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "app",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "left"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p0.0": "s4",
+          "p1.0": "s3",
+          "p4.0": "s2",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p5.0": "s1",
+          "p3.1": "p5",
+          "p2.0": "p3",
+          "p6.0": "s1",
+          "p2.1": "p6",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "沿用相同条件，证明 f 和 ℱf 的整数格点和相等。",
+      "hints": [
+        "先交出前一个证明需要的三份前提。",
+        "周期化在零点读出原函数格点和，重建在零点读出频域格点和。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.transform": "ℱ($1)",
+          "Continuous": "连续($1)",
+          "Q.periodicSum": "P($1,$2)",
+          "Q.lattice": "格点和($1)",
+          "Q.samplesFT": "频率采样($1)",
+          "Q.rebuild": "重建($1,$2)",
+          "Q.Decays": "二次衰减($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "周期化的系数与采样",
+      "intro": "在时刻 0，每个频率的旋转因子都等于 1。把刚才重建等式的两端各读一遍。",
+      "example": "Q.lattice f = Q.lattice (Q.transform f)",
+      "outro": "这说明两列数有相同的和。每个 f(n) 仍然可能与 ℱf(n) 不同。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "∑ₙ f(n) = ∑ₙ ℱf(n)",
+            "description": "周期化的系数与采样"
+          }
+        ],
+        "links": [],
+        "caption": "n 在两边都遍历全部整数。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s7-4-periodize"
+  ],
+  "teaches": []
+}

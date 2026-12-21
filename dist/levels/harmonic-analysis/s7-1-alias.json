@@ -1,0 +1,297 @@
+{
+  "version": 2,
+  "id": "s7-1-alias",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "周期函数"
+  },
+  "title": "两个采样点骗过了谁",
+  "encyclopedia": {
+    "title": "有限采样与函数相等",
+    "formula": "Q.tone 0 = Q.tone 2 → False",
+    "definition": "e(0) 恒为 1。e(2) 每个周期转两整圈。试着每隔半个周期采样，再把采样间隔缩小。 证明某个时刻存在以后，不用记住它是谁。取出的证据都指向同一个时刻，这就足以证明两条波不同。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "0",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.sample (Q.tone 2) 0 = 1",
+            "term": "Q.doubleZero",
+            "detail": "刚出发，两条波都在 1。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "Q.beatHalf",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.sample (Q.tone 2) Q.beatHalf = 1",
+            "term": "Q.doubleAtHalf",
+            "detail": "e(2) 已转过一整圈，仍在 1。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "Q.beatQuarter",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.sample (Q.tone 2) Q.beatQuarter = Q.minusOne",
+            "term": "Q.doubleAtQuarter",
+            "detail": "e(2) 只转过半圈，到达 −1。"
+          },
+          "id": "s2"
+        },
+        {
+          "type": "∀ t : Real, Q.sample (Q.tone 0) t = 1",
+          "term": "Q.zeroTone",
+          "role": "constant",
+          "label": "零频率不动",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ t : Real, Q.sample (Q.tone 0) t = 1 ∧ Q.sample (Q.tone 2) t = Q.minusOne"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "app",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p2.0": "s3",
+          "p2.1": "s2",
+          "p1.0": "p2",
+          "p3.0": "s2",
+          "p1.1": "p3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "找出一个时刻 t，让 e(0) 取值 1，e(2) 却取值 −1。",
+      "hints": [
+        "要让 e(2) 落到对径点，需要半圈。",
+        "在选定的同一时刻比较两个值。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.tone": "e($1)",
+          "Q.sample": "采样($1, $2)",
+          "Q.beatHalf": "½",
+          "Q.beatQuarter": "¼",
+          "Q.minusOne": "−1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "有限采样与函数相等",
+      "intro": "e(0) 恒为 1。e(2) 每个周期转两整圈。试着每隔半个周期采样，再把采样间隔缩小。",
+      "example": "∃ t : Real, Q.sample (Q.tone 0) t = 1 ∧ Q.sample (Q.tone 2) t = Q.minusOne",
+      "outro": "采样太疏，会把不同频率误认为相同。下一步保留这份存在证明，不再直接给出分开它们的时刻。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "e(0)(0) = e(2)(0)    e(0)(½) = e(2)(½)",
+            "description": "有限采样与函数相等"
+          }
+        ],
+        "links": [],
+        "caption": "把两个采样点之间的时刻也拿来检验。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∃ t : Real, Q.sample (Q.tone 0) t = 1 ∧ Q.sample (Q.tone 2) t = Q.minusOne",
+          "term": "q_s7_1_alias_1_0_0",
+          "role": "constant",
+          "label": "上一任务找到的时刻",
+          "id": "s0"
+        },
+        {
+          "type": "1 = Q.minusOne → False",
+          "term": "by norm_num [Q.minusOne]",
+          "role": "constant",
+          "label": "相反数不同",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.tone 0 = Q.tone 2 → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "unpack",
+          "app",
+          "trans",
+          "symm",
+          "subst",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "trans"
+          },
+          {
+            "id": "p6",
+            "kind": "symm"
+          },
+          {
+            "id": "p7",
+            "kind": "subst"
+          },
+          {
+            "id": "p8",
+            "kind": "left"
+          },
+          {
+            "id": "p9",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p4.0": "s1",
+          "p7.0": "l0",
+          "p8.0": "l3",
+          "p7.1": "p8",
+          "p6.0": "p7",
+          "p5.0": "p6",
+          "p9.0": "l3",
+          "p5.1": "p9",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "只用上一步保存的存在证明，排除 e(0) 与 e(2) 相等。",
+      "hints": [
+        "临时假设两条波相等，取出上一任务的两条采样等式。",
+        "把同一时刻的两个采样对象改成相同，再推出 1 = −1。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.tone": "e($1)",
+          "Q.sample": "采样($1, $2)",
+          "Q.minusOne": "−1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "有限采样与函数相等",
+      "intro": "若两条波真是同一个函数，任何时刻的采样都应一样。之前交出的证明里，恰好封存了能推翻这件事的时刻。",
+      "example": "Q.tone 0 = Q.tone 2 → False",
+      "outro": "证明某个时刻存在以后，不用记住它是谁。取出的证据都指向同一个时刻，这就足以证明两条波不同。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "f = g    ⇒    f(t) = g(t)",
+            "description": "有限采样与函数相等"
+          }
+        ],
+        "links": [],
+        "caption": "相等要通过所有时刻的检验，反驳只需一个。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s7-1-period"
+  ],
+  "teaches": []
+}

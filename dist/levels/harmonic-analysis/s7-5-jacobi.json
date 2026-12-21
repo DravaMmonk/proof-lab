@@ -1,0 +1,155 @@
+{
+  "version": 2,
+  "id": "s7-5-jacobi",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "特殊函数"
+  },
+  "title": "把宽度放到虚轴上",
+  "encyclopedia": {
+    "title": "Jacobi Theta 函数的变换公式",
+    "formula": "jacobiTheta (Complex.I * b) = Q.scaleGauss b * jacobiTheta (Complex.I * Q.inverseWidth b)",
+    "definition": "Jacobi 函数 θ(τ) 对 exp(πin²τ) 求和。取 τ = ib 时，两个 i 相乘变成 −1，它就成为前一章的 Θ(b)。 当 τ = ib 时，i/b 正好是 −1/τ。这个反演对称性和 Mellin 变换中的幂权重，将在 ζ 函数的函数方程里再次相遇。"
+  },
+  "tasks": [
+    {
+      "context": "(b : Complex)",
+      "inputs": [
+        {
+          "type": "0 < Complex.re b",
+          "term": "hb",
+          "role": "given",
+          "label": "参数在右半平面",
+          "id": "s0"
+        },
+        {
+          "type": "0 < Complex.re b → Q.thetaLine b = Q.scaleGauss b * Q.thetaLine (Q.inverseWidth b)",
+          "term": "q_s7_4_theta_1_0_0 b",
+          "role": "constant",
+          "label": "前章的宽度变换",
+          "id": "s1"
+        },
+        {
+          "type": "∀ a : Complex, Q.thetaLine a = jacobiTheta (Complex.I * a)",
+          "term": "Q.thetaVertical",
+          "role": "constant",
+          "label": "变量替换",
+          "id": "s2"
+        },
+        {
+          "term": "b",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s3"
+        },
+        {
+          "term": "Q.inverseWidth b",
+          "type": "Complex",
+          "role": "constant",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "jacobiTheta (Complex.I * b) = Q.scaleGauss b * jacobiTheta (Complex.I * Q.inverseWidth b)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s4",
+          "p0.0": "p1",
+          "p3.0": "s2",
+          "p3.1": "s3",
+          "p2.0": "p3",
+          "p4.0": "s1",
+          "p4.1": "s0",
+          "p2.1": "p4",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "将 Gaussian 求和结果翻译成 Jacobi Theta 函数在 ib 与 i/b 处的等式。",
+      "hints": [
+        "替换公式要分别用在 b 和它的倒数上。",
+        "不动振幅，只把两个格点和改写为 Jacobi 函数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.inverseWidth": "1/$1",
+          "Q.scaleGauss": "A($1)",
+          "Complex.re": "Re($1)",
+          "Q.thetaLine": "Θ($1)",
+          "jacobiTheta": "θ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Jacobi Theta 函数的变换公式",
+      "intro": "Jacobi 函数 θ(τ) 对 exp(πin²τ) 求和。取 τ = ib 时，两个 i 相乘变成 −1，它就成为前一章的 Θ(b)。",
+      "example": "jacobiTheta (Complex.I * b) = Q.scaleGauss b * jacobiTheta (Complex.I * Q.inverseWidth b)",
+      "outro": "当 τ = ib 时，i/b 正好是 −1/τ。这个反演对称性和 Mellin 变换中的幂权重，将在 ζ 函数的函数方程里再次相遇。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "θ(ib) = Θ(b)    θ(i/b) = Θ(1/b)",
+            "description": "Jacobi Theta 函数的变换公式"
+          }
+        ],
+        "links": [],
+        "caption": "把实轴上的缩放与上半平面的反演连接起来。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-5-mellin"
+  ],
+  "teaches": []
+}

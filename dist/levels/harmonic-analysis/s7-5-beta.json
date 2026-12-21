@@ -1,0 +1,174 @@
+{
+  "version": 2,
+  "id": "s7-5-beta",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "特殊函数"
+  },
+  "title": "两份 Gamma 如何约去",
+  "encyclopedia": {
+    "title": "Beta 积分与 Gamma 乘积",
+    "formula": "s * Complex.betaIntegral s 1 = 1",
+    "definition": "B(s,t) 为 x^(s−1)(1−x)^(t−1) 在 0 到 1 的积分。用 Γ(s)Γ(t) = Γ(s+t)B(s,t) 把它和上一关连起来。 正实部在这里有三种用途，保证积分关系成立、允许递推、保证公共因子不为零。"
+  },
+  "tasks": [
+    {
+      "context": "(s : Complex)",
+      "inputs": [
+        {
+          "type": "0 < Complex.re s",
+          "term": "hs",
+          "role": "given",
+          "label": "正实部",
+          "id": "s0"
+        },
+        {
+          "type": "0 < Complex.re s → Complex.Gamma s * Complex.Gamma 1 = Complex.Gamma (s + 1) * Complex.betaIntegral s 1",
+          "term": "fun h => Complex.Gamma_mul_Gamma_eq_betaIntegral h (by simp)",
+          "role": "constant",
+          "label": "Beta 与 Gamma",
+          "id": "s1"
+        },
+        {
+          "type": "Complex.Gamma s * Complex.Gamma 1 = Complex.Gamma s",
+          "term": "by simp",
+          "role": "constant",
+          "label": "归一化",
+          "id": "s2"
+        },
+        {
+          "type": "0 < Complex.re s → Complex.Gamma (s + 1) = s * Complex.Gamma s",
+          "term": "Q.gammaNext s",
+          "role": "constant",
+          "label": "递推",
+          "id": "s3"
+        },
+        {
+          "type": "0 < Complex.re s → Complex.Gamma s ≠ 0",
+          "term": "Complex.Gamma_ne_zero_of_re_pos",
+          "role": "constant",
+          "label": "Gamma 不为零",
+          "id": "s4"
+        },
+        {
+          "type": "Complex.Gamma s ≠ 0 → Complex.Gamma s = s * Complex.Gamma s * Complex.betaIntegral s 1 → s * Complex.betaIntegral s 1 = 1",
+          "term": "Q.betaCancel s",
+          "role": "constant",
+          "label": "消去同一因子",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "s * Complex.betaIntegral s 1 = 1"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s5",
+          "p2.0": "s4",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p4.0": "s3",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p5.0": "s2",
+          "p6.0": "s1",
+          "p6.1": "s0",
+          "p5.1": "p6",
+          "p3.1": "p5",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "在 Re s > 0 时，不直接积分，证明 s·B(s,1) = 1。",
+      "hints": [
+        "先取 t = 1 的乘积关系，把 Γ(s+1) 拆开。",
+        "消去 Γ(s) 时需要它非零，这和 s 自己非零是两个命题。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Complex.Gamma": "Γ($1)",
+          "Complex.betaIntegral": "B($1,$2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Beta 积分与 Gamma 乘积",
+      "intro": "B(s,t) 为 x^(s−1)(1−x)^(t−1) 在 0 到 1 的积分。用 Γ(s)Γ(t) = Γ(s+t)B(s,t) 把它和上一关连起来。",
+      "example": "s * Complex.betaIntegral s 1 = 1",
+      "outro": "正实部在这里有三种用途，保证积分关系成立、允许递推、保证公共因子不为零。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "Γ(s)·Γ(1) = Γ(s+1)·B(s,1)",
+            "description": "Beta 积分与 Gamma 乘积"
+          }
+        ],
+        "links": [],
+        "caption": "约去同一项前，先找出是哪一项。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-5-gamma"
+  ],
+  "teaches": []
+}

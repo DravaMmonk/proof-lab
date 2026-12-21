@@ -1,0 +1,180 @@
+{
+  "version": 2,
+  "id": "s7-2-parseval",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "Fourier 级数"
+  },
+  "title": "同样的能量，哪条波",
+  "encyclopedia": {
+    "title": "Parseval 恒等式",
+    "formula": "Q.waveEnergy (Q.tone 0) = Q.waveEnergy (Q.tone 2) ∧ (Q.tone 0 = Q.tone 2 → False)",
+    "definition": "Parseval 恒等式把波形的平方模积分变成所有系数的平方模之和。只留总数，还能读出频率吗？ 能量相同和函数相等是不同的命题。平方模求和保留总能量，丢掉了能量分配在哪个频率的信息。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∀ n : Int, Q.spectralEnergy (Q.coefficient (Q.tone n)) = Q.waveEnergy (Q.tone n)",
+          "term": "fun n => Q.parseval (Q.tone n)",
+          "role": "constant",
+          "label": "Parseval 恒等式",
+          "id": "s0"
+        },
+        {
+          "type": "∀ n : Int, Q.spectralEnergy (Q.coefficient (Q.tone n)) = 1",
+          "term": "Q.oneSpike",
+          "role": "constant",
+          "label": "单个非零系数的能量",
+          "id": "s1"
+        },
+        {
+          "term": "0",
+          "type": "Int",
+          "role": "constant",
+          "id": "s2"
+        },
+        {
+          "term": "2",
+          "type": "Int",
+          "role": "constant",
+          "id": "s3"
+        },
+        {
+          "type": "Q.tone 0 = Q.tone 2 → False",
+          "term": "q_s7_1_alias_2_0_0",
+          "role": "constant",
+          "label": "采样反例",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.waveEnergy (Q.tone 0) = Q.waveEnergy (Q.tone 2) ∧ (Q.tone 0 = Q.tone 2 → False)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "subst",
+          "app",
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "trans"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "symm"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s0",
+          "p2.1": "s3",
+          "p1.0": "p2",
+          "p4.0": "s0",
+          "p4.1": "s2",
+          "p3.0": "p4",
+          "p6.0": "s1",
+          "p6.1": "s2",
+          "p5.0": "p6",
+          "p8.0": "s1",
+          "p8.1": "s3",
+          "p7.0": "p8",
+          "p5.1": "p7",
+          "p3.1": "p5",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "证明 e(0) 和 e(2) 在一个周期的总能量相同，同时证明它们是两条不同的波。",
+      "hints": [
+        "两条波都只有一个模为 1 的非零系数。",
+        "先让两份频域能量相等，用 Parseval 把它们换回原函数，最后取回采样反例。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.tone": "e($1)",
+          "Q.coefficient": "系数列($1)",
+          "Q.spectralEnergy": "频域能量($1)",
+          "Q.waveEnergy": "能量($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Parseval 恒等式",
+      "intro": "Parseval 恒等式把波形的平方模积分变成所有系数的平方模之和。只留总数，还能读出频率吗？",
+      "example": "Q.waveEnergy (Q.tone 0) = Q.waveEnergy (Q.tone 2) ∧ (Q.tone 0 = Q.tone 2 → False)",
+      "outro": "能量相同和函数相等是不同的命题。平方模求和保留总能量，丢掉了能量分配在哪个频率的信息。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "pair",
+            "label": "∫₀¹ |f(t)|²dt = ∑ |cₙ|²",
+            "description": "Parseval 恒等式"
+          }
+        ],
+        "links": [],
+        "caption": "把一个单位振幅从 0 号频率移到 2 号频率。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-2-synthesis"
+  ],
+  "teaches": []
+}

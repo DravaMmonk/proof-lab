@@ -1,0 +1,185 @@
+{
+  "version": 2,
+  "id": "s7-3-convolution",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "Fourier 变换"
+  },
+  "title": "滤掉一个频率",
+  "encyclopedia": {
+    "title": "卷积与频域乘法",
+    "formula": "Q.transform (Q.convolution f g) t = 0",
+    "definition": "卷积 f ⋆ g 把输入的平移副本按 g 加权叠加。Fourier 变换把这件事改写为逐频率相乘。 乘以零会抹去这个频率的输入信息。知道滤波器也不能用除法从零恢复这个数。"
+  },
+  "tasks": [
+    {
+      "context": "(f g : Real → Complex) (t : Real)",
+      "inputs": [
+        {
+          "type": "Continuous f ∧ MeasureTheory.Integrable f",
+          "term": "hf",
+          "role": "given",
+          "label": "f 的条件",
+          "id": "s0"
+        },
+        {
+          "type": "Continuous g ∧ MeasureTheory.Integrable g",
+          "term": "hg",
+          "role": "given",
+          "label": "g 的条件",
+          "id": "s1"
+        },
+        {
+          "type": "Q.transform g t = 0",
+          "term": "ht",
+          "role": "given",
+          "label": "滤掉的频率",
+          "id": "s2"
+        },
+        {
+          "type": "MeasureTheory.Integrable f → MeasureTheory.Integrable g → Continuous f → Continuous g → Q.transform (Q.convolution f g) t = Q.transform f t * Q.transform g t",
+          "term": "Q.convolved f g t",
+          "role": "constant",
+          "label": "卷积定理",
+          "id": "s3"
+        },
+        {
+          "type": "Q.transform f t * 0 = 0",
+          "term": "mul_zero _",
+          "role": "constant",
+          "label": "乘零",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.transform (Q.convolution f g) t = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "app",
+          "right",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          },
+          {
+            "id": "p7",
+            "kind": "right"
+          },
+          {
+            "id": "p8",
+            "kind": "left"
+          },
+          {
+            "id": "p9",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p5.0": "s3",
+          "p6.0": "s0",
+          "p5.1": "p6",
+          "p4.0": "p5",
+          "p7.0": "s1",
+          "p4.1": "p7",
+          "p3.0": "p4",
+          "p8.0": "s0",
+          "p3.1": "p8",
+          "p2.0": "p3",
+          "p9.0": "s1",
+          "p2.1": "p9",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "已知滤波器 g 在频率 t 处的变换为 0，证明任意满足条件的输入 f 经卷积后都丢失这一频率。",
+      "hints": [
+        "翻译卷积时，两条信号的可积性和连续性都要保留。",
+        "只需代入 g 的零点条件，不需要知道 f 在 t 的取值。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.transform": "ℱ($1)",
+          "Q.convolution": "($1 ⋆ $2)",
+          "MeasureTheory.Integrable": "可积($1)",
+          "Continuous": "连续($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "卷积与频域乘法",
+      "intro": "卷积 f ⋆ g 把输入的平移副本按 g 加权叠加。Fourier 变换把这件事改写为逐频率相乘。",
+      "example": "Q.transform (Q.convolution f g) t = 0",
+      "outro": "乘以零会抹去这个频率的输入信息。知道滤波器也不能用除法从零恢复这个数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "ℱ(f ⋆ g)(t) = ℱf(t)·ℱg(t)",
+            "description": "卷积与频域乘法"
+          }
+        ],
+        "links": [],
+        "caption": "哪个因子不需要求值？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-3-zero"
+  ],
+  "teaches": []
+}

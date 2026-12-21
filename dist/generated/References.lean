@@ -980,6 +980,236 @@ theorem cubeIntegral : indexIntegral cube 0 1 = 3 * contour (kernel 0) 0 1 := by
 end Q
 
 namespace Q
+open Complex MeasureTheory
+open scoped ComplexConjugate
+
+abbrev Wave := C(UnitAddCircle, ℂ)
+noncomputable def tone (n : ℤ) : Wave := fourier n
+noncomputable def sample (f : Wave) (x : ℝ) := f (x : UnitAddCircle)
+noncomputable def overlap (u v : Wave) := ∫ x, conj (u x) * v x ∂AddCircle.haarAddCircle
+noncomputable def coefficient (f : Wave) : ℤ → ℂ := fourierCoeff f
+noncomputable def beatHalf : ℝ := 1/2
+noncomputable def beatQuarter : ℝ := 1/4
+
+theorem samplePeriodic (f : Wave) (x : ℝ) : sample f (x+1) = sample f x := by
+  rw [sample,AddCircle.coe_add_period]
+  rfl
+theorem zeroTone (x : ℝ) : sample (tone 0) x = 1 := fourier_zero
+theorem doubleSample (x : ℝ) : sample (tone 2) x = exp (2 * Real.pi * I * 2 * x) := by
+  simp [sample,tone]
+theorem doubleAtHalf : sample (tone 2) beatHalf = 1 := by
+  rw [doubleSample, beatHalf,ofReal_div,ofReal_one,ofReal_ofNat]
+  convert exp_two_pi_mul_I using 2
+  ring
+theorem doubleAtQuarter : sample (tone 2) beatQuarter = -1 := by
+  rw [doubleSample, beatQuarter,ofReal_div,ofReal_one,ofReal_ofNat]
+  convert exp_pi_mul_I using 2
+  ring
+
+theorem overlapCoeff (k : ℤ) (f : Wave) : overlap (tone k) f = coefficient f k := by
+  simp [coefficient,overlap,tone,fourierCoeff]
+theorem sameTone (k : ℤ) : overlap (tone k) (tone k) = 1 := by
+  rw [overlapCoeff, coefficient,tone,fourierCoeff_fourier,Pi.single_eq_same]
+theorem crossTone (k m : ℤ) (h : k ≠ m) : overlap (tone k) (tone m) = 0 := by
+  rw [overlapCoeff, coefficient,tone,fourierCoeff_fourier,Pi.single_eq_of_ne h]
+
+noncomputable def mix (a b : ℂ) : Wave := a • tone 1 + b • tone 2
+theorem mixCoeff (a b : ℂ) (n : ℤ) :
+    coefficient (mix a b) n = a * coefficient (tone 1) n + b * coefficient (tone 2) n := by
+  have hi (f : Wave) : Integrable f AddCircle.haarAddCircle :=
+    f.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have h := congrFun (fourierCoeff.add (hi (a • tone 1)) (hi (b • tone 2))) n
+  exact h.trans (congrArg₂ (· + ·) (fourierCoeff.const_mul _ _ _) (fourierCoeff.const_mul _ _ _))
+
+noncomputable def spectralEnergy (v : ℤ → ℂ) := ∑' n, ‖v n‖^2
+noncomputable def waveEnergy (f : Wave) := ∫ t, ‖f t‖^2 ∂AddCircle.haarAddCircle
+theorem parseval (f : Wave) : spectralEnergy (coefficient f) = waveEnergy f := by
+  have h := tsum_sq_fourierCoeff (ContinuousMap.toLp 2 AddCircle.haarAddCircle ℂ f)
+  simp_rw [fourierCoeff_toLp] at h
+  refine h.trans (integral_congr_ae ?_)
+  filter_upwards [ContinuousMap.coeFn_toAEEqFun AddCircle.haarAddCircle f] with t ht
+  simp [ht]
+
+noncomputable def atSignal (v : ℤ → ℂ) (t : ℝ) (n : ℤ) := v n * sample (tone n) t
+theorem pointwiseSeries (f : Wave) (t : ℝ) (h : Summable (coefficient f)) :
+    HasSum (atSignal (coefficient f) t) (sample f t) :=
+  has_pointwise_sum_fourier_series_of_summable (f := f) h _
+end Q
+
+namespace Q
+open Complex MeasureTheory
+
+theorem oneSpike (n : ℤ) : spectralEnergy (coefficient (tone n)) = 1 := by
+  unfold spectralEnergy coefficient tone
+  rw [fourierCoeff_fourier,tsum_eq_single n]
+  · simp
+  · intro m hm
+    simp [Pi.single_eq_of_ne hm]
+theorem doubleZero : sample (tone 2) 0 = 1 := by simp [doubleSample]
+
+open scoped Real
+noncomputable def reciprocalSquares (n : ℕ) := 1 / (((n : ℝ)+1)^2)
+noncomputable def cosineSeries (x : ℝ) (n : ℕ) :=
+  reciprocalSquares n * Real.cos (2 * π * ((n : ℝ)+1) * x)
+noncomputable def bernoulliTwo (x : ℝ) :=
+  (Polynomial.map (algebraMap ℚ ℝ) (Polynomial.bernoulli 2)).eval x
+
+theorem cosineSum (x : ℝ) (h : x ∈ Set.Icc (0:ℝ) 1) :
+    HasSum (cosineSeries x) (π^2 * bernoulliTwo x) := by
+  have hs := (hasSum_nat_add_iff' 1).mpr (hasSum_one_div_nat_pow_mul_cos (k := 1) one_ne_zero h)
+  norm_num [Nat.factorial] at hs
+  convert! hs using 1
+  · ext n; simp [cosineSeries,reciprocalSquares]
+  simp [bernoulliTwo]
+  exact Or.inl (by ring)
+theorem bernoulliAtZero : bernoulliTwo 0 = 1/6 := by
+  rw [bernoulliTwo, Polynomial.eval_zero_map, Polynomial.bernoulli_eval_zero,
+    eq_ratCast, bernoulli_eq_bernoulli'_of_ne_one (by decide : 2 ≠ 1),bernoulli'_two]
+  norm_num
+theorem atPhaseZero : cosineSeries 0 = reciprocalSquares := by
+  ext n
+  simp [cosineSeries]
+end Q
+
+namespace Q
+open scoped Real
+theorem bernoulliAtOne : bernoulliTwo 1 = 1/6 := by
+  rw [bernoulliTwo, Polynomial.eval_one_map, Polynomial.bernoulli_eval_one,eq_ratCast,bernoulli'_two]
+  norm_num
+theorem atPhaseOne : cosineSeries 1 = reciprocalSquares := by
+  ext n
+  have h : Real.cos (2*π*((n:ℝ)+1)) = 1 := by
+    rw [mul_comm,← Nat.cast_add_one,Real.cos_nat_mul_two_pi]
+  simp [cosineSeries,h]
+theorem halfReverses (h : cosineSeries beatHalf = reciprocalSquares) : False := by
+  have hv := congrFun h 0
+  have hh : 2*π*beatHalf = π := by unfold beatHalf; ring
+  norm_num [cosineSeries,reciprocalSquares,hh] at hv
+end Q
+
+namespace Q
+theorem baselZero : (0:ℝ) ∈ Set.Icc (0:ℝ) 1 ∧ cosineSeries 0 = reciprocalSquares ∧
+    bernoulliTwo 0 = 1/6 := ⟨by simp,atPhaseZero,bernoulliAtZero⟩
+theorem baselOne : (1:ℝ) ∈ Set.Icc (0:ℝ) 1 ∧ cosineSeries 1 = reciprocalSquares ∧
+    bernoulliTwo 1 = 1/6 := ⟨by simp,atPhaseOne,bernoulliAtOne⟩
+end Q
+
+namespace Q
+open MeasureTheory FourierTransform Convolution ContinuousLinearMap
+open scoped Real
+
+noncomputable def transform (f : ℝ → ℂ) := 𝓕 f
+noncomputable def inverseF (f : ℝ → ℂ) := 𝓕⁻ f
+noncomputable def convolution (f g : ℝ → ℂ) := f ⋆[mul ℂ ℂ] g
+theorem recover (f : ℝ → ℂ) (hc : Continuous f) (hf : Integrable f) (ht : Integrable (transform f)) :
+    inverseF (transform f) = f := hc.fourierInv_fourier_eq hf ht
+theorem convolved (f g : ℝ → ℂ) (t : ℝ) (hf : Integrable f) (hg : Integrable g)
+    (cf : Continuous f) (cg : Continuous g) :
+    transform (convolution f g) t = transform f t * transform g t :=
+  Real.fourier_mul_convolution_eq hf hg cf cg _
+theorem average (f : ℝ → ℂ) : transform f 0 = ∫ x, f x := by
+  simp [transform,Real.fourier_eq]
+
+noncomputable def gaussian (b : ℂ) (x : ℝ) := Complex.exp (-π * b * x^2)
+noncomputable def inverseWidth (b : ℂ) := b⁻¹
+noncomputable def scaleGauss (b : ℂ) := 1 / b^(1/2:ℂ)
+noncomputable def amplitude (a : ℂ) (f : ℝ → ℂ) (x : ℝ) := a * f x
+theorem gaussianFT (b : ℂ) (h : 0 < b.re) :
+    transform (gaussian b) = amplitude (scaleGauss b) (gaussian (inverseWidth b)) := by
+  unfold transform gaussian
+  rw [fourier_gaussian_pi h]
+  unfold amplitude
+  simp [scaleGauss,inverseWidth,div_eq_mul_inv]
+
+def Decays (f : ℝ → ℂ) := f =O[Filter.cocompact ℝ] (fun x => |x|^(-2:ℝ))
+noncomputable def lattice (f : ℝ → ℂ) := ∑' n : ℤ, f n
+noncomputable def periodicSum (f : ℝ → ℂ) (x : ℝ) := ∑' n : ℤ, f (x+n)
+noncomputable def samplesFT (f : ℝ → ℂ) (n : ℤ) := transform f n
+theorem gaussianDecay (b : ℂ) (h : 0 < b.re) : Decays (gaussian b) := by
+  have hp : (-↑π * b : ℂ).re < 0 := by
+    rw [neg_mul, Complex.neg_re,neg_lt_zero,Complex.re_ofReal_mul]
+    exact mul_pos Real.pi_pos h
+  unfold Decays gaussian
+  simpa only [zero_mul,add_zero] using (cexp_neg_quadratic_isLittleO_abs_rpow_cocompact hp 0 (-2)).isBigO
+theorem dualDecay (b : ℂ) (h : 0 < b.re) : Decays (transform (gaussian b)) := by
+  rw [gaussianFT b h]
+  have hp : 0 < (inverseWidth b).re := by
+    rw [inverseWidth, Complex.inv_re]
+    exact div_pos h (Complex.normSq_pos.mpr fun e => by simp [e] at h)
+  exact Asymptotics.IsBigO.const_mul_left (gaussianDecay _ hp) _
+end Q
+
+namespace Q
+open MeasureTheory Complex
+noncomputable def lineIntegral (f : ℝ → ℂ) := ∫ x, f x
+noncomputable def rebuild (v : ℤ → ℂ) (x : ℝ) := ∑' n, atSignal v x n
+noncomputable def thetaLine (t : ℂ) := lattice (gaussian t)
+theorem zeroRebuild (f : ℝ → ℂ) : rebuild (samplesFT f) 0 = lattice (transform f) := by
+  simp [rebuild, samplesFT, atSignal, sample, tone, lattice]
+theorem scaleLattice (a : ℂ) (f : ℝ → ℂ) : lattice (amplitude a f) = a * lattice f := tsum_mul_left
+theorem thetaVertical (b : ℂ) : thetaLine b = jacobiTheta (I * b) := by
+  unfold thetaLine lattice gaussian jacobiTheta
+  apply tsum_congr
+  intro n
+  rw [ofReal_intCast]
+  congr 1
+  ring_nf
+  rw [I_sq]
+  ring
+
+noncomputable def expMinus (t : ℝ) : ℂ := Real.exp (-t)
+noncomputable def scaled (f : ℝ → ℂ) (a t : ℝ) := f (a * t)
+noncomputable def mellinFactor (a : ℝ) (s : ℂ) := (a : ℂ)^(-s)
+theorem mellinScale (f : ℝ → ℂ) (a : ℝ) (s : ℂ) (ha : 0 < a) :
+    mellin (scaled f a) s = mellinFactor a s * mellin f s := mellin_comp_mul_left f s ha
+theorem expMellin (s : ℂ) : mellin expMinus s = GammaIntegral s :=
+  congrFun GammaIntegral_eq_mellin.symm s
+end Q
+
+namespace Q
+open Filter MeasureTheory ContinuousMap TopologicalSpace Asymptotics
+open scoped FourierTransform
+
+theorem periodicWave (f : ℝ → ℂ) (hc : Continuous f) (hf : Decays f) :
+    ∃ F : Wave, periodicSum f 0 = sample F 0 ∧ coefficient F = samplesFT f := by
+  let u : C(ℝ, ℂ) := ⟨f,hc⟩
+  have h : ∀ K : Compacts ℝ, Summable fun n : ℤ => ‖(u.comp (ContinuousMap.addRight n)).restrict K‖ :=
+    fun K => summable_of_isBigO (Real.summable_abs_int_rpow one_lt_two)
+      ((isBigO_norm_restrict_cocompact u (by norm_num : (0:ℝ) < 2) hf K).comp_tendsto
+        Int.tendsto_coe_cofinite)
+  let v : Wave := ⟨(u.periodic_tsum_comp_add_zsmul 1).lift, continuous_coinduced_dom.mpr (map_continuous _)⟩
+  refine ⟨v,?_,funext (Real.fourierCoeff_tsum_comp_add h)⟩
+  simpa only [v, u, sample, periodicSum, coe_mk, Function.Periodic.lift_coe, zsmul_one,
+    comp_apply, coe_addRight, zero_add] using (hasSum_apply (summable_of_locally_summable_norm h).hasSum 0).tsum_eq
+
+theorem dualSummable (f : ℝ → ℂ) (ht : Decays (transform f)) : Summable (samplesFT f) :=
+  summable_of_isBigO (Real.summable_abs_int_rpow one_lt_two) (ht.comp_tendsto Int.tendsto_coe_cofinite)
+end Q
+
+namespace Q
+open MeasureTheory
+noncomputable def waveMean (F : Wave) := ∫ x, F x ∂AddCircle.haarAddCircle
+theorem meanZeroCoeff (F : Wave) : waveMean F = coefficient F 0 := by
+  simp [waveMean,coefficient,fourierCoeff]
+theorem sumZero (f : ℝ → ℂ) : periodicSum f 0 = lattice f := by
+  simp [periodicSum,lattice]
+theorem originFreq (f : ℝ → ℂ) (F : Wave) (e : coefficient F = samplesFT f) :
+    coefficient F 0 = transform f 0 := by
+  rw [e,samplesFT,Int.cast_zero]
+end Q
+
+namespace Q
+noncomputable def zeroC : ℂ := 0
+theorem gammaNext (s : ℂ) (h : 0 < s.re) : Complex.Gamma (s+1) = s * Complex.Gamma s :=
+  Complex.Gamma_add_one s (fun he => by simp [he] at h)
+theorem betaCancel (s : ℂ) (h : Complex.Gamma s ≠ 0)
+    (he : Complex.Gamma s = s * Complex.Gamma s * Complex.betaIntegral s 1) :
+    s * Complex.betaIntegral s 1 = 1 := by
+  apply mul_left_cancel₀ h
+  linear_combination -he
+end Q
+
+namespace Q
 
 def NoSmall (n : Nat) := ∀ m : Nat, 2 ≤ m → m ≤ n.sqrt → ¬ m ∣ n
 
@@ -4176,3 +4406,271 @@ noncomputable abbrev q_s6_7_rouche_2_0_s3  : Q.indexSum Q.cube 0 1 = 3 := q_s6_7
 #print axioms q_s6_7_rouche_2_0_s3
 theorem q_s6_7_rouche_2_0_0  : ∃ a : Complex, a ≠ 0 ∧ (Q.SmallChange Q.cube (Q.shifted a) 0 1 ∧ Q.indexSum (Q.shifted a) 0 1 = 3) := Exists.intro Q.halfC (And.intro (And.left ((show Q.halfC ≠ 0 ∧ Q.SmallChange Q.cube (Q.shifted Q.halfC) 0 1 from ⟨by norm_num [Q.halfC], Q.shiftSmall⟩))) (And.intro (And.right ((show Q.halfC ≠ 0 ∧ Q.SmallChange Q.cube (Q.shifted Q.halfC) 0 1 from ⟨by norm_num [Q.halfC], Q.shiftSmall⟩))) (Eq.rec (motive := fun w _ => w = 3) q_s6_7_argument_1_0_0 ((show ∀ a : Complex, Q.SmallChange Q.cube (Q.shifted a) 0 1 → Q.indexSum Q.cube 0 1 = Q.indexSum (Q.shifted a) 0 1 from fun a => q_s6_7_rouche_1_0_0 0 1 Q.cube (Q.shifted a) (by norm_num) ⟨Q.cubeAnalytic,Q.shiftAnalytic _⟩) Q.halfC (And.right ((show Q.halfC ≠ 0 ∧ Q.SmallChange Q.cube (Q.shifted Q.halfC) 0 1 from ⟨by norm_num [Q.halfC], Q.shiftSmall⟩)))))))
 #print axioms q_s6_7_rouche_2_0_0
+
+-- q_s7_1_period_1_0
+noncomputable abbrev q_s7_1_period_1_0_s0 (f : Q.Wave) (x : Real) : Real := x
+#print axioms q_s7_1_period_1_0_s0
+noncomputable abbrev q_s7_1_period_1_0_s1 (f : Q.Wave) (x : Real) : Real := x + 1
+#print axioms q_s7_1_period_1_0_s1
+noncomputable abbrev q_s7_1_period_1_0_s2 (f : Q.Wave) (x : Real) : ∀ t : Real, Q.sample f (t + 1) = Q.sample f t := Q.samplePeriodic f
+#print axioms q_s7_1_period_1_0_s2
+noncomputable abbrev q_s7_1_period_1_0_s3 (f : Q.Wave) (x : Real) : x + 2 = x + 1 + 1 := by ring
+#print axioms q_s7_1_period_1_0_s3
+theorem q_s7_1_period_1_0_0 (f : Q.Wave) (x : Real) : Q.sample f (x + 2) = Q.sample f x := Eq.rec (motive := fun w _ => Q.sample f w = Q.sample f x) (Eq.trans (Q.samplePeriodic f (x + 1)) (Q.samplePeriodic f x)) (Eq.symm ((show x + 2 = x + 1 + 1 from by ring)))
+#print axioms q_s7_1_period_1_0_0
+
+-- q_s7_1_alias_1_0
+noncomputable abbrev q_s7_1_alias_1_0_s0  : Real := 0
+#print axioms q_s7_1_alias_1_0_s0
+theorem q_s7_1_alias_1_0_trial_s0  : Q.sample (Q.tone 2) 0 = 1 := Q.doubleZero
+#print axioms q_s7_1_alias_1_0_trial_s0
+noncomputable abbrev q_s7_1_alias_1_0_s1  : Real := Q.beatHalf
+#print axioms q_s7_1_alias_1_0_s1
+theorem q_s7_1_alias_1_0_trial_s1  : Q.sample (Q.tone 2) Q.beatHalf = 1 := Q.doubleAtHalf
+#print axioms q_s7_1_alias_1_0_trial_s1
+noncomputable abbrev q_s7_1_alias_1_0_s2  : Real := Q.beatQuarter
+#print axioms q_s7_1_alias_1_0_s2
+theorem q_s7_1_alias_1_0_trial_s2  : Q.sample (Q.tone 2) Q.beatQuarter = Q.minusOne := Q.doubleAtQuarter
+#print axioms q_s7_1_alias_1_0_trial_s2
+noncomputable abbrev q_s7_1_alias_1_0_s3  : ∀ t : Real, Q.sample (Q.tone 0) t = 1 := Q.zeroTone
+#print axioms q_s7_1_alias_1_0_s3
+theorem q_s7_1_alias_1_0_0  : ∃ t : Real, Q.sample (Q.tone 0) t = 1 ∧ Q.sample (Q.tone 2) t = Q.minusOne := Exists.intro Q.beatQuarter (And.intro (Q.zeroTone Q.beatQuarter) ((show Q.sample (Q.tone 2) Q.beatQuarter = Q.minusOne from Q.doubleAtQuarter)))
+#print axioms q_s7_1_alias_1_0_0
+
+-- q_s7_1_alias_2_0
+noncomputable abbrev q_s7_1_alias_2_0_s0  : ∃ t : Real, Q.sample (Q.tone 0) t = 1 ∧ Q.sample (Q.tone 2) t = Q.minusOne := q_s7_1_alias_1_0_0
+#print axioms q_s7_1_alias_2_0_s0
+noncomputable abbrev q_s7_1_alias_2_0_s1  : 1 = Q.minusOne → False := by norm_num [Q.minusOne]
+#print axioms q_s7_1_alias_2_0_s1
+theorem q_s7_1_alias_2_0_0  : Q.tone 0 = Q.tone 2 → False := fun (h : Q.tone 0 = Q.tone 2) => Exists.elim q_s7_1_alias_1_0_0 (fun (x₂ : Real) => fun (h₂ : Q.sample (Q.tone 0) x₂ = 1 ∧ Q.sample (Q.tone 2) x₂ = Q.minusOne) => (show 1 = Q.minusOne → False from by norm_num [Q.minusOne]) (Eq.trans (Eq.symm (Eq.rec (motive := fun w _ => Q.sample w x₂ = 1) (And.left h₂) h)) (And.right h₂)))
+#print axioms q_s7_1_alias_2_0_0
+
+-- q_s7_1_ortho_1_0
+noncomputable abbrev q_s7_1_ortho_1_0_s1 (k m : Int) (hne : m ≠ k) : Q.overlap (Q.tone k) (Q.tone k) = Q.coefficient (Q.tone k) k := Q.overlapCoeff _ _
+#print axioms q_s7_1_ortho_1_0_s1
+noncomputable abbrev q_s7_1_ortho_1_0_s2 (k m : Int) (hne : m ≠ k) : Q.overlap (Q.tone m) (Q.tone k) = Q.coefficient (Q.tone k) m := Q.overlapCoeff _ _
+#print axioms q_s7_1_ortho_1_0_s2
+noncomputable abbrev q_s7_1_ortho_1_0_s3 (k m : Int) (hne : m ≠ k) : Q.overlap (Q.tone k) (Q.tone k) = 1 := Q.sameTone k
+#print axioms q_s7_1_ortho_1_0_s3
+noncomputable abbrev q_s7_1_ortho_1_0_s4 (k m : Int) (hne : m ≠ k) : m ≠ k → Q.overlap (Q.tone m) (Q.tone k) = 0 := Q.crossTone m k
+#print axioms q_s7_1_ortho_1_0_s4
+theorem q_s7_1_ortho_1_0_0 (k m : Int) (hne : m ≠ k) : Q.coefficient (Q.tone k) k = 1 := Eq.trans (Eq.symm (Q.overlapCoeff _ _)) (Q.sameTone k)
+#print axioms q_s7_1_ortho_1_0_0
+theorem q_s7_1_ortho_1_0_1 (k m : Int) (hne : m ≠ k) : Q.coefficient (Q.tone k) m = 0 := Eq.trans (Eq.symm (Q.overlapCoeff _ _)) (Q.crossTone m k hne)
+#print axioms q_s7_1_ortho_1_0_1
+
+-- q_s7_2_filter_1_0
+noncomputable abbrev q_s7_2_filter_1_0_s0 (a b : Complex) : Q.coefficient (Q.mix a b) 1 = a * Q.coefficient (Q.tone 1) 1 + b * Q.coefficient (Q.tone 2) 1 := Q.mixCoeff a b 1
+#print axioms q_s7_2_filter_1_0_s0
+noncomputable abbrev q_s7_2_filter_1_0_s1 (a b : Complex) : Q.coefficient (Q.tone 1) 1 = 1 := q_s7_1_ortho_1_0_0 1 2 (by decide)
+#print axioms q_s7_2_filter_1_0_s1
+noncomputable abbrev q_s7_2_filter_1_0_s2 (a b : Complex) : Q.coefficient (Q.tone 2) 1 = 0 := q_s7_1_ortho_1_0_1 2 1 (by decide)
+#print axioms q_s7_2_filter_1_0_s2
+noncomputable abbrev q_s7_2_filter_1_0_s3 (a b : Complex) : Q.coefficient (Q.tone 2) 2 = 1 := q_s7_1_ortho_1_0_0 2 1 (by decide)
+#print axioms q_s7_2_filter_1_0_s3
+noncomputable abbrev q_s7_2_filter_1_0_s4 (a b : Complex) : a * 1 + b * 0 = a := by ring
+#print axioms q_s7_2_filter_1_0_s4
+theorem q_s7_2_filter_1_0_0 (a b : Complex) : Q.coefficient (Q.mix a b) 1 = a := Eq.trans (Eq.rec (motive := fun w _ => Q.coefficient (Q.mix a b) 1 = a * 1 + b * w) (Eq.rec (motive := fun w _ => Q.coefficient (Q.mix a b) 1 = a * w + b * Q.coefficient (Q.tone 2) 1) (Q.mixCoeff a b 1) (q_s7_1_ortho_1_0_0 1 2 (by decide))) (q_s7_1_ortho_1_0_1 2 1 (by decide))) ((show a * 1 + b * 0 = a from by ring))
+#print axioms q_s7_2_filter_1_0_0
+
+-- q_s7_2_synthesis_1_0
+noncomputable abbrev q_s7_2_synthesis_1_0_s2 (f g : Q.Wave) (t : Real) (he : Q.coefficient f = Q.coefficient g) (hs : Summable (Q.coefficient f)) : Summable (Q.coefficient f) → HasSum (Q.atSignal (Q.coefficient f) t) (Q.sample f t) := Q.pointwiseSeries f t
+#print axioms q_s7_2_synthesis_1_0_s2
+noncomputable abbrev q_s7_2_synthesis_1_0_s3 (f g : Q.Wave) (t : Real) (he : Q.coefficient f = Q.coefficient g) (hs : Summable (Q.coefficient f)) : Summable (Q.coefficient g) → HasSum (Q.atSignal (Q.coefficient g) t) (Q.sample g t) := Q.pointwiseSeries g t
+#print axioms q_s7_2_synthesis_1_0_s3
+noncomputable abbrev q_s7_2_synthesis_1_0_s4 (f g : Q.Wave) (t : Real) (he : Q.coefficient f = Q.coefficient g) (hs : Summable (Q.coefficient f)) : HasSum (Q.atSignal (Q.coefficient f) t) (Q.sample f t) → HasSum (Q.atSignal (Q.coefficient f) t) (Q.sample g t) → Q.sample f t = Q.sample g t := fun h k => h.unique k
+#print axioms q_s7_2_synthesis_1_0_s4
+theorem q_s7_2_synthesis_1_0_0 (f g : Q.Wave) (t : Real) (he : Q.coefficient f = Q.coefficient g) (hs : Summable (Q.coefficient f)) : Q.sample f t = Q.sample g t := (show HasSum (Q.atSignal (Q.coefficient f) t) (Q.sample f t) → HasSum (Q.atSignal (Q.coefficient f) t) (Q.sample g t) → Q.sample f t = Q.sample g t from fun h k => h.unique k) (Q.pointwiseSeries f t hs) (Eq.rec (motive := fun w _ => HasSum (Q.atSignal w t) (Q.sample g t)) (Q.pointwiseSeries g t (Eq.rec (motive := fun w _ => Summable w) hs he)) (Eq.symm he))
+#print axioms q_s7_2_synthesis_1_0_0
+
+-- q_s7_2_parseval_1_0
+noncomputable abbrev q_s7_2_parseval_1_0_s0  : ∀ n : Int, Q.spectralEnergy (Q.coefficient (Q.tone n)) = Q.waveEnergy (Q.tone n) := fun n => Q.parseval (Q.tone n)
+#print axioms q_s7_2_parseval_1_0_s0
+noncomputable abbrev q_s7_2_parseval_1_0_s1  : ∀ n : Int, Q.spectralEnergy (Q.coefficient (Q.tone n)) = 1 := Q.oneSpike
+#print axioms q_s7_2_parseval_1_0_s1
+noncomputable abbrev q_s7_2_parseval_1_0_s2  : Int := 0
+#print axioms q_s7_2_parseval_1_0_s2
+noncomputable abbrev q_s7_2_parseval_1_0_s3  : Int := 2
+#print axioms q_s7_2_parseval_1_0_s3
+noncomputable abbrev q_s7_2_parseval_1_0_s4  : Q.tone 0 = Q.tone 2 → False := q_s7_1_alias_2_0_0
+#print axioms q_s7_2_parseval_1_0_s4
+theorem q_s7_2_parseval_1_0_0  : Q.waveEnergy (Q.tone 0) = Q.waveEnergy (Q.tone 2) ∧ (Q.tone 0 = Q.tone 2 → False) := And.intro (Eq.rec (motive := fun w _ => Q.waveEnergy (Q.tone 0) = w) (Eq.rec (motive := fun w _ => w = Q.spectralEnergy (Q.coefficient (Q.tone 2))) (Eq.trans (Q.oneSpike 0) (Eq.symm (Q.oneSpike 2))) ((show ∀ n : Int, Q.spectralEnergy (Q.coefficient (Q.tone n)) = Q.waveEnergy (Q.tone n) from fun n => Q.parseval (Q.tone n)) 0)) ((show ∀ n : Int, Q.spectralEnergy (Q.coefficient (Q.tone n)) = Q.waveEnergy (Q.tone n) from fun n => Q.parseval (Q.tone n)) 2)) q_s7_1_alias_2_0_0
+#print axioms q_s7_2_parseval_1_0_0
+
+-- q_s7_2_basel_1_0
+noncomputable abbrev q_s7_2_basel_1_0_s0  : Real := Q.beatHalf
+#print axioms q_s7_2_basel_1_0_s0
+theorem q_s7_2_basel_1_0_trial_s0  : Q.cosineSeries Q.beatHalf = Q.reciprocalSquares → False := Q.halfReverses
+#print axioms q_s7_2_basel_1_0_trial_s0
+noncomputable abbrev q_s7_2_basel_1_0_s1  : Real := 0
+#print axioms q_s7_2_basel_1_0_s1
+theorem q_s7_2_basel_1_0_trial_s1  : 0 ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries 0 = Q.reciprocalSquares ∧ Q.bernoulliTwo 0 = 1 / 6) := Q.baselZero
+#print axioms q_s7_2_basel_1_0_trial_s1
+noncomputable abbrev q_s7_2_basel_1_0_s2  : Real := 1
+#print axioms q_s7_2_basel_1_0_s2
+theorem q_s7_2_basel_1_0_trial_s2  : 1 ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries 1 = Q.reciprocalSquares ∧ Q.bernoulliTwo 1 = 1 / 6) := Q.baselOne
+#print axioms q_s7_2_basel_1_0_trial_s2
+theorem q_s7_2_basel_1_0_0  : ∃ t : Real, t ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries t = Q.reciprocalSquares ∧ Q.bernoulliTwo t = 1 / 6) := Exists.intro 0 ((show 0 ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries 0 = Q.reciprocalSquares ∧ Q.bernoulliTwo 0 = 1 / 6) from Q.baselZero))
+#print axioms q_s7_2_basel_1_0_0
+theorem q_s7_2_basel_1_0_alt_0  : ∃ t : Real, t ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries t = Q.reciprocalSquares ∧ Q.bernoulliTwo t = 1 / 6) := Exists.intro 1 ((show 1 ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries 1 = Q.reciprocalSquares ∧ Q.bernoulliTwo 1 = 1 / 6) from Q.baselOne))
+#print axioms q_s7_2_basel_1_0_alt_0
+
+-- q_s7_2_basel_2_0
+noncomputable abbrev q_s7_2_basel_2_0_s0  : ∃ t : Real, t ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries t = Q.reciprocalSquares ∧ Q.bernoulliTwo t = 1 / 6) := q_s7_2_basel_1_0_0
+#print axioms q_s7_2_basel_2_0_s0
+noncomputable abbrev q_s7_2_basel_2_0_s1  : ∀ t : Real, t ∈ Set.Icc (0 : Real) 1 → HasSum (Q.cosineSeries t) (Real.pi ^ 2 * Q.bernoulliTwo t) := Q.cosineSum
+#print axioms q_s7_2_basel_2_0_s1
+noncomputable abbrev q_s7_2_basel_2_0_s2  : Real.pi ^ 2 * (1 / 6) = Real.pi ^ 2 / 6 := by ring
+#print axioms q_s7_2_basel_2_0_s2
+theorem q_s7_2_basel_2_0_0  : HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6) := Exists.elim q_s7_2_basel_1_0_0 (fun (x : Real) => fun (h : x ∈ Set.Icc (0 : Real) 1 ∧ Q.cosineSeries x = Q.reciprocalSquares ∧ Q.bernoulliTwo x = 1 / 6) => Eq.rec (motive := fun w _ => HasSum Q.reciprocalSquares w) (Eq.rec (motive := fun w _ => HasSum Q.reciprocalSquares (Real.pi ^ 2 * w)) (Eq.rec (motive := fun w _ => HasSum w (Real.pi ^ 2 * Q.bernoulliTwo x)) (Q.cosineSum x (And.left h)) (And.left (And.right h))) (And.right (And.right h))) ((show Real.pi ^ 2 * (1 / 6) = Real.pi ^ 2 / 6 from by ring)))
+#print axioms q_s7_2_basel_2_0_0
+
+-- q_s7_3_zero_1_0
+noncomputable abbrev q_s7_3_zero_1_0_s2 (f g : Real → Complex) (hne : Q.lineIntegral f = Q.lineIntegral g → False) (hi : MeasureTheory.Integrable f ∧ MeasureTheory.Integrable g) : ∀ u : Real → Complex, MeasureTheory.Integrable u → Q.transform u 0 = Q.lineIntegral u := fun u _ => Q.average u
+#print axioms q_s7_3_zero_1_0_s2
+noncomputable abbrev q_s7_3_zero_1_0_s3 (f g : Real → Complex) (hne : Q.lineIntegral f = Q.lineIntegral g → False) (hi : MeasureTheory.Integrable f ∧ MeasureTheory.Integrable g) : Real → Complex := f
+#print axioms q_s7_3_zero_1_0_s3
+noncomputable abbrev q_s7_3_zero_1_0_s4 (f g : Real → Complex) (hne : Q.lineIntegral f = Q.lineIntegral g → False) (hi : MeasureTheory.Integrable f ∧ MeasureTheory.Integrable g) : Real → Complex := g
+#print axioms q_s7_3_zero_1_0_s4
+theorem q_s7_3_zero_1_0_0 (f g : Real → Complex) (hne : Q.lineIntegral f = Q.lineIntegral g → False) (hi : MeasureTheory.Integrable f ∧ MeasureTheory.Integrable g) : Q.transform f = Q.transform g → False := fun (h : Q.transform f = Q.transform g) => hne (Eq.trans (Eq.symm (Eq.rec (motive := fun w _ => w 0 = Q.lineIntegral f) ((show ∀ u : Real → Complex, MeasureTheory.Integrable u → Q.transform u 0 = Q.lineIntegral u from fun u _ => Q.average u) f (And.left hi)) h)) ((show ∀ u : Real → Complex, MeasureTheory.Integrable u → Q.transform u 0 = Q.lineIntegral u from fun u _ => Q.average u) g (And.right hi)))
+#print axioms q_s7_3_zero_1_0_0
+
+-- q_s7_3_convolution_1_0
+noncomputable abbrev q_s7_3_convolution_1_0_s3 (f g : Real → Complex) (t : Real) (hf : Continuous f ∧ MeasureTheory.Integrable f) (hg : Continuous g ∧ MeasureTheory.Integrable g) (ht : Q.transform g t = 0) : MeasureTheory.Integrable f → MeasureTheory.Integrable g → Continuous f → Continuous g → Q.transform (Q.convolution f g) t = Q.transform f t * Q.transform g t := Q.convolved f g t
+#print axioms q_s7_3_convolution_1_0_s3
+noncomputable abbrev q_s7_3_convolution_1_0_s4 (f g : Real → Complex) (t : Real) (hf : Continuous f ∧ MeasureTheory.Integrable f) (hg : Continuous g ∧ MeasureTheory.Integrable g) (ht : Q.transform g t = 0) : Q.transform f t * 0 = 0 := mul_zero _
+#print axioms q_s7_3_convolution_1_0_s4
+theorem q_s7_3_convolution_1_0_0 (f g : Real → Complex) (t : Real) (hf : Continuous f ∧ MeasureTheory.Integrable f) (hg : Continuous g ∧ MeasureTheory.Integrable g) (ht : Q.transform g t = 0) : Q.transform (Q.convolution f g) t = 0 := Eq.trans (Eq.rec (motive := fun w _ => Q.transform (Q.convolution f g) t = Q.transform f t * w) (Q.convolved f g t (And.right hf) (And.right hg) (And.left hf) (And.left hg)) ht) (mul_zero _)
+#print axioms q_s7_3_convolution_1_0_0
+
+-- q_s7_3_inverse_1_0
+noncomputable abbrev q_s7_3_inverse_1_0_s4 (f g : Real → Complex) (hf : Continuous f ∧ MeasureTheory.Integrable f) (hg : Continuous g ∧ MeasureTheory.Integrable g) (he : Q.transform f = Q.transform g) (hi : MeasureTheory.Integrable (Q.transform f)) : ∀ u : Real → Complex, Continuous u → MeasureTheory.Integrable u → MeasureTheory.Integrable (Q.transform u) → Q.inverseF (Q.transform u) = u := Q.recover
+#print axioms q_s7_3_inverse_1_0_s4
+noncomputable abbrev q_s7_3_inverse_1_0_s5 (f g : Real → Complex) (hf : Continuous f ∧ MeasureTheory.Integrable f) (hg : Continuous g ∧ MeasureTheory.Integrable g) (he : Q.transform f = Q.transform g) (hi : MeasureTheory.Integrable (Q.transform f)) : Real → Complex := f
+#print axioms q_s7_3_inverse_1_0_s5
+noncomputable abbrev q_s7_3_inverse_1_0_s6 (f g : Real → Complex) (hf : Continuous f ∧ MeasureTheory.Integrable f) (hg : Continuous g ∧ MeasureTheory.Integrable g) (he : Q.transform f = Q.transform g) (hi : MeasureTheory.Integrable (Q.transform f)) : Real → Complex := g
+#print axioms q_s7_3_inverse_1_0_s6
+theorem q_s7_3_inverse_1_0_0 (f g : Real → Complex) (hf : Continuous f ∧ MeasureTheory.Integrable f) (hg : Continuous g ∧ MeasureTheory.Integrable g) (he : Q.transform f = Q.transform g) (hi : MeasureTheory.Integrable (Q.transform f)) : f = g := Eq.trans (Eq.symm (Eq.rec (motive := fun w _ => Q.inverseF w = f) (Q.recover f (And.left hf) (And.right hf) hi) he)) (Q.recover g (And.left hg) (And.right hg) (Eq.rec (motive := fun w _ => MeasureTheory.Integrable w) hi he))
+#print axioms q_s7_3_inverse_1_0_0
+
+-- q_s7_3_gaussian_1_0
+noncomputable abbrev q_s7_3_gaussian_1_0_s0  : 0 < Complex.re 1 → Q.transform (Q.gaussian 1) = Q.amplitude (Q.scaleGauss 1) (Q.gaussian (Q.inverseWidth 1)) := Q.gaussianFT 1
+#print axioms q_s7_3_gaussian_1_0_s0
+noncomputable abbrev q_s7_3_gaussian_1_0_s1  : 0 < Complex.re 1 := by simp
+#print axioms q_s7_3_gaussian_1_0_s1
+noncomputable abbrev q_s7_3_gaussian_1_0_s2  : Q.inverseWidth 1 = 1 := by simp [Q.inverseWidth]
+#print axioms q_s7_3_gaussian_1_0_s2
+noncomputable abbrev q_s7_3_gaussian_1_0_s3  : Q.scaleGauss 1 = 1 := by simp [Q.scaleGauss]
+#print axioms q_s7_3_gaussian_1_0_s3
+noncomputable abbrev q_s7_3_gaussian_1_0_s4  : Q.amplitude 1 (Q.gaussian 1) = Q.gaussian 1 := by ext x; simp [Q.amplitude]
+#print axioms q_s7_3_gaussian_1_0_s4
+theorem q_s7_3_gaussian_1_0_0  : Q.transform (Q.gaussian 1) = Q.gaussian 1 := Eq.trans (Eq.rec (motive := fun w _ => Q.transform (Q.gaussian 1) = Q.amplitude w (Q.gaussian 1)) (Eq.rec (motive := fun w _ => Q.transform (Q.gaussian 1) = Q.amplitude (Q.scaleGauss 1) (Q.gaussian w)) (Q.gaussianFT 1 ((show 0 < Complex.re 1 from by simp))) ((show Q.inverseWidth 1 = 1 from by simp [Q.inverseWidth]))) ((show Q.scaleGauss 1 = 1 from by simp [Q.scaleGauss]))) ((show Q.amplitude 1 (Q.gaussian 1) = Q.gaussian 1 from by ext x; simp [Q.amplitude]))
+#print axioms q_s7_3_gaussian_1_0_0
+
+-- q_s7_4_periodize_1_0
+noncomputable abbrev q_s7_4_periodize_1_0_s1 (f : Real → Complex) (hd : Continuous f ∧ Q.Decays f) : Continuous f → Q.Decays f → ∃ F : Q.Wave, Q.periodicSum f 0 = Q.sample F 0 ∧ Q.coefficient F = Q.samplesFT f := Q.periodicWave f
+#print axioms q_s7_4_periodize_1_0_s1
+noncomputable abbrev q_s7_4_periodize_1_0_s2 (f : Real → Complex) (hd : Continuous f ∧ Q.Decays f) : Q.periodicSum f 0 = Q.lattice f := Q.sumZero f
+#print axioms q_s7_4_periodize_1_0_s2
+noncomputable abbrev q_s7_4_periodize_1_0_s3 (f : Real → Complex) (hd : Continuous f ∧ Q.Decays f) : ∀ F : Q.Wave, Q.waveMean F = Q.coefficient F 0 := Q.meanZeroCoeff
+#print axioms q_s7_4_periodize_1_0_s3
+noncomputable abbrev q_s7_4_periodize_1_0_s4 (f : Real → Complex) (hd : Continuous f ∧ Q.Decays f) : ∀ F : Q.Wave, Q.coefficient F = Q.samplesFT f → Q.coefficient F 0 = Q.transform f 0 := Q.originFreq f
+#print axioms q_s7_4_periodize_1_0_s4
+noncomputable abbrev q_s7_4_periodize_1_0_s5 (f : Real → Complex) (hd : Continuous f ∧ Q.Decays f) : Q.transform f 0 = Q.lineIntegral f := Q.average f
+#print axioms q_s7_4_periodize_1_0_s5
+theorem q_s7_4_periodize_1_0_0 (f : Real → Complex) (hd : Continuous f ∧ Q.Decays f) : ∃ F : Q.Wave, Q.sample F 0 = Q.lattice f ∧ Q.waveMean F = Q.lineIntegral f := Exists.elim (Q.periodicWave f (And.left hd) (And.right hd)) (fun (x : Q.Wave) => fun (h : Q.periodicSum f 0 = Q.sample x 0 ∧ Q.coefficient x = Q.samplesFT f) => Exists.intro x (And.intro (Eq.trans (Eq.symm (And.left h)) (Q.sumZero f)) (Eq.trans (Q.meanZeroCoeff x) (Eq.trans (Q.originFreq f x (And.right h)) (Q.average f)))))
+#print axioms q_s7_4_periodize_1_0_0
+
+-- q_s7_4_poisson_1_0
+noncomputable abbrev q_s7_4_poisson_1_0_s3 (f : Real → Complex) (hc : Continuous f) (hf : Q.Decays f) (ht : Q.Decays (Q.transform f)) : Continuous f → Q.Decays f → ∃ F : Q.Wave, Q.periodicSum f 0 = Q.sample F 0 ∧ Q.coefficient F = Q.samplesFT f := Q.periodicWave f
+#print axioms q_s7_4_poisson_1_0_s3
+noncomputable abbrev q_s7_4_poisson_1_0_s4 (f : Real → Complex) (hc : Continuous f) (hf : Q.Decays f) (ht : Q.Decays (Q.transform f)) : Q.Decays (Q.transform f) → Summable (Q.samplesFT f) := Q.dualSummable f
+#print axioms q_s7_4_poisson_1_0_s4
+noncomputable abbrev q_s7_4_poisson_1_0_s5 (f : Real → Complex) (hc : Continuous f) (hf : Q.Decays f) (ht : Q.Decays (Q.transform f)) : ∀ F : Q.Wave, Summable (Q.coefficient F) → Q.sample F 0 = Q.rebuild (Q.coefficient F) 0 := fun F h => (Q.pointwiseSeries F 0 h).tsum_eq.symm
+#print axioms q_s7_4_poisson_1_0_s5
+theorem q_s7_4_poisson_1_0_0 (f : Real → Complex) (hc : Continuous f) (hf : Q.Decays f) (ht : Q.Decays (Q.transform f)) : Q.periodicSum f 0 = Q.rebuild (Q.samplesFT f) 0 := Exists.elim (Q.periodicWave f hc hf) (fun (x : Q.Wave) => fun (h : Q.periodicSum f 0 = Q.sample x 0 ∧ Q.coefficient x = Q.samplesFT f) => Eq.trans (And.left h) (Eq.rec (motive := fun w _ => Q.sample x 0 = Q.rebuild w 0) ((show ∀ F : Q.Wave, Summable (Q.coefficient F) → Q.sample F 0 = Q.rebuild (Q.coefficient F) 0 from fun F h => (Q.pointwiseSeries F 0 h).tsum_eq.symm) x (Eq.rec (motive := fun w _ => Summable w) (Q.dualSummable f ht) (Eq.symm (And.right h)))) (And.right h)))
+#print axioms q_s7_4_poisson_1_0_0
+
+-- q_s7_4_poisson_2_0
+noncomputable abbrev q_s7_4_poisson_2_0_s2 (f : Real → Complex) (hc : Continuous f) (h : Q.Decays f ∧ Q.Decays (Q.transform f)) : Continuous f → Q.Decays f → Q.Decays (Q.transform f) → Q.periodicSum f 0 = Q.rebuild (Q.samplesFT f) 0 := q_s7_4_poisson_1_0_0 f
+#print axioms q_s7_4_poisson_2_0_s2
+noncomputable abbrev q_s7_4_poisson_2_0_s3 (f : Real → Complex) (hc : Continuous f) (h : Q.Decays f ∧ Q.Decays (Q.transform f)) : Q.periodicSum f 0 = Q.lattice f := Q.sumZero f
+#print axioms q_s7_4_poisson_2_0_s3
+noncomputable abbrev q_s7_4_poisson_2_0_s4 (f : Real → Complex) (hc : Continuous f) (h : Q.Decays f ∧ Q.Decays (Q.transform f)) : Q.rebuild (Q.samplesFT f) 0 = Q.lattice (Q.transform f) := Q.zeroRebuild f
+#print axioms q_s7_4_poisson_2_0_s4
+theorem q_s7_4_poisson_2_0_0 (f : Real → Complex) (hc : Continuous f) (h : Q.Decays f ∧ Q.Decays (Q.transform f)) : Q.lattice f = Q.lattice (Q.transform f) := Eq.rec (motive := fun w _ => Q.lattice f = w) (Eq.rec (motive := fun w _ => w = Q.rebuild (Q.samplesFT f) 0) (q_s7_4_poisson_1_0_0 f hc (And.left h) (And.right h)) (Q.sumZero f)) (Q.zeroRebuild f)
+#print axioms q_s7_4_poisson_2_0_0
+
+-- q_s7_4_theta_1_0
+noncomputable abbrev q_s7_4_theta_1_0_s1 (b : Complex) (h : 0 < Complex.re b) : Continuous (Q.gaussian b) := by unfold Q.gaussian; fun_prop
+#print axioms q_s7_4_theta_1_0_s1
+noncomputable abbrev q_s7_4_theta_1_0_s2 (b : Complex) (h : 0 < Complex.re b) : 0 < Complex.re b → Q.Decays (Q.gaussian b) ∧ Q.Decays (Q.transform (Q.gaussian b)) := fun p => ⟨Q.gaussianDecay b p,Q.dualDecay b p⟩
+#print axioms q_s7_4_theta_1_0_s2
+noncomputable abbrev q_s7_4_theta_1_0_s3 (b : Complex) (h : 0 < Complex.re b) : Continuous (Q.gaussian b) → Q.Decays (Q.gaussian b) ∧ Q.Decays (Q.transform (Q.gaussian b)) → Q.thetaLine b = Q.lattice (Q.transform (Q.gaussian b)) := q_s7_4_poisson_2_0_0 (Q.gaussian b)
+#print axioms q_s7_4_theta_1_0_s3
+noncomputable abbrev q_s7_4_theta_1_0_s4 (b : Complex) (h : 0 < Complex.re b) : 0 < Complex.re b → Q.transform (Q.gaussian b) = Q.amplitude (Q.scaleGauss b) (Q.gaussian (Q.inverseWidth b)) := Q.gaussianFT b
+#print axioms q_s7_4_theta_1_0_s4
+noncomputable abbrev q_s7_4_theta_1_0_s5 (b : Complex) (h : 0 < Complex.re b) : Q.lattice (Q.amplitude (Q.scaleGauss b) (Q.gaussian (Q.inverseWidth b))) = Q.scaleGauss b * Q.thetaLine (Q.inverseWidth b) := Q.scaleLattice _ _
+#print axioms q_s7_4_theta_1_0_s5
+theorem q_s7_4_theta_1_0_0 (b : Complex) (h : 0 < Complex.re b) : Q.thetaLine b = Q.scaleGauss b * Q.thetaLine (Q.inverseWidth b) := Eq.trans (Eq.rec (motive := fun w _ => Q.thetaLine b = Q.lattice w) (q_s7_4_poisson_2_0_0 (Q.gaussian b) ((show Continuous (Q.gaussian b) from by unfold Q.gaussian; fun_prop)) ((show 0 < Complex.re b → Q.Decays (Q.gaussian b) ∧ Q.Decays (Q.transform (Q.gaussian b)) from fun p => ⟨Q.gaussianDecay b p,Q.dualDecay b p⟩) h)) (Q.gaussianFT b h)) (Q.scaleLattice _ _)
+#print axioms q_s7_4_theta_1_0_0
+
+-- q_s7_5_gamma_1_0
+noncomputable abbrev q_s7_5_gamma_1_0_s1 (s : Complex) (h : 0 < Complex.re s) : 0 < Complex.re s → 0 < Complex.re (s + 1) := fun h => by simpa using (show (0 : Real) < s.re + 1 by linarith)
+#print axioms q_s7_5_gamma_1_0_s1
+noncomputable abbrev q_s7_5_gamma_1_0_s2 (s : Complex) (h : 0 < Complex.re s) : ∀ z : Complex, 0 < Complex.re z → Complex.Gamma (z + 1) = z * Complex.Gamma z := Q.gammaNext
+#print axioms q_s7_5_gamma_1_0_s2
+noncomputable abbrev q_s7_5_gamma_1_0_s3 (s : Complex) (h : 0 < Complex.re s) : Complex := s
+#print axioms q_s7_5_gamma_1_0_s3
+noncomputable abbrev q_s7_5_gamma_1_0_s4 (s : Complex) (h : 0 < Complex.re s) : Complex := s + 1
+#print axioms q_s7_5_gamma_1_0_s4
+theorem q_s7_5_gamma_1_0_0 (s : Complex) (h : 0 < Complex.re s) : Complex.Gamma (s + 1 + 1) = (s + 1) * (s * Complex.Gamma s) := Eq.rec (motive := fun w _ => Complex.Gamma (s + 1 + 1) = (s + 1) * w) (Q.gammaNext (s + 1) ((show 0 < Complex.re s → 0 < Complex.re (s + 1) from fun h => by simpa using (show (0 : Real) < s.re + 1 by linarith)) h)) (Q.gammaNext s h)
+#print axioms q_s7_5_gamma_1_0_0
+
+-- q_s7_5_gamma_2_0
+noncomputable abbrev q_s7_5_gamma_2_0_s1 (G : Complex → Complex) (h : G 1 = (1 : Complex)) : Complex := Q.zeroC
+#print axioms q_s7_5_gamma_2_0_s1
+noncomputable abbrev q_s7_5_gamma_2_0_s2 (G : Complex → Complex) (h : G 1 = (1 : Complex)) : Q.zeroC + 1 = 1 := zero_add _
+#print axioms q_s7_5_gamma_2_0_s2
+noncomputable abbrev q_s7_5_gamma_2_0_s3 (G : Complex → Complex) (h : G 1 = (1 : Complex)) : Q.zeroC * G Q.zeroC = 0 := zero_mul _
+#print axioms q_s7_5_gamma_2_0_s3
+noncomputable abbrev q_s7_5_gamma_2_0_s4 (G : Complex → Complex) (h : G 1 = (1 : Complex)) : (1 : Complex) = 0 → False := one_ne_zero
+#print axioms q_s7_5_gamma_2_0_s4
+theorem q_s7_5_gamma_2_0_0 (G : Complex → Complex) (h : G 1 = (1 : Complex)) : (∀ z : Complex, G (z + 1) = z * G z) → False := fun (h₂ : ∀ z : Complex, G (z + 1) = z * G z) => one_ne_zero (Eq.rec (motive := fun w _ => (1 : Complex) = w) (Eq.rec (motive := fun w _ => w = Q.zeroC * G Q.zeroC) (Eq.rec (motive := fun w _ => G w = Q.zeroC * G Q.zeroC) (h₂ Q.zeroC) (zero_add _)) h) (zero_mul _))
+#print axioms q_s7_5_gamma_2_0_0
+
+-- q_s7_5_beta_1_0
+noncomputable abbrev q_s7_5_beta_1_0_s1 (s : Complex) (hs : 0 < Complex.re s) : 0 < Complex.re s → Complex.Gamma s * Complex.Gamma 1 = Complex.Gamma (s + 1) * Complex.betaIntegral s 1 := fun h => Complex.Gamma_mul_Gamma_eq_betaIntegral h (by simp)
+#print axioms q_s7_5_beta_1_0_s1
+noncomputable abbrev q_s7_5_beta_1_0_s2 (s : Complex) (hs : 0 < Complex.re s) : Complex.Gamma s * Complex.Gamma 1 = Complex.Gamma s := by simp
+#print axioms q_s7_5_beta_1_0_s2
+noncomputable abbrev q_s7_5_beta_1_0_s3 (s : Complex) (hs : 0 < Complex.re s) : 0 < Complex.re s → Complex.Gamma (s + 1) = s * Complex.Gamma s := Q.gammaNext s
+#print axioms q_s7_5_beta_1_0_s3
+noncomputable abbrev q_s7_5_beta_1_0_s4 (s : Complex) (hs : 0 < Complex.re s) : 0 < Complex.re s → Complex.Gamma s ≠ 0 := Complex.Gamma_ne_zero_of_re_pos
+#print axioms q_s7_5_beta_1_0_s4
+noncomputable abbrev q_s7_5_beta_1_0_s5 (s : Complex) (hs : 0 < Complex.re s) : Complex.Gamma s ≠ 0 → Complex.Gamma s = s * Complex.Gamma s * Complex.betaIntegral s 1 → s * Complex.betaIntegral s 1 = 1 := Q.betaCancel s
+#print axioms q_s7_5_beta_1_0_s5
+theorem q_s7_5_beta_1_0_0 (s : Complex) (hs : 0 < Complex.re s) : s * Complex.betaIntegral s 1 = 1 := Q.betaCancel s (Complex.Gamma_ne_zero_of_re_pos hs) (Eq.rec (motive := fun w _ => Complex.Gamma s = w * Complex.betaIntegral s 1) (Eq.rec (motive := fun w _ => w = Complex.Gamma (s + 1) * Complex.betaIntegral s 1) ((show 0 < Complex.re s → Complex.Gamma s * Complex.Gamma 1 = Complex.Gamma (s + 1) * Complex.betaIntegral s 1 from fun h => Complex.Gamma_mul_Gamma_eq_betaIntegral h (by simp)) hs) ((show Complex.Gamma s * Complex.Gamma 1 = Complex.Gamma s from by simp))) (Q.gammaNext s hs))
+#print axioms q_s7_5_beta_1_0_0
+
+-- q_s7_5_mellin_1_0
+noncomputable abbrev q_s7_5_mellin_1_0_s2 (a : Real) (s : Complex) (ha : 0 < a) (hs : 0 < Complex.re s) : 0 < a → mellin (Q.scaled Q.expMinus a) s = Q.mellinFactor a s * mellin Q.expMinus s := Q.mellinScale _ _ _
+#print axioms q_s7_5_mellin_1_0_s2
+noncomputable abbrev q_s7_5_mellin_1_0_s3 (a : Real) (s : Complex) (ha : 0 < a) (hs : 0 < Complex.re s) : mellin Q.expMinus s = Complex.GammaIntegral s := Q.expMellin s
+#print axioms q_s7_5_mellin_1_0_s3
+noncomputable abbrev q_s7_5_mellin_1_0_s4 (a : Real) (s : Complex) (ha : 0 < a) (hs : 0 < Complex.re s) : 0 < Complex.re s → Complex.Gamma s = Complex.GammaIntegral s := Complex.Gamma_eq_integral
+#print axioms q_s7_5_mellin_1_0_s4
+theorem q_s7_5_mellin_1_0_0 (a : Real) (s : Complex) (ha : 0 < a) (hs : 0 < Complex.re s) : mellin (Q.scaled Q.expMinus a) s = Q.mellinFactor a s * Complex.Gamma s := Eq.rec (motive := fun w _ => mellin (Q.scaled Q.expMinus a) s = Q.mellinFactor a s * w) (Eq.rec (motive := fun w _ => mellin (Q.scaled Q.expMinus a) s = Q.mellinFactor a s * w) (Q.mellinScale _ _ _ ha) (Q.expMellin s)) (Eq.symm (Complex.Gamma_eq_integral hs))
+#print axioms q_s7_5_mellin_1_0_0
+
+-- q_s7_5_jacobi_1_0
+noncomputable abbrev q_s7_5_jacobi_1_0_s1 (b : Complex) (hb : 0 < Complex.re b) : 0 < Complex.re b → Q.thetaLine b = Q.scaleGauss b * Q.thetaLine (Q.inverseWidth b) := q_s7_4_theta_1_0_0 b
+#print axioms q_s7_5_jacobi_1_0_s1
+noncomputable abbrev q_s7_5_jacobi_1_0_s2 (b : Complex) (hb : 0 < Complex.re b) : ∀ a : Complex, Q.thetaLine a = jacobiTheta (Complex.I * a) := Q.thetaVertical
+#print axioms q_s7_5_jacobi_1_0_s2
+noncomputable abbrev q_s7_5_jacobi_1_0_s3 (b : Complex) (hb : 0 < Complex.re b) : Complex := b
+#print axioms q_s7_5_jacobi_1_0_s3
+noncomputable abbrev q_s7_5_jacobi_1_0_s4 (b : Complex) (hb : 0 < Complex.re b) : Complex := Q.inverseWidth b
+#print axioms q_s7_5_jacobi_1_0_s4
+theorem q_s7_5_jacobi_1_0_0 (b : Complex) (hb : 0 < Complex.re b) : jacobiTheta (Complex.I * b) = Q.scaleGauss b * jacobiTheta (Complex.I * Q.inverseWidth b) := Eq.rec (motive := fun w _ => jacobiTheta (Complex.I * b) = Q.scaleGauss b * w) (Eq.rec (motive := fun w _ => w = Q.scaleGauss b * Q.thetaLine (Q.inverseWidth b)) (q_s7_4_theta_1_0_0 b hb) (Q.thetaVertical b)) (Q.thetaVertical (Q.inverseWidth b))
+#print axioms q_s7_5_jacobi_1_0_0

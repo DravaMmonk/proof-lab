@@ -1,0 +1,159 @@
+{
+  "version": 2,
+  "id": "s7-5-mellin",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "特殊函数"
+  },
+  "title": "缩放变成幂",
+  "encyclopedia": {
+    "title": "Mellin 变换与 Gamma 因子",
+    "formula": "mellin (Q.scaled Q.expMinus a) s = Q.mellinFactor a s * Complex.Gamma s",
+    "definition": "M(f,s) 将 f(t) 乘上 t^(s−1)，在正半轴上积分。把 exp(−at) 看成 exp(−t) 的缩放，就能同时找出 a 的幂和 Γ(s)。 缩放参数 a 变成 a^(−s)。当 a 依次取正整数时，恰好出现 Dirichlet 级数里的权重。把积分和无穷和交换，还需要收敛证明。"
+  },
+  "tasks": [
+    {
+      "context": "(a : Real) (s : Complex)",
+      "inputs": [
+        {
+          "type": "0 < a",
+          "term": "ha",
+          "role": "given",
+          "label": "缩放保方向",
+          "id": "s0"
+        },
+        {
+          "type": "0 < Complex.re s",
+          "term": "hs",
+          "role": "given",
+          "label": "积分收敛区",
+          "id": "s1"
+        },
+        {
+          "type": "0 < a → mellin (Q.scaled Q.expMinus a) s = Q.mellinFactor a s * mellin Q.expMinus s",
+          "term": "Q.mellinScale _ _ _",
+          "role": "constant",
+          "label": "缩放换元",
+          "id": "s2"
+        },
+        {
+          "type": "mellin Q.expMinus s = Complex.GammaIntegral s",
+          "term": "Q.expMellin s",
+          "role": "constant",
+          "label": "指数核",
+          "id": "s3"
+        },
+        {
+          "type": "0 < Complex.re s → Complex.Gamma s = Complex.GammaIntegral s",
+          "term": "Complex.Gamma_eq_integral",
+          "role": "constant",
+          "label": "Gamma 积分表示",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "mellin (Q.scaled Q.expMinus a) s = Q.mellinFactor a s * Complex.Gamma s"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s4",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "p3.0": "s3",
+          "p4.0": "s2",
+          "p4.1": "s0",
+          "p3.1": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "当 a > 0 且 Re s > 0 时，计算 exp(−at) 的 Mellin 变换。",
+      "hints": [
+        "缩放的正性决定积分区间不变，s 的实部决定原点附近能否积分。",
+        "保留 a 的负幂，把未缩放的 Mellin 变换识别成 Γ 积分。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Complex.re": "Re($1)",
+          "Complex.Gamma": "Γ($1)",
+          "Complex.GammaIntegral": "Γ积分($1)",
+          "Q.expMinus": "衰减指数",
+          "Q.scaled": "缩放($1,$2)",
+          "Q.mellinFactor": "$1^(−$2)",
+          "mellin": "M($1,$2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Mellin 变换与 Gamma 因子",
+      "intro": "M(f,s) 将 f(t) 乘上 t^(s−1)，在正半轴上积分。把 exp(−at) 看成 exp(−t) 的缩放，就能同时找出 a 的幂和 Γ(s)。",
+      "example": "mellin (Q.scaled Q.expMinus a) s = Q.mellinFactor a s * Complex.Gamma s",
+      "outro": "缩放参数 a 变成 a^(−s)。当 a 依次取正整数时，恰好出现 Dirichlet 级数里的权重。把积分和无穷和交换，还需要收敛证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "u = at    t^(s−1)dt = a^(−s)u^(s−1)du",
+            "description": "Mellin 变换与 Gamma 因子"
+          }
+        ],
+        "links": [],
+        "caption": "先换元，再辨认 Γ 的积分。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-5-beta"
+  ],
+  "teaches": []
+}

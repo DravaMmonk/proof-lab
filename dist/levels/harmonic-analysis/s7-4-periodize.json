@@ -1,0 +1,248 @@
+{
+  "version": 2,
+  "id": "s7-4-periodize",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "Poisson 求和"
+  },
+  "title": "波形的两个读数",
+  "encyclopedia": {
+    "title": "周期化与积分",
+    "formula": "∃ F : Q.Wave, Q.sample F 0 = Q.lattice f ∧ Q.waveMean F = Q.lineIntegral f",
+    "definition": "记 P(f,x) = ∑ₙ f(x+n)。假设 f 连续，且在远处按平方倒数或更快的速度衰减。周期化定理给出一条波及系数列，你要从同一条波取出两种读数。 时间 0 对应逐个格点的函数值之和。频率 0 对应一个周期的平均值，把相邻的单位区间展开就得到整条直线的积分。"
+  },
+  "tasks": [
+    {
+      "context": "(f : Real → Complex)",
+      "inputs": [
+        {
+          "type": "Continuous f ∧ Q.Decays f",
+          "term": "hd",
+          "role": "given",
+          "label": "连续且有衰减",
+          "id": "s0"
+        },
+        {
+          "type": "Continuous f → Q.Decays f → ∃ F : Q.Wave, Q.periodicSum f 0 = Q.sample F 0 ∧ Q.coefficient F = Q.samplesFT f",
+          "term": "Q.periodicWave f",
+          "role": "constant",
+          "label": "周期化及系数",
+          "id": "s1"
+        },
+        {
+          "type": "Q.periodicSum f 0 = Q.lattice f",
+          "term": "Q.sumZero f",
+          "role": "constant",
+          "label": "从原点出发",
+          "id": "s2"
+        },
+        {
+          "type": "∀ F : Q.Wave, Q.waveMean F = Q.coefficient F 0",
+          "term": "Q.meanZeroCoeff",
+          "role": "constant",
+          "label": "平均值就是零频系数",
+          "id": "s3"
+        },
+        {
+          "type": "∀ F : Q.Wave, Q.coefficient F = Q.samplesFT f → Q.coefficient F 0 = Q.transform f 0",
+          "term": "Q.originFreq f",
+          "role": "constant",
+          "label": "取系数列的零频率",
+          "id": "s4"
+        },
+        {
+          "type": "Q.transform f 0 = Q.lineIntegral f",
+          "term": "Q.average f",
+          "role": "constant",
+          "label": "整条实线的零频率",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ F : Q.Wave, Q.sample F 0 = Q.lattice f ∧ Q.waveMean F = Q.lineIntegral f"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "app",
+          "left",
+          "right",
+          "bind",
+          "witness",
+          "pair",
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "left"
+          },
+          {
+            "id": "p4",
+            "kind": "right"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "bind"
+          },
+          {
+            "id": "p7",
+            "kind": "witness"
+          },
+          {
+            "id": "p8",
+            "kind": "pair"
+          },
+          {
+            "id": "p9",
+            "kind": "trans"
+          },
+          {
+            "id": "p10",
+            "kind": "symm"
+          },
+          {
+            "id": "p11",
+            "kind": "left"
+          },
+          {
+            "id": "p12",
+            "kind": "trans"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          },
+          {
+            "id": "p14",
+            "kind": "trans"
+          },
+          {
+            "id": "p15",
+            "kind": "app"
+          },
+          {
+            "id": "p16",
+            "kind": "app"
+          },
+          {
+            "id": "p17",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p2.0": "s1",
+          "p3.0": "s0",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p4.0": "s0",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "p7.0": "l5",
+          "p11.0": "l6",
+          "p10.0": "p11",
+          "p9.0": "p10",
+          "p9.1": "s2",
+          "p8.0": "p9",
+          "p13.0": "s3",
+          "p13.1": "l5",
+          "p12.0": "p13",
+          "p16.0": "s4",
+          "p16.1": "l5",
+          "p15.0": "p16",
+          "p17.0": "l6",
+          "p15.1": "p17",
+          "p14.0": "p15",
+          "p14.1": "s5",
+          "p12.1": "p14",
+          "p8.1": "p12",
+          "p7.1": "p8",
+          "p6.0": "p7",
+          "p5.0": "p6",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 18,
+        "pos": {}
+      },
+      "objective": "把 f 的所有整数平移叠成一条连续周期波 F。交出 F，证明它的零时刻读出格点和，而它的平均值读出原信号的积分。",
+      "hints": [
+        "先取出周期波和两份证据。零时刻用第一份，零频率用第二份。",
+        "用同一个 F 作见证。将 P(f,0) 接到格点和，将第 0 个系数接到积分。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.sample": "采样($1, $2)",
+          "Q.Wave": "连续周期函数",
+          "Q.coefficient": "系数列($1)",
+          "Q.transform": "ℱ($1)",
+          "Q.lineIntegral": "∫ℝ $1",
+          "Continuous": "连续($1)",
+          "Q.periodicSum": "P($1,$2)",
+          "Q.lattice": "格点和($1)",
+          "Q.samplesFT": "频率采样($1)",
+          "Q.Decays": "二次衰减($1)",
+          "Q.waveMean": "周期平均($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "周期化与积分",
+      "intro": "记 P(f,x) = ∑ₙ f(x+n)。假设 f 连续，且在远处按平方倒数或更快的速度衰减。周期化定理给出一条波及系数列，你要从同一条波取出两种读数。",
+      "example": "∃ F : Q.Wave, Q.sample F 0 = Q.lattice f ∧ Q.waveMean F = Q.lineIntegral f",
+      "outro": "时间 0 对应逐个格点的函数值之和。频率 0 对应一个周期的平均值，把相邻的单位区间展开就得到整条直线的积分。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "P(f,x) = ∑ₙ f(x+n)    n ∈ ℤ",
+            "description": "周期化与积分"
+          }
+        ],
+        "links": [],
+        "caption": "零时刻和零频率分别读出什么？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-3-gaussian"
+  ],
+  "teaches": []
+}

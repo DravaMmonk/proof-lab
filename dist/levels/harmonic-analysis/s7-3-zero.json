@@ -1,0 +1,190 @@
+{
+  "version": 2,
+  "id": "s7-3-zero",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "Fourier 变换"
+  },
+  "title": "一条频率就能读出的量",
+  "encyclopedia": {
+    "title": "连续 Fourier 变换",
+    "formula": "Q.transform f = Q.transform g → False",
+    "definition": "在整条实线上，频率可以连续变化。用 exp(−2πiξx) 给信号加权再积分，得到频率 ξ 的值。想保留原积分，应该让这个因子恒为几？ 零频率不发生旋转，保留积分。能用单个频率推翻相等，并不意味着只凭这一个频率就能还原整个信号。"
+  },
+  "tasks": [
+    {
+      "context": "(f g : Real → Complex)",
+      "inputs": [
+        {
+          "type": "Q.lineIntegral f = Q.lineIntegral g → False",
+          "term": "hne",
+          "role": "given",
+          "label": "积分不同",
+          "id": "s0"
+        },
+        {
+          "type": "MeasureTheory.Integrable f ∧ MeasureTheory.Integrable g",
+          "term": "hi",
+          "role": "given",
+          "label": "信号可积",
+          "id": "s1"
+        },
+        {
+          "type": "∀ u : Real → Complex, MeasureTheory.Integrable u → Q.transform u 0 = Q.lineIntegral u",
+          "term": "fun u _ => Q.average u",
+          "role": "constant",
+          "label": "零频率读出积分",
+          "id": "s2"
+        },
+        {
+          "term": "f",
+          "type": "Real → Complex",
+          "role": "constant",
+          "id": "s3"
+        },
+        {
+          "term": "g",
+          "type": "Real → Complex",
+          "role": "constant",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.transform f = Q.transform g → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "trans",
+          "symm",
+          "subst",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "left"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p4.0": "l0",
+          "p6.0": "s2",
+          "p6.1": "s3",
+          "p5.0": "p6",
+          "p7.0": "s1",
+          "p5.1": "p7",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p9.0": "s2",
+          "p9.1": "s4",
+          "p8.0": "p9",
+          "p10.0": "s1",
+          "p8.1": "p10",
+          "p2.1": "p8",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 11,
+        "pos": {}
+      },
+      "objective": "两条可积信号的积分不同。只比较一个频率，证明它们的 Fourier 变换不同。",
+      "hints": [
+        "若两个变换相同，它们在 0 处的值也相同。",
+        "在 f 的零频等式中用假设替换整个变换，再接上 g 的等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.transform": "ℱ($1)",
+          "Q.lineIntegral": "∫ℝ $1",
+          "MeasureTheory.Integrable": "可积($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "连续 Fourier 变换",
+      "intro": "在整条实线上，频率可以连续变化。用 exp(−2πiξx) 给信号加权再积分，得到频率 ξ 的值。想保留原积分，应该让这个因子恒为几？",
+      "example": "Q.transform f = Q.transform g → False",
+      "outro": "零频率不发生旋转，保留积分。能用单个频率推翻相等，并不意味着只凭这一个频率就能还原整个信号。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "ℱf(ξ) = ∫ℝ f(x) exp(−2πiξx) dx",
+            "description": "连续 Fourier 变换"
+          }
+        ],
+        "links": [],
+        "caption": "取 ξ = 0 时，指数因子变成 1。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-2-parseval"
+  ],
+  "teaches": []
+}

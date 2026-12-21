@@ -1,0 +1,233 @@
+{
+  "version": 2,
+  "id": "s7-3-inverse",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "Fourier 变换"
+  },
+  "title": "两次反演共用一份证据",
+  "encyclopedia": {
+    "title": "Fourier 反演定理",
+    "formula": "f = g",
+    "definition": "反演把频域中的旋转方向倒过来做积分。这里要检查信号连续、信号可积、变换也可积。题目只给了最后一项的一份证据。 相同的频谱让两次反演共用一份可积性证明。连续性还确定了每一点的取值，排除了只在零测集上不同的情况。"
+  },
+  "tasks": [
+    {
+      "context": "(f g : Real → Complex)",
+      "inputs": [
+        {
+          "type": "Continuous f ∧ MeasureTheory.Integrable f",
+          "term": "hf",
+          "role": "given",
+          "label": "f 的条件",
+          "id": "s0"
+        },
+        {
+          "type": "Continuous g ∧ MeasureTheory.Integrable g",
+          "term": "hg",
+          "role": "given",
+          "label": "g 的条件",
+          "id": "s1"
+        },
+        {
+          "type": "Q.transform f = Q.transform g",
+          "term": "he",
+          "role": "given",
+          "label": "全部频率相同",
+          "id": "s2"
+        },
+        {
+          "type": "MeasureTheory.Integrable (Q.transform f)",
+          "term": "hi",
+          "role": "given",
+          "label": "一份频域可积性",
+          "id": "s3"
+        },
+        {
+          "type": "∀ u : Real → Complex, Continuous u → MeasureTheory.Integrable u → MeasureTheory.Integrable (Q.transform u) → Q.inverseF (Q.transform u) = u",
+          "term": "Q.recover",
+          "role": "constant",
+          "label": "反演公式",
+          "id": "s4"
+        },
+        {
+          "term": "f",
+          "type": "Real → Complex",
+          "role": "constant",
+          "id": "s5"
+        },
+        {
+          "term": "g",
+          "type": "Real → Complex",
+          "role": "constant",
+          "id": "s6"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "f = g"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "symm",
+          "subst",
+          "app",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "left"
+          },
+          {
+            "id": "p8",
+            "kind": "right"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "left"
+          },
+          {
+            "id": "p14",
+            "kind": "right"
+          },
+          {
+            "id": "p15",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p6.0": "s4",
+          "p6.1": "s5",
+          "p5.0": "p6",
+          "p7.0": "s0",
+          "p5.1": "p7",
+          "p4.0": "p5",
+          "p8.0": "s0",
+          "p4.1": "p8",
+          "p3.0": "p4",
+          "p3.1": "s3",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p0.0": "p1",
+          "p12.0": "s4",
+          "p12.1": "s6",
+          "p11.0": "p12",
+          "p13.0": "s1",
+          "p11.1": "p13",
+          "p10.0": "p11",
+          "p14.0": "s1",
+          "p10.1": "p14",
+          "p9.0": "p10",
+          "p15.0": "s2",
+          "p15.1": "s3",
+          "p9.1": "p15",
+          "p0.1": "p9",
+          "t0.0": "p0"
+        },
+        "uid": 16,
+        "pos": {}
+      },
+      "objective": "已知两条连续可积信号的变换相同，且其中一条变换可积。证明原信号相同。",
+      "hints": [
+        "先把变换相同用在可积性上，再把它用到反演结果上。",
+        "找出同一个反变换出现在两个等式里的位置，反向连接其中一个。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.transform": "ℱ($1)",
+          "Q.inverseF": "ℱ⁻¹($1)",
+          "MeasureTheory.Integrable": "可积($1)",
+          "Continuous": "连续($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Fourier 反演定理",
+      "intro": "反演把频域中的旋转方向倒过来做积分。这里要检查信号连续、信号可积、变换也可积。题目只给了最后一项的一份证据。",
+      "example": "f = g",
+      "outro": "相同的频谱让两次反演共用一份可积性证明。连续性还确定了每一点的取值，排除了只在零测集上不同的情况。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "ℱ⁻¹(ℱf) = f    ℱ⁻¹(ℱg) = g",
+            "description": "Fourier 反演定理"
+          }
+        ],
+        "links": [],
+        "caption": "等量代换既能搬运数值，也能搬运性质。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-3-convolution"
+  ],
+  "teaches": []
+}

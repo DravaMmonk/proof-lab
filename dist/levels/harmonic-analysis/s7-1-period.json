@@ -1,0 +1,146 @@
+{
+  "version": 2,
+  "id": "s7-1-period",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "周期函数"
+  },
+  "title": "把一段接成圆",
+  "encyclopedia": {
+    "title": "周期函数与三角函数系",
+    "formula": "Q.sample f (x + 2) = Q.sample f x",
+    "definition": "本章把相差整数的时刻视作圆上的同一点，周期取 1。一步前移一圈的规则只给了一次，能不能用它跨过两圈？ 相差一个整数的时刻会落在同一点。用复指数表示，频率为 n 的波 e(n) 每单位时间转 n 圈，实部和虚部分别是余弦和正弦。"
+  },
+  "tasks": [
+    {
+      "context": "(f : Q.Wave) (x : Real)",
+      "inputs": [
+        {
+          "term": "x",
+          "type": "Real",
+          "role": "constant",
+          "id": "s0"
+        },
+        {
+          "term": "x + 1",
+          "type": "Real",
+          "role": "constant",
+          "id": "s1"
+        },
+        {
+          "type": "∀ t : Real, Q.sample f (t + 1) = Q.sample f t",
+          "term": "Q.samplePeriodic f",
+          "role": "constant",
+          "label": "一个周期",
+          "id": "s2"
+        },
+        {
+          "type": "x + 2 = x + 1 + 1",
+          "term": "by ring",
+          "role": "constant",
+          "label": "两圈的时间",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.sample f (x + 2) = Q.sample f x"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "symm",
+          "trans",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p0.0": "p1",
+          "p3.0": "s2",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p4.0": "s2",
+          "p4.1": "s0",
+          "p2.1": "p4",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "证明任意连续周期波 f 在 x 与 x+2 处采样相等。",
+      "hints": [
+        "同一个全称证明可以在两个不同时刻取值。",
+        "一份代入 x + 1，另一份代入 x，连接后再改写。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.sample": "采样($1, $2)",
+          "Q.Wave": "连续周期函数"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "周期函数与三角函数系",
+      "intro": "本章把相差整数的时刻视作圆上的同一点，周期取 1。一步前移一圈的规则只给了一次，能不能用它跨过两圈？",
+      "example": "Q.sample f (x + 2) = Q.sample f x",
+      "outro": "相差一个整数的时刻会落在同一点。用复指数表示，频率为 n 的波 e(n) 每单位时间转 n 圈，实部和虚部分别是余弦和正弦。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "e(n)(t) = exp(2πint)",
+            "description": "周期函数与三角函数系"
+          }
+        ],
+        "links": [],
+        "caption": "n 取整数。负频率把旋转方向反过来。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s6-7-rouche"
+  ],
+  "teaches": []
+}

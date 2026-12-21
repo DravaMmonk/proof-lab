@@ -1,0 +1,143 @@
+{
+  "version": 2,
+  "id": "s7-2-filter",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "Fourier 级数"
+  },
+  "title": "混在一起还能分开吗",
+  "encyclopedia": {
+    "title": "Fourier 系数与线性性",
+    "formula": "Q.coefficient (Q.mix a b) 1 = a",
+    "definition": "上关得到两个结论，纯频率在自己的位置留下 1，在其他位置留下 0。把它们用在混合波上，看看未知的 b 能否完全消去。 不必先知道 b，内积就能筛出 a。这也是前面代数课里按基底读坐标的做法，只是现在向量是一整个函数。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Complex)",
+      "inputs": [
+        {
+          "type": "Q.coefficient (Q.mix a b) 1 = a * Q.coefficient (Q.tone 1) 1 + b * Q.coefficient (Q.tone 2) 1",
+          "term": "Q.mixCoeff a b 1",
+          "role": "constant",
+          "label": "取系数的线性性",
+          "id": "s0"
+        },
+        {
+          "type": "Q.coefficient (Q.tone 1) 1 = 1",
+          "term": "q_s7_1_ortho_1_0_0 1 2 (by decide)",
+          "role": "constant",
+          "label": "保留同频",
+          "id": "s1"
+        },
+        {
+          "type": "Q.coefficient (Q.tone 2) 1 = 0",
+          "term": "q_s7_1_ortho_1_0_1 2 1 (by decide)",
+          "role": "constant",
+          "label": "消去异频",
+          "id": "s2"
+        },
+        {
+          "type": "Q.coefficient (Q.tone 2) 2 = 1",
+          "term": "q_s7_1_ortho_1_0_0 2 1 (by decide)",
+          "role": "constant",
+          "label": "第二频率",
+          "id": "s3"
+        },
+        {
+          "type": "a * 1 + b * 0 = a",
+          "term": "by ring",
+          "role": "constant",
+          "label": "化简振幅",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.coefficient (Q.mix a b) 1 = a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p2.0": "s1",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "把两条波混成 a·e(1) + b·e(2)，只读出频率 1 的系数。",
+      "hints": [
+        "被检测的频率始终是 1。",
+        "e(2) 在频率 2 上的系数用不到。把两个乘数分别变成 1 和 0。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.tone": "e($1)",
+          "Q.coefficient": "系数列($1)",
+          "Q.mix": "混合($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Fourier 系数与线性性",
+      "intro": "上关得到两个结论，纯频率在自己的位置留下 1，在其他位置留下 0。把它们用在混合波上，看看未知的 b 能否完全消去。",
+      "example": "Q.coefficient (Q.mix a b) 1 = a",
+      "outro": "不必先知道 b，内积就能筛出 a。这也是前面代数课里按基底读坐标的做法，只是现在向量是一整个函数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "⟨e(1), a·e(1)+b·e(2)⟩",
+            "description": "Fourier 系数与线性性"
+          }
+        ],
+        "links": [],
+        "caption": "检查每个内积的两个频率是否相同。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-1-ortho"
+  ],
+  "teaches": []
+}

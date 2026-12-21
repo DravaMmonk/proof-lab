@@ -1,0 +1,159 @@
+{
+  "version": 2,
+  "id": "s7-1-ortho",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "周期函数"
+  },
+  "title": "让另一种频率消失",
+  "encyclopedia": {
+    "title": "函数内积与正交性",
+    "formula": "Q.coefficient (Q.tone k) k = 1 · Q.coefficient (Q.tone k) m = 0",
+    "definition": "把 e(m) 取共轭，再与一条波相乘，最后沿一个周期取平均。相同频率抵消旋转，不同频率留下整圈旋转，平均为零。 正交性使每个纯频率只在自己的位置留下系数 1。把波叠起来之后，我们就能单独读出每种频率。"
+  },
+  "tasks": [
+    {
+      "context": "(k m : Int)",
+      "inputs": [
+        {
+          "type": "m ≠ k",
+          "term": "hne",
+          "role": "given",
+          "label": "频率不同",
+          "id": "s0"
+        },
+        {
+          "type": "Q.overlap (Q.tone k) (Q.tone k) = Q.coefficient (Q.tone k) k",
+          "term": "Q.overlapCoeff _ _",
+          "role": "constant",
+          "label": "频率 k 的投影",
+          "id": "s1"
+        },
+        {
+          "type": "Q.overlap (Q.tone m) (Q.tone k) = Q.coefficient (Q.tone k) m",
+          "term": "Q.overlapCoeff _ _",
+          "role": "constant",
+          "label": "频率 m 的投影",
+          "id": "s2"
+        },
+        {
+          "type": "Q.overlap (Q.tone k) (Q.tone k) = 1",
+          "term": "Q.sameTone k",
+          "role": "constant",
+          "label": "单位长度",
+          "id": "s3"
+        },
+        {
+          "type": "m ≠ k → Q.overlap (Q.tone m) (Q.tone k) = 0",
+          "term": "Q.crossTone m k",
+          "role": "constant",
+          "label": "异频正交",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.coefficient (Q.tone k) k = 1"
+        },
+        {
+          "id": "t1",
+          "type": "Q.coefficient (Q.tone k) m = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p0.0": "p1",
+          "p0.1": "s3",
+          "t0.0": "p0",
+          "p3.0": "s2",
+          "p2.0": "p3",
+          "p4.0": "s4",
+          "p4.1": "s0",
+          "p2.1": "p4",
+          "t1.0": "p2"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "对任意频率 k，算出 e(k) 在自身频率和另一个频率 m 上的系数。",
+      "hints": [
+        "内积的第一个位置是要检测的频率，第二个位置是被测的波。",
+        "把两条投影等式反向。只有其中一条还需要频率不同的证据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.tone": "e($1)",
+          "Q.overlap": "⟨$1, $2⟩",
+          "Q.coefficient": "系数列($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "函数内积与正交性",
+      "intro": "把 e(m) 取共轭，再与一条波相乘，最后沿一个周期取平均。相同频率抵消旋转，不同频率留下整圈旋转，平均为零。",
+      "example": "Q.coefficient (Q.tone k) k = 1 · Q.coefficient (Q.tone k) m = 0",
+      "outro": "正交性使每个纯频率只在自己的位置留下系数 1。把波叠起来之后，我们就能单独读出每种频率。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "⟨e(m),e(k)⟩ = ∫₀¹ exp(2πi(k−m)t) dt",
+            "description": "函数内积与正交性"
+          }
+        ],
+        "links": [],
+        "caption": "当 k = m，积才是恒定的 1。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-1-alias"
+  ],
+  "teaches": []
+}

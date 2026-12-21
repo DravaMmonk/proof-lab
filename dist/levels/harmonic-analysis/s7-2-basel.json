@@ -1,0 +1,319 @@
+{
+  "version": 2,
+  "id": "s7-2-basel",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "Fourier 级数"
+  },
+  "title": "巴塞尔问题",
+  "encyclopedia": {
+    "title": "用 Fourier 级数求平方倒数和",
+    "formula": "HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6)",
+    "definition": "令 S 的各项为 1/n²，n 从 1 开始。把每项乘上 cos(2πnt) 得到 C(t)。B₂(t) = t²−t+1/6。试着找出能让所有余弦因子同时变成 1 的位置。 这个证明既用到了无穷级数收敛，也用到了周期函数展开。两个不同的端点证明最终给出相同的和。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "Q.beatHalf",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.cosineSeries Q.beatHalf = Q.reciprocalSquares → False",
+            "term": "Q.halfReverses",
+            "detail": "第一项的余弦就是 −1，已经不同。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "0",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "0 ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries 0 = Q.reciprocalSquares ∧ Q.bernoulliTwo 0 = 1 / 6)",
+            "term": "Q.baselZero",
+            "detail": "所有角度都是 0。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "1",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "1 ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries 1 = Q.reciprocalSquares ∧ Q.bernoulliTwo 1 = 1 / 6)",
+            "term": "Q.baselOne",
+            "detail": "每个角度都是 2π 的整数倍。"
+          },
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ t : Real, t ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries t = Q.reciprocalSquares ∧ Q.bernoulliTwo t = 1 / 6)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s1",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "找一个 t，使余弦级数 C(t) 恰好变成平方倒数列 S，且 B₂(t) = 1/6。",
+      "hints": [
+        "先用第一项排除不合适的点。",
+        "两个端点都行。选择一个端点，把它与对应的证明一起提交。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.beatHalf": "½",
+          "Q.cosineSeries": "C($1)",
+          "Q.reciprocalSquares": "S",
+          "Q.bernoulliTwo": "B₂($1)",
+          "Set.Icc": "[$1,$2]",
+          "Q.baselZero": "零点证据",
+          "Q.baselOne": "端点证据"
+        },
+        "compareTerms": true
+      },
+      "taskKind": "proof",
+      "introHeading": "用 Fourier 级数求平方倒数和",
+      "intro": "令 S 的各项为 1/n²，n 从 1 开始。把每项乘上 cos(2πnt) 得到 C(t)。B₂(t) = t²−t+1/6。试着找出能让所有余弦因子同时变成 1 的位置。",
+      "example": "∃ t : Real, t ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries t = Q.reciprocalSquares ∧ Q.bernoulliTwo t = 1 / 6)",
+      "outro": "一个存在命题允许不同见证。下一任务只用到它们都能保证的三条性质，无需知道你选了哪个端点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "Cₙ(t) = cos(2πnt)/n²    n ≥ 1",
+            "description": "用 Fourier 级数求平方倒数和"
+          }
+        ],
+        "links": [],
+        "caption": "让每个 n 都保持原来的正号。"
+      },
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∃ t : Real, t ∈ Set.Icc (0 : Real) 1 ∧ (Q.cosineSeries t = Q.reciprocalSquares ∧ Q.bernoulliTwo t = 1 / 6)",
+          "term": "q_s7_2_basel_1_0_0",
+          "role": "constant",
+          "label": "符合条件的时刻",
+          "id": "s0"
+        },
+        {
+          "type": "∀ t : Real, t ∈ Set.Icc (0 : Real) 1 → HasSum (Q.cosineSeries t) (Real.pi ^ 2 * Q.bernoulliTwo t)",
+          "term": "Q.cosineSum",
+          "role": "constant",
+          "label": "余弦展开",
+          "id": "s1"
+        },
+        {
+          "type": "Real.pi ^ 2 * (1 / 6) = Real.pi ^ 2 / 6",
+          "term": "by ring",
+          "role": "constant",
+          "label": "整理常数",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "subst",
+          "right",
+          "left",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "right"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          },
+          {
+            "id": "p7",
+            "kind": "subst"
+          },
+          {
+            "id": "p8",
+            "kind": "left"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p3.0": "s2",
+          "p6.0": "l2",
+          "p5.0": "p6",
+          "p4.0": "p5",
+          "p8.0": "p6",
+          "p7.0": "p8",
+          "p10.0": "s1",
+          "p10.1": "l1",
+          "p9.0": "p10",
+          "p11.0": "l2",
+          "p9.1": "p11",
+          "p7.1": "p9",
+          "p4.1": "p7",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 12,
+        "pos": {}
+      },
+      "objective": "使用上一步的存在证明，把 Fourier 展开化为 S 的和等于 π²/6。",
+      "hints": [
+        "展开式需要区间成员证据。",
+        "把 C(t) 换成 S，把 B₂(t) 换成 1/6，再化简常数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "HasSum": "求和($1, $2)",
+          "Q.cosineSeries": "C($1)",
+          "Q.reciprocalSquares": "S",
+          "Q.bernoulliTwo": "B₂($1)",
+          "Set.Icc": "[$1,$2]"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "用 Fourier 级数求平方倒数和",
+      "intro": "在 [0,1] 上，二次 Bernoulli 多项式的余弦展开给出 ∑ Cₙ(t) = π² B₂(t)。取出刚找到的 t，把通项和总和分别改写。",
+      "example": "HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6)",
+      "outro": "这个证明既用到了无穷级数收敛，也用到了周期函数展开。两个不同的端点证明最终给出相同的和。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "1 + 1/4 + 1/9 + ⋯ = π²/6",
+            "description": "用 Fourier 级数求平方倒数和"
+          }
+        ],
+        "links": [],
+        "caption": "一个等式改写通项列，另一个等式改写和。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s7-2-parseval"
+  ],
+  "teaches": [],
+  "optional": true
+}

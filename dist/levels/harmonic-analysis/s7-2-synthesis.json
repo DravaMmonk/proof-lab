@@ -1,0 +1,170 @@
+{
+  "version": 2,
+  "id": "s7-2-synthesis",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "Fourier 级数"
+  },
+  "title": "从全部频率重建",
+  "encyclopedia": {
+    "title": "Fourier 级数的逐点收敛",
+    "formula": "Q.sample f t = Q.sample g t",
+    "definition": "只比较几个采样点有漏洞。这次比较全部频率。对连续周期波，系数绝对可求和足以保证级数逐点还原原函数。 先确认两次求和都合法，再比较通项。逐点还原需要条件，不能只凭一份平方和有限的证明就断言每一点的级数收敛。"
+  },
+  "tasks": [
+    {
+      "context": "(f g : Q.Wave) (t : Real)",
+      "inputs": [
+        {
+          "type": "Q.coefficient f = Q.coefficient g",
+          "term": "he",
+          "role": "given",
+          "label": "全部系数相同",
+          "id": "s0"
+        },
+        {
+          "type": "Summable (Q.coefficient f)",
+          "term": "hs",
+          "role": "given",
+          "label": "一列绝对可求和",
+          "id": "s1"
+        },
+        {
+          "type": "Summable (Q.coefficient f) → HasSum (Q.atSignal (Q.coefficient f) t) (Q.sample f t)",
+          "term": "Q.pointwiseSeries f t",
+          "role": "constant",
+          "label": "还原 f",
+          "id": "s2"
+        },
+        {
+          "type": "Summable (Q.coefficient g) → HasSum (Q.atSignal (Q.coefficient g) t) (Q.sample g t)",
+          "term": "Q.pointwiseSeries g t",
+          "role": "constant",
+          "label": "还原 g",
+          "id": "s3"
+        },
+        {
+          "type": "HasSum (Q.atSignal (Q.coefficient f) t) (Q.sample f t) → HasSum (Q.atSignal (Q.coefficient f) t) (Q.sample g t) → Q.sample f t = Q.sample g t",
+          "term": "fun h k => h.unique k",
+          "role": "constant",
+          "label": "和唯一",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.sample f t = Q.sample g t"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "subst",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "symm"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p2.0": "s2",
+          "p2.1": "s1",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p4.0": "s0",
+          "p3.0": "p4",
+          "p5.0": "s3",
+          "p6.0": "s0",
+          "p6.1": "s1",
+          "p5.1": "p6",
+          "p3.1": "p5",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "两条连续周期波拥有同一列 Fourier 系数，且其中一列绝对可求和。证明两条波在任意给定时刻 t 的值相等。",
+      "hints": [
+        "系数相等这份证据要用两个方向。",
+        "先把可求和性从 f 搬到 g，再把 g 的展开项换回 f 的。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.sample": "采样($1, $2)",
+          "Q.Wave": "连续周期函数",
+          "Q.coefficient": "系数列($1)",
+          "Q.atSignal": "展开项($1,$2)",
+          "HasSum": "求和($1, $2)",
+          "Summable": "可求和($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Fourier 级数的逐点收敛",
+      "intro": "只比较几个采样点有漏洞。这次比较全部频率。对连续周期波，系数绝对可求和足以保证级数逐点还原原函数。",
+      "example": "Q.sample f t = Q.sample g t",
+      "outro": "先确认两次求和都合法，再比较通项。逐点还原需要条件，不能只凭一份平方和有限的证明就断言每一点的级数收敛。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "展开项ₙ(t) = cₙ exp(2πint)",
+            "description": "Fourier 级数的逐点收敛"
+          }
+        ],
+        "links": [],
+        "caption": "同一列系数能把收敛证据也带过去。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-2-filter"
+  ],
+  "teaches": []
+}

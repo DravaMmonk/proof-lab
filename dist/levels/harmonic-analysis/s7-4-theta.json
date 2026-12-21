@@ -1,0 +1,176 @@
+{
+  "version": 2,
+  "id": "s7-4-theta",
+  "series": {
+    "id": 7,
+    "title": "调和分析"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "Poisson 求和"
+  },
+  "title": "宽与窄如何互换",
+  "encyclopedia": {
+    "title": "Gaussian 格点和与 Theta 变换",
+    "formula": "Q.thetaLine b = Q.scaleGauss b * Q.thetaLine (Q.inverseWidth b)",
+    "definition": "Gaussian 变换会交换宽度并产生 A(b) = 1/√b 的振幅。先用衰减性打开 Poisson 求和，再把振幅移到求和之外。 对正实数 b，b 很小时直接求和会有很多项。变成 1/b 后远处的项迅速变小，但必须保留前面的振幅。"
+  },
+  "tasks": [
+    {
+      "context": "(b : Complex)",
+      "inputs": [
+        {
+          "type": "0 < Complex.re b",
+          "term": "h",
+          "role": "given",
+          "label": "正实部",
+          "id": "s0"
+        },
+        {
+          "type": "Continuous (Q.gaussian b)",
+          "term": "by unfold Q.gaussian; fun_prop",
+          "role": "constant",
+          "label": "Gaussian 连续",
+          "id": "s1"
+        },
+        {
+          "type": "0 < Complex.re b → Q.Decays (Q.gaussian b) ∧ Q.Decays (Q.transform (Q.gaussian b))",
+          "term": "fun p => ⟨Q.gaussianDecay b p,Q.dualDecay b p⟩",
+          "role": "constant",
+          "label": "两侧迅速衰减",
+          "id": "s2"
+        },
+        {
+          "type": "Continuous (Q.gaussian b) → Q.Decays (Q.gaussian b) ∧ Q.Decays (Q.transform (Q.gaussian b)) → Q.thetaLine b = Q.lattice (Q.transform (Q.gaussian b))",
+          "term": "q_s7_4_poisson_2_0_0 (Q.gaussian b)",
+          "role": "constant",
+          "label": "前关的 Poisson 公式",
+          "id": "s3"
+        },
+        {
+          "type": "0 < Complex.re b → Q.transform (Q.gaussian b) = Q.amplitude (Q.scaleGauss b) (Q.gaussian (Q.inverseWidth b))",
+          "term": "Q.gaussianFT b",
+          "role": "constant",
+          "label": "变换宽度",
+          "id": "s4"
+        },
+        {
+          "type": "Q.lattice (Q.amplitude (Q.scaleGauss b) (Q.gaussian (Q.inverseWidth b))) = Q.scaleGauss b * Q.thetaLine (Q.inverseWidth b)",
+          "term": "Q.scaleLattice _ _",
+          "role": "constant",
+          "label": "提出振幅",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.thetaLine b = Q.scaleGauss b * Q.thetaLine (Q.inverseWidth b)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s4",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p4.0": "s3",
+          "p4.1": "s1",
+          "p3.0": "p4",
+          "p5.0": "s2",
+          "p5.1": "s0",
+          "p3.1": "p5",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "p0.1": "s5",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "记 Θ(b) 为 G(b) 的整数格点和。证明 Θ(b) = A(b)·Θ(1/b)，其中 Re b > 0。",
+      "hints": [
+        "实部为正要用两次，既保证衰减也允许使用变换公式。",
+        "只在格点和的内部替换 Gaussian 的变换，最后提出常数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.transform": "ℱ($1)",
+          "Continuous": "连续($1)",
+          "Q.gaussian": "G($1)",
+          "Q.inverseWidth": "1/$1",
+          "Q.amplitude": "$1·$2",
+          "Q.scaleGauss": "A($1)",
+          "Complex.re": "Re($1)",
+          "Q.lattice": "格点和($1)",
+          "Q.Decays": "二次衰减($1)",
+          "Q.thetaLine": "Θ($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Gaussian 格点和与 Theta 变换",
+      "intro": "Gaussian 变换会交换宽度并产生 A(b) = 1/√b 的振幅。先用衰减性打开 Poisson 求和，再把振幅移到求和之外。",
+      "example": "Q.thetaLine b = Q.scaleGauss b * Q.thetaLine (Q.inverseWidth b)",
+      "outro": "对正实数 b，b 很小时直接求和会有很多项。变成 1/b 后远处的项迅速变小，但必须保留前面的振幅。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "Θ(b) = ∑ₙ exp(−πbn²)",
+            "description": "Gaussian 格点和与 Theta 变换"
+          }
+        ],
+        "links": [],
+        "caption": "把参数变为倒数，会少掉什么系数？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s7-4-poisson"
+  ],
+  "teaches": []
+}
