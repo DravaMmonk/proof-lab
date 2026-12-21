@@ -1,8 +1,8 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "1e15aafaf041bc1d66cbd707baef9f464b5c8f6dad4660e822e683fc86174c17",
+  "inputsSHA256": "b4195100228ea36421daf65718abcca49e4b0b6cad93f20be2b2bfa2e04c9a38",
   "sourceSHA256": "17adfcc8ab8c85dc3240c17fb7b1e199480ced02ebde7f6776b27a733202a90b",
-  "referencesSHA256": "25acc7066596ac66794dd5e417433bdc2bbb2b0423b1fca454e91f423b7544bc",
+  "referencesSHA256": "cc7e9af16d3ee9053e92e675ec13d7a388f6d27b8883909fe9e8852eea9159e9",
   "levels": 133,
   "tasks": 199,
   "cases": 306,

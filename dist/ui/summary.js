@@ -6,6 +6,7 @@ import {icon} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
 import {esc,textBtn,code} from './dom.js'
 import {lessons,number,data,taskLabel,hasNextTask,session,unlocked} from '../course/session.js'
+import {nextMain} from '../course/progress.js'
 import {levelTitle} from './map.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 
@@ -58,9 +59,12 @@ function outcomePanel(lesson,report){
 }
 function summaryAdvance(){
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
-  // Follow map availability even when earlier tasks were skipped.
   const next=lessons[session.at+1]
-  if(!next||!unlocked(session.at+1))return primary('map','地图')
+  if(next?.optional||!unlocked(session.at+1)){
+    const challenge=next?.optional&&unlocked(session.at+1)?textBtn('level:'+(session.at+1),'选做挑战'):''
+    const main=nextMain(data,lessons,session.at)
+    return challenge+(main<0?primary('map','地图'):primary('level:'+main,'继续主线'))
+  }
   const title=next.config.series.id!==session.lesson.config.series.id?'下一系列':next.chapterIndex!==session.lesson.chapterIndex?'下一章':'下一关'
   return primary('level:'+(session.at+1),title)
 }

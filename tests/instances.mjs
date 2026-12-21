@@ -53,3 +53,9 @@ assert(assess(both.config.alternativeAnswer,both.cases[0]).pass)
 const switched=structuredClone(both.config.referenceAnswer)
 switched.links['p0.0']='s3'
 assert(!assess(switched,both.cases[0]).pass)
+
+import {notation} from '../dist/board/notation.js'
+const count=notation(targetCase('3·3-1'))
+assert.equal(count.full('Q.Count (12 * 18) 2 = 3'),'ν((12 * 18), 2) = 3')
+assert.equal(count.full('fQ.Count 1 2'),'fQ.Count 1 2')
+assert.equal(notation(targetCase('3·7-3')).full('Q.Residue p q ∧ Q.Residue q p'),'平方剩余(p, q) ∧ 平方剩余(q, p)')

@@ -114,11 +114,12 @@ function mapRows({id,start,count,title}){
 }
 function showMap(){
   const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>构造对象，定义函数，证明命题</p>'+primary('continue','继续游玩','flag')+'</div></div>'
-  const series=[...new Set(chapters.map(c=>c.series.id))].map(id=>{
+  const titles=new Map(chapters.map(c=>[c.series.id,c.series.title]))
+  const series=[...titles].map(([id,title])=>{
     const cs=chapters.filter(c=>c.series.id===id),start=cs[0].start,n=cs.reduce((acc,c)=>acc+c.count,0)
     const required=lessons.slice(start,start+n).filter(l=>!l.optional).length
     const passed=data.done.filter(i=>i>=start&&i<start+n&&!lessons[i].optional).length
-    return '<div class="series"><b>'+String(id).padStart(2,'0')+' '+esc(cs[0].series.title)+'</b>'+progress(start,n)+'</div><progress max="'+required+'" value="'+passed+'"></progress>'+
+    return '<div class="series" data-series="'+id+'"><b>'+String(id).padStart(2,'0')+' '+esc(title)+'</b>'+progress(start,n)+'</div><progress max="'+required+'" value="'+passed+'"></progress>'+
       '<div class="chapters">'+cs.map(mapRows).join('')+'</div>'
   }).join('')
   const kinds='<div class="route-key task-key">'+Object.entries(taskLabels).map(([kind,label])=>
@@ -126,7 +127,15 @@ function showMap(){
   const key='<div class="route-key"><span>'+circle+'普通关</span><span>'+star+'挑战关可跳过</span><span>✓ 已通关</span></div>'
   const d=dialog('地图',hero+kinds+key+series,'atlas',
     actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
-  d.querySelector('h2').insertAdjacentHTML('afterend',textBtn('locate','定位当前 '+number(session.at),'flag','locate'))
+  const options=[...titles].map(([i,title])=>'<option value="'+i+'">'+i+' · '+esc(title)+'</option>').join('')
+  d.querySelector('h2').insertAdjacentHTML('afterend',
+    '<select class="series-jump" aria-label="跳到系列"><option value="">跳到系列</option>'+options+'</select>'+
+    textBtn('locate','定位 '+number(session.at),'flag','locate'))
+  d.querySelector('.series-jump').addEventListener('change',({target})=>{
+    if(!target.value)return
+    d.querySelector('[data-series="'+target.value+'"]').scrollIntoView({block:'start'})
+    target.value=''
+  })
   locateLevel(d)
 }
 function locateLevel(d){

@@ -117,7 +117,7 @@
         "layout": "auto",
         "showTerms": true,
         "symbols": {
-          "Q.Residue": "平方剩余"
+          "Q.Residue": "平方剩余($1, $2)"
         }
       },
       "taskKind": "proof",

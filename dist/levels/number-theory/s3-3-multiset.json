@@ -105,7 +105,7 @@
         "layout": "auto",
         "showTerms": true,
         "symbols": {
-          "Q.Count": "ν"
+          "Q.Count": "ν($1, $2)"
         }
       },
       "taskKind": "proof",

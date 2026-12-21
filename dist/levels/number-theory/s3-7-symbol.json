@@ -134,10 +134,10 @@
         "layout": "auto",
         "showTerms": true,
         "symbols": {
-          "Q.NonzeroMod": "模非零",
-          "Q.Residue": "平方剩余",
-          "Q.PowOne": "半指数幂为一",
-          "Q.LegSeven": "L₇"
+          "Q.NonzeroMod": "$1 ≢ 0 (mod $2)",
+          "Q.Residue": "平方剩余($1, $2)",
+          "Q.PowOne": "半指数幂为一($1, $2)",
+          "Q.LegSeven": "L₇($1)"
         }
       },
       "taskKind": "proof",

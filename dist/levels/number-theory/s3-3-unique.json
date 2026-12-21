@@ -130,9 +130,9 @@
         "layout": "auto",
         "showTerms": true,
         "symbols": {
-          "Q.Factors": "分解",
-          "List.Perm": "可重排至",
-          "Nat.primeFactorsList": "标准清单"
+          "Q.Factors": "分解($1, $2)",
+          "List.Perm": "重排($1, $2)",
+          "Nat.primeFactorsList": "标准清单($1)"
         }
       },
       "taskKind": "proof",

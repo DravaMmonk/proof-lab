@@ -7,6 +7,18 @@ const variable=/^[a-z][₀-₉]*$/u
 const identifier=/[?a-zA-Z0-9₀-₉_'.]+/gu
 const binder=/([∀∃]) (\S+) : ([^,]+),/gu
 const alphabet='xyz'
+// Match arguments only in the course's prefix notation. This affects the
+// rendered formula, never substitution, grading or the exported statement.
+const argument='(\\((?:[^()]|\\([^()]*\\))*\\)|[?\\w.₀-₉\\x27]+)'
+function notationRules(symbols,aliases){
+  const rules=[]
+  for(const [name,value] of Object.entries(symbols||{})){
+    const arity=Math.max(0,...Array.from(value.matchAll(/\$([1-9])/g),m=>+m[1]))
+    if(!arity)aliases.set(name,value)
+    else rules.push([new RegExp('(?<![\\w.])'+name.replaceAll('.','\\.')+(' '+argument).repeat(arity),'gu'),value])
+  }
+  return rules
+}
 const tokenPattern=new RegExp(binder.source+'|[()]|'+identifier.source,'gu')
 function available(letters,used){
   for(let i=0;;i++){
@@ -45,7 +57,7 @@ export function notation(task,report){
   }
   for(const {term,label} of task.given)
     if(label&&/^q_\w+$/.test(term))aliases.set(term,label)
-  for(const [name,symbol] of Object.entries(task.symbols||{}))aliases.set(name,symbol)
+  const rules=notationRules(task.symbols,aliases)
   const binders=new Map(),nodes=report?.ir.nodes||[]
   const problem=new Set(used)
   const goals=report?report.ir.goals.map(g=>g.statement):task.goals
@@ -98,6 +110,11 @@ export function notation(task,report){
     if(local?.role==='arbitrary')binders.set(handler,names)
   }
   function full(text,key){
+    let value=rename(text,key)
+    for(const [pattern,symbol] of rules)value=value.replace(pattern,symbol)
+    return value
+  }
+  function rename(text,key){
     const introduced=binders.get(key)
     let index=0
     if(!/[∀∃]/.test(text))return text.replace(identifier,n=>aliases.get(n)??n)

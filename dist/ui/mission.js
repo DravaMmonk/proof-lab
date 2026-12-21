@@ -36,10 +36,10 @@ function mission(){
   const proof=session.lesson.presentation.mode==='proof'
   const prefix=proof?'⊢ ':''
   const formula=[],short=[]
-  if(proof)for(const [i,{term,type}] of session.task.given.entries()){
+  if(proof)for(const [i,{term,type,label}] of session.task.given.entries()){
     const value=full(displayType(type))
     const comma=i+1<session.task.given.length?',':''
-    formula.push(full(term)+' : '+value+comma)
+    formula.push(full(label||term)+' : '+value+comma)
     short.push(compact(givenLabel(i,value))+comma)
   }
   formula.push(prefix+goals.join('、'))
@@ -73,6 +73,7 @@ function introduction(){
     ...(session.lesson.features.abstraction&&!session.lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。与抽象元件同色的卡片代表函数的输入。']]:[]),
     ...(session.lesson.features.scope?[['tray','局部作用域','抽象元件与它生成的局部变量使用同色实线框。依赖局部变量的元件用同色虚线框，同时依赖多个变量时，边框上的颜色交替出现。局部变量只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
     ['flag','提交验证','点旗子提交当前接线。多任务关卡中，点说明左侧的题型图标切换任务，下划线标出当前任务。通过后，点 ✓ 重看通关小结。完成本关全部任务后解锁下一关。'],
+    ...(session.lesson.known.includes('probe')?[['check','检验实例','把“可检验”的卡片直接接到检验实例元件。输出可以是等式、性质或否定证明。换一张卡片，证据会跟着改变。只有配套的见证和证明才能一起提交。']]:[]),
     ['book','我的解法','在「我的方案」或「全部元件」中打开。可以检索自己通过的解法，把内部结构放入后续关卡。再次接入当前题目的条件和目标即可重新检查。'],
     ['slots','保存方案','点方案名展开下拉栏，可切换、重命名、另存和导入导出。方案按关卡和任务分别保存，另存为会复制当前接线。'],
     ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
@@ -97,6 +98,7 @@ function gradingNote(lesson){
     return preview+'提交时会用任意输入检查你的函数是否按要求返回结果。'
   }
   if(lesson.config.assessment==='subgoals')return '只需展开子目标，保留待证明的部分。'
+  if(lesson.cases[0].given.some(g=>g.trial))return '把“可检验”的卡片接入检验实例。你能把检验结果用在证明的哪一步？'
   return '从题中的已知条件出发，给出完整的推导。'
 }
 function preface(){
@@ -164,7 +166,7 @@ function book(){
             const active=session.lesson.id===l.id
             return '<details class="book-entry" '+((searching?total<=4:active)?'open':'')+'><summary>'+
               '<span>'+esc(l.number)+'</span><strong>'+esc(title)+'</strong>'+(active?'<small>本关</small>':'')+icon('down',16)+
-              '</summary>'+code(displayType(formula))+'<p>'+slotFormula(definition)+'</p></details>'
+              '</summary>'+code(notation(l.tasks.at(-1).cases[0]).full(displayType(formula)))+'<p>'+slotFormula(definition)+'</p></details>'
           }).join('')+'</details>'
       }).join('')+'</details>').join('')+
       '<p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>'

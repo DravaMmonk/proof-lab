@@ -105,9 +105,9 @@
         "layout": "auto",
         "showTerms": true,
         "symbols": {
-          "Nat.primeFactorsList": "标准清单",
-          "List.prod": "连乘",
-          "Q.AllPrime": "全为素数"
+          "Nat.primeFactorsList": "标准清单($1)",
+          "List.prod": "连乘($1)",
+          "Q.AllPrime": "全为素数($1)"
         }
       },
       "taskKind": "proof",
