@@ -36,7 +36,7 @@ export const series=`数学基础|Foundations
 
 抽象代数|Algebra
 将具体数学对象抽象为可复用的代数结构。
-Lagrange 定理|群同态基本定理|Galois 理论基本定理|Abel–Ruffini 定理（扩展挑战）
+Lagrange 定理|群同态基本定理|Galois 理论基本定理|Abel–Ruffini 定理（五次方程挑战）
 集合与映射的代数应用|Sets and Maps in Algebra|复用集合与关系|有限集合与基数|映射的复合与逆|等价关系与商集上的运算
 群|Groups|半群与幺半群|群与阿贝尔群|子群|群同态|正规子群与商群
 环|Rings|环与交换环|整环|理想|商环|环同态

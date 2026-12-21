@@ -112,3 +112,42 @@ theorem countChars (n : Nat) (hn : 0 < n) :
 end Q
 
 def Q.SolvableGal {F : Type} [Field F] (p : Polynomial F) : Prop := IsSolvable p.Gal
+
+namespace Q
+
+open Polynomial AbelRuffini
+attribute [local instance] Polynomial.Gal.splits_ℚ_ℂ
+
+-- Separate the arithmetic test, the action on roots and the solvability obstruction.
+noncomputable def quintic (b : ℕ) : Polynomial ℚ := Φ ℚ 4 b
+abbrev Eisen (b : ℕ) : Prop := 2 ∣ b ∧ ¬4 ∣ b
+theorem irreducibleQuintic (b : ℕ) (e : Eisen b) : Irreducible (quintic b) :=
+  irreducible_Phi 4 b 2 (by decide) (by decide) e.1 e.2
+
+def fiveRoots (b : ℕ) : Prop := Fintype.card ((quintic b).rootSet ℂ) = 5
+def fullAction (b : ℕ) : Prop :=
+  Function.Surjective (Polynomial.Gal.galActionHom (quintic b) ℂ)
+def permSolvable (b : ℕ) : Prop := IsSolvable (Equiv.Perm ((quintic b).rootSet ℂ))
+
+theorem countRoots (b : ℕ) (hi : Irreducible (quintic b)) : fiveRoots b :=
+  complex_roots_Phi 4 b hi.separable
+theorem allPermutations (b : ℕ) (hb : b < 4) (hi : Irreducible (quintic b)) : fullAction b :=
+  (gal_Phi 4 b hb hi).2
+theorem solvableImage (b : ℕ) (h : fullAction b) (hs : SolvableGal (quintic b)) :
+    permSolvable b := by
+  letI : IsSolvable (quintic b).Gal := hs
+  exact solvable_of_surjective (f := Polynomial.Gal.galActionHom (quintic b) ℂ) h
+theorem permObstruction (b : ℕ) (h : fiveRoots b) : permSolvable b → False := by
+  apply Equiv.Perm.not_solvable ((quintic b).rootSet ℂ)
+  unfold fiveRoots at h
+  rw_mod_cast [Cardinal.mk_fintype, h]
+
+theorem algebraicRoot (b : ℕ) (hi : Irreducible (quintic b)) :
+    ∃ x : ℂ, IsAlgebraic ℚ x ∧ Polynomial.aeval x (quintic b) = 0 := by
+  have count : Fintype.card ((quintic b).rootSet ℂ) = 5 := countRoots b hi
+  obtain ⟨⟨x, hx⟩⟩ := Fintype.card_pos_iff.mp (show 0 < Fintype.card ((quintic b).rootSet ℂ) by
+    rw [count]; decide)
+  obtain ⟨hn, he⟩ := Polynomial.mem_rootSet.mp hx
+  exact ⟨x, ⟨quintic b, hn, he⟩, he⟩
+
+end Q

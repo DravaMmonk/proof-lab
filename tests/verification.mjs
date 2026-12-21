@@ -167,3 +167,9 @@ assert.deepEqual(scoped.filter(r=>r.scope==='conditional'&&r.level.startsWith('s
 const rvm=lessons.find(l=>l.id==='s8-9-rvm').tasks[2]
 assert(rvm.cases[0].given.every(g=>g.constant))
 assert.deepEqual(rvm.cases[0].goals,['∃ c : Real, ∀ t : Real, Q.large t → Q.countError t ≤ Q.logBound c t'])
+
+// The existential counterexample must actually depend on all three learner steps.
+const quintic=referenceDeclaration(readFileSync('dist/generated/References.lean','utf8'),'q_s4_8_radicals_4_0_0')
+assert.match(quintic,/ : ∃ x : Complex, IsAlgebraic Rat x ∧ \(x ∈ solvableByRad Rat Complex → False\) :=/)
+for(const i of [1,2,3])assert(quintic.includes('q_s4_8_radicals_'+i+'_0_0'))
+assert(!quintic.includes('not_solvable_by_rad'))

@@ -11,9 +11,9 @@
   },
   "title": "根式解的障碍",
   "encyclopedia": {
-    "title": "Abel–Ruffini 定理的必要条件",
-    "formula": "x ∈ solvableByRad F E → False",
-    "definition": "这里的“可解群”是群论性质。Abel–Ruffini 定理的一条关键引理说，不可约多项式一旦有根式解，它的 Galois 群就必须可解。 排除根式解的关键是群不可解。这里把它作为已知前提，结论只针对满足前提的多项式。有些五次多项式仍有根式解。"
+    "title": "Abel–Ruffini 定理",
+    "formula": "p(b) = X⁵ − 4X + b",
+    "definition": "若有理系数不可约多项式的一个根能用根式表示，它的 Galois 群可解。取 b = 2，用 Eisenstein 判别法得到不可约性。此时群在五个复根上的作用覆盖所有置换，而五个对象的全置换群不可解。因此这些根都不在根式闭包内。"
   },
   "tasks": [
     {
@@ -106,7 +106,7 @@
         "uid": 5,
         "pos": {}
       },
-      "objective": "已知 p 不可约且 Galois 群不可解，证明它的根 x 不能由根式得到。",
+      "objective": "已知 p 不可约且它的 Galois 群不可解，证明它的根 x 不能由根式得到。",
       "hints": [
         "想从群不可解推出一个否定，先暂时假设有根式解。",
         "不可约和求值为零都要单独提供，才能触发必要条件。"
@@ -125,22 +125,630 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "Abel–Ruffini 定理的必要条件",
-      "intro": "这里的“可解群”是群论性质。Abel–Ruffini 定理的一条关键引理说，不可约多项式一旦有根式解，它的 Galois 群就必须可解。",
+      "introHeading": "根式解意味着什么",
+      "intro": "从基域出发，经过四则运算和有限次开方得到的元素属于根式闭包。可解群能逐层取正规子群，直到平凡群，每一步的商群都交换。不可约多项式只要有一个根能用根式表示，它的 Galois 群就必须可解。",
       "example": "x ∈ solvableByRad F E → False",
-      "outro": "排除根式解的关键是群不可解。这里把它作为已知前提，结论只针对满足前提的多项式。有些五次多项式仍有根式解。",
+      "outro": "有了这个反证，只差找到一个不可约多项式，证明它的 Galois 群不可解，并找到它的一个根。接下来沿着这三步，造出一个根式表达不了的代数数。",
       "introFigure": {
         "items": [
           {
             "icon": "bind",
             "label": "有根式解    ⇒    群可解",
-            "description": "Abel–Ruffini 定理的必要条件"
+            "description": "根式解意味着什么"
           }
         ],
         "links": [],
         "caption": "使用必要条件的逆否方向。"
       },
       "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "1",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "1 < 4 ∧ (Q.Eisen 1 → False)",
+            "term": "by decide",
+            "detail": "1 小于 4，但 2 不整除 1。这个判据用不上。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "6",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "(6 < 4 → False) ∧ Q.Eisen 6",
+            "term": "by decide",
+            "detail": "6 能通过不可约判据，却不满足下一步需要的 b < 4。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "2",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "2 < 4 ∧ Q.Eisen 2",
+            "term": "by decide",
+            "detail": "2 小于 4，且 2 整除 2，4 不整除 2。两份证据都拿到了。"
+          },
+          "id": "s2"
+        },
+        {
+          "term": "4",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "(4 < 4 → False) ∧ (Q.Eisen 4 → False)",
+            "term": "by decide",
+            "detail": "4 被 2 整除，也被 2² 整除。严格小于 4 也不成立。"
+          },
+          "id": "s3"
+        },
+        {
+          "type": "∀ b : Nat, Q.Eisen b → Irreducible (Q.quintic b)",
+          "term": "Q.irreducibleQuintic",
+          "role": "constant",
+          "label": "Eisenstein 判别法",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ b : Nat, b < 4 ∧ Irreducible (Q.quintic b)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "left",
+          "probe",
+          "app",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "left"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p3.0": "s2",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p5.0": "s4",
+          "p5.1": "s2",
+          "p4.0": "p5",
+          "p6.0": "p3",
+          "p4.1": "p6",
+          "p1.1": "p4",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "选出一个常数项 b，证明 b < 4 且 p(b) 在有理数上不可约。",
+      "hints": [
+        "先用「检验实例」比较 1 和 6。它们各能留下哪份证据？",
+        "把同一个 b 用作存在见证和判别法的参数。取出检验的两个结论，保留范围，把 E₂(b) 交给判别法。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Irreducible": "不可约($1)",
+          "Q.quintic": "p($1)",
+          "Q.Eisen": "E₂($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "常数项要过两道检查",
+      "intro": "让 p(b) 表示多项式 X⁵ − 4X + b。用素数 2 做 Eisenstein 判别，除首项外的系数都要被 2 整除，常数项还不能被 4 整除。这里记 2 ∣ b 且 4 ∤ b 为 E₂(b)。下一步还需要 b < 4。",
+      "example": "∃ b : Nat, b < 4 ∧ Irreducible (Q.quintic b)",
+      "outro": "选 b = 2，得到 X⁵ − 4X + 2。判据提供充分条件，某个 b 没通过检查，仍不能据此断言对应的多项式可约。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "p(b) = X⁵ − 4X + b",
+            "description": "常数项要过两道检查"
+          }
+        ],
+        "links": [],
+        "caption": "E₂(b) 要求 2 ∣ b 且 4 ∤ b。"
+      },
+      "taskId": "2"
+    },
+    {
+      "context": "(b : Nat)",
+      "inputs": [
+        {
+          "type": "b < 4",
+          "term": "hb",
+          "role": "given",
+          "label": "常数项的范围",
+          "id": "s0"
+        },
+        {
+          "type": "Irreducible (Q.quintic b)",
+          "term": "hi",
+          "role": "given",
+          "label": "不可约",
+          "id": "s1"
+        },
+        {
+          "type": "Irreducible (Q.quintic b) → Q.fiveRoots b",
+          "term": "Q.countRoots b",
+          "role": "constant",
+          "label": "不同复根的个数",
+          "id": "s2"
+        },
+        {
+          "type": "b < 4 → Irreducible (Q.quintic b) → Q.fullAction b",
+          "term": "Q.allPermutations b",
+          "role": "constant",
+          "label": "根上的作用是满射",
+          "id": "s3"
+        },
+        {
+          "type": "Q.fullAction b → Q.SolvableGal (Q.quintic b) → Q.permSolvable b",
+          "term": "Q.solvableImage b",
+          "role": "constant",
+          "label": "可解性传到满射像",
+          "id": "s4"
+        },
+        {
+          "type": "Q.fiveRoots b → Q.permSolvable b → False",
+          "term": "Q.permObstruction b",
+          "role": "constant",
+          "label": "五个对象的全置换群不可解",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.SolvableGal (Q.quintic b) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s5",
+          "p3.0": "s2",
+          "p3.1": "s1",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p5.0": "s4",
+          "p7.0": "s3",
+          "p7.1": "s0",
+          "p6.0": "p7",
+          "p6.1": "s1",
+          "p5.1": "p6",
+          "p4.0": "p5",
+          "p4.1": "l0",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "证明 p(b) 的 Galois 群不可解。",
+      "hints": [
+        "先沿两条路使用不可约性。一路数根，另一路要结合 b < 4 说明所有置换都能出现。",
+        "假设 Galois 群可解，借助满射把可解性传给全置换群。五个根的计数让这条路走到矛盾。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Irreducible": "不可约($1)",
+          "Q.SolvableGal": "可解(Gal($1))",
+          "Q.quintic": "p($1)",
+          "Q.fiveRoots": "根数(p($1)) = 5",
+          "Q.fullAction": "覆盖全部置换($1)",
+          "Q.permSolvable": "可解(全置换群($1))"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "少了满射会怎样",
+      "intro": "Galois 群的每个元素都能重新排列这些根。只知道它能给出某些排列，够不够？对 p(b) = X⁵ − 4X + b，给定的满射定理保证每一种排列都能得到。可解群的满射像仍然可解。",
+      "example": "Q.SolvableGal (Q.quintic b) → False",
+      "outro": "只把 Galois 群嵌入一个不可解群，仍有可能得到可解的子群。满射保证这里覆盖了全部置换，才可以从全置换群的不可解性反推出结论。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "Gal(p(b)) ↠ S₅",
+            "description": "少了满射会怎样"
+          }
+        ],
+        "links": [],
+        "caption": "S₅ 是五个根的全置换群。"
+      },
+      "taskId": "3"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "∃ b : Nat, b < 4 ∧ Irreducible (Q.quintic b)",
+          "term": "q_s4_8_radicals_2_0_0",
+          "role": "constant",
+          "label": "找到合适的常数项",
+          "id": "s0"
+        },
+        {
+          "type": "∀ b : Nat, Irreducible (Q.quintic b) → (∃ x : Complex, IsAlgebraic Rat x ∧ Polynomial.aeval x (Q.quintic b) = 0)",
+          "term": "Q.algebraicRoot",
+          "role": "constant",
+          "label": "从五个根中取一个",
+          "id": "s1"
+        },
+        {
+          "type": "∀ b : Nat, b < 4 → Irreducible (Q.quintic b) → Q.SolvableGal (Q.quintic b) → False",
+          "term": "q_s4_8_radicals_3_0_0",
+          "role": "constant",
+          "label": "刚证出的群论障碍",
+          "id": "s2"
+        },
+        {
+          "type": "∀ b : Nat, ∀ x : Complex, Irreducible (Q.quintic b) → Polynomial.aeval x (Q.quintic b) = 0 → (Q.SolvableGal (Q.quintic b) → False) → x ∈ solvableByRad Rat Complex → False",
+          "term": "fun b x => q_s4_8_radicals_1_0_0 Rat Complex (Q.quintic b) x",
+          "role": "constant",
+          "label": "第一步的反证",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Complex, IsAlgebraic Rat x ∧ (x ∈ solvableByRad Rat Complex → False)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "app",
+          "right",
+          "witness",
+          "pair",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "unpack"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          },
+          {
+            "id": "p7",
+            "kind": "bind"
+          },
+          {
+            "id": "p8",
+            "kind": "bind"
+          },
+          {
+            "id": "p16",
+            "kind": "app"
+          },
+          {
+            "id": "p20",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p5.0": "s1",
+          "p5.1": "l1",
+          "p4.0": "p5",
+          "p6.0": "l2",
+          "p4.1": "p6",
+          "p3.0": "p4",
+          "p16.0": "s3",
+          "p16.1": "l1",
+          "p20.0": "s2",
+          "p20.1": "l1",
+          "p7.0": "p8",
+          "p3.1": "p7",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 22,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "unpack"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          },
+          {
+            "id": "p7",
+            "kind": "bind"
+          },
+          {
+            "id": "p8",
+            "kind": "bind"
+          },
+          {
+            "id": "p9",
+            "kind": "witness"
+          },
+          {
+            "id": "p10",
+            "kind": "pair"
+          },
+          {
+            "id": "p11",
+            "kind": "left"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
+          },
+          {
+            "id": "p14",
+            "kind": "app"
+          },
+          {
+            "id": "p15",
+            "kind": "app"
+          },
+          {
+            "id": "p16",
+            "kind": "app"
+          },
+          {
+            "id": "p17",
+            "kind": "right"
+          },
+          {
+            "id": "p18",
+            "kind": "app"
+          },
+          {
+            "id": "p19",
+            "kind": "app"
+          },
+          {
+            "id": "p20",
+            "kind": "app"
+          },
+          {
+            "id": "p21",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p5.0": "s1",
+          "p5.1": "l1",
+          "p4.0": "p5",
+          "p6.0": "l2",
+          "p4.1": "p6",
+          "p3.0": "p4",
+          "p9.0": "l7",
+          "p11.0": "l8",
+          "p10.0": "p11",
+          "p16.0": "s3",
+          "p16.1": "l1",
+          "p15.0": "p16",
+          "p15.1": "l7",
+          "p14.0": "p15",
+          "p14.1": "p6",
+          "p13.0": "p14",
+          "p17.0": "l8",
+          "p13.1": "p17",
+          "p12.0": "p13",
+          "p20.0": "s2",
+          "p20.1": "l1",
+          "p19.0": "p20",
+          "p21.0": "l2",
+          "p19.1": "p21",
+          "p18.0": "p19",
+          "p18.1": "p6",
+          "p12.1": "p18",
+          "p10.1": "p12",
+          "p9.1": "p10",
+          "p8.0": "p9",
+          "p7.0": "p8",
+          "p3.1": "p7",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 22,
+        "pos": {}
+      },
+      "objective": "构造一个不能用根式表示的代数数。",
+      "hints": [
+        "两层存在消去已经接好。区分常数项 b 和复根 x。最终交出的见证是哪一个？",
+        "从根的两份性质里保留代数性，把求值为零交给第一步。它还需要上一题的群不可解证明。",
+        "最后的存在命题只谈 x。离开两层局部假设后，b 和 x 的临时名字都不能逸出。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Polynomial.aeval": "$2($1)",
+          "IsAlgebraic": "代数元($2, $1)",
+          "Irreducible": "不可约($1)",
+          "solvableByRad": "根式闭包($1, $2)",
+          "Q.SolvableGal": "可解(Gal($1))",
+          "Q.quintic": "p($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "把三份证明交给同一个根",
+      "intro": "已经证明有合适的 b。现在先取出它，再取 p(b) 的一个复根 x。同一个 x 要附上两份证据，一份说明它是代数数，另一份说明它不属于根式闭包。",
+      "example": "∃ x : Complex, IsAlgebraic Rat x ∧ (x ∈ solvableByRad Rat Complex → False)",
+      "outro": "取 b = 2 时，X⁵ − 4X + 2 的根就给出了反例。这足以排除适用于所有五次方程的根式公式。仍有许多五次方程能用根式求解，例如 X⁵ − 2 = 0 就有根 ⁵√2。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "代数数 x　且　x ∉ 根式闭包",
+            "description": "把三份证明交给同一个根"
+          }
+        ],
+        "links": [],
+        "caption": "局部先取出常数项，再从多项式中取出根。"
+      },
+      "taskId": "4"
     }
   ],
   "requires": [

@@ -104,3 +104,14 @@ reversed.nodes.find(n=>n.kind==='subst').positions=[0]
 const mismatch=assess(reversed,weight.cases[0])
 assert(!mismatch.pass)
 assert.match(mismatch.first.msg,/1 \/ x - 1 \/ Q.realIndex n/)
+
+// One candidate satisfies only the size bound, another only the arithmetic test.
+// A different witness cannot reuse the successful candidate's certificate.
+const quintic=lessons.find(l=>l.id==='s4-8-radicals').tasks[1]
+for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+  const b=structuredClone(quintic.config.referenceAnswer)
+  const input=kind=>b.nodes.find(n=>n.kind===kind).id+'.0'
+  b.links[input('witness')]='s'+i
+  b.links[input('probe')]='s'+j
+  assert.equal(assess(b,quintic.cases[0]).pass,i===2&&j===2)
+}

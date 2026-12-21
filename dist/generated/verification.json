@@ -3,8 +3,8 @@
     "course": {
       "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
       "module": "References",
-      "sourceSHA256": "114f44f389ddcd623e4ddce9f26d4664661cabad02efc6d2922a8340a2fdf6d5",
-      "declarations": 1595
+      "sourceSHA256": "5cd2d0aa6824a19f6c484e8b5388eccbee7c9c16ce679a5693e259d87eadf0e6",
+      "declarations": 1615
     },
     "frontier": {
       "version": "Lean (version 4.38.0-rc2, arm64-apple-darwin24.6.0, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)",
@@ -40,13 +40,13 @@
       }
     }
   },
-  "inputsSHA256": "0c648d2579afeb82e44a450d172227e65414cf011bee1b3ce1e91e6beec4e462",
-  "referencesSHA256": "52e115389cfa002b7be4f1c9603150139a6820651a9b5dc7f26b6115640f8117",
+  "inputsSHA256": "103ee8524f705d5d92c32386621193e0653bd46010725f1a8bafa1f6ddae380b",
+  "referencesSHA256": "d17cdb0ba273cffae2b090cdb2f52e80679a9a6292959a7613ffeb8f1a78639c",
   "levels": 286,
-  "tasks": 411,
-  "cases": 518,
+  "tasks": 414,
+  "cases": 521,
   "subgoals": 0,
-  "declarations": 1694,
+  "declarations": 1714,
   "rows": [
     {
       "level": "01-01",
@@ -4971,6 +4971,62 @@
       "checks": [
         "q_s4_8_radicals_1_0_s3",
         "q_s4_8_radicals_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s4-8-radicals",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s4_8_radicals_2_0_0"
+      ],
+      "checks": [
+        "q_s4_8_radicals_2_0_s0",
+        "q_s4_8_radicals_2_0_trial_s0",
+        "q_s4_8_radicals_2_0_s1",
+        "q_s4_8_radicals_2_0_trial_s1",
+        "q_s4_8_radicals_2_0_s2",
+        "q_s4_8_radicals_2_0_trial_s2",
+        "q_s4_8_radicals_2_0_s3",
+        "q_s4_8_radicals_2_0_trial_s3",
+        "q_s4_8_radicals_2_0_s4",
+        "q_s4_8_radicals_2_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s4-8-radicals",
+      "task": "3",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s4_8_radicals_3_0_0"
+      ],
+      "checks": [
+        "q_s4_8_radicals_3_0_s2",
+        "q_s4_8_radicals_3_0_s3",
+        "q_s4_8_radicals_3_0_s4",
+        "q_s4_8_radicals_3_0_s5",
+        "q_s4_8_radicals_3_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s4-8-radicals",
+      "task": "4",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s4_8_radicals_4_0_0"
+      ],
+      "checks": [
+        "q_s4_8_radicals_4_0_s0",
+        "q_s4_8_radicals_4_0_s1",
+        "q_s4_8_radicals_4_0_s2",
+        "q_s4_8_radicals_4_0_s3",
+        "q_s4_8_radicals_4_0_0"
       ],
       "workspace": "course"
     },
@@ -10033,6 +10089,82 @@
       "Quot.sound"
     ],
     "q_s4_8_radicals_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_2_0_s0": [],
+    "q_s4_8_radicals_2_0_trial_s0": [
+      "propext"
+    ],
+    "q_s4_8_radicals_2_0_s1": [],
+    "q_s4_8_radicals_2_0_trial_s1": [
+      "propext"
+    ],
+    "q_s4_8_radicals_2_0_s2": [],
+    "q_s4_8_radicals_2_0_trial_s2": [
+      "propext"
+    ],
+    "q_s4_8_radicals_2_0_s3": [],
+    "q_s4_8_radicals_2_0_trial_s3": [
+      "propext"
+    ],
+    "q_s4_8_radicals_2_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_3_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_3_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_3_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_3_0_s5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_3_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_4_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_4_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_4_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_4_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_4_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"

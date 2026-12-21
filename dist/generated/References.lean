@@ -1,4 +1,5 @@
 import Mathlib
+import Archive.Wiedijk100Theorems.AbelRuffini
 import PrimeNumberTheoremAnd.Consequences
 import PrimeNumberTheoremAnd.PerronFormula
 import PrimeNumberTheoremAnd.IEANTN.ZetaDefinitions
@@ -281,6 +282,45 @@ theorem countChars (n : Nat) (hn : 0 < n) :
 end Q
 
 def Q.SolvableGal {F : Type} [Field F] (p : Polynomial F) : Prop := IsSolvable p.Gal
+
+namespace Q
+
+open Polynomial AbelRuffini
+attribute [local instance] Polynomial.Gal.splits_ℚ_ℂ
+
+-- Separate the arithmetic test, the action on roots and the solvability obstruction.
+noncomputable def quintic (b : ℕ) : Polynomial ℚ := Φ ℚ 4 b
+abbrev Eisen (b : ℕ) : Prop := 2 ∣ b ∧ ¬4 ∣ b
+theorem irreducibleQuintic (b : ℕ) (e : Eisen b) : Irreducible (quintic b) :=
+  irreducible_Phi 4 b 2 (by decide) (by decide) e.1 e.2
+
+def fiveRoots (b : ℕ) : Prop := Fintype.card ((quintic b).rootSet ℂ) = 5
+def fullAction (b : ℕ) : Prop :=
+  Function.Surjective (Polynomial.Gal.galActionHom (quintic b) ℂ)
+def permSolvable (b : ℕ) : Prop := IsSolvable (Equiv.Perm ((quintic b).rootSet ℂ))
+
+theorem countRoots (b : ℕ) (hi : Irreducible (quintic b)) : fiveRoots b :=
+  complex_roots_Phi 4 b hi.separable
+theorem allPermutations (b : ℕ) (hb : b < 4) (hi : Irreducible (quintic b)) : fullAction b :=
+  (gal_Phi 4 b hb hi).2
+theorem solvableImage (b : ℕ) (h : fullAction b) (hs : SolvableGal (quintic b)) :
+    permSolvable b := by
+  letI : IsSolvable (quintic b).Gal := hs
+  exact solvable_of_surjective (f := Polynomial.Gal.galActionHom (quintic b) ℂ) h
+theorem permObstruction (b : ℕ) (h : fiveRoots b) : permSolvable b → False := by
+  apply Equiv.Perm.not_solvable ((quintic b).rootSet ℂ)
+  unfold fiveRoots at h
+  rw_mod_cast [Cardinal.mk_fintype, h]
+
+theorem algebraicRoot (b : ℕ) (hi : Irreducible (quintic b)) :
+    ∃ x : ℂ, IsAlgebraic ℚ x ∧ Polynomial.aeval x (quintic b) = 0 := by
+  have count : Fintype.card ((quintic b).rootSet ℂ) = 5 := countRoots b hi
+  obtain ⟨⟨x, hx⟩⟩ := Fintype.card_pos_iff.mp (show 0 < Fintype.card ((quintic b).rootSet ℂ) by
+    rw [count]; decide)
+  obtain ⟨hn, he⟩ := Polynomial.mem_rootSet.mp hx
+  exact ⟨x, ⟨quintic b, hn, he⟩, he⟩
+
+end Q
 
 namespace Q
 
@@ -4319,6 +4359,52 @@ noncomputable abbrev q_s4_8_radicals_1_0_s3 (F E : Type) [Field F] [Field E] [Al
 #print axioms q_s4_8_radicals_1_0_s3
 theorem q_s4_8_radicals_1_0_0 (F E : Type) [Field F] [Field E] [Algebra F E] (p : Polynomial F) (x : E) (irred : Irreducible p) (root : Polynomial.aeval x p = 0) (bad : Q.SolvableGal p → False) : x ∈ solvableByRad F E → False := fun (h : x ∈ solvableByRad F E) => bad ((show x ∈ solvableByRad F E → Irreducible p → Polynomial.aeval x p = 0 → Q.SolvableGal p from fun hr hi hx => isSolvable_gal_of_irreducible hr hi hx) h irred root)
 #print axioms q_s4_8_radicals_1_0_0
+
+-- q_s4_8_radicals_2_0
+noncomputable abbrev q_s4_8_radicals_2_0_s0  : Nat := 1
+#print axioms q_s4_8_radicals_2_0_s0
+theorem q_s4_8_radicals_2_0_trial_s0  : 1 < 4 ∧ (Q.Eisen 1 → False) := by decide
+#print axioms q_s4_8_radicals_2_0_trial_s0
+noncomputable abbrev q_s4_8_radicals_2_0_s1  : Nat := 6
+#print axioms q_s4_8_radicals_2_0_s1
+theorem q_s4_8_radicals_2_0_trial_s1  : (6 < 4 → False) ∧ Q.Eisen 6 := by decide
+#print axioms q_s4_8_radicals_2_0_trial_s1
+noncomputable abbrev q_s4_8_radicals_2_0_s2  : Nat := 2
+#print axioms q_s4_8_radicals_2_0_s2
+theorem q_s4_8_radicals_2_0_trial_s2  : 2 < 4 ∧ Q.Eisen 2 := by decide
+#print axioms q_s4_8_radicals_2_0_trial_s2
+noncomputable abbrev q_s4_8_radicals_2_0_s3  : Nat := 4
+#print axioms q_s4_8_radicals_2_0_s3
+theorem q_s4_8_radicals_2_0_trial_s3  : (4 < 4 → False) ∧ (Q.Eisen 4 → False) := by decide
+#print axioms q_s4_8_radicals_2_0_trial_s3
+noncomputable abbrev q_s4_8_radicals_2_0_s4  : ∀ b : Nat, Q.Eisen b → Irreducible (Q.quintic b) := Q.irreducibleQuintic
+#print axioms q_s4_8_radicals_2_0_s4
+theorem q_s4_8_radicals_2_0_0  : ∃ b : Nat, b < 4 ∧ Irreducible (Q.quintic b) := Exists.intro 2 (And.intro (And.left ((show 2 < 4 ∧ Q.Eisen 2 from by decide))) (Q.irreducibleQuintic 2 (And.right ((show 2 < 4 ∧ Q.Eisen 2 from by decide)))))
+#print axioms q_s4_8_radicals_2_0_0
+
+-- q_s4_8_radicals_3_0
+noncomputable abbrev q_s4_8_radicals_3_0_s2 (b : Nat) (hb : b < 4) (hi : Irreducible (Q.quintic b)) : Irreducible (Q.quintic b) → Q.fiveRoots b := Q.countRoots b
+#print axioms q_s4_8_radicals_3_0_s2
+noncomputable abbrev q_s4_8_radicals_3_0_s3 (b : Nat) (hb : b < 4) (hi : Irreducible (Q.quintic b)) : b < 4 → Irreducible (Q.quintic b) → Q.fullAction b := Q.allPermutations b
+#print axioms q_s4_8_radicals_3_0_s3
+noncomputable abbrev q_s4_8_radicals_3_0_s4 (b : Nat) (hb : b < 4) (hi : Irreducible (Q.quintic b)) : Q.fullAction b → Q.SolvableGal (Q.quintic b) → Q.permSolvable b := Q.solvableImage b
+#print axioms q_s4_8_radicals_3_0_s4
+noncomputable abbrev q_s4_8_radicals_3_0_s5 (b : Nat) (hb : b < 4) (hi : Irreducible (Q.quintic b)) : Q.fiveRoots b → Q.permSolvable b → False := Q.permObstruction b
+#print axioms q_s4_8_radicals_3_0_s5
+theorem q_s4_8_radicals_3_0_0 (b : Nat) (hb : b < 4) (hi : Irreducible (Q.quintic b)) : Q.SolvableGal (Q.quintic b) → False := fun (h : Q.SolvableGal (Q.quintic b)) => Q.permObstruction b (Q.countRoots b hi) (Q.solvableImage b (Q.allPermutations b hb hi) h)
+#print axioms q_s4_8_radicals_3_0_0
+
+-- q_s4_8_radicals_4_0
+noncomputable abbrev q_s4_8_radicals_4_0_s0  : ∃ b : Nat, b < 4 ∧ Irreducible (Q.quintic b) := q_s4_8_radicals_2_0_0
+#print axioms q_s4_8_radicals_4_0_s0
+noncomputable abbrev q_s4_8_radicals_4_0_s1  : ∀ b : Nat, Irreducible (Q.quintic b) → (∃ x : Complex, IsAlgebraic Rat x ∧ Polynomial.aeval x (Q.quintic b) = 0) := Q.algebraicRoot
+#print axioms q_s4_8_radicals_4_0_s1
+noncomputable abbrev q_s4_8_radicals_4_0_s2  : ∀ b : Nat, b < 4 → Irreducible (Q.quintic b) → Q.SolvableGal (Q.quintic b) → False := q_s4_8_radicals_3_0_0
+#print axioms q_s4_8_radicals_4_0_s2
+noncomputable abbrev q_s4_8_radicals_4_0_s3  : ∀ b : Nat, ∀ x : Complex, Irreducible (Q.quintic b) → Polynomial.aeval x (Q.quintic b) = 0 → (Q.SolvableGal (Q.quintic b) → False) → x ∈ solvableByRad Rat Complex → False := fun b x => q_s4_8_radicals_1_0_0 Rat Complex (Q.quintic b) x
+#print axioms q_s4_8_radicals_4_0_s3
+theorem q_s4_8_radicals_4_0_0  : ∃ x : Complex, IsAlgebraic Rat x ∧ (x ∈ solvableByRad Rat Complex → False) := Exists.elim q_s4_8_radicals_2_0_0 (fun (x : Nat) => fun (h : x < 4 ∧ Irreducible (Q.quintic x)) => Exists.elim (Q.algebraicRoot x (And.right h)) (fun (x₃ : Complex) => fun (h₂ : IsAlgebraic Rat x₃ ∧ Polynomial.aeval x₃ (Q.quintic x) = 0) => Exists.intro x₃ (And.intro (And.left h₂) ((show ∀ b : Nat, ∀ x : Complex, Irreducible (Q.quintic b) → Polynomial.aeval x (Q.quintic b) = 0 → (Q.SolvableGal (Q.quintic b) → False) → x ∈ solvableByRad Rat Complex → False from fun b x => q_s4_8_radicals_1_0_0 Rat Complex (Q.quintic b) x) x x₃ (And.right h) (And.right h₂) (q_s4_8_radicals_3_0_0 x (And.left h) (And.right h))))))
+#print axioms q_s4_8_radicals_4_0_0
 
 -- q_s5_1_completion_1_0
 noncomputable abbrev q_s5_1_completion_1_0_s1 (u v w : Q.Approx) (h : Q.SameReal u v) : Q.SameReal u v → Real.mk u = Real.mk v := Real.mk_eq.mpr

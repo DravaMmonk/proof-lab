@@ -110,24 +110,27 @@ function unify(a,b,isProp){
   return false
 }
 const occurs=(t,x)=>show(t).split(/[^\p{L}\p{N}_]/u).includes(x)
-function substitute(t,x,value){
-  if(t.link)return substitute(t.link,x,value)
+function substitute(t,x,value,reserved){
+  if(t.link)return substitute(t.link,x,value,reserved)
   if(t.op==='meta')return t
   if(t.text)return t.text===x?(typeof value==='string'?{op:'atom',text:value}:value):t
   if(t.body){
-    const dom=substitute(t.dom,x,value)
+    const dom=substitute(t.dom,x,value,reserved)
     if(t.name===x)return {...t,dom}
     // Specializing ∀ y, ∀ x, R x y at x must leave the supplied x free.
     let {name,body}=t
     const arg=typeof value==='string'?{op:'atom',text:value}:value
-    if(occurs(arg,name)&&occurs(body,x)){
+    // A missing argument may later be inferred to be any in-scope name.
+    // Rename before specialization, while its identity is still unknown.
+    const captures=n=>occurs(arg,n)||arg.op==='meta'&&reserved?.has(n)
+    if(captures(name)&&occurs(body,x)){
       let i=1
-      while(occurs(body,name)||occurs(arg,name)||name===x)name=t.name+sub(++i)
+      while(occurs(body,name)||captures(name)||name===x)name=t.name+sub(++i)
       body=substitute(body,t.name,name)
     }
-    return {...t,name,dom,body:substitute(body,x,value)}
+    return {...t,name,dom,body:substitute(body,x,value,reserved)}
   }
-  return {...t,left:substitute(t.left,x,value),right:substitute(t.right,x,value)}
+  return {...t,left:substitute(t.left,x,value,reserved),right:substitute(t.right,x,value,reserved)}
 }
 
 const join=(op,left,right)=>({op,left,right})
@@ -374,7 +377,7 @@ function solve(task,conflictsOnly){
     const bindings=new Map([[variable,parse(e.name)],[variable.domain,e.dom]])
     if(arg)bindings.set(inputs[0].item,arg)
     else bindings.set(out,d.out)
-    return instantiate(d.schema,fresh,bindings,value=>substitute(e.body,e.name,value))
+    return instantiate(d.schema,fresh,bindings,value=>substitute(e.body,e.name,value,env))
   }
   function resolve(d,fallback){
     const {id,kind,inputs,out}=d,[a,b]=inputs,t=deref(out)
@@ -383,7 +386,7 @@ function solve(task,conflictsOnly){
       if(f.op==='∀'){
         constrain(f.dom,b.ty,id)
         b.item=object(b.src)||item()
-        constrain(out,substitute(f.body,f.name,b.item),id)
+        constrain(out,substitute(f.body,f.name,b.item,env),id)
       }else{
         if(f.op==='meta'&&!fallback)return false
         // An unresolved proof applied to an object may be universal.

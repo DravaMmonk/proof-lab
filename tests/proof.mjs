@@ -415,3 +415,17 @@ for(const c of consume.cases){
   assert(assess(instance,{...ctx,goals:['∀ z : A, R z x']}).pass)
   assert(!assess(instance,{...ctx,goals:['∀ z : A, R z z']}).pass)
 }
+
+// In a partially applied ∀ b, H b → ∃ x, R x b, another wire can later force
+// b to a local named x. The inner existential must not capture that local.
+{
+  const t=lessons.find(l=>l.id==='s4-8-radicals').tasks[3]
+  const partial=structuredClone(t.config.referenceAnswer)
+  delete partial.links['p5.1']
+  const result=assess(partial,t.cases[0])
+  assert(!result.pass)
+  assert.deepEqual(result.conflicts,{})
+  const outer=result.values.l1.term,inner=result.values.l7.term
+  assert.notEqual(outer,inner)
+  assert(result.values.l8.type.includes('Polynomial.aeval '+inner+' (Q.quintic '+outer+')'))
+}
