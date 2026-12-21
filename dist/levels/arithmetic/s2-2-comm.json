@@ -9,11 +9,11 @@
     "id": 2,
     "title": "算术运算"
   },
-  "title": "谁先出发",
+  "title": "从一步到全部",
   "encyclopedia": {
-    "title": "加法交换律",
-    "formula": "a + Nat.succ b = Nat.succ b + a",
-    "definition": "交换两个加数，和保持不变。归纳时，需要比较两个加数分别取后继时的结果。 这一步配合零的情形，可将交换律推广到任意自然数。"
+    "title": "加法交换律与归纳",
+    "formula": "∀ b : Nat, a + b = b + a",
+    "definition": "把第二个加数 b 作为归纳变量，先比较 a + 0 与 0 + a。接着用 a + b = b + a 推出后继处的等式。固定一个 a 后，起点和整个归纳步骤给出一个接受任意 b 的证明。"
   },
   "tasks": [
     {
@@ -113,9 +113,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "加法交换律",
-      "intro": "交换两个加数，和保持不变。归纳时，需要比较两个加数分别取后继时的结果。",
+      "intro": "假定 a 和 b 已经可以交换顺序。把 b 换成后继，原来的等式还能帮到我们吗？",
       "example": "a + Nat.succ b = Nat.succ b + a",
-      "outro": "这一步配合零的情形，可将交换律推广到任意自然数。",
+      "outro": "你证明的是归纳步骤。它允许把交换律从一格推到下一格，却不能说明第一格已经成立。",
       "introFigure": {
         "items": [
           {
@@ -127,6 +127,105 @@
         "links": [],
         "caption": "交换加数的位置，和保持不变。"
       }
+    },
+    {
+      "context": "(a : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "q_s2_2_add_1_0_0 a",
+          "type": "0 + a = a + 0",
+          "role": "constant",
+          "label": "已证零的情形"
+        },
+        {
+          "id": "s1",
+          "term": "q_s2_2_comm_1_0_0 a",
+          "type": "Q.Step a",
+          "role": "constant",
+          "label": "已证归纳步骤"
+        },
+        {
+          "id": "s2",
+          "term": "Q.sumInd a",
+          "type": "a + 0 = 0 + a → Q.Step a → ∀ b : Nat, a + b = b + a",
+          "role": "constant",
+          "label": "加法归纳"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ b : Nat, a + b = b + a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p2.0": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明交换律对任意第二个加数成立。",
+      "hints": [
+        "归纳起点与归纳步骤的方向需要一致。",
+        "比对零的情形中两个加数的位置。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "all",
+      "introHeading": "交换律的归纳证明",
+      "intro": "Step(a) 表示刚才证明的归纳步骤。要覆盖任意第二个加数，还要找回 b = 0 的证明。这里需要哪一个方向？",
+      "example": "∀ b : Nat, a + b = b + a",
+      "outro": "起点和推进规则合在一起，才得到所有加数的交换律。接下来可以把它直接应用于三个加数中的两个。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "交换律的归纳证明",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "∀ b : Nat, a + b = b + a"
+      },
+      "formerLevel": "s2-2-total"
     }
   ],
   "requires": [

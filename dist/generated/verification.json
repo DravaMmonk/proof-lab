@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "4c44913d286f1054f171a7b27760a24916666e60fa1b295cdb903764ca211232",
-  "sourceSHA256": "7534aebefd7e9ad6d55cf4062c1f8014bf5fb02d33b186163f50599439d9988f",
-  "referencesSHA256": "46c2514da946bdd0a93d1c5a42f24c01e3b8a28183eb0c26bbbc50c9c33aa0db",
-  "levels": 123,
-  "tasks": 172,
-  "cases": 283,
+  "inputsSHA256": "ce706cd6c646621003599d085cb53c1dbf4491cde163294313315cbfa548a3fb",
+  "sourceSHA256": "12e21664eb26a68aac37c0b5ada6dfbc608ed67cb90dc6784beb23131fa781ae",
+  "referencesSHA256": "64fb176b899890c23ce0a8737ecf41e5dfbb598ec231849cdc03b3ce6b7d3b97",
+  "levels": 108,
+  "tasks": 166,
+  "cases": 273,
   "subgoals": 0,
-  "declarations": 392,
+  "declarations": 389,
   "rows": [
     {
       "level": "01-01",
@@ -29,6 +29,50 @@
         "q_01_01_1_1_0",
         "q_01_01_1_1_1",
         "q_01_01_1_1_2"
+      ]
+    },
+    {
+      "level": "01-letters",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_01_letters_2_0_0",
+        "q_01_letters_2_0_1",
+        "q_01_letters_2_0_2"
+      ]
+    },
+    {
+      "level": "01-letters",
+      "task": "2",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_01_letters_2_1_0",
+        "q_01_letters_2_1_1",
+        "q_01_letters_2_1_2"
+      ]
+    },
+    {
+      "level": "01-letters",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_01_letters_1_0_0",
+        "q_01_letters_1_0_1",
+        "q_01_letters_1_0_2"
+      ]
+    },
+    {
+      "level": "01-letters",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_01_letters_1_1_0",
+        "q_01_letters_1_1_1",
+        "q_01_letters_1_1_2"
       ]
     },
     {
@@ -97,50 +141,6 @@
         "q_01_03_choice_1_1",
         "q_01_03_choice_1_alt_0",
         "q_01_03_choice_1_alt_1"
-      ]
-    },
-    {
-      "level": "01-letters",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_01_letters_1_0_0",
-        "q_01_letters_1_0_1",
-        "q_01_letters_1_0_2"
-      ]
-    },
-    {
-      "level": "01-letters",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_01_letters_1_1_0",
-        "q_01_letters_1_1_1",
-        "q_01_letters_1_1_2"
-      ]
-    },
-    {
-      "level": "01-letters",
-      "task": "2",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_01_letters_2_0_0",
-        "q_01_letters_2_0_1",
-        "q_01_letters_2_0_2"
-      ]
-    },
-    {
-      "level": "01-letters",
-      "task": "2",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_01_letters_2_1_0",
-        "q_01_letters_2_1_1",
-        "q_01_letters_2_1_2"
       ]
     },
     {
@@ -440,23 +440,23 @@
       ]
     },
     {
-      "level": "02-fixed",
-      "task": "1",
+      "level": "02-pass-id",
+      "task": "fixed",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_02_fixed_1_0_0",
-        "q_02_fixed_1_0_0_law1"
+        "q_02_pass_id_fixed_0_0",
+        "q_02_pass_id_fixed_0_0_law1"
       ]
     },
     {
-      "level": "02-fixed",
-      "task": "1",
+      "level": "02-pass-id",
+      "task": "fixed",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_02_fixed_1_1_0",
-        "q_02_fixed_1_1_0_law1"
+        "q_02_pass_id_fixed_1_0",
+        "q_02_pass_id_fixed_1_0_law1"
       ]
     },
     {
@@ -513,6 +513,16 @@
       "checks": [
         "q_02_03_1_1_0",
         "q_02_03_1_1_0_law1"
+      ]
+    },
+    {
+      "level": "02-03",
+      "task": "1",
+      "case": 3,
+      "kind": "proof",
+      "checks": [
+        "q_02_03_1_2_0",
+        "q_02_03_1_2_0_law1"
       ]
     },
     {
@@ -611,24 +621,6 @@
       "kind": "proof",
       "checks": [
         "q_03_elim_1_1_0"
-      ]
-    },
-    {
-      "level": "04-03-reverse",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_04_03_reverse_1_0_0"
-      ]
-    },
-    {
-      "level": "04-03-reverse",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_04_03_reverse_1_1_0"
       ]
     },
     {
@@ -1129,6 +1121,15 @@
       ]
     },
     {
+      "level": "04-06",
+      "task": "dependent",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_04_06_dependent_0_0"
+      ]
+    },
+    {
       "level": "04-open",
       "task": "1",
       "case": 1,
@@ -1183,15 +1184,6 @@
       ]
     },
     {
-      "level": "04-dependent",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_04_dependent_1_0_0"
-      ]
-    },
-    {
       "level": "04-carry",
       "task": "1",
       "case": 1,
@@ -1207,24 +1199,6 @@
       "kind": "proof",
       "checks": [
         "q_04_carry_1_1_0"
-      ]
-    },
-    {
-      "level": "05-subst",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_05_subst_1_0_0"
-      ]
-    },
-    {
-      "level": "05-subst",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_05_subst_1_1_0"
       ]
     },
     {
@@ -1247,6 +1221,24 @@
         "q_05_refl_1_1_0",
         "q_05_refl_1_1_1",
         "q_05_refl_1_1_2"
+      ]
+    },
+    {
+      "level": "05-subst",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_05_subst_1_0_0"
+      ]
+    },
+    {
+      "level": "05-subst",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_05_subst_1_1_0"
       ]
     },
     {
@@ -1283,24 +1275,6 @@
       "kind": "proof",
       "checks": [
         "q_05_trans_1_1_0"
-      ]
-    },
-    {
-      "level": "04-04",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_04_04_1_0_0"
-      ]
-    },
-    {
-      "level": "04-04",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_04_04_1_1_0"
       ]
     },
     {
@@ -1448,24 +1422,6 @@
       ]
     },
     {
-      "level": "08-em",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_08_em_1_0_0"
-      ]
-    },
-    {
-      "level": "08-em",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_08_em_1_1_0"
-      ]
-    },
-    {
       "level": "08-conflict",
       "task": "1",
       "case": 1,
@@ -1484,21 +1440,21 @@
       ]
     },
     {
-      "level": "08-intro",
-      "task": "1",
+      "level": "08-conflict",
+      "task": "intro",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_08_intro_1_0_0"
+        "q_08_conflict_intro_0_0"
       ]
     },
     {
-      "level": "08-intro",
-      "task": "1",
+      "level": "08-conflict",
+      "task": "intro",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_08_intro_1_1_0"
+        "q_08_conflict_intro_1_0"
       ]
     },
     {
@@ -1520,21 +1476,39 @@
       ]
     },
     {
-      "level": "08-cases",
+      "level": "08-em",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_08_cases_1_0_0"
+        "q_08_em_1_0_0"
       ]
     },
     {
-      "level": "08-cases",
+      "level": "08-em",
       "task": "1",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_08_cases_1_1_0"
+        "q_08_em_1_1_0"
+      ]
+    },
+    {
+      "level": "08-em",
+      "task": "cases",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_08_em_cases_0_0"
+      ]
+    },
+    {
+      "level": "08-em",
+      "task": "cases",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_08_em_cases_1_0"
       ]
     },
     {
@@ -1691,6 +1665,24 @@
       ]
     },
     {
+      "level": "06-inj",
+      "task": "onto",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_06_inj_onto_0_0"
+      ]
+    },
+    {
+      "level": "06-inj",
+      "task": "onto",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_06_inj_onto_1_0"
+      ]
+    },
+    {
       "level": "06-embed",
       "task": "1",
       "case": 1,
@@ -1709,30 +1701,14 @@
       ]
     },
     {
-      "level": "09-map",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_09_map_1_0_0"
-      ]
-    },
-    {
-      "level": "09-map",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_09_map_1_1_0"
-      ]
-    },
-    {
       "level": "09-relation",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_09_relation_1_0_0"
+        "q_09_relation_1_0_0",
+        "q_09_relation_1_0_1",
+        "q_09_relation_1_0_2"
       ]
     },
     {
@@ -1741,43 +1717,9 @@
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_09_relation_1_1_0"
-      ]
-    },
-    {
-      "level": "09-relation",
-      "task": "2",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_09_relation_2_0_0"
-      ]
-    },
-    {
-      "level": "09-relation",
-      "task": "2",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_09_relation_2_1_0"
-      ]
-    },
-    {
-      "level": "09-relation",
-      "task": "3",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_09_relation_3_0_0"
-      ]
-    },
-    {
-      "level": "09-relation",
-      "task": "3",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_09_relation_3_1_0"
+        "q_09_relation_1_1_0",
+        "q_09_relation_1_1_1",
+        "q_09_relation_1_1_2"
       ]
     },
     {
@@ -1828,21 +1770,12 @@
       ]
     },
     {
-      "level": "09-chain",
+      "level": "09-distinguish",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_09_chain_1_0_0"
-      ]
-    },
-    {
-      "level": "09-chain",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "checks": [
-        "q_09_chain_1_1_0"
+        "q_09_distinguish_1_0_0"
       ]
     },
     {
@@ -1963,14 +1896,14 @@
       ]
     },
     {
-      "level": "07-price",
-      "task": "1",
+      "level": "07-fare",
+      "task": "price",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_07_price_1_0_0",
-        "q_07_price_1_0_0_law1",
-        "q_07_price_1_0_0_law2"
+        "q_07_fare_price_0_0",
+        "q_07_fare_price_0_0_law1",
+        "q_07_fare_price_0_0_law2"
       ]
     },
     {
@@ -1985,25 +1918,25 @@
       ]
     },
     {
-      "level": "07-bool",
-      "task": "1",
+      "level": "07-select",
+      "task": "branches",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_07_bool_1_0_0",
-        "q_07_bool_1_0_0_law1",
-        "q_07_bool_1_0_0_law2"
+        "q_07_select_branches_0_0",
+        "q_07_select_branches_0_0_law1",
+        "q_07_select_branches_0_0_law2"
       ]
     },
     {
-      "level": "07-bool",
-      "task": "1",
+      "level": "07-select",
+      "task": "branches",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_07_bool_1_1_0",
-        "q_07_bool_1_1_0_law1",
-        "q_07_bool_1_1_0_law2"
+        "q_07_select_branches_1_0",
+        "q_07_select_branches_1_0_law1",
+        "q_07_select_branches_1_0_law2"
       ]
     },
     {
@@ -2029,25 +1962,25 @@
       ]
     },
     {
-      "level": "07-iterate",
-      "task": "1",
+      "level": "07-rec",
+      "task": "iterate",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_07_iterate_1_0_0",
-        "q_07_iterate_1_0_0_law1",
-        "q_07_iterate_1_0_0_law2"
+        "q_07_rec_iterate_0_0",
+        "q_07_rec_iterate_0_0_law1",
+        "q_07_rec_iterate_0_0_law2"
       ]
     },
     {
-      "level": "07-iterate",
-      "task": "1",
+      "level": "07-rec",
+      "task": "iterate",
       "case": 2,
       "kind": "proof",
       "checks": [
-        "q_07_iterate_1_1_0",
-        "q_07_iterate_1_1_0_law1",
-        "q_07_iterate_1_1_0_law2"
+        "q_07_rec_iterate_1_0",
+        "q_07_rec_iterate_1_0_law1",
+        "q_07_rec_iterate_1_0_law2"
       ]
     },
     {
@@ -2132,21 +2065,12 @@
       ]
     },
     {
-      "level": "s2-1-inj",
-      "task": "1",
+      "level": "s2-1-zero",
+      "task": "injective",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_s2_1_inj_1_0_0"
-      ]
-    },
-    {
-      "level": "s2-1-recur",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_s2_1_recur_1_0_0"
+        "q_s2_1_zero_injective_0_0"
       ]
     },
     {
@@ -2205,12 +2129,12 @@
       ]
     },
     {
-      "level": "s2-2-total",
-      "task": "1",
+      "level": "s2-2-comm",
+      "task": "all",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_s2_2_total_1_0_0"
+        "q_s2_2_comm_all_0_0"
       ]
     },
     {
@@ -2268,21 +2192,21 @@
       ]
     },
     {
+      "level": "s2-2-product",
+      "task": "split",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s2_2_product_split_0_0"
+      ]
+    },
+    {
       "level": "s2-2-mulEq",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
         "q_s2_2_mulEq_1_0_0"
-      ]
-    },
-    {
-      "level": "s2-2-dist",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_s2_2_dist_1_0_0"
       ]
     },
     {
@@ -2341,21 +2265,12 @@
       ]
     },
     {
-      "level": "s2-3-equal",
-      "task": "1",
+      "level": "s2-3-chain",
+      "task": "cycle",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_s2_3_equal_1_0_0"
-      ]
-    },
-    {
-      "level": "s2-3-order",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_s2_3_order_1_0_0"
+        "q_s2_3_chain_cycle_0_0"
       ]
     },
     {
@@ -2365,6 +2280,15 @@
       "kind": "proof",
       "checks": [
         "q_s2_3_move_1_0_0"
+      ]
+    },
+    {
+      "level": "s2-3-order",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s2_3_order_1_0_0"
       ]
     },
     {
@@ -2413,12 +2337,12 @@
       ]
     },
     {
-      "level": "s2-4-inverse",
-      "task": "1",
+      "level": "s2-4-difference",
+      "task": "inverse",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_s2_4_inverse_1_0_0"
+        "q_s2_4_difference_inverse_0_0"
       ]
     },
     {
@@ -2485,12 +2409,12 @@
       ]
     },
     {
-      "level": "s2-5-div",
-      "task": "1",
+      "level": "s2-5-inverse",
+      "task": "divide",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_s2_5_div_1_0_0"
+        "q_s2_5_inverse_divide_0_0"
       ]
     },
     {
@@ -2526,16 +2450,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_s2_5_dense_1_0_0"
-      ]
-    },
-    {
-      "level": "s2-5-dense",
-      "task": "2",
-      "case": 1,
-      "kind": "proof",
-      "checks": [
-        "q_s2_5_dense_2_0_0"
+        "q_s2_5_dense_1_0_0",
+        "q_s2_5_dense_1_0_1"
       ]
     },
     {
@@ -2557,12 +2473,13 @@
       ]
     },
     {
-      "level": "s2-6-strong",
+      "level": "s2-6-list",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_s2_6_strong_1_0_0"
+        "q_s2_6_list_1_0_0",
+        "q_s2_6_list_1_0_1"
       ]
     },
     {
@@ -2575,12 +2492,12 @@
       ]
     },
     {
-      "level": "s2-6-list",
+      "level": "s2-6-strong",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "checks": [
-        "q_s2_6_list_1_0_0"
+        "q_s2_6_strong_1_0_0"
       ]
     },
     {
@@ -2673,6 +2590,18 @@
     "q_01_01_1_1_0": [],
     "q_01_01_1_1_1": [],
     "q_01_01_1_1_2": [],
+    "q_01_letters_2_0_0": [],
+    "q_01_letters_2_0_1": [],
+    "q_01_letters_2_0_2": [],
+    "q_01_letters_2_1_0": [],
+    "q_01_letters_2_1_1": [],
+    "q_01_letters_2_1_2": [],
+    "q_01_letters_1_0_0": [],
+    "q_01_letters_1_0_1": [],
+    "q_01_letters_1_0_2": [],
+    "q_01_letters_1_1_0": [],
+    "q_01_letters_1_1_1": [],
+    "q_01_letters_1_1_2": [],
     "q_01_02_1_0_0": [],
     "q_01_02_1_0_1": [],
     "q_01_02_1_0_2": [],
@@ -2693,18 +2622,6 @@
     "q_01_03_choice_1_1": [],
     "q_01_03_choice_1_alt_0": [],
     "q_01_03_choice_1_alt_1": [],
-    "q_01_letters_1_0_0": [],
-    "q_01_letters_1_0_1": [],
-    "q_01_letters_1_0_2": [],
-    "q_01_letters_1_1_0": [],
-    "q_01_letters_1_1_1": [],
-    "q_01_letters_1_1_2": [],
-    "q_01_letters_2_0_0": [],
-    "q_01_letters_2_0_1": [],
-    "q_01_letters_2_0_2": [],
-    "q_01_letters_2_1_0": [],
-    "q_01_letters_2_1_1": [],
-    "q_01_letters_2_1_2": [],
     "q_01_04_1_0_0": [],
     "q_01_04_1_0_0_law1": [],
     "q_01_04_1_1_0": [],
@@ -2769,10 +2686,10 @@
     "q_02_pass_id_2_2_0": [],
     "q_02_pass_id_2_2_0_law0": [],
     "q_02_pass_id_2_2_0_law1": [],
-    "q_02_fixed_1_0_0": [],
-    "q_02_fixed_1_0_0_law1": [],
-    "q_02_fixed_1_1_0": [],
-    "q_02_fixed_1_1_0_law1": [],
+    "q_02_pass_id_fixed_0_0": [],
+    "q_02_pass_id_fixed_0_0_law1": [],
+    "q_02_pass_id_fixed_1_0": [],
+    "q_02_pass_id_fixed_1_0_law1": [],
     "q_02_05_1_0_0": [],
     "q_02_05_1_1_0": [],
     "q_02_05_consume_0_0": [],
@@ -2781,6 +2698,8 @@
     "q_02_03_1_0_0_law1": [],
     "q_02_03_1_1_0": [],
     "q_02_03_1_1_0_law1": [],
+    "q_02_03_1_2_0": [],
+    "q_02_03_1_2_0_law1": [],
     "q_02_03_2_0_0": [],
     "q_02_03_2_0_0_law1": [],
     "q_02_03_2_1_0": [],
@@ -2799,8 +2718,6 @@
     "q_03_01_1_1_0": [],
     "q_03_elim_1_0_0": [],
     "q_03_elim_1_1_0": [],
-    "q_04_03_reverse_1_0_0": [],
-    "q_04_03_reverse_1_1_0": [],
     "q_04_03_reverse_2_0_0": [],
     "q_04_03_reverse_2_1_0": [],
     "q_03_project_1_0_0": [],
@@ -2858,29 +2775,27 @@
     "q_04_03_2_1_0": [],
     "q_04_06_1_0_0": [],
     "q_04_06_1_1_0": [],
+    "q_04_06_dependent_0_0": [],
     "q_04_open_1_0_0": [],
     "q_04_open_1_1_0": [],
     "q_04_none_1_0_0": [],
     "q_04_none_1_1_0": [],
     "q_04_none_2_0_0": [],
     "q_04_none_2_1_0": [],
-    "q_04_dependent_1_0_0": [],
     "q_04_carry_1_0_0": [],
     "q_04_carry_1_1_0": [],
-    "q_05_subst_1_0_0": [],
-    "q_05_subst_1_1_0": [],
     "q_05_refl_1_0_0": [],
     "q_05_refl_1_0_1": [],
     "q_05_refl_1_0_2": [],
     "q_05_refl_1_1_0": [],
     "q_05_refl_1_1_1": [],
     "q_05_refl_1_1_2": [],
+    "q_05_subst_1_0_0": [],
+    "q_05_subst_1_1_0": [],
     "q_05_symm_1_0_0": [],
     "q_05_symm_1_1_0": [],
     "q_05_trans_1_0_0": [],
     "q_05_trans_1_1_0": [],
-    "q_04_04_1_0_0": [],
-    "q_04_04_1_1_0": [],
     "q_04_04_2_0_0": [],
     "q_04_04_2_1_0": [],
     "q_05_congr_1_0_0": [],
@@ -2897,6 +2812,12 @@
     "q_05_places_1_1_0": [],
     "q_05_places_2_0_0": [],
     "q_05_places_2_1_0": [],
+    "q_08_conflict_1_0_0": [],
+    "q_08_conflict_1_1_0": [],
+    "q_08_conflict_intro_0_0": [],
+    "q_08_conflict_intro_1_0": [],
+    "q_08_branch_1_0_0": [],
+    "q_08_branch_1_1_0": [],
     "q_08_em_1_0_0": [
       "propext",
       "Classical.choice",
@@ -2907,18 +2828,12 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_08_conflict_1_0_0": [],
-    "q_08_conflict_1_1_0": [],
-    "q_08_intro_1_0_0": [],
-    "q_08_intro_1_1_0": [],
-    "q_08_branch_1_0_0": [],
-    "q_08_branch_1_1_0": [],
-    "q_08_cases_1_0_0": [
+    "q_08_em_cases_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_08_cases_1_1_0": [
+    "q_08_em_cases_1_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -2964,16 +2879,16 @@
     "q_09_meet_1_1_0": [],
     "q_06_inj_1_0_0": [],
     "q_06_inj_1_1_0": [],
+    "q_06_inj_onto_0_0": [],
+    "q_06_inj_onto_1_0": [],
     "q_06_embed_1_0_0": [],
     "q_06_embed_1_1_0": [],
-    "q_09_map_1_0_0": [],
-    "q_09_map_1_1_0": [],
     "q_09_relation_1_0_0": [],
+    "q_09_relation_1_0_1": [],
+    "q_09_relation_1_0_2": [],
     "q_09_relation_1_1_0": [],
-    "q_09_relation_2_0_0": [],
-    "q_09_relation_2_1_0": [],
-    "q_09_relation_3_0_0": [],
-    "q_09_relation_3_1_0": [],
+    "q_09_relation_1_1_1": [],
+    "q_09_relation_1_1_2": [],
     "q_09_quot_warmup_0_0": [],
     "q_09_quot_1_0_0": [],
     "q_09_quot_1_1_0": [],
@@ -2981,8 +2896,7 @@
     "q_09_quot_2_0_0_law1": [],
     "q_09_quot_2_1_0": [],
     "q_09_quot_2_1_0_law1": [],
-    "q_09_chain_1_0_0": [],
-    "q_09_chain_1_1_0": [],
+    "q_09_distinguish_1_0_0": [],
     "q_09_final_1_0_0": [],
     "q_09_final_1_1_0": [],
     "q_07_option_1_0_0": [],
@@ -3004,30 +2918,30 @@
     "q_07_fare_1_0_0_law0": [],
     "q_07_fare_1_1_0": [],
     "q_07_fare_1_1_0_law0": [],
-    "q_07_price_1_0_0": [],
-    "q_07_price_1_0_0_law1": [],
-    "q_07_price_1_0_0_law2": [],
+    "q_07_fare_price_0_0": [],
+    "q_07_fare_price_0_0_law1": [],
+    "q_07_fare_price_0_0_law2": [],
     "q_07_select_1_0_0": [],
     "q_07_select_1_0_0_law1": [],
     "q_07_select_1_0_0_law2": [],
-    "q_07_bool_1_0_0": [],
-    "q_07_bool_1_0_0_law1": [],
-    "q_07_bool_1_0_0_law2": [],
-    "q_07_bool_1_1_0": [],
-    "q_07_bool_1_1_0_law1": [],
-    "q_07_bool_1_1_0_law2": [],
+    "q_07_select_branches_0_0": [],
+    "q_07_select_branches_0_0_law1": [],
+    "q_07_select_branches_0_0_law2": [],
+    "q_07_select_branches_1_0": [],
+    "q_07_select_branches_1_0_law1": [],
+    "q_07_select_branches_1_0_law2": [],
     "q_07_rec_1_0_0": [],
     "q_07_rec_1_0_0_law1": [],
     "q_07_rec_1_0_0_law2": [],
     "q_07_rec_1_1_0": [],
     "q_07_rec_1_1_0_law1": [],
     "q_07_rec_1_1_0_law2": [],
-    "q_07_iterate_1_0_0": [],
-    "q_07_iterate_1_0_0_law1": [],
-    "q_07_iterate_1_0_0_law2": [],
-    "q_07_iterate_1_1_0": [],
-    "q_07_iterate_1_1_0_law1": [],
-    "q_07_iterate_1_1_0_law2": [],
+    "q_07_rec_iterate_0_0": [],
+    "q_07_rec_iterate_0_0_law1": [],
+    "q_07_rec_iterate_0_0_law2": [],
+    "q_07_rec_iterate_1_0": [],
+    "q_07_rec_iterate_1_0_law1": [],
+    "q_07_rec_iterate_1_0_law2": [],
     "q_07_induct_1_0_0": [],
     "q_07_induct_1_1_0": [],
     "q_07_invariant_1_0_0": [],
@@ -3039,8 +2953,7 @@
     "q_s2_1_zero_1_0_0": [
       "propext"
     ],
-    "q_s2_1_inj_1_0_0": [],
-    "q_s2_1_recur_1_0_0": [],
+    "q_s2_1_zero_injective_0_0": [],
     "q_s2_1_all_warmup_0_0": [],
     "q_s2_1_all_1_0_0": [],
     "q_s2_1_gap_1_0_0": [],
@@ -3048,7 +2961,7 @@
     "q_s2_2_count_1_0_0_law1": [],
     "q_s2_2_add_1_0_0": [],
     "q_s2_2_comm_1_0_0": [],
-    "q_s2_2_total_1_0_0": [],
+    "q_s2_2_comm_all_0_0": [],
     "q_s2_2_assoc_1_0_0": [],
     "q_s2_2_addEq_1_0_0": [],
     "q_s2_2_cancel_1_0_0": [
@@ -3061,8 +2974,8 @@
       "propext"
     ],
     "q_s2_2_product_1_0_0": [],
+    "q_s2_2_product_split_0_0": [],
     "q_s2_2_mulEq_1_0_0": [],
-    "q_s2_2_dist_1_0_0": [],
     "q_s2_2_pow_1_0_0": [],
     "q_s2_2_pow_2_0_0": [
       "propext"
@@ -3074,9 +2987,9 @@
     ],
     "q_s2_3_chain_1_0_0": [],
     "q_s2_3_chain_2_0_0": [],
-    "q_s2_3_equal_1_0_0": [],
-    "q_s2_3_order_1_0_0": [],
+    "q_s2_3_chain_cycle_0_0": [],
     "q_s2_3_move_1_0_0": [],
+    "q_s2_3_order_1_0_0": [],
     "q_s2_3_strict_1_0_0": [],
     "q_s2_3_min_warmup_0_0": [],
     "q_s2_3_min_1_0_0": [
@@ -3086,7 +2999,7 @@
     ],
     "q_s2_4_sign_1_0_0": [],
     "q_s2_4_sign_2_0_0": [],
-    "q_s2_4_inverse_1_0_0": [
+    "q_s2_4_difference_inverse_0_0": [
       "propext",
       "Quot.sound"
     ],
@@ -3116,7 +3029,7 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_div_1_0_0": [
+    "q_s2_5_inverse_divide_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -3141,7 +3054,7 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_dense_2_0_0": [
+    "q_s2_5_dense_1_0_1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -3156,9 +3069,10 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_6_strong_1_0_0": [],
-    "q_s2_6_strong_2_0_0": [],
     "q_s2_6_list_1_0_0": [],
+    "q_s2_6_list_1_0_1": [],
+    "q_s2_6_strong_2_0_0": [],
+    "q_s2_6_strong_1_0_0": [],
     "q_s2_6_half_1_0_0": [
       "propext"
     ],

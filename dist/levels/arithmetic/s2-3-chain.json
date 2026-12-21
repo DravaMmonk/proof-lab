@@ -9,11 +9,11 @@
     "id": 3,
     "title": "序关系"
   },
-  "title": "不超过",
+  "title": "绕一圈的比较",
   "encyclopedia": {
     "title": "序的传递性",
     "formula": "a ≤ d",
-    "definition": "若 a ≤ b 且 b ≤ c，就能通过共同的中间项 b 推出 a ≤ c。这是序关系的传递性。 传递性允许跳过中间项，但相邻证据的方向和交点必须吻合。"
+    "definition": "若 a ≤ b 且 b ≤ c，就能通过共同的中间项 b 推出 a ≤ c。这是序关系的传递性。 传递性允许跳过中间项，但相邻证据的方向和交点必须吻合。 在偏序中，两个元素若互相不大于对方，它们就相等。偏序还具有自反性和传递性。 上界和下界一旦重合，中间的量也随之确定。"
   },
   "tasks": [
     {
@@ -189,6 +189,99 @@
         "links": [],
         "caption": "a ≤ d"
       }
+    },
+    {
+      "context": "(a b c : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a ≤ b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "b ≤ c",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "l",
+          "type": "c ≤ a",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "b = a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [
+          "leAnti"
+        ],
+        "recommended": [
+          "leAnti",
+          "leChain"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "leAnti"
+          },
+          {
+            "id": "p1",
+            "kind": "leChain"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p1.1": "s2",
+          "p0.0": "p1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明环上的两个量相等。",
+      "hints": [
+        "从 b 出发能否回到 a？",
+        "比较 b ≤ a 与 a ≤ b。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "cycle",
+      "introHeading": "反对称性",
+      "intro": "把比较链的最后一项接回起点。能否有某一步真的变大？试着找出同一对数之间方向相反的两条比较。",
+      "example": "b = a",
+      "outro": "两个方向都不大于对方时，两个数相等。这条性质叫作反对称性。它和把一条比较直接反过来的对称性不同。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "反对称性",
+            "description": "序关系"
+          }
+        ],
+        "links": [],
+        "caption": "b = a"
+      },
+      "formerLevel": "s2-3-equal"
     }
   ],
   "requires": [

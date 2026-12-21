@@ -9,11 +9,11 @@
     "id": 2,
     "title": "函数与证明"
   },
-  "title": "把函数作为参数",
+  "title": "函数也能进出规则",
   "encyclopedia": {
-    "title": "函数作为参数",
-    "formula": "k : (A → A) → B",
-    "definition": "函数也可以作为另一个函数的参数。括号里的 A → A 是一个完整的输入类型。 若 k 接收 A → B，给定 b : B 就可以定义一个常值函数作为参数。"
+    "title": "高阶函数",
+    "formula": "(A → B) → C",
+    "definition": "函数可以作参数，也可以作结果。先把完整规则作为参数传入，再把一次计算放在函数体里，比较两种方向。恒等函数返回这次的输入，常值函数对所有输入返回同一个值。"
   },
   "tasks": [
     {
@@ -305,6 +305,128 @@
       "introHeading": "常值函数作为参数",
       "formerLevel": "02-pass-constant",
       "behavior": "passConst"
+    },
+    {
+      "taskKind": "definition",
+      "taskId": "fixed",
+      "intro": "前两次是把一个函数交给别的规则。这次外面要的是函数，能否把一次计算放到它里面？",
+      "objective": "定义常值函数 C → B，让它对每个输入都返回 f a。",
+      "example": "结果 f a 与类型为 C 的输入无关。",
+      "context": "(A B C : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "f",
+          "type": "A → B",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "C → B"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "n",
+              "type": "Nat",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "g",
+              "type": "Nat → String",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Bool → String"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "p1.0": "p0",
+          "t0.0": "p1"
+        },
+        "pos": {},
+        "uid": 2
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "要得到类型为 B 的项，已知函数需要什么参数？",
+        "把给定的 A 交给 A → B，再把得到的 B 作为函数体。"
+      ],
+      "outro": "输入可以闲置，函数体却可以做计算。看一个局部参数是否被用到，就能区分依赖输入的结果和固定的结果。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "A",
+            "description": "已知项的类型"
+          },
+          {
+            "icon": "app",
+            "label": "A → B",
+            "description": "给定函数"
+          },
+          {
+            "icon": "bind",
+            "label": "C → B",
+            "description": "常值函数"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "结果 f a 与类型为 C 的输入无关。"
+      },
+      "introHeading": "计算常值",
+      "behavior": "fixed",
+      "formerLevel": "02-fixed"
     }
   ],
   "requires": [

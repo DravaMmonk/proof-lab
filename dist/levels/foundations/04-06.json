@@ -9,11 +9,11 @@
     "id": 4,
     "title": "谓词与量词"
   },
-  "title": "从任意到存在",
+  "title": "见证能跟着变吗",
   "encyclopedia": {
     "title": "量词次序",
     "formula": "∀ x : A, ∃ y : B, R x y",
-    "definition": "全称量词在外时，存在见证可以依赖于全称变量。交换次序后，∃ y : B, ∀ x : A, R x y 要求同一个见证适用于所有 x。两者一般不等价。"
+    "definition": "全称量词在外时，存在见证可以依赖于全称变量。交换次序后，∃ y : B, ∀ x : A, R x y 要求同一个见证适用于所有 x。两者一般不等价。 对每个 x 都能找到一个与它相等的 y。这个 y 可以随 x 改变。 在 Bool 中，每个值都与自身相等，却没有一个值同时等于 true 和 false。这给出了交换混合量词失败的反例。"
   },
   "tasks": [
     {
@@ -126,6 +126,105 @@
           "body": "R 表示两个对象之间的关系。先任取 x，再为这个 x 寻找见证 y，使 R x y 成立。"
         }
       ]
+    },
+    {
+      "context": "(A : Type) (P : A → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "allP",
+          "type": "∀ z : A, P z",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ x : A, ∃ y : A, x = y ∧ P y"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "witness",
+          "pair",
+          "refl",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "witness"
+          },
+          {
+            "id": "p2",
+            "kind": "pair"
+          },
+          {
+            "id": "p3",
+            "kind": "refl"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p3.0": "l0",
+          "p2.0": "p3",
+          "p4.0": "s0",
+          "p4.1": "l0",
+          "p2.1": "p4",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "证明每个对象都等于某个满足 P 的对象。",
+      "hints": [
+        "读一遍见证必须满足的两项条件。",
+        "等式约束了见证的选择。已知性质对哪些对象成立？"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskKind": "proof",
+      "taskId": "dependent",
+      "introHeading": "量词顺序",
+      "intro": "现在见证还要满足 P。手里有一条对所有对象有效的规则。能否让同一个对象同时满足等式和性质？",
+      "example": "∀ x : A, ∃ y : A, x = y ∧ P y",
+      "outro": "见证可以依赖刚任取的对象。交换量词后，必须先选出一个能应付所有输入的见证。学会串联等式后，我们会用布尔值检验这个区别。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "量词顺序",
+            "description": "谓词与量词"
+          }
+        ],
+        "links": [],
+        "caption": "∀ x : A, ∃ y : A, x = y ∧ P y"
+      },
+      "formerLevel": "04-dependent"
     }
   ],
   "requires": [

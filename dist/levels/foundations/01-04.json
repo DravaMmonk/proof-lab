@@ -458,7 +458,7 @@
     }
   ],
   "requires": [
-    "01-letters"
+    "01-03"
   ],
   "teaches": [
     "named"

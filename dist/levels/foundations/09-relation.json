@@ -17,7 +17,7 @@
   },
   "tasks": [
     {
-      "context": "(A B : Type)",
+      "context": "(A B : Type) (y z : A)",
       "inputs": [
         {
           "id": "s0",
@@ -30,17 +30,37 @@
           "term": "x",
           "type": "A",
           "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "e",
+          "type": "f x = f y",
+          "role": "given"
+        },
+        {
+          "id": "s3",
+          "term": "k",
+          "type": "f y = f z",
+          "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
           "type": "f x = f x"
+        },
+        {
+          "id": "t1",
+          "type": "f y = f x"
+        },
+        {
+          "id": "t2",
+          "type": "f x = f z"
         }
       ],
       "additionalCases": [
         {
-          "context": "(D E : Type)",
+          "context": "(D E : Type) (v w : D)",
           "inputs": [
             {
               "id": "s0",
@@ -53,12 +73,32 @@
               "term": "u",
               "type": "D",
               "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "e",
+              "type": "fn u = fn v",
+              "role": "given"
+            },
+            {
+              "id": "s3",
+              "term": "k",
+              "type": "fn v = fn w",
+              "role": "given"
             }
           ],
           "outputs": [
             {
               "id": "t0",
               "type": "fn u = fn u"
+            },
+            {
+              "id": "t1",
+              "type": "fn v = fn u"
+            },
+            {
+              "id": "t2",
+              "type": "fn u = fn w"
             }
           ]
         }
@@ -66,8 +106,10 @@
       "components": {
         "unlock": [],
         "recommended": [
+          "app",
           "refl",
-          "app"
+          "symm",
+          "trans"
         ]
       },
       "initialBoard": {
@@ -85,21 +127,34 @@
           {
             "id": "p1",
             "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "trans"
           }
         ],
         "links": {
           "p1.0": "s0",
           "p1.1": "s1",
           "p0.0": "p1",
-          "t0.0": "p0"
+          "t0.0": "p0",
+          "p2.0": "s2",
+          "t1.0": "p2",
+          "p3.0": "s2",
+          "p3.1": "s3",
+          "t2.0": "p3"
         },
-        "uid": 2,
+        "uid": 4,
         "pos": {}
       },
-      "objective": "证明每个对象与自身相关。",
+      "objective": "对“函数值相同”这条关系，分别完成自反、对称和传递三个判断。",
       "hints": [
-        "这里比较的是函数值。",
-        "用自反性证明函数值等于自身。"
+        "哪个判断只要知道 x 和函数就能证明？",
+        "把 x 交给 f 构造函数值。另两项目标只需要给出的等式。"
       ],
       "presentation": {
         "mode": "proof",
@@ -109,198 +164,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "等价关系",
-      "intro": "等价关系满足自反性、对称性和传递性。按函数值是否相等来定义关系，就能得到一个等价关系。",
+      "intro": "按邮编把地址分组。一个地址可以和自己同组，交换两个地址不改变分组，还能沿共同地址传递。把邮编换成任意函数值会怎样？",
       "example": "x ∼ y ≡ f x = f y",
-      "outro": "",
-      "introFigure": {
-        "items": [
-          {
-            "icon": "type",
-            "label": "等价关系",
-            "description": "集合与关系"
-          }
-        ],
-        "links": [],
-        "caption": "x ∼ y ≡ f x = f y"
-      }
-    },
-    {
-      "context": "(A B : Type) (f : A → B) (x y : A)",
-      "inputs": [
-        {
-          "id": "s0",
-          "term": "h",
-          "type": "f x = f y",
-          "role": "given"
-        }
-      ],
-      "outputs": [
-        {
-          "id": "t0",
-          "type": "f y = f x"
-        }
-      ],
-      "additionalCases": [
-        {
-          "context": "(D E : Type) (fn : D → E) (u v : D)",
-          "inputs": [
-            {
-              "id": "s0",
-              "term": "h",
-              "type": "fn u = fn v",
-              "role": "given"
-            }
-          ],
-          "outputs": [
-            {
-              "id": "t0",
-              "type": "fn v = fn u"
-            }
-          ]
-        }
-      ],
-      "components": {
-        "unlock": [],
-        "recommended": [
-          "symm"
-        ]
-      },
-      "initialBoard": {
-        "nodes": [],
-        "uid": 0,
-        "pos": {},
-        "links": {}
-      },
-      "referenceAnswer": {
-        "nodes": [
-          {
-            "id": "p0",
-            "kind": "symm"
-          }
-        ],
-        "links": {
-          "p0.0": "s0",
-          "t0.0": "p0"
-        },
-        "uid": 1,
-        "pos": {}
-      },
-      "objective": "证明这一关系对称。",
-      "hints": [
-        "函数值的等式可以反读。",
-        "使用等式对称性。"
-      ],
-      "presentation": {
-        "mode": "proof",
-        "layout": "auto"
-      },
-      "taskKind": "proof",
-      "taskId": "2",
-      "introHeading": "等价关系",
-      "intro": "",
-      "example": "x ∼ y ≡ f x = f y",
-      "outro": "",
-      "introFigure": {
-        "items": [
-          {
-            "icon": "type",
-            "label": "等价关系",
-            "description": "集合与关系"
-          }
-        ],
-        "links": [],
-        "caption": "x ∼ y ≡ f x = f y"
-      }
-    },
-    {
-      "context": "(A B : Type) (f : A → B) (x y z : A)",
-      "inputs": [
-        {
-          "id": "s0",
-          "term": "h",
-          "type": "f x = f y",
-          "role": "given"
-        },
-        {
-          "id": "s1",
-          "term": "k",
-          "type": "f y = f z",
-          "role": "given"
-        }
-      ],
-      "outputs": [
-        {
-          "id": "t0",
-          "type": "f x = f z"
-        }
-      ],
-      "additionalCases": [
-        {
-          "context": "(D E : Type) (fn : D → E) (u v z : D)",
-          "inputs": [
-            {
-              "id": "s0",
-              "term": "h",
-              "type": "fn u = fn v",
-              "role": "given"
-            },
-            {
-              "id": "s1",
-              "term": "k",
-              "type": "fn v = fn z",
-              "role": "given"
-            }
-          ],
-          "outputs": [
-            {
-              "id": "t0",
-              "type": "fn u = fn z"
-            }
-          ]
-        }
-      ],
-      "components": {
-        "unlock": [],
-        "recommended": [
-          "trans"
-        ]
-      },
-      "initialBoard": {
-        "nodes": [],
-        "uid": 0,
-        "pos": {},
-        "links": {}
-      },
-      "referenceAnswer": {
-        "nodes": [
-          {
-            "id": "p0",
-            "kind": "trans"
-          }
-        ],
-        "links": {
-          "p0.0": "s0",
-          "p0.1": "s1",
-          "t0.0": "p0"
-        },
-        "uid": 1,
-        "pos": {}
-      },
-      "objective": "证明这一关系可以传递。",
-      "hints": [
-        "中间函数值相同。",
-        "按共同函数值串起两份等式。"
-      ],
-      "presentation": {
-        "mode": "proof",
-        "layout": "auto"
-      },
-      "taskKind": "proof",
-      "taskId": "3",
-      "introHeading": "等价关系",
-      "intro": "",
-      "example": "x ∼ y ≡ f x = f y",
-      "outro": "不同的输入可以有相同的函数值。函数值相同的输入属于同一个等价类。",
+      "outro": "这三条性质合起来定义了等价关系。同组不要求输入相同，只要求 f 的值相同。把一组看成一个对象，就得到了等价类。",
       "introFigure": {
         "items": [
           {
@@ -315,7 +181,7 @@
     }
   ],
   "requires": [
-    "09-map"
+    "06-inj"
   ],
   "teaches": []
 }

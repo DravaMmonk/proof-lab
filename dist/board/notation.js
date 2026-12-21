@@ -57,7 +57,7 @@ export function notation(task,report){
   const taken=new Set(problem)
   for(const local of Object.values(report?.locals||{})){
     if(local.role==='assumption')continue
-    const preferred=!handlers.has(local.owner)&&report.values[local.owner].type.match(/^∀ ([xyz]) :/)?.[1]
+    const preferred=!handlers.has(local.owner)&&report.values[local.owner].type.match(/^∀ ([xyz])[₀-₉]* :/)?.[1]
     const letters=local.role==='parameter'&&/→|^∀/.test(local.type)?'fg':alphabet
     const alias=preferred&&!used.has(preferred)?preferred:available(letters,taken)
     aliases.set(local.name,alias)

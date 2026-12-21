@@ -23,7 +23,7 @@
 
 ## 系列二离线核验
 
-使用 Python 3 运行 python3 -B tools/content/arithmetic.py 重建两个系列和配置压缩包。工具链固定在 lean-toolchain。安装对应的 Lean 后，按顺序运行 node tools/verification/verify.mjs、node --test tests/*.mjs test-versions.mjs、node stamp.mjs。可通过 LEAN 环境变量指定本地 lean 可执行文件。核验脚本只处理仓库内的可信课程数据，不接受玩家代码。
+Edit dist/levels directly, then run python3 -B tools/content/bundle.py to package all series. 工具链固定在 lean-toolchain。安装对应的 Lean 后，按顺序运行 node tools/verification/verify.mjs、node --test tests/*.mjs test-versions.mjs、node stamp.mjs。可通过 LEAN 环境变量指定本地 lean 可执行文件。核验脚本只处理仓库内的可信课程数据，不接受玩家代码。
 
 verify.mjs 从参考接线重新构建证明图，在独立临时目录中运行 Lean。每段参考答案都有独立命名的声明。对算术规则额外检查端口标注，对行为题补充函数等式或规格，对展开练习使用 guard_hyp 和 guard_target，并以后一任务收尾。对每个具名结果审计传递公理。只允许 propext、Quot.sound 和 Classical.choice，并对构造性排中律练习单独拒绝 Classical.choice。数学正确性核验不保证课程教学目标的完整性。
 

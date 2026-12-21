@@ -17,79 +17,6 @@
   },
   "tasks": [
     {
-      "context": "(P : Nat → Prop)",
-      "inputs": [
-        {
-          "id": "s0",
-          "term": "step",
-          "type": "∀ n : Nat, (∀ m : Nat, m < n → P m) → P n",
-          "role": "given"
-        }
-      ],
-      "outputs": [
-        {
-          "id": "t0",
-          "type": "∀ n : Nat, P n"
-        }
-      ],
-      "additionalCases": [],
-      "components": {
-        "unlock": [
-          "strong"
-        ],
-        "recommended": [
-          "strong"
-        ]
-      },
-      "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
-        "pos": {}
-      },
-      "referenceAnswer": {
-        "nodes": [
-          {
-            "id": "p0",
-            "kind": "strong"
-          }
-        ],
-        "links": {
-          "p0.0": "s0",
-          "t0.0": "p0"
-        },
-        "uid": 1,
-        "pos": {}
-      },
-      "objective": "证明性质 P 对所有自然数成立。",
-      "hints": [
-        "归纳步骤能看到几项过去的证据？",
-        "这个步骤接收全部较小情形。"
-      ],
-      "presentation": {
-        "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
-      },
-      "taskKind": "proof",
-      "taskId": "1",
-      "introHeading": "强归纳法",
-      "intro": "普通归纳给出前一项的证据。强归纳在第 n 步允许使用所有 m < n 的证据，零处这份条件没有实例。",
-      "example": "∀ n : Nat, P n",
-      "outro": "",
-      "introFigure": {
-        "items": [
-          {
-            "icon": "type",
-            "label": "P 0, P 1, …, P (n − 1)",
-            "description": "强归纳法"
-          }
-        ],
-        "links": [],
-        "caption": "当 n 大于零时，可以使用它之前的所有情形。"
-      }
-    },
-    {
       "context": "(P : Nat → Prop) (m n : Nat)",
       "inputs": [
         {
@@ -164,10 +91,10 @@
       },
       "taskKind": "proof",
       "taskId": "2",
-      "introHeading": "强归纳法",
-      "intro": "",
+      "introHeading": "从已有范围里取证",
+      "intro": "证明第 n 步时，递归可能跳到比 n 小很多的 m。手里有此前所有位置的结论，能取出哪一个取决于什么证据？",
       "example": "P m",
-      "outro": "归纳假设覆盖的范围扩大了，严格小于的要求仍然排除了循环论证。",
+      "outro": "除了位置 m，还要交出 m < n。这个严格不等式防止我们用当前结论证明自己。",
       "introFigure": {
         "items": [
           {
@@ -179,10 +106,83 @@
         "links": [],
         "caption": "P m"
       }
+    },
+    {
+      "context": "(P : Nat → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "step",
+          "type": "∀ n : Nat, (∀ m : Nat, m < n → P m) → P n",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ n : Nat, P n"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [
+          "strong"
+        ],
+        "recommended": [
+          "strong"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "strong"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明性质 P 对所有自然数成立。",
+      "hints": [
+        "归纳步骤能看到几项过去的证据？",
+        "这个步骤接收全部较小情形。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskKind": "proof",
+      "taskId": "1",
+      "introHeading": "强归纳法",
+      "intro": "若对任意 n，只要知道所有更小位置都成立就能推出 P(n)，怎样覆盖全部自然数？想想 n = 0 时还剩几个更小位置。",
+      "example": "∀ n : Nat, P n",
+      "outro": "强归纳允许使用任意更小的情形。零没有更小的自然数，所以归纳步骤在零处也必须独立成立。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "P 0, P 1, …, P (n − 1)",
+            "description": "强归纳法"
+          }
+        ],
+        "links": [],
+        "caption": "当 n 大于零时，可以使用它之前的所有情形。"
+      }
     }
   ],
   "requires": [
-    "s2-3-min"
+    "s2-6-list"
   ],
   "teaches": []
 }

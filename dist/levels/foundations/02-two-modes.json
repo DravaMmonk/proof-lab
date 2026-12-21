@@ -19,8 +19,8 @@
     {
       "taskKind": "construction",
       "taskId": "1",
-      "intro": "函数 (A → A) → (B → C) → D 依次接收两个函数。第一个参数可以取恒等函数，第二个参数可以取常值函数。",
-      "objective": "依次传入恒等函数和常值函数，得到 D。",
+      "intro": "同一个调用者依次索取两条规则。它第一次要求保留输入，第二次要求固定输出。",
+      "objective": "构造 D。第一条规则原样返回输入，第二条规则总是返回 c。",
       "example": "两对括号分别标出两个参数的类型。",
       "context": "(A B C D : Type)",
       "inputs": [
@@ -181,5 +181,6 @@
   "requires": [
     "02-03"
   ],
-  "teaches": []
+  "teaches": [],
+  "optional": true
 }

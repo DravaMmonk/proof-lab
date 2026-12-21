@@ -9,11 +9,11 @@
     "id": 8,
     "title": "归纳类型与数学归纳法"
   },
-  "title": "从零开始",
+  "title": "递归与迭代",
   "encyclopedia": {
     "title": "自然数递归",
     "formula": "rec a step 0 = a　·　rec a step (n + 1) = step n (rec a step n)",
-    "definition": "自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。 定义递归函数时，只需给出初值和每一步的计算规则，就能算出任意自然数对应的结果。"
+    "definition": "自然数有零和后继两种形式。计算后继处的结果时，可以利用前一个位置的计算结果。 定义递归函数时，只需给出初值和每一步的计算规则，就能算出任意自然数对应的结果。 每迭代一次，就对上一步的结果应用一次 f。迭代次数是自然数，迭代结果与初值属于同一类型。 递归步骤可以忽略前驱编号，只更新状态。两层假设里学到的弱化在这里重新出现。"
   },
   "tasks": [
     {
@@ -122,10 +122,141 @@
         "caption": "rec a step 0 = a　·　rec a step (n + 1) = step n (rec a step n)"
       },
       "behavior": "rec"
+    },
+    {
+      "context": "(A : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "f",
+          "type": "A → A",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat → A",
+          "term": "iterate f a"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "d",
+              "type": "D",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "fn",
+              "type": "D → D",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat → D",
+              "term": "iterate fn d"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "recur",
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "recur"
+          }
+        ],
+        "uid": 1,
+        "pos": {},
+        "links": {
+          "t0.0": "p0"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "recur"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p3.0": "s1",
+          "p3.1": "l2",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "定义迭代函数。从 a 开始，每步应用一次 f。要求 iterate f a 0 = a，iterate f a (n + 1) = f (iterate f a n)。",
+      "hints": [
+        "递推步骤额外收到一个步数。",
+        "在两层抽象中把状态交给更新函数，步数可以闲置。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskKind": "definition",
+      "taskId": "iterate",
+      "introHeading": "迭代",
+      "intro": "每迭代一次，就对上一步的结果应用一次 f。迭代次数是自然数，迭代结果与初值属于同一类型。",
+      "example": "iterate f a 0 = a　·　iterate f a (n + 1) = f (iterate f a n)",
+      "outro": "递归步骤可以忽略前驱编号，只更新状态。两层假设里学到的弱化在这里重新出现。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "迭代",
+            "description": "归纳类型与数学归纳法"
+          }
+        ],
+        "links": [],
+        "caption": "iterate f a 0 = a　·　iterate f a (n + 1) = f (iterate f a n)"
+      },
+      "behavior": "iterate",
+      "formerLevel": "07-iterate"
     }
   ],
   "requires": [
-    "07-bool"
+    "07-select"
   ],
   "teaches": []
 }

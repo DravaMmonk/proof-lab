@@ -9,11 +9,11 @@
     "id": 8,
     "title": "归纳类型与数学归纳法"
   },
-  "title": "条件选择",
+  "title": "从一次报价到计价规则",
   "encyclopedia": {
     "title": "布尔值",
     "formula": "false → 2 元　·　true → 7 元",
-    "definition": "寄件机用布尔值（Bool）记录是否加急。false 表示普通配送，true 表示加急配送。切换「案例」，看看开关和运费有什么变化。 「布尔分支」先把两种运费组成一条规则。「函数应用」再把开关的值交给这条规则，算出本次运费。"
+    "definition": "寄件机用布尔值（Bool）记录是否加急。false 表示普通配送，true 表示加急配送。切换「案例」，看看开关和运费有什么变化。 「布尔分支」先把两种运费组成一条规则。「函数应用」再把开关的值交给这条规则，算出本次运费。 这次先给寄件机设好运费。寄件人稍后才会操作开关，所以目标是一个等待输入的函数 Bool → Nat。 只要规定 false 和 true 各自返回什么，就定义了一个完整的函数。Lean 可以用 match 分别写出这两种情况。"
   },
   "tasks": [
     {
@@ -164,6 +164,87 @@
         "links": [],
         "caption": "false → 2 元　·　true → 7 元"
       }
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "2",
+          "type": "Nat",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "7",
+          "type": "Nat",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Bool → Nat",
+          "term": "price"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "choose"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "choose"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "定义运费函数 price。输入 false 时返回 2，输入 true 时返回 7。",
+      "hints": [
+        "这次还没有人寄件。目标 Bool → Nat 要你交出什么？",
+        "把两种运费接到「布尔分支」，直接将它输出的函数接到目标。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskKind": "definition",
+      "behavior": "price",
+      "taskId": "price",
+      "introHeading": "布尔分支",
+      "intro": "这次先给寄件机设好运费。寄件人稍后才会操作开关，所以目标是一个等待输入的函数 Bool → Nat。",
+      "example": "price false = 2　·　price true = 7",
+      "outro": "只要规定 false 和 true 各自返回什么，就定义了一个完整的函数。Lean 可以用 match 分别写出这两种情况。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "布尔分支",
+            "description": "归纳类型与数学归纳法"
+          }
+        ],
+        "links": [],
+        "caption": "price false = 2　·　price true = 7"
+      },
+      "formerLevel": "07-price"
     }
   ],
   "requires": [

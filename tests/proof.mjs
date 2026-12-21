@@ -6,21 +6,21 @@ import {validate,assess,infer,escapesScope,negationArrow} from '../dist/core/pro
 import {canEnter,recordTask,migrateCircuit,restoreBoard,resumeTasks,taskKey,taskStatus} from '../dist/course/progress.js'
 import {flowLayout} from '../dist/board/flow.js'
 
-const foundationsTask=id=>lessons.find(l=>l.id===id).tasks[0]
+const foundationsTask=id=>lessons.flatMap(l=>l.tasks).find(t=>(t.config.formerLevel??t.id)===id)
 
 // The three reflexivity goals are one task between substitution and symmetry.
 {
-  const level=atNumber('5-2'),next=atNumber('5-3')
+  const level=atNumber('5-1'),next=atNumber('5-2')
   assert.equal(level.id,'05-refl')
   assert.equal(level.tasks.length,1)
   assert.deepEqual(level.cases[0].goals,['a = a','P = P','f a = f a'])
-  assert.equal(next.id,'05-symm')
+  assert.equal(next.id,'05-subst')
   assert.equal(atNumber('5-10').id,'05-places')
   const state={done:[...level.ancestors],taskDone:level.ancestors.flatMap(i=>lessons[i].tasks.map(t=>taskKey(lessons[i],t)))}
   resumeTasks(state,lessons)
   assert(canEnter(state,lessons,lessons.indexOf(level)))
   assert(!canEnter(state,lessons,lessons.indexOf(next)))
-  recordTask(state,level,lessons.indexOf(level),level.tasks[0],reference('5-2'))
+  recordTask(state,level,lessons.indexOf(level),level.tasks[0],reference('5-1'))
   assert(canEnter(state,lessons,lessons.indexOf(next)))
 }
 
@@ -57,21 +57,21 @@ for(const l of lessons){
 }
 const back=atNumber('3-3')
 const deep=puzzle(['pair','pair'],{'t0.0':'p0','p0.1':'p1'})
-let r=infer(deep,back.tasks[1].cases[0])
+let r=infer(deep,back.tasks[0].cases[0])
 assert(!r.pass)
 assert.deepEqual(Object.values(r.ports).map(p=>p.type),['P','Q ∧ R','Q','R'])
-assert.equal(infer(deep,back.tasks[1].cases[1]).ports['p1.1'].type,'C')
+assert.equal(infer(deep,back.tasks[0].cases[1]).ports['p1.1'].type,'C')
 delete deep.links['t0.0']
-assert(infer(deep,back.tasks[1].cases[0]).ports['p1.1'].type.startsWith('?'))
+assert(infer(deep,back.tasks[0].cases[0]).ports['p1.1'].type.startsWith('?'))
 const backwardApp=puzzle(['app'],{'t0.0':'p0','p0.1':'s1'})
 r=infer(backwardApp,atNumber('2-1').cases[0])
 assert.equal(r.ports['p0.0'].type,'A → B')
 assert(!r.pass)
 const trans=puzzle(['trans'],{'t0.0':'p0'})
-r=infer(trans,atNumber('5-5').tasks[1].cases[0])
+r=infer(trans,atNumber('5-5').tasks[0].cases[0])
 assert.equal(r.ports['p0.0'].type.split(' = ')[1],r.ports['p0.1'].type.split(' = ')[0])
 trans.links['p0.0']='s0'
-assert.equal(infer(trans,atNumber('5-5').tasks[1].cases[0]).ports['p0.1'].type,'y = z')
+assert.equal(infer(trans,atNumber('5-5').tasks[0].cases[0]).ports['p0.1'].type,'y = z')
 assert.deepEqual(atNumber('4-3').tasks.map(t=>t.taskId),['1','2'])
 const [scoped]=atNumber('4-3').tasks,sc=scoped.cases[0]
 assert.equal(sc.given.length,0)
@@ -123,22 +123,22 @@ const partialProof={done:[],taskDone:['04-03@scope']}
 resumeTasks(partialProof,lessons)
 assert(!partialProof.taskDone.includes('04-03'))
 
-for(const [num,invalid] of [['5-1','S y'],['5-3','y = z'],['5-4','z = x'],['5-6','g x = f y'],['5-7','f z = f x']]){
+for(const [num,invalid] of [['5-2','S y'],['5-3','y = z'],['5-4','z = x'],['5-6','g x = f y'],['5-7','f z = f x']]){
   const c=targetCase(num)
   assert(!infer(reference(num),{...c,goals:[invalid]}).pass,num)
 }
 const before=structuredClone(reference('5-3'))
 delete before.links['p1.1']
 assert.equal(infer(before,targetCase('5-3')).ports['p1.1'].type,'x = x')
-assert(!infer(puzzle(['subst'],{'p0.0':'s1','p0.1':'s0','t0.0':'p0'}),targetCase('5-1')).pass)
+assert(!infer(puzzle(['subst'],{'p0.0':'s1','p0.1':'s0','t0.0':'p0'}),targetCase('5-2')).pass)
 const direct=structuredClone(reference('3-4'))
 direct.links['t0.0']='l1'
 assert(!infer(direct,targetCase('3-4')).pass)
 assert(infer(puzzle(['andSwap'],{'p0.0':'s0','t0.0':'p0'}),{...targetCase('3-5'),goals:['Q ∧ P']}).pass)
 console.log('Proof rewards, prior saves, rule provenance, projection scope and substitution direction passed.')
-const primitive=structuredClone(reference('5-1'))
+const primitive=structuredClone(reference('5-2'))
 delete primitive.links['t0.0']
-assert.equal(infer(primitive,targetCase('5-1')).values.p0.type,'P y')
+assert.equal(infer(primitive,targetCase('5-2')).values.p0.type,'P y')
 const wrongDomain=structuredClone(targetCase('5-7'))
 wrongDomain.given[0].type='Bool → B'
 assert(!infer(reference('5-7'),wrongDomain).pass)
@@ -166,10 +166,10 @@ const oldProjection=puzzle(['bind2','bind1','split'],{'p0.0':'s1','p1.0':'p0','p
 assert.deepEqual(migrateCircuit(oldProjection,atNumber('3-4')),reference('3-4'))
 console.log('Early abstraction, typed locals, constant inputs and nested projections passed.')
 
-assert.equal(targetCase('1-2').goals[2],'Type 1')
+assert.equal(targetCase('1-3').goals[2],'Type 1')
 assert.equal(infer(reference('2-4'),targetCase('2-4')).locals.l0.role,'parameter')
-assert.equal(infer(reference('2-8'),targetCase('2-8')).locals.l2.role,'assumption')
-assert.equal(infer(reference('2-8'),targetCase('2-8')).locals.l2.name,'h')
+assert.equal(infer(reference('2-7'),targetCase('2-7')).locals.l2.role,'assumption')
+assert.equal(infer(reference('2-7'),targetCase('2-7')).locals.l2.name,'h')
 assert.equal(infer(reference('2-1',1),targetCase('2-1',1)).values.p0.rule,'应用条件')
 assert.equal(infer(reference('4-1'),targetCase('4-1')).values.p0.rule,'代入特例')
 assert.equal(infer(reference('4-3'),targetCase('4-3')).locals.l1.role,'arbitrary')
@@ -225,7 +225,7 @@ console.log('Behavior checks, classical boundaries and starter states passed.')
 }
 
 // The first case alone suffices to determine all three connections.
-for(const number of ['1-2','1-3']){
+for(const number of ['1-3','1-4']){
   const l=atNumber(number)
   assert.equal(l.presentation.mode,'match')
   for(const c of l.cases){
@@ -351,11 +351,11 @@ assert(negation.tasks.every(t=>oldNegation.taskDone.includes(taskKey(negation,t)
 }
 
 // Independent choices, both inference paths, and a proof passed as an argument.
-for(const c of atNumber('1-3').tasks[1].cases){
+for(const c of atNumber('1-4').tasks[1].cases){
   for(const n of ['s1','s4'])for(const h of ['s0','s3']){
     const report=assess(puzzle([],{'t0.0':n,'t1.0':h}),c)
     assert(report.pass)
-    const rows=compareTerms(atNumber('1-3').tasks[1].config,c,report)
+    const rows=compareTerms(atNumber('1-4').tasks[1].config,c,report)
     assert(rows.every(r=>r.other&&r.term!==r.other))
   }
   assert(!assess(puzzle([],{'t0.0':'s1','t1.0':'s2'}),c).pass)
@@ -372,10 +372,26 @@ for(const c of routes.cases){
     assert(!assess(crossed,c).pass)
   }
 }
-const consume=atNumber('2-8').tasks[1]
+const consume=atNumber('2-7').tasks[1]
 for(const c of consume.cases){
   assert(!assess(consume.start,c).pass)
   const leaked=structuredClone(consume.config.referenceAnswer)
   leaked.links['p3.1']='p1'
   assert(!assess(leaked,c).pass)
+}
+
+// A supplied x must not be captured by the remaining binder in ∀ y, ∀ x, R x y.
+{
+  const c=atNumber('4-3').tasks[1].cases[0],t=reference('4-3',1)
+  const crossed=structuredClone(t)
+  crossed.links['p3.1']='l0'
+  crossed.links['p2.1']='l1'
+  assert(assess(t,c).pass)
+  assert(!assess(crossed,c).pass)
+  const instance=puzzle(['app'],{'p0.0':'s0','p0.1':'s1','t0.0':'p0'})
+  const ctx={context:'(A : Type) (R : A → A → Prop)',given:[
+    {term:'h',type:'∀ y : A, ∀ x : A, R x y'},{term:'x',type:'A'}
+  ]}
+  assert(assess(instance,{...ctx,goals:['∀ z : A, R z x']}).pass)
+  assert(!assess(instance,{...ctx,goals:['∀ z : A, R z z']}).pass)
 }

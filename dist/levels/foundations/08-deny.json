@@ -106,7 +106,7 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "否定析取的一支",
-      "intro": "接下来暂时不用排中律和双重否定律。假如有人否定了整个 P ∨ ¬P，单凭 P 就能与他的说法发生矛盾。",
+      "intro": "暂时收起排中律和双重否定消去。假如有人否定 P ∨ ¬P，试着只靠构造规则逐步检验这句话。",
       "example": "¬(P ∨ ¬P) → ¬P",
       "outro": "从否定整个析取的假设中，你得到了 ¬P。它恰好又是这个析取的另一支。",
       "introFigure": {
@@ -125,5 +125,6 @@
   "requires": [
     "08-refute"
   ],
-  "teaches": []
+  "teaches": [],
+  "optional": true
 }

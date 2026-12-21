@@ -91,7 +91,7 @@
       "taskKind": "proof",
       "taskId": "warmup",
       "preparation": true,
-      "intro": "非空自然数集合一定有最小元。记 Q.Least P 为存在满足 P 的最小数，Q.Falls P 表示每个满足 P 的数都有更小的同类。",
+      "intro": "没有最后一个偶数，却有最小的偶数。若每个满足条件的自然数下面还有一个更小的同类，怎样才能让下降一直开始不了？Falls(P) 表示这样的严格递降条件。",
       "introHeading": "良序原理",
       "introFigure": {
         "items": [
@@ -258,7 +258,7 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "良序原理",
-      "intro": "",
+      "intro": "Least(P) 表示存在一个满足 P 的最小数。假如找不到最小数，每个成员下面就还有更小的同类。刚才得到的矛盾能推出什么？",
       "example": "Q.Least P",
       "outro": "良序、强归纳和无穷递降刻画了同一个事实。自然数不能沿严格下降的方向无限走下去。",
       "introFigure": {
@@ -275,7 +275,7 @@
     }
   ],
   "requires": [
-    "s2-3-move"
+    "s2-3-order"
   ],
   "teaches": []
 }

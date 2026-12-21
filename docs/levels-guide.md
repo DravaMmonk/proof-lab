@@ -13,12 +13,12 @@
 optional 为 true 表示可跳过的挑战关。主线关不能依赖挑战关。挑战关的 proves 奖励只有通关后才进入后续关卡的全部元件。解锁关卡本身不授予奖励。所有主线参考答案和初始方案都必须在未获得挑战奖励时有效。验证对每个案例独立检查证明，允许不同解法。
 
 
-requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普通进度要求所有直接和间接前置关通过。teaches 表示本关新开放的能力，沿 requires 传递。地图序号只用于展示。关卡 04-04 和 04-05 已移入第五章，原有方案仍按稳定 id 保存。
+requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普通进度要求所有直接和间接前置关通过。teaches 表示本关新开放的能力，沿 requires 传递。地图序号只用于展示。
 
-* 第一章的五关均使用 match 模式，只需连线。2-1 解锁函数应用和 named，显示带编号的待定类型。2-6 启用 abstraction，解锁函数抽象和动态局部变量。
-* metas 在 3-7 正式讲解元变量与约束共享。
-* backward 从 3-3 开始显示待补的项和类型。提示的类型不能代替证明。
-* scope 在 4-3 开启，玩家使用任取的局部对象完成全称证明。元件 pN 的局部输出编号为 lN，函数体入口为 pN.0，抽象后的输出为 pN。局部输出可用于自己的函数体和其中嵌套的推理，但不能直接作为外部结果。
+* Chapter 1 consists of four wire-only matching levels. The functions chapter introduces application and named slots before abstractions and local variables. A final challenge uses both.
+* The backward feature starts at the nested conjunction. Disjunction teaches shared metavariables. An inferred requirement never supplies evidence.
+* Arbitrary objects are introduced with scope. A binder pN exposes lN only inside its body pN.0. In nested quantifiers a later binder must never capture an earlier argument.
+* For merged single-task levels, formerLevel preserves the previous save, notebook and completion key. Reordering a chapter or changing task position must not change these keys.
 
 ## 画布上的数学语言
 

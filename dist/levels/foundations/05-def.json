@@ -90,9 +90,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "定义等价",
-      "intro": "恒等函数满足 id x 按定义计算为 x。画布保留原目标，检查时会展开这个基本定义。",
+      "intro": "画布上写着 id(a)，手里只有 a。id 是把输入原样交还的函数。要让这两边对得上，还要额外的等式吗？",
       "example": "id x ≡ x",
-      "outro": "",
+      "outro": "id(a) 计算后就是 a。检查器可以直接认出这种定义相等，所以自反性就够了。",
       "introFigure": {
         "items": [
           {
@@ -203,9 +203,9 @@
       "taskKind": "proof",
       "taskId": "2",
       "introHeading": "定义等价",
-      "intro": "",
+      "intro": "这次改成 id(b)。先计算能算的部分，还剩下什么问题？",
       "example": "id x ≡ x",
-      "outro": "可以计算到同一形式的表达式能直接使用自反性。一般的命题等式则需要证据。",
+      "outro": "计算只能把 id(b) 化成 b。要认出 b = a，还需要给定的等式证据。区分计算和证明，可以看出哪一步真正用到了假设。",
       "introFigure": {
         "items": [
           {

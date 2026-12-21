@@ -1,0 +1,149 @@
+{
+  "version": 2,
+  "id": "09-distinguish",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "集合与关系"
+  },
+  "title": "不能带走的区别",
+  "encyclopedia": {
+    "title": "代表元与反例",
+    "formula": "R(true, false)　·　true ≠ false",
+    "definition": "把两个布尔值放进同一个类后，任何只依赖这个类的函数都应当在两个代表上给出相同的值。恒等函数会区分它们，因此不能降到这个商上。"
+  },
+  "tasks": [
+    {
+      "context": "(R : Bool → Bool → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "true",
+          "type": "Bool",
+          "role": "constant",
+          "label": "true"
+        },
+        {
+          "id": "s1",
+          "term": "false",
+          "type": "Bool",
+          "role": "constant",
+          "label": "false"
+        },
+        {
+          "id": "s2",
+          "term": "r",
+          "type": "R true false",
+          "role": "given"
+        },
+        {
+          "id": "s3",
+          "term": "Bool.noConfusion",
+          "type": "true = false → False",
+          "role": "constant",
+          "label": "真假有别"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ x : Bool, ∀ y : Bool, R x y → x = y) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "t0.0": "p0",
+          "p0.0": "p1",
+          "p1.0": "s3",
+          "p1.1": "p2",
+          "p2.0": "p3",
+          "p2.1": "s2",
+          "p3.0": "p4",
+          "p3.1": "s1",
+          "p4.0": "l0",
+          "p4.1": "s0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "用给定的相关性，反驳“相关的两个值一定相等”。",
+      "hints": [
+        "要推翻一条全称规则，只需找出一个冲突。",
+        "给假设依次代入 true、false 和它们相关的证据。得到的等式能与哪条规则发生冲突？"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskKind": "proof",
+      "taskId": "1",
+      "introHeading": "换代表时会丢掉什么",
+      "intro": "把 true 和 false 认作同一类，却想从类里读出代表原来的布尔值。若读取得到的是代表本身，相容性就要求相关的两个值一定相等。",
+      "example": "同一类有两个不同的代表。",
+      "outro": "读出代表本身会区分这一类中的两个值。商上的函数必须放弃这种区别，这正是定义提升时要交出相容性证明的原因。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bool",
+            "label": "true ∼ false",
+            "description": "被认作同一类"
+          }
+        ],
+        "links": [],
+        "caption": "同一类有两个不同的代表。"
+      }
+    }
+  ],
+  "requires": [
+    "09-quot"
+  ],
+  "teaches": [],
+  "optional": true
+}

@@ -91,7 +91,7 @@ assert.deepEqual(verified.rows.map(r=>[r.level,r.task,r.case]),lessons.flatMap(l
 assert(verified.rows.every(r=>r.checks.length&&r.checks.every(k=>Array.isArray(verified.axioms[k]))))
 assert.equal(verified.declarations,Object.keys(verified.axioms).length)
 const arithmetic=lessons.filter(l=>l.config.series.id===2)
-assert.equal(arithmetic.length,48)
+assert.equal(arithmetic.length,41)
 assert.equal(arithmetic.filter(l=>l.optional).length,8)
 assert.equal(chapters.length,14)
 assert.deepEqual(chapters.slice(0,8).map(c=>c.title),['类型与项','函数与证明','命题逻辑','谓词与量词','等式与代换','经典逻辑','集合与关系','归纳类型与数学归纳法'])

@@ -9,11 +9,11 @@
     "id": 6,
     "title": "经典逻辑"
   },
-  "title": "不能同时成立",
+  "title": "否定两次",
   "encyclopedia": {
     "title": "使用双重否定",
     "formula": "¬¬P → ¬P → ⊥",
-    "definition": "¬P 表示 P → ⊥。再否定一次，¬¬P 就表示 ¬P → ⊥。现在手里有 ¬¬P 和 ¬P，试试怎样把它们用在一起。 ¬¬P 接收 ¬P，输出 ⊥。下一关，试着从 P 证明 ¬¬P。"
+    "definition": "¬P 表示 P → ⊥。再否定一次，¬¬P 就表示 ¬P → ⊥。现在手里有 ¬¬P 和 ¬P，试试怎样把它们用在一起。 ¬¬P 接收 ¬P，输出 ⊥。下一关，试着从 P 证明 ¬¬P。 上一关直接给了你 ¬¬P。这次只给你 P 的证明。假设 ¬P 成立，你能导出矛盾吗？ 从 P 推出 ¬¬P 只用到了函数抽象和函数应用。这个方向不需要排中律。"
   },
   "tasks": [
     {
@@ -102,9 +102,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "使用双重否定",
-      "intro": "¬P 表示 P → ⊥。再否定一次，¬¬P 就表示 ¬P → ⊥。现在手里有 ¬¬P 和 ¬P，试试怎样把它们用在一起。",
+      "intro": "知道 ¬P 会推出矛盾，写作 ¬¬P。若有人同时交来 ¬P 和 ¬¬P，这两份证明能放在一起吗？",
       "example": "¬¬P → ¬P → ⊥",
-      "outro": "¬¬P 接收 ¬P，输出 ⊥。下一关，试着从 P 证明 ¬¬P。",
+      "outro": "¬¬P 是一条等待 ¬P 的规则。它能排除 ¬P，但这一步还没有交出 P 的证明。",
       "introFigure": {
         "items": [
           {
@@ -116,10 +116,106 @@
         "links": [],
         "caption": "¬¬P → ¬P → ⊥"
       }
+    },
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "hp",
+          "type": "P",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(P → False) → False"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "hp",
+              "type": "U",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "(U → False) → False"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "已知 P，证明 ¬¬P。",
+      "hints": [
+        "把 ¬¬P 展开成 ¬P → ⊥，先假设 ¬P。",
+        "假设 ¬P 是一条从 P 到 ⊥ 的规则。把已知的 P 交给它。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "intro",
+      "introHeading": "双重否定引入",
+      "intro": "现在换一边。从一份 P 的证据出发，能自己做出一条排除 ¬P 的规则吗？",
+      "example": "P → ¬¬P",
+      "outro": "P 的证据足以排除 ¬P，这个方向只需要函数抽象与应用。反过来若手里只有 ¬¬P，能否交出 P 本身？",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "双重否定引入",
+            "description": "经典逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "P → ¬¬P"
+      },
+      "formerLevel": "08-intro"
     }
   ],
   "requires": [
-    "08-em"
+    "05-def"
   ],
   "teaches": []
 }

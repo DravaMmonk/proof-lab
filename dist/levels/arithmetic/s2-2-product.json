@@ -9,11 +9,11 @@
     "id": 2,
     "title": "算术运算"
   },
-  "title": "把矩形转过来",
+  "title": "转一转，切一刀",
   "encyclopedia": {
     "title": "乘法与单位元",
     "formula": "a = 1 * a",
-    "definition": "每行放一个点的矩形，旋转后只剩一行。 单位元保持原值，零元把所有输入送到零。"
+    "definition": "每行放一个点的矩形，旋转后只剩一行。 单位元保持原值，零元把所有输入送到零。 一个矩形分成两块，面积既可整体计算，也可分别计算再求和。 递归式 a × (b + 1) 是分配律在一条窄边上的特例。"
   },
   "tasks": [
     {
@@ -100,6 +100,105 @@
         "links": [],
         "caption": "a = 1 * a"
       }
+    },
+    {
+      "context": "(a b c : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Nat.mul_comm (b+c) a",
+          "type": "(b + c) * a = a * (b + c)",
+          "role": "constant",
+          "label": "旋转矩形"
+        },
+        {
+          "id": "s1",
+          "term": "Nat.mul_add a b c",
+          "type": "a * (b + c) = a * b + a * c",
+          "role": "constant",
+          "label": "切分"
+        },
+        {
+          "id": "s2",
+          "term": "Nat.add_comm (a*b) (a*c)",
+          "type": "a * b + a * c = a * c + a * b",
+          "role": "constant",
+          "label": "交换两块"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a * c + a * b = (b + c) * a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "symm",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "symm"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p2.0": "s1",
+          "p2.1": "s2",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明两块面积之和等于原面积。",
+      "hints": [
+        "想象把一块矩形切成两块。",
+        "整块矩形的方向和两小块的先后顺序可以分别考虑。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "split",
+      "introHeading": "分配律",
+      "intro": "把一块宽 b + c 的矩形转九十度，切成两块，再交换两块的位置。怎样用相同的面积把这些记录串起来？",
+      "example": "a * c + a * b = (b + c) * a",
+      "outro": "递归式 a × (b + 1) 是分配律在一条窄边上的特例。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "3 × (4 + 2)",
+            "description": "分配律"
+          }
+        ],
+        "links": [],
+        "caption": "矩形的面积可以分成两部分计算。"
+      },
+      "formerLevel": "s2-2-dist"
     }
   ],
   "requires": [

@@ -109,7 +109,7 @@
     }
   ],
   "requires": [
-    "s2-3-order"
+    "s2-3-chain"
   ],
   "teaches": []
 }

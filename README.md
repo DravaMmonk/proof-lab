@@ -35,7 +35,7 @@ Keep proof logic independent of player state. `course/session.js` owns the curre
 The stamp script, tests and verifier read [the level manifest](dist/levels/index.json). Stamping combines the listed levels into `dist/generated/course.json` for one browser request. Preserve level and task IDs when moving files. See [the level guide](docs/levels-guide.md) and [the proof format](docs/proof-ir.md).
 
 - To update the downloadable archive from the current JSON and guide, run `python3 -B tools/content/bundle.py`.
-- To regenerate both series, run `python3 -B tools/content/arithmetic.py`. It reads existing seed levels, runs the foundations generator and applies pacing edits. This overwrites generated levels and the manifest. Make lasting edits to generated content in the generator or pacing script and review the resulting JSON diff.
+- Edit the individual JSON files directly. They are authoritative for every series. Keep the manifest in prerequisite order. Packaging never regenerates or overwrites authored levels.
 - After changing levels or verification inputs, run `node tools/verification/verify.mjs` with the version in `lean-toolchain`. Set `LEAN` to the executable path if needed. The verifier checks trusted reference solutions only.
 - Run `node stamp.mjs`, review the pending changes in `dist/changelog.json`, then stamp again. Follow [AGENTS.md](AGENTS.md) for commit and push boundaries.
 

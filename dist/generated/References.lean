@@ -128,6 +128,8 @@ end Q
 namespace Q
 def ConsStep {A : Type} (P : List A → Prop) :=
   ∀ x xs, P xs → P (x :: xs)
+theorem consAt {A : Type} (P : List A → Prop) (x : A) (xs : List A)
+    (step : ConsStep P) : P xs → P (x :: xs) := step x xs
 theorem lists {A : Type} (P : List A → Prop) (e : P []) (s : ConsStep P) :
     ∀ xs, P xs := List.rec (motive := P) e s
 def Shrinks := ∀ n : Nat, 0 < n → n / 2 < n
@@ -171,6 +173,38 @@ noncomputable def q_01_01_1_1_1  : Nat := 7
 #print axioms q_01_01_1_1_1
 noncomputable def q_01_01_1_1_2  : Type := Bool
 #print axioms q_01_01_1_1_2
+
+-- q_01_letters_2_0
+noncomputable def q_01_letters_2_0_0  : String := "3"
+#print axioms q_01_letters_2_0_0
+noncomputable def q_01_letters_2_0_1  : Int := -3
+#print axioms q_01_letters_2_0_1
+noncomputable def q_01_letters_2_0_2  : Nat := 3
+#print axioms q_01_letters_2_0_2
+
+-- q_01_letters_2_1
+noncomputable def q_01_letters_2_1_0  : String := "7"
+#print axioms q_01_letters_2_1_0
+noncomputable def q_01_letters_2_1_1  : Int := -7
+#print axioms q_01_letters_2_1_1
+noncomputable def q_01_letters_2_1_2  : Nat := 7
+#print axioms q_01_letters_2_1_2
+
+-- q_01_letters_1_0
+noncomputable def q_01_letters_1_0_0 (A : Type) (n : Nat) (a : A) : A := a
+#print axioms q_01_letters_1_0_0
+noncomputable def q_01_letters_1_0_1 (A : Type) (n : Nat) (a : A) : Type := A
+#print axioms q_01_letters_1_0_1
+noncomputable def q_01_letters_1_0_2 (A : Type) (n : Nat) (a : A) : Nat := n
+#print axioms q_01_letters_1_0_2
+
+-- q_01_letters_1_1
+noncomputable def q_01_letters_1_1_0 (B : Type) (m : Nat) (b : B) : B := b
+#print axioms q_01_letters_1_1_0
+noncomputable def q_01_letters_1_1_1 (B : Type) (m : Nat) (b : B) : Type := B
+#print axioms q_01_letters_1_1_1
+noncomputable def q_01_letters_1_1_2 (B : Type) (m : Nat) (b : B) : Nat := m
+#print axioms q_01_letters_1_1_2
 
 -- q_01_02_1_0
 noncomputable def q_01_02_1_0_0  : Type := Nat
@@ -223,38 +257,6 @@ noncomputable def q_01_03_choice_1_alt_0 (Q : Prop) (u : Q) (v : Q) : Nat := 9
 #print axioms q_01_03_choice_1_alt_0
 noncomputable def q_01_03_choice_1_alt_1 (Q : Prop) (u : Q) (v : Q) : Q := v
 #print axioms q_01_03_choice_1_alt_1
-
--- q_01_letters_1_0
-noncomputable def q_01_letters_1_0_0 (A : Type) (n : Nat) (a : A) : A := a
-#print axioms q_01_letters_1_0_0
-noncomputable def q_01_letters_1_0_1 (A : Type) (n : Nat) (a : A) : Type := A
-#print axioms q_01_letters_1_0_1
-noncomputable def q_01_letters_1_0_2 (A : Type) (n : Nat) (a : A) : Nat := n
-#print axioms q_01_letters_1_0_2
-
--- q_01_letters_1_1
-noncomputable def q_01_letters_1_1_0 (B : Type) (m : Nat) (b : B) : B := b
-#print axioms q_01_letters_1_1_0
-noncomputable def q_01_letters_1_1_1 (B : Type) (m : Nat) (b : B) : Type := B
-#print axioms q_01_letters_1_1_1
-noncomputable def q_01_letters_1_1_2 (B : Type) (m : Nat) (b : B) : Nat := m
-#print axioms q_01_letters_1_1_2
-
--- q_01_letters_2_0
-noncomputable def q_01_letters_2_0_0  : String := "3"
-#print axioms q_01_letters_2_0_0
-noncomputable def q_01_letters_2_0_1  : Int := -3
-#print axioms q_01_letters_2_0_1
-noncomputable def q_01_letters_2_0_2  : Nat := 3
-#print axioms q_01_letters_2_0_2
-
--- q_01_letters_2_1
-noncomputable def q_01_letters_2_1_0  : String := "7"
-#print axioms q_01_letters_2_1_0
-noncomputable def q_01_letters_2_1_1  : Int := -7
-#print axioms q_01_letters_2_1_1
-noncomputable def q_01_letters_2_1_2  : Nat := 7
-#print axioms q_01_letters_2_1_2
 
 -- q_01_04_1_0
 noncomputable def q_01_04_1_0_0 (A B : Type) (f : A → B) (a : A) : B := f a
@@ -442,17 +444,17 @@ noncomputable def q_02_pass_id_2_2_0_law0  : q_02_pass_id_2_2_0 = 12 := rfl
 noncomputable def q_02_pass_id_2_2_0_law1  : q_02_pass_id_2_2_0 = Q.atSeven (fun _ => 12) := rfl
 #print axioms q_02_pass_id_2_2_0_law1
 
--- q_02_fixed_1_0
-noncomputable def q_02_fixed_1_0_0 (A B C : Type) (a : A) (f : A → B) : C → B := fun (x : C) => f a
-#print axioms q_02_fixed_1_0_0
-noncomputable def q_02_fixed_1_0_0_law1 (A B C : Type) (a : A) (f : A → B) : q_02_fixed_1_0_0 A B C a f = fun _ => f a := rfl
-#print axioms q_02_fixed_1_0_0_law1
+-- q_02_pass_id_fixed_0
+noncomputable def q_02_pass_id_fixed_0_0 (A B C : Type) (a : A) (f : A → B) : C → B := fun (x : C) => f a
+#print axioms q_02_pass_id_fixed_0_0
+noncomputable def q_02_pass_id_fixed_0_0_law1 (A B C : Type) (a : A) (f : A → B) : q_02_pass_id_fixed_0_0 A B C a f = fun _ => f a := rfl
+#print axioms q_02_pass_id_fixed_0_0_law1
 
--- q_02_fixed_1_1
-noncomputable def q_02_fixed_1_1_0 (n : Nat) (g : Nat → String) : Bool → String := fun (x : Bool) => g n
-#print axioms q_02_fixed_1_1_0
-noncomputable def q_02_fixed_1_1_0_law1 (n : Nat) (g : Nat → String) : q_02_fixed_1_1_0 n g = fun _ => g n := rfl
-#print axioms q_02_fixed_1_1_0_law1
+-- q_02_pass_id_fixed_1
+noncomputable def q_02_pass_id_fixed_1_0 (n : Nat) (g : Nat → String) : Bool → String := fun (x : Bool) => g n
+#print axioms q_02_pass_id_fixed_1_0
+noncomputable def q_02_pass_id_fixed_1_0_law1 (n : Nat) (g : Nat → String) : q_02_pass_id_fixed_1_0 n g = fun _ => g n := rfl
+#print axioms q_02_pass_id_fixed_1_0_law1
 
 -- q_02_05_1_0
 noncomputable def q_02_05_1_0_0 (P Q R : Prop) (f : P → Q) (g : Q → R) : P → R := fun (h : P) => g (f h)
@@ -471,21 +473,27 @@ noncomputable def q_02_05_consume_1_0 (A B C D : Prop) (f : A → B) (g : B → 
 #print axioms q_02_05_consume_1_0
 
 -- q_02_03_1_0
-noncomputable def q_02_03_1_0_0 (A B C : Type) (f : A → B) (g : B → C) : A → C := fun (x : A) => g (f x)
+noncomputable def q_02_03_1_0_0 (A : Type) (f : A → A) (g : A → A) : A → A := fun (x : A) => g (f x)
 #print axioms q_02_03_1_0_0
-noncomputable def q_02_03_1_0_0_law1 (A B C : Type) (f : A → B) (g : B → C) : q_02_03_1_0_0 A B C f g = fun x => g (f x) := rfl
+noncomputable def q_02_03_1_0_0_law1 (A : Type) (f : A → A) (g : A → A) : q_02_03_1_0_0 A f g = fun x => g (f x) := rfl
 #print axioms q_02_03_1_0_0_law1
 
 -- q_02_03_1_1
-noncomputable def q_02_03_1_1_0 (f : Nat → Bool) (g : Bool → String) : Nat → String := fun (x : Nat) => g (f x)
+noncomputable def q_02_03_1_1_0 (A B C : Type) (f : A → B) (g : B → C) : A → C := fun (x : A) => g (f x)
 #print axioms q_02_03_1_1_0
-noncomputable def q_02_03_1_1_0_law1 (f : Nat → Bool) (g : Bool → String) : q_02_03_1_1_0 f g = fun x => g (f x) := rfl
+noncomputable def q_02_03_1_1_0_law1 (A B C : Type) (f : A → B) (g : B → C) : q_02_03_1_1_0 A B C f g = fun x => g (f x) := rfl
 #print axioms q_02_03_1_1_0_law1
 
+-- q_02_03_1_2
+noncomputable def q_02_03_1_2_0 (f : Nat → Bool) (g : Bool → String) : Nat → String := fun (x : Nat) => g (f x)
+#print axioms q_02_03_1_2_0
+noncomputable def q_02_03_1_2_0_law1 (f : Nat → Bool) (g : Bool → String) : q_02_03_1_2_0 f g = fun x => g (f x) := rfl
+#print axioms q_02_03_1_2_0_law1
+
 -- q_02_03_2_0
-noncomputable def q_02_03_2_0_0 (A B C D : Type) (g : B → C) (k : (A → C) → D) (f : A → B) : D := k (fun (x : A) => g (f x))
+noncomputable def q_02_03_2_0_0 (A D : Type) (g : A → A) (k : (A → A) → D) (f : A → A) : D := k (fun (x : A) => g (f x))
 #print axioms q_02_03_2_0_0
-noncomputable def q_02_03_2_0_0_law1 (A B C D : Type) (g : B → C) (k : (A → C) → D) (f : A → B) : q_02_03_2_0_0 A B C D g k f = k (fun x => g (f x)) := rfl
+noncomputable def q_02_03_2_0_0_law1 (A D : Type) (g : A → A) (k : (A → A) → D) (f : A → A) : q_02_03_2_0_0 A D g k f = k (fun x => g (f x)) := rfl
 #print axioms q_02_03_2_0_0_law1
 
 -- q_02_03_2_1
@@ -537,14 +545,6 @@ noncomputable def q_03_elim_1_0_0 (P Q R : Prop) (h : P ∧ Q) (k : P → Q → 
 -- q_03_elim_1_1
 noncomputable def q_03_elim_1_1_0 (A B C : Prop) (h : A ∧ B) (k : A → B → C) : C := And.rec k h
 #print axioms q_03_elim_1_1_0
-
--- q_04_03_reverse_1_0
-noncomputable def q_04_03_reverse_1_0_0 (P Q : Prop) (hq : Q) (hp : P) : P ∧ Q := And.intro hp hq
-#print axioms q_04_03_reverse_1_0_0
-
--- q_04_03_reverse_1_1
-noncomputable def q_04_03_reverse_1_1_0 (A B : Prop) (hb : B) (ha : A) : A ∧ B := And.intro ha hb
-#print axioms q_04_03_reverse_1_1_0
 
 -- q_04_03_reverse_2_0
 noncomputable def q_04_03_reverse_2_0_0 (P Q R : Prop) (hr : R) (hq : Q) (hp : P) : P ∧ (Q ∧ R) := And.intro hp (And.intro hq hr)
@@ -755,11 +755,11 @@ noncomputable def q_04_03_1_1_0  : ∀ b : Bool, b = b := fun (x : Bool) => Eq.r
 #print axioms q_04_03_1_1_0
 
 -- q_04_03_2_0
-noncomputable def q_04_03_2_0_0 (A : Type) (P : A → Prop) (R : Prop) (h : ∀ x : A, ∀ y : A, P x) : ∀ y : A, ∀ x : A, P x := fun (x : A) => fun (x₂ : A) => h x₂ x
+noncomputable def q_04_03_2_0_0 (A : Type) (R : A → A → Prop) (h : ∀ x : A, ∀ y : A, R x y) : ∀ y : A, ∀ x : A, R x y := fun (x : A) => fun (x₂ : A) => h x₂ x
 #print axioms q_04_03_2_0_0
 
 -- q_04_03_2_1
-noncomputable def q_04_03_2_1_0 (D : Type) (U : D → Prop) (W : Prop) (h : ∀ u : D, ∀ v : D, U u) : ∀ v : D, ∀ u : D, U u := fun (x : D) => fun (x₂ : D) => h x₂ x
+noncomputable def q_04_03_2_1_0 (D : Type) (T : D → D → Prop) (h : ∀ u : D, ∀ v : D, T u v) : ∀ v : D, ∀ u : D, T u v := fun (x : D) => fun (x₂ : D) => h x₂ x
 #print axioms q_04_03_2_1_0
 
 -- q_04_06_1_0
@@ -769,6 +769,10 @@ noncomputable def q_04_06_1_0_0  : ∀ x : Nat, ∃ y : Nat, x = y := fun (x : N
 -- q_04_06_1_1
 noncomputable def q_04_06_1_1_0  : ∀ a : Bool, ∃ b : Bool, a = b := fun (x : Bool) => Exists.intro x (Eq.refl x)
 #print axioms q_04_06_1_1_0
+
+-- q_04_06_dependent_0
+noncomputable def q_04_06_dependent_0_0 (A : Type) (P : A → Prop) (allP : ∀ z : A, P z) : ∀ x : A, ∃ y : A, x = y ∧ P y := fun (x : A) => Exists.intro x (And.intro (Eq.refl x) (allP x))
+#print axioms q_04_06_dependent_0_0
 
 -- q_04_open_1_0
 noncomputable def q_04_open_1_0_0 (A : Type) (P : A → Prop) (R : Prop) (e : ∃ x : A, P x) (rule : ∀ x : A, P x → R) : R := Exists.elim e rule
@@ -794,10 +798,6 @@ noncomputable def q_04_none_2_0_0 (A : Type) (P : A → Prop) (R : Prop) (h : �
 noncomputable def q_04_none_2_1_0 (D : Type) (U : D → Prop) (W : Prop) (h : ∀ u : D, U u → False) : (∃ u : D, U u) → False := fun (h₂ : ∃ u : D, U u) => Exists.elim h₂ h
 #print axioms q_04_none_2_1_0
 
--- q_04_dependent_1_0
-noncomputable def q_04_dependent_1_0_0 (A : Type) (P : A → Prop) (allP : ∀ z : A, P z) : ∀ x : A, ∃ y : A, x = y ∧ P y := fun (x : A) => Exists.intro x (And.intro (Eq.refl x) (allP x))
-#print axioms q_04_dependent_1_0_0
-
 -- q_04_carry_1_0
 noncomputable def q_04_carry_1_0_0 (A : Type) (P Q : A → Prop) (e : ∃ x : A, P x) (f : ∀ x : A, P x → Q x) : ∃ x : A, Q x := Exists.elim e (fun (x : A) => fun (h : P x) => Exists.intro x (f x h))
 #print axioms q_04_carry_1_0_0
@@ -805,14 +805,6 @@ noncomputable def q_04_carry_1_0_0 (A : Type) (P Q : A → Prop) (e : ∃ x : A,
 -- q_04_carry_1_1
 noncomputable def q_04_carry_1_1_0 (D : Type) (U V : D → Prop) (e : ∃ u : D, U u) (fn : ∀ u : D, U u → V u) : ∃ u : D, V u := Exists.elim e (fun (x : D) => fun (h : U x) => Exists.intro x (fn x h))
 #print axioms q_04_carry_1_1_0
-
--- q_05_subst_1_0
-noncomputable def q_05_subst_1_0_0 (A : Type) (x y : A) (P : A → Prop) (h : x = y) (u : P x) : P y := Eq.rec (motive := fun w _ => P w) u h
-#print axioms q_05_subst_1_0_0
-
--- q_05_subst_1_1
-noncomputable def q_05_subst_1_1_0 (A : Type) (a b : A) (S : A → Prop) (h : a = b) (u : S a) : S b := Eq.rec (motive := fun w _ => S w) u h
-#print axioms q_05_subst_1_1_0
 
 -- q_05_refl_1_0
 noncomputable def q_05_refl_1_0_0 (A B : Type) (a : A) (P : Prop) (f : A → B) : a = a := Eq.refl a
@@ -830,6 +822,14 @@ noncomputable def q_05_refl_1_1_1 (A B : Type) (b : A) (Q : Prop) (g : A → B) 
 noncomputable def q_05_refl_1_1_2 (A B : Type) (b : A) (Q : Prop) (g : A → B) : g b = g b := Eq.refl (g b)
 #print axioms q_05_refl_1_1_2
 
+-- q_05_subst_1_0
+noncomputable def q_05_subst_1_0_0 (A : Type) (x y : A) (P : A → Prop) (h : x = y) (u : P x) : P y := Eq.rec (motive := fun w _ => P w) u h
+#print axioms q_05_subst_1_0_0
+
+-- q_05_subst_1_1
+noncomputable def q_05_subst_1_1_0 (A : Type) (a b : A) (S : A → Prop) (h : a = b) (u : S a) : S b := Eq.rec (motive := fun w _ => S w) u h
+#print axioms q_05_subst_1_1_0
+
 -- q_05_symm_1_0
 noncomputable def q_05_symm_1_0_0 (A : Type) (x : A) (y : A) (h : x = y) : y = x := Eq.rec (motive := fun w _ => w = x) (Eq.refl x) h
 #print axioms q_05_symm_1_0_0
@@ -845,14 +845,6 @@ noncomputable def q_05_trans_1_0_0 (A : Type) (x y z : A) (h : x = y) (k : y = z
 -- q_05_trans_1_1
 noncomputable def q_05_trans_1_1_0 (A : Type) (a b c : A) (h : a = b) (k : b = c) : a = c := Eq.rec (motive := fun w _ => a = w) h k
 #print axioms q_05_trans_1_1_0
-
--- q_04_04_1_0
-noncomputable def q_04_04_1_0_0 (x : Nat) (y : Nat) (h : x = y) : y = x := Eq.symm h
-#print axioms q_04_04_1_0_0
-
--- q_04_04_1_1
-noncomputable def q_04_04_1_1_0 (a : Bool) (b : Bool) (h : a = b) : b = a := Eq.symm h
-#print axioms q_04_04_1_1_0
 
 -- q_04_04_2_0
 noncomputable def q_04_04_2_0_0 (x y z : Nat) (h : x = y) (k : z = y) : x = z := Eq.trans h (Eq.symm k)
@@ -918,14 +910,6 @@ noncomputable def q_05_places_2_0_0 (A : Type) (R : A → A → Prop) (x y : A) 
 noncomputable def q_05_places_2_1_0 (D : Type) (W : D → D → Prop) (u v : D) (e : u = v) (h : W u u) : W u v ∧ W v u := And.intro (Eq.rec (motive := fun w _ => W u w) h e) (Eq.rec (motive := fun w _ => W w u) h e)
 #print axioms q_05_places_2_1_0
 
--- q_08_em_1_0
-noncomputable def q_08_em_1_0_0 (P Q R : Prop) : P ∨ (P → False) := Classical.em (P)
-#print axioms q_08_em_1_0_0
-
--- q_08_em_1_1
-noncomputable def q_08_em_1_1_0 (U V W : Prop) : U ∨ (U → False) := Classical.em (U)
-#print axioms q_08_em_1_1_0
-
 -- q_08_conflict_1_0
 noncomputable def q_08_conflict_1_0_0 (P Q R : Prop) (nn : (P → False) → False) (np : P → False) : False := nn np
 #print axioms q_08_conflict_1_0_0
@@ -934,13 +918,13 @@ noncomputable def q_08_conflict_1_0_0 (P Q R : Prop) (nn : (P → False) → Fal
 noncomputable def q_08_conflict_1_1_0 (U V W : Prop) (nn : (U → False) → False) (np : U → False) : False := nn np
 #print axioms q_08_conflict_1_1_0
 
--- q_08_intro_1_0
-noncomputable def q_08_intro_1_0_0 (P Q R : Prop) (hp : P) : (P → False) → False := fun (h : P → False) => h hp
-#print axioms q_08_intro_1_0_0
+-- q_08_conflict_intro_0
+noncomputable def q_08_conflict_intro_0_0 (P Q R : Prop) (hp : P) : (P → False) → False := fun (h : P → False) => h hp
+#print axioms q_08_conflict_intro_0_0
 
--- q_08_intro_1_1
-noncomputable def q_08_intro_1_1_0 (U V W : Prop) (hp : U) : (U → False) → False := fun (h : U → False) => h hp
-#print axioms q_08_intro_1_1_0
+-- q_08_conflict_intro_1
+noncomputable def q_08_conflict_intro_1_0 (U V W : Prop) (hp : U) : (U → False) → False := fun (h : U → False) => h hp
+#print axioms q_08_conflict_intro_1_0
 
 -- q_08_branch_1_0
 noncomputable def q_08_branch_1_0_0 (P Q R : Prop) (nn : (P → False) → False) : (P → False) → P := fun (h : P → False) => False.elim (nn h)
@@ -950,13 +934,21 @@ noncomputable def q_08_branch_1_0_0 (P Q R : Prop) (nn : (P → False) → False
 noncomputable def q_08_branch_1_1_0 (U V W : Prop) (nn : (U → False) → False) : (U → False) → U := fun (h : U → False) => False.elim (nn h)
 #print axioms q_08_branch_1_1_0
 
--- q_08_cases_1_0
-noncomputable def q_08_cases_1_0_0 (P Q R : Prop) (f : P → Q) (g : (P → False) → Q) : Q := (fun z₀ => Or.elim z₀ f g) (Classical.em (P))
-#print axioms q_08_cases_1_0_0
+-- q_08_em_1_0
+noncomputable def q_08_em_1_0_0 (P Q R : Prop) : P ∨ (P → False) := Classical.em (P)
+#print axioms q_08_em_1_0_0
 
--- q_08_cases_1_1
-noncomputable def q_08_cases_1_1_0 (U V W : Prop) (fn : U → V) (g : (U → False) → V) : V := (fun z₀ => Or.elim z₀ fn g) (Classical.em (U))
-#print axioms q_08_cases_1_1_0
+-- q_08_em_1_1
+noncomputable def q_08_em_1_1_0 (U V W : Prop) : U ∨ (U → False) := Classical.em (U)
+#print axioms q_08_em_1_1_0
+
+-- q_08_em_cases_0
+noncomputable def q_08_em_cases_0_0 (P Q R : Prop) (f : P → Q) (g : (P → False) → Q) : Q := (fun z₀ => Or.elim z₀ f g) (Classical.em (P))
+#print axioms q_08_em_cases_0_0
+
+-- q_08_em_cases_1
+noncomputable def q_08_em_cases_1_0 (U V W : Prop) (fn : U → V) (g : (U → False) → V) : V := (fun z₀ => Or.elim z₀ fn g) (Classical.em (U))
+#print axioms q_08_em_cases_1_0
 
 -- q_08_dne_1_0
 noncomputable def q_08_dne_1_0_0 (P Q R : Prop) (nn : (P → False) → False) : P := (fun z₀ => Or.elim z₀ (fun (h : P) => h) (fun (h₂ : P → False) => False.elim (nn h₂))) (Classical.em (P))
@@ -1026,6 +1018,14 @@ noncomputable def q_06_inj_1_0_0 (A : Type) : ∀ x : A, ∀ y : A, id x = id y 
 noncomputable def q_06_inj_1_1_0 (D : Type) : ∀ u : D, ∀ v : D, id u = id v → u = v := fun (x : D) => fun (x₂ : D) => fun (h : x = x₂) => h
 #print axioms q_06_inj_1_1_0
 
+-- q_06_inj_onto_0
+noncomputable def q_06_inj_onto_0_0 (A : Type) : ∀ y : A, ∃ x : A, id x = y := fun (x : A) => Exists.intro x (Eq.refl x)
+#print axioms q_06_inj_onto_0_0
+
+-- q_06_inj_onto_1
+noncomputable def q_06_inj_onto_1_0 (D : Type) : ∀ v : D, ∃ u : D, id u = v := fun (x : D) => Exists.intro x (Eq.refl x)
+#print axioms q_06_inj_onto_1_0
+
 -- q_06_embed_1_0
 noncomputable def q_06_embed_1_0_0 (A B : Type) (f : A → B) (x y : A) (g : B → A) (e : f x = f y) (h : g (f x) = x) (k : g (f y) = y) : x = y := Eq.trans (Eq.symm h) (Eq.trans (congrArg g e) k)
 #print axioms q_06_embed_1_0_0
@@ -1034,37 +1034,21 @@ noncomputable def q_06_embed_1_0_0 (A B : Type) (f : A → B) (x y : A) (g : B �
 noncomputable def q_06_embed_1_1_0 (D E : Type) (fn : D → E) (u v : D) (g : E → D) (e : fn u = fn v) (h : g (fn u) = u) (k : g (fn v) = v) : u = v := Eq.trans (Eq.symm h) (Eq.trans (congrArg g e) k)
 #print axioms q_06_embed_1_1_0
 
--- q_09_map_1_0
-noncomputable def q_09_map_1_0_0 (A : Type) : ∀ y : A, ∃ x : A, id x = y := fun (x : A) => Exists.intro x (Eq.refl x)
-#print axioms q_09_map_1_0_0
-
--- q_09_map_1_1
-noncomputable def q_09_map_1_1_0 (D : Type) : ∀ v : D, ∃ u : D, id u = v := fun (x : D) => Exists.intro x (Eq.refl x)
-#print axioms q_09_map_1_1_0
-
 -- q_09_relation_1_0
-noncomputable def q_09_relation_1_0_0 (A B : Type) (f : A → B) (x : A) : f x = f x := Eq.refl (f x)
+noncomputable def q_09_relation_1_0_0 (A B : Type) (y z : A) (f : A → B) (x : A) (e : f x = f y) (k : f y = f z) : f x = f x := Eq.refl (f x)
 #print axioms q_09_relation_1_0_0
+noncomputable def q_09_relation_1_0_1 (A B : Type) (y z : A) (f : A → B) (x : A) (e : f x = f y) (k : f y = f z) : f y = f x := Eq.symm e
+#print axioms q_09_relation_1_0_1
+noncomputable def q_09_relation_1_0_2 (A B : Type) (y z : A) (f : A → B) (x : A) (e : f x = f y) (k : f y = f z) : f x = f z := Eq.trans e k
+#print axioms q_09_relation_1_0_2
 
 -- q_09_relation_1_1
-noncomputable def q_09_relation_1_1_0 (D E : Type) (fn : D → E) (u : D) : fn u = fn u := Eq.refl (fn u)
+noncomputable def q_09_relation_1_1_0 (D E : Type) (v w : D) (fn : D → E) (u : D) (e : fn u = fn v) (k : fn v = fn w) : fn u = fn u := Eq.refl (fn u)
 #print axioms q_09_relation_1_1_0
-
--- q_09_relation_2_0
-noncomputable def q_09_relation_2_0_0 (A B : Type) (f : A → B) (x y : A) (h : f x = f y) : f y = f x := Eq.symm h
-#print axioms q_09_relation_2_0_0
-
--- q_09_relation_2_1
-noncomputable def q_09_relation_2_1_0 (D E : Type) (fn : D → E) (u v : D) (h : fn u = fn v) : fn v = fn u := Eq.symm h
-#print axioms q_09_relation_2_1_0
-
--- q_09_relation_3_0
-noncomputable def q_09_relation_3_0_0 (A B : Type) (f : A → B) (x y z : A) (h : f x = f y) (k : f y = f z) : f x = f z := Eq.trans h k
-#print axioms q_09_relation_3_0_0
-
--- q_09_relation_3_1
-noncomputable def q_09_relation_3_1_0 (D E : Type) (fn : D → E) (u v z : D) (h : fn u = fn v) (k : fn v = fn z) : fn u = fn z := Eq.trans h k
-#print axioms q_09_relation_3_1_0
+noncomputable def q_09_relation_1_1_1 (D E : Type) (v w : D) (fn : D → E) (u : D) (e : fn u = fn v) (k : fn v = fn w) : fn v = fn u := Eq.symm e
+#print axioms q_09_relation_1_1_1
+noncomputable def q_09_relation_1_1_2 (D E : Type) (v w : D) (fn : D → E) (u : D) (e : fn u = fn v) (k : fn v = fn w) : fn u = fn w := Eq.trans e k
+#print axioms q_09_relation_1_1_2
 
 -- q_09_quot_warmup_0
 noncomputable def q_09_quot_warmup_0_0 (A B : Type) (R : A → A → Prop) (f : A → B) (x y : A) (h : R x y) (rule : ∀ u : A, ∀ v : A, R u v → f v = f u) : f x = f y := Eq.symm (rule x y h)
@@ -1090,13 +1074,9 @@ noncomputable def q_09_quot_2_1_0 (D E : Type) (W : D → D → Prop) (fn : D �
 noncomputable def q_09_quot_2_1_0_law1 (D E : Type) (W : D → D → Prop) (fn : D → E) (ok : ∀ u : D, ∀ v : D, W u v → fn u = fn v) : ∀ x : D, q_09_quot_2_1_0 D E W fn ok (Quot.mk W x) = fn x := fun _ => rfl
 #print axioms q_09_quot_2_1_0_law1
 
--- q_09_chain_1_0
-noncomputable def q_09_chain_1_0_0 (A B C : Type) (f : A → B) (x y z : A) (k : B → C) (h : f y = f x) (l : f y = f z) : k (f x) = k (f z) := congrArg k (Eq.trans (Eq.symm h) l)
-#print axioms q_09_chain_1_0_0
-
--- q_09_chain_1_1
-noncomputable def q_09_chain_1_1_0 (D E F : Type) (fn : D → E) (u v z : D) (k : E → F) (h : fn v = fn u) (l : fn v = fn z) : k (fn u) = k (fn z) := congrArg k (Eq.trans (Eq.symm h) l)
-#print axioms q_09_chain_1_1_0
+-- q_09_distinguish_1_0
+noncomputable def q_09_distinguish_1_0_0 (R : Bool → Bool → Prop) (r : R true false) : (∀ x : Bool, ∀ y : Bool, R x y → x = y) → False := fun (h : ∀ x : Bool, ∀ y : Bool, R x y → x = y) => Bool.noConfusion (h true false r)
+#print axioms q_09_distinguish_1_0_0
 
 -- q_09_final_1_0
 noncomputable def q_09_final_1_0_0 (A B : Type) (R : A → A → Prop) (f : A → B) (C : Type) (k : B → C) (h : ∀ x : A, ∀ y : A, R x y → f x = f y) : ∀ x : A, ∀ y : A, R x y → k (f x) = k (f y) := fun (x : A) => fun (x₂ : A) => fun (h₂ : R x x₂) => congrArg k (h x x₂ h₂)
@@ -1164,13 +1144,13 @@ noncomputable def q_07_fare_1_1_0  : Nat := Bool.rec (motive := fun _ => Nat) 2 
 noncomputable def q_07_fare_1_1_0_law0  : q_07_fare_1_1_0 = 7 := rfl
 #print axioms q_07_fare_1_1_0_law0
 
--- q_07_price_1_0
-noncomputable def q_07_price_1_0_0  : Bool → Nat := Bool.rec (motive := fun _ => Nat) 2 7
-#print axioms q_07_price_1_0_0
-noncomputable def q_07_price_1_0_0_law1  : q_07_price_1_0_0 false = 2 := rfl
-#print axioms q_07_price_1_0_0_law1
-noncomputable def q_07_price_1_0_0_law2  : q_07_price_1_0_0 true = 7 := rfl
-#print axioms q_07_price_1_0_0_law2
+-- q_07_fare_price_0
+noncomputable def q_07_fare_price_0_0  : Bool → Nat := Bool.rec (motive := fun _ => Nat) 2 7
+#print axioms q_07_fare_price_0_0
+noncomputable def q_07_fare_price_0_0_law1  : q_07_fare_price_0_0 false = 2 := rfl
+#print axioms q_07_fare_price_0_0_law1
+noncomputable def q_07_fare_price_0_0_law2  : q_07_fare_price_0_0 true = 7 := rfl
+#print axioms q_07_fare_price_0_0_law2
 
 -- q_07_select_1_0
 noncomputable def q_07_select_1_0_0  : Bool → Bool := Bool.rec (motive := fun _ => Bool) true false
@@ -1180,21 +1160,21 @@ noncomputable def q_07_select_1_0_0_law1  : q_07_select_1_0_0 true = false := rf
 noncomputable def q_07_select_1_0_0_law2  : q_07_select_1_0_0 false = true := rfl
 #print axioms q_07_select_1_0_0_law2
 
--- q_07_bool_1_0
-noncomputable def q_07_bool_1_0_0 (A : Type) (a : A) (b : A) : Bool → A := Bool.rec (motive := fun _ => A) a b
-#print axioms q_07_bool_1_0_0
-noncomputable def q_07_bool_1_0_0_law1 (A : Type) (a : A) (b : A) : q_07_bool_1_0_0 A a b false = a := rfl
-#print axioms q_07_bool_1_0_0_law1
-noncomputable def q_07_bool_1_0_0_law2 (A : Type) (a : A) (b : A) : q_07_bool_1_0_0 A a b true = b := rfl
-#print axioms q_07_bool_1_0_0_law2
+-- q_07_select_branches_0
+noncomputable def q_07_select_branches_0_0 (A : Type) (a : A) (b : A) : Bool → A := Bool.rec (motive := fun _ => A) a b
+#print axioms q_07_select_branches_0_0
+noncomputable def q_07_select_branches_0_0_law1 (A : Type) (a : A) (b : A) : q_07_select_branches_0_0 A a b false = a := rfl
+#print axioms q_07_select_branches_0_0_law1
+noncomputable def q_07_select_branches_0_0_law2 (A : Type) (a : A) (b : A) : q_07_select_branches_0_0 A a b true = b := rfl
+#print axioms q_07_select_branches_0_0_law2
 
--- q_07_bool_1_1
-noncomputable def q_07_bool_1_1_0 (D : Type) (a : D) (b : D) : Bool → D := Bool.rec (motive := fun _ => D) a b
-#print axioms q_07_bool_1_1_0
-noncomputable def q_07_bool_1_1_0_law1 (D : Type) (a : D) (b : D) : q_07_bool_1_1_0 D a b false = a := rfl
-#print axioms q_07_bool_1_1_0_law1
-noncomputable def q_07_bool_1_1_0_law2 (D : Type) (a : D) (b : D) : q_07_bool_1_1_0 D a b true = b := rfl
-#print axioms q_07_bool_1_1_0_law2
+-- q_07_select_branches_1
+noncomputable def q_07_select_branches_1_0 (D : Type) (a : D) (b : D) : Bool → D := Bool.rec (motive := fun _ => D) a b
+#print axioms q_07_select_branches_1_0
+noncomputable def q_07_select_branches_1_0_law1 (D : Type) (a : D) (b : D) : q_07_select_branches_1_0 D a b false = a := rfl
+#print axioms q_07_select_branches_1_0_law1
+noncomputable def q_07_select_branches_1_0_law2 (D : Type) (a : D) (b : D) : q_07_select_branches_1_0 D a b true = b := rfl
+#print axioms q_07_select_branches_1_0_law2
 
 -- q_07_rec_1_0
 noncomputable def q_07_rec_1_0_0 (A : Type) (a : A) (step : Nat → A → A) : Nat → A := Nat.rec (motive := fun _ => A) a step
@@ -1212,21 +1192,21 @@ noncomputable def q_07_rec_1_1_0_law1 (D : Type) (d : D) (step : Nat → D → D
 noncomputable def q_07_rec_1_1_0_law2 (D : Type) (d : D) (step : Nat → D → D) : ∀ n : Nat, q_07_rec_1_1_0 D d step (n+1) = step n (q_07_rec_1_1_0 D d step n) := fun _ => rfl
 #print axioms q_07_rec_1_1_0_law2
 
--- q_07_iterate_1_0
-noncomputable def q_07_iterate_1_0_0 (A : Type) (a : A) (f : A → A) : Nat → A := Nat.rec (motive := fun _ => A) a (fun (x : Nat) => fun (x₂ : A) => f x₂)
-#print axioms q_07_iterate_1_0_0
-noncomputable def q_07_iterate_1_0_0_law1 (A : Type) (a : A) (f : A → A) : q_07_iterate_1_0_0 A a f 0 = a := rfl
-#print axioms q_07_iterate_1_0_0_law1
-noncomputable def q_07_iterate_1_0_0_law2 (A : Type) (a : A) (f : A → A) : ∀ n : Nat, q_07_iterate_1_0_0 A a f (n+1) = f (q_07_iterate_1_0_0 A a f n) := fun _ => rfl
-#print axioms q_07_iterate_1_0_0_law2
+-- q_07_rec_iterate_0
+noncomputable def q_07_rec_iterate_0_0 (A : Type) (a : A) (f : A → A) : Nat → A := Nat.rec (motive := fun _ => A) a (fun (x : Nat) => fun (x₂ : A) => f x₂)
+#print axioms q_07_rec_iterate_0_0
+noncomputable def q_07_rec_iterate_0_0_law1 (A : Type) (a : A) (f : A → A) : q_07_rec_iterate_0_0 A a f 0 = a := rfl
+#print axioms q_07_rec_iterate_0_0_law1
+noncomputable def q_07_rec_iterate_0_0_law2 (A : Type) (a : A) (f : A → A) : ∀ n : Nat, q_07_rec_iterate_0_0 A a f (n+1) = f (q_07_rec_iterate_0_0 A a f n) := fun _ => rfl
+#print axioms q_07_rec_iterate_0_0_law2
 
--- q_07_iterate_1_1
-noncomputable def q_07_iterate_1_1_0 (D : Type) (d : D) (fn : D → D) : Nat → D := Nat.rec (motive := fun _ => D) d (fun (x : Nat) => fun (x₂ : D) => fn x₂)
-#print axioms q_07_iterate_1_1_0
-noncomputable def q_07_iterate_1_1_0_law1 (D : Type) (d : D) (fn : D → D) : q_07_iterate_1_1_0 D d fn 0 = d := rfl
-#print axioms q_07_iterate_1_1_0_law1
-noncomputable def q_07_iterate_1_1_0_law2 (D : Type) (d : D) (fn : D → D) : ∀ n : Nat, q_07_iterate_1_1_0 D d fn (n+1) = fn (q_07_iterate_1_1_0 D d fn n) := fun _ => rfl
-#print axioms q_07_iterate_1_1_0_law2
+-- q_07_rec_iterate_1
+noncomputable def q_07_rec_iterate_1_0 (D : Type) (d : D) (fn : D → D) : Nat → D := Nat.rec (motive := fun _ => D) d (fun (x : Nat) => fun (x₂ : D) => fn x₂)
+#print axioms q_07_rec_iterate_1_0
+noncomputable def q_07_rec_iterate_1_0_law1 (D : Type) (d : D) (fn : D → D) : q_07_rec_iterate_1_0 D d fn 0 = d := rfl
+#print axioms q_07_rec_iterate_1_0_law1
+noncomputable def q_07_rec_iterate_1_0_law2 (D : Type) (d : D) (fn : D → D) : ∀ n : Nat, q_07_rec_iterate_1_0 D d fn (n+1) = fn (q_07_rec_iterate_1_0 D d fn n) := fun _ => rfl
+#print axioms q_07_rec_iterate_1_0_law2
 
 -- q_07_induct_1_0
 noncomputable def q_07_induct_1_0_0 (P : Nat → Prop) (step : ∀ n : Nat, P n → P (Nat.succ n)) (base : P 0) : ∀ n : Nat, P n := Nat.rec (motive := P) base step
@@ -1267,20 +1247,12 @@ noncomputable example (n : Nat) : Nat.succ n = 0 → False := Nat.succ_ne_zero n
 noncomputable def q_s2_1_zero_1_0_0 (n : Nat) : 0 = Nat.succ n → False := fun (h : 0 = Nat.succ n) => Nat.succ_ne_zero n (Eq.symm h)
 #print axioms q_s2_1_zero_1_0_0
 
--- q_s2_1_inj_1_0
+-- q_s2_1_zero_injective_0
 noncomputable example (a b : Nat) (h : Nat.succ a = Nat.succ b) : Nat → Nat := Nat.pred
 noncomputable example (a b : Nat) (h : Nat.succ a = Nat.succ b) : Nat.pred (Nat.succ a) = a := Nat.pred_succ a
 noncomputable example (a b : Nat) (h : Nat.succ a = Nat.succ b) : Nat.pred (Nat.succ b) = b := Nat.pred_succ b
-noncomputable def q_s2_1_inj_1_0_0 (a b : Nat) (h : Nat.succ a = Nat.succ b) : a = b := Eq.trans (Eq.symm (Nat.pred_succ a)) (Eq.trans (congrArg Nat.pred h) (Nat.pred_succ b))
-#print axioms q_s2_1_inj_1_0_0
-
--- q_s2_1_recur_1_0
-noncomputable example (n : Nat) : Nat.succ n = n + 1 := Nat.succ_eq_add_one n
-noncomputable example (n : Nat) : n + 1 = Nat.succ n := Nat.add_one n
-noncomputable example (n : Nat) : Nat.pred (Nat.succ n) = n := Nat.pred_succ n
-noncomputable example (n : Nat) : Nat → Nat := Nat.pred
-noncomputable def q_s2_1_recur_1_0_0 (n : Nat) : Nat.pred (n + 1) = n := Eq.trans (congrArg Nat.pred (Nat.add_one n)) (Nat.pred_succ n)
-#print axioms q_s2_1_recur_1_0_0
+noncomputable def q_s2_1_zero_injective_0_0 (a b : Nat) (h : Nat.succ a = Nat.succ b) : a = b := Eq.trans (Eq.symm (Nat.pred_succ a)) (Eq.trans (congrArg Nat.pred h) (Nat.pred_succ b))
+#print axioms q_s2_1_zero_injective_0_0
 
 -- q_s2_1_all_warmup_0
 noncomputable def q_s2_1_all_warmup_0_0 (P Q : Nat → Prop) (n : Nat) (now : P n) (first : ∀ n : Nat, P n → Q n) (last : ∀ n : Nat, Q n → P (Nat.succ n)) : P (Nat.succ n) := last n (first n now)
@@ -1315,17 +1287,17 @@ noncomputable example (a b : Nat) (ih : a + b = b + a) : Nat.succ b + a = Nat.su
 noncomputable def q_s2_2_comm_1_0_0 (a b : Nat) (ih : a + b = b + a) : a + Nat.succ b = Nat.succ b + a := Eq.trans (Nat.add_succ a b) (Eq.trans (congrArg Nat.succ ih) (Eq.symm (Nat.succ_add b a)))
 #print axioms q_s2_2_comm_1_0_0
 
--- q_s2_2_total_1_0
+-- q_s2_2_comm_all_0
 noncomputable example (a : Nat) : 0 + a = a + 0 := q_s2_2_add_1_0_0 a
 noncomputable example (a : Nat) : Q.Step a := q_s2_2_comm_1_0_0 a
 noncomputable example (a : Nat) : a + 0 = 0 + a → Q.Step a → ∀ b : Nat, a + b = b + a := Q.sumInd a
-noncomputable def q_s2_2_total_1_0_0 (a : Nat) : ∀ b : Nat, a + b = b + a := Q.sumInd a (Eq.symm (q_s2_2_add_1_0_0 a)) (q_s2_2_comm_1_0_0 a)
-#print axioms q_s2_2_total_1_0_0
+noncomputable def q_s2_2_comm_all_0_0 (a : Nat) : ∀ b : Nat, a + b = b + a := Q.sumInd a (Eq.symm (q_s2_2_add_1_0_0 a)) (q_s2_2_comm_1_0_0 a)
+#print axioms q_s2_2_comm_all_0_0
 
 -- q_s2_2_assoc_1_0
 noncomputable example (a b c : Nat) : a + b + c = a + (b + c) := Nat.add_assoc a b c
-noncomputable example (a b c : Nat) : b + c = c + b := q_s2_2_total_1_0_0 b c
-noncomputable def q_s2_2_assoc_1_0_0 (a b c : Nat) : a + b + c = a + (c + b) := Eq.rec (motive := fun w _ => a + b + c = a + w) (Nat.add_assoc a b c) (q_s2_2_total_1_0_0 b c)
+noncomputable example (a b c : Nat) : b + c = c + b := q_s2_2_comm_all_0_0 b c
+noncomputable def q_s2_2_assoc_1_0_0 (a b c : Nat) : a + b + c = a + (c + b) := Eq.rec (motive := fun w _ => a + b + c = a + w) (Nat.add_assoc a b c) (q_s2_2_comm_all_0_0 b c)
 #print axioms q_s2_2_assoc_1_0_0
 
 -- q_s2_2_addEq_1_0
@@ -1334,9 +1306,9 @@ noncomputable def q_s2_2_addEq_1_0_0 (A : Type) [Add A] (a b c d : A) (h : a = b
 #print axioms q_s2_2_addEq_1_0_0
 
 -- q_s2_2_cancel_1_0
-noncomputable example (a b c : Nat) (h : b + a = a + c) : a + b = b + a := q_s2_2_total_1_0_0 a b
+noncomputable example (a b c : Nat) (h : b + a = a + c) : a + b = b + a := q_s2_2_comm_all_0_0 a b
 noncomputable example (a b c : Nat) (h : b + a = a + c) : a + b = a + c → b = c := Nat.add_left_cancel
-noncomputable def q_s2_2_cancel_1_0_0 (a b c : Nat) (h : b + a = a + c) : c = b := Eq.symm (Nat.add_left_cancel (Eq.trans (q_s2_2_total_1_0_0 a b) h))
+noncomputable def q_s2_2_cancel_1_0_0 (a b c : Nat) (h : b + a = a + c) : c = b := Eq.symm (Nat.add_left_cancel (Eq.trans (q_s2_2_comm_all_0_0 a b) h))
 #print axioms q_s2_2_cancel_1_0_0
 
 -- q_s2_2_sub_1_0
@@ -1357,17 +1329,17 @@ noncomputable example (a : Nat) : a * 1 = a := Nat.mul_one a
 noncomputable def q_s2_2_product_1_0_0 (a : Nat) : a = 1 * a := Eq.symm (Eq.trans (Nat.mul_comm 1 a) (Nat.mul_one a))
 #print axioms q_s2_2_product_1_0_0
 
+-- q_s2_2_product_split_0
+noncomputable example (a b c : Nat) : (b + c) * a = a * (b + c) := Nat.mul_comm (b+c) a
+noncomputable example (a b c : Nat) : a * (b + c) = a * b + a * c := Nat.mul_add a b c
+noncomputable example (a b c : Nat) : a * b + a * c = a * c + a * b := Nat.add_comm (a*b) (a*c)
+noncomputable def q_s2_2_product_split_0_0 (a b c : Nat) : a * c + a * b = (b + c) * a := Eq.symm (Eq.trans (Nat.mul_comm (b+c) a) (Eq.trans (Nat.mul_add a b c) (Nat.add_comm (a*b) (a*c))))
+#print axioms q_s2_2_product_split_0_0
+
 -- q_s2_2_mulEq_1_0
 noncomputable example (A : Type) [Mul A] (a b c d : A) (h : a = b) (k : c = d) : A := a * c
 noncomputable def q_s2_2_mulEq_1_0_0 (A : Type) [Mul A] (a b c d : A) (h : a = b) (k : c = d) : a * c = b * d := Eq.rec (motive := fun w _ => a * c = b * w) (Eq.rec (motive := fun w _ => a * c = w * c) (Eq.refl (a * c)) h) k
 #print axioms q_s2_2_mulEq_1_0_0
-
--- q_s2_2_dist_1_0
-noncomputable example (a b c : Nat) : (b + c) * a = a * (b + c) := Nat.mul_comm (b+c) a
-noncomputable example (a b c : Nat) : a * (b + c) = a * b + a * c := Nat.mul_add a b c
-noncomputable example (a b c : Nat) : a * b + a * c = a * c + a * b := Nat.add_comm (a*b) (a*c)
-noncomputable def q_s2_2_dist_1_0_0 (a b c : Nat) : a * c + a * b = (b + c) * a := Eq.symm (Eq.trans (Nat.mul_comm (b+c) a) (Eq.trans (Nat.mul_add a b c) (Nat.add_comm (a*b) (a*c))))
-#print axioms q_s2_2_dist_1_0_0
 
 -- q_s2_2_pow_1_0
 noncomputable example (a b : Nat) : a ^ Nat.succ b = a ^ b * a := Nat.pow_succ a b
@@ -1404,19 +1376,19 @@ noncomputable def q_s2_3_chain_1_0_0 (a b c : Nat) (h : b ≤ c) (k : a ≤ b) :
 noncomputable def q_s2_3_chain_2_0_0 (a b c d : Nat) (h : a ≤ b ∧ c ≤ d) (k : b ≤ c) : a ≤ d := Nat.le_trans (And.left h) (Nat.le_trans k (And.right h))
 #print axioms q_s2_3_chain_2_0_0
 
--- q_s2_3_equal_1_0
-noncomputable def q_s2_3_equal_1_0_0 (a b c : Nat) (h : a ≤ b) (k : b ≤ c) (l : c ≤ a) : b = a := Nat.le_antisymm (Nat.le_trans k l) h
-#print axioms q_s2_3_equal_1_0_0
-
--- q_s2_3_order_1_0
-noncomputable example (a b : Nat) (f : a ≤ b → a = b) (g : b ≤ a → b = a) : a ≤ b ∨ b ≤ a := Nat.le_total a b
-noncomputable def q_s2_3_order_1_0_0 (a b : Nat) (f : a ≤ b → a = b) (g : b ≤ a → b = a) : a = b := (fun z₀ => Or.elim z₀ f (fun (h : b ≤ a) => Eq.symm (g h))) (Nat.le_total a b)
-#print axioms q_s2_3_order_1_0_0
+-- q_s2_3_chain_cycle_0
+noncomputable def q_s2_3_chain_cycle_0_0 (a b c : Nat) (h : a ≤ b) (k : b ≤ c) (l : c ≤ a) : b = a := Nat.le_antisymm (Nat.le_trans k l) h
+#print axioms q_s2_3_chain_cycle_0_0
 
 -- q_s2_3_move_1_0
 noncomputable example (a b c d : Nat) (h : a ≤ b) (k : b ≤ c) : a ≤ c → d + a ≤ d + c := Q.move d
 noncomputable def q_s2_3_move_1_0_0 (a b c d : Nat) (h : a ≤ b) (k : b ≤ c) : d + a ≤ d + c := Q.move d (Nat.le_trans h k)
 #print axioms q_s2_3_move_1_0_0
+
+-- q_s2_3_order_1_0
+noncomputable example (a b : Nat) (f : a ≤ b → a = b) (g : b ≤ a → b = a) : a ≤ b ∨ b ≤ a := Nat.le_total a b
+noncomputable def q_s2_3_order_1_0_0 (a b : Nat) (f : a ≤ b → a = b) (g : b ≤ a → b = a) : a = b := (fun z₀ => Or.elim z₀ f (fun (h : b ≤ a) => Eq.symm (g h))) (Nat.le_total a b)
+#print axioms q_s2_3_order_1_0_0
 
 -- q_s2_3_strict_1_0
 noncomputable example (a b c : Nat) (h : a ≤ b ∧ b ≤ c) : c < a → a ≤ c → False := Nat.not_le_of_lt
@@ -1446,11 +1418,11 @@ noncomputable example (a b : Int) (h : -a = -b) : Int → Int := Int.neg
 noncomputable def q_s2_4_sign_2_0_0 (a b : Int) (h : -a = -b) : a = b := Eq.trans (Eq.symm (Int.neg_neg a)) (Eq.trans (congrArg Int.neg h) (Int.neg_neg b))
 #print axioms q_s2_4_sign_2_0_0
 
--- q_s2_4_inverse_1_0
+-- q_s2_4_difference_inverse_0
 noncomputable example (a : Int) : a + -a = 0 := Q.opposite a
 noncomputable example (a : Int) : -a + a = a + -a := Int.add_comm (-a) a
-noncomputable def q_s2_4_inverse_1_0_0 (a : Int) : -a + a = 0 := Eq.trans (Int.add_comm (-a) a) (Q.opposite a)
-#print axioms q_s2_4_inverse_1_0_0
+noncomputable def q_s2_4_difference_inverse_0_0 (a : Int) : -a + a = 0 := Eq.trans (Int.add_comm (-a) a) (Q.opposite a)
+#print axioms q_s2_4_difference_inverse_0_0
 
 -- q_s2_4_difference_1_0
 noncomputable example (a b : Int) : a - b = a + -b := Int.sub_eq_add_neg
@@ -1494,12 +1466,12 @@ noncomputable example (a : Rat) : a⁻¹ * a = a * a⁻¹ := Rat.mul_comm (a⁻�
 noncomputable def q_s2_5_inverse_1_0_0 (a : Rat) : a ≠ 0 → a⁻¹ * a = 1 := fun (h : a ≠ 0) => Eq.trans (Rat.mul_comm (a⁻¹) a) (Rat.mul_inv_cancel a h)
 #print axioms q_s2_5_inverse_1_0_0
 
--- q_s2_5_div_1_0
+-- q_s2_5_inverse_divide_0
 noncomputable example (a : Rat) : a / a = a * a⁻¹ := Rat.div_def a a
 noncomputable example (a : Rat) : a * a⁻¹ = a⁻¹ * a := Rat.mul_comm a (a⁻¹)
 noncomputable example (a : Rat) : a ≠ 0 → a⁻¹ * a = 1 := q_s2_5_inverse_1_0_0 a
-noncomputable def q_s2_5_div_1_0_0 (a : Rat) : a ≠ 0 → a / a = 1 := fun (h : a ≠ 0) => Eq.trans (Rat.div_def a a) (Eq.trans (Rat.mul_comm a (a⁻¹)) (q_s2_5_inverse_1_0_0 a h))
-#print axioms q_s2_5_div_1_0_0
+noncomputable def q_s2_5_inverse_divide_0_0 (a : Rat) : a ≠ 0 → a / a = 1 := fun (h : a ≠ 0) => Eq.trans (Rat.div_def a a) (Eq.trans (Rat.mul_comm a (a⁻¹)) (q_s2_5_inverse_1_0_0 a h))
+#print axioms q_s2_5_inverse_divide_0_0
 
 -- q_s2_5_sum_1_0
 noncomputable example (a b : Rat) : (a + b) * 2 = a + b + (a + b) := Q.two (a+b)
@@ -1526,20 +1498,18 @@ noncomputable def q_s2_5_field_2_0_0  : Q.FieldLaws := Q.makeField q_s2_5_field_
 -- q_s2_5_dense_1_0
 noncomputable example (a b : Rat) (h : a < b) : a < b → a + a < a + b := Q.ratMoveL a b
 noncomputable example (a b : Rat) (h : a < b) : a + a < a + b → a < mid a b := Q.low a b
-noncomputable def q_s2_5_dense_1_0_0 (a b : Rat) (h : a < b) : a < mid a b := Q.low a b (Q.ratMoveL a b h)
-#print axioms q_s2_5_dense_1_0_0
-
--- q_s2_5_dense_2_0
 noncomputable example (a b : Rat) (h : a < b) : a < b → a + b < b + b := Q.ratMoveR a b
 noncomputable example (a b : Rat) (h : a < b) : a + b < b + b → mid a b < b := Q.high a b
-noncomputable def q_s2_5_dense_2_0_0 (a b : Rat) (h : a < b) : mid a b < b := Q.high a b (Q.ratMoveR a b h)
-#print axioms q_s2_5_dense_2_0_0
+noncomputable def q_s2_5_dense_1_0_0 (a b : Rat) (h : a < b) : a < mid a b := Q.low a b (Q.ratMoveL a b h)
+#print axioms q_s2_5_dense_1_0_0
+noncomputable def q_s2_5_dense_1_0_1 (a b : Rat) (h : a < b) : mid a b < b := Q.high a b (Q.ratMoveR a b h)
+#print axioms q_s2_5_dense_1_0_1
 
 -- q_s2_5_dense_3_0
 noncomputable example (a b : Rat) (h : a < b) : Rat := mid a b
 noncomputable example (a b : Rat) (h : a < b) : a < b → a < mid a b := q_s2_5_dense_1_0_0 a b
-noncomputable example (a b : Rat) (h : a < b) : a < b → mid a b < b := q_s2_5_dense_2_0_0 a b
-noncomputable def q_s2_5_dense_3_0_0 (a b : Rat) (h : a < b) : ∃ x : Rat, a < x ∧ x < b := Exists.intro (mid a b) (And.intro (q_s2_5_dense_1_0_0 a b h) (q_s2_5_dense_2_0_0 a b h))
+noncomputable example (a b : Rat) (h : a < b) : a < b → mid a b < b := q_s2_5_dense_1_0_1 a b
+noncomputable def q_s2_5_dense_3_0_0 (a b : Rat) (h : a < b) : ∃ x : Rat, a < x ∧ x < b := Exists.intro (mid a b) (And.intro (q_s2_5_dense_1_0_0 a b h) (q_s2_5_dense_1_0_1 a b h))
 #print axioms q_s2_5_dense_3_0_0
 
 -- q_s2_5_unique_1_0
@@ -1549,19 +1519,22 @@ noncomputable example (a b c : Rat) (h : b * a = 1) (k : a * c = 1) : b * a * c 
 noncomputable def q_s2_5_unique_1_0_0 (a b c : Rat) (h : b * a = 1) (k : a * c = 1) : b = c := Eq.trans (Eq.symm (Rat.mul_one b)) (Eq.trans (Eq.symm (Eq.rec (motive := fun w _ => 1 * c = b * w) (Eq.rec (motive := fun w _ => w * c = b * (a * c)) (Rat.mul_assoc b a c) h) k)) (Rat.one_mul c))
 #print axioms q_s2_5_unique_1_0_0
 
--- q_s2_6_strong_1_0
-noncomputable def q_s2_6_strong_1_0_0 (P : Nat → Prop) (step : ∀ n : Nat, (∀ m : Nat, m < n → P m) → P n) : ∀ n : Nat, P n := (fun n₀ => Nat.strongRecOn n₀ step)
-#print axioms q_s2_6_strong_1_0_0
+-- q_s2_6_list_1_0
+noncomputable example (A : Type) (P : List A → Prop) (step : Q.ConsStep P) (e : P []) (head : A) (tail : List A) (ih : P tail) : P [] → Q.ConsStep P → ∀ xs : List A, P xs := Q.lists P
+noncomputable example (A : Type) (P : List A → Prop) (step : Q.ConsStep P) (e : P []) (head : A) (tail : List A) (ih : P tail) : Q.ConsStep P → P tail → P (List.cons head tail) := Q.consAt P head tail
+noncomputable def q_s2_6_list_1_0_0 (A : Type) (P : List A → Prop) (step : Q.ConsStep P) (e : P []) (head : A) (tail : List A) (ih : P tail) : P (List.cons head tail) := Q.consAt P head tail step ih
+#print axioms q_s2_6_list_1_0_0
+noncomputable def q_s2_6_list_1_0_1 (A : Type) (P : List A → Prop) (step : Q.ConsStep P) (e : P []) (head : A) (tail : List A) (ih : P tail) : ∀ xs : List A, P xs := Q.lists P e step
+#print axioms q_s2_6_list_1_0_1
 
 -- q_s2_6_strong_2_0
 noncomputable example (P : Nat → Prop) (m n : Nat) (hist : ∀ j : Nat, j < n → P j) (h : m < n) : Nat := m
 noncomputable def q_s2_6_strong_2_0_0 (P : Nat → Prop) (m n : Nat) (hist : ∀ j : Nat, j < n → P j) (h : m < n) : P m := hist m h
 #print axioms q_s2_6_strong_2_0_0
 
--- q_s2_6_list_1_0
-noncomputable example (A : Type) (P : List A → Prop) (s : Q.ConsStep P) (e : P []) : P [] → Q.ConsStep P → ∀ xs : List A, P xs := Q.lists P
-noncomputable def q_s2_6_list_1_0_0 (A : Type) (P : List A → Prop) (s : Q.ConsStep P) (e : P []) : ∀ xs : List A, P xs := Q.lists P e s
-#print axioms q_s2_6_list_1_0_0
+-- q_s2_6_strong_1_0
+noncomputable def q_s2_6_strong_1_0_0 (P : Nat → Prop) (step : ∀ n : Nat, (∀ m : Nat, m < n → P m) → P n) : ∀ n : Nat, P n := (fun n₀ => Nat.strongRecOn n₀ step)
+#print axioms q_s2_6_strong_1_0_0
 
 -- q_s2_6_half_1_0
 noncomputable example (n : Nat) : 0 < n → 1 < 2 → n / 2 < n := Nat.div_lt_self

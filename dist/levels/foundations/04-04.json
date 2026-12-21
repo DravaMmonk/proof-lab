@@ -9,7 +9,7 @@
     "id": 5,
     "title": "等式与代换"
   },
-  "title": "等式的反向与传递",
+  "title": "相遇在同一端",
   "encyclopedia": {
     "title": "等式的对称性与传递性",
     "formula": "Eq.symm h : y = x",
@@ -18,135 +18,8 @@
   "tasks": [
     {
       "taskKind": "proof",
-      "taskId": "1",
-      "intro": "等式具有对称性。已知 x = y，就能交换等号两边的项，得到 y = x。",
-      "objective": "证明交换等式两端后的等式成立。",
-      "example": "x = y 和 y = x 可以互相推出。",
-      "context": "",
-      "inputs": [
-        {
-          "id": "s0",
-          "term": "x",
-          "type": "Nat",
-          "role": "given"
-        },
-        {
-          "id": "s1",
-          "term": "y",
-          "type": "Nat",
-          "role": "given"
-        },
-        {
-          "id": "s2",
-          "term": "h",
-          "type": "x = y",
-          "role": "given"
-        }
-      ],
-      "outputs": [
-        {
-          "id": "t0",
-          "type": "y = x"
-        }
-      ],
-      "additionalCases": [
-        {
-          "context": "",
-          "inputs": [
-            {
-              "id": "s0",
-              "term": "a",
-              "type": "Bool",
-              "role": "given"
-            },
-            {
-              "id": "s1",
-              "term": "b",
-              "type": "Bool",
-              "role": "given"
-            },
-            {
-              "id": "s2",
-              "term": "h",
-              "type": "a = b",
-              "role": "given"
-            }
-          ],
-          "outputs": [
-            {
-              "id": "t0",
-              "type": "b = a"
-            }
-          ]
-        }
-      ],
-      "components": {
-        "unlock": [],
-        "recommended": [
-          "refl",
-          "symm"
-        ]
-      },
-      "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "pos": {},
-        "uid": 0
-      },
-      "referenceAnswer": {
-        "nodes": [
-          {
-            "kind": "symm",
-            "id": "p0"
-          }
-        ],
-        "links": {
-          "p0.0": "s2",
-          "t0.0": "p0"
-        },
-        "uid": 1,
-        "pos": {}
-      },
-      "presentation": {
-        "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
-      },
-      "hints": [
-        "目标等式的两端与已知等式的两端顺序相反。",
-        "把已知的等式证明交给「对称性」，再接到目标。"
-      ],
-      "outro": "交换两个对象后依然成立的关系称为对称关系。相等具有对称性，整除关系一般没有。例如 2 整除 6，6 却不能整除 2。",
-      "introFigure": {
-        "items": [
-          {
-            "icon": "prop",
-            "label": "x",
-            "description": "左项"
-          },
-          {
-            "icon": "prop",
-            "label": "=",
-            "description": "相等"
-          },
-          {
-            "icon": "prop",
-            "label": "y",
-            "description": "右项"
-          }
-        ],
-        "links": [
-          "",
-          ""
-        ],
-        "caption": "x = y 和 y = x 可以互相推出。"
-      },
-      "introHeading": "关系有方向吗"
-    },
-    {
-      "taskKind": "proof",
       "taskId": "2",
-      "intro": "等式具有传递性。当两个等式首尾相接时，可以通过共同的中间项得到一个新等式。",
+      "intro": "两张记录都指向同一个 y。刚解锁的传递性要求一条的末端接上另一条的起点。怎样让它们接得上？",
       "objective": "连接两条等式，证明首尾两项相等。",
       "example": "两个等式通过共同的中间项衔接。",
       "context": "(x y z : Nat)",
@@ -236,7 +109,7 @@
         "两条等式的右端相同。要使用传递性，第一条的右端应当等于第二条的左端。",
         "用「对称性」反转第二条等式，再将第一条等式和反转后的等式依次交给「传递性」。"
       ],
-      "outro": "同时具有自反性、对称性和传递性的关系称为等价关系。例如，两个整数除以 3 的余数相同，就是一种等价关系。",
+      "outro": "用共同对象串起等式，有时得先调整方向。以后遇到一般关系时，要先确认能否反转。例如 2 整除 6，6 却不能整除 2。",
       "introFigure": {
         "items": [
           {

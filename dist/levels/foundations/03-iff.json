@@ -71,7 +71,7 @@
       "taskKind": "proof",
       "taskId": "warmup",
       "preparation": true,
-      "intro": "证明 P 和 Q 等价，需要分别证明 P → Q 和 Q → P。",
+      "intro": "如果名单上的同一项要求印了两次，审核会变严格吗？先看只满足一次能否填满两个位置。",
       "introHeading": "逻辑等价",
       "introFigure": {
         "items": [
@@ -177,9 +177,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "逻辑等价",
-      "intro": "",
+      "intro": "上一题只证明了一个方向。要说明两种要求完全等价，反过来又要做什么？",
       "example": "P ↔ Q ≡ (P → Q) ∧ (Q → P)",
-      "outro": "等价允许在两个方向传递证明。单向蕴含通常无法反转。",
+      "outro": "P ↔ Q 表示可以从任一边推出另一边。这里用一对证明分别记录两个方向。等价说的是能够相互推导，表达式仍可以写得不同。",
       "introFigure": {
         "items": [
           {

@@ -99,9 +99,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "截断减法",
-      "intro": "自然数中，三减五的结果约定为零。失去的差额解释了为什么加减不能总是互相撤销。",
+      "intro": "用 5 张券抵扣 2 元和抵扣 4 元，应付金额都会降到 0。a ≤ b 表示 a 不超过 b。只看扣完的余额，还能恢复原价吗？",
       "example": "a - b = b - b",
-      "outro": "",
+      "outro": "当 a ≤ b 时，a − b 与 b − b 都被截到零。两个差相等，原来的数却未必相等。",
       "introFigure": {
         "items": [
           {
@@ -201,7 +201,7 @@
       "taskKind": "proof",
       "taskId": "2",
       "introHeading": "截断减法",
-      "intro": "",
+      "intro": "现在先增加一笔，再原数扣回。和先扣后加相比，还会遇到余额不够吗？",
       "example": "b + a - a = a + b - b",
       "outro": "把自然数扩展到整数后，减法才能处处成为加法的逆运算。",
       "introFigure": {

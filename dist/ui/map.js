@@ -136,7 +136,7 @@ function locateLevel(d){
   current.focus({preventScroll:true})
 }
 function locked(i){
-  const previous=lessons[i].ancestors.find(j=>!data.done.includes(j))??i-1
+  const previous=lessons[i].ancestors.find(j=>!data.done.includes(j)&&!data.waived.includes(lessons[j].id))??i-1
   dialog('关卡尚未解锁','<p>进入「'+esc(lessons[i].name)+'」之前，先通过 '+number(previous)+'「'+esc(lessons[previous].name)+'」。</p>'+
     actionBar(textBtn('close','返回'),primary('continue','继续挑战')))
 }

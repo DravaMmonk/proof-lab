@@ -21,7 +21,7 @@
       "inputs": [
         {
           "id": "s0",
-          "term": "s",
+          "term": "step",
           "type": "Q.ConsStep P",
           "role": "given"
         },
@@ -37,11 +37,40 @@
           "type": "P [] → Q.ConsStep P → ∀ xs : List A, P xs",
           "role": "constant",
           "label": "列表归纳"
+        },
+        {
+          "id": "s3",
+          "term": "head",
+          "type": "A",
+          "role": "given"
+        },
+        {
+          "id": "s4",
+          "term": "tail",
+          "type": "List A",
+          "role": "given"
+        },
+        {
+          "id": "s5",
+          "term": "ih",
+          "type": "P tail",
+          "role": "given"
+        },
+        {
+          "id": "s6",
+          "term": "Q.consAt P head tail",
+          "type": "Q.ConsStep P → P tail → P (List.cons head tail)",
+          "role": "constant",
+          "label": "应用构造步骤"
         }
       ],
       "outputs": [
         {
           "id": "t0",
+          "type": "P (List.cons head tail)"
+        },
+        {
+          "id": "t1",
           "type": "∀ xs : List A, P xs"
         }
       ],
@@ -53,12 +82,6 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
-        "pos": {}
-      },
-      "referenceAnswer": {
         "nodes": [
           {
             "id": "p0",
@@ -70,19 +93,50 @@
           }
         ],
         "links": {
-          "p1.0": "s2",
-          "p1.1": "s1",
-          "p0.0": "p1",
-          "p0.1": "s0",
-          "t0.0": "p0"
+          "p0.0": "s6",
+          "p1.0": "s2"
         },
         "uid": 2,
         "pos": {}
       },
-      "objective": "证明所有有限列表都具有性质 P。",
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "t0.0": "p0",
+          "p0.0": "p1",
+          "p0.1": "s5",
+          "p1.0": "s6",
+          "p1.1": "s0",
+          "t1.0": "p2",
+          "p2.0": "p3",
+          "p2.1": "s0",
+          "p3.0": "s2",
+          "p3.1": "s1"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "分别证明添上表头后的实例，以及对所有列表成立的一般结论。",
       "hints": [
-        "空表没有可以剥去的表头。",
-        "先处理最短的列表，再处理新增表头。"
+        "一个目标有具体表头和表尾。另一个目标还得包括哪一种没法拆的列表？",
+        "把同一份构造步骤分别用于这次添表头和列表归纳。前者还需要 P(tail)，后者需要空表的证明。"
       ],
       "presentation": {
         "mode": "proof",
@@ -92,9 +146,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "结构归纳",
-      "intro": "列表由空表和添加表头两种构造得到。Q.ConsStep P 表示对任意表头与表尾，若尾部满足 P，整个列表也满足 P。",
+      "intro": "非空列表由表头 head 和较短的表尾 tail 构成。ConsStep(P) 保证表尾有性质 P 时，加上任意表头后仍有 P。只知道一个表尾的性质，能覆盖所有列表吗？",
       "example": "∀ xs : List A, P xs",
-      "outro": "结构归纳沿数据的构造方式展开。树的节点有多个子树时，归纳假设也会相应增加。",
+      "outro": "表尾给了一次局部推进的起点，空表才是所有列表共同的起点。结构归纳跟随构造方式，每个更小的递归部分都可以给一份归纳假设。",
       "introFigure": {
         "items": [
           {
@@ -109,7 +163,7 @@
     }
   ],
   "requires": [
-    "s2-6-strong"
+    "s2-3-min"
   ],
   "teaches": []
 }

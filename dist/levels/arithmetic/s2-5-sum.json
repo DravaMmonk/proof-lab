@@ -103,7 +103,7 @@
     }
   ],
   "requires": [
-    "s2-5-div"
+    "s2-5-inverse"
   ],
   "teaches": []
 }

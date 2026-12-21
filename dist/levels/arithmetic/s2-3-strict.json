@@ -127,7 +127,7 @@
     }
   ],
   "requires": [
-    "s2-3-move"
+    "s2-3-order"
   ],
   "teaches": [],
   "optional": true

@@ -90,8 +90,8 @@ for(const task of [pack,wrap,nonempty]){
     assert.equal(r.first.id,'t0')
   }
 }
-const [fare,price,flip,choice]=['8-2','8-3','8-4','8-5'].map(n=>atNumber(n).tasks[0])
-assert.deepEqual([fare,price,flip,choice].map(t=>t.id),['07-fare','07-price','07-select','07-bool'])
+const [fare,price,flip,choice]=['8-2','8-3'].flatMap(n=>atNumber(n).tasks)
+assert.deepEqual([fare,price,flip,choice].map(t=>t.config.formerLevel??t.id),['07-fare','07-price','07-select','07-bool'])
 assert.deepEqual(fare.cases.map(caseValues),[['普通配送（false）','2'],['加急配送（true）','7']])
 assert.deepEqual(assessTask(fare.config.referenceAnswer,fare).examples.map(([r])=>r.output),['2','7'])
 assert(assess(direct,fare.cases[0]).pass)
@@ -119,6 +119,18 @@ for(let pass=0;pass<2;pass++){
 // Old chapter progress keeps access without granting the new exercises.
 const legacy={done:[...lessons[next].ancestors.map(i=>lessons[i].id),'07-bool'],grants:[]}
 restoreLevelIds(legacy,lessons)
-assert(canEnter(legacy,lessons,lessons.indexOf(atNumber('8-4'))))
-assert(!canEnter(legacy,lessons,lessons.indexOf(atNumber('8-6'))))
+assert(canEnter(legacy,lessons,lessons.indexOf(atNumber('8-3'))))
+assert(!canEnter(legacy,lessons,lessons.indexOf(atNumber('8-4'))))
 assert(!legacy.taskDone.includes('07-fare')&&!legacy.taskDone.includes('07-price'))
+
+// At the visible type A → A both orders type-check. Only one computes g ∘ f.
+{
+  const t=atNumber('2-8').tasks[0]
+  const reversed=structuredClone(t.config.referenceAnswer)
+  for(const k in reversed.links){
+    if(reversed.links[k]==='s0')reversed.links[k]='s1'
+    else if(reversed.links[k]==='s1')reversed.links[k]='s0'
+  }
+  assert(assess(reversed,{...t.cases[0],behavior:null}).pass)
+  assert(!assess(reversed,t.cases[0]).pass)
+}

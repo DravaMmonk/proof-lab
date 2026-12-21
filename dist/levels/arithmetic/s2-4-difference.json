@@ -9,13 +9,93 @@
     "id": 4,
     "title": "整数"
   },
-  "title": "同一差额",
+  "title": "相反数与减法",
   "encyclopedia": {
     "title": "整数减法",
     "formula": "b = a - b + b",
-    "definition": "有了负数，a 减 b 可以统一表达为加上 b 的相反数。 整数减法没有截断，扣除再加回在所有整数上都成立。"
+    "definition": "有了负数，a 减 b 可以统一表达为加上 b 的相反数。 整数减法没有截断，扣除再加回在所有整数上都成立。 每个整数 a 都有加法逆元 −a。它们的和等于零。 零是自己的加法逆元。逆元的存在使整数加法构成群。"
   },
   "tasks": [
+    {
+      "context": "(a : Int)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Q.opposite a",
+          "type": "a + -a = 0",
+          "role": "constant",
+          "label": "相反数相抵"
+        },
+        {
+          "id": "s1",
+          "term": "Int.add_comm (-a) a",
+          "type": "-a + a = a + -a",
+          "role": "constant",
+          "label": "整数交换律"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "-a + a = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "证明 −a + a = 0。",
+      "hints": [
+        "两次变化能否交换？",
+        "连接相同的中间和。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "inverse",
+      "introHeading": "加法逆元",
+      "intro": "每个整数 a 都有加法逆元 −a。它们的和等于零。",
+      "example": "-a + a = 0",
+      "outro": "每个整数都有加法逆元。把“减去”解释成“加上相反数”，就能讨论自然数中被截断的那部分差额。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "加法逆元",
+            "description": "整数"
+          }
+        ],
+        "links": [],
+        "caption": "-a + a = 0"
+      },
+      "formerLevel": "s2-4-inverse"
+    },
     {
       "context": "(a b : Int)",
       "inputs": [
@@ -164,9 +244,9 @@
       "taskKind": "proof",
       "taskId": "2",
       "introHeading": "整数减法",
-      "intro": "",
+      "intro": "把 a − b 的结果记成 c。无论 a 与 b 谁大，加回 b 会怎样？",
       "example": "c + b = a",
-      "outro": "整数减法没有截断，扣除再加回在所有整数上都成立。",
+      "outro": "在整数中，从 a 扣除 b 再加回总能恢复 a。自然数中若 a 小于 b，截断就会破坏这一步。",
       "introFigure": {
         "items": [
           {
@@ -181,7 +261,7 @@
     }
   ],
   "requires": [
-    "s2-4-inverse"
+    "s2-4-sign"
   ],
   "teaches": []
 }

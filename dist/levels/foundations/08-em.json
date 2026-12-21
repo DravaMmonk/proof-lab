@@ -9,11 +9,11 @@
     "id": 6,
     "title": "经典逻辑"
   },
-  "title": "两种立场",
+  "title": "缺少的两种情况",
   "encyclopedia": {
     "title": "排中律",
     "formula": "P ∨ ¬P",
-    "definition": "在一个数学体系里，直接接受、用作推理起点的命题叫作公理。有些经典逻辑体系把排中律当作公理。它说，对任意命题 P，P 和 ¬P 至少有一个成立。 在 Lean 中，排中律是从其他公理证明的定理。使用这张卡片无需提供前提，它也不会告诉你究竟哪一边成立。"
+    "definition": "在一个数学体系里，直接接受、用作推理起点的命题叫作公理。有些经典逻辑体系把排中律当作公理。它说，对任意命题 P，P 和 ¬P 至少有一个成立。 在 Lean 中，排中律是从其他公理证明的定理。使用这张卡片无需提供前提，它也不会告诉你究竟哪一边成立。 如果 P 成立，你能推出 Q。如果 P 不成立，你也能推出 Q。怎样把这两条规则合起来，直接得到 Q？ 分类讨论把两条规则合成 P ∨ ¬P → Q。排中律恰好提供了这条规则需要的输入。"
   },
   "tasks": [
     {
@@ -64,7 +64,7 @@
         "uid": 1,
         "pos": {}
       },
-      "objective": "用排中律证明 P 或 ¬P 成立。",
+      "objective": "为任意 P 取得 P ∨ ¬P 的证明。",
       "hints": [
         "你不需要选出成立的那一边。",
         "排中律卡片只有输出端口。把它接到目标，就能确定这里讨论的是 P。"
@@ -76,9 +76,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "排中律",
-      "intro": "在一个数学体系里，直接接受、用作推理起点的命题叫作公理。有些经典逻辑体系把排中律当作公理。它说，对任意命题 P，P 和 ¬P 至少有一个成立。",
+      "intro": "要把刚才的条件去掉，需要保证 P 或 ¬P 至少一个成立。经典逻辑允许使用这条排中律。试着拿到这份析取证明，再看看它能告诉你多少。",
       "example": "P ∨ ¬P",
-      "outro": "在 Lean 中，排中律是从其他公理证明的定理。使用这张卡片无需提供前提，它也不会告诉你究竟哪一边成立。",
+      "outro": "排中律给出一个析取证明，却没有替你选出具体哪边成立。Lean 从包括选择公理在内的基础公理导出了这条定理。",
       "introFigure": {
         "items": [
           {
@@ -90,10 +90,131 @@
         "links": [],
         "caption": "P ∨ ¬P"
       }
+    },
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "P → Q",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "g",
+          "type": "(P → False) → Q",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "fn",
+              "type": "U → V",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "g",
+              "type": "(U → False) → V",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "V"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "either",
+          "em"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          }
+        ],
+        "uid": 1,
+        "pos": {},
+        "links": {
+          "t0.0": "p0"
+        }
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "either"
+          },
+          {
+            "id": "p2",
+            "kind": "em"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "用两条规则证明 Q。",
+      "hints": [
+        "分类讨论的两个分支分别处理 P 和 ¬P。",
+        "用函数应用把排中律的输出交给分类讨论产生的函数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "cases",
+      "introHeading": "用排中律分类讨论",
+      "intro": "只知道至少有一种情况成立。两种情况各有一条推出 Q 的规则。还需要判定 P 真还是假吗？",
+      "example": "(P → Q) → (¬P → Q) → Q",
+      "outro": "分类讨论把两条规则合成 P ∨ ¬P → Q。排中律恰好提供了这条规则需要的输入。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "用排中律分类讨论",
+            "description": "经典逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "(P → Q) → (¬P → Q) → Q"
+      },
+      "formerLevel": "08-cases"
     }
   ],
   "requires": [
-    "05-def"
+    "08-branch"
   ],
   "teaches": []
 }

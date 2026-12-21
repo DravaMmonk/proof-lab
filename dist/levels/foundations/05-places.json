@@ -105,7 +105,7 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "代换的作用位置",
-      "intro": "在 R x x 中，x 出现了两次。已知 x = y，可以只替换第一个位置，得到 R y x。",
+      "intro": "R(x,x) 表示同一个对象站在两个位置上。若 x = y，能否只改一个位置？选中「等量代换」查看可改写的位置。",
       "example": "x = y → R x x → R y x",
       "outro": "",
       "introFigure": {

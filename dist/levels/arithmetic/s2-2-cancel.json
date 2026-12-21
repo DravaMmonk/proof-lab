@@ -27,7 +27,7 @@
         },
         {
           "id": "s1",
-          "term": "q_s2_2_total_1_0_0 a b",
+          "term": "q_s2_2_comm_all_0_0 a b",
           "type": "a + b = b + a",
           "role": "constant",
           "label": "交换律"

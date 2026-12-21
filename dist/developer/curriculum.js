@@ -4,12 +4,12 @@ import {guidePages,guideKeys,projection,syncReview} from './design-guide.js'
 export const series=`数学基础|Foundations
 掌握形式化语言的基本规则，建立数学推理的基础。
 德摩根定律（De Morgan’s Laws）|经典逻辑基本原理的等价性
-类型与项|Types and Terms|类型、项与类型判断|类型宇宙 Type 与 Type 1|类型检查与类型推断|命题即类型，证明即项|类型名与变量|自然数、整数与字符串
+类型与项|Types and Terms|类型、项与类型判断|自然数、整数与字符串|类型名与变量|类型宇宙 Type 与 Type 1|类型检查与类型推断|命题即类型，证明即项
 函数与证明|Functions and Proofs|函数应用与条件推理|连续应用与分步传参|函数抽象、恒等函数与常值函数|嵌套抽象与外层假设的复用|函数作为参数|在假设下推理与函数复合
 命题逻辑|Propositional Logic|合取与析取的引入和消去|前向推理、后向推理与元变量|必做 · 析取消去与分类讨论|必做 · 真、假与爆炸定理 False.elim|必做 · 否定的定义 ¬P ≡ P → ⊥|必做 · 双向蕴含与逻辑等价|必做 · 构造性逆否推理 (P → Q) → (¬Q → ¬P)|挑战 · 德摩根定律 ¬(P ∨ Q) ↔ (¬P ∧ ¬Q)
 谓词与量词|Predicates and Quantifiers|谓词与依赖函数类型|全称引入、全称消去与局部作用域|存在引入与见证构造|必做 · 存在消去与局部见证的使用范围|必做 · 嵌套全称量词与同类量词交换|必做 · ¬(∃ x, P x) ↔ ∀ x, ¬P x|挑战 · 量词顺序与反例，区分 ∀ x, ∃ y 和 ∃ y, ∀ x
 等式与代换|Equality and Substitution|自反性与等式消去|等量代换与替换位置|证明对称性、传递性和函数保等（Congruence）|必做 · 区分定义等价（Definitional Equality）和命题等式（Propositional Equality）|比较按定义计算即可相同的表达式与需要提供等式证明的表达式
-经典逻辑|Classical Logic|排中律与双重否定消去|反证法与构造性否定证明|构造主义与经典逻辑的区别|公理依赖与证明审查|挑战 · 从 ¬(P ∧ Q) 推出 ¬P ∨ ¬Q，标明所用经典原理
+经典逻辑|Classical Logic|双重否定引入与构造性推理|排中律与双重否定消去|反证法与构造性否定证明|构造主义与经典逻辑的区别|公理依赖与证明审查|挑战 · 从 ¬(P ∧ Q) 推出 ¬P ∨ ¬Q，标明所用经典原理
 集合与关系|Sets and Relations|集合、成员关系与集合运算|展开交集定义证明包含关系|映射、单射、满射与双射|二元关系、等价关系与等价类|商类型基础与代表元选择无关性|为有理数、剩余类和序关系准备工具
 归纳类型与数学归纳法|Inductive Types and Mathematical Induction|类型构造器与数据构造器|消去规则与模式匹配|递归原理|归纳原理
 

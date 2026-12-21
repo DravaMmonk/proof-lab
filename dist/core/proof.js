@@ -113,7 +113,19 @@ function substitute(t,x,value){
   if(t.link)return substitute(t.link,x,value)
   if(t.op==='meta')return t
   if(t.text)return t.text===x?(typeof value==='string'?{op:'atom',text:value}:value):t
-  if(t.body)return {...t,dom:substitute(t.dom,x,value),body:t.name===x?t.body:substitute(t.body,x,value)}
+  if(t.body){
+    const dom=substitute(t.dom,x,value)
+    if(t.name===x)return {...t,dom}
+    // Specializing ∀ y, ∀ x, R x y at x must leave the supplied x free.
+    let {name,body}=t
+    const arg=typeof value==='string'?{op:'atom',text:value}:value
+    if(occurs(arg,name)&&occurs(body,x)){
+      let i=1
+      while(occurs(body,name)||occurs(arg,name)||name===x)name=t.name+sub(++i)
+      body=substitute(body,t.name,name)
+    }
+    return {...t,name,dom,body:substitute(body,x,value)}
+  }
   return {...t,left:substitute(t.left,x,value),right:substitute(t.right,x,value)}
 }
 

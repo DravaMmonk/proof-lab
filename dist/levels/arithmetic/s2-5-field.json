@@ -107,9 +107,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "域的公理",
-      "intro": "域把两种运算和相互配合的规律放在一起。Q.AddLaws 与 Q.MulLaws 包含交换、结合与单位元律，前者还含加法逆元。Q.Distrib 表示乘法对加法的分配律。",
+      "intro": "已经有加法和乘法各自的规律。要让这两种运算组成一个环，还缺哪一条把它们联系起来的规律？AddLaws 和 MulLaws 分别收集两组运算规律，Distrib 表示分配律。",
       "example": "Q.RingLaws",
-      "outro": "",
+      "outro": "乘法对加法的分配律让两组规则可以一起工作。我们在已有有理数运算上核对了交换环的条件。",
       "introFigure": {
         "items": [
           {
@@ -212,7 +212,7 @@
       "taskKind": "proof",
       "taskId": "2",
       "introHeading": "域的公理",
-      "intro": "",
+      "intro": "整数也满足刚才那些规律。要使每个非零数都能作除数，还需要哪些证据？Inverses 表示非零元素有乘法逆元。",
       "example": "Q.FieldLaws",
       "outro": "这里用已有的规范分数运算构造域公理的证明。乘法逆元只要求对非零元素存在，零与一必须不同。",
       "introFigure": {

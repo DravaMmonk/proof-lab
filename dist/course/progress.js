@@ -15,18 +15,18 @@ export function restoreLevelIds(state,lessons){
       state.taskAt[level.id]=task.taskId
     }
     if(state.grants.includes(previous)&&!state.grants.includes(level.id))state.grants.push(level.id)
-    if(done.has(level.id)&&!state.taskDone.includes(previous))
+    if(done.has(level.id)&&!state.taskDone.includes(previous)&&state.taskAt[level.id]==null)
       state.taskAt[level.id]=task.taskId
   }
-  // Keep later chapters accessible without awarding the new exercises.
+  // Old routes can have evidence of a later milestone but no entry for its new prerequisite.
+  const known=new Set([...done,...state.taskDone])
   const waived=new Set()
-  if(done.has('07-bool')||done.has('07-select')){
-    waived.add('07-fare')
-    waived.add('07-price')
-  }
-  if(done.has('08-dne'))for(const id of ['08-cases','08-intro','08-conflict','08-branch'])waived.add(id)
-  if(done.has('08-refute')&&(done.has('09-member')||done.has('08-equivalence')||done.has('08-morgan')))waived.add('08-deny')
-  state.waived=[...waived].filter(id=>!done.has(id))
+  for(const [later,earlier] of [
+    ['07-bool','07-fare'],['07-select','07-fare'],['08-dne','08-conflict'],['08-dne','08-branch'],
+    ['08-refute','08-em'],['01-02','01-letters'],['05-subst','05-refl'],
+    ['s2-6-strong','s2-6-list'],['s2-3-order','s2-3-move']
+  ])if(known.has(later)&&!done.has(earlier))waived.add(earlier)
+  state.waived=[...waived]
   state.done=lessons.flatMap((l,i)=>done.has(l.id)?[i]:[])
 }
 export const solved=(state,level,task)=>state.taskDone.includes(taskKey(level,task))
@@ -59,15 +59,14 @@ export function resumeTasks(state,lessons){
   })
   state.retained=[...retained]
   // Earlier completions still satisfy prerequisites without credit for the new tasks.
-  for(const id of ['01-03','01-04','02-05']){
-    if(!retained.has(id)||!state.taskDone.includes(id)||id==='01-04'&&!state.taskDone.includes('02-04'))continue
+  const previousPasses=[
+    ['01-03'],['01-04','02-04'],['02-05'],['07-option'],
+    ['08-em','08-refute'],['07-fare','07-bool']
+  ]
+  for(const [level,...rest] of previousPasses){
+    if(!retained.has(level)||![level,...rest].every(key=>state.taskDone.includes(key)))continue
     state.waived??=[]
-    if(!state.waived.includes(id))state.waived.push(id)
-  }
-  // The original Option exercise unlocked the rest of chapter 8 by itself.
-  if(retained.has('07-option')&&state.taskDone.includes('07-option')&&!state.waived?.includes('07-option')){
-    state.waived??=[]
-    state.waived.push('07-option')
+    if(!state.waived.includes(level))state.waived.push(level)
   }
 }
 export function recordTask(state,level,index,task,board,personalName){

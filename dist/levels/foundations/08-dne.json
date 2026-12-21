@@ -154,7 +154,7 @@
     }
   ],
   "requires": [
-    "08-cases"
+    "08-em"
   ],
   "teaches": [],
   "optional": true,

@@ -19,7 +19,7 @@
     {
       "taskKind": "construction",
       "taskId": "1",
-      "intro": "String 是字符串的类型。把 String 放到冒号左边，可以继续问它属于什么类型。String 属于 Type，Type 又属于 Type 1。",
+      "intro": "刚才 A 既能写在 a 的右边，也能写在 Type 的左边。换成自然数，沿着 0、Nat、Type 往上追问，每一步要接到哪一层？",
       "objective": "为每一项找到紧接着的上一层。",
       "example": "Type 后面的 1 表示层级。",
       "context": "",
@@ -124,7 +124,7 @@
         "从具体的值开始，依次考虑它的类型和这个类型所在的宇宙。",
         "把值接到对应的类型，把该类型接到 Type，再把 Type 接到 Type 1。"
       ],
-      "outro": "Type 是 Type 0 的简写。对任意自然数 u，Type u 都属于 Type (u + 1)。百科「类型宇宙」介绍了这样分层的原因。",
+      "outro": "0 : Nat，Nat : Type，Type : Type 1。每次把右边移到左边，就在问一个新问题。Type 是 Type 0 的简写。把类型分层，可以避免让同一层包含自身。",
       "introFigure": {
         "items": [
           {
@@ -153,7 +153,7 @@
     }
   ],
   "requires": [
-    "01-01"
+    "01-letters"
   ],
   "teaches": []
 }

@@ -180,7 +180,7 @@
       "introHeading": "前驱与后继",
       "intro": "",
       "example": "Nat.pred m = n",
-      "outro": "前驱是后继的左逆。交换复合的顺序，在零处就会出错。",
+      "outro": "只知道 m 是后继时，前驱能还原起点。写成 m = n + 1 也是同一件事。先退后进却可能丢失信息，试想 m = 0。",
       "introFigure": {
         "items": [
           {

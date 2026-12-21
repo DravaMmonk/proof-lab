@@ -9,11 +9,11 @@
     "id": 7,
     "title": "集合与关系"
   },
-  "title": "不会混淆的输入",
+  "title": "能恢复输入吗",
   "encyclopedia": {
-    "title": "单射",
-    "formula": "Injective f ≔ ∀ x y, f x = f y → x = y",
-    "definition": "单射只允许相同输入得到相同输出。检验这条性质时，讨论从两个看似相同的输出开始。 恒等函数的单射性由定义计算得到。一般函数即使每个输入都有唯一输出，也可能不是单射。"
+    "title": "单射、满射与双射",
+    "formula": "f(x) = f(y) → x = y　·　∀ y, ∃ x, f(x) = y",
+    "definition": "单射保证每个目标至多有一个原像，满射保证每个目标至少有一个原像。两者同时成立，得到双射。常值函数的每个输入都有输出，却可能让两个输入得到相同结果。"
   },
   "tasks": [
     {
@@ -93,9 +93,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "单射",
-      "intro": "单射只允许相同输入得到相同输出。检验这条性质时，讨论从两个看似相同的输出开始。",
+      "intro": "一台机器把输入原样交还。两张输出单相同，能否肯定输入也相同？把这条要求写出来，就是在检验单射。",
       "example": "Injective f ≔ ∀ x y, f x = f y → x = y",
-      "outro": "恒等函数的单射性由定义计算得到。一般函数即使每个输入都有唯一输出，也可能不是单射。",
+      "outro": "单射要求同一个输出至多有一个原像。函数本身只保证每个输入对应一个输出，两个方向容易混淆。",
       "introFigure": {
         "items": [
           {
@@ -107,6 +107,95 @@
         "links": [],
         "caption": "Injective f ≔ ∀ x y, f x = f y → x = y"
       }
+    },
+    {
+      "context": "(A : Type)",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ y : A, ∃ x : A, id x = y"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(D : Type)",
+          "inputs": [],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "∀ v : D, ∃ u : D, id u = v"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "witness",
+          "refl"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "uid": 0,
+        "pos": {},
+        "links": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "witness"
+          },
+          {
+            "id": "p2",
+            "kind": "refl"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p2.0": "l0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明恒等函数是满射。",
+      "hints": [
+        "计算恒等函数后，还需要怎样的输入？",
+        "把任取的输出作为见证，使用自反性。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskKind": "proof",
+      "taskId": "onto",
+      "introHeading": "满射与双射",
+      "intro": "刚才知道原像至多一个。这次给出任意目标 y，试着找出至少一个输入，让这台机器交出 y。",
+      "example": "∀ y, ∃ x, f x = y",
+      "outro": "每个目标都有原像叫作满射。同时是单射和满射，就叫作双射。用量词看，前者保证可以找到，单射保证找到的原像唯一。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "满射与双射",
+            "description": "集合与关系"
+          }
+        ],
+        "links": [],
+        "caption": "∀ y, ∃ x, f x = y"
+      },
+      "formerLevel": "09-map"
     }
   ],
   "requires": [

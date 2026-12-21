@@ -172,7 +172,7 @@
     }
   ],
   "requires": [
-    "08-deny"
+    "08-refute"
   ],
   "teaches": [],
   "optional": true

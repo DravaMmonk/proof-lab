@@ -109,7 +109,7 @@
     }
   ],
   "requires": [
-    "s2-6-list"
+    "s2-6-strong"
   ],
   "teaches": []
 }

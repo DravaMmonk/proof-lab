@@ -181,9 +181,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "交集与并集",
-      "intro": "",
+      "intro": "若要改成“至少在一个集合中”，刚才取出的证据还够吗？",
       "example": "(S ∩ T) x ≡ S x ∧ T x",
-      "outro": "把包含关系写成全称条件句，集合推理就能复用命题逻辑里的定理。",
+      "outro": "交集要求两份证据，并集只要求其中一份。取左和取右都能完成这次包含证明。",
       "introFigure": {
         "items": [
           {

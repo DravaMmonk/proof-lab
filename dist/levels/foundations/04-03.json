@@ -129,36 +129,36 @@
       ]
     },
     {
-      "context": "(A : Type) (P : A → Prop) (R : Prop)",
+      "context": "(A : Type) (R : A → A → Prop)",
       "inputs": [
         {
           "id": "s0",
           "term": "h",
-          "type": "∀ x : A, ∀ y : A, P x",
+          "type": "∀ x : A, ∀ y : A, R x y",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "∀ y : A, ∀ x : A, P x"
+          "type": "∀ y : A, ∀ x : A, R x y"
         }
       ],
       "additionalCases": [
         {
-          "context": "(D : Type) (U : D → Prop) (W : Prop)",
+          "context": "(D : Type) (T : D → D → Prop)",
           "inputs": [
             {
               "id": "s0",
               "term": "h",
-              "type": "∀ u : D, ∀ v : D, U u",
+              "type": "∀ u : D, ∀ v : D, T u v",
               "role": "given"
             }
           ],
           "outputs": [
             {
               "id": "t0",
-              "type": "∀ v : D, ∀ u : D, U u"
+              "type": "∀ v : D, ∀ u : D, T u v"
             }
           ]
         }
@@ -227,9 +227,9 @@
       "taskKind": "proof",
       "taskId": "2",
       "introHeading": "嵌套全称量词",
-      "intro": "两个全称量词可以交换顺序。交换时，每个变量仍然指向原来的对象。",
-      "example": "∀ x, ∀ y, P x",
-      "outro": "同类全称量词可以交换次序。存在与全称混合时，见证是否依赖先前的选择至关重要。",
+      "intro": "把 R(x,y) 想成“从 x 能到达 y”。先问终点、后问起点，会不会连行进方向也一起掉头？",
+      "example": "终点先给，路线仍从 x 指向 y。",
+      "outro": "两个全称量词可以交换顺序。先给 y 并没有把 R(x,y) 变成 R(y,x)。调用原规则时，还得按它原来的位置交出起点和终点。",
       "introFigure": {
         "items": [
           {
@@ -239,7 +239,7 @@
           }
         ],
         "links": [],
-        "caption": "∀ x, ∀ y, P x"
+        "caption": "终点先给，路线仍从 x 指向 y。"
       },
       "formerLevel": "04-order"
     }

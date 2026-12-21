@@ -72,9 +72,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "整数的构造",
-      "intro": "Int.ofNat n 表示非负整数。Int.negSucc n 表示负的 n + 1，即 −(n+1)。零只有一种表示。",
+      "intro": "0 可以写成自己的相反数。若分别为正负两侧编号，怎样避免出现两个零？非负一侧从 0 开始，负的一侧从 −(0+1) 开始。",
       "example": "-Int.ofNat (Nat.succ n) = Int.negSucc n",
-      "outro": "",
+      "outro": "把负数构造器的编号偏移一格，就能让最靠近零的负整数是 −1。两种构造方式没有重叠。",
       "introFigure": {
         "items": [
           {
@@ -184,9 +184,9 @@
       "taskKind": "proof",
       "taskId": "2",
       "introHeading": "整数的构造",
-      "intro": "",
+      "intro": "两个数的相反数相等。给它们各取一次相反数，会回到哪里？",
       "example": "a = b",
-      "outro": "负整数从 −1 开始计数。用后继偏移一格就避免了负零。",
+      "outro": "取两次相反数会还原原数。和后继的左逆一样，这给了我们从输出相等推回输入相等的方法。",
       "introFigure": {
         "items": [
           {

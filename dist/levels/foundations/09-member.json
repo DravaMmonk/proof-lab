@@ -121,9 +121,9 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "集合与谓词",
-      "intro": "集合可以用成员资格来描述。S 给每个对象指定一个命题，S x 的证据表示 x 属于 S。",
+      "intro": "把集合看成一条判断成员资格的条件。写 a ∈ S，就是说 S(a) 成立。已知 S 的每个成员都属于 T，怎样给 a 办一份 T 的成员证明？",
       "example": "x ∈ S ≡ S x",
-      "outro": "每个成员都符合另一个条件，就是集合的包含关系。",
+      "outro": "集合 S 给每个 a 指定一个命题 S(a)。包含关系则给出一条规则，把同一个 a 的一份成员证明变成另一份。",
       "introFigure": {
         "items": [
           {
@@ -138,7 +138,7 @@
     }
   ],
   "requires": [
-    "08-deny"
+    "08-refute"
   ],
   "teaches": []
 }

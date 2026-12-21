@@ -15,7 +15,7 @@ const expanded=[...lessons,other]
 for(const [choice] of actions){
   const state=player(),batch=targets(expanded,current,choice)
   if(choice==='finishLevel')assert.deepEqual(batch,[current])
-  else assert.equal(batch.length,choice.endsWith('Chapter')?10:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
+  else assert.equal(batch.length,choice.endsWith('Chapter')?9:choice==='unlockAll'?expanded.length:lessons.filter(l=>l.config.series.id===1).length)
   applyProgress(state,expanded,current,choice)
   applyProgress(state,expanded,current,choice)
   assert.equal(state.open,choice==='unlockAll')
@@ -180,7 +180,7 @@ resetProgress(pathState,lessons)
 assert.deepEqual(pathState.proofs,{})
 const mainPlayer={...player(),developer:false,taskDone:[]}
 const challenges=lessons.filter(l=>l.optional)
-assert.deepEqual(challenges.map(l=>l.id),['02-06','03-03','03-06','03-morgan','03-mirror','04-06','04-dependent','04-carry','05-chain','05-counter','05-places','08-dne','08-equivalence','08-morgan','06-embed','09-chain','07-invariant','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
+assert.deepEqual(challenges.filter(l=>l.config.series.id<=2).map(l=>l.id),['02-06','02-two-modes','03-03','03-06','03-morgan','03-mirror','04-06','04-carry','05-chain','05-counter','05-places','08-dne','08-deny','08-equivalence','08-morgan','06-embed','09-distinguish','07-invariant','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
 const swap=lessons.indexOf(atNumber('3-6'))
 const route=atNumber('3-7').tasks[2]
 const alternate=puzzle(['andSwap','left','inl'],{'p0.0':'s0','p1.0':'p0','p2.0':'p1','t0.0':'p2'})
@@ -291,7 +291,7 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
   resumeTasks(old,lessons)
   assert(canEnter(old,lessons,lessons.indexOf(atNumber('8-1'))))
   for(const n of ['3-1','7-2'])assert(old.taskDone.includes(taskKey(atNumber(n),atNumber(n).tasks[0])))
-  assert.deepEqual(['6-1','7-1','8-1'].map(n=>atNumber(n).id),['08-em','09-member','07-option'])
+  assert.deepEqual(['6-1','7-1','8-1'].map(n=>atNumber(n).id),['08-conflict','09-member','07-option'])
   assert.deepEqual(atNumber('2·1-1').config.requires,['07-induct'])
   assert.equal(atNumber('7-3').id,'06-inj')
   assert.equal(atNumber('7-4').id,'06-embed')
@@ -329,7 +329,7 @@ for(const [i,level] of lessons.entries())for(const [j,t] of level.tasks.entries(
 
 {
   const chapter=lessons.filter(l=>l.number.startsWith('6-'))
-  assert.deepEqual(chapter.map(l=>l.id),['08-em','08-conflict','08-intro','08-branch','08-cases','08-dne','08-refute','08-deny','08-equivalence','08-morgan'])
+  assert.deepEqual(chapter.map(l=>l.id),['08-conflict','08-branch','08-em','08-dne','08-refute','08-deny','08-equivalence','08-morgan'])
   const first=lessons.indexOf(atNumber('7-1'))
   const state={...player(),developer:false,done:[...lessons.slice(0,lessons.indexOf(chapter[0])).map(l=>l.id),'08-em','08-dne','08-refute','09-member']}
   state.taskDone=lessons.filter(l=>state.done.includes(l.id)).flatMap(l=>l.tasks.map(t=>taskKey(l,t)))
@@ -342,17 +342,17 @@ for(const [i,level] of lessons.entries())for(const [j,t] of level.tasks.entries(
 }
 
 {
-  const challenge=lessons.indexOf(atNumber('6-6'))
-  const refute=atNumber('6-7')
-  assert.equal(nextMain({done:atNumber('6-6').ancestors},lessons,challenge-1),challenge+1)
+  const challenge=lessons.indexOf(atNumber('6-4'))
+  const refute=atNumber('6-5')
+  assert.equal(nextMain({done:atNumber('6-4').ancestors},lessons,challenge-1),challenge+1)
   assert(!playableTask(refute,[]).tools.includes('dne'))
   assert(playableTask(refute,[challenge]).tools.includes('dne'))
-  for(const n of ['6-8','6-9'])assert(!playableTask(atNumber(n),[challenge]).tools.includes('dne'))
+  for(const n of ['6-6','6-7'])assert(!playableTask(atNumber(n),[challenge]).tools.includes('dne'))
 }
 
 // A returning player keeps access across reloads without solving the new tasks.
 {
-  const next=lessons.indexOf(atNumber('2-9'))
+  const next=lessons.indexOf(atNumber('2-8'))
   const earlier=lessons.slice(0,next).filter(l=>!l.optional)
   const state={done:earlier.map(l=>l.id),grants:[],taskDone:earlier.flatMap(l=>
     l.tasks.filter(t=>!['choice','routes','consume'].includes(t.taskId)).map(t=>taskKey(l,t)))}
@@ -360,7 +360,7 @@ for(const [i,level] of lessons.entries())for(const [j,t] of level.tasks.entries(
     restoreLevelIds(state,lessons)
     resumeTasks(state,lessons)
     assert(canEnter(state,lessons,next))
-    for(const n of ['1-3','2-1','2-8']){
+    for(const n of ['1-4','2-1','2-7']){
       const l=atNumber(n)
       assert.equal(taskStatus(state,l,l.tasks.length-1,true),'ready')
     }

@@ -87,10 +87,10 @@ const wrong={nodes:[{id:'p0',kind:'app'}],links:{'p0.0':'s0','p0.1':'s0'}}
 const example=lessons.find(l=>l.number==='2-1').tasks[0].cases[0]
 const {expected}=portState(wrong,example)
 assert.equal(socketLabels(expected)['p0.1'],'A')
-const chain=partial('2-9',['app','app'],{'p1.1':'p0'})
+const chain=partial('2-8',['app','app'],{'p1.1':'p0'})
 assert.deepEqual([chain.p0,chain['p1.1'],chain.p1],['□2','□1','□2'])
 assert.equal(partial('3-1',['pair'],{'p0.0':'s0'}).p0,'Q ∧ ◇2')
-const trans=partial('5-5',['trans'],{'p0.0':'s0'},1)
+const trans=partial('5-5',['trans'],{'p0.0':'s0'})
 assert.deepEqual([trans['p0.1'],trans.p0],['y = ○3','x = ○3'])
 
 const apps={nodes:[{id:'p0',kind:'app'},{id:'p1',kind:'app'}],links:{}}
@@ -126,9 +126,9 @@ for(const links of [{},{'t0.0':'p0'},{'p0.0':'s0'},{'p0.0':'s0','t0.0':'p0'}]){
 }
 assert.equal(partial('4-5',['unpack'],{'t0.0':'p0'})['p0.1'],'∀○1 → ◎3 ○1 → R')
 
-function referenceLabels(id){
-  const lesson=lessons.find(l=>l.id===id),task=lesson.cases[0]
-  const r=assess(lesson.tasks[0].config.referenceAnswer,task)
+function referenceLabels(id,index=0){
+  const lesson=lessons.find(l=>l.id===id).tasks[index],task=lesson.cases[0]
+  const r=assess(lesson.config.referenceAnswer,task)
   const view=notation(task,r)
   return socketLabels(r,view.full,view.visible)
 }
@@ -139,7 +139,7 @@ assert.equal(carried['p3.1'],'Q y')
 const induct=referenceLabels('07-induct')
 assert.equal(induct.p0,'∀ x : Nat, P x')
 assert.equal(induct['p0.1'],'∀ y : Nat, P y → P (Nat.succ y)')
-const strong=referenceLabels('s2-6-strong')
+const strong=referenceLabels('s2-6-strong',1)
 assert.equal(strong['p0.0'],'∀ z : Nat, (∀ x₂ : Nat, x₂ < z → P x₂) → P z')
 const congrTask=lessons.find(l=>l.id==='05-chain').cases[0]
 function congrLabels(links){
@@ -161,8 +161,8 @@ assert.deepEqual(congrLabels({'t0.0':'p0'}),['f : A → B','f a = f c'])
 const order=lessons.find(l=>l.id==='04-03').tasks[1]
 const proof=assess(order.config.referenceAnswer,order.cases[0])
 const notationForOrder=notation(order.cases[0],proof)
-assert.equal(compact(notationForOrder.full(proof.values.s0.type)),'∀x → ∀y → P x')
-assert.equal(compact(notationForOrder.full(proof.values.p0.type)),'∀y → ∀x → P x')
+assert.equal(compact(notationForOrder.full(proof.values.s0.type)),'∀x → ∀y → R x y')
+assert.equal(compact(notationForOrder.full(proof.values.p0.type)),'∀y → ∀x → R x y')
 assert.equal(notationForOrder.full(proof.locals.l0.name),'y')
 assert.equal(notationForOrder.full(proof.locals.l1.name),'x')
 assert.equal(notationForOrder.full('∀ y : A, P x'),'∀ x : A, P y')
@@ -170,7 +170,7 @@ assert.equal(notationForOrder.full('P x₂'),'P x')
 assert.match(proof.code,/fun \(x : A\) => fun \(x₂ : A\) => h x₂ x$/)
 const detail=(v,type,port)=>portDetail(v,type,port,notationForOrder.full,slotIndex()).text
 assert.equal(detail(proof.values.l1,'A'),'x : A')
-assert.equal(detail(proof.values.s0,proof.values.s0.type),'h : ∀ x : A, ∀ y : A, P x')
+assert.equal(detail(proof.values.s0,proof.values.s0.type),'h : ∀ x : A, ∀ y : A, R x y')
 assert.equal(detail(null,'Nat'),'○ : Nat')
 assert.equal(portDetail(null,'Nat',{name:'?x₁'},w=>w,slotIndex(),'○1 : Nat').text,'○1 : Nat')
 assert.equal(detail(null,'A',{name:'x₂',connected:false}),'x : A')
@@ -234,7 +234,7 @@ for(const [source,label] of [['l0','y : A'],['l1','x : A']]){
   assert.equal(inputLabel(r,'p2.1','B',view.full),'B')
 }
 assert.equal(notation(example).givenLabel(1,'A'),'A')
-for(const [id,label] of [['05-congr','f : A → B'],['05-chain','f : A → B'],['06-embed','g : B → A'],['09-chain','k : B → C']]){
+for(const [id,label] of [['05-congr','f : A → B'],['05-chain','f : A → B'],['06-embed','g : B → A'],['09-final','k : B → C']]){
   const task=lessons.find(l=>l.id===id).cases[0]
   assert.equal(notation(task).givenLabel(0,task.given[0].type),label)
 }
@@ -292,7 +292,7 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
       }
     }
     if(level.number==='3-3'&&lesson===level.tasks[0]&&task===lesson.cases[0]&&board===lesson.start){
-      assert.deepEqual([labels.s0,labels.s1,labels['p0.0'],labels['p0.1'],labels.p0],['Q','P','P','Q','P ∧ Q'])
+      assert.deepEqual([labels.s0,labels.s1,labels['p0.0'],labels['p0.1'],labels.p0],['R','Q','P','Q ∧ R','P ∧ Q ∧ R'])
       assert.equal(names['p0.0'],'?h₁')
     }
     count++
@@ -300,7 +300,7 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
 }
 console.log(count,'type lookup checks')
 
-const branches=referenceLabels('07-bool')
+const branches=referenceLabels('07-select',1)
 assert.equal(branches['p0.0'],'a : A')
 assert.equal(branches['p0.1'],'b : A')
 const recursive=referenceLabels('07-rec')
@@ -328,7 +328,7 @@ for(const [id,step,i,expected] of [
   ['07-option',0,1,'Option.some : A → Option A'],
   ['s2-2-addEq',0,2,'a + c : A'],['s2-2-mulEq',0,2,'a * c : A'],
   ['s2-2-frame',0,2,'(a + b) * (c + d) : Nat'],
-  ['s2-5-dense',0,0,'a < b'],['s2-5-dense',2,1,'mid a b : Rat'],
+  ['s2-5-dense',0,0,'a < b'],['s2-5-dense',1,1,'mid a b : Rat'],
   ['s2-6-fix',0,1,'Q.bitsBody : Q.Shrinks → Q.Body'],
   ['s2-6-fix',1,0,'bits : Nat → Nat'],['s2-6-sqrt',1,0,'q.den : Nat']
 ]){

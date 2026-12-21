@@ -19,9 +19,9 @@
     {
       "taskKind": "construction",
       "taskId": "1",
-      "intro": "“8 是偶数”是一个命题，记作 R。写下 R : Prop，表示 R 是命题。如果 e 是这句话的证明，就写 e : R。程序也能回答 true，它的类型是 Bool。",
+      "intro": "“8 是偶数”是一个命题，记作 P。写 P : Prop 表明它是命题。若有理由 h 说明它成立，就写 h : P。一台程序也能返回 true，这个值属于 Bool。",
       "objective": "分别为命题、证明和布尔值匹配类型。",
-      "example": "R 是要说明的事，e 是说明它的理由。",
+      "example": "P 是要说明的事，h 是说明它的理由。",
       "context": "",
       "inputs": [
         {
@@ -121,8 +121,8 @@
         "layout": "auto"
       },
       "hints": [
-        "先找出程序返回的真假值。",
-        "P 是命题，h 是它的证明。试着把它们换到 R 和 e 的位置上。"
+        "先找出可以直接交给 Bool 的值。",
+        "一句话可以成为证明的目标。把说明这句话的理由接到 P，把 P 本身接到 Prop。"
       ],
       "outro": "P : Prop 只说明 P 是个命题。要让人相信 P，还得交出一份证明。你接出的 h : P 正好说明了 h 证明的是哪句话。",
       "introFigure": {
@@ -130,7 +130,7 @@
           {
             "icon": "prop",
             "label": "8 是偶数",
-            "description": "命题 R"
+            "description": "命题 P"
           },
           {
             "icon": "proof",
@@ -147,7 +147,7 @@
           "·",
           "·"
         ],
-        "caption": "R 是要说明的事，e 是说明它的理由。"
+        "caption": "P 是要说明的事，h 是说明它的理由。"
       },
       "introHeading": "一句话和它的理由"
     },

@@ -205,7 +205,7 @@ assert.deepEqual(check({nodes:[{id:'p0',kind:'succ'},{id:'p1',kind:'succ'}],
   }
 }
 // A mismatch propagated through a lambda belongs only to the function input.
-const composition=lessons.find(l=>l.id==='02-03').tasks[0].cases[0]
+const composition=lessons.find(l=>l.id==='02-03').tasks[0].cases[1]
 const chain={nodes:[{id:'p0',kind:'app'},{id:'p1',kind:'bind'}],
   links:{'t0.0':'p1','p1.0':'p0','p0.0':'s0'}}
 assert.deepEqual(check(chain,composition),['p0.0'])
@@ -353,13 +353,13 @@ for(const level of lessons)for(const task of level.tasks){
     const {expected}=portState(puzzle(kinds,links),targetCase(level))
     return visibleLocals(expected,links).map(([id])=>id)
   }
-  assert.deepEqual(visible('6-9',['bind','bind'],{'t0.0':'p0','p0.0':'p1'}),['l0'])
-  assert.deepEqual(visible('6-6',['bind'],{}),[])
-  assert.deepEqual(visible('6-6',['app','bind'],{'p0.1':'p1'}),[])
-  assert.deepEqual(visible('6-6',['bind'],{'p0.0':'s0'}),['l0'])
-  assert.deepEqual(visible('6-6',['bind','bind'],{'p0.0':'p1'}),['l0'])
-  assert.deepEqual(visible('6-6',['app','bind'],{'p0.1':'l1'}),['l1'])
-  const task=targetCase('6-6')
+  assert.deepEqual(visible('6-7',['bind','bind'],{'t0.0':'p0','p0.0':'p1'}),['l0'])
+  assert.deepEqual(visible('6-4',['bind'],{}),[])
+  assert.deepEqual(visible('6-4',['app','bind'],{'p0.1':'p1'}),[])
+  assert.deepEqual(visible('6-4',['bind'],{'p0.0':'s0'}),['l0'])
+  assert.deepEqual(visible('6-4',['bind','bind'],{'p0.0':'p1'}),['l0'])
+  assert.deepEqual(visible('6-4',['app','bind'],{'p0.1':'l1'}),['l1'])
+  const task=targetCase('6-4')
   const board=puzzle(['app','either','bind','bind'],{'t0.0':'p0','p0.0':'p1','p1.0':'p2','p1.1':'p3'})
   assert.deepEqual(visibleLocals(portState(board,task).expected,board.links).map(([id])=>id),['l2','l3'])
 }

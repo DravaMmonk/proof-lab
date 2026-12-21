@@ -174,10 +174,33 @@
           {
             "id": "p0",
             "kind": "induction"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
           }
         ],
-        "links": {},
-        "uid": 1,
+        "links": {
+          "t0.0": "p0",
+          "p0.1": "p1",
+          "p1.0": "p2",
+          "p2.0": "p3",
+          "p3.0": "p4",
+          "p4.0": "s2"
+        },
+        "uid": 5,
         "pos": {}
       },
       "referenceAnswer": {
@@ -242,7 +265,7 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "归纳不变量",
-      "intro": "",
+      "intro": "把刚才只做了一次的推进变成任意一步都能调用的规则。还要给它一个从零出发的理由。",
       "example": "∀ n : Nat, P n",
       "outro": "归纳步骤可以由几条较短的规则组成，辅助性质不必写入最终结论。",
       "introFigure": {
@@ -259,7 +282,7 @@
     }
   ],
   "requires": [
-    "s2-1-recur"
+    "s2-1-zero"
   ],
   "teaches": []
 }

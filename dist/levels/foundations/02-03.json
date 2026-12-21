@@ -11,39 +11,62 @@
   },
   "title": "定义与传递复合函数",
   "encyclopedia": {
-    "title": "函数复合",
-    "formula": "g ∘ f = fun x => g (f x)",
-    "definition": "给定 f : A → B 与 g : B → C，复合函数 g ∘ f 的定义域为 A，陪域为 C。复合的顺序由中间类型 B 决定。 若 f : A → B 且 g : B → C，则复合函数的类型是 A → C，可以作为整体传给 k : (A → C) → D。"
+    "title": "复合与计算顺序",
+    "formula": "(g ∘ f)(x) = g(f(x))",
+    "definition": "f 和 g 的输入输出可以属于同一个类型。先做 f 再做 g 和先做 g 再做 f 都可能类型正确，结果却不同。通用的复合规则适用于 f : A → B、g : B → C。"
   },
   "tasks": [
     {
       "taskKind": "definition",
       "taskId": "1",
-      "intro": "已知 f : A → B 和 g : B → C。要定义复合函数 A → C，可以先引入任意 x : A，再求出 g (f x)。",
-      "objective": "定义复合函数 A → C。对每个输入 x，先算 f x，再算 g (f x)。",
-      "example": "局部输入代表任意一个类型为 A 的项。",
-      "context": "(A B C : Type)",
+      "intro": "接续两次推理的方法也能处理数据。若两条规则都是自然数到自然数的函数，怎么知道谁先谁后？",
+      "objective": "定义 g ∘ f。对任意输入 x，结果应为 g(f(x))。",
+      "example": "加一和翻倍次序不同，结果也可能不同。",
+      "context": "(A : Type)",
       "inputs": [
         {
           "id": "s0",
           "term": "f",
-          "type": "A → B",
+          "type": "A → A",
           "role": "given"
         },
         {
           "id": "s1",
           "term": "g",
-          "type": "B → C",
+          "type": "A → A",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "A → C"
+          "type": "A → A"
         }
       ],
       "additionalCases": [
+        {
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "f",
+              "type": "A → B",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "g",
+              "type": "B → C",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "A → C"
+            }
+          ],
+          "context": "(A B C : Type)"
+        },
         {
           "context": "",
           "inputs": [
@@ -116,36 +139,37 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "hints": [
-        "要交付的函数应接受什么类型的值？",
-        "在函数内部，暂时把这个输入当作手中的已知项。"
+        "用一个具体值比较两种次序。先加一再翻倍会得到什么？",
+        "在函数体里把输入交给 f，然后把结果交给 g。"
       ],
-      "outro": "把输入 x 交给 f，再把结果交给 g，写作 g (f x)。把这两步包在一个函数里，就得到了复合函数 g ∘ f。",
+      "outro": "换个顺序，类型可能不变，结果却会变。先加一再翻倍，输入 2 得 6。先翻倍再加一，同样输入只得 5。定义函数还得检查它怎样计算。",
       "introFigure": {
         "items": [
           {
-            "icon": "prop",
-            "label": "A",
-            "description": "输入类型"
-          },
-          {
             "icon": "num",
-            "label": "B",
-            "description": "中间类型"
+            "label": "2",
+            "description": "输入"
           },
           {
-            "icon": "bool",
-            "label": "C",
-            "description": "输出类型"
+            "icon": "app",
+            "label": "3",
+            "description": "加一"
+          },
+          {
+            "icon": "app",
+            "label": "6",
+            "description": "翻倍"
           }
         ],
         "links": [
           "→",
           "→"
         ],
-        "caption": "局部输入代表任意一个类型为 A 的项。"
+        "caption": "加一和翻倍次序不同，结果也可能不同。"
       },
       "introHeading": "从求值到复合",
       "behavior": "compose"
@@ -153,27 +177,27 @@
     {
       "taskKind": "construction",
       "taskId": "2",
-      "intro": "函数 (A → C) → D 需要一个从 A 到 C 的函数作为参数。已知的两个函数可以复合成这样的函数。",
-      "objective": "把复合函数 A → C 作为参数传入，得到类型为 D 的值。",
-      "example": "(A → C) → D 的参数类型是 A → C。",
-      "context": "(A B C D : Type)",
+      "intro": "现在 k 要调用你刚定义的规则。传给它一个已经算出的值会怎样？",
+      "objective": "把先做 f 再做 g 的函数交给 k，得到 D。",
+      "example": "k 等待一条 A → A 的规则。",
+      "context": "(A D : Type)",
       "inputs": [
         {
           "id": "s0",
           "term": "g",
-          "type": "B → C",
+          "type": "A → A",
           "role": "given"
         },
         {
           "id": "s1",
           "term": "k",
-          "type": "(A → C) → D",
+          "type": "(A → A) → D",
           "role": "given"
         },
         {
           "id": "s2",
           "term": "f",
-          "type": "A → B",
+          "type": "A → A",
           "role": "given"
         }
       ],
@@ -304,36 +328,37 @@
       },
       "presentation": {
         "mode": "proof",
-        "layout": "auto"
+        "layout": "auto",
+        "showTerms": true
       },
       "hints": [
-        "哪张卡片接收的是一整个函数？括号里给出了这条规则的起点和终点。",
-        "在函数体内先从 A 得到 B，再从 B 得到 C。把抽象得到的函数交给 (A → C) → D。"
+        "把交给 k 的东西单独画出来，它的输入和输出分别是什么？",
+        "用两次应用构造 g(f(x))，把它放进抽象。交给 k 的是整个抽象。"
       ],
       "outro": "上一题的目标是定义复合函数。这次把它当作参数传入，最终得到的是类型为 D 的值。",
       "introFigure": {
         "items": [
           {
-            "icon": "type",
-            "label": "A",
-            "description": "输入类型"
+            "icon": "num",
+            "label": "2",
+            "description": "输入"
           },
           {
             "icon": "app",
-            "label": "B",
-            "description": "中间类型"
+            "label": "3",
+            "description": "加一"
           },
           {
-            "icon": "type",
-            "label": "C",
-            "description": "输出类型"
+            "icon": "app",
+            "label": "6",
+            "description": "翻倍"
           }
         ],
         "links": [
           "→",
           "→"
         ],
-        "caption": "(A → C) → D 的参数类型是 A → C。"
+        "caption": "k 等待一条 A → A 的规则。"
       },
       "introHeading": "复合函数作为参数",
       "formerLevel": "02-pass-chain",

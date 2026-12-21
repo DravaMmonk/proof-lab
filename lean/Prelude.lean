@@ -128,6 +128,8 @@ end Q
 namespace Q
 def ConsStep {A : Type} (P : List A → Prop) :=
   ∀ x xs, P xs → P (x :: xs)
+theorem consAt {A : Type} (P : List A → Prop) (x : A) (xs : List A)
+    (step : ConsStep P) : P xs → P (x :: xs) := step x xs
 theorem lists {A : Type} (P : List A → Prop) (e : P []) (s : ConsStep P) :
     ∀ xs, P xs := List.rec (motive := P) e s
 def Shrinks := ∀ n : Nat, 0 < n → n / 2 < n
