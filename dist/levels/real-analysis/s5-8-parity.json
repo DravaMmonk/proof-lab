@@ -1,0 +1,303 @@
+{
+  "version": 2,
+  "id": "s5-8-parity",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "幂级数"
+  },
+  "title": "哪些次数留下来",
+  "encyclopedia": {
+    "title": "指数、正弦与余弦的幂级数",
+    "formula": "Q.seriesValue (Q.cosineTerms (Q.neg x)) = 0 · Q.seriesValue (Q.sineTerms (Q.neg x)) = Q.neg (Q.seriesValue (Q.sineTerms x))",
+    "definition": "E(x) 的第 n 项为 xⁿ/n!。现在有一个只报出总和 m 的黑盒，它也交出了收敛到 m 的证据。 将 x 换成 −x，奇数次幂变号，偶数次幂不变。这正是正弦与余弦分工的原因。"
+  },
+  "tasks": [
+    {
+      "context": "(x m : Real)",
+      "inputs": [
+        {
+          "type": "HasSum (Q.expTerms x) m",
+          "term": "h",
+          "role": "given",
+          "label": "黑盒的证据",
+          "id": "s0"
+        },
+        {
+          "type": "HasSum (Q.expTerms x) (Real.exp x)",
+          "term": "Q.expExpansion x",
+          "role": "constant",
+          "label": "指数展开",
+          "id": "s1"
+        },
+        {
+          "type": "HasSum (Q.expTerms x) (Real.exp x) → HasSum (Q.expTerms x) m → Real.exp x = m",
+          "term": "fun a b => a.unique b",
+          "role": "constant",
+          "label": "同一列的和唯一",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "m = Real.exp x"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "symm"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "一条级数被报出了两个和。证明总是有 m = exp(x)。",
+      "hints": [
+        "确认两份收敛证明的通项完全一致。",
+        "唯一性给出的等式方向和目标相反。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "HasSum": "求和($1, $2)",
+          "Q.expTerms": "E($1)",
+          "Q.sineTerms": "S($1)",
+          "Q.cosineTerms": "C($1)",
+          "Real.sin": "sin($1)",
+          "Real.cos": "cos($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "指数、正弦与余弦的幂级数",
+      "intro": "E(x) 的第 n 项为 xⁿ/n!。现在有一个只报出总和 m 的黑盒，它也交出了收敛到 m 的证据。",
+      "example": "m = Real.exp x",
+      "outro": "同一通项列不能收敛到两个不同的数。比较的是证明所确定的和，无需比较证明的写法。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "symm",
+            "label": "E(x) = (1, x, x²/2!, x³/3!, …)",
+            "description": "指数、正弦与余弦的幂级数"
+          }
+        ],
+        "links": [],
+        "caption": "每一项都保留，分母是阶乘。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(x : Real)",
+      "inputs": [
+        {
+          "type": "∀ y : Real, Q.seriesValue (Q.sineTerms y) = Real.sin y",
+          "term": "fun y => (Real.hasSum_sin y).tsum_eq",
+          "role": "constant",
+          "label": "奇次展开",
+          "id": "s0"
+        },
+        {
+          "type": "∀ y : Real, Q.seriesValue (Q.cosineTerms y) = Real.cos y",
+          "term": "fun y => (Real.hasSum_cos y).tsum_eq",
+          "role": "constant",
+          "label": "偶次展开",
+          "id": "s1"
+        },
+        {
+          "type": "Real.sin (Q.neg x) = Q.neg (Real.sin x)",
+          "term": "Real.sin_neg x",
+          "role": "constant",
+          "label": "正弦取反",
+          "id": "s2"
+        },
+        {
+          "type": "Real.cos (Q.neg x) = Real.cos x",
+          "term": "Real.cos_neg x",
+          "role": "constant",
+          "label": "余弦不变",
+          "id": "s3"
+        },
+        {
+          "type": "Real.cos x = 0",
+          "term": "h",
+          "role": "given",
+          "label": "零点",
+          "id": "s4"
+        },
+        {
+          "term": "x",
+          "type": "Real",
+          "role": "constant",
+          "id": "s5"
+        },
+        {
+          "term": "Q.neg x",
+          "type": "Real",
+          "role": "constant",
+          "id": "s6"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.seriesValue (Q.cosineTerms (Q.neg x)) = 0"
+        },
+        {
+          "id": "t1",
+          "type": "Q.seriesValue (Q.sineTerms (Q.neg x)) = Q.neg (Q.seriesValue (Q.sineTerms x))"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "app",
+          "subst",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "symm"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "trans"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p1.1": "s6",
+          "p0.0": "p1",
+          "p2.0": "s3",
+          "p2.1": "s4",
+          "p0.1": "p2",
+          "t0.0": "p0",
+          "p5.0": "s0",
+          "p5.1": "s5",
+          "p4.0": "p5",
+          "p3.0": "p4",
+          "p7.0": "s0",
+          "p7.1": "s6",
+          "p6.0": "p7",
+          "p6.1": "s2",
+          "p3.1": "p6",
+          "t1.0": "p3"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "已知 cos(x) = 0，证明偶次列在 −x 处的和为 0，奇次列的和则变号。",
+      "hints": [
+        "先把 −x 分别送入两条展开式。",
+        "在奇次列的等式里，把 x 处的正弦值改写回级数的和。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "HasSum": "求和($1, $2)",
+          "Q.expTerms": "E($1)",
+          "Q.sineTerms": "S($1)",
+          "Q.cosineTerms": "C($1)",
+          "Real.sin": "sin($1)",
+          "Real.cos": "cos($1)",
+          "Q.seriesValue": "Σ$1",
+          "Q.neg": "−($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "指数、正弦与余弦的幂级数",
+      "intro": "S 从 x 开始，C 从 1 开始，两者的符号都交替。把级数的和分别认出来，再将负号交给正确的函数。",
+      "example": "Q.seriesValue (Q.cosineTerms (Q.neg x)) = 0 · Q.seriesValue (Q.sineTerms (Q.neg x)) = Q.neg (Q.seriesValue (Q.sineTerms x))",
+      "outro": "将 x 换成 −x，奇数次幂变号，偶数次幂不变。这正是正弦与余弦分工的原因。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "S(x) = (x, −x³/3!, …)    C(x) = (1, −x²/2!, …)",
+            "description": "指数、正弦与余弦的幂级数"
+          }
+        ],
+        "links": [],
+        "caption": "代入 −x，哪一列变号？"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s5-8-differentiate"
+  ],
+  "teaches": []
+}

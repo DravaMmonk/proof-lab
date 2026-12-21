@@ -1,0 +1,180 @@
+{
+  "version": 2,
+  "id": "s5-8-differentiate",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "幂级数"
+  },
+  "title": "每项可导就够了吗",
+  "encyclopedia": {
+    "title": "逐项微分与一致控制",
+    "formula": "HasDerivAt (Q.functionSum g) (Q.functionSum d x) x",
+    "definition": "给定函数列 g 和各项导数 d。已知原级数在 a 收敛，还有一列可求和的数能同时控制每一点的各项导数。这个上界藏在存在命题里。 每项都可导只给出逐项的信息。这里用同一个可求和的上界列控制整个定义域，再由一个收敛点固定原级数。"
+  },
+  "tasks": [
+    {
+      "context": "(g d : Nat → Real → Real) (a x : Real)",
+      "inputs": [
+        {
+          "type": "Q.TermDerivs g d",
+          "term": "hd",
+          "role": "given",
+          "label": "逐项可导",
+          "id": "s0"
+        },
+        {
+          "type": "Q.SumsAt g a",
+          "term": "ha",
+          "role": "given",
+          "label": "一点收敛",
+          "id": "s1"
+        },
+        {
+          "type": "∃ u : Nat → Real, Q.Majorant d u ∧ Summable u",
+          "term": "hu",
+          "role": "given",
+          "label": "共同的上界",
+          "id": "s2"
+        },
+        {
+          "type": "∀ u : Nat → Real, Summable u → Q.TermDerivs g d → Q.Majorant d u → Q.SumsAt g a → HasDerivAt (Q.functionSum g) (Q.functionSum d x) x",
+          "term": "fun u => Q.seriesDeriv g d u a x",
+          "role": "constant",
+          "label": "逐项求导定理",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "HasDerivAt (Q.functionSum g) (Q.functionSum d x) x"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "app",
+          "right",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "right"
+          },
+          {
+            "id": "p9",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p7.0": "s3",
+          "p7.1": "l1",
+          "p6.0": "p7",
+          "p8.0": "l2",
+          "p6.1": "p8",
+          "p5.0": "p6",
+          "p5.1": "s0",
+          "p4.0": "p5",
+          "p9.0": "l2",
+          "p4.1": "p9",
+          "p3.0": "p4",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 10,
+        "pos": {}
+      },
+      "objective": "从一条可用的上界列中取出同一个 u，用它证明和函数在 x 处的导数公式。",
+      "hints": [
+        "拆出 u 后，两份证据的类型都会提到它。",
+        "不要把原级数在 a 处的收敛性当作上界列可求和。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.functionSum": "Σ$1",
+          "Q.TermDerivs": "逐项导数($1, $2)",
+          "Q.Majorant": "统一控制($1, $2)",
+          "Q.SumsAt": "在点收敛($1, $2)",
+          "Summable": "可求和($1)",
+          "HasDerivAt": "导数($1, $2, $3)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "逐项微分与一致控制",
+      "intro": "给定函数列 g 和各项导数 d。已知原级数在 a 收敛，还有一列可求和的数能同时控制每一点的各项导数。这个上界藏在存在命题里。",
+      "example": "HasDerivAt (Q.functionSum g) (Q.functionSum d x) x",
+      "outro": "每项都可导只给出逐项的信息。这里用同一个可求和的上界列控制整个定义域，再由一个收敛点固定原级数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "∀n ∀y   |dₙ(y)| ≤ uₙ    ∑ uₙ < ∞",
+            "description": "逐项微分与一致控制"
+          }
+        ],
+        "links": [],
+        "caption": "u 可以依赖 n，但不能为每个 y 临时换一列。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-8-integrate"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,275 @@
+{
+  "version": 2,
+  "id": "s5-2-cauchy",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "数列与极限"
+  },
+  "title": "还不知道极限值",
+  "encyclopedia": {
+    "title": "单调收敛与柯西完备性",
+    "formula": "Q.Limit u a",
+    "definition": "从头找两项的距离很难。单调性和上界先给你一个共同的靠近目标。它应该是任意选的上界，还是最小上界？ 存在性与唯一性缺一不可。完备性在这里给出存在证明，识别极限值使用的是另一条条件。"
+  },
+  "tasks": [
+    {
+      "context": "(u : Nat → Real)",
+      "inputs": [
+        {
+          "type": "BddAbove (Set.range u) ∧ Monotone u",
+          "term": "h",
+          "role": "given",
+          "label": "有界单调",
+          "id": "s0"
+        },
+        {
+          "type": "Monotone u → BddAbove (Set.range u) → Q.Limit u (Q.ceiling u)",
+          "term": "Q.boundedMono u",
+          "role": "constant",
+          "label": "单调收敛",
+          "id": "s1"
+        },
+        {
+          "type": "Q.Limit u (Q.ceiling u) → CauchySeq u",
+          "term": "Filter.Tendsto.cauchySeq",
+          "role": "constant",
+          "label": "收敛推出柯西",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "CauchySeq u"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "right",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "right"
+          },
+          {
+            "id": "p4",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p2.0": "s1",
+          "p3.0": "s0",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p4.0": "s0",
+          "p1.1": "p4",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "证明一个单调不减且有上界的实数列是柯西列。",
+      "hints": [
+        "找出数列值域的上确界。",
+        "把合取证据按单调、上界的顺序交给收敛定理。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.recip": "u($1)",
+          "Q.Tail": "尾段($1, $2)",
+          "Q.Limit": "lim($1) = $2",
+          "CauchySeq": "柯西列($1)",
+          "Q.ceiling": "sup($1)",
+          "Set.range": "值域($1)",
+          "BddAbove": "有上界($1)",
+          "Monotone": "单调不减($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "单调收敛与柯西完备性",
+      "intro": "从头找两项的距离很难。单调性和上界先给你一个共同的靠近目标。它应该是任意选的上界，还是最小上界？",
+      "example": "CauchySeq u",
+      "outro": "足够靠后的项都靠近同一个上确界，两两距离便能任意小。柯西条件只提到项与项之间的距离。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "u(m) ≤ u(n) ≤ sup u    (m ≤ n)",
+            "description": "单调收敛与柯西完备性"
+          }
+        ],
+        "links": [],
+        "caption": "从共同目的地推到两两接近。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(u : Nat → Real) (a : Real)",
+      "inputs": [
+        {
+          "type": "CauchySeq u",
+          "term": "hc",
+          "role": "given",
+          "label": "柯西条件",
+          "id": "s0"
+        },
+        {
+          "type": "∀ x : Real, Q.Limit u x → x = a",
+          "term": "only",
+          "role": "given",
+          "label": "候选限制",
+          "id": "s1"
+        },
+        {
+          "type": "CauchySeq u → (∃ x : Real, Q.Limit u x)",
+          "term": "cauchySeq_tendsto_of_complete",
+          "role": "constant",
+          "label": "实数完备",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.Limit u a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "app",
+          "bind",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p6.0": "s1",
+          "p6.1": "l2",
+          "p5.0": "p6",
+          "p5.1": "l3",
+          "p4.0": "p5",
+          "p4.1": "l3",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "若实数列 u 是柯西列且每个可能的极限都等于 a，证明 u 趋于 a。",
+      "hints": [
+        "先用完备性得到某个极限 x。",
+        "把 x 和对应证明交给候选限制，再把 x 换成 a。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.recip": "u($1)",
+          "Q.Tail": "尾段($1, $2)",
+          "Q.Limit": "lim($1) = $2",
+          "CauchySeq": "柯西列($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "单调收敛与柯西完备性",
+      "intro": "“如果有极限，它一定是 a”也可能在没有极限时成立。实数的完备性究竟补上了哪一份证据？",
+      "example": "Q.Limit u a",
+      "outro": "存在性与唯一性缺一不可。完备性在这里给出存在证明，识别极限值使用的是另一条条件。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "若 lim u = x，则 x = a",
+            "description": "单调收敛与柯西完备性"
+          }
+        ],
+        "links": [],
+        "caption": "这条规则本身没有交出一个极限。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s5-2-limit"
+  ],
+  "teaches": []
+}

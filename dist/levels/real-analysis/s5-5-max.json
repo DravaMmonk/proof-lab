@@ -1,0 +1,177 @@
+{
+  "version": 2,
+  "id": "s5-5-max",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "连续性"
+  },
+  "title": "紧致性给出两份保证",
+  "encyclopedia": {
+    "title": "极值定理与一致连续性",
+    "formula": "∃ x : Real, x ∈ S ∧ IsMaxOn f S x · UniformContinuousOn f S",
+    "definition": "在开区间 (0,1) 上，f(x) = x 没有最大值。把定义域换成非空紧集，哪两个结论可以共用一份紧致证明？ 极值定理给出一个真正属于 S 的点。一致连续性则把逐点选择的误差半径统一起来，空集上也成立。"
+  },
+  "tasks": [
+    {
+      "context": "(S : Set Real) (f : Real → Real)",
+      "inputs": [
+        {
+          "type": "ContinuousOn f S",
+          "term": "hf",
+          "role": "given",
+          "label": "连续性",
+          "id": "s0"
+        },
+        {
+          "type": "S.Nonempty ∧ IsCompact S",
+          "term": "hs",
+          "role": "given",
+          "label": "非空紧集",
+          "id": "s1"
+        },
+        {
+          "type": "IsCompact S → S.Nonempty → ContinuousOn f S → (∃ x : Real, x ∈ S ∧ IsMaxOn f S x)",
+          "term": "fun c n h => IsCompact.exists_isMaxOn c n h",
+          "role": "constant",
+          "label": "极值定理",
+          "id": "s2"
+        },
+        {
+          "type": "IsCompact S → ContinuousOn f S → UniformContinuousOn f S",
+          "term": "IsCompact.uniformContinuousOn_of_continuous",
+          "role": "constant",
+          "label": "紧集上一致连续",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Real, x ∈ S ∧ IsMaxOn f S x"
+        },
+        {
+          "id": "t1",
+          "type": "UniformContinuousOn f S"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "right",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "right"
+          },
+          {
+            "id": "p4",
+            "kind": "left"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p3.0": "s1",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p4.0": "s1",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "p0.1": "s0",
+          "t0.0": "p0",
+          "p6.0": "s3",
+          "p6.1": "p3",
+          "p5.0": "p6",
+          "p5.1": "s0",
+          "t1.0": "p5"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "在非空紧集 S 上证明 f 既取得最大值，又一致连续。",
+      "hints": [
+        "只有要交出点的结论需要非空证明。",
+        "连续性和紧致性都可以复用，不需要把最大值点交给一致连续性。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)",
+          "ContinuousOn": "连续($1, $2)",
+          "UniformContinuousOn": "一致连续($1, $2)",
+          "IsMaxOn": "取最大值($1, $2, $3)",
+          "Q.GoodDelta": "误差合格($1, $2)",
+          "ContinuousAt": "连续于($1, $2)",
+          "S.Nonempty": "S 非空"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "极值定理与一致连续性",
+      "intro": "在开区间 (0,1) 上，f(x) = x 没有最大值。把定义域换成非空紧集，哪两个结论可以共用一份紧致证明？",
+      "example": "∃ x : Real, x ∈ S ∧ IsMaxOn f S x · UniformContinuousOn f S",
+      "outro": "极值定理给出一个真正属于 S 的点。一致连续性则把逐点选择的误差半径统一起来，空集上也成立。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "f(x) = x    0 < x < 1",
+            "description": "极值定理与一致连续性"
+          }
+        ],
+        "links": [],
+        "caption": "上确界可能不在值域中。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-5-ivt"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,168 @@
+{
+  "version": 2,
+  "id": "s5-7-split",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "积分"
+  },
+  "title": "拆开再拼回面积",
+  "encyclopedia": {
+    "title": "区间积分的可加性",
+    "formula": "Q.area f a c = u + v",
+    "definition": "沿着实轴从 a 走到 b，再走到 c。区间积分有方向，反过来走时符号相反。先检查两段都可积，再把分段结果连起来。 可加性把两个局部积分拼成一个。中间端点即使不在 a、c 之间，折返的两段也会相互抵消。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c u v : Real) (f : Real → Real)",
+      "inputs": [
+        {
+          "type": "Q.CanIntegrate f a b ∧ Q.CanIntegrate f b c",
+          "term": "ok",
+          "role": "given",
+          "label": "两段可积",
+          "id": "s0"
+        },
+        {
+          "type": "Q.area f a b = u",
+          "term": "h",
+          "role": "given",
+          "label": "第一段",
+          "id": "s1"
+        },
+        {
+          "type": "Q.area f b c = v",
+          "term": "k",
+          "role": "given",
+          "label": "第二段",
+          "id": "s2"
+        },
+        {
+          "type": "Q.CanIntegrate f a b → Q.CanIntegrate f b c → Q.area f a b + Q.area f b c = Q.area f a c",
+          "term": "intervalIntegral.integral_add_adjacent_intervals",
+          "role": "constant",
+          "label": "相邻区间相加",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.area f a c = u + v"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "symm",
+          "subst",
+          "split"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "symm"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "split"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p2.0": "s1",
+          "p3.0": "s0",
+          "p3.1": "s3",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "已知前后两段的积分值 u 和 v，证明整段积分为 u + v。",
+      "hints": [
+        "积分数值与可积性各有一张卡片。",
+        "先合成区间，再代入两段的数值，注意等式方向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)",
+          "ContinuousOn": "连续($1, $2)",
+          "UniformContinuousOn": "一致连续($1, $2)",
+          "IsMaxOn": "取最大值($1, $2, $3)",
+          "Q.GoodDelta": "误差合格($1, $2)",
+          "ContinuousAt": "连续于($1, $2)",
+          "Q.SlopeLimit": "割线极限($1,$2,$3)",
+          "HasDerivAt": "导数($1,$3,$2)",
+          "Q.DerivInside": "区间内导数($1,$2,$3,$4)",
+          "Set.Ioo": "($1,$2)",
+          "Q.lowSum": "L",
+          "Q.highSum": "U",
+          "Q.recip": "u",
+          "Q.Limit": "lim($1) = $2",
+          "Q.area": "∫[$2,$3] $1",
+          "Q.prefixArea": "累计($1,$2)",
+          "Q.CanIntegrate": "可积($1,$2,$3)",
+          "Q.Primitive": "原函数($1,$2,$3,$4)",
+          "Q.MeasurableNear": "邻域可测($1,$2)",
+          "Continuous": "连续($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "区间积分的可加性",
+      "intro": "沿着实轴从 a 走到 b，再走到 c。区间积分有方向，反过来走时符号相反。先检查两段都可积，再把分段结果连起来。",
+      "example": "Q.area f a c = u + v",
+      "outro": "可加性把两个局部积分拼成一个。中间端点即使不在 a、c 之间，折返的两段也会相互抵消。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "symm",
+            "label": "∫[a,b] f + ∫[b,c] f",
+            "description": "区间积分的可加性"
+          }
+        ],
+        "links": [],
+        "caption": "为什么要单独给出可积性？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-7-riemann"
+  ],
+  "teaches": []
+}

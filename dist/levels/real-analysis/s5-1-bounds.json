@@ -1,0 +1,270 @@
+{
+  "version": 2,
+  "id": "s5-1-bounds",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "实数"
+  },
+  "title": "上界还不够",
+  "encyclopedia": {
+    "title": "完备性、上确界与下确界",
+    "formula": "∃ b : Real, IsLUB S b · ∃ a : Real, IsGLB S a",
+    "definition": "一个数若压住集合里的每个元素，就是上界。最小上界还要不超过所有别的上界。开区间不包含端点，你会选哪一个数？ 实数的完备性从任意一个界得到最紧的界。两条存在证明都没有声称 S 含有端点。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "0",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.Upper Q.unitOpen 0 → False",
+            "term": "Q.zeroNotUpper",
+            "detail": "1/2 在区间内且大于 0。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "2",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.Upper Q.unitOpen 2 ∧ (IsLUB Q.unitOpen 2 → False)",
+            "term": "Q.twoNotLeast",
+            "detail": "1 也是上界，比 2 更小。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "1",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "IsLUB Q.unitOpen 1",
+            "term": "Q.unitSup",
+            "detail": "任意比 1 小的数都压不住整个区间。"
+          },
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ b : Real, IsLUB Q.unitOpen b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "筛出 (0,1) 的最小上界。",
+      "hints": [
+        "集合的上界不必属于集合。",
+        "候选项 2 能压住整个区间，但还要检验是否最小。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.unitOpen": "(0,1)",
+          "Q.Upper": "上界($1, $2)",
+          "IsLUB": "最小上界($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "完备性、上确界与下确界",
+      "intro": "一个数若压住集合里的每个元素，就是上界。最小上界还要不超过所有别的上界。开区间不包含端点，你会选哪一个数？",
+      "example": "∃ b : Real, IsLUB Q.unitOpen b",
+      "outro": "上确界是 1，区间里却没有最大元。上确界的存在不需要端点属于原集合。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "0 < x < 1",
+            "description": "完备性、上确界与下确界"
+          }
+        ],
+        "links": [],
+        "caption": "最大元必须在集合里，上确界呢？"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(S : Set Real)",
+      "inputs": [
+        {
+          "type": "S.Nonempty",
+          "term": "ne",
+          "role": "given",
+          "label": "集合非空",
+          "id": "s0"
+        },
+        {
+          "type": "BddBelow S ∧ BddAbove S",
+          "term": "bd",
+          "role": "given",
+          "label": "双向有界",
+          "id": "s1"
+        },
+        {
+          "type": "S.Nonempty → BddBelow S → (∃ a : Real, IsGLB S a)",
+          "term": "Real.exists_isGLB",
+          "role": "constant",
+          "label": "下确界存在",
+          "id": "s2"
+        },
+        {
+          "type": "S.Nonempty → BddAbove S → (∃ b : Real, IsLUB S b)",
+          "term": "Real.exists_isLUB",
+          "role": "constant",
+          "label": "上确界存在",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ b : Real, IsLUB S b"
+        },
+        {
+          "id": "t1",
+          "type": "∃ a : Real, IsGLB S a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "right",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "right"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p2.0": "s1",
+          "p0.1": "p2",
+          "t0.0": "p0",
+          "p4.0": "s2",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p5.0": "s1",
+          "p3.1": "p5",
+          "t1.0": "p3"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "S 非空且上下有界，分别证明它存在上确界和下确界。",
+      "hints": [
+        "有上界才能保证最小上界，有下界才能保证最大下界。",
+        "同一条非空证明可以分成两路。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "IsLUB": "最小上界($1, $2)",
+          "IsGLB": "最大下界($1, $2)",
+          "S.Nonempty": "S 非空",
+          "BddAbove": "有上界($1)",
+          "BddBelow": "有下界($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "完备性、上确界与下确界",
+      "intro": "把例子推广到任意实数集合 S。完备性分别接受一个方向的界，非空条件两路都会用到。",
+      "example": "∃ b : Real, IsLUB S b · ∃ a : Real, IsGLB S a",
+      "outro": "实数的完备性从任意一个界得到最紧的界。两条存在证明都没有声称 S 含有端点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "inf S ≤ x ≤ sup S",
+            "description": "完备性、上确界与下确界"
+          }
+        ],
+        "links": [],
+        "caption": "令 x 取遍 S。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s5-1-root"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,165 @@
+{
+  "version": 2,
+  "id": "s5-6-chain",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "微分"
+  },
+  "title": "外层在哪一点求导",
+  "encyclopedia": {
+    "title": "链式法则",
+    "formula": "HasDerivAt (g ∘ f) (b * a) x",
+    "definition": "输入变化先经过 f。外层 g 实际收到的输入是哪个点？已知 f(x) = y，三份导数记录中只有两份会用上。 不仅要把两个导数相乘，还要在内层函数实际输出的点上取外层导数。证明项中的代换记住了这个位置。"
+  },
+  "tasks": [
+    {
+      "context": "(f g : Real → Real) (a b c x y : Real)",
+      "inputs": [
+        {
+          "type": "f x = y",
+          "term": "h",
+          "role": "given",
+          "label": "中间值",
+          "id": "s0"
+        },
+        {
+          "type": "HasDerivAt f a x",
+          "term": "hf",
+          "role": "given",
+          "label": "内层",
+          "id": "s1"
+        },
+        {
+          "type": "HasDerivAt g c x",
+          "term": "hc",
+          "role": "given",
+          "label": "外层在 x",
+          "id": "s2"
+        },
+        {
+          "type": "HasDerivAt g b y",
+          "term": "hb",
+          "role": "given",
+          "label": "外层在 y",
+          "id": "s3"
+        },
+        {
+          "type": "HasDerivAt g b (f x) → HasDerivAt f a x → HasDerivAt (g ∘ f) (b * a) x",
+          "term": "HasDerivAt.comp x",
+          "role": "constant",
+          "label": "复合求导",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "HasDerivAt (g ∘ f) (b * a) x"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "subst",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p3.0": "s0",
+          "p2.0": "p3",
+          "p2.1": "s3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "计算复合 g ∘ f 在 x 的导数。注意外层导数给在两个不同的位置。",
+      "hints": [
+        "外层应该使用 y 处的记录。",
+        "把 y 换回 f(x)，再按链式法则的次序交出两份导数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)",
+          "ContinuousOn": "连续($1, $2)",
+          "UniformContinuousOn": "一致连续($1, $2)",
+          "IsMaxOn": "取最大值($1, $2, $3)",
+          "Q.GoodDelta": "误差合格($1, $2)",
+          "ContinuousAt": "连续于($1, $2)",
+          "Q.SlopeLimit": "割线极限($1,$2,$3)",
+          "HasDerivAt": "导数($1,$3,$2)",
+          "Q.DerivInside": "区间内导数($1,$2,$3,$4)",
+          "Set.Ioo": "($1,$2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "链式法则",
+      "intro": "输入变化先经过 f。外层 g 实际收到的输入是哪个点？已知 f(x) = y，三份导数记录中只有两份会用上。",
+      "example": "HasDerivAt (g ∘ f) (b * a) x",
+      "outro": "不仅要把两个导数相乘，还要在内层函数实际输出的点上取外层导数。证明项中的代换记住了这个位置。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "x  ↦  f(x) = y  ↦  g(y)",
+            "description": "链式法则"
+          }
+        ],
+        "links": [],
+        "caption": "分别跟踪输入位置和变化率。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-6-slope"
+  ],
+  "teaches": []
+}

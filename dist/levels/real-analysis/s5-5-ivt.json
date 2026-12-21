@@ -1,0 +1,148 @@
+{
+  "version": 2,
+  "id": "s5-5-ivt",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "连续性"
+  },
+  "title": "保证穿过零点",
+  "encyclopedia": {
+    "title": "介值定理",
+    "formula": "∃ c : Real, c ∈ Set.Icc a b ∧ f c = 0",
+    "definition": "端点符号能判断穿过了 0，却不告诉你零点的坐标。这一次要把区间顺序、连续性和正确方向的两条界交给介值定理。 得到的见证同时附带区间成员资格和取零等式。它可以存在于端点，区间中也可能有多个零点。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Real) (f : Real → Real)",
+      "inputs": [
+        {
+          "type": "a ≤ b",
+          "term": "ab",
+          "role": "given",
+          "label": "端点顺序",
+          "id": "s0"
+        },
+        {
+          "type": "ContinuousOn f (Set.Icc a b)",
+          "term": "hf",
+          "role": "given",
+          "label": "连续性",
+          "id": "s1"
+        },
+        {
+          "type": "f a ≤ 0 ∧ 0 ≤ f b",
+          "term": "h",
+          "role": "given",
+          "label": "端点夹住零",
+          "id": "s2"
+        },
+        {
+          "type": "a ≤ b → ContinuousOn f (Set.Icc a b) → f a ≤ 0 → 0 ≤ f b → (∃ c : Real, c ∈ Set.Icc a b ∧ f c = 0)",
+          "term": "Q.hit a b f",
+          "role": "constant",
+          "label": "介值定理的零点情形",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ c : Real, c ∈ Set.Icc a b ∧ f c = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "split",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "split"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p1.1": "s1",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "f 在 [a,b] 上连续，两端异号。证明区间中存在零点。",
+      "hints": [
+        "先补上顺序和连续性。",
+        "余下规则按先左端、后右端接收界，可直接处理成对证据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)",
+          "ContinuousOn": "连续($1, $2)",
+          "UniformContinuousOn": "一致连续($1, $2)",
+          "IsMaxOn": "取最大值($1, $2, $3)",
+          "Q.GoodDelta": "误差合格($1, $2)",
+          "ContinuousAt": "连续于($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "介值定理",
+      "intro": "端点符号能判断穿过了 0，却不告诉你零点的坐标。这一次要把区间顺序、连续性和正确方向的两条界交给介值定理。",
+      "example": "∃ c : Real, c ∈ Set.Icc a b ∧ f c = 0",
+      "outro": "得到的见证同时附带区间成员资格和取零等式。它可以存在于端点，区间中也可能有多个零点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "split",
+            "label": "f(a) ≤ 0 ≤ f(b)",
+            "description": "介值定理"
+          }
+        ],
+        "links": [],
+        "caption": "移去连续性，跳过 0 就成为可能。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-5-delta"
+  ],
+  "teaches": []
+}

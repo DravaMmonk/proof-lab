@@ -1,0 +1,195 @@
+{
+  "version": 2,
+  "id": "s5-8-radius",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "幂级数"
+  },
+  "title": "边界能一起算吗",
+  "encyclopedia": {
+    "title": "几何级数的收敛半径",
+    "formula": "∃ x : Real, HasSum (Q.powers x) 2 · Summable (Q.powers 1) → False",
+    "definition": "从 1 开始，每项都乘 x。先检验候选点到原点的距离。第二个目标要用到同一判据的另一个方向。 几何级数的收敛半径是 1。仅凭半径无法推断边界，这次排除 1 用了几何级数特有的必要条件。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "1",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.InUnit 1 → False",
+            "term": "by norm_num [Q.InUnit]",
+            "detail": "距离恰好是 1，严格不等式失败。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "Q.halfReal",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.InUnit Q.halfReal",
+            "term": "by norm_num [Q.InUnit,Q.halfReal]",
+            "detail": "½ 到原点的距离小于 1。"
+          },
+          "id": "s1"
+        },
+        {
+          "type": "∀ x : Real, Q.InUnit x → HasSum (Q.powers x) (Q.geomValue x)",
+          "term": "Q.geometricSum",
+          "role": "constant",
+          "label": "圆内求和",
+          "id": "s2"
+        },
+        {
+          "type": "Q.geomValue Q.halfReal = 2",
+          "term": "by norm_num [Q.geomValue,Q.halfReal]",
+          "role": "constant",
+          "label": "和的数值",
+          "id": "s3"
+        },
+        {
+          "type": "Summable (Q.powers 1) → Q.InUnit 1",
+          "term": "Q.geometricRadius 1",
+          "role": "constant",
+          "label": "收敛所必需的条件",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Real, HasSum (Q.powers x) 2"
+        },
+        {
+          "id": "t1",
+          "type": "Summable (Q.powers 1) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "subst",
+          "app",
+          "probe",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "probe"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "probe"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s3",
+          "p3.0": "s2",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "p4.0": "s1",
+          "p2.1": "p4",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0",
+          "p7.0": "s0",
+          "p6.0": "p7",
+          "p8.0": "s4",
+          "p8.1": "l5",
+          "p6.1": "p8",
+          "p5.0": "p6",
+          "t1.0": "p5"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "找出一个 x，使几何级数的和为 2。再证明 x = 1 时级数发散。",
+      "hints": [
+        "在圆内可以算和，在边界上要从假设收敛推出矛盾。",
+        "求和值的等式只改写和，不改写级数的公比。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.halfReal": "½",
+          "Q.InUnit": "|$1| < 1",
+          "Q.powers": "($1ⁿ)ₙ",
+          "Q.geomValue": "1/(1−$1)",
+          "HasSum": "求和($1, $2)",
+          "Summable": "可求和($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "几何级数的收敛半径",
+      "intro": "从 1 开始，每项都乘 x。先检验候选点到原点的距离。第二个目标要用到同一判据的另一个方向。",
+      "example": "∃ x : Real, HasSum (Q.powers x) 2 · Summable (Q.powers 1) → False",
+      "outro": "几何级数的收敛半径是 1。仅凭半径无法推断边界，这次排除 1 用了几何级数特有的必要条件。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "1 + x + x² + ⋯    |x| < 1",
+            "description": "几何级数的收敛半径"
+          }
+        ],
+        "links": [],
+        "caption": "充分条件能算出和。排除一个点还需要什么？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-7-improper"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,355 @@
+{
+  "version": 2,
+  "id": "s5-7-fundamental",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "积分"
+  },
+  "title": "微积分基本定理",
+  "encyclopedia": {
+    "title": "累计函数与原函数",
+    "formula": "Q.area g a b = v - u",
+    "definition": "从 a 累积到 b 得到一个数。要对上限求导，就要让它先成为函数 x ↦ ∫[a,x] f。连续性可同时提供区间可积、端点附近可测、在端点连续三份证据。 前一段给累计函数求导，这一段用原函数求定积分。原函数整体加一个常数，两个端点相减时这个常数会消掉。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Real) (f : Real → Real)",
+      "inputs": [
+        {
+          "type": "Continuous f",
+          "term": "hf",
+          "role": "given",
+          "label": "全局连续",
+          "id": "s0"
+        },
+        {
+          "type": "Continuous f → Q.CanIntegrate f a b",
+          "term": "fun h => h.intervalIntegrable a b",
+          "role": "constant",
+          "label": "有限区间可积",
+          "id": "s1"
+        },
+        {
+          "type": "Continuous f → Q.MeasurableNear f b",
+          "term": "fun h => h.stronglyMeasurableAtFilter _ _",
+          "role": "constant",
+          "label": "附近可测",
+          "id": "s2"
+        },
+        {
+          "type": "Continuous f → ContinuousAt f b",
+          "term": "Continuous.continuousAt",
+          "role": "constant",
+          "label": "端点连续",
+          "id": "s3"
+        },
+        {
+          "type": "Q.CanIntegrate f a b → Q.MeasurableNear f b → ContinuousAt f b → HasDerivAt (Q.prefixArea f a) (f b) b",
+          "term": "Q.ftcOne f a b",
+          "role": "constant",
+          "label": "累计函数求导",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "HasDerivAt (Q.prefixArea f a) (f b) b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s4",
+          "p3.0": "s1",
+          "p3.1": "s0",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p4.0": "s2",
+          "p4.1": "s0",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "p5.0": "s3",
+          "p5.1": "s0",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "把上限 b 看成变量，证明累计函数在 b 的导数为 f(b)。",
+      "hints": [
+        "把同一份连续证明同时交给三条规则。",
+        "区间、局部、单点是三种不同范围，按求导定理的参数次序连接。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)",
+          "ContinuousOn": "连续($1, $2)",
+          "UniformContinuousOn": "一致连续($1, $2)",
+          "IsMaxOn": "取最大值($1, $2, $3)",
+          "Q.GoodDelta": "误差合格($1, $2)",
+          "ContinuousAt": "连续于($1, $2)",
+          "Q.SlopeLimit": "割线极限($1,$2,$3)",
+          "HasDerivAt": "导数($1,$3,$2)",
+          "Q.DerivInside": "区间内导数($1,$2,$3,$4)",
+          "Set.Ioo": "($1,$2)",
+          "Q.lowSum": "L",
+          "Q.highSum": "U",
+          "Q.recip": "u",
+          "Q.Limit": "lim($1) = $2",
+          "Q.area": "∫[$2,$3] $1",
+          "Q.prefixArea": "累计($1,$2)",
+          "Q.CanIntegrate": "可积($1,$2,$3)",
+          "Q.Primitive": "原函数($1,$2,$3,$4)",
+          "Q.MeasurableNear": "邻域可测($1,$2)",
+          "Continuous": "连续($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "累计函数与原函数",
+      "intro": "从 a 累积到 b 得到一个数。要对上限求导，就要让它先成为函数 x ↦ ∫[a,x] f。连续性可同时提供区间可积、端点附近可测、在端点连续三份证据。",
+      "example": "HasDerivAt (Q.prefixArea f a) (f b) b",
+      "outro": "当上限改变一小段，新增面积的一阶变化率就是端点处的函数值。这里的导数作用在累计函数上。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "A(x) = ∫[a,x] f    A′(b) = f(b)",
+            "description": "累计函数与原函数"
+          }
+        ],
+        "links": [],
+        "caption": "从一个可变上限得到一整个函数。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(a b u v : Real) (F g : Real → Real)",
+      "inputs": [
+        {
+          "type": "Q.Primitive F g a b",
+          "term": "deriv",
+          "role": "given",
+          "label": "给定原函数",
+          "id": "s0"
+        },
+        {
+          "type": "Continuous g",
+          "term": "hg",
+          "role": "given",
+          "label": "被积函数连续",
+          "id": "s1"
+        },
+        {
+          "type": "F a = u ∧ F b = v",
+          "term": "ends",
+          "role": "given",
+          "label": "端点值",
+          "id": "s2"
+        },
+        {
+          "type": "Continuous g → Q.CanIntegrate g a b",
+          "term": "fun h => h.intervalIntegrable a b",
+          "role": "constant",
+          "label": "连续推出可积",
+          "id": "s3"
+        },
+        {
+          "type": "Q.Primitive F g a b → Q.CanIntegrate g a b → Q.area g a b = F b - F a",
+          "term": "Q.ftcTwo F g a b",
+          "role": "constant",
+          "label": "原函数求差",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.area g a b = v - u"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "left",
+          "right",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "left"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "right"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p0.0": "p1",
+          "p3.0": "s2",
+          "p2.0": "p3",
+          "p5.0": "s4",
+          "p5.1": "s0",
+          "p4.0": "p5",
+          "p6.0": "s3",
+          "p6.1": "s1",
+          "p4.1": "p6",
+          "p2.1": "p4",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "已知 F 是 g 的原函数，F(a) = u、F(b) = v。给出 g 的定积分。",
+      "hints": [
+        "定理的两个前提分别谈导数关系与可积性。",
+        "把终点值换成 v，起点值换成 u。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)",
+          "ContinuousOn": "连续($1, $2)",
+          "UniformContinuousOn": "一致连续($1, $2)",
+          "IsMaxOn": "取最大值($1, $2, $3)",
+          "Q.GoodDelta": "误差合格($1, $2)",
+          "ContinuousAt": "连续于($1, $2)",
+          "Q.SlopeLimit": "割线极限($1,$2,$3)",
+          "HasDerivAt": "导数($1,$3,$2)",
+          "Q.DerivInside": "区间内导数($1,$2,$3,$4)",
+          "Set.Ioo": "($1,$2)",
+          "Q.lowSum": "L",
+          "Q.highSum": "U",
+          "Q.recip": "u",
+          "Q.Limit": "lim($1) = $2",
+          "Q.area": "∫[$2,$3] $1",
+          "Q.prefixArea": "累计($1,$2)",
+          "Q.CanIntegrate": "可积($1,$2,$3)",
+          "Q.Primitive": "原函数($1,$2,$3,$4)",
+          "Q.MeasurableNear": "邻域可测($1,$2)",
+          "Continuous": "连续($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "累计函数与原函数",
+      "intro": "换个方向。若已经知道某个函数 F 求导得到 g，计算积分时可以直接用它的两个端点值。要把哪一个值放在减号前？",
+      "example": "Q.area g a b = v - u",
+      "outro": "前一段给累计函数求导，这一段用原函数求定积分。原函数整体加一个常数，两个端点相减时这个常数会消掉。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "F′ = g    ∫[a,b] g = F(b) − F(a)",
+            "description": "累计函数与原函数"
+          }
+        ],
+        "links": [],
+        "caption": "原函数与被积函数的位置不能互换。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s5-7-split"
+  ],
+  "teaches": []
+}

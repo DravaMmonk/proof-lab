@@ -1,0 +1,147 @@
+{
+  "version": 2,
+  "id": "s5-2-uniform",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "数列与极限"
+  },
+  "title": "一个起点管所有误差？",
+  "encyclopedia": {
+    "title": "交换量词的代价",
+    "formula": "(∀ e : Real, 0 < e → Q.Tail e k) → False",
+    "definition": "把上关的量词交换一下，先选定 k，再让对手给误差 e。对手可以盯住第 k 项，故意把允许的误差压到刚好和这项一样大。 每个固定 k 都能被 e = u(k) 击败。原来的顺序允许先知道 e 再选择 k，交换后丢失了这种依赖。"
+  },
+  "tasks": [
+    {
+      "context": "(k : Nat)",
+      "inputs": [
+        {
+          "term": "Q.recip k",
+          "type": "Real",
+          "role": "constant",
+          "id": "s0"
+        },
+        {
+          "type": "0 < Q.recip k",
+          "term": "Q.recipPos k",
+          "role": "constant",
+          "label": "正误差",
+          "id": "s1"
+        },
+        {
+          "type": "Q.Tail (Q.recip k) k → Q.recip k < Q.recip k",
+          "term": "fun h => h k le_rfl",
+          "role": "constant",
+          "label": "尾段含起点",
+          "id": "s2"
+        },
+        {
+          "type": "Q.recip k < Q.recip k → False",
+          "term": "lt_irrefl _",
+          "role": "constant",
+          "label": "严格序",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ e : Real, 0 < e → Q.Tail e k) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p2.0": "s2",
+          "p4.0": "l0",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p3.1": "s1",
+          "p2.1": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "给定任意候选起点 k，反驳它能应付所有正误差的说法。",
+      "hints": [
+        "让假设接收精确的误差 u(k) 和相应的正性证明。",
+        "把尾段证明用于起点 k，检查看见的严格不等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.recip": "u($1)",
+          "Q.Tail": "尾段($1, $2)",
+          "Q.Limit": "lim($1) = $2",
+          "CauchySeq": "柯西列($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "交换量词的代价",
+      "intro": "把上关的量词交换一下，先选定 k，再让对手给误差 e。对手可以盯住第 k 项，故意把允许的误差压到刚好和这项一样大。",
+      "example": "(∀ e : Real, 0 < e → Q.Tail e k) → False",
+      "outro": "每个固定 k 都能被 e = u(k) 击败。原来的顺序允许先知道 e 再选择 k，交换后丢失了这种依赖。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "∃ k  ∀ e > 0  ∀ n ≥ k  u(n) < e",
+            "description": "交换量词的代价"
+          }
+        ],
+        "links": [],
+        "caption": "尾段(e,k) 也要求第 k 项严格小于 e。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-2-threshold"
+  ],
+  "teaches": []
+}

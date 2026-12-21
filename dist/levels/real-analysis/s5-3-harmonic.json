@@ -1,0 +1,141 @@
+{
+  "version": 2,
+  "id": "s5-3-harmonic",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "无穷级数"
+  },
+  "title": "每一项都趋于零",
+  "encyclopedia": {
+    "title": "调和级数发散",
+    "formula": "Q.Converges Q.recip → False",
+    "definition": "令 u(n) = 1/(n+1)。把 1/3 到 1/4 分一组，1/5 到 1/8 分一组，继续把分母范围加倍。每组至少贡献 1/2。用已知的部分和增长结论排除有限极限。 通项 u(n) 可以趋于零，部分和却持续增长。级数收敛研究的是部分和数列，通项趋零只是必要条件。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "type": "Q.Escapes (Q.partials Q.recip)",
+          "term": "Real.tendsto_sum_range_one_div_nat_succ_atTop",
+          "role": "constant",
+          "label": "部分和趋于正无穷",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Escapes (Q.partials Q.recip) → (∀ a : Real, Q.Limit (Q.partials Q.recip) a → False)",
+          "term": "Q.notFinite _",
+          "role": "constant",
+          "label": "排除任意有限极限",
+          "id": "s1"
+        },
+        {
+          "type": "Q.Converges Q.recip → (∃ a : Real, Q.Limit (Q.partials Q.recip) a)",
+          "term": "fun h => h",
+          "role": "constant",
+          "label": "展开级数收敛",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.Converges Q.recip → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "unpack",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p2.1": "l0",
+          "p1.0": "p2",
+          "p3.0": "s1",
+          "p3.1": "s0",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明调和级数的部分和没有有限极限。",
+      "hints": [
+        "假设级数收敛，就能取出部分和的某个极限。",
+        "把增长结论产生的全称排除规则用作处理存在见证的函数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.recip": "u",
+          "Q.alternating": "v",
+          "Q.partials": "S($1)",
+          "Q.Converges": "级数收敛($1)",
+          "Q.absolute": "绝对值列($1)",
+          "Q.Escapes": "趋于正无穷($1)",
+          "Q.Limit": "lim($1) = $2",
+          "Summable": "无条件可和($1)",
+          "Q.ProductConverges": "连乘收敛($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "调和级数发散",
+      "intro": "令 u(n) = 1/(n+1)。把 1/3 到 1/4 分一组，1/5 到 1/8 分一组，继续把分母范围加倍。每组至少贡献 1/2。用已知的部分和增长结论排除有限极限。",
+      "example": "Q.Converges Q.recip → False",
+      "outro": "通项 u(n) 可以趋于零，部分和却持续增长。级数收敛研究的是部分和数列，通项趋零只是必要条件。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "1/5 + 1/6 + 1/7 + 1/8 ≥ 1/2",
+            "description": "调和级数发散"
+          }
+        ],
+        "links": [],
+        "caption": "一个个小量累加起来仍可以无界。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-2-cauchy"
+  ],
+  "teaches": []
+}

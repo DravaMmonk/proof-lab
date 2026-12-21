@@ -1,0 +1,294 @@
+{
+  "version": 2,
+  "id": "s5-5-delta",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "连续性"
+  },
+  "title": "放大两倍以后",
+  "encyclopedia": {
+    "title": "ε–δ 连续性",
+    "formula": "0 < e → (∃ d : Real, 0 < d ∧ Q.GoodDelta e d)",
+    "definition": "误差合格(e,d) 表示任意两点距离小于 d 时，输出距离一定小于 e。尝试 0、2、3。一个让条件永远无法触发的范围也能算数吗？ 这个 δ 只依赖 e，所以给出一致连续性。逐点连续则允许先固定点 x，再为它选 δ。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "3",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.GoodDelta 4 3 → False",
+            "term": "Q.tooLarge",
+            "detail": "0 和 2 的距离小于 3，输出距离却达到 4。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "0",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "Q.GoodDelta 4 0 ∧ (0 < (0 : Real) → False)",
+            "term": "⟨Q.deltaBound 4 0 (by norm_num), lt_irrefl _⟩",
+            "detail": "没有点对满足距离小于零。空条件救不了正性。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "2",
+          "type": "Real",
+          "role": "constant",
+          "trial": {
+            "type": "(0 : Real) < 2 ∧ Q.GoodDelta 4 2",
+            "term": "⟨by norm_num, Q.deltaBound 4 2 (by norm_num)⟩",
+            "detail": "把严格小于 2 的距离翻倍，仍严格小于 4。"
+          },
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ d : Real, (0 : Real) < d ∧ Q.GoodDelta 4 d"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "对 f(x) = 2x 和输出误差 4，给出合格的正输入误差 δ。",
+      "hints": [
+        "不能只让误差条件成立，δ 本身必须是正数。",
+        "若输出最多放大两倍，应把输入距离限制在多大范围内？"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)",
+          "ContinuousOn": "连续($1, $2)",
+          "UniformContinuousOn": "一致连续($1, $2)",
+          "IsMaxOn": "取最大值($1, $2, $3)",
+          "Q.GoodDelta": "误差合格($1, $2)",
+          "ContinuousAt": "连续于($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "ε–δ 连续性",
+      "intro": "误差合格(e,d) 表示任意两点距离小于 d 时，输出距离一定小于 e。尝试 0、2、3。一个让条件永远无法触发的范围也能算数吗？",
+      "example": "∃ d : Real, (0 : Real) < d ∧ Q.GoodDelta 4 d",
+      "outro": "δ = 0 使蕴含式空真，却没有提供可用的邻域。δ > 0 是连续性定义中不能省去的证据。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "|x − y| < δ    ⇒    |2x − 2y| < 4",
+            "description": "ε–δ 连续性"
+          }
+        ],
+        "links": [],
+        "caption": "正性不是装饰。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(e : Real)",
+      "inputs": [
+        {
+          "term": "e / 2",
+          "type": "Real",
+          "role": "constant",
+          "id": "s0"
+        },
+        {
+          "term": "2 * e",
+          "type": "Real",
+          "role": "constant",
+          "id": "s1"
+        },
+        {
+          "type": "0 < e → 0 < e / 2",
+          "term": "fun h => half_pos h",
+          "role": "constant",
+          "label": "正数的一半",
+          "id": "s2"
+        },
+        {
+          "type": "2 * (e / 2) ≤ e",
+          "term": "by linarith",
+          "role": "constant",
+          "label": "恢复原误差",
+          "id": "s3"
+        },
+        {
+          "type": "∀ d : Real, 2 * d ≤ e → Q.GoodDelta e d",
+          "term": "Q.deltaBound e",
+          "role": "constant",
+          "label": "伸缩估计",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "0 < e → (∃ d : Real, 0 < d ∧ Q.GoodDelta e d)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "witness",
+          "pair",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "witness"
+          },
+          {
+            "id": "p2",
+            "kind": "pair"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p3.0": "s2",
+          "p3.1": "l0",
+          "p2.0": "p3",
+          "p5.0": "s4",
+          "p5.1": "s0",
+          "p4.0": "p5",
+          "p4.1": "s3",
+          "p2.1": "p4",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "任给 e > 0，构造一个不依赖点的位置的合格 δ。",
+      "hints": [
+        "见证应当依赖 e，但无需依赖任意选取的 x 和 y。",
+        "用两倍的半数不超过原数，验证同一个 d 对所有点对有效。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)",
+          "ContinuousOn": "连续($1, $2)",
+          "UniformContinuousOn": "一致连续($1, $2)",
+          "IsMaxOn": "取最大值($1, $2, $3)",
+          "Q.GoodDelta": "误差合格($1, $2)",
+          "ContinuousAt": "连续于($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "ε–δ 连续性",
+      "intro": "刚才把输入距离压在输出误差的一半以内。现在输出误差 e 可以任取。把 δ 的表达式和它的两份证明接在一起。",
+      "example": "0 < e → (∃ d : Real, 0 < d ∧ Q.GoodDelta e d)",
+      "outro": "这个 δ 只依赖 e，所以给出一致连续性。逐点连续则允许先固定点 x，再为它选 δ。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "∀ e > 0  ∃ d > 0  ∀ x,y",
+            "description": "ε–δ 连续性"
+          }
+        ],
+        "links": [],
+        "caption": "把点的量词放在 d 之后，提出了更强的要求。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s5-4-subsequence"
+  ],
+  "teaches": []
+}

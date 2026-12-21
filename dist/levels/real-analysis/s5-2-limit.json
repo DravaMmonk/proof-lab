@@ -1,0 +1,176 @@
+{
+  "version": 2,
+  "id": "s5-2-limit",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "数列与极限"
+  },
+  "title": "两种极限能共存吗",
+  "encyclopedia": {
+    "title": "极限运算与唯一性",
+    "formula": "b = a",
+    "definition": "u(n) = 1/(n+1)。把任意误差都能找到合格尾段这件事重新读作 u 趋于 0。现在把这串越来越小的数加到 v 上。 把一个趋于零的误差加到数列上不改变极限。这也解释了为什么用误差趋零的等价关系来构造实数。"
+  },
+  "tasks": [
+    {
+      "context": "(v : Nat → Real) (a b : Real)",
+      "inputs": [
+        {
+          "type": "∀ e : Real, 0 < e → (∃ k : Nat, Q.Tail e k)",
+          "term": "q_s5_2_threshold_2_0_0",
+          "role": "constant",
+          "label": "已证尾段规则",
+          "id": "s0"
+        },
+        {
+          "type": "(∀ e : Real, 0 < e → (∃ k : Nat, Q.Tail e k)) → Q.Limit Q.recip 0",
+          "term": "Q.tailLimit",
+          "role": "constant",
+          "label": "极限定义",
+          "id": "s1"
+        },
+        {
+          "type": "Q.Limit v a",
+          "term": "hv",
+          "role": "given",
+          "label": "原数列",
+          "id": "s2"
+        },
+        {
+          "type": "Q.Limit Q.recip 0 → Q.Limit v a → Q.Limit (Q.recip + v) (0 + a)",
+          "term": "Q.limitAdd",
+          "role": "constant",
+          "label": "相加",
+          "id": "s3"
+        },
+        {
+          "type": "0 + a = a",
+          "term": "zero_add a",
+          "role": "constant",
+          "label": "零元",
+          "id": "s4"
+        },
+        {
+          "type": "Q.Limit (Q.recip + v) b",
+          "term": "hs",
+          "role": "given",
+          "label": "已知的和极限",
+          "id": "s5"
+        },
+        {
+          "type": "Q.Limit (Q.recip + v) b → Q.Limit (Q.recip + v) a → b = a",
+          "term": "Q.limitUnique",
+          "role": "constant",
+          "label": "极限唯一",
+          "id": "s6"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "b = a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s6",
+          "p1.1": "s5",
+          "p0.0": "p1",
+          "p2.0": "s4",
+          "p4.0": "s3",
+          "p5.0": "s1",
+          "p5.1": "s0",
+          "p4.1": "p5",
+          "p3.0": "p4",
+          "p3.1": "s2",
+          "p2.1": "p3",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "已知 v 趋于 a，u + v 趋于 b。用上关建立的尾段估计证明 b = a。",
+      "hints": [
+        "先构造和趋向 0 + a 的证明。",
+        "化简极限值后，把同一数列的两份极限证明交给唯一性。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.recip": "u",
+          "Q.Tail": "尾段($1, $2)",
+          "Q.Limit": "lim($1) = $2",
+          "CauchySeq": "柯西列($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "极限运算与唯一性",
+      "intro": "u(n) = 1/(n+1)。把任意误差都能找到合格尾段这件事重新读作 u 趋于 0。现在把这串越来越小的数加到 v 上。",
+      "example": "b = a",
+      "outro": "把一个趋于零的误差加到数列上不改变极限。这也解释了为什么用误差趋零的等价关系来构造实数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "u(n) → 0    v(n) → a",
+            "description": "极限运算与唯一性"
+          }
+        ],
+        "links": [],
+        "caption": "数列不必逐项相等，也能有同一个极限。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-2-uniform"
+  ],
+  "teaches": []
+}

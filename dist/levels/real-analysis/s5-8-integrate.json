@@ -1,0 +1,142 @@
+{
+  "version": 2,
+  "id": "s5-8-integrate",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "幂级数"
+  },
+  "title": "积分留下的分母",
+  "encyclopedia": {
+    "title": "从幂函数到对数级数",
+    "formula": "HasSum (Q.integratedPower x) (Q.negLog x)",
+    "definition": "每个幂函数都可积分。单独积分能解释新分母，却不能保证无穷多项加起来会得到哪个值。另有一份已证的对数展开，试着认出它的通项。 分母 n+1 来自积分，等号右侧的 −log(1−x) 来自收敛定理。只会算单项的积分，不能随意交换积分与无穷求和。"
+  },
+  "tasks": [
+    {
+      "context": "(x : Real)",
+      "inputs": [
+        {
+          "type": "Q.InUnit x",
+          "term": "hx",
+          "role": "given",
+          "label": "点在收敛区间内",
+          "id": "s0"
+        },
+        {
+          "type": "Q.integratedPower x = Q.logTerms x",
+          "term": "Q.integratePower x",
+          "role": "constant",
+          "label": "逐项积分",
+          "id": "s1"
+        },
+        {
+          "type": "Q.InUnit x → HasSum (Q.logTerms x) (Q.negLog x)",
+          "term": "Q.logExpansion x",
+          "role": "constant",
+          "label": "对数的收敛展开",
+          "id": "s2"
+        },
+        {
+          "type": "Q.InUnit x → HasSum (Q.powers x) (Q.geomValue x)",
+          "term": "Q.geometricSum x",
+          "role": "constant",
+          "label": "原几何级数",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "HasSum (Q.integratedPower x) (Q.negLog x)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p0.0": "p1",
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "算出从 0 到 x 逐项积分后的级数之和。",
+      "hints": [
+        "求和后的值应含对数。",
+        "把积分通项的等式反向用在对数展开上。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.halfReal": "½",
+          "Q.InUnit": "|$1| < 1",
+          "Q.powers": "($1ⁿ)ₙ",
+          "Q.geomValue": "1/(1−$1)",
+          "HasSum": "求和($1, $2)",
+          "Summable": "可求和($1)",
+          "Q.integratedPower": "(∫₀^$1 tⁿ dt)ₙ",
+          "Q.logTerms": "($1ⁿ⁺¹/(n+1))ₙ",
+          "Q.negLog": "−log(1−$1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "从幂函数到对数级数",
+      "intro": "每个幂函数都可积分。单独积分能解释新分母，却不能保证无穷多项加起来会得到哪个值。另有一份已证的对数展开，试着认出它的通项。",
+      "example": "HasSum (Q.integratedPower x) (Q.negLog x)",
+      "outro": "分母 n+1 来自积分，等号右侧的 −log(1−x) 来自收敛定理。只会算单项的积分，不能随意交换积分与无穷求和。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "∫₀ˣ tⁿ dt = xⁿ⁺¹/(n+1)",
+            "description": "从幂函数到对数级数"
+          }
+        ],
+        "links": [],
+        "caption": "单个幂函数的积分留下了什么？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-8-radius"
+  ],
+  "teaches": []
+}

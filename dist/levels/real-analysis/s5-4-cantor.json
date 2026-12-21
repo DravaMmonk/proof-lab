@@ -1,0 +1,272 @@
+{
+  "version": 2,
+  "id": "s5-4-cantor",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "拓扑与度量空间"
+  },
+  "title": "名单外的那一行",
+  "encyclopedia": {
+    "title": "Cantor 对角线与实数不可数性",
+    "formula": "Function.Surjective f → False",
+    "definition": "给定表 t，第 n 行是 t(n)。令 d(n) 与第 n 行第 n 位恰好相反。若 d 真在表里，它在自己的行号处会发生什么？ 若能列全实数，就能列全无限布尔序列，与对角线论证矛盾。这个方向只需要解码满射，不要求每个实数有不同的编码。"
+  },
+  "tasks": [
+    {
+      "context": "(t : Nat → Nat → Bool)",
+      "inputs": [
+        {
+          "type": "Function.Surjective t → (∃ n : Nat, t n = Q.diagonal t)",
+          "term": "fun h => h (Q.diagonal t)",
+          "role": "constant",
+          "label": "若满射就列出了对角序列",
+          "id": "s0"
+        },
+        {
+          "type": "∀ n : Nat, t n = Q.diagonal t → t n n = Q.diagonal t n",
+          "term": "fun n h => congrFun h n",
+          "role": "constant",
+          "label": "相同行的对应位相同",
+          "id": "s1"
+        },
+        {
+          "type": "∀ n : Nat, t n n = Q.diagonal t n → False",
+          "term": "Q.diagonalDiff t",
+          "role": "constant",
+          "label": "翻转这一位",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Function.Surjective t → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "unpack",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s0",
+          "p2.1": "l0",
+          "p1.0": "p2",
+          "p6.0": "s2",
+          "p6.1": "l3",
+          "p5.0": "p6",
+          "p8.0": "s1",
+          "p8.1": "l3",
+          "p7.0": "p8",
+          "p7.1": "l4",
+          "p5.1": "p7",
+          "p4.0": "p5",
+          "p3.0": "p4",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 9,
+        "pos": {}
+      },
+      "objective": "把每行第 n 位翻转成新序列的第 n 位，证明这张表不可能列出所有布尔序列。",
+      "hints": [
+        "假设表格满射，取得“新序列所在行”的下标。",
+        "同一 n 同时充当行号和列号，这就是对角线。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Function.Surjective": "满射($1)",
+          "Q.diagonal": "对角翻转($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Cantor 对角线与实数不可数性",
+      "intro": "给定表 t，第 n 行是 t(n)。令 d(n) 与第 n 行第 n 位恰好相反。若 d 真在表里，它在自己的行号处会发生什么？",
+      "example": "Function.Surjective t → False",
+      "outro": "对任何试图列全的表，都可以构造一个漏项。漏掉的是哪一项取决于整张表。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "d(n) = ¬t(n,n)",
+            "description": "Cantor 对角线与实数不可数性"
+          }
+        ],
+        "links": [],
+        "caption": "d 与第 n 行至少有一位不同。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(f : Nat → Real)",
+      "inputs": [
+        {
+          "type": "Function.Surjective Q.decode",
+          "term": "Q.decodeOnto",
+          "role": "constant",
+          "label": "从实数解码",
+          "id": "s0"
+        },
+        {
+          "type": "Function.Surjective Q.decode → Function.Surjective f → Function.Surjective (Q.decode ∘ f)",
+          "term": "Function.Surjective.comp",
+          "role": "constant",
+          "label": "复合保满射",
+          "id": "s1"
+        },
+        {
+          "type": "Function.Surjective (Q.decode ∘ f) → False",
+          "term": "q_s5_4_cantor_1_0_0 (Q.decode ∘ f)",
+          "role": "constant",
+          "label": "上段对角线结论",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Function.Surjective f → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p3.0": "s1",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p2.1": "l0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明任意函数 f 从自然数到实数都不是满射。",
+      "hints": [
+        "假设每个实数都出现在名单里。",
+        "复合的顺序是 D ∘ f。从自然数出发，经过实数到达布尔序列。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Function.Surjective": "满射($1)",
+          "Q.decode": "D"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Cantor 对角线与实数不可数性",
+      "intro": "Cantor 集可以用无限布尔序列编码。已知一个从实数到所有布尔序列的满射 D，若 f 列全实数，逐个解码得到的是怎样的表？",
+      "example": "Function.Surjective f → False",
+      "outro": "若能列全实数，就能列全无限布尔序列，与对角线论证矛盾。这个方向只需要解码满射，不要求每个实数有不同的编码。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "ℕ → ℝ → (ℕ → 𝔹)",
+            "description": "Cantor 对角线与实数不可数性"
+          }
+        ],
+        "links": [],
+        "caption": "把不可列举性沿满射向前传递。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s5-4-subsequence"
+  ],
+  "teaches": [],
+  "optional": true
+}

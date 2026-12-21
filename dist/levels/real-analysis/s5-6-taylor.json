@@ -1,0 +1,193 @@
+{
+  "version": 2,
+  "id": "s5-6-taylor",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "微分"
+  },
+  "title": "什么时候近似变成等式",
+  "encyclopedia": {
+    "title": "Taylor 定理的 Lagrange 余项",
+    "formula": "f b = Q.linearApprox f a b",
+    "definition": "以 a 为中心，记一次 Taylor 多项式在 b 处的值为 T₁(a,b)。Taylor 定理把误差写成某个中间点 c 处二阶导数乘上 (b−a)²/2。 只有消去余项才得到精确等式。一般情形下若二阶导数有界，同一公式给出二次量级的误差估计。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Real) (f : Real → Real)",
+      "inputs": [
+        {
+          "type": "a ≠ b",
+          "term": "ne",
+          "role": "given",
+          "label": "不同端点",
+          "id": "s0"
+        },
+        {
+          "type": "Q.SmoothTwo f a b",
+          "term": "sm",
+          "role": "given",
+          "label": "二阶连续可微",
+          "id": "s1"
+        },
+        {
+          "type": "∀ c : Real, Q.Between a b c → Q.curvature f c = 0",
+          "term": "flat",
+          "role": "given",
+          "label": "二阶导数消失",
+          "id": "s2"
+        },
+        {
+          "type": "a ≠ b → Q.SmoothTwo f a b → (∃ c : Real, Q.Between a b c ∧ f b - Q.linearApprox f a b = Q.curvature f c * (b - a) ^ 2 / 2)",
+          "term": "Q.remainder f a b",
+          "role": "constant",
+          "label": "Lagrange 余项",
+          "id": "s3"
+        },
+        {
+          "type": "f b - Q.linearApprox f a b = 0 * (b - a) ^ 2 / 2 → f b = Q.linearApprox f a b",
+          "term": "by rw [zero_mul, zero_div]; exact sub_eq_zero.mp",
+          "role": "constant",
+          "label": "误差为零",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "f b = Q.linearApprox f a b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "app",
+          "bind",
+          "subst",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "subst"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "app"
+          },
+          {
+            "id": "p9",
+            "kind": "left"
+          },
+          {
+            "id": "p10",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p5.0": "s4",
+          "p8.0": "s2",
+          "p8.1": "l3",
+          "p7.0": "p8",
+          "p9.0": "l4",
+          "p7.1": "p9",
+          "p6.0": "p7",
+          "p10.0": "l4",
+          "p6.1": "p10",
+          "p5.1": "p6",
+          "p4.0": "p5",
+          "p3.0": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 11,
+        "pos": {}
+      },
+      "objective": "若区间内的二阶导数处处为零，证明一次 Taylor 近似在 b 处精确。",
+      "hints": [
+        "余项里的 c 由定理给出，你不能提前指定 c。",
+        "用区间证据实例化二阶导数条件，再改写余项。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.linearApprox": "T₁($2,$3)",
+          "Q.curvature": "D²$1($2)",
+          "Q.Between": "介于($3,$1,$2)",
+          "Q.SmoothTwo": "二阶光滑($1,$2,$3)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Taylor 定理的 Lagrange 余项",
+      "intro": "以 a 为中心，记一次 Taylor 多项式在 b 处的值为 T₁(a,b)。Taylor 定理把误差写成某个中间点 c 处二阶导数乘上 (b−a)²/2。",
+      "example": "f b = Q.linearApprox f a b",
+      "outro": "只有消去余项才得到精确等式。一般情形下若二阶导数有界，同一公式给出二次量级的误差估计。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "f(b) − T₁(a,b) = f″(c)(b−a)²/2",
+            "description": "Taylor 定理的 Lagrange 余项"
+          }
+        ],
+        "links": [],
+        "caption": "这个位置可以未知，但必须真的位于两端之间。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-6-rolle"
+  ],
+  "teaches": [],
+  "optional": true
+}

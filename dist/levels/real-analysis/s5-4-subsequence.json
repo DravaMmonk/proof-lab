@@ -1,0 +1,160 @@
+{
+  "version": 2,
+  "id": "s5-4-subsequence",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "拓扑与度量空间"
+  },
+  "title": "Bolzano–Weierstrass 定理",
+  "encyclopedia": {
+    "title": "有界数列的收敛子列",
+    "formula": "∃ x : Real, Q.SubLimit u x",
+    "definition": "1、−1、1、−1、… 不收敛，但只取偶数下标就能停在 1。子列允许跳过一些项，却要让下标严格递增。 得到的是某条下标严格递增的子列及其极限。整个数列可能有多条子列趋向不同的点。"
+  },
+  "tasks": [
+    {
+      "context": "(u : Nat → Real) (a b : Real)",
+      "inputs": [
+        {
+          "type": "Q.InSet u (Set.Icc a b)",
+          "term": "hu",
+          "role": "given",
+          "label": "全列在区间内",
+          "id": "s0"
+        },
+        {
+          "type": "IsCompact (Set.Icc a b)",
+          "term": "isCompact_Icc",
+          "role": "constant",
+          "label": "闭区间紧致",
+          "id": "s1"
+        },
+        {
+          "type": "IsCompact (Set.Icc a b) → Q.InSet u (Set.Icc a b) → (∃ x : Real, x ∈ Set.Icc a b ∧ Q.SubLimit u x)",
+          "term": "Q.subLimit _ u",
+          "role": "constant",
+          "label": "紧致空间的子列性质",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Real, Q.SubLimit u x"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "app",
+          "bind",
+          "witness",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "witness"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          }
+        ],
+        "links": {
+          "p2.0": "s2",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p5.0": "l3",
+          "p6.0": "l4",
+          "p5.1": "p6",
+          "p4.0": "p5",
+          "p3.0": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "数列 u 的所有项都在 [a,b]。证明它至少有一个收敛子列。",
+      "hints": [
+        "紧致性给出的结论比目标多了一份区间成员证据。",
+        "打开存在证明，保留极限点和子列证据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "有界数列的收敛子列",
+      "intro": "1、−1、1、−1、… 不收敛，但只取偶数下标就能停在 1。子列允许跳过一些项，却要让下标严格递增。",
+      "example": "∃ x : Real, Q.SubLimit u x",
+      "outro": "得到的是某条下标严格递增的子列及其极限。整个数列可能有多条子列趋向不同的点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "1, −1, 1, −1, …",
+            "description": "有界数列的收敛子列"
+          }
+        ],
+        "links": [],
+        "caption": "紧致性让我们能挑出一条收敛子列。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-4-closed"
+  ],
+  "teaches": []
+}

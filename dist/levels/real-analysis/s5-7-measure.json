@@ -1,0 +1,150 @@
+{
+  "version": 2,
+  "id": "s5-7-measure",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "积分"
+  },
+  "title": "只给区间内的点涂色",
+  "encyclopedia": {
+    "title": "测度与 Lebesgue 积分",
+    "formula": "Q.countArea (Set.Ioc a b) = b - a",
+    "definition": "示性函数在指定集合取 1，其他位置取 0。对可测集合积分时，结果就是集合的测度。先把“涂色”换成长度问题。 对这个有限区间，积分只读出支集的长度。用有限个这类函数的线性组合可构造简单函数，这是 Lebesgue 积分的起点。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Real)",
+      "inputs": [
+        {
+          "type": "a ≤ b",
+          "term": "hab",
+          "role": "given",
+          "label": "端点顺序",
+          "id": "s0"
+        },
+        {
+          "type": "MeasurableSet (Set.Ioc a b)",
+          "term": "measurableSet_Ioc",
+          "role": "constant",
+          "label": "区间可测",
+          "id": "s1"
+        },
+        {
+          "type": "MeasurableSet (Set.Ioc a b) → Q.countArea (Set.Ioc a b) = Q.mass (Set.Ioc a b)",
+          "term": "Q.indicatorMass _",
+          "role": "constant",
+          "label": "示性函数的积分",
+          "id": "s2"
+        },
+        {
+          "type": "Q.mass (Set.Ioc a b) = max (b - a) 0",
+          "term": "Real.volume_real_Ioc",
+          "role": "constant",
+          "label": "区间测度",
+          "id": "s3"
+        },
+        {
+          "type": "a ≤ b → max (b - a) 0 = b - a",
+          "term": "fun h => max_eq_left (sub_nonneg.mpr h)",
+          "role": "constant",
+          "label": "长度非负",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.countArea (Set.Ioc a b) = b - a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p2.0": "s3",
+          "p3.0": "s4",
+          "p3.1": "s0",
+          "p2.1": "p3",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "计算半开区间 (a,b] 的示性函数在实轴上的积分。",
+      "hints": [
+        "可测性把积分变成测度，端点顺序把测度变成通常的长度。",
+        "中间一步保留 max，直到能证明 b − a 非负。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Ioc": "($1,$2]",
+          "Q.countArea": "示性积分($1)",
+          "Q.mass": "测度($1)",
+          "MeasurableSet": "可测($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "测度与 Lebesgue 积分",
+      "intro": "示性函数在指定集合取 1，其他位置取 0。对可测集合积分时，结果就是集合的测度。先把“涂色”换成长度问题。",
+      "example": "Q.countArea (Set.Ioc a b) = b - a",
+      "outro": "对这个有限区间，积分只读出支集的长度。用有限个这类函数的线性组合可构造简单函数，这是 Lebesgue 积分的起点。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "a < x ≤ b    ⇒    1",
+            "description": "测度与 Lebesgue 积分"
+          }
+        ],
+        "links": [],
+        "caption": "有颜色的部分在积分里贡献多少？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-7-fundamental"
+  ],
+  "teaches": []
+}

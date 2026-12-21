@@ -1,0 +1,210 @@
+{
+  "version": 2,
+  "id": "s5-6-rolle",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "微分"
+  },
+  "title": "回到相同高度",
+  "encyclopedia": {
+    "title": "中值定理与 Rolle 定理",
+    "formula": "∃ c : Real, c ∈ Set.Ioo a b ∧ d c = 0",
+    "definition": "中值定理把端点连线的斜率交给某个内点的导数。假设 f 在闭区间连续，d 在开区间记录每一点的导数。 Rolle 定理保留了中值定理交出的内点，只把平均变化率化成了零。闭区间上的连续性和开区间内的可导性各自有指定的范围。"
+  },
+  "tasks": [
+    {
+      "context": "(a b : Real) (f d : Real → Real)",
+      "inputs": [
+        {
+          "type": "a < b",
+          "term": "lt",
+          "role": "given",
+          "label": "区间非退化",
+          "id": "s0"
+        },
+        {
+          "type": "ContinuousOn f (Set.Icc a b) ∧ Q.DerivInside f d a b",
+          "term": "reg",
+          "role": "given",
+          "label": "两条正则条件",
+          "id": "s1"
+        },
+        {
+          "type": "f b = f a",
+          "term": "eq",
+          "role": "given",
+          "label": "端点同高",
+          "id": "s2"
+        },
+        {
+          "type": "a < b → ContinuousOn f (Set.Icc a b) → Q.DerivInside f d a b → (∃ c : Real, c ∈ Set.Ioo a b ∧ d c = (f b - f a) / (b - a))",
+          "term": "exists_hasDerivAt_eq_slope f d",
+          "role": "constant",
+          "label": "中值定理",
+          "id": "s3"
+        },
+        {
+          "type": "f b = f a → (f b - f a) / (b - a) = 0",
+          "term": "by intro h; rw [h, sub_self, zero_div]",
+          "role": "constant",
+          "label": "割线水平",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ c : Real, c ∈ Set.Ioo a b ∧ d c = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "split",
+          "app",
+          "bind",
+          "witness",
+          "pair",
+          "left",
+          "trans",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "split"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "witness"
+          },
+          {
+            "id": "p6",
+            "kind": "pair"
+          },
+          {
+            "id": "p7",
+            "kind": "left"
+          },
+          {
+            "id": "p8",
+            "kind": "trans"
+          },
+          {
+            "id": "p9",
+            "kind": "right"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p5.0": "l3",
+          "p7.0": "l4",
+          "p6.0": "p7",
+          "p9.0": "l4",
+          "p8.0": "p9",
+          "p10.0": "s4",
+          "p10.1": "s2",
+          "p8.1": "p10",
+          "p6.1": "p8",
+          "p5.1": "p6",
+          "p4.0": "p5",
+          "p3.0": "p4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 11,
+        "pos": {}
+      },
+      "objective": "若 f 在两端的值相同，证明开区间内存在 c 使导数 d(c) = 0。",
+      "hints": [
+        "中值定理先给出一个位置和斜率等式，需在局部使用它们。",
+        "保留内点证明，把斜率等式与水平割线的等式接起来。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)",
+          "ContinuousOn": "连续($1, $2)",
+          "UniformContinuousOn": "一致连续($1, $2)",
+          "IsMaxOn": "取最大值($1, $2, $3)",
+          "Q.GoodDelta": "误差合格($1, $2)",
+          "ContinuousAt": "连续于($1, $2)",
+          "Q.SlopeLimit": "割线极限($1,$2,$3)",
+          "HasDerivAt": "导数($1,$3,$2)",
+          "Q.DerivInside": "区间内导数($1,$2,$3,$4)",
+          "Set.Ioo": "($1,$2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "中值定理与 Rolle 定理",
+      "intro": "中值定理把端点连线的斜率交给某个内点的导数。假设 f 在闭区间连续，d 在开区间记录每一点的导数。",
+      "example": "∃ c : Real, c ∈ Set.Ioo a b ∧ d c = 0",
+      "outro": "Rolle 定理保留了中值定理交出的内点，只把平均变化率化成了零。闭区间上的连续性和开区间内的可导性各自有指定的范围。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "d(c) = (f(b) − f(a))/(b − a)",
+            "description": "中值定理与 Rolle 定理"
+          }
+        ],
+        "links": [],
+        "caption": "a < c < b，不能把端点直接当作 c。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-6-chain"
+  ],
+  "teaches": []
+}

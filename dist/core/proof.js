@@ -486,7 +486,10 @@ function solve(task,conflictsOnly){
       const open=pending.find(d=>d.kind==='unpack'&&!d.inputs[0].src&&d.inputs[1].src&&deref(d.inputs[1].ty).op==='meta')
       if(open){
         const rule=open.inputs[1]
-        constrain(rule.ty,existential(open,{name:'x',dom:type(),body:prop()}).inputs[1].ty,open.id)
+        // An inferred witness cannot capture a parameter of the conclusion.
+        let name='x',index=1
+        while(dependsOn(open.out,name))name='x'+sub(++index)
+        constrain(rule.ty,existential(open,{name,dom:type(),body:prop()}).inputs[1].ty,open.id)
         if(deref(rule.ty).op!=='meta')continue
       }
       let i=pending.findIndex(d=>d.local)

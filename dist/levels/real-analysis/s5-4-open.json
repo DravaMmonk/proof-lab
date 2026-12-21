@@ -1,0 +1,156 @@
+{
+  "version": 2,
+  "id": "s5-4-open",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "拓扑与度量空间"
+  },
+  "title": "能走多远",
+  "encyclopedia": {
+    "title": "距离、开球与邻域",
+    "formula": "y ∈ S",
+    "definition": "度量 d(x,y) 描述两点的距离。开球 B(x,r) 只接收与中心距离严格小于 r 的点。集合只要包含这样的正半径小球，就是 x 的一个邻域。 开集要求每一个点都能找到这样的球。球半径可以随中心改变，这与连续性中依赖点的误差范围有关。"
+  },
+  "tasks": [
+    {
+      "context": "(M : Type) [MetricSpace M] (x y : M) (r : Real) (S : Set M)",
+      "inputs": [
+        {
+          "type": "dist x y < r",
+          "term": "h",
+          "role": "given",
+          "label": "距离记录",
+          "id": "s0"
+        },
+        {
+          "type": "Metric.ball x r ⊆ S",
+          "term": "sub",
+          "role": "given",
+          "label": "球在集合内",
+          "id": "s1"
+        },
+        {
+          "type": "dist x y = dist y x",
+          "term": "dist_comm x y",
+          "role": "constant",
+          "label": "对称性",
+          "id": "s2"
+        },
+        {
+          "type": "dist y x < r → y ∈ Metric.ball x r",
+          "term": "Metric.mem_ball.mpr",
+          "role": "constant",
+          "label": "开球的定义",
+          "id": "s3"
+        },
+        {
+          "type": "Metric.ball x r ⊆ S → y ∈ Metric.ball x r → y ∈ S",
+          "term": "fun h hy => h hy",
+          "role": "constant",
+          "label": "子集的作用",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "y ∈ S"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p1.1": "s1",
+          "p0.0": "p1",
+          "p2.0": "s3",
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p2.1": "p3",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "已知以 x 为中心、半径 r 的开球包含于 S，证明 y 也在 S 中。",
+      "hints": [
+        "开球定义的距离次序是 d(y,x)。",
+        "先从距离转成成员证明，再沿子集关系传递。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "距离、开球与邻域",
+      "intro": "度量 d(x,y) 描述两点的距离。开球 B(x,r) 只接收与中心距离严格小于 r 的点。集合只要包含这样的正半径小球，就是 x 的一个邻域。",
+      "example": "y ∈ S",
+      "outro": "开集要求每一个点都能找到这样的球。球半径可以随中心改变，这与连续性中依赖点的误差范围有关。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "d(x,y) < r    B(x,r) ⊆ S",
+            "description": "距离、开球与邻域"
+          }
+        ],
+        "links": [],
+        "caption": "本题允许任意度量空间。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-3-product"
+  ],
+  "teaches": []
+}

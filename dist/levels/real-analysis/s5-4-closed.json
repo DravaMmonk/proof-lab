@@ -1,0 +1,161 @@
+{
+  "version": 2,
+  "id": "s5-4-closed",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "拓扑与度量空间"
+  },
+  "title": "不丢掉极限点",
+  "encyclopedia": {
+    "title": "完备度量空间与闭集",
+    "formula": "IsComplete S · IsCompact S",
+    "definition": "实数中的闭集保留了收敛列的极限。再加上有界性就能得到紧致性。两条结论里，哪一条并没有用到有界？ 实数轴本身完备却不紧致。闭且有界推出紧致在这里依赖实数空间的性质，不能推广到任意度量空间。"
+  },
+  "tasks": [
+    {
+      "context": "(S : Set Real)",
+      "inputs": [
+        {
+          "type": "IsOpen Sᶜ",
+          "term": "ho",
+          "role": "given",
+          "label": "补集开",
+          "id": "s0"
+        },
+        {
+          "type": "Bornology.IsBounded S",
+          "term": "hb",
+          "role": "given",
+          "label": "有界",
+          "id": "s1"
+        },
+        {
+          "type": "IsOpen Sᶜ → IsClosed S",
+          "term": "isOpen_compl_iff.mp",
+          "role": "constant",
+          "label": "闭集定义",
+          "id": "s2"
+        },
+        {
+          "type": "IsClosed S → IsComplete S",
+          "term": "IsClosed.isComplete",
+          "role": "constant",
+          "label": "完备空间的闭子集",
+          "id": "s3"
+        },
+        {
+          "type": "IsClosed S ∧ Bornology.IsBounded S → IsCompact S",
+          "term": "Metric.isCompact_iff_isClosed_bounded.mpr",
+          "role": "constant",
+          "label": "实数上的闭有界判据",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "IsComplete S"
+        },
+        {
+          "id": "t1",
+          "type": "IsCompact S"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "pair"
+          }
+        ],
+        "links": {
+          "p0.0": "s3",
+          "p1.0": "s2",
+          "p1.1": "s0",
+          "p0.1": "p1",
+          "t0.0": "p0",
+          "p2.0": "s4",
+          "p3.0": "p1",
+          "p3.1": "s1",
+          "p2.1": "p3",
+          "t1.0": "p2"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "实数子集 S 的补集是开集，且 S 有界。分别证明 S 完备、紧致。",
+      "hints": [
+        "两路共用从补集开推出的闭性。",
+        "完备性只需闭性，紧致性还要有界。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Set.Icc": "[$1,$2]",
+          "Metric.ball": "B($1,$2)",
+          "IsOpen": "开集($1)",
+          "IsCompact": "紧致($1)",
+          "IsClosed": "闭集($1)",
+          "IsComplete": "完备($1)",
+          "Bornology.IsBounded": "有界($1)",
+          "Q.InSet": "$1 落在 $2",
+          "Q.SubLimit": "子列极限($1, $2)",
+          "dist": "d($1, $2)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "完备度量空间与闭集",
+      "intro": "实数中的闭集保留了收敛列的极限。再加上有界性就能得到紧致性。两条结论里，哪一条并没有用到有界？",
+      "example": "IsComplete S · IsCompact S",
+      "outro": "实数轴本身完备却不紧致。闭且有界推出紧致在这里依赖实数空间的性质，不能推广到任意度量空间。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "Sᶜ 开    ⇒    S 闭",
+            "description": "完备度量空间与闭集"
+          }
+        ],
+        "links": [],
+        "caption": "两条推理共用哪份证据？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-4-open"
+  ],
+  "teaches": []
+}

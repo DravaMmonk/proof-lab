@@ -1,0 +1,155 @@
+{
+  "version": 2,
+  "id": "s5-3-product",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "无穷级数"
+  },
+  "title": "把和的估计交给乘积",
+  "encyclopedia": {
+    "title": "比较判别法与无穷乘积",
+    "formula": "Q.ProductConverges u",
+    "definition": "乘积中的因子接近 1 还不够。把它们偏离 1 的量取出来，先找一个可和的上界。这里允许乘积的极限是零。 从可和的偏差得到了收敛的连乘。收敛与极限非零仍是两件事，若某一项为 −1，整串乘积就会为零。"
+  },
+  "tasks": [
+    {
+      "context": "(u v : Nat → Real)",
+      "inputs": [
+        {
+          "type": "Q.Converges (Q.absolute v)",
+          "term": "hv",
+          "role": "given",
+          "label": "绝对收敛",
+          "id": "s0"
+        },
+        {
+          "type": "Q.Dominated u v",
+          "term": "bound",
+          "role": "given",
+          "label": "逐项比较",
+          "id": "s1"
+        },
+        {
+          "type": "Q.Converges (Q.absolute v) → Summable v",
+          "term": "Q.absSummable v",
+          "role": "constant",
+          "label": "绝对收敛推出可和",
+          "id": "s2"
+        },
+        {
+          "type": "Summable v → Q.Dominated u v → Summable u",
+          "term": "fun h b => Summable.of_norm_bounded h b",
+          "role": "constant",
+          "label": "比较判别",
+          "id": "s3"
+        },
+        {
+          "type": "Summable u → Q.ProductConverges u",
+          "term": "Real.multipliable_one_add_of_summable",
+          "role": "constant",
+          "label": "无穷乘积判据",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.ProductConverges u"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s4",
+          "p2.0": "s3",
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p2.1": "p3",
+          "p1.0": "p2",
+          "p1.1": "s1",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "已知 |u(n)| ≤ v(n) 且 v 的绝对值级数收敛，证明连乘 ∏(1+u(n)) 收敛。",
+      "hints": [
+        "先确定哪条级数是上界。",
+        "以 v 的可和性和逐项比较证明 u 可和，再交给乘积判据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.recip": "u",
+          "Q.alternating": "v",
+          "Q.partials": "S($1)",
+          "Q.Converges": "级数收敛($1)",
+          "Q.absolute": "绝对值列($1)",
+          "Q.Escapes": "趋于正无穷($1)",
+          "Q.Limit": "lim($1) = $2",
+          "Summable": "无条件可和($1)",
+          "Q.ProductConverges": "连乘收敛($1)",
+          "Q.Dominated": "|$1| ≤ $2"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "比较判别法与无穷乘积",
+      "intro": "乘积中的因子接近 1 还不够。把它们偏离 1 的量取出来，先找一个可和的上界。这里允许乘积的极限是零。",
+      "example": "Q.ProductConverges u",
+      "outro": "从可和的偏差得到了收敛的连乘。收敛与极限非零仍是两件事，若某一项为 −1，整串乘积就会为零。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "∏ (1 + u(n))    ∑ |u(n)|",
+            "description": "比较判别法与无穷乘积"
+          }
+        ],
+        "links": [],
+        "caption": "想控制乘积，先估计因子偏离 1 的量。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-3-alternate"
+  ],
+  "teaches": []
+}

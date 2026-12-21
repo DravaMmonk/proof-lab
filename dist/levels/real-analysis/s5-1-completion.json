@@ -1,0 +1,144 @@
+{
+  "version": 2,
+  "id": "s5-1-completion",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "实数"
+  },
+  "title": "两条逼近路线",
+  "encyclopedia": {
+    "title": "有理数柯西列与实数的构造",
+    "formula": "Real.mk (u + w) = Real.mk (v + w)",
+    "definition": "一条有理数列若在足够靠后的部分任意两项都能任意接近，就叫柯西列。把差趋向 0 的列认作同一个实数。用 [u] 表示列 u 的等价类。 逐项完全相同的要求太强。只要误差趋于 0，换一条代表列就不改变和。这和商集上定义运算用的是同一种相容性。"
+  },
+  "tasks": [
+    {
+      "context": "(u v w : Q.Approx)",
+      "inputs": [
+        {
+          "type": "Q.SameReal u v",
+          "term": "h",
+          "role": "given",
+          "label": "差趋于零",
+          "id": "s0"
+        },
+        {
+          "type": "Q.SameReal u v → Real.mk u = Real.mk v",
+          "term": "Real.mk_eq.mpr",
+          "role": "constant",
+          "label": "等价类相同",
+          "id": "s1"
+        },
+        {
+          "type": "Real.mk (u + w) = Real.mk u + Real.mk w",
+          "term": "Real.mk_add",
+          "role": "constant",
+          "label": "第一条和",
+          "id": "s2"
+        },
+        {
+          "type": "Real.mk (v + w) = Real.mk v + Real.mk w",
+          "term": "Real.mk_add",
+          "role": "constant",
+          "label": "第二条和",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Real.mk (u + w) = Real.mk (v + w)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [
+          "probe"
+        ],
+        "recommended": [
+          "trans",
+          "subst",
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p2.0": "s1",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p1.1": "s2",
+          "p0.0": "p1",
+          "p3.0": "s3",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "两条有理数柯西列给出同一实数。给它们加上第三条列，证明结果仍表示同一实数。",
+      "hints": [
+        "先在实数里替换等价类。",
+        "将两端的列加法都转为实数加法，其中一侧需要反向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.SameReal": "$1 ≈ $2",
+          "Real.mk": "[$1]"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "有理数柯西列与实数的构造",
+      "intro": "一条有理数列若在足够靠后的部分任意两项都能任意接近，就叫柯西列。把差趋向 0 的列认作同一个实数。用 [u] 表示列 u 的等价类。",
+      "example": "Real.mk (u + w) = Real.mk (v + w)",
+      "outro": "逐项完全相同的要求太强。只要误差趋于 0，换一条代表列就不改变和。这和商集上定义运算用的是同一种相容性。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "1/n → 0    2/n → 0",
+            "description": "有理数柯西列与实数的构造"
+          }
+        ],
+        "links": [],
+        "caption": "两列逐项不同，差却可以任意小。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s2-6-sqrt"
+  ],
+  "teaches": []
+}

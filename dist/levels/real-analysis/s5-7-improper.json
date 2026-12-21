@@ -1,0 +1,169 @@
+{
+  "version": 2,
+  "id": "s5-7-improper",
+  "series": {
+    "id": 5,
+    "title": "实分析"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "积分"
+  },
+  "title": "把上限移到无穷远",
+  "encyclopedia": {
+    "title": "反常积分与边界项",
+    "formula": "Q.tailArea g a = 0 - F a",
+    "definition": "有限端点 b 可以直接代入 F。无穷远处需要一份极限证明。注意左端点不在开区间里，它的值也必须与右侧相容。 若只改变 F(a)，开区间里的导数和无穷远处的极限都不会改变，端点差却会改变。右连续性正好排除了这种伪解。"
+  },
+  "tasks": [
+    {
+      "context": "(a m : Real) (F g : Real → Real)",
+      "inputs": [
+        {
+          "type": "ContinuousWithinAt F (Set.Ici a) a",
+          "term": "hc",
+          "role": "given",
+          "label": "端点右连续",
+          "id": "s0"
+        },
+        {
+          "type": "Q.RayDeriv F g a",
+          "term": "hd",
+          "role": "given",
+          "label": "开区间内的原函数",
+          "id": "s1"
+        },
+        {
+          "type": "Q.IntegrableTail g a",
+          "term": "hi",
+          "role": "given",
+          "label": "被积函数可积",
+          "id": "s2"
+        },
+        {
+          "type": "Q.AtInfinity F m ∧ m = 0",
+          "term": "hm",
+          "role": "given",
+          "label": "无穷远边界值",
+          "id": "s3"
+        },
+        {
+          "type": "ContinuousWithinAt F (Set.Ici a) a → Q.RayDeriv F g a → Q.IntegrableTail g a → Q.AtInfinity F m → Q.tailArea g a = m - F a",
+          "term": "Q.tailFTC F g a m",
+          "role": "constant",
+          "label": "射线上的积分",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.tailArea g a = 0 - F a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "right",
+          "app",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "right"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p1.0": "s3",
+          "p0.0": "p1",
+          "p5.0": "s4",
+          "p5.1": "s0",
+          "p4.0": "p5",
+          "p4.1": "s1",
+          "p3.0": "p4",
+          "p3.1": "s2",
+          "p2.0": "p3",
+          "p6.0": "s3",
+          "p2.1": "p6",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "F 是 g 在 (a,∞) 上的原函数，且 F 趋于零。证明 g 在这条射线上的积分为 0 − F(a)。",
+      "hints": [
+        "不要把 F 的极限交给需要 g 可积性的端口。",
+        "先用边界值 m，最后才代入 m = 0。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "ContinuousWithinAt": "右连续($1,$3)",
+          "Q.IntegrableTail": "射线可积($1,$2)",
+          "Q.AtInfinity": "极限($1,$2)",
+          "Q.RayDeriv": "射线原函数($1,$2,$3)",
+          "Q.tailArea": "∫[$2,∞) $1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "反常积分与边界项",
+      "intro": "有限端点 b 可以直接代入 F。无穷远处需要一份极限证明。注意左端点不在开区间里，它的值也必须与右侧相容。",
+      "example": "Q.tailArea g a = 0 - F a",
+      "outro": "若只改变 F(a)，开区间里的导数和无穷远处的极限都不会改变，端点差却会改变。右连续性正好排除了这种伪解。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "∫[a,b] g = F(b) − F(a)    b → ∞",
+            "description": "反常积分与边界项"
+          }
+        ],
+        "links": [],
+        "caption": "两个边界都需要证据。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s5-7-measure"
+  ],
+  "teaches": []
+}

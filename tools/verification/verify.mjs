@@ -16,9 +16,9 @@ const version=execFileSync(lean,['--version'],{encoding:'utf8'}).trim()
 if(!version.includes('version '+pin+','))throw Error('Expected Lean '+pin+'; '+version)
 const tasks=JSON.parse(execFileSync(process.execPath,['tools/verification/export-proofs.mjs'],{maxBuffer:32e6}))
 const lines=sources.map(f=>read(f,'utf8')),rows=[],checks=[]
-function add(name,decl){
+function add(name,decl,kind='theorem'){
   if(/\b(sorry|admit|axiom|unsafe|native_decide)\b|…/.test(decl))throw Error(decl)
-  lines.push('noncomputable def '+name+' '+decl,'#print axioms '+name)
+  lines.push(kind+' '+name+' '+decl,'#print axioms '+name)
   checks.push(name)
 }
 function behavior(ir,name,ctx,i){
@@ -60,9 +60,11 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
   lines.push('\n-- '+key)
   const ctx=[ir.context,...ir.given.filter(v=>!v.local&&!v.constant).map(v=>'('+v.term+' : '+v.type+')')].filter(Boolean).join(' ')
   const first=checks.length
+  const base=lessons.find(l=>l.id===t.level).tasks.find(l=>l.taskId===t.task)
+  const kind=base.taskKind==='proof'?'theorem':'noncomputable def'
   // Check every trial, including any counterexamples unused in the reference.
   for(const v of ir.given)if(v.constant){
-    if(/^s\d+-/.test(t.level))add(key+'_'+v.id,ctx+' : '+v.type+' := '+v.term)
+    if(/^s\d+-/.test(t.level))add(key+'_'+v.id,ctx+' : '+v.type+' := '+v.term,'noncomputable abbrev')
     if(v.trial)add(key+'_trial_'+v.id,ctx+' : '+v.trial.type+' := '+v.trial.term)
   }
   const {terms}=preview(ir)
@@ -77,10 +79,9 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
       if(n.args[0]!==null)throw Error(key)
       term='by\n  intro '+local+'\n  guard_hyp '+hyp+'\n  guard_target = '+target+'\n  exact ('+preview(next).terms[next.goals[i].root]+') '+local
     }else if(!term||!ir.verification.local)throw Error(key)
-    add(name,ctx+' : '+g.statement+' := '+term)
+    add(name,ctx+' : '+g.statement+' := '+term,kind)
     if(ir.behavior)behavior(ir,name,ctx,i)
   }
-  const base=lessons.find(l=>l.id===t.level).tasks.find(l=>l.taskId===t.task)
   const alt=base.config.alternativeAnswer
   if(alt){
     const opened=playableTask(base,available)
@@ -88,7 +89,7 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
     const answer=assess(alt,base.cases[index])
     if(!answer.pass)throw Error('Failed alternative '+key+' '+answer.first.msg)
     const printed=preview(answer.ir)
-    ir.goals.forEach((g,i)=>add(key+'_alt_'+i,ctx+' : '+g.statement+' := '+printed.terms[answer.ir.goals[i].root]))
+    ir.goals.forEach((g,i)=>add(key+'_alt_'+i,ctx+' : '+g.statement+' := '+printed.terms[answer.ir.goals[i].root],kind))
   }
   rows.push({level:t.level,task:t.task,case:index+1,kind:ir.assessment,checks:checks.slice(first)})
 }
