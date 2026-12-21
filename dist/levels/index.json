@@ -106,5 +106,9 @@
   "arithmetic/s2-6-parity.json",
   "arithmetic/s2-6-shrink.json",
   "arithmetic/s2-6-min.json",
-  "arithmetic/s2-6-sqrt.json"
+  "arithmetic/s2-6-sqrt.json",
+  "number-theory/s3-1-witness.json",
+  "number-theory/s3-1-bounds.json",
+  "number-theory/s3-1-euclid.json",
+  "number-theory/s3-1-cancel.json"
 ]

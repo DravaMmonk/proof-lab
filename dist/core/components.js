@@ -2,6 +2,7 @@ import {signature} from './signatures.js'
 // A derived part can enter the catalog only through a predecessor's proof.
 export const derived=['addEq','mulEq','contra','dne','left','right','andSwap','symm','trans','congr']
 const catalog = {
+  probe:['检验实例','mint','probe','接入标有“可检验”的项，得到关于这个实例的证据。反例也能派上用场。每个实例的结论都经过 Lean 核验。','a ⊢ P a 或 ¬P a'],
   addEq:['加法保等','mint','addEq','由 a = b 和 c = d 得到 a + c = b + d。加数的位置保持不变。','a = b → c = d → a + c = b + d'],
   mulEq:['乘法保等','gold','mulEq','由 a = b 和 c = d 得到 a * c = b * d。两端各有一个因子来自第一条等式。','a = b → c = d → a * c = b * d'],
   succ:['后继','mint','succ','自然数 n 的下一个数是 Nat.succ n。','Nat.succ n'],

@@ -6,6 +6,7 @@ const constructors={succ:'Nat.succ',predNat:'Nat.pred',leChain:'Nat.le_trans',le
 function printStep(node,args,local,params){
   const [a,b]=args,x=a&&paren(a),y=b&&paren(b)
   switch(node.op){
+    case 'probe':return '(show '+params.trial.type+' from '+params.trial.term+')'
     case 'addEq':case 'mulEq':return 'q_s2_2_'+(node.op==='addEq'?'addEq':'mulEq')+'_1_0_0 _ _ _ _ _ '+x+' '+y
     case 'strong':return '(fun n₀ => Nat.strongRecOn n₀ '+x+')'
     case 'bind':return 'fun ('+local.name+' : '+local.type+') => '+a
@@ -40,10 +41,11 @@ export function preview(ir){
     if(!id||!facts[id].valid)return
     if(terms[id])return terms[id]
     const n=byId.get(id),f=facts[id]
-    if(!n)return terms[id]=f.name
+    if(!n)return terms[id]=f.name.startsWith('by ')?'(show '+show(type(f.type))+' from '+f.name+')':f.name
     const args=n.args.map(render),l=facts[n.binds],out=type(f.type)
     if(args.some(x=>!x))return
     const text=printStep(n,args,l&&{name:l.name,type:show(type(l.type))},{
+      trial:n.op==='probe'&&ir.given.find(g=>g.id===n.args[0]).trial,
       base:(n.op==='choose'||n.op==='recur')&&show(type(f.inputs[0])),
       motive:f.motive&&'fun '+f.motive.name+' _ => '+show(type(f.motive.body)),
       family:n.op==='induction'&&show(out.body.left),

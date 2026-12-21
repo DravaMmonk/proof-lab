@@ -12,7 +12,8 @@ export function lower(board,task){
     format:'qed.proof',version:1,context:task.context||'',
     assessment:task.assessment||'proof',behavior:task.behavior||null,
     ...(task.sample?{sample:task.sample}:{}),
-    given:task.given.map(({term,type,local,constant},i)=>({id:'s'+i,term,type,local:!!local,constant:!!constant})),
+    ...(task.symbols?{symbols:task.symbols}:{}),
+    given:task.given.map((g,i)=>({id:'s'+i,...g,local:!!g.local,constant:!!g.constant})),
     nodes,goals:task.goals.map((statement,i)=>({id:'t'+i,statement,root:board.links['t'+i+'.0']??null}))
   }
 }

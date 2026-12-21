@@ -58,7 +58,7 @@ assert(findEntries(lessons,'¬(c < a)').total)
 assert(findEntries(lessons,'爆炸定理').total)
 assert.equal(findEntries(lessons,'无匹配的词条').total,0)
 const extra=structuredClone(lessons[0])
-extra.config.series={id:3,title:'Another series'}
+extra.config.series={id:99,title:'Another series'}
 assert.equal(findEntries([...lessons,extra],'').groups.length,all.groups.length+1)
 console.log('Checked 16 viewport cases, '+lessons.length+' levels, '+cases+' examples, '+pages+' introduction pages and glossary search.')
 

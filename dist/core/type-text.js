@@ -1,5 +1,5 @@
 const arithmetic={'+':5,'-':5,'*':6,'/':6,'%':6,'^':7}
-const prec={pred:8,meta:9,'→':1,'∨':2,'∧':3,'=':4,'≤':4,'<':4,atom:9,'∀':0,'∃':0}
+const prec={pred:8,meta:9,'→':1,'∨':2,'∧':3,'=':4,'≤':4,'<':4,'∣':4,'∈':4,'⊆':4,'≠':4,atom:9,'∀':0,'∃':0}
 export function show(t,p=0,limit={left:1600}){
   if(--limit.left<0)return '…'
   if(t.link)return show(t.link,p,limit)

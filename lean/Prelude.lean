@@ -1,4 +1,4 @@
-import Std
+import Mathlib
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxRecDepth 4000
@@ -78,7 +78,7 @@ theorem makeField (r : RingLaws) (i : Inverses) (d : (0:Rat) ≠ 1) : FieldLaws 
 def Root (n : Nat) := ∃ a : Nat, 0 < n ∧ a*a = 2*(n*n)
 theorem modTwo (x : Nat) : x*x % 2 = x % 2 := by
   rw [Nat.mul_mod]
-  rcases Nat.mod_two_eq_zero_or_one x with h|h <;> rw [h] <;> decide
+  rcases Nat.mod_two_eq_zero_or_one x with h|h <;> rw [h]
 theorem evenDouble (x : Nat) : 2*(x*x) % 2 = 0 := by omega
 def EvenRule := ∀ a b : Nat, a*a = 2*(b*b) → a % 2 = 0
 def Smaller (n : Nat) := ∃ m, m < n ∧ Root m

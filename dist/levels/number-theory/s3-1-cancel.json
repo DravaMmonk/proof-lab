@@ -1,0 +1,266 @@
+{
+  "version": 2,
+  "id": "s3-1-cancel",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "整除"
+  },
+  "title": "能把因子消去吗",
+  "encyclopedia": {
+    "title": "互素与 Euclid 引理",
+    "formula": "d ∣ a * b → d ∣ b",
+    "definition": "从 6 ∣ 4 × n 直接划掉 4，会不会丢掉一部分因子？要否定一条全称蕴含，只需找到一处前提成立、结论失败的实例。 固定互素证明之后，剩下的函数会把每份积的整除证据转成 b 的整除证据。一个质数若不整除 a，就与 a 互素。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "6",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "6 ∣ 4 * 6 ∧ 6 ∣ 6",
+            "term": "by decide",
+            "detail": "两句都成立，无法反驳。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "2",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "6 ∣ 4 * 2 → False",
+            "term": "by decide",
+            "detail": "8 不能被 6 整除，前提不成立。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "3",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "6 ∣ 4 * 3 ∧ (6 ∣ 3 → False)",
+            "term": "by decide",
+            "detail": "12 能被 6 整除，3 却不能。"
+          },
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ n : Nat, 6 ∣ 4 * n → 6 ∣ n) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "right",
+          "probe",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "right"
+          },
+          {
+            "id": "p3",
+            "kind": "probe"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "left"
+          },
+          {
+            "id": "p7",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p3.0": "s2",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p5.0": "l0",
+          "p5.1": "s2",
+          "p4.0": "p5",
+          "p7.0": "s2",
+          "p6.0": "p7",
+          "p4.1": "p6",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "用一个具体的数反驳“6 整除 4 × n 就整除 n”。",
+      "hints": [
+        "让全称规则处理一个满足前提的数。",
+        "检验实例得到的一对证据中，一份可作为前提，另一份用来导出矛盾。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "互素与 Euclid 引理",
+      "intro": "从 6 ∣ 4 × n 直接划掉 4，会不会丢掉一部分因子？要否定一条全称蕴含，只需找到一处前提成立、结论失败的实例。",
+      "example": "(∀ n : Nat, 6 ∣ 4 * n → 6 ∣ n) → False",
+      "outro": "6 的因子 2 藏在 4 里，因子 3 来自 n。把 4 划掉恰好丢了 2。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "6 ∣ 4 * n    ⇒    6 ∣ n ?",
+            "description": "互素与 Euclid 引理"
+          }
+        ],
+        "links": [],
+        "caption": "反例必须保留前提。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(d a b : Nat)",
+      "inputs": [
+        {
+          "type": "Nat.gcd d a = 1",
+          "term": "h",
+          "role": "given",
+          "label": "最大公约数",
+          "id": "s0"
+        },
+        {
+          "type": "Nat.gcd d a = 1 → Nat.Coprime d a",
+          "term": "fun h => h",
+          "role": "constant",
+          "label": "互素的定义",
+          "id": "s1"
+        },
+        {
+          "type": "Nat.Coprime d a → d ∣ a * b → d ∣ b",
+          "term": "Nat.Coprime.dvd_of_dvd_mul_left",
+          "role": "constant",
+          "label": "消去左因子",
+          "id": "s2"
+        },
+        {
+          "type": "Nat.Coprime d b → d ∣ a * b → d ∣ a",
+          "term": "Nat.Coprime.dvd_of_dvd_mul_right",
+          "role": "constant",
+          "label": "消去右因子",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "d ∣ a * b → d ∣ b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s1",
+          "p1.1": "s0",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "已知 a 与 d 互素，证明 d 整除 a × b 时必整除 b。",
+      "hints": [
+        "互素条件限制的是准备消去的因子。",
+        "把互素证明先交给正确的规则，剩下的就是目标条件句。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "互素与 Euclid 引理",
+      "intro": "现在补上一个条件。互素意味着最大公约数等于 1。Bézout 恒等式可以把 1 表成 d 和 a 的整数组合。把两边乘 b，会得到哪条整除规则？",
+      "example": "d ∣ a * b → d ∣ b",
+      "outro": "固定互素证明之后，剩下的函数会把每份积的整除证据转成 b 的整除证据。一个质数若不整除 a，就与 a 互素。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "Nat.gcd d a = 1",
+            "description": "互素与 Euclid 引理"
+          }
+        ],
+        "links": [],
+        "caption": "这一次，d 的因子不能藏在 a 里。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s3-1-euclid"
+  ],
+  "teaches": []
+}

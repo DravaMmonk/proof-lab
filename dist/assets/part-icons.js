@@ -9,6 +9,7 @@ const fork='M5 8v3h14V8M12 11v3'
 const branches=dot(5,5)+dot(19,5)
 const steps='M3 20h6v-6h6V8h6'
 const marks={
+  probe:[dot(10,10,7)+'M15 15l6 6','M6.8 10l2.3 2.4 4.5-5'],
   bind:['M5 4q4-1 6 4l5 10q1 2 4 2M4 20l7-12'],
   app:[fn,'M15 8q-5 6 0 12M20 8q5 6 0 12M17.5 14v.1'],
   pair:[branches+fork,'M7 21l5-7 5 7'],

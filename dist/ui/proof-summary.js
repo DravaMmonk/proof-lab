@@ -25,6 +25,7 @@ function reasoning(node,values,local){
   const result=values[node.id],goal=result.type
   const [a,b]=node.args.map(id=>values[id])
   switch(node.op){
+    case 'probe':return line`检验 ${a.term} 得到 ${goal}。${result.detail}`
     case 'app':
       if(result.rule==='代入特例')return line`在 ${a.type} 中取 ${b.term}，得到 ${goal}。`
       if(result.rule==='导出矛盾')return line`把 ${a.type} 的证明当作函数，传入 ${b.type} 的证明，得到矛盾 ${goal}。`

@@ -1,9 +1,9 @@
-// Run after installing the pinned toolchain. No network, Lake or mathlib needed.
+// Run in the pinned Lake environment. Nothing is sent to a verification service.
 import {readFileSync as read,writeFileSync as write,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {execFileSync,spawnSync} from 'node:child_process'
-import {digest,inputsHash} from './verification-inputs.mjs'
+import {digest,inputsHash,sources} from './verification-inputs.mjs'
 const inputs=inputsHash()
 import {assess,validate} from '../../dist/core/proof.js'
 import {course,playableTask} from '../../dist/course/lessons.js'
@@ -15,7 +15,7 @@ const lean=process.env.LEAN||'lean', pin=read('lean-toolchain','utf8').trim().sp
 const version=execFileSync(lean,['--version'],{encoding:'utf8'}).trim()
 if(!version.includes('version '+pin+','))throw Error('Expected Lean '+pin+'; '+version)
 const tasks=JSON.parse(execFileSync(process.execPath,['tools/verification/export-proofs.mjs'],{maxBuffer:32e6}))
-const lines=[read('lean/Prelude.lean','utf8')],rows=[],checks=[]
+const lines=sources.map(f=>read(f,'utf8')),rows=[],checks=[]
 function add(name,decl){
   if(/\b(sorry|admit|axiom|unsafe|native_decide)\b|…/.test(decl))throw Error(decl)
   lines.push('noncomputable def '+name+' '+decl,'#print axioms '+name)
@@ -59,10 +59,13 @@ for(const t of tasks)for(const {index,proof:ir,judgments} of t.cases){
   const key='q_'+t.level.replaceAll('-','_')+'_'+t.task+'_'+index
   lines.push('\n-- '+key)
   const ctx=[ir.context,...ir.given.filter(v=>!v.local&&!v.constant).map(v=>'('+v.term+' : '+v.type+')')].filter(Boolean).join(' ')
-  if(t.level.startsWith('s2-'))for(const v of ir.given)if(v.constant)
-    lines.push('noncomputable example '+ctx+' : '+v.type+' := '+v.term)
-  const {terms}=preview(ir)
   const first=checks.length
+  // Check every trial, including any counterexamples unused in the reference.
+  for(const v of ir.given)if(v.constant){
+    if(/^s\d+-/.test(t.level))add(key+'_'+v.id,ctx+' : '+v.type+' := '+v.term)
+    if(v.trial)add(key+'_trial_'+v.id,ctx+' : '+v.trial.type+' := '+v.trial.term)
+  }
+  const {terms}=preview(ir)
   for(const [i,g] of ir.goals.entries()){
     const name=key+'_'+i
     let term=terms[g.root]
@@ -95,7 +98,7 @@ try{
   const file=join(tmp,'References.lean')
   write(file,source)
   if(process.env.QED_SOURCE)write(process.env.QED_SOURCE,source)
-  const result=spawnSync(lean,['-j2',file],{encoding:'utf8',maxBuffer:32e6})
+  const result=spawnSync(lean,['-j4',file],{encoding:'utf8',maxBuffer:32e6})
   if(result.status!==0||/warning:|error:/.test(result.stdout)){
     console.error(result.stdout.split('\n').filter(l=>!l.includes('axioms')).join('\n'),result.stderr)
     throw Error('Lean check failed')

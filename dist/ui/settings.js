@@ -53,7 +53,7 @@ async function showVerification(){
       ' 已离线检查 '+(r.cases-r.subgoals)+' 个完整案例和 '+r.subgoals+' 个子目标练习。玩家接线仍由游戏本地判定。</p>'+
       actionBar('<a class="btn dev-control" href="./generated/References.lean" download>Lean 源码</a>','<a class="btn dev-control" href="./generated/verification.json" download>核验报告</a>')+
       '<h3>本关参考答案</h3>'+detail(lessons[session.at])+'<h3>全部章节</h3>'+blocks+
-      '<p class="sub">使用报告中的 Lean 版本，在源码所在目录运行</p><pre>lean References.lean</pre><p class="sub">源码 SHA-256</p><pre>'+esc(r.sourceSHA256)+'</pre>'
+      '<p class="sub">核验范围包括所有标有“可检验”的实例。在与报告同版本的 Lean 和 Mathlib 项目里运行</p><pre>lake env lean References.lean</pre><p class="sub">源码 SHA-256</p><pre>'+esc(r.sourceSHA256)+'</pre>'
   }catch{section.textContent='未能获取与当前课程匹配的核验报告，请刷新后重试。'}
 }
 async function showCurriculum(){

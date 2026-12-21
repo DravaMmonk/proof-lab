@@ -1,0 +1,245 @@
+{
+  "version": 2,
+  "id": "s3-1-witness",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "整除"
+  },
+  "title": "一盒也不剩空位",
+  "encyclopedia": {
+    "title": "整除的见证",
+    "formula": "∃ k : Nat, c = a * k",
+    "definition": "一盒放 6 件，42 件能刚好装完吗？把任一个候选数接入“检验实例”。得到的等式或反例会跟着这个数走，试着把数和证据一起交出去。 两份整除证据各自带一个倍数。把倍数相乘，再用代换与结合律对齐等式，就构造出了整除传递性背后的见证。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "6",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "42 = 6 * 6 → False",
+            "term": "by decide",
+            "detail": "6 盒只能装 36 件。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "8",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "42 = 6 * 8 → False",
+            "term": "by decide",
+            "detail": "8 盒有 6 个空位。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "7",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "42 = 6 * 7",
+            "term": "by decide",
+            "detail": "7 盒恰好装完。"
+          },
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ k : Nat, 42 = 6 * k"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [
+          "probe"
+        ],
+        "recommended": [
+          "witness",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "probe"
+          }
+        ],
+        "links": {},
+        "uid": 1,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p1.0": "s2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "找一个自然数 k，证明 42 = 6 × k。",
+      "hints": [
+        "能装下所有物品，还可能有空位。检验要求两边相等。",
+        "把同一张数卡分别接给“检验实例”和“给出见证”。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "整除的见证",
+      "intro": "一盒放 6 件，42 件能刚好装完吗？把任一个候选数接入“检验实例”。得到的等式或反例会跟着这个数走，试着把数和证据一起交出去。",
+      "example": "∃ k : Nat, 42 = 6 * k",
+      "outro": "三张卡都是自然数，能否作见证取决于随它交出的等式证明。6 ∣ 42 的意思正是存在这样的自然数 k。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "42 = 6 * k",
+            "description": "整除的见证"
+          }
+        ],
+        "links": [],
+        "caption": "k 是盒数。只交一个数还缺什么？"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(a b c u v : Nat)",
+      "inputs": [
+        {
+          "type": "b = a * u",
+          "term": "hu",
+          "role": "given",
+          "label": "每箱",
+          "id": "s0"
+        },
+        {
+          "type": "c = b * v",
+          "term": "hv",
+          "role": "given",
+          "label": "总量",
+          "id": "s1"
+        },
+        {
+          "term": "u * v",
+          "type": "Nat",
+          "role": "constant",
+          "id": "s2"
+        },
+        {
+          "type": "a * u * v = a * (u * v)",
+          "term": "Nat.mul_assoc a u v",
+          "role": "constant",
+          "label": "乘法结合律",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ k : Nat, c = a * k"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "trans",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p2.0": "s0",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p1.1": "s3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "把两层整除合成一层，给出新的倍数和等式。",
+      "hints": [
+        "把关于 b 的等式用于总量，先消去中间量。",
+        "结合律把 (a × u) × v 改写成 a × (u × v)。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "整除的见证",
+      "intro": "已知 b = a × u、c = b × v。换成每箱 u 盒、共 v 箱的情形，c 里一共有多少份 a？",
+      "example": "∃ k : Nat, c = a * k",
+      "outro": "两份整除证据各自带一个倍数。把倍数相乘，再用代换与结合律对齐等式，就构造出了整除传递性背后的见证。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "witness",
+            "label": "b = a * u    c = b * v",
+            "description": "整除的见证"
+          }
+        ],
+        "links": [],
+        "caption": "新的倍数要能脱离中间量 b。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s2-6-sqrt"
+  ],
+  "teaches": []
+}

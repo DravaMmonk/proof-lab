@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "ce706cd6c646621003599d085cb53c1dbf4491cde163294313315cbfa548a3fb",
-  "sourceSHA256": "12e21664eb26a68aac37c0b5ada6dfbc608ed67cb90dc6784beb23131fa781ae",
-  "referencesSHA256": "64fb176b899890c23ce0a8737ecf41e5dfbb598ec231849cdc03b3ce6b7d3b97",
-  "levels": 108,
-  "tasks": 166,
-  "cases": 273,
+  "inputsSHA256": "6708c9a6d55cd1348038e76b6dcf82e1983c794ec192e0de6e516e15a833c16a",
+  "sourceSHA256": "1b97d24db0202c280c3e9778ec284c4cfe66ccbed829428c38840c298f297893",
+  "referencesSHA256": "965128344f0fd0e99d60a6c8a8cdf6fb26b0440f0ca1d5ec4f7f60e993718454",
+  "levels": 112,
+  "tasks": 173,
+  "cases": 280,
   "subgoals": 0,
-  "declarations": 389,
+  "declarations": 538,
   "rows": [
     {
       "level": "01-01",
@@ -2043,6 +2043,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_1_back_1_0_s1",
         "q_s2_1_back_1_0_0"
       ]
     },
@@ -2052,6 +2053,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_1_back_2_0_s3",
         "q_s2_1_back_2_0_0"
       ]
     },
@@ -2061,6 +2063,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_1_zero_1_0_s0",
         "q_s2_1_zero_1_0_0"
       ]
     },
@@ -2070,6 +2073,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_1_zero_injective_0_s1",
+        "q_s2_1_zero_injective_0_s2",
+        "q_s2_1_zero_injective_0_s3",
         "q_s2_1_zero_injective_0_0"
       ]
     },
@@ -2116,6 +2122,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_add_1_0_s0",
+        "q_s2_2_add_1_0_s1",
         "q_s2_2_add_1_0_0"
       ]
     },
@@ -2125,6 +2133,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_comm_1_0_s1",
+        "q_s2_2_comm_1_0_s2",
+        "q_s2_2_comm_1_0_s3",
         "q_s2_2_comm_1_0_0"
       ]
     },
@@ -2134,6 +2145,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_comm_all_0_s0",
+        "q_s2_2_comm_all_0_s1",
+        "q_s2_2_comm_all_0_s2",
         "q_s2_2_comm_all_0_0"
       ]
     },
@@ -2143,6 +2157,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_assoc_1_0_s0",
+        "q_s2_2_assoc_1_0_s1",
         "q_s2_2_assoc_1_0_0"
       ]
     },
@@ -2152,6 +2168,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_addEq_1_0_s2",
         "q_s2_2_addEq_1_0_0"
       ]
     },
@@ -2161,6 +2178,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_cancel_1_0_s1",
+        "q_s2_2_cancel_1_0_s2",
         "q_s2_2_cancel_1_0_0"
       ]
     },
@@ -2170,6 +2189,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_sub_1_0_s1",
+        "q_s2_2_sub_1_0_s2",
         "q_s2_2_sub_1_0_0"
       ]
     },
@@ -2179,6 +2200,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_sub_2_0_s0",
+        "q_s2_2_sub_2_0_s1",
         "q_s2_2_sub_2_0_0"
       ]
     },
@@ -2188,6 +2211,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_product_1_0_s0",
+        "q_s2_2_product_1_0_s1",
         "q_s2_2_product_1_0_0"
       ]
     },
@@ -2197,6 +2222,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_product_split_0_s0",
+        "q_s2_2_product_split_0_s1",
+        "q_s2_2_product_split_0_s2",
         "q_s2_2_product_split_0_0"
       ]
     },
@@ -2206,6 +2234,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_mulEq_1_0_s2",
         "q_s2_2_mulEq_1_0_0"
       ]
     },
@@ -2215,6 +2244,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_pow_1_0_s0",
+        "q_s2_2_pow_1_0_s1",
         "q_s2_2_pow_1_0_0"
       ]
     },
@@ -2224,6 +2255,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_pow_2_0_s0",
+        "q_s2_2_pow_2_0_s1",
+        "q_s2_2_pow_2_0_s2",
         "q_s2_2_pow_2_0_0"
       ]
     },
@@ -2233,6 +2267,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_frame_1_0_s2",
+        "q_s2_2_frame_1_0_s3",
+        "q_s2_2_frame_1_0_s4",
         "q_s2_2_frame_1_0_0",
         "q_s2_2_frame_1_0_alt_0"
       ]
@@ -2243,6 +2280,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_2_div_1_0_s1",
         "q_s2_2_div_1_0_0"
       ]
     },
@@ -2279,6 +2317,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_3_move_1_0_s2",
         "q_s2_3_move_1_0_0"
       ]
     },
@@ -2288,6 +2327,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_3_order_1_0_s0",
         "q_s2_3_order_1_0_0"
       ]
     },
@@ -2297,6 +2337,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_3_strict_1_0_s1",
         "q_s2_3_strict_1_0_0"
       ]
     },
@@ -2306,6 +2347,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_3_min_warmup_0_s2",
         "q_s2_3_min_warmup_0_0"
       ]
     },
@@ -2315,6 +2357,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_3_min_1_0_s1",
+        "q_s2_3_min_1_0_s2",
         "q_s2_3_min_1_0_0"
       ]
     },
@@ -2324,6 +2368,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_4_sign_1_0_s0",
         "q_s2_4_sign_1_0_0"
       ]
     },
@@ -2333,6 +2378,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_4_sign_2_0_s1",
+        "q_s2_4_sign_2_0_s2",
+        "q_s2_4_sign_2_0_s3",
         "q_s2_4_sign_2_0_0"
       ]
     },
@@ -2342,6 +2390,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_4_difference_inverse_0_s0",
+        "q_s2_4_difference_inverse_0_s1",
         "q_s2_4_difference_inverse_0_0"
       ]
     },
@@ -2351,6 +2401,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_4_difference_1_0_s0",
+        "q_s2_4_difference_1_0_s1",
         "q_s2_4_difference_1_0_0"
       ]
     },
@@ -2360,6 +2412,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_4_difference_2_0_s0",
         "q_s2_4_difference_2_0_0"
       ]
     },
@@ -2369,6 +2422,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_4_times_1_0_s0",
+        "q_s2_4_times_1_0_s1",
         "q_s2_4_times_1_0_0"
       ]
     },
@@ -2378,6 +2433,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_4_abs_1_0_s0",
+        "q_s2_4_abs_1_0_s1",
+        "q_s2_4_abs_1_0_s2",
         "q_s2_4_abs_1_0_0"
       ]
     },
@@ -2387,6 +2445,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_4_square_1_0_s1",
+        "q_s2_4_square_1_0_s2",
+        "q_s2_4_square_1_0_s3",
         "q_s2_4_square_1_0_0"
       ]
     },
@@ -2396,6 +2457,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_5_fraction_1_0_s3",
         "q_s2_5_fraction_1_0_0"
       ]
     },
@@ -2405,6 +2467,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_5_inverse_1_0_s0",
+        "q_s2_5_inverse_1_0_s1",
         "q_s2_5_inverse_1_0_0"
       ]
     },
@@ -2414,6 +2478,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_5_inverse_divide_0_s0",
+        "q_s2_5_inverse_divide_0_s1",
+        "q_s2_5_inverse_divide_0_s2",
         "q_s2_5_inverse_divide_0_0"
       ]
     },
@@ -2423,6 +2490,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_5_sum_1_0_s0",
+        "q_s2_5_sum_1_0_s1",
         "q_s2_5_sum_1_0_0"
       ]
     },
@@ -2432,6 +2501,10 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_5_field_1_0_s0",
+        "q_s2_5_field_1_0_s1",
+        "q_s2_5_field_1_0_s2",
+        "q_s2_5_field_1_0_s3",
         "q_s2_5_field_1_0_0"
       ]
     },
@@ -2441,6 +2514,10 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_5_field_2_0_s0",
+        "q_s2_5_field_2_0_s1",
+        "q_s2_5_field_2_0_s2",
+        "q_s2_5_field_2_0_s3",
         "q_s2_5_field_2_0_0"
       ]
     },
@@ -2450,6 +2527,10 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_5_dense_1_0_s1",
+        "q_s2_5_dense_1_0_s2",
+        "q_s2_5_dense_1_0_s3",
+        "q_s2_5_dense_1_0_s4",
         "q_s2_5_dense_1_0_0",
         "q_s2_5_dense_1_0_1"
       ]
@@ -2460,6 +2541,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_5_dense_3_0_s1",
+        "q_s2_5_dense_3_0_s2",
+        "q_s2_5_dense_3_0_s3",
         "q_s2_5_dense_3_0_0"
       ]
     },
@@ -2469,6 +2553,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_5_unique_1_0_s2",
+        "q_s2_5_unique_1_0_s3",
+        "q_s2_5_unique_1_0_s4",
         "q_s2_5_unique_1_0_0"
       ]
     },
@@ -2478,6 +2565,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_6_list_1_0_s2",
+        "q_s2_6_list_1_0_s6",
         "q_s2_6_list_1_0_0",
         "q_s2_6_list_1_0_1"
       ]
@@ -2488,6 +2577,7 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_6_strong_2_0_s1",
         "q_s2_6_strong_2_0_0"
       ]
     },
@@ -2506,6 +2596,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_6_half_1_0_s0",
+        "q_s2_6_half_1_0_s1",
         "q_s2_6_half_1_0_0"
       ]
     },
@@ -2515,6 +2607,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_6_fix_1_0_s0",
+        "q_s2_6_fix_1_0_s1",
+        "q_s2_6_fix_1_0_s2",
         "q_s2_6_fix_1_0_0",
         "q_s2_6_fix_1_0_0_law1"
       ]
@@ -2525,6 +2620,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_6_fix_2_0_s0",
+        "q_s2_6_fix_2_0_s1",
+        "q_s2_6_fix_2_0_s2",
         "q_s2_6_fix_2_0_0"
       ]
     },
@@ -2534,6 +2632,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_6_parity_1_0_s1",
+        "q_s2_6_parity_1_0_s2",
+        "q_s2_6_parity_1_0_s3",
         "q_s2_6_parity_1_0_0"
       ]
     },
@@ -2552,6 +2653,8 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_6_shrink_1_0_s0",
+        "q_s2_6_shrink_1_0_s1",
         "q_s2_6_shrink_1_0_0"
       ]
     },
@@ -2561,6 +2664,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_6_min_1_0_s0",
+        "q_s2_6_min_1_0_s1",
+        "q_s2_6_min_1_0_s2",
         "q_s2_6_min_1_0_0"
       ]
     },
@@ -2570,6 +2676,9 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_6_sqrt_1_0_s0",
+        "q_s2_6_sqrt_1_0_s1",
+        "q_s2_6_sqrt_1_0_s2",
         "q_s2_6_sqrt_1_0_0"
       ]
     },
@@ -2579,7 +2688,103 @@
       "case": 1,
       "kind": "proof",
       "checks": [
+        "q_s2_6_sqrt_2_0_s0",
+        "q_s2_6_sqrt_2_0_s1",
+        "q_s2_6_sqrt_2_0_s2",
         "q_s2_6_sqrt_2_0_0"
+      ]
+    },
+    {
+      "level": "s3-1-witness",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s3_1_witness_1_0_s0",
+        "q_s3_1_witness_1_0_trial_s0",
+        "q_s3_1_witness_1_0_s1",
+        "q_s3_1_witness_1_0_trial_s1",
+        "q_s3_1_witness_1_0_s2",
+        "q_s3_1_witness_1_0_trial_s2",
+        "q_s3_1_witness_1_0_0"
+      ]
+    },
+    {
+      "level": "s3-1-witness",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s3_1_witness_2_0_s2",
+        "q_s3_1_witness_2_0_s3",
+        "q_s3_1_witness_2_0_0"
+      ]
+    },
+    {
+      "level": "s3-1-bounds",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s3_1_bounds_1_0_s2",
+        "q_s3_1_bounds_1_0_s3",
+        "q_s3_1_bounds_1_0_0",
+        "q_s3_1_bounds_1_0_1"
+      ]
+    },
+    {
+      "level": "s3-1-euclid",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s3_1_euclid_1_0_s0",
+        "q_s3_1_euclid_1_0_s1",
+        "q_s3_1_euclid_1_0_s2",
+        "q_s3_1_euclid_1_0_0"
+      ]
+    },
+    {
+      "level": "s3-1-euclid",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s3_1_euclid_2_0_s0",
+        "q_s3_1_euclid_2_0_trial_s0",
+        "q_s3_1_euclid_2_0_s1",
+        "q_s3_1_euclid_2_0_trial_s1",
+        "q_s3_1_euclid_2_0_s2",
+        "q_s3_1_euclid_2_0_trial_s2",
+        "q_s3_1_euclid_2_0_s3",
+        "q_s3_1_euclid_2_0_0"
+      ]
+    },
+    {
+      "level": "s3-1-cancel",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s3_1_cancel_1_0_s0",
+        "q_s3_1_cancel_1_0_trial_s0",
+        "q_s3_1_cancel_1_0_s1",
+        "q_s3_1_cancel_1_0_trial_s1",
+        "q_s3_1_cancel_1_0_s2",
+        "q_s3_1_cancel_1_0_trial_s2",
+        "q_s3_1_cancel_1_0_0"
+      ]
+    },
+    {
+      "level": "s3-1-cancel",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s3_1_cancel_2_0_s1",
+        "q_s3_1_cancel_2_0_s2",
+        "q_s3_1_cancel_2_0_s3",
+        "q_s3_1_cancel_2_0_0"
       ]
     }
   ],
@@ -2948,78 +3153,202 @@
     "q_07_invariant_1_1_0": [],
     "q_s2_1_step_1_0_0": [],
     "q_s2_1_step_2_0_0": [],
+    "q_s2_1_back_1_0_s1": [],
     "q_s2_1_back_1_0_0": [],
+    "q_s2_1_back_2_0_s3": [],
     "q_s2_1_back_2_0_0": [],
+    "q_s2_1_zero_1_0_s0": [
+      "propext"
+    ],
     "q_s2_1_zero_1_0_0": [
       "propext"
     ],
+    "q_s2_1_zero_injective_0_s1": [],
+    "q_s2_1_zero_injective_0_s2": [],
+    "q_s2_1_zero_injective_0_s3": [],
     "q_s2_1_zero_injective_0_0": [],
     "q_s2_1_all_warmup_0_0": [],
     "q_s2_1_all_1_0_0": [],
     "q_s2_1_gap_1_0_0": [],
     "q_s2_2_count_1_0_0": [],
     "q_s2_2_count_1_0_0_law1": [],
+    "q_s2_2_add_1_0_s0": [],
+    "q_s2_2_add_1_0_s1": [],
     "q_s2_2_add_1_0_0": [],
+    "q_s2_2_comm_1_0_s1": [],
+    "q_s2_2_comm_1_0_s2": [],
+    "q_s2_2_comm_1_0_s3": [],
     "q_s2_2_comm_1_0_0": [],
+    "q_s2_2_comm_all_0_s0": [],
+    "q_s2_2_comm_all_0_s1": [],
+    "q_s2_2_comm_all_0_s2": [],
     "q_s2_2_comm_all_0_0": [],
+    "q_s2_2_assoc_1_0_s0": [],
+    "q_s2_2_assoc_1_0_s1": [],
     "q_s2_2_assoc_1_0_0": [],
+    "q_s2_2_addEq_1_0_s2": [],
     "q_s2_2_addEq_1_0_0": [],
+    "q_s2_2_cancel_1_0_s1": [],
+    "q_s2_2_cancel_1_0_s2": [
+      "propext"
+    ],
     "q_s2_2_cancel_1_0_0": [
       "propext"
     ],
+    "q_s2_2_sub_1_0_s1": [
+      "propext"
+    ],
+    "q_s2_2_sub_1_0_s2": [],
     "q_s2_2_sub_1_0_0": [
+      "propext"
+    ],
+    "q_s2_2_sub_2_0_s0": [
+      "propext"
+    ],
+    "q_s2_2_sub_2_0_s1": [
       "propext"
     ],
     "q_s2_2_sub_2_0_0": [
       "propext"
     ],
+    "q_s2_2_product_1_0_s0": [],
+    "q_s2_2_product_1_0_s1": [],
     "q_s2_2_product_1_0_0": [],
+    "q_s2_2_product_split_0_s0": [],
+    "q_s2_2_product_split_0_s1": [],
+    "q_s2_2_product_split_0_s2": [],
     "q_s2_2_product_split_0_0": [],
+    "q_s2_2_mulEq_1_0_s2": [],
     "q_s2_2_mulEq_1_0_0": [],
-    "q_s2_2_pow_1_0_0": [],
+    "q_s2_2_pow_1_0_s0": [
+      "propext"
+    ],
+    "q_s2_2_pow_1_0_s1": [
+      "propext"
+    ],
+    "q_s2_2_pow_1_0_0": [
+      "propext"
+    ],
+    "q_s2_2_pow_2_0_s0": [
+      "propext"
+    ],
+    "q_s2_2_pow_2_0_s1": [
+      "propext"
+    ],
+    "q_s2_2_pow_2_0_s2": [
+      "propext"
+    ],
     "q_s2_2_pow_2_0_0": [
       "propext"
     ],
+    "q_s2_2_frame_1_0_s2": [],
+    "q_s2_2_frame_1_0_s3": [],
+    "q_s2_2_frame_1_0_s4": [],
     "q_s2_2_frame_1_0_0": [],
     "q_s2_2_frame_1_0_alt_0": [],
+    "q_s2_2_div_1_0_s1": [
+      "propext"
+    ],
     "q_s2_2_div_1_0_0": [
       "propext"
     ],
     "q_s2_3_chain_1_0_0": [],
     "q_s2_3_chain_2_0_0": [],
     "q_s2_3_chain_cycle_0_0": [],
+    "q_s2_3_move_1_0_s2": [],
     "q_s2_3_move_1_0_0": [],
+    "q_s2_3_order_1_0_s0": [],
     "q_s2_3_order_1_0_0": [],
+    "q_s2_3_strict_1_0_s1": [],
     "q_s2_3_strict_1_0_0": [],
+    "q_s2_3_min_warmup_0_s2": [],
     "q_s2_3_min_warmup_0_0": [],
+    "q_s2_3_min_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_3_min_1_0_s2": [],
     "q_s2_3_min_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s2_4_sign_1_0_s0": [],
     "q_s2_4_sign_1_0_0": [],
+    "q_s2_4_sign_2_0_s1": [],
+    "q_s2_4_sign_2_0_s2": [],
+    "q_s2_4_sign_2_0_s3": [],
     "q_s2_4_sign_2_0_0": [],
+    "q_s2_4_difference_inverse_0_s0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s2_4_difference_inverse_0_s1": [
+      "propext"
+    ],
     "q_s2_4_difference_inverse_0_0": [
       "propext",
       "Quot.sound"
     ],
+    "q_s2_4_difference_1_0_s0": [],
+    "q_s2_4_difference_1_0_s1": [
+      "propext"
+    ],
     "q_s2_4_difference_1_0_0": [
+      "propext"
+    ],
+    "q_s2_4_difference_2_0_s0": [
       "propext"
     ],
     "q_s2_4_difference_2_0_0": [
       "propext"
     ],
+    "q_s2_4_times_1_0_s0": [
+      "propext"
+    ],
+    "q_s2_4_times_1_0_s1": [
+      "propext"
+    ],
     "q_s2_4_times_1_0_0": [
       "propext"
     ],
+    "q_s2_4_abs_1_0_s0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s2_4_abs_1_0_s1": [],
+    "q_s2_4_abs_1_0_s2": [],
     "q_s2_4_abs_1_0_0": [
       "propext",
       "Quot.sound"
     ],
+    "q_s2_4_square_1_0_s1": [],
+    "q_s2_4_square_1_0_s2": [
+      "propext"
+    ],
+    "q_s2_4_square_1_0_s3": [
+      "propext"
+    ],
     "q_s2_4_square_1_0_0": [
       "propext"
     ],
+    "q_s2_5_fraction_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_s2_5_fraction_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_inverse_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_inverse_1_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -3029,7 +3358,32 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s2_5_inverse_divide_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_inverse_divide_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_inverse_divide_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_s2_5_inverse_divide_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_sum_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_sum_1_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -3039,12 +3393,71 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s2_5_field_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_field_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_field_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_field_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_s2_5_field_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s2_5_field_2_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_field_2_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_field_2_0_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s2_5_field_2_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_s2_5_field_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_dense_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_dense_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_dense_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_dense_1_0_s4": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -3059,7 +3472,37 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s2_5_dense_3_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_dense_3_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_dense_3_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_s2_5_dense_3_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_unique_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_unique_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_unique_1_0_s4": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -3069,37 +3512,105 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s2_6_list_1_0_s2": [],
+    "q_s2_6_list_1_0_s6": [],
     "q_s2_6_list_1_0_0": [],
     "q_s2_6_list_1_0_1": [],
+    "q_s2_6_strong_2_0_s1": [],
     "q_s2_6_strong_2_0_0": [],
     "q_s2_6_strong_1_0_0": [],
+    "q_s2_6_half_1_0_s0": [
+      "propext"
+    ],
+    "q_s2_6_half_1_0_s1": [],
     "q_s2_6_half_1_0_0": [
       "propext"
     ],
+    "q_s2_6_fix_1_0_s0": [
+      "propext"
+    ],
+    "q_s2_6_fix_1_0_s1": [],
+    "q_s2_6_fix_1_0_s2": [],
     "q_s2_6_fix_1_0_0": [
       "propext"
     ],
     "q_s2_6_fix_1_0_0_law1": [
       "propext"
     ],
+    "q_s2_6_fix_2_0_s0": [
+      "propext"
+    ],
+    "q_s2_6_fix_2_0_s1": [
+      "propext"
+    ],
+    "q_s2_6_fix_2_0_s2": [
+      "propext"
+    ],
     "q_s2_6_fix_2_0_0": [
       "propext"
+    ],
+    "q_s2_6_parity_1_0_s1": [],
+    "q_s2_6_parity_1_0_s2": [
+      "propext"
+    ],
+    "q_s2_6_parity_1_0_s3": [
+      "propext",
+      "Quot.sound"
     ],
     "q_s2_6_parity_1_0_0": [
       "propext",
       "Quot.sound"
     ],
     "q_s2_6_shrink_warmup_0_0": [],
-    "q_s2_6_shrink_1_0_0": [
+    "q_s2_6_shrink_1_0_s0": [
       "propext",
       "Quot.sound"
     ],
+    "q_s2_6_shrink_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_6_shrink_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_6_min_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_6_min_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_6_min_1_0_s2": [],
     "q_s2_6_min_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s2_6_sqrt_1_0_s0": [],
+    "q_s2_6_sqrt_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_6_sqrt_1_0_s2": [],
     "q_s2_6_sqrt_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_6_sqrt_2_0_s0": [],
+    "q_s2_6_sqrt_2_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_6_sqrt_2_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -3107,6 +3618,91 @@
     "q_s2_6_sqrt_2_0_0": [
       "propext",
       "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s3_1_witness_1_0_s0": [],
+    "q_s3_1_witness_1_0_trial_s0": [],
+    "q_s3_1_witness_1_0_s1": [],
+    "q_s3_1_witness_1_0_trial_s1": [],
+    "q_s3_1_witness_1_0_s2": [],
+    "q_s3_1_witness_1_0_trial_s2": [],
+    "q_s3_1_witness_1_0_0": [],
+    "q_s3_1_witness_2_0_s2": [],
+    "q_s3_1_witness_2_0_s3": [
+      "propext"
+    ],
+    "q_s3_1_witness_2_0_0": [
+      "propext"
+    ],
+    "q_s3_1_bounds_1_0_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_bounds_1_0_s3": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_bounds_1_0_0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_bounds_1_0_1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_euclid_1_0_s0": [],
+    "q_s3_1_euclid_1_0_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_euclid_1_0_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_euclid_1_0_0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_euclid_2_0_s0": [],
+    "q_s3_1_euclid_2_0_trial_s0": [],
+    "q_s3_1_euclid_2_0_s1": [],
+    "q_s3_1_euclid_2_0_trial_s1": [],
+    "q_s3_1_euclid_2_0_s2": [],
+    "q_s3_1_euclid_2_0_trial_s2": [],
+    "q_s3_1_euclid_2_0_s3": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_euclid_2_0_0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_cancel_1_0_s0": [],
+    "q_s3_1_cancel_1_0_trial_s0": [
+      "propext"
+    ],
+    "q_s3_1_cancel_1_0_s1": [],
+    "q_s3_1_cancel_1_0_trial_s1": [
+      "propext"
+    ],
+    "q_s3_1_cancel_1_0_s2": [],
+    "q_s3_1_cancel_1_0_trial_s2": [
+      "propext"
+    ],
+    "q_s3_1_cancel_1_0_0": [
+      "propext"
+    ],
+    "q_s3_1_cancel_2_0_s1": [],
+    "q_s3_1_cancel_2_0_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_cancel_2_0_s3": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s3_1_cancel_2_0_0": [
+      "propext",
       "Quot.sound"
     ]
   }

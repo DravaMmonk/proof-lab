@@ -13,7 +13,7 @@ function pathPanel(res,preview=false){
   const {given,steps}=proofPath(res)
   const {full}=notation(res.ir,res)
   const goals=res.ir.goals.map(g=>code(full(displayType(g.statement)))).join('、')
-  const facts=given.map(g=>code(full(g.term+' : '+displayType(g.type)))).join('')
+  const facts=given.map(g=>code(full((g.label||g.term)+' : '+displayType(g.type)))).join('')
   const rows=steps.map(({title,text,refs},i)=>{
     const body=text.map(fragment=>typeof fragment==='string'?esc(fragment):code(full(displayType(fragment.math)))).join('')
     return '<li><span class="proof-ordinal" aria-hidden="true">'+(i+1)+'</span><div><strong>'+esc(title)+'</strong>'+

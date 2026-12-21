@@ -38,7 +38,7 @@ function parse(s){
     const [,op,name,dom,body]=s.match(/^([∀∃]) (\S+) : (.*?), (.+)$/)
     return {op,name,dom:parse(dom),body:parse(body)}
   }
-  for(const op of ['→','∨','∧','=','≤','<']){
+  for(const op of ['→','∨','∧','=','≤','<','∣','∈','⊆','≠']){
     let depth=0
     for(let i=0;i<s.length;i++){
       depth+=+(s[i]==='(')-+(s[i]===')')
@@ -60,12 +60,13 @@ function parse(s){
   }
   // The course also uses unary predicates P x. Keep the argument structural
   // so a known P n can constrain the missing argument of a universal proof.
-  const binary=s.match(/^([A-Za-z]\w*) ([a-z]\w*) ([a-z]\w*)$/)
-  if(binary)return {op:'pred',left:parse(binary[1]+' '+binary[2]),right:parse(binary[3])}
-  const nested=s.match(/^([A-Za-z][.\w]*) (\(.+\))$/)
-  if(nested)return {op:'pred',name:nested[1],left:parse(nested[1]),right:parse(nested[2])}
-  const pred=s.match(/^([A-Za-z][.\w]*) ([a-z][.\w]*[₀-₉]*|0)$/)
-  if(pred)return {op:'pred',name:pred[1],left:parse(pred[1]),right:parse(pred[2])}
+  if(/^[A-Za-z][.\w']* /.test(s)&&!s.includes(' : ')){
+    let depth=0
+    for(let i=s.length-1;i>0;i--){
+      depth+=+(s[i]===')')-+(s[i]==='(')
+      if(!depth&&s[i]===' ')return join('pred',parse(s.slice(0,i)),parse(s.slice(i+1)))
+    }
+  }
   return {op:'atom',text:s}
 }
 // Metavariables belong to a single inference pass. Share each one across fan-out.
@@ -205,7 +206,8 @@ function solve(task,conflictsOnly){
   function isProp(t){
     t=deref(t)
     if(t.op==='→')return isProp(t.left)&&isProp(t.right)
-    return t.op!=='atom'||(!declared.has(t.text)&&!['Nat','Bool','String','Prop','Type','Type 1'].includes(t.text))
+    if(t.op==='pred'&&['Option','List','Set','Finset','Fin','ZMod','Polynomial'].includes(t.left.text))return false
+    return t.op!=='atom'||(!declared.has(t.text)&&!['Nat','Int','Rat','Real','Complex','Bool','String','Prop','Type','Type 1','Q.Body'].includes(t.text))
   }
   const bad=(msg,id,empty=false)=>({msg,id,empty})
   function constrain(a,b,id){
@@ -242,6 +244,15 @@ function solve(task,conflictsOnly){
     }
     const instance=instantiate(d.schema,fresh)
     d.out=instance.out
+    // A trial is attached to this exact source. Equal types alone never
+    // authorize the use of a pre-checked fact about a different instance.
+    if(d.kind==='probe'&&d.inputs[0].src){
+      const source=task.given.find(g=>g.id===d.inputs[0].src)
+      if(source?.trial){
+        d.out=parse(source.trial.type)
+        d.detail=source.trial.detail
+      }else errors[d.id]=bad('请直接接入标有“可检验”的项。',d.id)
+    }
     d.domains=instance.domains
     d.domain=instance.domain
     instance.inputs.forEach((p,i)=>Object.assign(d.inputs[i],p))
@@ -518,7 +529,7 @@ function solve(task,conflictsOnly){
       for(const pair of left??right??[])if(!right||right.has(pair))changes.add(pair)
     }
     // A compound object can itself be one endpoint of an equality.
-    if(!['=','≤','<','∧','∨','→','∀','∃'].includes(a.op))changes.add(JSON.stringify([before,after]))
+    if(!['=','≤','<','∣','∈','⊆','≠','∧','∨','→','∀','∃'].includes(a.op))changes.add(JSON.stringify([before,after]))
     return changes
   }
   // Infer one motive for both propositions. Substitution never crosses a binder.
@@ -603,6 +614,7 @@ function solve(task,conflictsOnly){
     const args=inputs.map(p=>p.src?read(p.src):null)
     const scope=new Set(args.flatMap(a=>[...(a?.scope||[])]))
     const v={ty:out,scope,rule:d.rule}
+    if(d.detail)v.detail=d.detail
     if(d.local)scope.delete(d.local)
     let issue=args.find(a=>a?.msg&&!a.empty)||errors[id]||args.find(a=>a?.msg)
     if(kind==='subst'&&args.includes(null)&&!issue){transport(d);issue=errors[id]}

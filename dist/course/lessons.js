@@ -47,9 +47,10 @@ function compileTask(config){
   if(presentation.showTerms!=null&&typeof presentation.showTerms!=='boolean')fail('显示项名设置无效')
   const cases=[config,...(config.additionalCases||[])].map(({inputs,outputs,context,sample})=>{
     if(inputs.length!==config.inputs.length||outputs.length!==config.outputs.length||!outputs.length)fail('案例端口数不同')
-    const given=inputs.map(({id,term,type,role,label},i)=>{
+    const given=inputs.map(({id,term,type,role,label,trial},i)=>{
       if(id!=='s'+i||!term||!type||!['local','constant','given'].includes(role))fail('输入端口无效')
-      return {term,type,...(label?{label}:{}),local:role==='local',constant:role==='constant'}
+      if(trial&&(role!=='constant'||!trial.type||!trial.term||!trial.detail))fail('实例缺少核验依据')
+      return {term,type,...(label?{label}:{}),...(trial?{trial}:{}),local:role==='local',constant:role==='constant'}
     })
     const goals=outputs.map(({id,type},i)=>{
       if(id!=='t'+i||!type)fail('输出端口无效')
@@ -64,7 +65,7 @@ function compileTask(config){
         !Array.isArray(sample.expected)||sample.expected.length!==goals.length||!sample.expected.every(natural)||
         goals.some(g=>g!=='Nat'&&!(g==='Nat → Nat'&&natural(sample.argument))))fail('数值案例无效')
     }
-    return {given,goals,showTerms:showTerms||!!sample,goalTerms,assessment,sample,behavior:config.behavior,context:context||''}
+    return {given,goals,showTerms:showTerms||!!sample,goalTerms,assessment,sample,behavior:config.behavior,context:context||'',symbols:presentation.symbols}
   })
   const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
   const kinds=Object.keys(parts).concat(local)
@@ -81,7 +82,8 @@ function compileTask(config){
   else if(only)rules.push('仅可使用'+names(only))
   if(disabled.length)rules.push('禁用'+names(disabled))
   if(!canDelete)rules.push('不可删除元件')
-  const tools=kinds.filter(k=>(!only||only.includes(family(k)))&&!disabled.includes(family(k)))
+  const tools=kinds.filter(k=>(!only||only.includes(family(k)))&&!disabled.includes(family(k))&&
+    (k!=='probe'||cases.every(c=>c.given.some(g=>g.trial))))
   const restriction=rules.length?'本关'+rules.join('，')+'。':''
   return {config,id,chapter,presentation,taskKind,kindLabel:taskLabels[taskKind],cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
     tray:canAdd?recommended.filter(k=>tools.includes(k)):[],deletable:canDelete,

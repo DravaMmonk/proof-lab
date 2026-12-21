@@ -36,7 +36,7 @@ The stamp script, tests and verifier read [the level manifest](dist/levels/index
 
 - To update the downloadable archive from the current JSON and guide, run `python3 -B tools/content/bundle.py`.
 - Edit the individual JSON files directly. They are authoritative for every series. Keep the manifest in prerequisite order. Packaging never regenerates or overwrites authored levels.
-- After changing levels or verification inputs, run `node tools/verification/verify.mjs` with the version in `lean-toolchain`. Set `LEAN` to the executable path if needed. The verifier checks trusted reference solutions only.
+- For offline proof checks install the version in `lean-toolchain` and run `lake exe cache get` once to fetch the pinned Mathlib build. After changing levels or verification inputs, run `lake env node tools/verification/verify.mjs`. This checks the reference graphs and every supplied trial (including negative results). Player submissions are checked by the local game only.
 - Run `node stamp.mjs`, review the pending changes in `dist/changelog.json`, then stamp again. Follow [AGENTS.md](AGENTS.md) for commit and push boundaries.
 
 ## Automatic publishing

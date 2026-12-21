@@ -1,6 +1,11 @@
 // Apply after name resolution. The proof graph and Lean export keep their syntax.
 const symbols={
-  'Nat.succ':'S','Nat.pred':'P',Nat:'ℕ',Int:'ℤ',Rat:'ℚ',Bool:'𝔹',
+  'Nat.succ':'S','Nat.pred':'P',Nat:'ℕ',Int:'ℤ',Rat:'ℚ',Bool:'𝔹',Real:'ℝ',Complex:'ℂ',
+  'Nat.Prime':'Prime','Nat.Coprime':'Coprime','Nat.gcd':'gcd','Nat.lcm':'lcm',
+  'Nat.totient':'φ','Nat.factorial':'fact','Nat.primeCounting':'π',
+  'Real.sqrt':'√','Real.exp':'exp','Real.log':'log','Real.pi':'π',
+  'Complex.I':'i','Complex.exp':'exp','Complex.log':'log','Complex.conj':'conj',
+  riemannZeta:'ζ',
   Prop:'命题',Type:'类型','Type 1':'高阶类型',String:'字符串',
   True:'⊤',False:'⊥','Option.some':'some','Option.none':'none',
   'Int.neg':'−','Int.negSucc':'−S','Int.ofNat':'ι',
@@ -10,7 +15,7 @@ const symbols={
   'Q.EvenRule':'偶数判据','Q.Shrinks':'递减条件','Q.Body':'递归式'
 }
 const atom=String.raw`(?:[a-zA-Z0-9_][\w₀-₉']*|\?\w*[₀-₉]+|[○◎]\d+|§\d+§|\[\])`
-const application=new RegExp(String.raw`(?<![\w.])([A-Zfgkh][₀-₉]*|fn|ι|id|some|mid|Root|Smaller|Least|Falls|Step|ConsStep|BitSpec|step|bits|mod2|List|Option|Quot) (\(|den\(q\)|num\(q\)|${atom})(?: (${atom}))?`,'gu')
+const application=new RegExp(String.raw`(?<![\w.])([A-Zfgkh][₀-₉]*|fn|ι|id|some|mid|Root|Smaller|Least|Falls|Step|ConsStep|BitSpec|step|bits|mod2|List|Option|Quot|Prime|Coprime|gcd|lcm|fact|φ|π|ζ|exp|log|conj) (\(|den\(q\)|num\(q\)|${atom})(?: (${atom}))?`,'gu')
 export function mathText(value){
   return String(value)
     .replace(/Type 1|[A-Za-z][\w.]*/g,name=>Object.hasOwn(symbols,name)?symbols[name]:name.replace(/^Q\./,''))

@@ -2,7 +2,7 @@ import {signature} from '../core/signatures.js'
 import {formula,slotSymbol} from './port-pattern.js'
 import {displayType} from '../core/proof.js'
 // Aliases belong to the display only. Proof terms and Lean keep their original names.
-const builtinTypes=['Nat','Bool','Int','Rat','String','Prop','Type','Type 1','Q.Body']
+const builtinTypes=['Nat','Bool','Int','Rat','Real','Complex','String','Prop','Type','Type 1','Q.Body']
 const variable=/^[a-z][₀-₉]*$/u
 const identifier=/[?a-zA-Z0-9₀-₉_'.]+/gu
 const binder=/([∀∃]) (\S+) : ([^,]+),/gu
@@ -19,7 +19,7 @@ function objectTypes(declarations){
   const types=new Set(builtinTypes)
   for(const [,names,type] of declarations)
     if(type==='Type')for(const name of names.split(' '))types.add(name)
-  return type=>types.has(type)||/^(Option|List) \w+$/.test(type)
+  return type=>types.has(type)||/^(Option|List|Set|Finset|Fin|ZMod|Polynomial) \w+$/.test(type)
 }
 const declarationsOf=context=>[...context.matchAll(/\(([^():]+) : ([^()]+)\)/g)]
 
@@ -39,12 +39,13 @@ export function notation(task,report){
     if(!g.local&&!g.constant&&objectType(g.type)&&variable.test(g.term))known.add(g.term)
   const used=new Set(task.given.filter(g=>!known.has(g.term)).map(g=>g.term))
   for(const name of [...known].sort()){
-    const alias=/^[abcd]$/.test(name)?name:available('abcdef',used)
+    const alias=task.symbols||/^[abcd]$/.test(name)?name:available('abcdef',used)
     aliases.set(name,alias)
     used.add(alias)
   }
   for(const {term,label} of task.given)
     if(label&&/^q_\w+$/.test(term))aliases.set(term,label)
+  for(const [name,symbol] of Object.entries(task.symbols||{}))aliases.set(name,symbol)
   const binders=new Map(),nodes=report?.ir.nodes||[]
   const problem=new Set(used)
   const goals=report?report.ir.goals.map(g=>g.statement):task.goals
@@ -109,7 +110,7 @@ export function notation(task,report){
     return text.replace(tokenPattern,(token,op,name,domain)=>{
       const {names,used}=scopes.at(-1)
       if(op){
-        const preferred=introduced?.[index++]??(/^[xyz]$/.test(name)?name:null)
+        const preferred=introduced?.[index++]??(task.symbols||/^[xyz]$/.test(name)?name:null)
         const alias=preferred&&!used.has(preferred)?preferred:available(alphabet,used)
         used.add(alias)
         names.set(name,alias)

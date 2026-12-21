@@ -21,10 +21,12 @@
 
 先固定 Lean 工具链和导入集，把课程声明与原子解析成受限语法，按绑定编号生成无捕获的变量。只遍历目标可达部分，拒绝缺口、未解类型和未知规则。对函数构造任务另建计算规格。检查声明与预期题意一致，再核验公理、定理来源和禁用规则。不要执行玩家提供的代码字符串。将核验结果绑定到课程、工具链和提交内容的摘要，并保留案例、目标与节点的诊断映射。
 
-## 系列二离线核验
+## Offline verification
 
-Edit dist/levels directly, then run python3 -B tools/content/bundle.py to package all series. 工具链固定在 lean-toolchain。安装对应的 Lean 后，按顺序运行 node tools/verification/verify.mjs、node --test tests/*.mjs test-versions.mjs、node stamp.mjs。可通过 LEAN 环境变量指定本地 lean 可执行文件。核验脚本只处理仓库内的可信课程数据，不接受玩家代码。
+The release pins both Lean and Mathlib. Fetch the package cache once with `lake exe cache get`. Run `lake env node tools/verification/verify.mjs`, `python3 -B tools/content/bundle.py`, `node stamp.mjs` and `npm test` in that order. Never pass user submissions to this script.
 
-verify.mjs 从参考接线重新构建证明图，在独立临时目录中运行 Lean。每段参考答案都有独立命名的声明。对算术规则额外检查端口标注，对行为题补充函数等式或规格，对展开练习使用 guard_hyp 和 guard_target，并以后一任务收尾。对每个具名结果审计传递公理。只允许 propext、Quot.sound 和 Classical.choice，并对构造性排中律练习单独拒绝 Classical.choice。数学正确性核验不保证课程教学目标的完整性。
+A probe reads the trial attached to a single source ID in the trusted task. Lowering preserves the type, proof, and explanation. Disconnecting the trial input leaves an open goal. Moving the wire to another instance replaces the evidence even if both terms have the same type. Nothing in a player save can add a certificate.
 
-成功后生成 dist/generated/References.lean 和 dist/generated/verification.json。输入摘要覆盖工具链版本、前置引理、题库、转换代码和检查脚本。发布时检查输入及源码摘要，拒绝沿用过期报告。外部核验记录与个人证明图的 unchecked 状态分离。
+The verifier rebuilds the reference graphs and checks the resulting file in a temporary directory. It checks all trial certificates, supplied constants in series 2 onward, function equations, and the guard_hyp and guard_target exercises closed by the next task. Each named check may depend only on propext, Quot.sound and Classical.choice. The constructive equivalence exercise also forbids Classical.choice.
+
+The hashes in dist/generated/verification.json cover the toolchain and package pins, course, proof helpers, conversion code and generated References.lean. The verifier checks conditional statements in their declared context. It does not discharge the hypotheses of a conditional exercise or certify any individual player submission.

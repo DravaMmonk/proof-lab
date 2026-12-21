@@ -35,6 +35,7 @@ function arithmetic(op){
     domain:A,allowed:['Nat','Int','Rat'],error:'需要同一数系中的两条等式。'}
 }
 const rules={
+  probe:rule(P,input('实例',A)),
   app:deferred(B,input('函数',fn),input('参数',A)),
   bind:deferred(fn,input('函数体',B)),
   pair:rule(and(P,Q),input('左证据',P),input('右证据',Q)),

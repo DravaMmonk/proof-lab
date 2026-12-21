@@ -108,11 +108,12 @@ function highlightTerms(){
 }
 function terminals(){
   const intro=session.lesson.presentation.mode==='match'
-  return session.task.given.map(({term,type,local,label},i)=>{
+  return session.task.given.map(({term,type,local,label,trial,constant},i)=>{
     term=mathText(label||term)
-    const id='s'+i,role=local?'局部':intro?'项':'已知'
+    const id='s'+i,role=trial?'可检验':local?'局部':intro?'项':session.task.symbols&&!constant?'前提':'已知'
     const desc=intro?term:view.givenLabel(i,faces[id])
-    const face=intro?'<b>'+esc(term)+'</b>':'<b>'+portFormula(desc)+'</b>'
+    const hint=session.task.symbols&&label?'<span class="fact-label">'+esc(label)+'</span>':''
+    const face=intro?'<b>'+esc(term)+'</b>':hint+'<b>'+portFormula(desc)+'</b>'
     return tile(id,'<span class="io-badge">'+role+'</span>'+
       (intro?termArt(term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
       socket(id,role+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(desc))+'"','is-source'+(local?' local':''))
@@ -180,6 +181,10 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
     return '<span class="premise">'+branch+'<b>'+choiceFormula(short,!draft&&workspace.wiring.expected.ports[key])+'</b>'+portAt(j,text)+'</span>'
   }
   let content=choiceFormula(preview,id&&!draft&&workspace.wiring.expected.values[id])
+  if(id&&!draft&&kind==='probe'){
+    const detail=workspace.wiring.expected.values[id].detail
+    if(detail)content+='<span class="trial-detail">'+esc(detail)+'</span>'
+  }
   if(id&&!draft&&kind==='subst'){
     const {expected,links}=workspace.wiring,connected=Object.values(links).includes(id)
     const rows=replacementRows(expected,id,connected,view.full)

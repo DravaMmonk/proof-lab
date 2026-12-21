@@ -1,0 +1,130 @@
+{
+  "version": 2,
+  "id": "s3-1-bounds",
+  "series": {
+    "id": 3,
+    "title": "初等数论"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "整除"
+  },
+  "title": "沿整除关系换方向",
+  "encyclopedia": {
+    "title": "最大公约数与最小公倍数",
+    "formula": "d ∣ Nat.gcd a b · Nat.lcm a b ∣ m",
+    "definition": "在整除关系里，d ∣ a 表示 d 是 a 的约数。给定 d 同时整除 a、b，而 a、b 又都整除 m。试着把四条边压缩成两条。 每个公约数都整除 gcd，lcm 又整除每个公倍数。这两个界按整除关系定义，即便有一个输入为零也说得通。"
+  },
+  "tasks": [
+    {
+      "context": "(a b d m : Nat)",
+      "inputs": [
+        {
+          "type": "d ∣ a ∧ d ∣ b",
+          "term": "hd",
+          "role": "given",
+          "label": "共同的约数",
+          "id": "s0"
+        },
+        {
+          "type": "a ∣ m ∧ b ∣ m",
+          "term": "hm",
+          "role": "given",
+          "label": "共同的倍数",
+          "id": "s1"
+        },
+        {
+          "type": "a ∣ m → b ∣ m → Nat.lcm a b ∣ m",
+          "term": "Nat.lcm_dvd",
+          "role": "constant",
+          "label": "公倍数的界",
+          "id": "s2"
+        },
+        {
+          "type": "d ∣ a → d ∣ b → d ∣ Nat.gcd a b",
+          "term": "Nat.dvd_gcd",
+          "role": "constant",
+          "label": "公约数的界",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "d ∣ Nat.gcd a b"
+        },
+        {
+          "id": "t1",
+          "type": "Nat.lcm a b ∣ m"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "split"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "split"
+          },
+          {
+            "id": "p1",
+            "kind": "split"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s3",
+          "t0.0": "p0",
+          "p1.0": "s1",
+          "p1.1": "s2",
+          "t1.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "分别把公约数 d、公倍数 m 送到对应的界。",
+      "hints": [
+        "先看 d 和 m 各在整除符号的哪一端。",
+        "每张成对的证据都能交给接收两个参数的规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "最大公约数与最小公倍数",
+      "intro": "在整除关系里，d ∣ a 表示 d 是 a 的约数。给定 d 同时整除 a、b，而 a、b 又都整除 m。试着把四条边压缩成两条。",
+      "example": "d ∣ Nat.gcd a b · Nat.lcm a b ∣ m",
+      "outro": "每个公约数都整除 gcd，lcm 又整除每个公倍数。这两个界按整除关系定义，即便有一个输入为零也说得通。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "split",
+            "label": "d ∣ a ∧ d ∣ b    a ∣ m ∧ b ∣ m",
+            "description": "最大公约数与最小公倍数"
+          }
+        ],
+        "links": [],
+        "caption": "谁整除谁，决定界的方向。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s3-1-witness"
+  ],
+  "teaches": []
+}
