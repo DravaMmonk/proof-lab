@@ -58,6 +58,12 @@ export function resumeTasks(state,lessons){
     return false
   })
   state.retained=[...retained]
+  // Earlier completions still satisfy prerequisites without credit for the new tasks.
+  for(const id of ['01-03','01-04','02-05']){
+    if(!retained.has(id)||!state.taskDone.includes(id)||id==='01-04'&&!state.taskDone.includes('02-04'))continue
+    state.waived??=[]
+    if(!state.waived.includes(id))state.waived.push(id)
+  }
   // The original Option exercise unlocked the rest of chapter 8 by itself.
   if(retained.has('07-option')&&state.taskDone.includes('07-option')&&!state.waived?.includes('07-option')){
     state.waived??=[]

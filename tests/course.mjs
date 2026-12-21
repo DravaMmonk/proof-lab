@@ -20,7 +20,7 @@ assert(icons.every(icon=>icon&&!icon.includes('undefined')))
 assert.equal(new Set(icons).size,icons.length)
 
 const kinds=id=>lessons.find(l=>l.id===id).tasks.map(t=>t.taskKind)
-assert.deepEqual(kinds('01-04'),['construction','proof'])
+assert.deepEqual(kinds('01-04'),['construction','proof','proof'])
 assert.deepEqual(kinds('02-nested'),['proof','definition'])
 assert.deepEqual(kinds('02-03'),['definition','construction'])
 assert.deepEqual(kinds('09-quot'),['proof','proof','definition'])

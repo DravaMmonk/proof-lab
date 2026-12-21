@@ -316,6 +316,10 @@ for(const [i,level] of lessons.entries())for(const [j,t] of level.tasks.entries(
   assert.equal(taskStatus(state,level,j,true),'ready')
   assert.equal(state.sets[taskKey(level,t)],group)
   recordTask(state,level,i,t)
+  for(const rest of level.tasks.slice(j+1)){
+    assert(!state.done.includes(i))
+    recordTask(state,level,i,rest)
+  }
   assert(state.done.includes(i))
   const complete={done:[level.id,old],taskDone:[...level.tasks.map(u=>taskKey(level,u))],grants:[]}
   restoreLevelIds(complete,lessons)
@@ -344,4 +348,22 @@ for(const [i,level] of lessons.entries())for(const [j,t] of level.tasks.entries(
   assert(!playableTask(refute,[]).tools.includes('dne'))
   assert(playableTask(refute,[challenge]).tools.includes('dne'))
   for(const n of ['6-8','6-9'])assert(!playableTask(atNumber(n),[challenge]).tools.includes('dne'))
+}
+
+// A returning player keeps access across reloads without solving the new tasks.
+{
+  const next=lessons.indexOf(atNumber('2-9'))
+  const earlier=lessons.slice(0,next).filter(l=>!l.optional)
+  const state={done:earlier.map(l=>l.id),grants:[],taskDone:earlier.flatMap(l=>
+    l.tasks.filter(t=>!['choice','routes','consume'].includes(t.taskId)).map(t=>taskKey(l,t)))}
+  for(let load=0;load<2;load++){
+    restoreLevelIds(state,lessons)
+    resumeTasks(state,lessons)
+    assert(canEnter(state,lessons,next))
+    for(const n of ['1-3','2-1','2-8']){
+      const l=atNumber(n)
+      assert.equal(taskStatus(state,l,l.tasks.length-1,true),'ready')
+    }
+    state.done=state.done.map(i=>lessons[i].id)
+  }
 }

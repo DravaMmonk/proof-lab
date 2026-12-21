@@ -1,3 +1,4 @@
+import {compareTerms} from '../dist/ui/proof-summary.js'
 import {lessons,atNumber,targetCase,reference,puzzle,player} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
 import {course,inventory} from '../dist/course/lessons.js'
@@ -347,4 +348,34 @@ assert(negation.tasks.every(t=>oldNegation.taskDone.includes(taskKey(negation,t)
   const mine={board:old}
   restoreBoard(mine,t)
   assert.deepEqual(mine.board,old)
+}
+
+// Independent choices, both inference paths, and a proof passed as an argument.
+for(const c of atNumber('1-3').tasks[1].cases){
+  for(const n of ['s1','s4'])for(const h of ['s0','s3']){
+    const report=assess(puzzle([],{'t0.0':n,'t1.0':h}),c)
+    assert(report.pass)
+    const rows=compareTerms(atNumber('1-3').tasks[1].config,c,report)
+    assert(rows.every(r=>r.other&&r.term!==r.other))
+  }
+  assert(!assess(puzzle([],{'t0.0':'s1','t1.0':'s2'}),c).pass)
+}
+const routes=atNumber('2-1').tasks[2]
+for(const c of routes.cases){
+  for(const board of [routes.config.referenceAnswer,routes.config.alternativeAnswer]){
+    const report=assess(board,c)
+    assert(report.pass)
+    const [row]=compareTerms(routes.config,c,report)
+    assert.deepEqual(new Set([row.term,row.other]),new Set(['f a','g b']))
+    const crossed=structuredClone(board)
+    crossed.links['p0.1']=board.links['p0.1']==='s2'?'s1':'s2'
+    assert(!assess(crossed,c).pass)
+  }
+}
+const consume=atNumber('2-8').tasks[1]
+for(const c of consume.cases){
+  assert(!assess(consume.start,c).pass)
+  const leaked=structuredClone(consume.config.referenceAnswer)
+  leaked.links['p3.1']='p1'
+  assert(!assess(leaked,c).pass)
 }

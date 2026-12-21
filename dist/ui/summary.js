@@ -1,6 +1,6 @@
 import {notation} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
-import {proofPath,formatLean,summaryKind} from './proof-summary.js'
+import {compareTerms,proofPath,formatLean,summaryKind} from './proof-summary.js'
 import {parts} from '../core/components.js'
 import {icon} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
@@ -28,6 +28,12 @@ function pathPanel(res,preview=false){
       '<pre tabindex="0">'+esc(formatLean(res.code))+'</pre>'+textBtn('copy','复制代码','copy')+'</details>':'')+'</div>'
 }
 function outcomePanel(lesson,report){
+  if(lesson.presentation.compareTerms){
+    const pairs=compareTerms(lesson.config,session.task,report)
+    const line=(label,key)=>'<div><b>'+label+'</b><div>'+pairs.map(p=>code(p[key]+' : '+p.goal)).join('、')+'</div></div>'
+    return '<div class="outcomes"><h3>同一个目标，不同的项</h3><div class="proof-statement">'+
+      line('你的答案','term')+line('另一种答案','other')+'</div></div>'
+  }
   const row=(input,output)=>'<li>'+code(input)+'<span aria-label="得到">→</span>'+code(output)+icon('check',16)+'</li>'
   if(lesson.taskKind==='proof')return ''
   const definition=lesson.taskKind==='definition'

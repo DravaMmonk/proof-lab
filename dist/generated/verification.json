@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "ee24673ba73ef258b6af605c4fb5652587000516136cc6eeb913eead70286a76",
-  "sourceSHA256": "b63647c3e9b3a3e1ebb12970ed33a3c201e1413d38bb6534a7cde18c7bc4fc84",
-  "referencesSHA256": "25f796ceffef71d6fbe93799919afe40a4a3a94430f617aaafffaef716c2e391",
+  "inputsSHA256": "4c44913d286f1054f171a7b27760a24916666e60fa1b295cdb903764ca211232",
+  "sourceSHA256": "7534aebefd7e9ad6d55cf4062c1f8014bf5fb02d33b186163f50599439d9988f",
+  "referencesSHA256": "46c2514da946bdd0a93d1c5a42f24c01e3b8a28183eb0c26bbbc50c9c33aa0db",
   "levels": 123,
-  "tasks": 169,
-  "cases": 277,
+  "tasks": 172,
+  "cases": 283,
   "subgoals": 0,
-  "declarations": 378,
+  "declarations": 392,
   "rows": [
     {
       "level": "01-01",
@@ -73,6 +73,30 @@
         "q_01_03_1_1_0",
         "q_01_03_1_1_1",
         "q_01_03_1_1_2"
+      ]
+    },
+    {
+      "level": "01-03",
+      "task": "choice",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_01_03_choice_0_0",
+        "q_01_03_choice_0_1",
+        "q_01_03_choice_0_alt_0",
+        "q_01_03_choice_0_alt_1"
+      ]
+    },
+    {
+      "level": "01-03",
+      "task": "choice",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_01_03_choice_1_0",
+        "q_01_03_choice_1_1",
+        "q_01_03_choice_1_alt_0",
+        "q_01_03_choice_1_alt_1"
       ]
     },
     {
@@ -166,6 +190,26 @@
       "kind": "proof",
       "checks": [
         "q_01_04_2_1_0"
+      ]
+    },
+    {
+      "level": "01-04",
+      "task": "routes",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_01_04_routes_0_0",
+        "q_01_04_routes_0_alt_0"
+      ]
+    },
+    {
+      "level": "01-04",
+      "task": "routes",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_01_04_routes_1_0",
+        "q_01_04_routes_1_alt_0"
       ]
     },
     {
@@ -431,6 +475,24 @@
       "kind": "proof",
       "checks": [
         "q_02_05_1_1_0"
+      ]
+    },
+    {
+      "level": "02-05",
+      "task": "consume",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_02_05_consume_0_0"
+      ]
+    },
+    {
+      "level": "02-05",
+      "task": "consume",
+      "case": 2,
+      "kind": "proof",
+      "checks": [
+        "q_02_05_consume_1_0"
       ]
     },
     {
@@ -2623,6 +2685,14 @@
     "q_01_03_1_1_0": [],
     "q_01_03_1_1_1": [],
     "q_01_03_1_1_2": [],
+    "q_01_03_choice_0_0": [],
+    "q_01_03_choice_0_1": [],
+    "q_01_03_choice_0_alt_0": [],
+    "q_01_03_choice_0_alt_1": [],
+    "q_01_03_choice_1_0": [],
+    "q_01_03_choice_1_1": [],
+    "q_01_03_choice_1_alt_0": [],
+    "q_01_03_choice_1_alt_1": [],
     "q_01_letters_1_0_0": [],
     "q_01_letters_1_0_1": [],
     "q_01_letters_1_0_2": [],
@@ -2644,6 +2714,10 @@
     "q_01_04_1_2_0_law1": [],
     "q_01_04_2_0_0": [],
     "q_01_04_2_1_0": [],
+    "q_01_04_routes_0_0": [],
+    "q_01_04_routes_0_alt_0": [],
+    "q_01_04_routes_1_0": [],
+    "q_01_04_routes_1_alt_0": [],
     "q_01_05_1_0_0": [],
     "q_01_05_1_0_0_law1": [],
     "q_01_05_1_1_0": [],
@@ -2701,6 +2775,8 @@
     "q_02_fixed_1_1_0_law1": [],
     "q_02_05_1_0_0": [],
     "q_02_05_1_1_0": [],
+    "q_02_05_consume_0_0": [],
+    "q_02_05_consume_1_0": [],
     "q_02_03_1_0_0": [],
     "q_02_03_1_0_0_law1": [],
     "q_02_03_1_1_0": [],

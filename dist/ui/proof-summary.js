@@ -1,4 +1,14 @@
 import {parts} from '../core/components.js'
+import {assess} from '../core/proof.js'
+
+// Compare each goal separately so a mixed submission can differ on both rows.
+export function compareTerms(config,task,report){
+  const answers=[config.referenceAnswer,config.alternativeAnswer].map(board=>assess(board,task).results)
+  return report.results.map(({term,goal},i)=>{
+    const other=answers.map(results=>results[i].term).find(value=>value!==term)
+    return {term,other,goal}
+  })
+}
 
 export function summaryKind(lesson,report){
   if(report.judgments)return 'subgoals'

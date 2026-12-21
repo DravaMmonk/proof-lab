@@ -265,7 +265,7 @@
         "蕴含的证明可以当作函数，接收前提的证明。",
         "把蕴含的证明接到函数口，前提的证明接到参数口，再输出到目标。"
       ],
-      "outro": "从 P 和 P → Q 推出 Q，称为肯定前件。这一步与函数应用有相同的结构。命题、证明与类型、项之间的联系称为柯里–霍华德对应。",
+      "outro": "把 P 的证明 hp 交给条件句的证明 h，就构造出一个新项 h(hp)。它的类型是 Q，所以这一步函数应用也是一次推理，叫作肯定前件。这样的对应叫作柯里–霍华德对应。",
       "introFigure": {
         "items": [
           {
@@ -301,6 +301,160 @@
         }
       ],
       "formerLevel": "02-04"
+    },
+    {
+      "taskKind": "proof",
+      "taskId": "routes",
+      "introHeading": "同一个结论，两条推理",
+      "intro": "上一章的 h 和 k 是现成的证明。这次没有现成的 Q。你有两条能推出 Q 的规则，各自需要什么证据？",
+      "objective": "任选一条规则证明 Q，找出它需要的前提。",
+      "example": "f : P → Q　　g : R → Q",
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "P → Q",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "b",
+          "type": "R",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "a",
+          "type": "P",
+          "role": "given"
+        },
+        {
+          "id": "s3",
+          "term": "g",
+          "type": "R → Q",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(U V W : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "f",
+              "type": "U → V",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "b",
+              "type": "W",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "a",
+              "type": "U",
+              "role": "given"
+            },
+            {
+              "id": "s3",
+              "term": "g",
+              "type": "W → V",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "V"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "compareTerms": true
+      },
+      "hints": [
+        "先看箭头指向哪里，再看箭头从哪里出发。",
+        "把 P 交给 P → Q，或把 R 交给 R → Q。"
+      ],
+      "outro": "f(a) 和 g(b) 记录了两种推理。下一步如果需要 Q 的证明，两者都能用。2 和 3 同属自然数，换一个数可能改变计算结果。Lean 则把同一命题的证明视为相等，这叫作证明无关性。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "proof",
+            "label": "a : P",
+            "description": "第一份证据"
+          },
+          {
+            "icon": "proof",
+            "label": "b : R",
+            "description": "第二份证据"
+          },
+          {
+            "icon": "prop",
+            "label": "Q",
+            "description": "共同目标"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "f : P → Q　　g : R → Q"
+      },
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          }
+        ],
+        "links": {
+          "p0.0": "s3",
+          "p0.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      }
     }
   ],
   "requires": [

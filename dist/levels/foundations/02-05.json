@@ -129,7 +129,7 @@
         "如果前提成立，哪一条规则就有了用武之地？",
         "试着把前提当作函数的输入，把结论当作输出。"
       ],
-      "outro": "证明蕴含和定义函数使用同一条规则。函数接收一个输入，蕴含的证明接收一份前提证据。把两条蕴含接起来，结构与函数复合相同。",
+      "outro": "你手里仍然没有 P 的证明，所以还不能直接交出 R。但你已经给出一个办法，能把任意一份 P 的证明变成 R 的证明。这个函数本身就是 P → R 的证明。",
       "introFigure": {
         "items": [
           {
@@ -155,6 +155,163 @@
         "caption": "由 P → Q 和 Q → R 推出 P → R。"
       },
       "introHeading": "没有现成的前提怎么办"
+    },
+    {
+      "taskKind": "proof",
+      "taskId": "consume",
+      "introHeading": "把刚证明的条件句交出去",
+      "intro": "现在有一条新规则，只要你能证明 P → R，就能推出 S。你仍然没有 P 的证明。刚才构造的函数能派上什么用场？",
+      "objective": "用已经接好的证明推出 S。新规则需要哪一个输出？",
+      "example": "括号里的整个条件句是一个前提。",
+      "context": "(P Q R S : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "P → Q",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "g",
+          "type": "Q → R",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "k",
+          "type": "(P → R) → S",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "S"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A B C D : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "f",
+              "type": "A → B",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "g",
+              "type": "B → C",
+              "role": "given"
+            },
+            {
+              "id": "s2",
+              "term": "k",
+              "type": "(A → C) → D",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "D"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          },
+          {
+            "kind": "app",
+            "id": "p1"
+          },
+          {
+            "kind": "bind",
+            "id": "p2"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "l2",
+          "p1.0": "s1",
+          "p1.1": "p0",
+          "p2.0": "p1"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "kind": "app",
+            "id": "p0"
+          },
+          {
+            "kind": "app",
+            "id": "p1"
+          },
+          {
+            "kind": "bind",
+            "id": "p2"
+          },
+          {
+            "kind": "app",
+            "id": "p3"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "l2",
+          "p1.0": "s1",
+          "p1.1": "p0",
+          "p2.0": "p1",
+          "p3.0": "s2",
+          "p3.1": "p2",
+          "t0.0": "p3"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "hints": [
+        "如果只交出 R，临时假设 P 还没有解除。",
+        "在假设 P 的范围内连续推出 Q 和 R。把「假设」的输出作为新规则的参数。"
+      ],
+      "outro": "同一个证明项有两种用法。给它 P 的证明，它能推出 R。这次你把它整个传给另一条规则，得到了 S。把证明写成项，就能像这样把小证明接成大证明。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "P → R",
+            "description": "要交出的证明"
+          },
+          {
+            "icon": "app",
+            "label": "(P → R) → S",
+            "description": "新规则"
+          }
+        ],
+        "links": [
+          "·"
+        ],
+        "caption": "括号里的整个条件句是一个前提。"
+      }
     }
   ],
   "requires": [

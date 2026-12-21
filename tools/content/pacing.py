@@ -64,7 +64,6 @@ def polish(read,save,t,circuit):
  save(d['id'],d)
  # Exercise explicit intermediate goals without listing the required parts in order.
  hints={
- '02-05':('如果前提成立，哪一条规则就有了用武之地？','试着把前提当作函数的输入，把结论当作输出。'),
  '03-iff':('两个方向的起点分别是什么？','一个方向允许忽略重复的证据，另一个方向允许重复使用证据。'),
  '05-symm':('从一个两端相同的等式出发，目标只差几处？','选中代换元件后，可以指定相同符号中哪些位置发生改变。'),
  '05-congr':('两个表达式外层的函数相同。差别在哪里？','一个等式中的输入值，也可以出现在较大的表达式里。'),

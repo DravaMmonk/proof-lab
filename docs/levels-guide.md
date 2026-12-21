@@ -38,6 +38,10 @@ requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普�
 
 The assessment field defaults to proof for a complete term of any task kind. subgoals 用于全称目标的局部上下文练习，每个目标需要对应的抽象、类型正确的局部声明和仍待证明的函数体。子目标练习通过仅代表已正确展开目标。4-3 只保留完整证明任务（taskId 为 1），以展开后的状态开局。
 
+## Comparing answers
+
+Set presentation.compareTerms to true for independent matching goals or a single proof goal. Supply referenceAnswer and alternativeAnswer with different terms at every goal in every case. The summary compares each submitted term with a different verified example. Grading still accepts any valid solution.
+
 ## 字段说明
 
 | 字段 | 含义 |

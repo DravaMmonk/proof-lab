@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "命题与证明",
     "formula": "P : Prop　　h : P",
-    "definition": "在 Lean 中，Prop 是命题所在的宇宙。命题 P 的证明是类型为 P 的项。布尔常量 true 具有类型 Bool，恒真命题 ⊤ 则具有类型 Prop。"
+    "definition": "P : Prop 表示 P 是命题。要证明 P，就要在当前条件下给出一个项 h，让类型检查器确认 h : P。只写下 P : Prop，并没有给出这样的项。一个命题可以有多种证法。Lean 把同一命题的任意两份证明视为定义相等，这叫作证明无关性。相比之下，2 和 3 同属 Nat，却是不同的数。"
   },
   "tasks": [
     {
@@ -124,7 +124,7 @@
         "先找出程序返回的真假值。",
         "P 是命题，h 是它的证明。试着把它们换到 R 和 e 的位置上。"
       ],
-      "outro": "证明也有类型，它的类型就是被证明的命题。这让检查证明和检查普通项可以共用同一条规则。这个联系叫作“命题即类型”。",
+      "outro": "P : Prop 只说明 P 是个命题。要让人相信 P，还得交出一份证明。你接出的 h : P 正好说明了 h 证明的是哪句话。",
       "introFigure": {
         "items": [
           {
@@ -150,6 +150,166 @@
         "caption": "R 是要说明的事，e 是说明它的理由。"
       },
       "introHeading": "一句话和它的理由"
+    },
+    {
+      "taskKind": "construction",
+      "taskId": "choice",
+      "introHeading": "一个目标能有几个答案？",
+      "intro": "把“8 是偶数”记作 P。可以把 8 个点分成 4 对，也可以用“两个奇数的和是偶数”，再指出 8 = 3 + 5。把这两份证明分别叫作 h 和 k。",
+      "objective": "选一个自然数交给 Nat，再选一份证明交给 P。试试换掉其中一项。",
+      "example": "同一个要求，可以有几种满足它的办法。",
+      "context": "(P : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "P",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "2",
+          "type": "Nat",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "true",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s3",
+          "term": "k",
+          "type": "P",
+          "role": "given"
+        },
+        {
+          "id": "s4",
+          "term": "3",
+          "type": "Nat",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat"
+        },
+        {
+          "id": "t1",
+          "type": "P"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(Q : Prop)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "u",
+              "type": "Q",
+              "role": "given"
+            },
+            {
+              "id": "s1",
+              "term": "7",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "false",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s3",
+              "term": "v",
+              "type": "Q",
+              "role": "given"
+            },
+            {
+              "id": "s4",
+              "term": "9",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat"
+            },
+            {
+              "id": "t1",
+              "type": "Q"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": []
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [],
+        "links": {
+          "t0.0": "s1",
+          "t1.0": "s0"
+        },
+        "uid": 0,
+        "pos": {}
+      },
+      "presentation": {
+        "mode": "match",
+        "layout": "auto",
+        "compareTerms": true
+      },
+      "hints": [
+        "true 记录判断的结果。哪两项给出了理由？",
+        "2 和 3 都符合 Nat。h 和 k 都符合 P。"
+      ],
+      "outro": "类型说明要交什么，项是你实际交出的答案。证明 P，就是找一个类型为 P 的项。写出 P 只提出了问题，交出 h 或 k 才回答了它。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "num",
+            "label": "2，3",
+            "description": "自然数"
+          },
+          {
+            "icon": "proof",
+            "label": "h，k",
+            "description": "P 的证明"
+          },
+          {
+            "icon": "bool",
+            "label": "true",
+            "description": "布尔值"
+          }
+        ],
+        "links": [
+          "·",
+          "·"
+        ],
+        "caption": "同一个要求，可以有几种满足它的办法。"
+      },
+      "alternativeAnswer": {
+        "nodes": [],
+        "links": {
+          "t0.0": "s4",
+          "t1.0": "s3"
+        },
+        "uid": 0,
+        "pos": {}
+      }
     }
   ],
   "requires": [

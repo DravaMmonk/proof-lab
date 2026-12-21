@@ -204,6 +204,26 @@ noncomputable def q_01_03_1_1_1 (Q : Prop) (k : Q) : Prop := Q
 noncomputable def q_01_03_1_1_2 (Q : Prop) (k : Q) : Bool := false
 #print axioms q_01_03_1_1_2
 
+-- q_01_03_choice_0
+noncomputable def q_01_03_choice_0_0 (P : Prop) (h : P) (k : P) : Nat := 2
+#print axioms q_01_03_choice_0_0
+noncomputable def q_01_03_choice_0_1 (P : Prop) (h : P) (k : P) : P := h
+#print axioms q_01_03_choice_0_1
+noncomputable def q_01_03_choice_0_alt_0 (P : Prop) (h : P) (k : P) : Nat := 3
+#print axioms q_01_03_choice_0_alt_0
+noncomputable def q_01_03_choice_0_alt_1 (P : Prop) (h : P) (k : P) : P := k
+#print axioms q_01_03_choice_0_alt_1
+
+-- q_01_03_choice_1
+noncomputable def q_01_03_choice_1_0 (Q : Prop) (u : Q) (v : Q) : Nat := 7
+#print axioms q_01_03_choice_1_0
+noncomputable def q_01_03_choice_1_1 (Q : Prop) (u : Q) (v : Q) : Q := u
+#print axioms q_01_03_choice_1_1
+noncomputable def q_01_03_choice_1_alt_0 (Q : Prop) (u : Q) (v : Q) : Nat := 9
+#print axioms q_01_03_choice_1_alt_0
+noncomputable def q_01_03_choice_1_alt_1 (Q : Prop) (u : Q) (v : Q) : Q := v
+#print axioms q_01_03_choice_1_alt_1
+
 -- q_01_letters_1_0
 noncomputable def q_01_letters_1_0_0 (A : Type) (n : Nat) (a : A) : A := a
 #print axioms q_01_letters_1_0_0
@@ -263,6 +283,18 @@ noncomputable def q_01_04_2_0_0 (P Q : Prop) (hp : P) (h : P → Q) : Q := h hp
 -- q_01_04_2_1
 noncomputable def q_01_04_2_1_0 (A B : Prop) (ha : A) (k : A → B) : B := k ha
 #print axioms q_01_04_2_1_0
+
+-- q_01_04_routes_0
+noncomputable def q_01_04_routes_0_0 (P Q R : Prop) (f : P → Q) (b : R) (a : P) (g : R → Q) : Q := f a
+#print axioms q_01_04_routes_0_0
+noncomputable def q_01_04_routes_0_alt_0 (P Q R : Prop) (f : P → Q) (b : R) (a : P) (g : R → Q) : Q := g b
+#print axioms q_01_04_routes_0_alt_0
+
+-- q_01_04_routes_1
+noncomputable def q_01_04_routes_1_0 (U V W : Prop) (f : U → V) (b : W) (a : U) (g : W → V) : V := f a
+#print axioms q_01_04_routes_1_0
+noncomputable def q_01_04_routes_1_alt_0 (U V W : Prop) (f : U → V) (b : W) (a : U) (g : W → V) : V := g b
+#print axioms q_01_04_routes_1_alt_0
 
 -- q_01_05_1_0
 noncomputable def q_01_05_1_0_0 (A B C : Type) (a : A) (f : A → B) (g : B → C) : C := g (f a)
@@ -429,6 +461,14 @@ noncomputable def q_02_05_1_0_0 (P Q R : Prop) (f : P → Q) (g : Q → R) : P �
 -- q_02_05_1_1
 noncomputable def q_02_05_1_1_0 (A B C : Prop) (f : A → B) (g : B → C) : A → C := fun (h : A) => g (f h)
 #print axioms q_02_05_1_1_0
+
+-- q_02_05_consume_0
+noncomputable def q_02_05_consume_0_0 (P Q R S : Prop) (f : P → Q) (g : Q → R) (k : (P → R) → S) : S := k (fun (h : P) => g (f h))
+#print axioms q_02_05_consume_0_0
+
+-- q_02_05_consume_1
+noncomputable def q_02_05_consume_1_0 (A B C D : Prop) (f : A → B) (g : B → C) (k : (A → C) → D) : D := k (fun (h : A) => g (f h))
+#print axioms q_02_05_consume_1_0
 
 -- q_02_03_1_0
 noncomputable def q_02_03_1_0_0 (A B C : Type) (f : A → B) (g : B → C) : A → C := fun (x : A) => g (f x)
