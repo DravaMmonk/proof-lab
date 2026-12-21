@@ -192,9 +192,31 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p3.0": "p4",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
         "pos": {}
       },
       "referenceAnswer": {
@@ -291,7 +313,7 @@
       },
       "taskKind": "proof",
       "introHeading": "修复量词顺序",
-      "intro": "现在输入是一条规则。每给它一个 k，它就能交出前 k 项非负的证明。Li 判别要的是一个任意的正下标 n。怎样选上限才一定够？",
+      "intro": "输入是一条规则。每给它一个 k，它就能交出前 k 项非负的证明。开局已放好两层抽象。选好 Li 判别的方向，再看它需要哪个下标的证据。怎样选上限才一定够？",
       "example": "(∀ k : Nat, Q.prefixOK Q.liValue k) → RiemannHypothesis",
       "outro": "能处理任意上限的输入本身就很强。写出这段转换没有自动生成该输入，还要检查它从哪里来。",
       "introFigure": {

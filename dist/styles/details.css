@@ -161,13 +161,16 @@ svg.slot-symbol:has(polygon){
 
 /* Portrait keeps type lookup on the board. */
 .play-phone #term-panel{
-  position:absolute;z-index:5;left:var(--action-inset,12px);bottom:var(--action-bottom,12px);
-  width:max-content;min-width:130px;max-width:min(320px,72%);max-height:min(34%,350px);
+  --terms-bottom:var(--action-bottom,12px);
+  position:absolute;z-index:5;left:var(--action-inset,12px);bottom:var(--terms-bottom);
+  width:max-content;min-width:130px;max-width:min(320px,72%);
+  /* Leave room to read the card selected in the list, even on long tasks. */
+  max-height:clamp(84px,100% - var(--task-height,0px) - var(--terms-bottom) - 252px,min(34%,350px));
   overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
   border:var(--edge);border-radius:14px;background:var(--play-panel);color:var(--play-ink);
   padding:6px;box-shadow:var(--float-shadow);user-select:none;-webkit-user-select:none;
 }
-.play-phone #term-panel:has(~ #selection:not(:empty)){bottom:calc(var(--action-bottom,12px) + 58px)}
+.play-phone:has(#selection:not(:empty)) #term-panel{--terms-bottom:calc(var(--action-bottom,12px) + 58px)}
 .play-desk #term-panel:not([hidden]) {
   display: flex;
   flex-direction: column;

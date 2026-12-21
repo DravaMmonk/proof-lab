@@ -156,6 +156,11 @@ assert.equal(toc[0][1].length,guides.length)
 assert.equal(guideKeys.length,guides.length)
 for(const body of guides)for(const [,key] of body.matchAll(/data-guide="(.*?)"/g))assert(guideKeys.includes(key))
 assert(!guides.join('').includes('历史关卡'))
+const studies=guides[guideKeys.indexOf('studies')]
+for(const id of ['s3-2-factor','s4-8-radicals','s5-2-uniform','s6-5-identity','s7-1-alias','s8-9-rvm','s9-5-line']){
+  const lesson=lessons.find(l=>l.id===id)
+  assert(studies.includes(lesson.number+'　'+lesson.name))
+}
 for(let rank=0;rank<4;rank++)assert(guides[1].includes('P'+rank))
 assert.equal(guides.at(-1).match(/class="gd-field"/g).length,9)
 assert(projection(false).includes('结论　P')&&projection(true).includes('结论　Q'))

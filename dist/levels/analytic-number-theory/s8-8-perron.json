@@ -82,9 +82,31 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "probe"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s3",
+          "p5.0": "s1",
+          "p9.0": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 10,
         "pos": {}
       },
       "referenceAnswer": {
@@ -185,7 +207,7 @@
       },
       "taskKind": "proof",
       "introHeading": "平滑 Perron 核",
-      "intro": "取 u=x/n。沿 Re s=σ 积分 uˢ/[s(s+1)] 并除以 2πi，得到平滑 Perron 核 K(u,σ)。越过阈值 u=1 后，封闭路径所包围的极点发生变化。",
+      "intro": "取 u=x/n。沿 Re s=σ 积分 uˢ/[s(s+1)] 并除以 2πi，得到平滑 Perron 核 K(u,σ)。越过阈值 u=1 后，封闭路径所包围的极点发生变化。先看检验 1/2 得到的两条不等式。换成 2，还能沿用同一条积分公式吗？",
       "example": "Q.perronKernel Q.beatHalf c = 0 ∧ Q.perronKernel 2 c = 1 / 2",
       "outro": "多出的 s+1 让截断变得平滑。u > 1 时权重是 1−1/u。若要恢复未加权的 ψ，就需要处理只有 s 作分母的截断积分。",
       "introFigure": {

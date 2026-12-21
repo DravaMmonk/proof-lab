@@ -185,9 +185,37 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
+        "nodes": [
+          {
+            "id": "p1",
+            "kind": "unpack"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p3.0": "s1",
+          "p2.0": "p3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p4.0": "p5",
+          "p1.1": "p4"
+        },
+        "uid": 6,
         "pos": {}
       },
       "referenceAnswer": {
@@ -290,7 +318,7 @@
       },
       "taskKind": "proof",
       "introHeading": "有限高度的无零点区域",
-      "intro": "截到高度 t，窗口内只有有限多个零点位置。若窗口非空，可以挑出最靠右的那个。若为空，取 a=0 即可。",
+      "intro": "截到高度 t，窗口内只有有限多个零点位置。若窗口非空，可以挑出最靠右的那个。若为空，取 a=0 即可。取上界的规则还缺一个高度。要先引入哪个任意量？",
       "example": "∀ t : Real, ∃ a : Real, a < 1 ∧ Q.rightCount a t = 0",
       "outro": "这里证明了对每个 t 都有一个 a(t)。若交换量词，就变成对所有高度都有效的固定边界，已有证明不支持这个交换。",
       "introFigure": {

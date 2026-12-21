@@ -100,6 +100,8 @@ function action(act,el){
     case 'highlightTerm':{
       const r=terms.rows[i],key=JSON.stringify([r.term,r.type])
       workspace.termFocus=workspace.termFocus===key?'':key
+      const port=r.ports.values().next().value
+      if(workspace.termFocus&&port)locateNode(port.split('.')[0])
       highlightTerms()
       break
     }
@@ -118,8 +120,7 @@ function action(act,el){
       close()
       workspace.port=workspace.moveTarget=null
       workspace.sel=k
-      workspace.camera.z=Math.max(1,workspace.camera.z)
-      locateNode(k)
+      locateNode(k,true)
       node.focus({preventScroll:true})
       break
     }
@@ -142,7 +143,7 @@ function action(act,el){
       if(!e)return
       const {next,reason,focus}=insertSketch(session.board,session.lesson,e,session.at)
       if(reason||unavailable(next))return toast(reason||'本关未解锁相应元件')
-      closeAll();session.spot=null;edit(next,true,focus);locateNode(focus);cue('place')
+      closeAll();session.spot=null;edit(next,true,focus);locateNode(focus,true);cue('place')
       toast('已放入 '+e.shape.nodes.length+' 个元件，原题的输入和目标已断开。')
       break
     }

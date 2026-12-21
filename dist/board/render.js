@@ -30,7 +30,7 @@ function fit(reset=false){
   }
   const {top,bottom}=workspace.phone?{top:0,bottom:workspace.size.h-100}:deskSpace()
   const width=workspace.size.w-(workspace.phone?18:84)
-  const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.22,2)
+  const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.08,2)
   if(workspace.phone){
     workspace.camera.z=clamp(Math.min(z,(workspace.size.h-104)/(y2-mobileTop)),.9,1)
     const preview=session.lesson.taskKind==='construction'||workspace.casesOpen

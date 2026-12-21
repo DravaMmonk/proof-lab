@@ -156,7 +156,8 @@ function applyView(){
       bottom=Math.max(bottom,y+node.offsetHeight/2)
     }
     // Allow panning past floating controls without resizing or refitting the board.
-    const clearance=$('controls').offsetHeight+$('shelf').offsetHeight+48
+    const clearance=Math.max($('controls').offsetHeight+$('shelf').offsetHeight+48,
+      workspace.size.h-termsTop()+20)
     const top=-workspace.size.cy-canvasTop*workspace.camera.z
     const limit=workspace.size.h-workspace.size.cy-bottom*workspace.camera.z-clearance
     workspace.camera.y=clamp(workspace.camera.y,Math.min(limit,top),top)
@@ -169,6 +170,30 @@ function applyView(){
   $('tools').querySelector('[data-do="plus"]').disabled=z>=maxZoom()
   if($('zoom'))$('zoom').textContent=Math.round(z*100)+'%'
 }
+function termsTop(){
+  if(!workspace.phoneTermsOpen)return workspace.size.h
+  return $('term-panel').getBoundingClientRect().top-$('board').getBoundingClientRect().top
+}
+
+// Move only the camera. A readable, visible card should stay under the pointer.
+export function focusCard(el,force){
+  const {camera,size,phone}=workspace
+  const work=$('board').getBoundingClientRect()
+  const {top,bottom}=phone?{
+    top:$('tools').querySelector('.board-zoom').getBoundingClientRect().bottom-work.top+18,
+    bottom:Math.min(termsTop(),lowerPanelsTop()-work.top)-16
+  }:deskSpace()
+  const rect=el.getBoundingClientRect()
+  if(!force&&camera.z>=.8&&rect.left>=work.left+10&&rect.right<=work.right-10&&
+      rect.top>=work.top+top&&rect.bottom<=work.top+bottom)return
+  const [x,y]=position(el.dataset.id)
+  const scale=Math.min((size.w-32)/el.offsetWidth,(bottom-top)/el.offsetHeight)
+  camera.z=Math.max(workspace.minZoom,Math.min(Math.max(1,camera.z),scale))
+  camera.x=-x*camera.z
+  camera.y=(top+bottom)/2-size.cy-y*camera.z
+  applyView()
+}
+
 // Fit the board between the upper toolbar and the bottom controls.
 function deskSpace(){
   const work=$('board').getBoundingClientRect()

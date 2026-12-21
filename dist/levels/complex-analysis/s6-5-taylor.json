@@ -85,9 +85,34 @@
         ]
       },
       "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
+        "nodes": [
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p4.0": "s3",
+          "p4.1": "s5",
+          "p3.0": "p4",
+          "p5.0": "s0",
+          "p3.1": "p5",
+          "p2.0": "p3",
+          "p2.1": "s1"
+        },
+        "uid": 6,
         "pos": {}
       },
       "referenceAnswer": {
@@ -187,7 +212,7 @@
       },
       "taskKind": "proof",
       "introHeading": "复 Taylor 展开",
-      "intro": "T(f,c,z) 是 f 在 c 的 Taylor 级数代入 z 后的通项列。相同的形式表达式还差收敛证据，才能断定它们的和就是两个函数值。",
+      "intro": "T(f,c,z) 是 f 在 c 的 Taylor 级数代入 z 后的通项列。相同的形式表达式还差收敛证据，才能断定它们的和就是两个函数值。开局已写出 f 的求和结论。怎样把 g 的结论也写成关于同一列的命题？",
       "example": "f z = g z",
       "outro": "展开中心相同、每一阶导数都相同，就会得到相同的通项列。只比较有限阶一般不能推出两个函数相等。",
       "introFigure": {

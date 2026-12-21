@@ -8,7 +8,7 @@ import {lessons,data,session,slot,save,unavailable} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {mission} from '../ui/mission.js'
 import {shelf} from '../ui/tray.js'
-import {position,applyView,deskSpace} from './layout.js'
+import {focusCard} from './layout.js'
 import {paintTerms,labels,refresh} from './render.js'
 import {controls} from '../ui/toolbar.js'
 import {render,stopRun} from './board.js'
@@ -39,14 +39,11 @@ function trace(){
   })
   return steps
 }
-function locateNode(id){
+function locateNode(id,force=false){
   const el=$('node-'+id)
   if(!el)return
-  const [x,y]=position(id)
-  const {top,bottom}=workspace.phone?{top:0,bottom:0}:deskSpace()
-  workspace.camera.x=-x*workspace.camera.z
-  workspace.camera.y=-y*workspace.camera.z+(workspace.phone?-workspace.size.h*.09:(top+bottom)/2-workspace.size.cy)
-  applyView();refresh()
+  focusCard(el,force)
+  refresh()
 }
 function submit(){
   workspace.closed=false
@@ -79,7 +76,9 @@ function finish(){
   if(!session.report.pass){
     render()
     const err=session.report.first
-    if(!workspace.wiring.invalid.size)$('node-'+err.id)?.classList.add('error')
+    const conflict=workspace.wiring.invalid.values().next().value
+    locateNode(conflict?.split('.')[0]??err.id)
+    if(!conflict)$('node-'+err.id)?.classList.add('error')
     const message=notation(session.task,session.report).full(err.msg||'验证未通过，请检查接线。')
     toast(session.report.values[err.id]?.outputConflict?slotIndex()(message):message)
     cue('miss')

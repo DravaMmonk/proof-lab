@@ -152,15 +152,30 @@
           {
             "id": "p2",
             "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "left"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          },
+          {
+            "id": "p14",
+            "kind": "right"
           }
         ],
         "links": {
           "p0.0": "s0",
+          "p5.0": "l2",
+          "p11.0": "s1",
+          "p14.0": "l2",
           "p1.0": "p2",
           "p0.1": "p1",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 15,
         "pos": {}
       },
       "referenceAnswer": {
@@ -272,7 +287,7 @@
       },
       "taskKind": "proof",
       "introHeading": "零点计数与密度估计",
-      "intro": "Jensen 公式给出总数上界，其中 S(t)=(t+1)(log(t+1)+1)。已取出估计里的 c。能把它用在所有窗口上吗？",
+      "intro": "Jensen 公式给出总数上界，其中 S(t)=(t+1)(log(t+1)+1)。已取出估计里的 c。能把它用在所有窗口上吗？关于 c 的两份证据已拆开，留意哪一份还要接受参数。",
       "example": "∃ c : Real, 0 < c ∧ (∀ a : Real, ∀ t : Real, 0 ≤ t → Q.rightCount a t ≤ c * Q.countScale t)",
       "outro": "因为 c 在 a 和 t 之前选出，这对所有窗口都是统一估计。上界没有提供 N(t) 的精确主项。",
       "introFigure": {

@@ -594,7 +594,7 @@
         "uid": 14,
         "pos": {}
       },
-      "objective": "保留同一个系数，去掉路径避开零点这一限制，完成 Riemann–von Mangoldt 计数公式。",
+      "objective": "用同一个 c，把误差界推广到所有 t ≥ e。",
       "hints": [
         "沿用刚才的常数，把 t 当作任意高度。这次并没有给出它避开零点的证明。",
         "取极限这一步需要的，是能处理所有合适高度的整条规则。把上一任务提供的函数全部交给它。"
@@ -613,7 +613,7 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "补上撞到零点的高度",
+      "introHeading": "Riemann–von Mangoldt 计数公式",
       "intro": "若高度 t 正好遇到零点，不能沿原路径算辐角。但 N(t) 已经计入上边界的零点，从右侧靠近时计数趋向 N(t)。又因为零点是孤立的，总能在右侧任意近处避开它们。怎样让估计也传到 t？",
       "example": "∃ c : Real, ∀ t : Real, Q.large t → Q.countError t ≤ Q.logBound c t",
       "outro": "现在得到 N(t)=M(t)+O(log t)，也包括上边界恰好有零点的情形。若把计数约定改为严格小于 t，就要从另一侧逼近。",
@@ -622,7 +622,7 @@
           {
             "icon": "unpack",
             "label": "0 < Im ρ ≤ t",
-            "description": "补上撞到零点的高度"
+            "description": "Riemann–von Mangoldt 计数公式"
           }
         ],
         "links": [],

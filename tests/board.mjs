@@ -304,7 +304,8 @@ for(const level of lessons){
   for(const lesson of level.tasks)for(const example of lesson.cases){
     const ref=lesson.config.referenceAnswer
     assert.deepEqual(check(ref,example),[],lesson.id)
-    check(lesson.start,example)
+    assert.deepEqual(check(lesson.start,example),[],lesson.id+' initial ports')
+    assert(!assess(lesson.start,example).pass,lesson.id+' starts solved')
     for(const [input,src] of Object.entries(ref.links)){
       const links={...ref.links}
       delete links[input]
