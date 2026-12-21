@@ -1,0 +1,147 @@
+{
+  "version": 2,
+  "id": "s4-8-algebraic",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "域扩张"
+  },
+  "title": "零多项式的陷阱",
+  "encyclopedia": {
+    "title": "代数扩张与超越元",
+    "formula": "Transcendental F x → False",
+    "definition": "把域 F 放在更大的域 E 中。若 x 满足某个非零 F 系数多项式方程，就说 x 在 F 上代数。否则称为超越元。为什么定义里要排除零多项式？ 零多项式在每个点都为零，无法区分代数元和超越元。若扩域中所有元素都代数，这就是代数扩张。"
+  },
+  "tasks": [
+    {
+      "context": "(F E : Type) [Field F] [Field E] [Algebra F E] (p : Polynomial F) (x : E)",
+      "inputs": [
+        {
+          "type": "p = 0 → False",
+          "term": "hp",
+          "role": "given",
+          "label": "确实非零",
+          "id": "s0"
+        },
+        {
+          "type": "Polynomial.aeval x p = 0",
+          "term": "hx",
+          "role": "given",
+          "label": "在 x 处为零",
+          "id": "s1"
+        },
+        {
+          "term": "p",
+          "type": "Polynomial F",
+          "role": "constant",
+          "id": "s2"
+        },
+        {
+          "type": "Transcendental F x → (∀ q : Polynomial F, Polynomial.aeval x q = 0 → q = 0)",
+          "term": "transcendental_iff.mp",
+          "role": "constant",
+          "label": "超越元判据",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Transcendental F x → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p4.0": "s3",
+          "p4.1": "l0",
+          "p3.0": "p4",
+          "p3.1": "s2",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "给定非零多项式 p 和它在扩域中的根 x，证明 x 不是超越元。",
+      "hints": [
+        "若 x 超越，任何以 x 为根的多项式都会等于零多项式。",
+        "把 p 和它的求值证明一起传入规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Polynomial.aeval": "$2($1)",
+          "IsAlgebraic": "代数元($2, $1)",
+          "Transcendental": "超越元($2, $1)",
+          "Irreducible": "不可约($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "代数扩张与超越元",
+      "intro": "把域 F 放在更大的域 E 中。若 x 满足某个非零 F 系数多项式方程，就说 x 在 F 上代数。否则称为超越元。为什么定义里要排除零多项式？",
+      "example": "Transcendental F x → False",
+      "outro": "零多项式在每个点都为零，无法区分代数元和超越元。若扩域中所有元素都代数，这就是代数扩张。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "p(x) = 0    p ≠ 0",
+            "description": "代数扩张与超越元"
+          }
+        ],
+        "links": [],
+        "caption": "求值结果为零和多项式本身为零是两回事。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-7-orthogonal"
+  ],
+  "teaches": []
+}

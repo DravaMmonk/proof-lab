@@ -1,0 +1,235 @@
+{
+  "version": 2,
+  "id": "s4-8-galois",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "域扩张"
+  },
+  "title": "Galois 对应",
+  "encyclopedia": {
+    "title": "Galois 理论基本定理",
+    "formula": "IntermediateField.fixedField H = K → IntermediateField.fixingSubgroup K = H · IntermediateField.fixingSubgroup K = H → IntermediateField.fixedField H = K",
+    "definition": "Galois 群由保持基域 F 中每个元素不动的自同构组成。把必须固定的元素从 K 增加到 L，允许的自同构会增多还是减少？ 两份恢复等式给出互逆性，上一个任务给出反序性。这两部分合起来说明有限 Galois 扩张中的中间域与子群如何一一对应。"
+  },
+  "tasks": [
+    {
+      "context": "(F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E] (K L : IntermediateField F E)",
+      "inputs": [
+        {
+          "type": "K ≤ L",
+          "term": "h",
+          "role": "given",
+          "label": "中间域包含",
+          "id": "s0"
+        },
+        {
+          "type": "IntermediateField.fixedField (IntermediateField.fixingSubgroup L) = L",
+          "term": "IsGalois.fixedField_fixingSubgroup L",
+          "role": "constant",
+          "label": "固定再取不动域",
+          "id": "s1"
+        },
+        {
+          "type": "K ≤ IntermediateField.fixedField (IntermediateField.fixingSubgroup L) → IntermediateField.fixingSubgroup L ≤ IntermediateField.fixingSubgroup K",
+          "term": "(IntermediateField.le_iff_le _ _).mp",
+          "role": "constant",
+          "label": "逐点固定的定义",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "IntermediateField.fixingSubgroup L ≤ IntermediateField.fixingSubgroup K"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "subst",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p2.0": "s1",
+          "p1.0": "p2",
+          "p1.1": "s0",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "给定中间域 K 包含于 L，证明固定 L 的群包含于固定 K 的群。",
+      "hints": [
+        "把包含关系里的 L 换成对应子群的不动域。",
+        "最后把固定元素的陈述读成子群包含。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "IntermediateField.fixingSubgroup": "Gal(E/$1)",
+          "IntermediateField.fixedField": "Fix($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Galois 理论基本定理",
+      "intro": "Galois 群由保持基域 F 中每个元素不动的自同构组成。把必须固定的元素从 K 增加到 L，允许的自同构会增多还是减少？",
+      "example": "IntermediateField.fixingSubgroup L ≤ IntermediateField.fixingSubgroup K",
+      "outro": "固定越多元素，允许的对称越少。Galois 对应反转了包含关系。这里用到了有限 Galois 扩张中的双向恢复性质。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "F ⊆ K ⊆ L ⊆ E",
+            "description": "Galois 理论基本定理"
+          }
+        ],
+        "links": [],
+        "caption": "Fix(H) 由 H 中每个自同构都固定的元素组成。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E] (K : IntermediateField F E) (H : Subgroup (E ≃ₐ[F] E))",
+      "inputs": [
+        {
+          "type": "IntermediateField.fixingSubgroup (IntermediateField.fixedField H) = H",
+          "term": "IntermediateField.fixingSubgroup_fixedField H",
+          "role": "constant",
+          "label": "从子群往返",
+          "id": "s0"
+        },
+        {
+          "type": "IntermediateField.fixedField (IntermediateField.fixingSubgroup K) = K",
+          "term": "IsGalois.fixedField_fixingSubgroup K",
+          "role": "constant",
+          "label": "从中间域往返",
+          "id": "s1"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "IntermediateField.fixedField H = K → IntermediateField.fixingSubgroup K = H"
+        },
+        {
+          "id": "t1",
+          "type": "IntermediateField.fixingSubgroup K = H → IntermediateField.fixedField H = K"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "l0",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "t0.0": "p0",
+          "p3.0": "l2",
+          "p3.1": "s1",
+          "p2.0": "p3",
+          "t1.0": "p2"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明两种配对方式等价，分别构造两个方向的函数。",
+      "hints": [
+        "分别假设等式成立，观察哪条往返公式中出现了等号左端。",
+        "每个方向只需在一条恢复等式里做一次代换。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "IntermediateField.fixingSubgroup": "Gal(E/$1)",
+          "IntermediateField.fixedField": "Fix($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Galois 理论基本定理",
+      "intro": "H 是 Galois 群的一个子群。若已知它的不动域就是 K，能否反推出 H 恰好是固定 K 的全部自同构？反过来呢？",
+      "example": "IntermediateField.fixedField H = K → IntermediateField.fixingSubgroup K = H · IntermediateField.fixingSubgroup K = H → IntermediateField.fixedField H = K",
+      "outro": "两份恢复等式给出互逆性，上一个任务给出反序性。这两部分合起来说明有限 Galois 扩张中的中间域与子群如何一一对应。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "Fix(H) = K    ⇔    Gal(E/K) = H",
+            "description": "Galois 理论基本定理"
+          }
+        ],
+        "links": [],
+        "caption": "两个方向需要不同的恢复等式。"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s4-8-splitting"
+  ],
+  "teaches": [],
+  "optional": true
+}

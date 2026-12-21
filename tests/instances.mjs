@@ -59,3 +59,13 @@ const count=notation(targetCase('3·3-1'))
 assert.equal(count.full('Q.Count (12 * 18) 2 = 3'),'ν((12 * 18), 2) = 3')
 assert.equal(count.full('fQ.Count 1 2'),'fQ.Count 1 2')
 assert.equal(notation(targetCase('3·7-3')).full('Q.Residue p q ∧ Q.Residue q p'),'平方剩余(p, q) ∧ 平方剩余(q, p)')
+
+const triangle=targetCase('4·2-1')
+for(const [i,point] of triangle.given.entries()){
+  const b=structuredClone(reference('4·2-1'))
+  b.links['p0.0']=b.links['p1.0']='s'+i
+  assert.equal(assess(b,triangle).pass,point.term!=='3')
+}
+const plane=targetCase('4·6-3')
+assert.equal(plane.given[1].type,'Q.Vec')
+assert.equal(notation(plane).givenLabel(1,'ℚ²'),'(1,0) : ℚ²')

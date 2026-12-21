@@ -1,13 +1,13 @@
 {
   "version": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
-  "inputsSHA256": "b4195100228ea36421daf65718abcca49e4b0b6cad93f20be2b2bfa2e04c9a38",
-  "sourceSHA256": "17adfcc8ab8c85dc3240c17fb7b1e199480ced02ebde7f6776b27a733202a90b",
-  "referencesSHA256": "cc7e9af16d3ee9053e92e675ec13d7a388f6d27b8883909fe9e8852eea9159e9",
-  "levels": 133,
-  "tasks": 199,
-  "cases": 306,
+  "inputsSHA256": "235a7f8cf4c7b55c37203fc142a670fb22a65f60dc8d1e1e0d7131448526d696",
+  "sourceSHA256": "053f5cbc7cac48af1b443abd2dfd1ad6f4b095b058a394791d49a0238f67c5c9",
+  "referencesSHA256": "15ca6ceccdcc504cd409f7e192f76d0e2dc17b9b37f4862aeca47cc7ca01f9bb",
+  "levels": 159,
+  "tasks": 229,
+  "cases": 336,
   "subgoals": 0,
-  "declarations": 672,
+  "declarations": 811,
   "rows": [
     {
       "level": "01-01",
@@ -3128,6 +3128,385 @@
         "q_s3_7_reciprocity_1_0_s3",
         "q_s3_7_reciprocity_1_0_0"
       ]
+    },
+    {
+      "level": "s4-1-inverse",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_1_inverse_1_0_s2",
+        "q_s4_1_inverse_1_0_s3",
+        "q_s4_1_inverse_1_0_s4",
+        "q_s4_1_inverse_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-1-inverse",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_1_inverse_2_0_s2",
+        "q_s4_1_inverse_2_0_s3",
+        "q_s4_1_inverse_2_0_s4",
+        "q_s4_1_inverse_2_0_0"
+      ]
+    },
+    {
+      "level": "s4-1-pigeon",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_1_pigeon_1_0_s1",
+        "q_s4_1_pigeon_1_0_s2",
+        "q_s4_1_pigeon_1_0_s3",
+        "q_s4_1_pigeon_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-1-quot",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_1_quot_1_0_s2",
+        "q_s4_1_quot_1_0_s3",
+        "q_s4_1_quot_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-2-order",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_2_order_1_0_s0",
+        "q_s4_2_order_1_0_trial_s0",
+        "q_s4_2_order_1_0_s1",
+        "q_s4_2_order_1_0_trial_s1",
+        "q_s4_2_order_1_0_s2",
+        "q_s4_2_order_1_0_trial_s2",
+        "q_s4_2_order_1_0_s3",
+        "q_s4_2_order_1_0_trial_s3",
+        "q_s4_2_order_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-2-cancel",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_2_cancel_1_0_s1",
+        "q_s4_2_cancel_1_0_s2",
+        "q_s4_2_cancel_1_0_s3",
+        "q_s4_2_cancel_1_0_s4",
+        "q_s4_2_cancel_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-2-lagrange",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_2_lagrange_1_0_s0",
+        "q_s4_2_lagrange_1_0_s1",
+        "q_s4_2_lagrange_1_0_s2",
+        "q_s4_2_lagrange_1_0_s3",
+        "q_s4_2_lagrange_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-2-kernel",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_2_kernel_1_0_s1",
+        "q_s4_2_kernel_1_0_s2",
+        "q_s4_2_kernel_1_0_s3",
+        "q_s4_2_kernel_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-2-kernel",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_2_kernel_2_0_s0",
+        "q_s4_2_kernel_2_0_s1",
+        "q_s4_2_kernel_2_0_s2",
+        "q_s4_2_kernel_2_0_0"
+      ]
+    },
+    {
+      "level": "s4-3-zero",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_3_zero_1_0_s0",
+        "q_s4_3_zero_1_0_trial_s0",
+        "q_s4_3_zero_1_0_s1",
+        "q_s4_3_zero_1_0_trial_s1",
+        "q_s4_3_zero_1_0_s2",
+        "q_s4_3_zero_1_0_trial_s2",
+        "q_s4_3_zero_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-3-zero",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_3_zero_2_0_s2",
+        "q_s4_3_zero_2_0_0"
+      ]
+    },
+    {
+      "level": "s4-3-ideal",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_3_ideal_1_0_s1",
+        "q_s4_3_ideal_1_0_s2",
+        "q_s4_3_ideal_1_0_s3",
+        "q_s4_3_ideal_1_0_s4",
+        "q_s4_3_ideal_1_0_s5",
+        "q_s4_3_ideal_1_0_0",
+        "q_s4_3_ideal_1_0_alt_0"
+      ]
+    },
+    {
+      "level": "s4-3-hom",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_3_hom_1_0_s1",
+        "q_s4_3_hom_1_0_s2",
+        "q_s4_3_hom_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-4-division",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_4_division_1_0_s1",
+        "q_s4_4_division_1_0_s2",
+        "q_s4_4_division_1_0_s3",
+        "q_s4_4_division_1_0_s4",
+        "q_s4_4_division_1_0_s5",
+        "q_s4_4_division_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-4-finite",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_4_finite_1_0_s0",
+        "q_s4_4_finite_1_0_s1",
+        "q_s4_4_finite_1_0_s2",
+        "q_s4_4_finite_1_0_s3",
+        "q_s4_4_finite_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-4-ordered",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_4_ordered_1_0_s0",
+        "q_s4_4_ordered_1_0_s1",
+        "q_s4_4_ordered_1_0_s2",
+        "q_s4_4_ordered_1_0_s3",
+        "q_s4_4_ordered_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-5-eval",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_5_eval_1_0_s2",
+        "q_s4_5_eval_1_0_s3",
+        "q_s4_5_eval_1_0_s4",
+        "q_s4_5_eval_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-5-factor",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_5_factor_1_0_s0",
+        "q_s4_5_factor_1_0_s1",
+        "q_s4_5_factor_1_0_s3",
+        "q_s4_5_factor_1_0_s4",
+        "q_s4_5_factor_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-5-double",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_5_double_1_0_s1",
+        "q_s4_5_double_1_0_s2",
+        "q_s4_5_double_1_0_s3",
+        "q_s4_5_double_1_0_s4",
+        "q_s4_5_double_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-6-rank",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_6_rank_1_0_s1",
+        "q_s4_6_rank_1_0_s2",
+        "q_s4_6_rank_1_0_s3",
+        "q_s4_6_rank_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-6-det",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_6_det_1_0_s1",
+        "q_s4_6_det_1_0_s2",
+        "q_s4_6_det_1_0_s3",
+        "q_s4_6_det_1_0_s4",
+        "q_s4_6_det_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-6-eigen",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_6_eigen_1_0_s0",
+        "q_s4_6_eigen_1_0_trial_s0",
+        "q_s4_6_eigen_1_0_s1",
+        "q_s4_6_eigen_1_0_trial_s1",
+        "q_s4_6_eigen_1_0_s2",
+        "q_s4_6_eigen_1_0_trial_s2",
+        "q_s4_6_eigen_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-7-character",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_7_character_1_0_s1",
+        "q_s4_7_character_1_0_s2",
+        "q_s4_7_character_1_0_s3",
+        "q_s4_7_character_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-7-dual",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_7_dual_1_0_s0",
+        "q_s4_7_dual_1_0_s1",
+        "q_s4_7_dual_1_0_s3",
+        "q_s4_7_dual_1_0_s4",
+        "q_s4_7_dual_1_0_s5",
+        "q_s4_7_dual_1_0_s6",
+        "q_s4_7_dual_1_0_0",
+        "q_s4_7_dual_1_0_1"
+      ]
+    },
+    {
+      "level": "s4-7-orthogonal",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_7_orthogonal_1_0_s2",
+        "q_s4_7_orthogonal_1_0_s3",
+        "q_s4_7_orthogonal_1_0_s4",
+        "q_s4_7_orthogonal_1_0_s5",
+        "q_s4_7_orthogonal_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-8-algebraic",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_8_algebraic_1_0_s2",
+        "q_s4_8_algebraic_1_0_s3",
+        "q_s4_8_algebraic_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-8-splitting",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_8_splitting_1_0_s2",
+        "q_s4_8_splitting_1_0_s3",
+        "q_s4_8_splitting_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-8-galois",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_8_galois_1_0_s1",
+        "q_s4_8_galois_1_0_s2",
+        "q_s4_8_galois_1_0_0"
+      ]
+    },
+    {
+      "level": "s4-8-galois",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_8_galois_2_0_s0",
+        "q_s4_8_galois_2_0_s1",
+        "q_s4_8_galois_2_0_0",
+        "q_s4_8_galois_2_0_1"
+      ]
+    },
+    {
+      "level": "s4-8-radicals",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "checks": [
+        "q_s4_8_radicals_1_0_s3",
+        "q_s4_8_radicals_1_0_0"
+      ]
     }
   ],
   "axioms": {
@@ -4481,6 +4860,580 @@
       "Quot.sound"
     ],
     "q_s3_7_reciprocity_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_1_inverse_1_0_s2": [],
+    "q_s4_1_inverse_1_0_s3": [],
+    "q_s4_1_inverse_1_0_s4": [],
+    "q_s4_1_inverse_1_0_0": [],
+    "q_s4_1_inverse_2_0_s2": [],
+    "q_s4_1_inverse_2_0_s3": [],
+    "q_s4_1_inverse_2_0_s4": [],
+    "q_s4_1_inverse_2_0_0": [],
+    "q_s4_1_pigeon_1_0_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_1_pigeon_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_1_pigeon_1_0_s3": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_1_pigeon_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_1_quot_1_0_s2": [
+      "propext"
+    ],
+    "q_s4_1_quot_1_0_s3": [
+      "propext"
+    ],
+    "q_s4_1_quot_1_0_0": [
+      "propext"
+    ],
+    "q_s4_2_order_1_0_s0": [],
+    "q_s4_2_order_1_0_trial_s0": [],
+    "q_s4_2_order_1_0_s1": [],
+    "q_s4_2_order_1_0_trial_s1": [],
+    "q_s4_2_order_1_0_s2": [],
+    "q_s4_2_order_1_0_trial_s2": [],
+    "q_s4_2_order_1_0_s3": [],
+    "q_s4_2_order_1_0_trial_s3": [],
+    "q_s4_2_order_1_0_0": [],
+    "q_s4_2_cancel_1_0_s1": [
+      "propext"
+    ],
+    "q_s4_2_cancel_1_0_s2": [
+      "propext"
+    ],
+    "q_s4_2_cancel_1_0_s3": [
+      "propext"
+    ],
+    "q_s4_2_cancel_1_0_s4": [
+      "propext"
+    ],
+    "q_s4_2_cancel_1_0_0": [
+      "propext"
+    ],
+    "q_s4_2_lagrange_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_2_lagrange_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_2_lagrange_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_2_lagrange_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_2_lagrange_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_2_kernel_1_0_s1": [
+      "propext"
+    ],
+    "q_s4_2_kernel_1_0_s2": [
+      "propext"
+    ],
+    "q_s4_2_kernel_1_0_s3": [
+      "propext"
+    ],
+    "q_s4_2_kernel_1_0_0": [
+      "propext"
+    ],
+    "q_s4_2_kernel_2_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_2_kernel_2_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_2_kernel_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_2_kernel_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_zero_1_0_s0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_3_zero_1_0_trial_s0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_3_zero_1_0_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_3_zero_1_0_trial_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_3_zero_1_0_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_3_zero_1_0_trial_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_3_zero_1_0_0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_3_zero_2_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_zero_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_ideal_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_ideal_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_ideal_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_ideal_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_ideal_1_0_s5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_ideal_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_ideal_1_0_alt_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_hom_1_0_s1": [],
+    "q_s4_3_hom_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_3_hom_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_division_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_division_1_0_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_4_division_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_division_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_division_1_0_s5": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_4_division_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_finite_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_finite_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_finite_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_finite_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_finite_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_ordered_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_ordered_1_0_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_4_ordered_1_0_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_4_ordered_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_4_ordered_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_eval_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_eval_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_eval_1_0_s4": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_5_eval_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_factor_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_factor_1_0_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_5_factor_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_factor_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_factor_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_double_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_double_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_double_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_double_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_double_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_rank_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_rank_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_rank_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_rank_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_det_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_det_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_det_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_det_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_det_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_1_0_s0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_1_0_trial_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_1_0_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_1_0_trial_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_1_0_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_1_0_trial_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_character_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_character_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_character_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_character_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_dual_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_dual_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_dual_1_0_s3": [
+      "propext"
+    ],
+    "q_s4_7_dual_1_0_s4": [
+      "propext"
+    ],
+    "q_s4_7_dual_1_0_s5": [
+      "propext"
+    ],
+    "q_s4_7_dual_1_0_s6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_dual_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_dual_1_0_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_orthogonal_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_orthogonal_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_orthogonal_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_orthogonal_1_0_s5": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_7_orthogonal_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_algebraic_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_algebraic_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_algebraic_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_splitting_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_splitting_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_splitting_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_galois_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_galois_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_galois_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_galois_2_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_galois_2_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_galois_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_galois_2_0_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_8_radicals_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"

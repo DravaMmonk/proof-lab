@@ -27,8 +27,9 @@ function available(letters,used){
   }
 }
 
-function objectTypes(declarations){
+function objectTypes(declarations,given){
   const types=new Set(builtinTypes)
+  for(const input of given)if(input.trial)types.add(input.type)
   for(const [,names,type] of declarations)
     if(type==='Type')for(const name of names.split(' '))types.add(name)
   return type=>types.has(type)||/^(Option|List|Set|Finset|Fin|ZMod|Polynomial) \w+$/.test(type)
@@ -43,7 +44,7 @@ export function givenName(given,named){
 
 export function notation(task,report){
   const known=new Set(),aliases=new Map()
-  const declarations=declarationsOf(task.context),objectType=objectTypes(declarations)
+  const declarations=declarationsOf(task.context),objectType=objectTypes(declarations,task.given)
   for(const [,names,type] of declarations)
     if(objectType(type)&&type!=='Prop'&&type!=='Type')
       for(const name of names.split(' '))if(variable.test(name))known.add(name)

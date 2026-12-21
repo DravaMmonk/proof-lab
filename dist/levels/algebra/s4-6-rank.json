@@ -1,0 +1,136 @@
+{
+  "version": 2,
+  "id": "s4-6-rank",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "线性代数"
+  },
+  "title": "丢掉几维",
+  "encyclopedia": {
+    "title": "基、维数与秩零化度定理",
+    "formula": "Module.finrank K f.range = 3",
+    "definition": "基给每个向量唯一的一组坐标。线性映射可能把一些方向送到 0，这些方向组成核。像和核的维数之和等于出发空间的维数。 维数计算不依赖选择哪组基。核记录了被压掉的方向，像的维数告诉我们还剩几个独立方向。"
+  },
+  "tasks": [
+    {
+      "context": "(K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V)",
+      "inputs": [
+        {
+          "type": "Module.finrank K f.ker = 2",
+          "term": "h",
+          "role": "given",
+          "label": "核的维数",
+          "id": "s0"
+        },
+        {
+          "type": "Module.finrank K V = 5",
+          "term": "Q.fiveBasis b",
+          "role": "constant",
+          "label": "基的大小",
+          "id": "s1"
+        },
+        {
+          "type": "Module.finrank K f.range + Module.finrank K f.ker = Module.finrank K V",
+          "term": "f.finrank_range_add_finrank_ker",
+          "role": "constant",
+          "label": "秩零化度",
+          "id": "s2"
+        },
+        {
+          "type": "Module.finrank K f.range + 2 = 5 → Module.finrank K f.range = 3",
+          "term": "by omega",
+          "role": "constant",
+          "label": "恢复未知数",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Module.finrank K f.range = 3"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p0.0": "s3",
+          "p1.0": "s1",
+          "p2.0": "s0",
+          "p2.1": "s2",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "已知一个基有 5 个向量，线性映射的核是 2 维。证明像是 3 维。",
+      "hints": [
+        "先把两个已知维数代入等式。",
+        "未知量还在加法里，使用自然数的消去规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Module.finrank": "dim($2)",
+          "f.ker": "核",
+          "f.range": "像"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "基、维数与秩零化度定理",
+      "intro": "基给每个向量唯一的一组坐标。线性映射可能把一些方向送到 0，这些方向组成核。像和核的维数之和等于出发空间的维数。",
+      "example": "Module.finrank K f.range = 3",
+      "outro": "维数计算不依赖选择哪组基。核记录了被压掉的方向，像的维数告诉我们还剩几个独立方向。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "dim V = 5    dim ker f = 2",
+            "description": "基、维数与秩零化度定理"
+          }
+        ],
+        "links": [],
+        "caption": "核里的向量有无穷多个时，维数仍可能很小。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-5-double"
+  ],
+  "teaches": []
+}

@@ -1,0 +1,139 @@
+{
+  "version": 2,
+  "id": "s4-8-splitting",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "域扩张"
+  },
+  "title": "一个根与所有根",
+  "encyclopedia": {
+    "title": "分裂域与 Galois 扩张",
+    "formula": "Q.SplitIn p E",
+    "definition": "在扩域中找到一个根，还不能保证所有根都已进入扩域。把多项式分解成一次因子的最小扩域称为分裂域。有限 Galois 扩张兼有可分性和正规性。 从一个根走向所有共轭根，关键是正规性。这里只有在 E 中分裂的证明，还没有证明 E 是 p 的最小分裂域。"
+  },
+  "tasks": [
+    {
+      "context": "(F E : Type) [Field F] [Field E] [Algebra F E] [IsGalois F E] (x : E) (p : Polynomial F)",
+      "inputs": [
+        {
+          "type": "p.Monic",
+          "term": "hm",
+          "role": "given",
+          "label": "首一",
+          "id": "s0"
+        },
+        {
+          "type": "minpoly F x = p * Polynomial.C p.leadingCoeff",
+          "term": "h",
+          "role": "given",
+          "label": "最小多项式的倍数关系",
+          "id": "s1"
+        },
+        {
+          "type": "p.Monic → p * Polynomial.C p.leadingCoeff = p",
+          "term": "by intro hp; rw [hp.leadingCoeff, Polynomial.C_1, mul_one]",
+          "role": "constant",
+          "label": "首一简化",
+          "id": "s2"
+        },
+        {
+          "type": "Q.SplitIn (minpoly F x) E",
+          "term": "Q.minimalSplits x",
+          "role": "constant",
+          "label": "正规性",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.SplitIn p E"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "trans",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "给定 p 是 x 的首一最小多项式，证明它在 Galois 扩张 E 中分裂。",
+      "hints": [
+        "首一意味着首项系数为 1。",
+        "先得到最小多项式与 p 相等，再把分裂结论中的多项式换成 p。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.SplitIn": "分裂于($1, $2)",
+          "minpoly": "最小多项式($2, $1)",
+          "p.Monic": "p 首一",
+          "Polynomial.C": "常数($1)",
+          "p.leadingCoeff": "首项系数"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "分裂域与 Galois 扩张",
+      "intro": "在扩域中找到一个根，还不能保证所有根都已进入扩域。把多项式分解成一次因子的最小扩域称为分裂域。有限 Galois 扩张兼有可分性和正规性。",
+      "example": "Q.SplitIn p E",
+      "outro": "从一个根走向所有共轭根，关键是正规性。这里只有在 E 中分裂的证明，还没有证明 E 是 p 的最小分裂域。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "p = minpoly(F, x)",
+            "description": "分裂域与 Galois 扩张"
+          }
+        ],
+        "links": [],
+        "caption": "首一把差一个常数因子的歧义消掉。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-8-algebraic"
+  ],
+  "teaches": []
+}

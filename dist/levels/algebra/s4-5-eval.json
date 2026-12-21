@@ -1,0 +1,145 @@
+{
+  "version": 2,
+  "id": "s4-5-eval",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "多项式"
+  },
+  "title": "在一点求值",
+  "encyclopedia": {
+    "title": "多项式求值与根",
+    "formula": "Polynomial.eval a (p + q) = b",
+    "definition": "多项式 p 可以当成一个对象交给求值映射。固定输入 a 后，这个映射把多项式的加法、乘法分别变成域里的加法、乘法。 a 是 p 的根，就是在 a 处求值时 p 落入核。下一关要把这份消失的证据转成整除性。"
+  },
+  "tasks": [
+    {
+      "context": "(F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F)",
+      "inputs": [
+        {
+          "type": "Polynomial.eval a p = 0",
+          "term": "hp",
+          "role": "given",
+          "label": "根",
+          "id": "s0"
+        },
+        {
+          "type": "Polynomial.eval a q = b",
+          "term": "hq",
+          "role": "given",
+          "label": "另一个值",
+          "id": "s1"
+        },
+        {
+          "type": "Polynomial.eval a (p + q) = Polynomial.eval a p + Polynomial.eval a q",
+          "term": "Polynomial.eval_add",
+          "role": "constant",
+          "label": "保加法",
+          "id": "s2"
+        },
+        {
+          "type": "Polynomial.eval a (p * q) = Polynomial.eval a p * Polynomial.eval a q",
+          "term": "Polynomial.eval_mul",
+          "role": "constant",
+          "label": "保乘法",
+          "id": "s3"
+        },
+        {
+          "type": "0 + b = b",
+          "term": "zero_add b",
+          "role": "constant",
+          "label": "零元",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Polynomial.eval a (p + q) = b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p2.0": "s0",
+          "p2.1": "s2",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "当 a 是 p 的根、q 在 a 处的值为 b 时，求 (p + q) 在 a 处的值。",
+      "hints": [
+        "先看输入是多项式的和还是积。",
+        "把两个求值结果分别换成 0 和 b。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Polynomial.eval": "$2($1)",
+          "Polynomial.IsRoot": "根($1, $2)",
+          "Polynomial.X": "X",
+          "Polynomial.C": "常数($1)",
+          "Polynomial.derivative": "D($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "多项式求值与根",
+      "intro": "多项式 p 可以当成一个对象交给求值映射。固定输入 a 后，这个映射把多项式的加法、乘法分别变成域里的加法、乘法。",
+      "example": "Polynomial.eval a (p + q) = b",
+      "outro": "a 是 p 的根，就是在 a 处求值时 p 落入核。下一关要把这份消失的证据转成整除性。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "p(a) = 0    q(a) = b",
+            "description": "多项式求值与根"
+          }
+        ],
+        "links": [],
+        "caption": "先求和再求值，还是先求值再求和？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-4-finite"
+  ],
+  "teaches": []
+}

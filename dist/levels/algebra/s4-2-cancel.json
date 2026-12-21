@@ -1,0 +1,145 @@
+{
+  "version": 2,
+  "id": "s4-2-cancel",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "群"
+  },
+  "title": "左边用左逆",
+  "encyclopedia": {
+    "title": "群中的消去律",
+    "formula": "b = c",
+    "definition": "三角形的例子提醒我们，不能随意把因子交换。把同一个动作 a 从左边撤销，会得到怎样的等式链？ 整个推导只撤销相同的左乘动作，没有交换任何因子的顺序。所以消去律也适用于非交换群。"
+  },
+  "tasks": [
+    {
+      "context": "(G : Type) [Group G] (a b c : G)",
+      "inputs": [
+        {
+          "type": "a * b = a * c",
+          "term": "h",
+          "role": "given",
+          "label": "同一前缀",
+          "id": "s0"
+        },
+        {
+          "type": "a * b = a * c → a⁻¹ * (a * b) = a⁻¹ * (a * c)",
+          "term": "fun h => congrArg (fun z => a⁻¹ * z) h",
+          "role": "constant",
+          "label": "同时左乘逆元",
+          "id": "s1"
+        },
+        {
+          "type": "a⁻¹ * (a * b) = b",
+          "term": "inv_mul_cancel_left a b",
+          "role": "constant",
+          "label": "左端还原",
+          "id": "s2"
+        },
+        {
+          "type": "a⁻¹ * (a * c) = c",
+          "term": "inv_mul_cancel_left a c",
+          "role": "constant",
+          "label": "右端还原",
+          "id": "s3"
+        },
+        {
+          "type": "b * a * a⁻¹ = b",
+          "term": "mul_inv_cancel_right b a",
+          "role": "constant",
+          "label": "从右边撤销",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "b = c"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "symm",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p0.0": "p1",
+          "p3.0": "s1",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p2.1": "s3",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "只用群的逆元和结合律，从 a × b = a × c 推出 b = c。",
+      "hints": [
+        "逆元必须和被消去的因子相邻。",
+        "一条还原等式需要先翻转。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "群中的消去律",
+      "intro": "三角形的例子提醒我们，不能随意把因子交换。把同一个动作 a 从左边撤销，会得到怎样的等式链？",
+      "example": "b = c",
+      "outro": "整个推导只撤销相同的左乘动作，没有交换任何因子的顺序。所以消去律也适用于非交换群。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "a⁻¹(ab) = (a⁻¹a)b",
+            "description": "群中的消去律"
+          }
+        ],
+        "links": [],
+        "caption": "能重新加括号，不能换次序。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-2-order"
+  ],
+  "teaches": []
+}

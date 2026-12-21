@@ -1,0 +1,151 @@
+{
+  "version": 2,
+  "id": "s4-8-radicals",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "域扩张"
+  },
+  "title": "根式解的障碍",
+  "encyclopedia": {
+    "title": "Abel–Ruffini 定理的必要条件",
+    "formula": "x ∈ solvableByRad F E → False",
+    "definition": "这里的“可解群”是群论性质。Abel–Ruffini 定理的一条关键引理说，不可约多项式一旦有根式解，它的 Galois 群就必须可解。 排除根式解的关键是群不可解。这里把它作为已知前提，结论只针对满足前提的多项式。有些五次多项式仍有根式解。"
+  },
+  "tasks": [
+    {
+      "context": "(F E : Type) [Field F] [Field E] [Algebra F E] (p : Polynomial F) (x : E)",
+      "inputs": [
+        {
+          "type": "Irreducible p",
+          "term": "irred",
+          "role": "given",
+          "label": "不可约",
+          "id": "s0"
+        },
+        {
+          "type": "Polynomial.aeval x p = 0",
+          "term": "root",
+          "role": "given",
+          "label": "给定根",
+          "id": "s1"
+        },
+        {
+          "type": "Q.SolvableGal p → False",
+          "term": "bad",
+          "role": "given",
+          "label": "群不可解",
+          "id": "s2"
+        },
+        {
+          "type": "x ∈ solvableByRad F E → Irreducible p → Polynomial.aeval x p = 0 → Q.SolvableGal p",
+          "term": "fun hr hi hx => isSolvable_gal_of_irreducible hr hi hx",
+          "role": "constant",
+          "label": "根式解的必要条件",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "x ∈ solvableByRad F E → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p4.0": "s3",
+          "p4.1": "l0",
+          "p3.0": "p4",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "已知 p 不可约且 Galois 群不可解，证明它的根 x 不能由根式得到。",
+      "hints": [
+        "想从群不可解推出一个否定，先暂时假设有根式解。",
+        "不可约和求值为零都要单独提供，才能触发必要条件。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Polynomial.aeval": "$2($1)",
+          "IsAlgebraic": "代数元($2, $1)",
+          "Transcendental": "超越元($2, $1)",
+          "Irreducible": "不可约($1)",
+          "solvableByRad": "根式闭包($1, $2)",
+          "Q.SolvableGal": "可解(Gal($1))"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "Abel–Ruffini 定理的必要条件",
+      "intro": "这里的“可解群”是群论性质。Abel–Ruffini 定理的一条关键引理说，不可约多项式一旦有根式解，它的 Galois 群就必须可解。",
+      "example": "x ∈ solvableByRad F E → False",
+      "outro": "排除根式解的关键是群不可解。这里把它作为已知前提，结论只针对满足前提的多项式。有些五次多项式仍有根式解。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "有根式解    ⇒    群可解",
+            "description": "Abel–Ruffini 定理的必要条件"
+          }
+        ],
+        "links": [],
+        "caption": "使用必要条件的逆否方向。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-8-galois"
+  ],
+  "teaches": [],
+  "optional": true
+}

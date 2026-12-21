@@ -1,0 +1,169 @@
+{
+  "version": 2,
+  "id": "s4-3-ideal",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "环"
+  },
+  "title": "什么会变成零",
+  "encyclopedia": {
+    "title": "理想、商环与环同态",
+    "formula": "Q.image I (r * a) = 0",
+    "definition": "商映射 π 把理想 I 中的元素全都送到零。理想除了对加减封闭，还要吸收环里任意元素的乘法。分别从这两条路出发。 一份证明使用理想的吸收性，另一份使用商映射的保乘法。两个视角都说明乘积属于商映射的核。"
+  },
+  "tasks": [
+    {
+      "context": "(R : Type) [CommRing R] (I : Ideal R) (a r : R)",
+      "inputs": [
+        {
+          "type": "Q.image I a = 0",
+          "term": "h",
+          "role": "given",
+          "label": "被商掉的元素",
+          "id": "s0"
+        },
+        {
+          "type": "Q.image I a = 0 → a ∈ I",
+          "term": "Ideal.Quotient.eq_zero_iff_mem.mp",
+          "role": "constant",
+          "label": "属于理想",
+          "id": "s1"
+        },
+        {
+          "type": "a ∈ I → r * a ∈ I",
+          "term": "I.mul_mem_left r",
+          "role": "constant",
+          "label": "吸收乘法",
+          "id": "s2"
+        },
+        {
+          "type": "r * a ∈ I → Q.image I (r * a) = 0",
+          "term": "Ideal.Quotient.eq_zero_iff_mem.mpr",
+          "role": "constant",
+          "label": "映到零",
+          "id": "s3"
+        },
+        {
+          "type": "Q.image I (r * a) = Q.image I r * Q.image I a",
+          "term": "map_mul (Ideal.Quotient.mk I) r a",
+          "role": "constant",
+          "label": "商映射保乘法",
+          "id": "s4"
+        },
+        {
+          "type": "Q.image I r * 0 = 0",
+          "term": "mul_zero _",
+          "role": "constant",
+          "label": "乘以零",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.image I (r * a) = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s3",
+          "p1.0": "s2",
+          "p2.0": "s1",
+          "p2.1": "s0",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "a 在商环里变成了零，证明任意 r × a 在商环里也变成零。",
+      "hints": [
+        "可以先回到原环，证明 r × a 属于 I。",
+        "也能全程留在商环，用保乘法、等量代换与乘零。两种证明都有效。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.image": "π[$1]($2)"
+        },
+        "compareTerms": true
+      },
+      "taskKind": "proof",
+      "introHeading": "理想、商环与环同态",
+      "intro": "商映射 π 把理想 I 中的元素全都送到零。理想除了对加减封闭，还要吸收环里任意元素的乘法。分别从这两条路出发。",
+      "example": "Q.image I (r * a) = 0",
+      "outro": "一份证明使用理想的吸收性，另一份使用商映射的保乘法。两个视角都说明乘积属于商映射的核。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "π(a) = 0    π(ra) = ?",
+            "description": "理想、商环与环同态"
+          }
+        ],
+        "links": [],
+        "caption": "选一条路线。原环和商环里都有可用的证据。"
+      },
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p1.1": "s4",
+          "p0.0": "p1",
+          "p0.1": "s5",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-3-zero"
+  ],
+  "teaches": []
+}

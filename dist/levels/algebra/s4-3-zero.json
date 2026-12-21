@@ -1,0 +1,254 @@
+{
+  "version": 2,
+  "id": "s4-3-zero",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "环"
+  },
+  "title": "两个非零数相乘",
+  "encyclopedia": {
+    "title": "环、零因子与整环",
+    "formula": "y = 0",
+    "definition": "群里的消去依赖逆元。在环里可以加、减、乘，非零元素却未必有乘法逆元。试着在模 6 的剩余类里消去 2。 整环排除零因子，于是乘非零元素可以消去。上一个反例表明这个约束不能从一般环公理里省掉。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "5",
+          "type": "ZMod 6",
+          "role": "constant",
+          "trial": {
+            "type": "2 * 5 = (4 : ZMod 6)",
+            "term": "by decide",
+            "detail": "10 模 6 余 4。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "3",
+          "type": "ZMod 6",
+          "role": "constant",
+          "trial": {
+            "type": "3 ≠ (0 : ZMod 6) ∧ 2 * 3 = (0 : ZMod 6)",
+            "term": "by decide",
+            "detail": "3 非零，但 2 × 3 正好绕回 0。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "2",
+          "type": "ZMod 6",
+          "role": "constant",
+          "trial": {
+            "type": "2 * 2 = (4 : ZMod 6)",
+            "term": "by decide",
+            "detail": "4 不是零元。"
+          },
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : ZMod 6, x ≠ (0 : ZMod 6) ∧ 2 * x = (0 : ZMod 6)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s1",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "在模 6 的环里找一个非零 x，使 2 × x = 0。",
+      "hints": [
+        "2 × 0 也等于 0。若另一个 x 也被送到 0，会失去什么性质？",
+        "找出同时说明 x 非零和积为零的检验结果。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "环、零因子与整环",
+      "intro": "群里的消去依赖逆元。在环里可以加、减、乘，非零元素却未必有乘法逆元。试着在模 6 的剩余类里消去 2。",
+      "example": "∃ x : ZMod 6, x ≠ (0 : ZMod 6) ∧ 2 * x = (0 : ZMod 6)",
+      "outro": "2 × 3 和 2 × 0 相同，3 与 0 却不同。两个非零元素的积为零就出现了零因子。整环要求交换、有不同的 0 和 1，并排除这种现象。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "2 * x = 2 * 0",
+            "description": "环、零因子与整环"
+          }
+        ],
+        "links": [],
+        "caption": "ZMod 6 表示模 6 的剩余类环。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(R : Type) [CommRing R] [IsDomain R] (x y : R)",
+      "inputs": [
+        {
+          "type": "x = 0 → False",
+          "term": "hx",
+          "role": "given",
+          "label": "非零因子",
+          "id": "s0"
+        },
+        {
+          "type": "x * y = 0",
+          "term": "h",
+          "role": "given",
+          "label": "零积",
+          "id": "s1"
+        },
+        {
+          "type": "x * y = 0 → x = 0 ∨ y = 0",
+          "term": "mul_eq_zero.mp",
+          "role": "constant",
+          "label": "整环的零积规则",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "y = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "either",
+          "bind",
+          "absurd"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "either"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "absurd"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p4.0": "s0",
+          "p4.1": "l2",
+          "p3.0": "p4",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p5.0": "l5",
+          "p1.1": "p5",
+          "p0.0": "p1",
+          "p6.0": "s2",
+          "p6.1": "s1",
+          "p0.1": "p6",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "改在整环里，证明 x 非零且 x × y = 0 时有 y = 0。",
+      "hints": [
+        "分类讨论，两条分支都要产生 y = 0。",
+        "左支与 x 非零矛盾，右支已经是需要的证明。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "环、零因子与整环",
+      "intro": "整环的零积规则给出两种可能。只知道乘积为零，还不能指定是哪一个因子为零。",
+      "example": "y = 0",
+      "outro": "整环排除零因子，于是乘非零元素可以消去。上一个反例表明这个约束不能从一般环公理里省掉。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "x * y = 0    ⇒    x = 0 ∨ y = 0",
+            "description": "环、零因子与整环"
+          }
+        ],
+        "links": [],
+        "caption": "哪条分支不可能？"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s4-2-kernel"
+  ],
+  "teaches": []
+}

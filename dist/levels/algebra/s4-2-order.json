@@ -1,0 +1,144 @@
+{
+  "version": 2,
+  "id": "s4-2-order",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "群"
+  },
+  "title": "动作能交换吗",
+  "encyclopedia": {
+    "title": "半群、幺半群与群",
+    "formula": "∃ x : Nat, Q.TurnFlip x = Q.FlipTurn x → False",
+    "definition": "把三角形顶点编号为 0、1、2，中心记作 3。两个动作都不移动中心。旋转 r 依次把 0、1、2 送到 1、2、0，反射 s 固定 0 并交换 1、2。两种复合都从同一个集合回到自身。 复合满足结合律，构成半群。加入恒等动作得到幺半群，每个动作都有逆时得到群。这个群不满足交换律，满足交换律的群才叫阿贝尔群。"
+  },
+  "tasks": [
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "0",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.TurnFlip 0 = Q.FlipTurn 0 → False",
+            "term": "by decide",
+            "detail": "从 0 出发，先转得到 2，先翻得到 1。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "3",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.TurnFlip 3 = Q.FlipTurn 3",
+            "term": "by decide",
+            "detail": "中心保持不动，两条路线都回到 3。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "1",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.TurnFlip 1 = Q.FlipTurn 1 → False",
+            "term": "by decide",
+            "detail": "从 1 出发，两个结果是 1 和 0。"
+          },
+          "id": "s2"
+        },
+        {
+          "term": "2",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.TurnFlip 2 = Q.FlipTurn 2 → False",
+            "term": "by decide",
+            "detail": "从 2 出发，两个结果是 0 和 2。"
+          },
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Nat, Q.TurnFlip x = Q.FlipTurn x → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s0",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "找一个点，让先旋转后反射与先反射后旋转得到不同结果。",
+      "hints": [
+        "选一个起点，追踪它在两种复合下的去向。",
+        "检验所得的不等证明可以直接作为见证的证据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.TurnFlip": "s(r($1))",
+          "Q.FlipTurn": "r(s($1))"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "半群、幺半群与群",
+      "intro": "把三角形顶点编号为 0、1、2，中心记作 3。两个动作都不移动中心。旋转 r 依次把 0、1、2 送到 1、2、0，反射 s 固定 0 并交换 1、2。两种复合都从同一个集合回到自身。",
+      "example": "∃ x : Nat, Q.TurnFlip x = Q.FlipTurn x → False",
+      "outro": "复合满足结合律，构成半群。加入恒等动作得到幺半群，每个动作都有逆时得到群。这个群不满足交换律，满足交换律的群才叫阿贝尔群。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "probe",
+            "label": "r(0) = 1    s(0) = 0",
+            "description": "半群、幺半群与群"
+          }
+        ],
+        "links": [],
+        "caption": "同一类型的函数可以有不同作用。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-1-quot"
+  ],
+  "teaches": []
+}

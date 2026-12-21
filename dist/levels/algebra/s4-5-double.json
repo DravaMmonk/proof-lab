@@ -1,0 +1,175 @@
+{
+  "version": 2,
+  "id": "s4-5-double",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "多项式"
+  },
+  "title": "重根还留下什么",
+  "encyclopedia": {
+    "title": "形式导数与重因子",
+    "formula": "Polynomial.IsRoot (Polynomial.derivative (p * q)) a",
+    "definition": "形式导数只使用系数与指数的代数运算。乘积法则给出两项，每项里都有一个未求导的因子。 若 p、q 各带一个 X − a，求导一次留下的每一项里至少还有一个。这里没有使用极限。"
+  },
+  "tasks": [
+    {
+      "context": "(F : Type) [Field F] (p q : Polynomial F) (a : F)",
+      "inputs": [
+        {
+          "type": "Polynomial.IsRoot p a ∧ Polynomial.IsRoot q a",
+          "term": "h",
+          "role": "given",
+          "label": "两个根",
+          "id": "s0"
+        },
+        {
+          "type": "Polynomial.derivative (p * q) = Polynomial.derivative p * q + p * Polynomial.derivative q",
+          "term": "Polynomial.derivative_mul",
+          "role": "constant",
+          "label": "乘积法则",
+          "id": "s1"
+        },
+        {
+          "type": "Polynomial.IsRoot q a → Polynomial.IsRoot (Polynomial.derivative p * q) a",
+          "term": "fun h => h.dvd (dvd_mul_left _ _)",
+          "role": "constant",
+          "label": "右因子为零",
+          "id": "s2"
+        },
+        {
+          "type": "Polynomial.IsRoot p a → Polynomial.IsRoot (p * Polynomial.derivative q) a",
+          "term": "fun h => h.dvd (dvd_mul_right _ _)",
+          "role": "constant",
+          "label": "左因子为零",
+          "id": "s3"
+        },
+        {
+          "type": "Polynomial.IsRoot (Polynomial.derivative p * q) a → Polynomial.IsRoot (p * Polynomial.derivative q) a → Polynomial.IsRoot (Polynomial.derivative p * q + p * Polynomial.derivative q) a",
+          "term": "Q.sumRoot _ _ a",
+          "role": "constant",
+          "label": "同点相加",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Polynomial.IsRoot (Polynomial.derivative (p * q)) a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "symm",
+          "app",
+          "right",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "right"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p0.0": "p1",
+          "p3.0": "s4",
+          "p4.0": "s2",
+          "p5.0": "s0",
+          "p4.1": "p5",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p6.0": "s3",
+          "p7.0": "s0",
+          "p6.1": "p7",
+          "p2.1": "p6",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "若 a 同时是 p、q 的根，证明它也是乘积形式导数的根。",
+      "hints": [
+        "D(p) × q 依靠 q 消失，p × D(q) 依靠 p 消失。",
+        "合并两项后把和换回乘积的导数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Polynomial.eval": "$2($1)",
+          "Polynomial.IsRoot": "根($1, $2)",
+          "Polynomial.X": "X",
+          "Polynomial.C": "常数($1)",
+          "Polynomial.derivative": "D($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "形式导数与重因子",
+      "intro": "形式导数只使用系数与指数的代数运算。乘积法则给出两项，每项里都有一个未求导的因子。",
+      "example": "Polynomial.IsRoot (Polynomial.derivative (p * q)) a",
+      "outro": "若 p、q 各带一个 X − a，求导一次留下的每一项里至少还有一个。这里没有使用极限。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "D(pq) = D(p)q + pD(q)",
+            "description": "形式导数与重因子"
+          }
+        ],
+        "links": [],
+        "caption": "每一项用的是哪一份根的证据？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-5-factor"
+  ],
+  "teaches": []
+}

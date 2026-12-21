@@ -159,6 +159,121 @@ end Q
 
 namespace Q
 
+def turn (n : Nat) := if n < 3 then (n + 1) % 3 else n
+def flip (n : Nat) := if n < 3 then (3 - n) % 3 else n
+def TurnFlip (n : Nat) := flip (turn n)
+def FlipTurn (n : Nat) := turn (flip n)
+
+section
+variable {G H : Type} [Group G] [Group H] (f : G →* H)
+
+def KernelIso := Nonempty ((G ⧸ f.ker) ≃* f.range)
+theorem kernelIso : KernelIso f := ⟨QuotientGroup.quotientKerEquivRange f⟩
+theorem indexImage (h : KernelIso f) : f.ker.index = Nat.card f.range := by
+  obtain ⟨e⟩ := h
+  exact Nat.card_congr e.toEquiv
+
+end
+end Q
+
+namespace Q
+def image {R : Type} [CommRing R] (I : Ideal R) (r : R) := Ideal.Quotient.mk I r
+def numeral (F : Type) [Field F] (n : Nat) : F := n
+
+theorem positiveChar (F : Type) [Field F] [Fintype F] :
+    ∃ n : Nat, 0 < n ∧ numeral F n = 0 :=
+  ⟨ringChar F, (CharP.char_is_prime F (ringChar F)).pos, CharP.cast_eq_zero F _⟩
+
+theorem raiseOne {F : Type} [Field F] [Fintype F] (x : F)
+    (h : x ^ (Fintype.card F - 1) = 1) : x ^ Fintype.card F = x := by
+  calc
+    x ^ Fintype.card F = x ^ (Fintype.card F - 1 + 1) := by rw [Nat.sub_add_cancel Fintype.card_pos]
+    _ = x := by rw [pow_succ, h, one_mul]
+
+end Q
+
+namespace Q
+
+open Polynomial
+
+theorem sumRoot {F : Type} [Field F] (p q : Polynomial F) (a : F)
+    (hp : IsRoot p a) (hq : IsRoot q a) : IsRoot (p + q) a := by
+  change eval a p = 0 at hp
+  change eval a q = 0 at hq
+  change eval a (p + q) = 0
+  rw [eval_add, hp, hq, add_zero]
+
+theorem fiveBasis {K V : Type} [Field K] [AddCommGroup V] [Module K V]
+    (b : Module.Basis (Fin 5) K V) : Module.finrank K V = 5 := by
+  rw [Module.finrank_eq_card_basis b, Fintype.card_fin]
+
+abbrev Vec := Rat × Rat
+def origin : Vec := (0, 0)
+def ex : Vec := (1, 0)
+def ey : Vec := (0, 1)
+def twiceThrice (v : Vec) := (2 * v.1, 3 * v.2)
+def EigenAt (v : Vec) := twiceThrice v = (2 : Rat) • v
+def NonzeroVec (v : Vec) := v ≠ 0
+theorem zeroVec : EigenAt origin ∧ (NonzeroVec origin → False) := by
+  norm_num [NonzeroVec, EigenAt, origin, twiceThrice, Prod.ext_iff]
+theorem axisOne : EigenAt ex ∧ NonzeroVec ex := by
+  norm_num [NonzeroVec, EigenAt, ex, twiceThrice, Prod.ext_iff]
+theorem axisTwo : NonzeroVec ey ∧ (EigenAt ey → False) := by
+  norm_num [NonzeroVec, EigenAt, ey, twiceThrice, Prod.ext_iff]
+
+end Q
+
+namespace Q
+
+section
+variable {n : Nat} [NeZero n]
+
+noncomputable def charSum (a : ZMod n) : Complex :=
+  ∑ χ : DirichletCharacter Complex n, χ a
+
+noncomputable def charFilter (a b : ZMod n) : Complex :=
+  ∑ χ : DirichletCharacter Complex n, χ a⁻¹ * χ b
+
+omit [NeZero n] in
+theorem collect (a b : ZMod n) : charFilter a b = charSum (a⁻¹ * b) := by
+  simp only [charFilter, charSum, map_mul]
+
+theorem orthogonal (a : ZMod n) (h : a ≠ 1) : charSum a = 0 :=
+  DirichletCharacter.sum_characters_eq_zero Complex h
+
+theorem charCard (m : Nat) [NeZero m] :
+    Nat.card (DirichletCharacter Complex m) = m.totient :=
+  DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity Complex m
+
+end
+
+section
+variable {F E : Type} [Field F] [Field E] [Algebra F E]
+
+def SplitIn (p : Polynomial F) (E : Type) [Field E] [Algebra F E] : Prop :=
+  (p.map (algebraMap F E)).Splits
+
+theorem minimalSplits (x : E) [IsGalois F E] : SplitIn (minpoly F x) E :=
+  IsGalois.splits F x
+
+end
+end Q
+
+namespace Q
+abbrev Units (n : Nat) := (ZMod n)ˣ
+theorem unitsCard (n : Nat) [NeZero n] : Nat.card (Q.Units n) = n.totient := by
+  rw [Nat.card_eq_fintype_card]
+  exact ZMod.card_units_eq_totient n
+theorem countChars (n : Nat) (hn : 0 < n) :
+    Nat.card (DirichletCharacter Complex n) = n.totient := by
+  letI : NeZero n := ⟨ne_of_gt hn⟩
+  exact charCard n
+end Q
+
+def Q.SolvableGal {F : Type} [Field F] (p : Polynomial F) : Prop := IsSolvable p.Gal
+
+namespace Q
+
 def NoSmall (n : Nat) := ∀ m : Nat, 2 ≤ m → m ≤ n.sqrt → ¬ m ∣ n
 
 theorem bigFactors (n a b : Nat) (ha : Nat.sqrt n < a) (hb : Nat.sqrt n < b) :
@@ -2214,3 +2329,341 @@ noncomputable def q_s3_7_reciprocity_1_0_s3 (p q : Nat) (h : Nat.Prime p ∧ Nat
 #print axioms q_s3_7_reciprocity_1_0_s3
 noncomputable def q_s3_7_reciprocity_1_0_0 (p q : Nat) (h : Nat.Prime p ∧ Nat.Prime q) (h3 : p % 4 = 3 ∧ q % 4 = 3) (hne : p ≠ q) : Q.Residue p q ∧ Q.Residue q p → False := fun (h₂ : Q.Residue p q ∧ Q.Residue q p) => And.rec (And.rec (Q.swapResidue p q h) h3 hne) h₂
 #print axioms q_s3_7_reciprocity_1_0_0
+
+-- q_s4_1_inverse_1_0
+noncomputable def q_s4_1_inverse_1_0_s2 (A B : Type) (f : A → B) (g : B → A) (u v : A) (undo : ∀ x : A, g (f x) = x) (same : f u = f v) : A := u
+#print axioms q_s4_1_inverse_1_0_s2
+noncomputable def q_s4_1_inverse_1_0_s3 (A B : Type) (f : A → B) (g : B → A) (u v : A) (undo : ∀ x : A, g (f x) = x) (same : f u = f v) : A := v
+#print axioms q_s4_1_inverse_1_0_s3
+noncomputable def q_s4_1_inverse_1_0_s4 (A B : Type) (f : A → B) (g : B → A) (u v : A) (undo : ∀ x : A, g (f x) = x) (same : f u = f v) : B → A := g
+#print axioms q_s4_1_inverse_1_0_s4
+noncomputable def q_s4_1_inverse_1_0_0 (A B : Type) (f : A → B) (g : B → A) (u v : A) (undo : ∀ x : A, g (f x) = x) (same : f u = f v) : u = v := Eq.trans (Eq.trans (Eq.symm (undo u)) (congrArg g same)) (undo v)
+#print axioms q_s4_1_inverse_1_0_0
+
+-- q_s4_1_inverse_2_0
+noncomputable def q_s4_1_inverse_2_0_s2 (A B : Type) (f : A → B) (g : B → A) (C : Type) (h : B → C) (k : C → B) (u : A) (first : ∀ x : A, g (f x) = x) (second : ∀ y : B, k (h y) = y) : B → A := g
+#print axioms q_s4_1_inverse_2_0_s2
+noncomputable def q_s4_1_inverse_2_0_s3 (A B : Type) (f : A → B) (g : B → A) (C : Type) (h : B → C) (k : C → B) (u : A) (first : ∀ x : A, g (f x) = x) (second : ∀ y : B, k (h y) = y) : B := f u
+#print axioms q_s4_1_inverse_2_0_s3
+noncomputable def q_s4_1_inverse_2_0_s4 (A B : Type) (f : A → B) (g : B → A) (C : Type) (h : B → C) (k : C → B) (u : A) (first : ∀ x : A, g (f x) = x) (second : ∀ y : B, k (h y) = y) : A := u
+#print axioms q_s4_1_inverse_2_0_s4
+noncomputable def q_s4_1_inverse_2_0_0 (A B : Type) (f : A → B) (g : B → A) (C : Type) (h : B → C) (k : C → B) (u : A) (first : ∀ x : A, g (f x) = x) (second : ∀ y : B, k (h y) = y) : g (k (h (f u))) = u := Eq.trans (congrArg g (second (f u))) (first u)
+#print axioms q_s4_1_inverse_2_0_0
+
+-- q_s4_1_pigeon_1_0
+noncomputable def q_s4_1_pigeon_1_0_s1 (A B : Type) (f : A → B) (g : B → A) [Fintype A] [Fintype B] (less : Fintype.card B < Fintype.card A) : Function.LeftInverse g f → Function.Injective f := Function.LeftInverse.injective
+#print axioms q_s4_1_pigeon_1_0_s1
+noncomputable def q_s4_1_pigeon_1_0_s2 (A B : Type) (f : A → B) (g : B → A) [Fintype A] [Fintype B] (less : Fintype.card B < Fintype.card A) : Function.Injective f → Fintype.card A ≤ Fintype.card B := Fintype.card_le_of_injective f
+#print axioms q_s4_1_pigeon_1_0_s2
+noncomputable def q_s4_1_pigeon_1_0_s3 (A B : Type) (f : A → B) (g : B → A) [Fintype A] [Fintype B] (less : Fintype.card B < Fintype.card A) : Fintype.card B < Fintype.card A → Fintype.card A ≤ Fintype.card B → False := fun h => not_le_of_gt h
+#print axioms q_s4_1_pigeon_1_0_s3
+noncomputable def q_s4_1_pigeon_1_0_0 (A B : Type) (f : A → B) (g : B → A) [Fintype A] [Fintype B] (less : Fintype.card B < Fintype.card A) : Function.LeftInverse g f → False := fun (h : Function.LeftInverse g f) => (show Fintype.card B < Fintype.card A → Fintype.card A ≤ Fintype.card B → False from fun h => not_le_of_gt h) less (Fintype.card_le_of_injective f (Function.LeftInverse.injective h))
+#print axioms q_s4_1_pigeon_1_0_0
+
+-- q_s4_1_quot_1_0
+noncomputable def q_s4_1_quot_1_0_s2 (a b c d m : Nat) (h : a % m = c % m) (k : b % m = d % m) : a % m = c % m → a * b % m = c * b % m := fun h => Nat.ModEq.mul_right b h
+#print axioms q_s4_1_quot_1_0_s2
+noncomputable def q_s4_1_quot_1_0_s3 (a b c d m : Nat) (h : a % m = c % m) (k : b % m = d % m) : b % m = d % m → c * b % m = c * d % m := fun h => Nat.ModEq.mul_left c h
+#print axioms q_s4_1_quot_1_0_s3
+noncomputable def q_s4_1_quot_1_0_0 (a b c d m : Nat) (h : a % m = c % m) (k : b % m = d % m) : a * b % m = c * d % m := Eq.trans ((show a % m = c % m → a * b % m = c * b % m from fun h => Nat.ModEq.mul_right b h) h) ((show b % m = d % m → c * b % m = c * d % m from fun h => Nat.ModEq.mul_left c h) k)
+#print axioms q_s4_1_quot_1_0_0
+
+-- q_s4_2_order_1_0
+noncomputable def q_s4_2_order_1_0_s0  : Nat := 0
+#print axioms q_s4_2_order_1_0_s0
+noncomputable def q_s4_2_order_1_0_trial_s0  : Q.TurnFlip 0 = Q.FlipTurn 0 → False := by decide
+#print axioms q_s4_2_order_1_0_trial_s0
+noncomputable def q_s4_2_order_1_0_s1  : Nat := 3
+#print axioms q_s4_2_order_1_0_s1
+noncomputable def q_s4_2_order_1_0_trial_s1  : Q.TurnFlip 3 = Q.FlipTurn 3 := by decide
+#print axioms q_s4_2_order_1_0_trial_s1
+noncomputable def q_s4_2_order_1_0_s2  : Nat := 1
+#print axioms q_s4_2_order_1_0_s2
+noncomputable def q_s4_2_order_1_0_trial_s2  : Q.TurnFlip 1 = Q.FlipTurn 1 → False := by decide
+#print axioms q_s4_2_order_1_0_trial_s2
+noncomputable def q_s4_2_order_1_0_s3  : Nat := 2
+#print axioms q_s4_2_order_1_0_s3
+noncomputable def q_s4_2_order_1_0_trial_s3  : Q.TurnFlip 2 = Q.FlipTurn 2 → False := by decide
+#print axioms q_s4_2_order_1_0_trial_s3
+noncomputable def q_s4_2_order_1_0_0  : ∃ x : Nat, Q.TurnFlip x = Q.FlipTurn x → False := Exists.intro 0 ((show Q.TurnFlip 0 = Q.FlipTurn 0 → False from by decide))
+#print axioms q_s4_2_order_1_0_0
+
+-- q_s4_2_cancel_1_0
+noncomputable def q_s4_2_cancel_1_0_s1 (G : Type) [Group G] (a b c : G) (h : a * b = a * c) : a * b = a * c → a⁻¹ * (a * b) = a⁻¹ * (a * c) := fun h => congrArg (fun z => a⁻¹ * z) h
+#print axioms q_s4_2_cancel_1_0_s1
+noncomputable def q_s4_2_cancel_1_0_s2 (G : Type) [Group G] (a b c : G) (h : a * b = a * c) : a⁻¹ * (a * b) = b := inv_mul_cancel_left a b
+#print axioms q_s4_2_cancel_1_0_s2
+noncomputable def q_s4_2_cancel_1_0_s3 (G : Type) [Group G] (a b c : G) (h : a * b = a * c) : a⁻¹ * (a * c) = c := inv_mul_cancel_left a c
+#print axioms q_s4_2_cancel_1_0_s3
+noncomputable def q_s4_2_cancel_1_0_s4 (G : Type) [Group G] (a b c : G) (h : a * b = a * c) : b * a * a⁻¹ = b := mul_inv_cancel_right b a
+#print axioms q_s4_2_cancel_1_0_s4
+noncomputable def q_s4_2_cancel_1_0_0 (G : Type) [Group G] (a b c : G) (h : a * b = a * c) : b = c := Eq.trans (Eq.symm (inv_mul_cancel_left a b)) (Eq.trans ((show a * b = a * c → a⁻¹ * (a * b) = a⁻¹ * (a * c) from fun h => congrArg (fun z => a⁻¹ * z) h) h) (inv_mul_cancel_left a c))
+#print axioms q_s4_2_cancel_1_0_0
+
+-- q_s4_2_lagrange_1_0
+noncomputable def q_s4_2_lagrange_1_0_s0 (G : Type) [Group G] [Finite G] (H : Subgroup G) : Nat := Subgroup.index H
+#print axioms q_s4_2_lagrange_1_0_s0
+noncomputable def q_s4_2_lagrange_1_0_s1 (G : Type) [Group G] [Finite G] (H : Subgroup G) : Nat := Nat.card G
+#print axioms q_s4_2_lagrange_1_0_s1
+noncomputable def q_s4_2_lagrange_1_0_s2 (G : Type) [Group G] [Finite G] (H : Subgroup G) : Subgroup.index H * Nat.card H = Nat.card G := H.index_mul_card
+#print axioms q_s4_2_lagrange_1_0_s2
+noncomputable def q_s4_2_lagrange_1_0_s3 (G : Type) [Group G] [Finite G] (H : Subgroup G) : Subgroup.index H * Nat.card H = Nat.card H * Subgroup.index H := Nat.mul_comm _ _
+#print axioms q_s4_2_lagrange_1_0_s3
+noncomputable def q_s4_2_lagrange_1_0_0 (G : Type) [Group G] [Finite G] (H : Subgroup G) : ∃ k : Nat, Nat.card G = Nat.card H * k := Exists.intro (Subgroup.index H) (Eq.trans (Eq.symm H.index_mul_card) (Nat.mul_comm _ _))
+#print axioms q_s4_2_lagrange_1_0_0
+
+-- q_s4_2_kernel_1_0
+noncomputable def q_s4_2_kernel_1_0_s1 (G H : Type) [Group G] [Group H] (f : G →* H) (x y : G) (h : f x = f y) : f (x⁻¹ * y) = (f x)⁻¹ * f y := by rw [map_mul, map_inv]
+#print axioms q_s4_2_kernel_1_0_s1
+noncomputable def q_s4_2_kernel_1_0_s2 (G H : Type) [Group G] [Group H] (f : G →* H) (x y : G) (h : f x = f y) : (f x)⁻¹ * f x = 1 := inv_mul_cancel _
+#print axioms q_s4_2_kernel_1_0_s2
+noncomputable def q_s4_2_kernel_1_0_s3 (G H : Type) [Group G] [Group H] (f : G →* H) (x y : G) (h : f x = f y) : f (x⁻¹ * y) = 1 → x⁻¹ * y ∈ f.ker := MonoidHom.mem_ker.mpr
+#print axioms q_s4_2_kernel_1_0_s3
+noncomputable def q_s4_2_kernel_1_0_0 (G H : Type) [Group G] [Group H] (f : G →* H) (x y : G) (h : f x = f y) : x⁻¹ * y ∈ f.ker := MonoidHom.mem_ker.mpr (Eq.trans (Eq.rec (motive := fun w _ => f (x⁻¹ * y) = (f x)⁻¹ * w) ((show f (x⁻¹ * y) = (f x)⁻¹ * f y from by rw [map_mul, map_inv])) (Eq.symm h)) (inv_mul_cancel _))
+#print axioms q_s4_2_kernel_1_0_0
+
+-- q_s4_2_kernel_2_0
+noncomputable def q_s4_2_kernel_2_0_s0 (G H : Type) [Group G] [Group H] [Finite G] (f : G →* H) : Q.KernelIso f := Q.kernelIso f
+#print axioms q_s4_2_kernel_2_0_s0
+noncomputable def q_s4_2_kernel_2_0_s1 (G H : Type) [Group G] [Group H] [Finite G] (f : G →* H) : Q.KernelIso f → Subgroup.index f.ker = Nat.card f.range := Q.indexImage f
+#print axioms q_s4_2_kernel_2_0_s1
+noncomputable def q_s4_2_kernel_2_0_s2 (G H : Type) [Group G] [Group H] [Finite G] (f : G →* H) : Nat.card G = Nat.card f.ker * Subgroup.index f.ker := by rw [Nat.mul_comm, Subgroup.index_mul_card]
+#print axioms q_s4_2_kernel_2_0_s2
+noncomputable def q_s4_2_kernel_2_0_0 (G H : Type) [Group G] [Group H] [Finite G] (f : G →* H) : Nat.card G = Nat.card f.ker * Nat.card f.range := Eq.rec (motive := fun w _ => Nat.card G = Nat.card f.ker * w) ((show Nat.card G = Nat.card f.ker * Subgroup.index f.ker from by rw [Nat.mul_comm, Subgroup.index_mul_card])) (Q.indexImage f (Q.kernelIso f))
+#print axioms q_s4_2_kernel_2_0_0
+
+-- q_s4_3_zero_1_0
+noncomputable def q_s4_3_zero_1_0_s0  : ZMod 6 := 5
+#print axioms q_s4_3_zero_1_0_s0
+noncomputable def q_s4_3_zero_1_0_trial_s0  : 2 * 5 = (4 : ZMod 6) := by decide
+#print axioms q_s4_3_zero_1_0_trial_s0
+noncomputable def q_s4_3_zero_1_0_s1  : ZMod 6 := 3
+#print axioms q_s4_3_zero_1_0_s1
+noncomputable def q_s4_3_zero_1_0_trial_s1  : 3 ≠ (0 : ZMod 6) ∧ 2 * 3 = (0 : ZMod 6) := by decide
+#print axioms q_s4_3_zero_1_0_trial_s1
+noncomputable def q_s4_3_zero_1_0_s2  : ZMod 6 := 2
+#print axioms q_s4_3_zero_1_0_s2
+noncomputable def q_s4_3_zero_1_0_trial_s2  : 2 * 2 = (4 : ZMod 6) := by decide
+#print axioms q_s4_3_zero_1_0_trial_s2
+noncomputable def q_s4_3_zero_1_0_0  : ∃ x : ZMod 6, x ≠ (0 : ZMod 6) ∧ 2 * x = (0 : ZMod 6) := Exists.intro 3 ((show 3 ≠ (0 : ZMod 6) ∧ 2 * 3 = (0 : ZMod 6) from by decide))
+#print axioms q_s4_3_zero_1_0_0
+
+-- q_s4_3_zero_2_0
+noncomputable def q_s4_3_zero_2_0_s2 (R : Type) [CommRing R] [IsDomain R] (x y : R) (hx : x = 0 → False) (h : x * y = 0) : x * y = 0 → x = 0 ∨ y = 0 := mul_eq_zero.mp
+#print axioms q_s4_3_zero_2_0_s2
+noncomputable def q_s4_3_zero_2_0_0 (R : Type) [CommRing R] [IsDomain R] (x y : R) (hx : x = 0 → False) (h : x * y = 0) : y = 0 := (fun z₀ => Or.elim z₀ (fun (h₂ : x = 0) => False.elim (hx h₂)) (fun (h₃ : y = 0) => h₃)) (mul_eq_zero.mp h)
+#print axioms q_s4_3_zero_2_0_0
+
+-- q_s4_3_ideal_1_0
+noncomputable def q_s4_3_ideal_1_0_s1 (R : Type) [CommRing R] (I : Ideal R) (a r : R) (h : Q.image I a = 0) : Q.image I a = 0 → a ∈ I := Ideal.Quotient.eq_zero_iff_mem.mp
+#print axioms q_s4_3_ideal_1_0_s1
+noncomputable def q_s4_3_ideal_1_0_s2 (R : Type) [CommRing R] (I : Ideal R) (a r : R) (h : Q.image I a = 0) : a ∈ I → r * a ∈ I := I.mul_mem_left r
+#print axioms q_s4_3_ideal_1_0_s2
+noncomputable def q_s4_3_ideal_1_0_s3 (R : Type) [CommRing R] (I : Ideal R) (a r : R) (h : Q.image I a = 0) : r * a ∈ I → Q.image I (r * a) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr
+#print axioms q_s4_3_ideal_1_0_s3
+noncomputable def q_s4_3_ideal_1_0_s4 (R : Type) [CommRing R] (I : Ideal R) (a r : R) (h : Q.image I a = 0) : Q.image I (r * a) = Q.image I r * Q.image I a := map_mul (Ideal.Quotient.mk I) r a
+#print axioms q_s4_3_ideal_1_0_s4
+noncomputable def q_s4_3_ideal_1_0_s5 (R : Type) [CommRing R] (I : Ideal R) (a r : R) (h : Q.image I a = 0) : Q.image I r * 0 = 0 := mul_zero _
+#print axioms q_s4_3_ideal_1_0_s5
+noncomputable def q_s4_3_ideal_1_0_0 (R : Type) [CommRing R] (I : Ideal R) (a r : R) (h : Q.image I a = 0) : Q.image I (r * a) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (I.mul_mem_left r (Ideal.Quotient.eq_zero_iff_mem.mp h))
+#print axioms q_s4_3_ideal_1_0_0
+noncomputable def q_s4_3_ideal_1_0_alt_0 (R : Type) [CommRing R] (I : Ideal R) (a r : R) (h : Q.image I a = 0) : Q.image I (r * a) = 0 := Eq.trans (Eq.rec (motive := fun w _ => Q.image I (r * a) = Q.image I r * w) (map_mul (Ideal.Quotient.mk I) r a) h) (mul_zero _)
+#print axioms q_s4_3_ideal_1_0_alt_0
+
+-- q_s4_3_hom_1_0
+noncomputable def q_s4_3_hom_1_0_s1 (R S : Type) [CommRing R] [CommRing S] [IsDomain S] (f : R →+* S) (x y : R) (h : f (x * y) = 0) : f (x * y) = f x * f y := map_mul f x y
+#print axioms q_s4_3_hom_1_0_s1
+noncomputable def q_s4_3_hom_1_0_s2 (R S : Type) [CommRing R] [CommRing S] [IsDomain S] (f : R →+* S) (x y : R) (h : f (x * y) = 0) : f x * f y = 0 → f x = 0 ∨ f y = 0 := mul_eq_zero.mp
+#print axioms q_s4_3_hom_1_0_s2
+noncomputable def q_s4_3_hom_1_0_0 (R S : Type) [CommRing R] [CommRing S] [IsDomain S] (f : R →+* S) (x y : R) (h : f (x * y) = 0) : f x = 0 ∨ f y = 0 := mul_eq_zero.mp (Eq.trans (Eq.symm (map_mul f x y)) h)
+#print axioms q_s4_3_hom_1_0_0
+
+-- q_s4_4_division_1_0
+noncomputable def q_s4_4_division_1_0_s1 (F : Type) [Field F] (a b : F) (ha : a ≠ 0) : F := a⁻¹ * b
+#print axioms q_s4_4_division_1_0_s1
+noncomputable def q_s4_4_division_1_0_s2 (F : Type) [Field F] (a b : F) (ha : a ≠ 0) : F := a * b
+#print axioms q_s4_4_division_1_0_s2
+noncomputable def q_s4_4_division_1_0_s3 (F : Type) [Field F] (a b : F) (ha : a ≠ 0) : a * (a⁻¹ * b) = a * a⁻¹ * b := (mul_assoc a a⁻¹ b).symm
+#print axioms q_s4_4_division_1_0_s3
+noncomputable def q_s4_4_division_1_0_s4 (F : Type) [Field F] (a b : F) (ha : a ≠ 0) : a ≠ 0 → a * a⁻¹ = 1 := mul_inv_cancel₀
+#print axioms q_s4_4_division_1_0_s4
+noncomputable def q_s4_4_division_1_0_s5 (F : Type) [Field F] (a b : F) (ha : a ≠ 0) : 1 * b = b := one_mul b
+#print axioms q_s4_4_division_1_0_s5
+noncomputable def q_s4_4_division_1_0_0 (F : Type) [Field F] (a b : F) (ha : a ≠ 0) : ∃ x : F, a * x = b := Exists.intro (a⁻¹ * b) (Eq.trans (Eq.rec (motive := fun w _ => a * (a⁻¹ * b) = w * b) ((mul_assoc a a⁻¹ b).symm) (mul_inv_cancel₀ ha)) (one_mul b))
+#print axioms q_s4_4_division_1_0_0
+
+-- q_s4_4_finite_1_0
+noncomputable def q_s4_4_finite_1_0_s0 (F : Type) [Field F] [Fintype F] (x : F) : x = 0 ∨ x ≠ 0 := eq_or_ne x 0
+#print axioms q_s4_4_finite_1_0_s0
+noncomputable def q_s4_4_finite_1_0_s1 (F : Type) [Field F] [Fintype F] (x : F) : x = 0 → x ^ Fintype.card F = x := by rintro rfl; exact zero_pow (Fintype.card_pos.ne' : Fintype.card F ≠ 0)
+#print axioms q_s4_4_finite_1_0_s1
+noncomputable def q_s4_4_finite_1_0_s2 (F : Type) [Field F] [Fintype F] (x : F) : x ≠ 0 → x ^ (Fintype.card F - 1) = 1 := FiniteField.pow_card_sub_one_eq_one x
+#print axioms q_s4_4_finite_1_0_s2
+noncomputable def q_s4_4_finite_1_0_s3 (F : Type) [Field F] [Fintype F] (x : F) : x ^ (Fintype.card F - 1) = 1 → x ^ Fintype.card F = x := Q.raiseOne x
+#print axioms q_s4_4_finite_1_0_s3
+noncomputable def q_s4_4_finite_1_0_0 (F : Type) [Field F] [Fintype F] (x : F) : x ^ Fintype.card F = x := (fun z₀ => Or.elim z₀ ((show x = 0 → x ^ Fintype.card F = x from by rintro rfl; exact zero_pow (Fintype.card_pos.ne' : Fintype.card F ≠ 0))) (fun (h : x ≠ 0) => Q.raiseOne x (FiniteField.pow_card_sub_one_eq_one x h))) (eq_or_ne x 0)
+#print axioms q_s4_4_finite_1_0_0
+
+-- q_s4_4_ordered_1_0
+noncomputable def q_s4_4_ordered_1_0_s0 (F K : Type) [Field F] [Fintype F] [Field K] [LinearOrder K] [IsStrictOrderedRing K] (f : F →+* K) : ∃ n : Nat, 0 < n ∧ Q.numeral F n = 0 := Q.positiveChar F
+#print axioms q_s4_4_ordered_1_0_s0
+noncomputable def q_s4_4_ordered_1_0_s1 (F K : Type) [Field F] [Fintype F] [Field K] [LinearOrder K] [IsStrictOrderedRing K] (f : F →+* K) : ∀ n : Nat, f (Q.numeral F n) = Q.numeral K n := fun n => map_natCast f n
+#print axioms q_s4_4_ordered_1_0_s1
+noncomputable def q_s4_4_ordered_1_0_s2 (F K : Type) [Field F] [Fintype F] [Field K] [LinearOrder K] [IsStrictOrderedRing K] (f : F →+* K) : f 0 = 0 := map_zero f
+#print axioms q_s4_4_ordered_1_0_s2
+noncomputable def q_s4_4_ordered_1_0_s3 (F K : Type) [Field F] [Fintype F] [Field K] [LinearOrder K] [IsStrictOrderedRing K] (f : F →+* K) : ∀ n : Nat, 0 < n → Q.numeral K n = 0 → False := fun n hn => ne_of_gt (Nat.cast_pos.mpr hn)
+#print axioms q_s4_4_ordered_1_0_s3
+noncomputable def q_s4_4_ordered_1_0_0 (F K : Type) [Field F] [Fintype F] [Field K] [LinearOrder K] [IsStrictOrderedRing K] (f : F →+* K) : False := Exists.elim (Q.positiveChar F) (fun (x : Nat) => fun (h : 0 < x ∧ Q.numeral F x = 0) => (show ∀ n : Nat, 0 < n → Q.numeral K n = 0 → False from fun n hn => ne_of_gt (Nat.cast_pos.mpr hn)) x (And.left h) (Eq.trans (Eq.symm (Eq.rec (motive := fun w _ => f w = Q.numeral K x) ((show ∀ n : Nat, f (Q.numeral F n) = Q.numeral K n from fun n => map_natCast f n) x) (And.right h))) (map_zero f)))
+#print axioms q_s4_4_ordered_1_0_0
+
+-- q_s4_5_eval_1_0
+noncomputable def q_s4_5_eval_1_0_s2 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : Polynomial.eval a (p + q) = Polynomial.eval a p + Polynomial.eval a q := Polynomial.eval_add
+#print axioms q_s4_5_eval_1_0_s2
+noncomputable def q_s4_5_eval_1_0_s3 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : Polynomial.eval a (p * q) = Polynomial.eval a p * Polynomial.eval a q := Polynomial.eval_mul
+#print axioms q_s4_5_eval_1_0_s3
+noncomputable def q_s4_5_eval_1_0_s4 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : 0 + b = b := zero_add b
+#print axioms q_s4_5_eval_1_0_s4
+noncomputable def q_s4_5_eval_1_0_0 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : Polynomial.eval a (p + q) = b := Eq.trans (Eq.rec (motive := fun w _ => Polynomial.eval a (p + q) = 0 + w) (Eq.rec (motive := fun w _ => Polynomial.eval a (p + q) = w + Polynomial.eval a q) Polynomial.eval_add hp) hq) (zero_add b)
+#print axioms q_s4_5_eval_1_0_0
+
+-- q_s4_5_factor_1_0
+noncomputable def q_s4_5_factor_1_0_s0 (F : Type) [Field F] (p : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) : Polynomial F := Polynomial.X - Polynomial.C a
+#print axioms q_s4_5_factor_1_0_s0
+noncomputable def q_s4_5_factor_1_0_s1 (F : Type) [Field F] (p : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) : Polynomial F := p
+#print axioms q_s4_5_factor_1_0_s1
+noncomputable def q_s4_5_factor_1_0_s3 (F : Type) [Field F] (p : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) : Irreducible (Polynomial.X - Polynomial.C a) := Polynomial.irreducible_X_sub_C a
+#print axioms q_s4_5_factor_1_0_s3
+noncomputable def q_s4_5_factor_1_0_s4 (F : Type) [Field F] (p : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) : Polynomial.eval a p = 0 → Polynomial.X - Polynomial.C a ∣ p := Polynomial.dvd_iff_isRoot.mpr
+#print axioms q_s4_5_factor_1_0_s4
+noncomputable def q_s4_5_factor_1_0_0 (F : Type) [Field F] (p : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) : ∃ d : Polynomial F, Irreducible d ∧ d ∣ p := Exists.intro (Polynomial.X - Polynomial.C a) (And.intro (Polynomial.irreducible_X_sub_C a) (Polynomial.dvd_iff_isRoot.mpr h))
+#print axioms q_s4_5_factor_1_0_0
+
+-- q_s4_5_double_1_0
+noncomputable def q_s4_5_double_1_0_s1 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.IsRoot p a ∧ Polynomial.IsRoot q a) : Polynomial.derivative (p * q) = Polynomial.derivative p * q + p * Polynomial.derivative q := Polynomial.derivative_mul
+#print axioms q_s4_5_double_1_0_s1
+noncomputable def q_s4_5_double_1_0_s2 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.IsRoot p a ∧ Polynomial.IsRoot q a) : Polynomial.IsRoot q a → Polynomial.IsRoot (Polynomial.derivative p * q) a := fun h => h.dvd (dvd_mul_left _ _)
+#print axioms q_s4_5_double_1_0_s2
+noncomputable def q_s4_5_double_1_0_s3 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.IsRoot p a ∧ Polynomial.IsRoot q a) : Polynomial.IsRoot p a → Polynomial.IsRoot (p * Polynomial.derivative q) a := fun h => h.dvd (dvd_mul_right _ _)
+#print axioms q_s4_5_double_1_0_s3
+noncomputable def q_s4_5_double_1_0_s4 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.IsRoot p a ∧ Polynomial.IsRoot q a) : Polynomial.IsRoot (Polynomial.derivative p * q) a → Polynomial.IsRoot (p * Polynomial.derivative q) a → Polynomial.IsRoot (Polynomial.derivative p * q + p * Polynomial.derivative q) a := Q.sumRoot _ _ a
+#print axioms q_s4_5_double_1_0_s4
+noncomputable def q_s4_5_double_1_0_0 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.IsRoot p a ∧ Polynomial.IsRoot q a) : Polynomial.IsRoot (Polynomial.derivative (p * q)) a := Eq.rec (motive := fun w _ => Polynomial.IsRoot w a) (Q.sumRoot _ _ a ((show Polynomial.IsRoot q a → Polynomial.IsRoot (Polynomial.derivative p * q) a from fun h => h.dvd (dvd_mul_left _ _)) (And.right h)) ((show Polynomial.IsRoot p a → Polynomial.IsRoot (p * Polynomial.derivative q) a from fun h => h.dvd (dvd_mul_right _ _)) (And.left h))) (Eq.symm Polynomial.derivative_mul)
+#print axioms q_s4_5_double_1_0_0
+
+-- q_s4_6_rank_1_0
+noncomputable def q_s4_6_rank_1_0_s1 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K V = 5 := Q.fiveBasis b
+#print axioms q_s4_6_rank_1_0_s1
+noncomputable def q_s4_6_rank_1_0_s2 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K f.range + Module.finrank K f.ker = Module.finrank K V := f.finrank_range_add_finrank_ker
+#print axioms q_s4_6_rank_1_0_s2
+noncomputable def q_s4_6_rank_1_0_s3 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K f.range + 2 = 5 → Module.finrank K f.range = 3 := by omega
+#print axioms q_s4_6_rank_1_0_s3
+noncomputable def q_s4_6_rank_1_0_0 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K f.range = 3 := (show Module.finrank K f.range + 2 = 5 → Module.finrank K f.range = 3 from by omega) (Eq.rec (motive := fun w _ => Module.finrank K f.range + 2 = w) (Eq.rec (motive := fun w _ => Module.finrank K f.range + w = Module.finrank K V) f.finrank_range_add_finrank_ker h) (Q.fiveBasis b))
+#print axioms q_s4_6_rank_1_0_0
+
+-- q_s4_6_det_1_0
+noncomputable def q_s4_6_det_1_0_s1 (n K : Type) [Fintype n] [DecidableEq n] [Field K] (A B : Matrix n n K) (h : Matrix.det A = 0) : Matrix.det (B * A) = Matrix.det B * Matrix.det A := Matrix.det_mul B A
+#print axioms q_s4_6_det_1_0_s1
+noncomputable def q_s4_6_det_1_0_s2 (n K : Type) [Fintype n] [DecidableEq n] [Field K] (A B : Matrix n n K) (h : Matrix.det A = 0) : Matrix.det (1 : Matrix n n K) = (1 : K) := Matrix.det_one
+#print axioms q_s4_6_det_1_0_s2
+noncomputable def q_s4_6_det_1_0_s3 (n K : Type) [Fintype n] [DecidableEq n] [Field K] (A B : Matrix n n K) (h : Matrix.det A = 0) : Matrix.det B * 0 = 0 := mul_zero _
+#print axioms q_s4_6_det_1_0_s3
+noncomputable def q_s4_6_det_1_0_s4 (n K : Type) [Fintype n] [DecidableEq n] [Field K] (A B : Matrix n n K) (h : Matrix.det A = 0) : (1 : K) = 0 → False := one_ne_zero
+#print axioms q_s4_6_det_1_0_s4
+noncomputable def q_s4_6_det_1_0_0 (n K : Type) [Fintype n] [DecidableEq n] [Field K] (A B : Matrix n n K) (h : Matrix.det A = 0) : B * A = (1 : Matrix n n K) → False := fun (h₂ : B * A = (1 : Matrix n n K)) => one_ne_zero (Eq.trans (Eq.symm Matrix.det_one) (Eq.trans (Eq.rec (motive := fun w _ => Matrix.det (1 : Matrix n n K) = Matrix.det B * w) (Eq.rec (motive := fun w _ => Matrix.det w = Matrix.det B * Matrix.det A) (Matrix.det_mul B A) h₂) h) (mul_zero _)))
+#print axioms q_s4_6_det_1_0_0
+
+-- q_s4_6_eigen_1_0
+noncomputable def q_s4_6_eigen_1_0_s0  : Q.Vec := Q.origin
+#print axioms q_s4_6_eigen_1_0_s0
+noncomputable def q_s4_6_eigen_1_0_trial_s0  : Q.EigenAt Q.origin ∧ (Q.NonzeroVec Q.origin → False) := Q.zeroVec
+#print axioms q_s4_6_eigen_1_0_trial_s0
+noncomputable def q_s4_6_eigen_1_0_s1  : Q.Vec := Q.ex
+#print axioms q_s4_6_eigen_1_0_s1
+noncomputable def q_s4_6_eigen_1_0_trial_s1  : Q.EigenAt Q.ex ∧ Q.NonzeroVec Q.ex := Q.axisOne
+#print axioms q_s4_6_eigen_1_0_trial_s1
+noncomputable def q_s4_6_eigen_1_0_s2  : Q.Vec := Q.ey
+#print axioms q_s4_6_eigen_1_0_s2
+noncomputable def q_s4_6_eigen_1_0_trial_s2  : Q.NonzeroVec Q.ey ∧ (Q.EigenAt Q.ey → False) := Q.axisTwo
+#print axioms q_s4_6_eigen_1_0_trial_s2
+noncomputable def q_s4_6_eigen_1_0_0  : ∃ v : Q.Vec, Q.EigenAt v ∧ Q.NonzeroVec v := Exists.intro Q.ex ((show Q.EigenAt Q.ex ∧ Q.NonzeroVec Q.ex from Q.axisOne))
+#print axioms q_s4_6_eigen_1_0_0
+
+-- q_s4_7_character_1_0
+noncomputable def q_s4_7_character_1_0_s1 (n : Nat) [NeZero n] (a b : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : (IsUnit a → False) → c a = 0 := MulChar.map_nonunit c
+#print axioms q_s4_7_character_1_0_s1
+noncomputable def q_s4_7_character_1_0_s2 (n : Nat) [NeZero n] (a b : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : c (a * b) = c a * c b := map_mul c a b
+#print axioms q_s4_7_character_1_0_s2
+noncomputable def q_s4_7_character_1_0_s3 (n : Nat) [NeZero n] (a b : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : 0 * c b = 0 := zero_mul _
+#print axioms q_s4_7_character_1_0_s3
+noncomputable def q_s4_7_character_1_0_0 (n : Nat) [NeZero n] (a b : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : c (a * b) = 0 := Eq.trans (Eq.rec (motive := fun w _ => c (a * b) = w * c b) (map_mul c a b) (MulChar.map_nonunit c h)) (zero_mul _)
+#print axioms q_s4_7_character_1_0_0
+
+-- q_s4_7_dual_1_0
+noncomputable def q_s4_7_dual_1_0_s0 (n : Nat) [NeZero n] (hn : 0 < n) : ∀ k : Nat, 0 < k → Nat.card (DirichletCharacter Complex k) = Nat.totient k := Q.countChars
+#print axioms q_s4_7_dual_1_0_s0
+noncomputable def q_s4_7_dual_1_0_s1 (n : Nat) [NeZero n] (hn : 0 < n) : Nat.card (Q.Units n) = Nat.totient n := Q.unitsCard n
+#print axioms q_s4_7_dual_1_0_s1
+noncomputable def q_s4_7_dual_1_0_s3 (n : Nat) [NeZero n] (hn : 0 < n) : Nat := n
+#print axioms q_s4_7_dual_1_0_s3
+noncomputable def q_s4_7_dual_1_0_s4 (n : Nat) [NeZero n] (hn : 0 < n) : Nat := 5
+#print axioms q_s4_7_dual_1_0_s4
+noncomputable def q_s4_7_dual_1_0_s5 (n : Nat) [NeZero n] (hn : 0 < n) : 0 < 5 := by decide
+#print axioms q_s4_7_dual_1_0_s5
+noncomputable def q_s4_7_dual_1_0_s6 (n : Nat) [NeZero n] (hn : 0 < n) : Nat.totient 5 = 4 := by decide
+#print axioms q_s4_7_dual_1_0_s6
+noncomputable def q_s4_7_dual_1_0_0 (n : Nat) [NeZero n] (hn : 0 < n) : Nat.card (DirichletCharacter Complex n) = Nat.card (Q.Units n) := Eq.trans (Q.countChars n hn) (Eq.symm (Q.unitsCard n))
+#print axioms q_s4_7_dual_1_0_0
+noncomputable def q_s4_7_dual_1_0_1 (n : Nat) [NeZero n] (hn : 0 < n) : Nat.card (DirichletCharacter Complex 5) = 4 := Eq.trans (Q.countChars 5 ((show 0 < 5 from by decide))) ((show Nat.totient 5 = 4 from by decide))
+#print axioms q_s4_7_dual_1_0_1
+
+-- q_s4_7_orthogonal_1_0
+noncomputable def q_s4_7_orthogonal_1_0_s2 (n : Nat) [NeZero n] (a b : ZMod n) (ha : IsUnit a) (h : a ≠ b) : Q.charFilter a b = Q.charSum (a⁻¹ * b) := Q.collect a b
+#print axioms q_s4_7_orthogonal_1_0_s2
+noncomputable def q_s4_7_orthogonal_1_0_s3 (n : Nat) [NeZero n] (a b : ZMod n) (ha : IsUnit a) (h : a ≠ b) : IsUnit a → a ≠ b → a⁻¹ * b ≠ 1 := fun h n e => n ((ZMod.inv_mul_eq_one_of_isUnit h b).mp e)
+#print axioms q_s4_7_orthogonal_1_0_s3
+noncomputable def q_s4_7_orthogonal_1_0_s4 (n : Nat) [NeZero n] (a b : ZMod n) (ha : IsUnit a) (h : a ≠ b) : ∀ x : ZMod n, x ≠ 1 → Q.charSum x = 0 := Q.orthogonal
+#print axioms q_s4_7_orthogonal_1_0_s4
+noncomputable def q_s4_7_orthogonal_1_0_s5 (n : Nat) [NeZero n] (a b : ZMod n) (ha : IsUnit a) (h : a ≠ b) : ZMod n := a⁻¹ * b
+#print axioms q_s4_7_orthogonal_1_0_s5
+noncomputable def q_s4_7_orthogonal_1_0_0 (n : Nat) [NeZero n] (a b : ZMod n) (ha : IsUnit a) (h : a ≠ b) : Q.charFilter a b = 0 := Eq.trans (Q.collect a b) (Q.orthogonal (a⁻¹ * b) ((show IsUnit a → a ≠ b → a⁻¹ * b ≠ 1 from fun h n e => n ((ZMod.inv_mul_eq_one_of_isUnit h b).mp e)) ha h))
+#print axioms q_s4_7_orthogonal_1_0_0
+
+-- q_s4_8_algebraic_1_0
+noncomputable def q_s4_8_algebraic_1_0_s2 (F E : Type) [Field F] [Field E] [Algebra F E] (p : Polynomial F) (x : E) (hp : p = 0 → False) (hx : Polynomial.aeval x p = 0) : Polynomial F := p
+#print axioms q_s4_8_algebraic_1_0_s2
+noncomputable def q_s4_8_algebraic_1_0_s3 (F E : Type) [Field F] [Field E] [Algebra F E] (p : Polynomial F) (x : E) (hp : p = 0 → False) (hx : Polynomial.aeval x p = 0) : Transcendental F x → (∀ q : Polynomial F, Polynomial.aeval x q = 0 → q = 0) := transcendental_iff.mp
+#print axioms q_s4_8_algebraic_1_0_s3
+noncomputable def q_s4_8_algebraic_1_0_0 (F E : Type) [Field F] [Field E] [Algebra F E] (p : Polynomial F) (x : E) (hp : p = 0 → False) (hx : Polynomial.aeval x p = 0) : Transcendental F x → False := fun (h : Transcendental F x) => hp (transcendental_iff.mp h p hx)
+#print axioms q_s4_8_algebraic_1_0_0
+
+-- q_s4_8_splitting_1_0
+noncomputable def q_s4_8_splitting_1_0_s2 (F E : Type) [Field F] [Field E] [Algebra F E] [IsGalois F E] (x : E) (p : Polynomial F) (hm : p.Monic) (h : minpoly F x = p * Polynomial.C p.leadingCoeff) : p.Monic → p * Polynomial.C p.leadingCoeff = p := by intro hp; rw [hp.leadingCoeff, Polynomial.C_1, mul_one]
+#print axioms q_s4_8_splitting_1_0_s2
+noncomputable def q_s4_8_splitting_1_0_s3 (F E : Type) [Field F] [Field E] [Algebra F E] [IsGalois F E] (x : E) (p : Polynomial F) (hm : p.Monic) (h : minpoly F x = p * Polynomial.C p.leadingCoeff) : Q.SplitIn (minpoly F x) E := Q.minimalSplits x
+#print axioms q_s4_8_splitting_1_0_s3
+noncomputable def q_s4_8_splitting_1_0_0 (F E : Type) [Field F] [Field E] [Algebra F E] [IsGalois F E] (x : E) (p : Polynomial F) (hm : p.Monic) (h : minpoly F x = p * Polynomial.C p.leadingCoeff) : Q.SplitIn p E := Eq.rec (motive := fun w _ => Q.SplitIn w E) (Q.minimalSplits x) (Eq.trans h ((show p.Monic → p * Polynomial.C p.leadingCoeff = p from by intro hp; rw [hp.leadingCoeff, Polynomial.C_1, mul_one]) hm))
+#print axioms q_s4_8_splitting_1_0_0
+
+-- q_s4_8_galois_1_0
+noncomputable def q_s4_8_galois_1_0_s1 (F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E] (K L : IntermediateField F E) (h : K ≤ L) : IntermediateField.fixedField (IntermediateField.fixingSubgroup L) = L := IsGalois.fixedField_fixingSubgroup L
+#print axioms q_s4_8_galois_1_0_s1
+noncomputable def q_s4_8_galois_1_0_s2 (F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E] (K L : IntermediateField F E) (h : K ≤ L) : K ≤ IntermediateField.fixedField (IntermediateField.fixingSubgroup L) → IntermediateField.fixingSubgroup L ≤ IntermediateField.fixingSubgroup K := (IntermediateField.le_iff_le _ _).mp
+#print axioms q_s4_8_galois_1_0_s2
+noncomputable def q_s4_8_galois_1_0_0 (F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E] (K L : IntermediateField F E) (h : K ≤ L) : IntermediateField.fixingSubgroup L ≤ IntermediateField.fixingSubgroup K := (IntermediateField.le_iff_le _ _).mp (Eq.rec (motive := fun w _ => K ≤ w) h (Eq.symm (IsGalois.fixedField_fixingSubgroup L)))
+#print axioms q_s4_8_galois_1_0_0
+
+-- q_s4_8_galois_2_0
+noncomputable def q_s4_8_galois_2_0_s0 (F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E] (K : IntermediateField F E) (H : Subgroup (E ≃ₐ[F] E)) : IntermediateField.fixingSubgroup (IntermediateField.fixedField H) = H := IntermediateField.fixingSubgroup_fixedField H
+#print axioms q_s4_8_galois_2_0_s0
+noncomputable def q_s4_8_galois_2_0_s1 (F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E] (K : IntermediateField F E) (H : Subgroup (E ≃ₐ[F] E)) : IntermediateField.fixedField (IntermediateField.fixingSubgroup K) = K := IsGalois.fixedField_fixingSubgroup K
+#print axioms q_s4_8_galois_2_0_s1
+noncomputable def q_s4_8_galois_2_0_0 (F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E] (K : IntermediateField F E) (H : Subgroup (E ≃ₐ[F] E)) : IntermediateField.fixedField H = K → IntermediateField.fixingSubgroup K = H := fun (h : IntermediateField.fixedField H = K) => Eq.rec (motive := fun w _ => IntermediateField.fixingSubgroup w = H) (IntermediateField.fixingSubgroup_fixedField H) h
+#print axioms q_s4_8_galois_2_0_0
+noncomputable def q_s4_8_galois_2_0_1 (F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E] (K : IntermediateField F E) (H : Subgroup (E ≃ₐ[F] E)) : IntermediateField.fixingSubgroup K = H → IntermediateField.fixedField H = K := fun (h₂ : IntermediateField.fixingSubgroup K = H) => Eq.rec (motive := fun w _ => IntermediateField.fixedField w = K) (IsGalois.fixedField_fixingSubgroup K) h₂
+#print axioms q_s4_8_galois_2_0_1
+
+-- q_s4_8_radicals_1_0
+noncomputable def q_s4_8_radicals_1_0_s3 (F E : Type) [Field F] [Field E] [Algebra F E] (p : Polynomial F) (x : E) (irred : Irreducible p) (root : Polynomial.aeval x p = 0) (bad : Q.SolvableGal p → False) : x ∈ solvableByRad F E → Irreducible p → Polynomial.aeval x p = 0 → Q.SolvableGal p := fun hr hi hx => isSolvable_gal_of_irreducible hr hi hx
+#print axioms q_s4_8_radicals_1_0_s3
+noncomputable def q_s4_8_radicals_1_0_0 (F E : Type) [Field F] [Field E] [Algebra F E] (p : Polynomial F) (x : E) (irred : Irreducible p) (root : Polynomial.aeval x p = 0) (bad : Q.SolvableGal p → False) : x ∈ solvableByRad F E → False := fun (h : x ∈ solvableByRad F E) => bad ((show x ∈ solvableByRad F E → Irreducible p → Polynomial.aeval x p = 0 → Q.SolvableGal p from fun hr hi hx => isSolvable_gal_of_irreducible hr hi hx) h irred root)
+#print axioms q_s4_8_radicals_1_0_0

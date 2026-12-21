@@ -1,0 +1,276 @@
+{
+  "version": 2,
+  "id": "s4-1-inverse",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "集合与映射的代数应用"
+  },
+  "title": "把对象找回来",
+  "encyclopedia": {
+    "title": "左逆与单射",
+    "formula": "g (k (h (f u))) = u",
+    "definition": "给每个对象编码，再解码回原对象。两件物品若得到同一个编码，解码器能把它们分别找回来吗？ 复合的左逆按相反次序执行。证明项也按这个次序把每层恢复结果传给下一层。"
+  },
+  "tasks": [
+    {
+      "context": "(A B : Type) (f : A → B) (g : B → A) (u v : A)",
+      "inputs": [
+        {
+          "type": "∀ x : A, g (f x) = x",
+          "term": "undo",
+          "role": "given",
+          "label": "撤销规则",
+          "id": "s0"
+        },
+        {
+          "type": "f u = f v",
+          "term": "same",
+          "role": "given",
+          "label": "发生碰撞",
+          "id": "s1"
+        },
+        {
+          "term": "u",
+          "type": "A",
+          "role": "constant",
+          "id": "s2"
+        },
+        {
+          "term": "v",
+          "type": "A",
+          "role": "constant",
+          "id": "s3"
+        },
+        {
+          "term": "g",
+          "type": "B → A",
+          "role": "constant",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "u = v"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [
+          "probe"
+        ],
+        "recommended": [
+          "trans",
+          "symm",
+          "app",
+          "congr"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "congr"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p3.0": "s0",
+          "p3.1": "s2",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p4.0": "s4",
+          "p4.1": "s1",
+          "p1.1": "p4",
+          "p0.0": "p1",
+          "p5.0": "s0",
+          "p5.1": "s3",
+          "p0.1": "p5",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "已知 g 能撤销 f。证明 f 把两项送到同一点时，这两项必相等。",
+      "hints": [
+        "先用函数保等，把相同的两个编码同时送给 g。",
+        "分别对 u、v 使用撤销规则，让两个原对象出现在等式链两端。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "左逆与单射",
+      "intro": "给每个对象编码，再解码回原对象。两件物品若得到同一个编码，解码器能把它们分别找回来吗？",
+      "example": "u = v",
+      "outro": "g 对每个编码只能给出一个结果。两端撤销 f 后得到 u = v，所以拥有左逆的映射一定是单射。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "g(f(x)) = x",
+            "description": "左逆与单射"
+          }
+        ],
+        "links": [],
+        "caption": "同一份撤销规则可以使用两次。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(A B : Type) (f : A → B) (g : B → A) (C : Type) (h : B → C) (k : C → B) (u : A)",
+      "inputs": [
+        {
+          "type": "∀ x : A, g (f x) = x",
+          "term": "first",
+          "role": "given",
+          "label": "内层撤销",
+          "id": "s0"
+        },
+        {
+          "type": "∀ y : B, k (h y) = y",
+          "term": "second",
+          "role": "given",
+          "label": "外层撤销",
+          "id": "s1"
+        },
+        {
+          "term": "g",
+          "type": "B → A",
+          "role": "constant",
+          "id": "s2"
+        },
+        {
+          "term": "f u",
+          "type": "B",
+          "role": "constant",
+          "id": "s3"
+        },
+        {
+          "term": "u",
+          "type": "A",
+          "role": "constant",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "g (k (h (f u))) = u"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "congr",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "congr"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p2.0": "s1",
+          "p2.1": "s3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p3.0": "s0",
+          "p3.1": "s4",
+          "p0.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "把复合函数的输出撤回到原输入。",
+      "hints": [
+        "先撤销最外面的一层。",
+        "把 k(h(f(u))) = f(u) 两边送入 g，再与第一份撤销证明相接。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "左逆与单射",
+      "intro": "两层编码依次是 f 和 h，对应的撤销函数是 g 和 k。次序一旦排错，就连中间结果的类型也会不对。",
+      "example": "g (k (h (f u))) = u",
+      "outro": "复合的左逆按相反次序执行。证明项也按这个次序把每层恢复结果传给下一层。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "A → B → C",
+            "description": "左逆与单射"
+          }
+        ],
+        "links": [],
+        "caption": "先撤销哪一道编码？"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s2-6-sqrt"
+  ],
+  "teaches": []
+}

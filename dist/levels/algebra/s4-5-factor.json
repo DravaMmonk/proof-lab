@@ -1,0 +1,144 @@
+{
+  "version": 2,
+  "id": "s4-5-factor",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 5,
+    "title": "多项式"
+  },
+  "title": "把根变成因子",
+  "encyclopedia": {
+    "title": "因式定理与不可约多项式",
+    "formula": "∃ d : Polynomial F, Irreducible d ∧ d ∣ p",
+    "definition": "在域上，一次多项式 X − a 不可约。因式定理把 p(a) = 0 翻译成 X − a 整除 p。试着把两条证据放进同一个存在证明。 域上的根给出一次不可约因子。反过来，不可约因子可以高于一次。例如实系数的 X² + 1 就没有实根。"
+  },
+  "tasks": [
+    {
+      "context": "(F : Type) [Field F] (p : Polynomial F) (a : F)",
+      "inputs": [
+        {
+          "term": "Polynomial.X - Polynomial.C a",
+          "type": "Polynomial F",
+          "role": "constant",
+          "id": "s0"
+        },
+        {
+          "term": "p",
+          "type": "Polynomial F",
+          "role": "constant",
+          "id": "s1"
+        },
+        {
+          "type": "Polynomial.eval a p = 0",
+          "term": "h",
+          "role": "given",
+          "label": "已知根",
+          "id": "s2"
+        },
+        {
+          "type": "Irreducible (Polynomial.X - Polynomial.C a)",
+          "term": "Polynomial.irreducible_X_sub_C a",
+          "role": "constant",
+          "label": "一次式不可约",
+          "id": "s3"
+        },
+        {
+          "type": "Polynomial.eval a p = 0 → Polynomial.X - Polynomial.C a ∣ p",
+          "term": "Polynomial.dvd_iff_isRoot.mpr",
+          "role": "constant",
+          "label": "因式定理",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ d : Polynomial F, Irreducible d ∧ d ∣ p"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "pair",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s3",
+          "p2.0": "s4",
+          "p2.1": "s2",
+          "p1.1": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "找出 p 的一个不可约因子，并交出不可约和整除的证明。",
+      "hints": [
+        "见证现在是一整个多项式。",
+        "p 自己整除自己，但未必不可约。选一次式才能凑齐两份证据。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Polynomial.eval": "$2($1)",
+          "Polynomial.IsRoot": "根($1, $2)",
+          "Polynomial.X": "X",
+          "Polynomial.C": "常数($1)",
+          "Polynomial.derivative": "D($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "因式定理与不可约多项式",
+      "intro": "在域上，一次多项式 X − a 不可约。因式定理把 p(a) = 0 翻译成 X − a 整除 p。试着把两条证据放进同一个存在证明。",
+      "example": "∃ d : Polynomial F, Irreducible d ∧ d ∣ p",
+      "outro": "域上的根给出一次不可约因子。反过来，不可约因子可以高于一次。例如实系数的 X² + 1 就没有实根。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "witness",
+            "label": "p(a) = 0    ⇒    (X − a) ∣ p",
+            "description": "因式定理与不可约多项式"
+          }
+        ],
+        "links": [],
+        "caption": "在这里，d 的类型是多项式。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-5-eval"
+  ],
+  "teaches": []
+}

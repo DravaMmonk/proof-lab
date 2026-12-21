@@ -1,0 +1,147 @@
+{
+  "version": 2,
+  "id": "s4-1-pigeon",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "集合与映射的代数应用"
+  },
+  "title": "抽屉不够",
+  "encyclopedia": {
+    "title": "有限集基数与抽屉原理",
+    "formula": "Function.LeftInverse g f → False",
+    "definition": "有限集合的基数记成 |A|。每只抽屉只有一个编号，每个编号也只能解码为一个对象。现在 |B| < |A|，上关的撤销规则还能成立吗？ 有限性在比较基数时才用上。单射需要足够多的不同输出，抽屉不足就不能把所有对象正确解码。"
+  },
+  "tasks": [
+    {
+      "context": "(A B : Type) (f : A → B) (g : B → A) [Fintype A] [Fintype B]",
+      "inputs": [
+        {
+          "type": "Fintype.card B < Fintype.card A",
+          "term": "less",
+          "role": "given",
+          "label": "抽屉较少",
+          "id": "s0"
+        },
+        {
+          "type": "Function.LeftInverse g f → Function.Injective f",
+          "term": "Function.LeftInverse.injective",
+          "role": "constant",
+          "label": "左逆推出单射",
+          "id": "s1"
+        },
+        {
+          "type": "Function.Injective f → Fintype.card A ≤ Fintype.card B",
+          "term": "Fintype.card_le_of_injective f",
+          "role": "constant",
+          "label": "单射比较基数",
+          "id": "s2"
+        },
+        {
+          "type": "Fintype.card B < Fintype.card A → Fintype.card A ≤ Fintype.card B → False",
+          "term": "fun h => not_le_of_gt h",
+          "role": "constant",
+          "label": "严格序排除反向界",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Function.LeftInverse g f → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p3.0": "s2",
+          "p4.0": "s1",
+          "p4.1": "l0",
+          "p3.1": "p4",
+          "p1.1": "p3",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "若 A 比 B 大，证明 f 不可能有左逆 g。",
+      "hints": [
+        "假设可以撤销编码，f 就不能碰撞。",
+        "单射会导出与给定数量相反的界。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Function.LeftInverse": "左逆($1, $2)",
+          "Function.Injective": "单射($1)",
+          "Fintype.card": "|$1|"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "有限集基数与抽屉原理",
+      "intro": "有限集合的基数记成 |A|。每只抽屉只有一个编号，每个编号也只能解码为一个对象。现在 |B| < |A|，上关的撤销规则还能成立吗？",
+      "example": "Function.LeftInverse g f → False",
+      "outro": "有限性在比较基数时才用上。单射需要足够多的不同输出，抽屉不足就不能把所有对象正确解码。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "|B| < |A|",
+            "description": "有限集基数与抽屉原理"
+          }
+        ],
+        "links": [],
+        "caption": "左逆、单射和基数之间有什么联系？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-1-inverse"
+  ],
+  "teaches": []
+}

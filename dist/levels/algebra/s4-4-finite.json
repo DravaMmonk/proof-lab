@@ -1,0 +1,146 @@
+{
+  "version": 2,
+  "id": "s4-4-finite",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "域"
+  },
+  "title": "有限域的乘法群",
+  "encyclopedia": {
+    "title": "有限域与可逆元素",
+    "formula": "x ^ Fintype.card F = x",
+    "definition": "一个有 q 个元素的域里只有 q − 1 个非零元。非零元组成的乘法群给出 x 的 q − 1 次方为 1。为什么不能直接对任意 x 套用？ 零分支和非零分支的证据来源不同，合起来才覆盖整个域。这里 q 是域的基数，不要求 q 本身是素数。"
+  },
+  "tasks": [
+    {
+      "context": "(F : Type) [Field F] [Fintype F] (x : F)",
+      "inputs": [
+        {
+          "type": "x = 0 ∨ x ≠ 0",
+          "term": "eq_or_ne x 0",
+          "role": "constant",
+          "label": "分零与非零",
+          "id": "s0"
+        },
+        {
+          "type": "x = 0 → x ^ Fintype.card F = x",
+          "term": "by rintro rfl; exact zero_pow (Fintype.card_pos.ne' : Fintype.card F ≠ 0)",
+          "role": "constant",
+          "label": "零的正次幂",
+          "id": "s1"
+        },
+        {
+          "type": "x ≠ 0 → x ^ (Fintype.card F - 1) = 1",
+          "term": "FiniteField.pow_card_sub_one_eq_one x",
+          "role": "constant",
+          "label": "非零元的幂",
+          "id": "s2"
+        },
+        {
+          "type": "x ^ (Fintype.card F - 1) = 1 → x ^ Fintype.card F = x",
+          "term": "Q.raiseOne x",
+          "role": "constant",
+          "label": "再乘一次",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "x ^ Fintype.card F = x"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "either",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "either"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p3.0": "s3",
+          "p4.0": "s2",
+          "p4.1": "l2",
+          "p3.1": "p4",
+          "p2.0": "p3",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "p0.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "非零元素的幂满足已知规律。证明有限域每个元素都满足 x 的 q 次方等于 x。",
+      "hints": [
+        "零不能放进乘法群，但有独立的正次幂规则。",
+        "为非零分支造一个函数。两支结论相同时，分类讨论才接得上。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Fintype.card": "|$1|"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "有限域与可逆元素",
+      "intro": "一个有 q 个元素的域里只有 q − 1 个非零元。非零元组成的乘法群给出 x 的 q − 1 次方为 1。为什么不能直接对任意 x 套用？",
+      "example": "x ^ Fintype.card F = x",
+      "outro": "零分支和非零分支的证据来源不同，合起来才覆盖整个域。这里 q 是域的基数，不要求 q 本身是素数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "x^(q−1) = 1    x^q = x",
+            "description": "有限域与可逆元素"
+          }
+        ],
+        "links": [],
+        "caption": "先看 x = 0。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-4-division"
+  ],
+  "teaches": []
+}

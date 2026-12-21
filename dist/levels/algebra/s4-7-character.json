@@ -1,0 +1,136 @@
+{
+  "version": 2,
+  "id": "s4-7-character",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "特征标"
+  },
+  "title": "乘法表里的一排零",
+  "encyclopedia": {
+    "title": "乘法特征标与 Dirichlet 特征标",
+    "formula": "c (a * b) = 0",
+    "definition": "先在可逆剩余类组成的群上取一个保乘法的复值函数，再在所有不可逆类上补零，就得到 Dirichlet 特征标。本题只需要复数的乘法和零元。 乘积中只要有一个不可逆因子，特征标值就是零。用特征标对整数加权时，非互素的项会自动消失。"
+  },
+  "tasks": [
+    {
+      "context": "(n : Nat) [NeZero n] (a b : ZMod n) (c : DirichletCharacter Complex n)",
+      "inputs": [
+        {
+          "type": "IsUnit a → False",
+          "term": "h",
+          "role": "given",
+          "label": "不可逆",
+          "id": "s0"
+        },
+        {
+          "type": "(IsUnit a → False) → c a = 0",
+          "term": "MulChar.map_nonunit c",
+          "role": "constant",
+          "label": "补零规则",
+          "id": "s1"
+        },
+        {
+          "type": "c (a * b) = c a * c b",
+          "term": "map_mul c a b",
+          "role": "constant",
+          "label": "保持乘法",
+          "id": "s2"
+        },
+        {
+          "type": "0 * c b = 0",
+          "term": "zero_mul _",
+          "role": "constant",
+          "label": "乘零",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "c (a * b) = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s1",
+          "p2.1": "s0",
+          "p1.0": "p2",
+          "p1.1": "s2",
+          "p0.0": "p1",
+          "p0.1": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "已知 a 不可逆，证明每个 Dirichlet 特征标 χ 在 a × b 处都取零。",
+      "hints": [
+        "先把 χ(ab) 拆成乘积。",
+        "把不可逆的证据转为 χ(a) = 0，再做代换。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "c": "χ",
+          "IsUnit": "可逆($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "乘法特征标与 Dirichlet 特征标",
+      "intro": "先在可逆剩余类组成的群上取一个保乘法的复值函数，再在所有不可逆类上补零，就得到 Dirichlet 特征标。本题只需要复数的乘法和零元。",
+      "example": "c (a * b) = 0",
+      "outro": "乘积中只要有一个不可逆因子，特征标值就是零。用特征标对整数加权时，非互素的项会自动消失。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "χ(ab) = χ(a)χ(b)",
+            "description": "乘法特征标与 Dirichlet 特征标"
+          }
+        ],
+        "links": [],
+        "caption": "从可逆群延伸到所有剩余类。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-6-eigen"
+  ],
+  "teaches": []
+}

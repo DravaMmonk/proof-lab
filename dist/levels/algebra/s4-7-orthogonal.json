@@ -1,0 +1,161 @@
+{
+  "version": 2,
+  "id": "s4-7-orthogonal",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "特征标"
+  },
+  "title": "让其他余数抵消",
+  "encyclopedia": {
+    "title": "特征标正交关系",
+    "formula": "Q.charFilter a b = 0",
+    "definition": "把所有特征标在同一点的值加起来，只有单位元能留下非零总和。记这个总和为 S，把题中的加权和记为 W。怎样让它只保留指定的剩余类？ 不同类的贡献相消。同类时每个特征标贡献 1，总和是 φ(n)。除以 φ(n) 就得到检测一个指定剩余类的函数。"
+  },
+  "tasks": [
+    {
+      "context": "(n : Nat) [NeZero n] (a b : ZMod n)",
+      "inputs": [
+        {
+          "type": "IsUnit a",
+          "term": "ha",
+          "role": "given",
+          "label": "指定可逆类",
+          "id": "s0"
+        },
+        {
+          "type": "a ≠ b",
+          "term": "h",
+          "role": "given",
+          "label": "不同类",
+          "id": "s1"
+        },
+        {
+          "type": "Q.charFilter a b = Q.charSum (a⁻¹ * b)",
+          "term": "Q.collect a b",
+          "role": "constant",
+          "label": "合并乘积",
+          "id": "s2"
+        },
+        {
+          "type": "IsUnit a → a ≠ b → a⁻¹ * b ≠ 1",
+          "term": "fun h n e => n ((ZMod.inv_mul_eq_one_of_isUnit h b).mp e)",
+          "role": "constant",
+          "label": "相对位置",
+          "id": "s3"
+        },
+        {
+          "type": "∀ x : ZMod n, x ≠ 1 → Q.charSum x = 0",
+          "term": "Q.orthogonal",
+          "role": "constant",
+          "label": "非单位元处相消",
+          "id": "s4"
+        },
+        {
+          "term": "a⁻¹ * b",
+          "type": "ZMod n",
+          "role": "constant",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Q.charFilter a b = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p2.0": "s4",
+          "p2.1": "s5",
+          "p1.0": "p2",
+          "p4.0": "s3",
+          "p4.1": "s0",
+          "p3.0": "p4",
+          "p3.1": "s1",
+          "p1.1": "p3",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "若可逆类 a 与 b 不同，证明对所有 χ 求和后，χ(a⁻¹)χ(b) 的总和为零。",
+      "hints": [
+        "利用乘法性，可以只看相对位置 a⁻¹b。",
+        "证明这个位置不是 1，再把相消引理用到该位置。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.charFilter": "W($1, $2)",
+          "Q.charSum": "S($1)",
+          "IsUnit": "可逆($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "特征标正交关系",
+      "intro": "把所有特征标在同一点的值加起来，只有单位元能留下非零总和。记这个总和为 S，把题中的加权和记为 W。怎样让它只保留指定的剩余类？",
+      "example": "Q.charFilter a b = 0",
+      "outro": "不同类的贡献相消。同类时每个特征标贡献 1，总和是 φ(n)。除以 φ(n) 就得到检测一个指定剩余类的函数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "W(a,b) = ∑χ χ(a⁻¹)χ(b)",
+            "description": "特征标正交关系"
+          }
+        ],
+        "links": [],
+        "caption": "所有特征标一起工作，可以筛出指定的余数。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-7-dual"
+  ],
+  "teaches": []
+}

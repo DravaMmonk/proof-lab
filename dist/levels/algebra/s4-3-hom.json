@@ -1,0 +1,125 @@
+{
+  "version": 2,
+  "id": "s4-3-hom",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "环"
+  },
+  "title": "零元的原像",
+  "encyclopedia": {
+    "title": "环同态的核",
+    "formula": "f x = 0 ∨ f y = 0",
+    "definition": "让映射 f 从一般交换环走向整环。原来的环里可能有零因子，此时还能在哪一端使用零积规则？ 没有用到原环无零因子。整环这一条件只放在目标环上，就能推出核具有素理想的乘积性质。"
+  },
+  "tasks": [
+    {
+      "context": "(R S : Type) [CommRing R] [CommRing S] [IsDomain S] (f : R →+* S) (x y : R)",
+      "inputs": [
+        {
+          "type": "f (x * y) = 0",
+          "term": "h",
+          "role": "given",
+          "label": "乘积在核中",
+          "id": "s0"
+        },
+        {
+          "type": "f (x * y) = f x * f y",
+          "term": "map_mul f x y",
+          "role": "constant",
+          "label": "同态保乘法",
+          "id": "s1"
+        },
+        {
+          "type": "f x * f y = 0 → f x = 0 ∨ f y = 0",
+          "term": "mul_eq_zero.mp",
+          "role": "constant",
+          "label": "目标环无零因子",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "f x = 0 ∨ f y = 0"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p2.0": "s1",
+          "p1.0": "p2",
+          "p1.1": "s0",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "证明一个保乘法映射把乘积送到零时，至少一个因子在核中。",
+      "hints": [
+        "要先拿到像的乘积等于零。",
+        "从 f(x) × f(y) 出发，沿等式链走到 0。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "环同态的核",
+      "intro": "让映射 f 从一般交换环走向整环。原来的环里可能有零因子，此时还能在哪一端使用零积规则？",
+      "example": "f x = 0 ∨ f y = 0",
+      "outro": "没有用到原环无零因子。整环这一条件只放在目标环上，就能推出核具有素理想的乘积性质。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "f(xy) = f(x)f(y)",
+            "description": "环同态的核"
+          }
+        ],
+        "links": [],
+        "caption": "哪一个环需要满足整环条件？"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-3-ideal"
+  ],
+  "teaches": []
+}

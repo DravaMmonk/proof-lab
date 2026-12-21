@@ -1,0 +1,132 @@
+{
+  "version": 2,
+  "id": "s4-1-quot",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "集合与映射的代数应用"
+  },
+  "title": "换两次代表",
+  "encyclopedia": {
+    "title": "商集上的二元运算",
+    "formula": "a * b % m = c * d % m",
+    "definition": "把整数按余数分组。若想用代表的乘积定义类的乘积，必须允许两边独立更换代表。每条已知规则只能换一边。 两次单侧相容性合成双侧相容性。这个条件保证商集上的乘法有确定结果，为商群和商环做准备。"
+  },
+  "tasks": [
+    {
+      "context": "(a b c d m : Nat)",
+      "inputs": [
+        {
+          "type": "a % m = c % m",
+          "term": "h",
+          "role": "given",
+          "label": "第一对同余",
+          "id": "s0"
+        },
+        {
+          "type": "b % m = d % m",
+          "term": "k",
+          "role": "given",
+          "label": "第二对同余",
+          "id": "s1"
+        },
+        {
+          "type": "a % m = c % m → a * b % m = c * b % m",
+          "term": "fun h => Nat.ModEq.mul_right b h",
+          "role": "constant",
+          "label": "固定右侧",
+          "id": "s2"
+        },
+        {
+          "type": "b % m = d % m → c * b % m = c * d % m",
+          "term": "fun h => Nat.ModEq.mul_left c h",
+          "role": "constant",
+          "label": "固定左侧",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a * b % m = c * d % m"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s2",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p2.0": "s3",
+          "p2.1": "s1",
+          "p0.1": "p2",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "已知 a、b 分别换成同类代表 c、d，证明乘积也在同一类。",
+      "hints": [
+        "先保留 b，再保留 c。",
+        "在两条等式之间找只换过一个代表的积。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "商集上的二元运算",
+      "intro": "把整数按余数分组。若想用代表的乘积定义类的乘积，必须允许两边独立更换代表。每条已知规则只能换一边。",
+      "example": "a * b % m = c * d % m",
+      "outro": "两次单侧相容性合成双侧相容性。这个条件保证商集上的乘法有确定结果，为商群和商环做准备。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "ab    cb    cd",
+            "description": "商集上的二元运算"
+          }
+        ],
+        "links": [],
+        "caption": "同一类里选哪个代表都不应影响运算。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-1-pigeon"
+  ],
+  "teaches": []
+}

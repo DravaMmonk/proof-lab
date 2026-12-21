@@ -1,0 +1,190 @@
+{
+  "version": 2,
+  "id": "s4-4-ordered",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "域"
+  },
+  "title": "正数能绕回零吗",
+  "encyclopedia": {
+    "title": "有序域与域同态",
+    "formula": "False",
+    "definition": "有限域中总有若干个 1 相加得到 0，在有序域里每多加一个 1 都会严格变大。用同一串加法的两个终点来排除这样的映射。 有限域不能这样嵌入有序域。域同态要保留 0、1 和加法，两个域的特征必须相容。"
+  },
+  "tasks": [
+    {
+      "context": "(F K : Type) [Field F] [Fintype F] [Field K] [LinearOrder K] [IsStrictOrderedRing K] (f : F →+* K)",
+      "inputs": [
+        {
+          "type": "∃ n : Nat, 0 < n ∧ Q.numeral F n = 0",
+          "term": "Q.positiveChar F",
+          "role": "constant",
+          "label": "有限域的正特征",
+          "id": "s0"
+        },
+        {
+          "type": "∀ n : Nat, f (Q.numeral F n) = Q.numeral K n",
+          "term": "fun n => map_natCast f n",
+          "role": "constant",
+          "label": "保持自然数",
+          "id": "s1"
+        },
+        {
+          "type": "f 0 = 0",
+          "term": "map_zero f",
+          "role": "constant",
+          "label": "保持零元",
+          "id": "s2"
+        },
+        {
+          "type": "∀ n : Nat, 0 < n → Q.numeral K n = 0 → False",
+          "term": "fun n hn => ne_of_gt (Nat.cast_pos.mpr hn)",
+          "role": "constant",
+          "label": "有序域的正数",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "unpack",
+          "bind",
+          "app",
+          "left",
+          "trans",
+          "symm",
+          "subst",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "unpack"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "left"
+          },
+          {
+            "id": "p7",
+            "kind": "trans"
+          },
+          {
+            "id": "p8",
+            "kind": "symm"
+          },
+          {
+            "id": "p9",
+            "kind": "subst"
+          },
+          {
+            "id": "p10",
+            "kind": "right"
+          },
+          {
+            "id": "p11",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p5.0": "s3",
+          "p5.1": "l1",
+          "p4.0": "p5",
+          "p6.0": "l2",
+          "p4.1": "p6",
+          "p3.0": "p4",
+          "p10.0": "l2",
+          "p9.0": "p10",
+          "p11.0": "s1",
+          "p11.1": "l1",
+          "p9.1": "p11",
+          "p8.0": "p9",
+          "p7.0": "p8",
+          "p7.1": "s2",
+          "p3.1": "p7",
+          "p2.0": "p3",
+          "p1.0": "p2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 12,
+        "pos": {}
+      },
+      "objective": "如果保单位元的环同态 f 从有限域送到有序域，用加法推导矛盾。",
+      "hints": [
+        "在存在证明里取得 n 和两份性质。",
+        "用有限域里的等式改写 f 的输入，把映射保零与自然数保序放到同一边。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.numeral": "[$2]$1"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "有序域与域同态",
+      "intro": "有限域中总有若干个 1 相加得到 0，在有序域里每多加一个 1 都会严格变大。用同一串加法的两个终点来排除这样的映射。",
+      "example": "False",
+      "outro": "有限域不能这样嵌入有序域。域同态要保留 0、1 和加法，两个域的特征必须相容。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "unpack",
+            "label": "1 + 1 + ··· + 1",
+            "description": "有序域与域同态"
+          }
+        ],
+        "links": [],
+        "caption": "用 [n]F 表示在 F 中累加 n 个 1。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-4-finite"
+  ],
+  "teaches": [],
+  "optional": true
+}

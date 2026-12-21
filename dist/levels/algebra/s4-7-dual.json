@@ -1,0 +1,184 @@
+{
+  "version": 2,
+  "id": "s4-7-dual",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 7,
+    "title": "特征标"
+  },
+  "title": "数一数所有特征标",
+  "encyclopedia": {
+    "title": "有限阿贝尔群的对偶",
+    "formula": "Nat.card (DirichletCharacter Complex n) = Nat.card (Q.Units n) · Nat.card (DirichletCharacter Complex 5) = 4",
+    "definition": "把复值特征标按点相乘，得到另一个群，称为对偶群。有限阿贝尔群与它的对偶群等大。这里把结论用于模 n 的可逆类群。 对偶群把可逆类当作输入，每个特征标本身是群的一个元素。模 5 的四个单位对应四个特征标，但计数等式没有指定哪一个对应哪一个。"
+  },
+  "tasks": [
+    {
+      "context": "(n : Nat) [NeZero n]",
+      "inputs": [
+        {
+          "type": "∀ k : Nat, 0 < k → Nat.card (DirichletCharacter Complex k) = Nat.totient k",
+          "term": "Q.countChars",
+          "role": "constant",
+          "label": "特征标计数",
+          "id": "s0"
+        },
+        {
+          "type": "Nat.card (Q.Units n) = Nat.totient n",
+          "term": "Q.unitsCard n",
+          "role": "constant",
+          "label": "可逆类计数",
+          "id": "s1"
+        },
+        {
+          "type": "0 < n",
+          "term": "hn",
+          "role": "given",
+          "label": "正模数",
+          "id": "s2"
+        },
+        {
+          "term": "n",
+          "type": "Nat",
+          "role": "constant",
+          "id": "s3"
+        },
+        {
+          "term": "5",
+          "type": "Nat",
+          "role": "constant",
+          "id": "s4"
+        },
+        {
+          "type": "0 < 5",
+          "term": "by decide",
+          "role": "constant",
+          "label": "五为正",
+          "id": "s5"
+        },
+        {
+          "type": "Nat.totient 5 = 4",
+          "term": "by decide",
+          "role": "constant",
+          "label": "模五的计数",
+          "id": "s6"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat.card (DirichletCharacter Complex n) = Nat.card (Q.Units n)"
+        },
+        {
+          "id": "t1",
+          "type": "Nat.card (DirichletCharacter Complex 5) = 4"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "trans"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p2.0": "s0",
+          "p2.1": "s3",
+          "p1.0": "p2",
+          "p1.1": "s2",
+          "p0.0": "p1",
+          "p3.0": "s1",
+          "p0.1": "p3",
+          "t0.0": "p0",
+          "p6.0": "s0",
+          "p6.1": "s4",
+          "p5.0": "p6",
+          "p5.1": "s5",
+          "p4.0": "p5",
+          "p4.1": "s6",
+          "t1.0": "p4"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "给出模 n 的特征标个数等于可逆类个数的证明，再求模 5 时的个数。",
+      "hints": [
+        "两种计数使用相同的 φ(n)。",
+        "把特征标计数规则分别用于 n 与 5，所需的是各自的正性。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "DirichletCharacter": "特征标($2)",
+          "Q.Units": "单位群($1)",
+          "Nat.card": "基数($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "有限阿贝尔群的对偶",
+      "intro": "把复值特征标按点相乘，得到另一个群，称为对偶群。有限阿贝尔群与它的对偶群等大。这里把结论用于模 n 的可逆类群。",
+      "example": "Nat.card (DirichletCharacter Complex n) = Nat.card (Q.Units n) · Nat.card (DirichletCharacter Complex 5) = 4",
+      "outro": "对偶群把可逆类当作输入，每个特征标本身是群的一个元素。模 5 的四个单位对应四个特征标，但计数等式没有指定哪一个对应哪一个。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "trans",
+            "label": "|G| = |Ĝ|",
+            "description": "有限阿贝尔群的对偶"
+          }
+        ],
+        "links": [],
+        "caption": "对象和作用于对象的函数也可以一样多。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-7-character"
+  ],
+  "teaches": []
+}

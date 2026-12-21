@@ -1,0 +1,152 @@
+{
+  "version": 2,
+  "id": "s4-4-division",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 4,
+    "title": "域"
+  },
+  "title": "除法的前提",
+  "encyclopedia": {
+    "title": "域与非零元的逆",
+    "formula": "∃ x : F, a * x = b",
+    "definition": "整环里的非零元素能消去。再问一个方向相反的问题，乘法留下的空位都填得上吗？在整数里 2 × x = 1 无解，域会多给一项工具。 非零前提是在把 a × a⁻¹ 换成 1 时消耗的。域里的非零元对乘法构成群，所以每个 b 都有原像。"
+  },
+  "tasks": [
+    {
+      "context": "(F : Type) [Field F] (a b : F)",
+      "inputs": [
+        {
+          "type": "a ≠ 0",
+          "term": "ha",
+          "role": "given",
+          "label": "除数非零",
+          "id": "s0"
+        },
+        {
+          "term": "a⁻¹ * b",
+          "type": "F",
+          "role": "constant",
+          "id": "s1"
+        },
+        {
+          "term": "a * b",
+          "type": "F",
+          "role": "constant",
+          "id": "s2"
+        },
+        {
+          "type": "a * (a⁻¹ * b) = a * a⁻¹ * b",
+          "term": "(mul_assoc a a⁻¹ b).symm",
+          "role": "constant",
+          "label": "调整结合次序",
+          "id": "s3"
+        },
+        {
+          "type": "a ≠ 0 → a * a⁻¹ = 1",
+          "term": "mul_inv_cancel₀",
+          "role": "constant",
+          "label": "逆元消去",
+          "id": "s4"
+        },
+        {
+          "type": "1 * b = b",
+          "term": "one_mul b",
+          "role": "constant",
+          "label": "单位元",
+          "id": "s5"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : F, a * x = b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "trans",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p3.0": "s4",
+          "p3.1": "s0",
+          "p2.0": "p3",
+          "p2.1": "s3",
+          "p1.0": "p2",
+          "p1.1": "s5",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明在域中只要 a 非零，方程 a × x = b 就有解。",
+      "hints": [
+        "想要剩下 b，就需要在它前面凑出 1。",
+        "乘法结合律让 a 和 a⁻¹ 相邻。使用非零条件后再用单位元。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {}
+      },
+      "taskKind": "proof",
+      "introHeading": "域与非零元的逆",
+      "intro": "整环里的非零元素能消去。再问一个方向相反的问题，乘法留下的空位都填得上吗？在整数里 2 × x = 1 无解，域会多给一项工具。",
+      "example": "∃ x : F, a * x = b",
+      "outro": "非零前提是在把 a × a⁻¹ 换成 1 时消耗的。域里的非零元对乘法构成群，所以每个 b 都有原像。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "witness",
+            "label": "2 * x = 1",
+            "description": "域与非零元的逆"
+          }
+        ],
+        "links": [],
+        "caption": "从消去的唯一性走向解的存在性。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-3-hom"
+  ],
+  "teaches": []
+}

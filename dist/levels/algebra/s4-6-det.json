@@ -1,0 +1,166 @@
+{
+  "version": 2,
+  "id": "s4-6-det",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "线性代数"
+  },
+  "title": "不能撤销的矩阵",
+  "encyclopedia": {
+    "title": "矩阵与行列式",
+    "formula": "B * A = (1 : Matrix n n K) → False",
+    "definition": "矩阵把线性映射写成坐标。若 BA = I，行列式就要把这样一条矩阵等式送到一个数的等式。 若能撤销 A，就会推出 1 = 0。矩阵上的逆问题被转成了域里不可能成立的等式。"
+  },
+  "tasks": [
+    {
+      "context": "(n K : Type) [Fintype n] [DecidableEq n] [Field K] (A B : Matrix n n K)",
+      "inputs": [
+        {
+          "type": "Matrix.det A = 0",
+          "term": "h",
+          "role": "given",
+          "label": "行列式为零",
+          "id": "s0"
+        },
+        {
+          "type": "Matrix.det (B * A) = Matrix.det B * Matrix.det A",
+          "term": "Matrix.det_mul B A",
+          "role": "constant",
+          "label": "积的行列式",
+          "id": "s1"
+        },
+        {
+          "type": "Matrix.det (1 : Matrix n n K) = (1 : K)",
+          "term": "Matrix.det_one",
+          "role": "constant",
+          "label": "单位阵",
+          "id": "s2"
+        },
+        {
+          "type": "Matrix.det B * 0 = 0",
+          "term": "mul_zero _",
+          "role": "constant",
+          "label": "乘零",
+          "id": "s3"
+        },
+        {
+          "type": "(1 : K) = 0 → False",
+          "term": "one_ne_zero",
+          "role": "constant",
+          "label": "域不平凡",
+          "id": "s4"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "B * A = (1 : Matrix n n K) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "trans",
+          "symm",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "trans"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
+          },
+          {
+            "id": "p6",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p1.0": "s4",
+          "p3.0": "s2",
+          "p2.0": "p3",
+          "p5.0": "s0",
+          "p6.0": "l0",
+          "p6.1": "s1",
+          "p5.1": "p6",
+          "p4.0": "p5",
+          "p4.1": "s3",
+          "p2.1": "p4",
+          "p1.1": "p2",
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "若方阵 A 的行列式为零，证明任何方阵 B 都不可能把它从左边撤销。",
+      "hints": [
+        "等式左边会变成单位阵的行列式，右边有一个零因子。",
+        "先在乘法公式里做两次代换，再把两端分别化成 1 和 0。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Matrix.det": "det($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "矩阵与行列式",
+      "intro": "矩阵把线性映射写成坐标。若 BA = I，行列式就要把这样一条矩阵等式送到一个数的等式。",
+      "example": "B * A = (1 : Matrix n n K) → False",
+      "outro": "若能撤销 A，就会推出 1 = 0。矩阵上的逆问题被转成了域里不可能成立的等式。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "det(BA) = det(B) det(A)",
+            "description": "矩阵与行列式"
+          }
+        ],
+        "links": [],
+        "caption": "从不可逆的体积压缩中找矛盾。"
+      },
+      "taskId": "1"
+    }
+  ],
+  "requires": [
+    "s4-6-rank"
+  ],
+  "teaches": []
+}

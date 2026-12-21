@@ -1,0 +1,240 @@
+{
+  "version": 2,
+  "id": "s4-2-kernel",
+  "series": {
+    "id": 4,
+    "title": "抽象代数"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "群"
+  },
+  "title": "同态忘掉了什么",
+  "encyclopedia": {
+    "title": "核、正规子群与同态基本定理",
+    "formula": "Nat.card G = Nat.card f.ker * Nat.card f.range",
+    "definition": "群同态 f 保持乘法和逆元。落入核的元素恰好被送到单位元。怎样用一次代换把“同像”改写成“差在核里”？ 每个像点恰好对应一个核的陪集。这里用同态基本定理推导了计数公式，前一段说明了为什么要按核分组。"
+  },
+  "tasks": [
+    {
+      "context": "(G H : Type) [Group G] [Group H] (f : G →* H) (x y : G)",
+      "inputs": [
+        {
+          "type": "f x = f y",
+          "term": "h",
+          "role": "given",
+          "label": "同像",
+          "id": "s0"
+        },
+        {
+          "type": "f (x⁻¹ * y) = (f x)⁻¹ * f y",
+          "term": "by rw [map_mul, map_inv]",
+          "role": "constant",
+          "label": "保持乘法与逆元",
+          "id": "s1"
+        },
+        {
+          "type": "(f x)⁻¹ * f x = 1",
+          "term": "inv_mul_cancel _",
+          "role": "constant",
+          "label": "消去同一元素",
+          "id": "s2"
+        },
+        {
+          "type": "f (x⁻¹ * y) = 1 → x⁻¹ * y ∈ f.ker",
+          "term": "MonoidHom.mem_ker.mpr",
+          "role": "constant",
+          "label": "核的定义",
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "x⁻¹ * y ∈ f.ker"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "trans",
+          "subst",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s3",
+          "p3.0": "s0",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p1.0": "p2",
+          "p1.1": "s2",
+          "p0.1": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "已知 x 与 y 的像相同，证明 x 的逆元乘 y 落入同态的核。",
+      "hints": [
+        "保留含有逆元的一侧。",
+        "用同像等式把 f(y) 换成 f(x)，然后消去。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "f.ker": "ker(f)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "核、正规子群与同态基本定理",
+      "intro": "群同态 f 保持乘法和逆元。落入核的元素恰好被送到单位元。怎样用一次代换把“同像”改写成“差在核里”？",
+      "example": "x⁻¹ * y ∈ f.ker",
+      "outro": "核是正规子群。映射无法区分同一陪集的元素，把这些元素认作一个类，才有机会得到单射。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "f(x) = f(y)",
+            "description": "核、正规子群与同态基本定理"
+          }
+        ],
+        "links": [],
+        "caption": "想把两个输入的区别送到单位元。"
+      },
+      "taskId": "1"
+    },
+    {
+      "context": "(G H : Type) [Group G] [Group H] [Finite G] (f : G →* H)",
+      "inputs": [
+        {
+          "type": "Q.KernelIso f",
+          "term": "Q.kernelIso f",
+          "role": "constant",
+          "label": "同态基本定理",
+          "id": "s0"
+        },
+        {
+          "type": "Q.KernelIso f → Subgroup.index f.ker = Nat.card f.range",
+          "term": "Q.indexImage f",
+          "role": "constant",
+          "label": "同构保基数",
+          "id": "s1"
+        },
+        {
+          "type": "Nat.card G = Nat.card f.ker * Subgroup.index f.ker",
+          "term": "by rw [Nat.mul_comm, Subgroup.index_mul_card]",
+          "role": "constant",
+          "label": "核的陪集分块",
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat.card G = Nat.card f.ker * Nat.card f.range"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s1",
+          "p1.1": "s0",
+          "p0.0": "p1",
+          "p0.1": "s2",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "利用商群和像的同构，把有限群的阶分成核的大小与像的大小。",
+      "hints": [
+        "把同构转成两边大小相等。",
+        "在核的陪集分块公式中替换指数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Nat.card": "|$1|",
+          "Subgroup.index": "指数($1)",
+          "Q.KernelIso": "商群同构于像($1)"
+        }
+      },
+      "taskKind": "proof",
+      "introHeading": "核、正规子群与同态基本定理",
+      "intro": "群同态基本定理给出 G/ker(f) 与 im(f) 的同构。用这份同构换掉陪集个数，还能从像的大小反推出什么？",
+      "example": "Nat.card G = Nat.card f.ker * Nat.card f.range",
+      "outro": "每个像点恰好对应一个核的陪集。这里用同态基本定理推导了计数公式，前一段说明了为什么要按核分组。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "|G| = |ker(f)| × [G:ker(f)]",
+            "description": "核、正规子群与同态基本定理"
+          }
+        ],
+        "links": [],
+        "caption": "哪个数等于不同输出的数量？"
+      },
+      "taskId": "2"
+    }
+  ],
+  "requires": [
+    "s4-2-lagrange"
+  ],
+  "teaches": []
+}

@@ -203,6 +203,7 @@ function solve(task,conflictsOnly){
   const prop=()=>fresh('P',true),type=()=>fresh('A'),item=()=>fresh('x')
   const contextText=task.context||''
   const declared=new Set([...contextText.matchAll(/\(([^():]+) : Type\)/g)].flatMap(m=>m[1].split(' ')))
+  for(const input of task.given)if(input.trial)declared.add(input.type)
   function isProp(t){
     t=deref(t)
     if(t.op==='→')return isProp(t.left)&&isProp(t.right)
