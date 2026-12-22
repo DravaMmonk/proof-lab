@@ -51,7 +51,7 @@ function choosePositions(){
     const next=structuredClone(session.board),node=next.nodes.find(n=>n.id===id)
     if(auto)delete node.positions
     else node.positions=[...chosen].sort((a,b)=>a-b)
-    d.close();edit(next,false,id)
+    d.close();edit(next,false,id,{resize:true})
   }
   body.querySelector('[data-auto]').onclick=()=>commit(true)
   ok.onclick=()=>commit(false)

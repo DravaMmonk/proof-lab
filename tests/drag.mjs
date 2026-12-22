@@ -33,3 +33,19 @@ for(const sign of [-1,1]){
   assert.equal(a.x,100)
   assert.equal(b.x,0)
 }
+
+// A sideways push keeps a passive terminal in its column, even through another gate.
+for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
+  const gate=card('p0',0,0),next=card('p1',100,0)
+  const terminal=card(id,200,0),last=card('p2',200,90*sign)
+  const cards=[gate,last,next,terminal]
+  dragTo(cards,gate,[20,0])
+  assert.equal(terminal.y,0)
+  dragTo(cards,gate,[50,0])
+  assert.deepEqual([terminal.x,terminal.y],[200,70*sign])
+  assert.deepEqual([last.x,last.y],[200,140*sign])
+  assert.equal(gate.x,50)
+  assert.equal(next.x,140)
+  dragTo(cards,terminal,[250,70*sign])
+  assert.equal(terminal.x,250)
+}

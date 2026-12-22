@@ -2,7 +2,7 @@ import {visibleLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts,trayAnchor} from '../dist/board/port-state.js'
 import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {flowLayout,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,groupInsertion,trayLocation} from '../dist/board/flow.js'
+import {flowLayout,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
@@ -79,7 +79,7 @@ for(const vertical of [false,true]){
     assert.deepEqual(row,before)
   }
 }
-// Resize pressure follows contacts. Automatic row insertion can still move a branch.
+// Resize pressure follows contacts. An explicit group placement can still move a branch.
 {
   const card=(id,x,y)=>({id,x,y,w:80,h:60,left:-500,right:500,top:-500,bottom:500,gapX:10,gapY:10})
   const neighbours=[card('p0',90,0),card('s0',90,-100),card('p1',210,-100),card('t0',90,100)]
@@ -103,11 +103,6 @@ for(const vertical of [false,true]){
   const drag=pushCards(cards,'p2')
   assert.deepEqual(drag.get('p0'),[110,0])
   assert.deepEqual(drag.get('s0'),[90,-100])
-  const split=new Map(layout)
-  split.set('p1',[210,-100])
-  const existing={...links}
-  delete existing['p2.0']
-  assert.deepEqual(groupInsertion(cards,'p2',existing,split),layout)
   const blocked=cards.map(c=>c.id==='p1'?{...c,right:210}:c)
   const shifted=separateCards(blocked,'p2',links)
   assert.equal(shifted.get('p1')[0],210)
@@ -416,4 +411,15 @@ for(const level of lessons)for(const task of level.tasks){
   const task=targetCase('6-4')
   const board=puzzle(['app','either','bind','bind'],{'t0.0':'p0','p0.0':'p1','p1.0':'p2','p1.1':'p3'})
   assert.deepEqual(visibleLocals(portState(board,task).expected,board.links).map(([id])=>id),['l2','l3'])
+}
+
+// Tray drops and widening formulas respect terminal columns.
+for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
+  const card={w:80,h:60,top:-300,bottom:300,left:-300,right:300,gapX:10,gapY:10,y:0}
+  const terminal={...card,id,x:80},gate={...card,id:'p0',x:0}
+  for(const anchor of ['p0',new Set(['p0'])]){
+    assert.deepEqual(pushCards([gate,terminal],anchor).get(id),[80,70*sign])
+    const edge={...terminal,[sign<0?'top':'bottom']:0}
+    assert.deepEqual(pushCards([gate,edge],anchor).get(id),[80,-70*sign])
+  }
 }

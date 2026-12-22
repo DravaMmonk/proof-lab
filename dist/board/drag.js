@@ -1,4 +1,4 @@
-import {spacing} from './flow.js'
+import {spacing,terminalDirection} from './flow.js'
 
 const axes=[
   {key:'x',cross:'y',low:'left',high:'right',i:0},
@@ -15,22 +15,44 @@ function gap(a,b,{key,cross,i},sign){
 
 // Accumulate free travel along each chain before moving anything. A blocked
 // end limits the entire chain, including the card under the pointer.
-function push(cards,moving,axis,delta){
+function push(cards,moving,axis,delta,pinned){
   if(!delta)return
   const {key,high,low}=axis,sign=Math.sign(delta)
-  let limit=Math.abs(delta)
+  let limit=Math.abs(delta),contact
   const slack=new Map([[moving,0]])
   const ahead=cards.filter(c=>sign*(c[key]-moving[key])>0).sort((a,b)=>sign*(a[key]-b[key]))
   for(const a of [moving,...ahead]){
     const free=slack.get(a)
     if(free===undefined||free>=limit)continue
-    limit=Math.min(limit,free+sign*(a[sign>0?high:low]-a[key]))
+    const room=free+sign*(a[sign>0?high:low]-a[key])
+    if(room<limit){limit=room;contact=null}
     for(const b of ahead){
       const distance=free+gap(a,b,axis,sign)
-      if(distance<limit&&distance<(slack.get(b)??Infinity))slack.set(b,distance)
+      if(distance>=limit)continue
+      if(b===pinned){
+        limit=distance
+      }else if(axis.i===0&&terminalDirection(b.id)){
+        limit=distance
+        contact={a,b}
+      }else if(distance<(slack.get(b)??Infinity))slack.set(b,distance)
     }
   }
+  if(pinned&&limit<Math.abs(delta))return false
   for(const [card,free] of slack)if(free<limit)card[key]+=sign*(limit-free)
+  return contact
+}
+
+// At a side contact, open a vertical gap before continuing along the row.
+// If the preferred edge is full, use the opposite side of the same column.
+function slide(cards,moving,x){
+  for(let i=0;i<cards.length;i++){
+    const contact=push(cards,moving,axes[0],x-moving.x)
+    if(!contact)return
+    const {a,b}=contact
+    const offset=terminalDirection(b.id)*spacing(b,a)[1]
+    if(push(cards,b,axes[1],a.y+offset-b.y,moving)===false&&
+       push(cards,b,axes[1],a.y-offset-b.y,moving)===false)return
+  }
 }
 
 export function dragTo(cards,moving,[x,y]){
@@ -39,7 +61,7 @@ export function dragTo(cards,moving,[x,y]){
   // Subdivide fast diagonal gestures so a missed pointer event cannot skip a corner.
   const steps=dx&&dy?Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/12):1
   for(let i=1;i<=steps;i++){
-    push(cards,moving,axes[0],startX+Math.round(dx*i/steps)-moving.x)
+    slide(cards,moving,startX+Math.round(dx*i/steps))
     push(cards,moving,axes[1],startY+Math.round(dy*i/steps)-moving.y)
   }
 }
