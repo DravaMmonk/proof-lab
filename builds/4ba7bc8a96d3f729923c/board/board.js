@@ -1,5 +1,5 @@
 import {definitionExamples} from '../core/computation.js'
-import {trayAnchor,highestOpenPort} from './port-state.js'
+import {trayIntent,recentFocus} from './tray-intent.js'
 import {restoreBoard,taskKey,taskStatus,solved} from '../course/progress.js'
 import {playableTask} from '../course/lessons.js'
 import {escapesScope,localId,starter,assessTask,loop} from '../core/proof.js'
@@ -11,8 +11,8 @@ import {header,locked} from '../ui/map.js'
 import {mission,preface} from '../ui/mission.js'
 import {shelf,fitTray} from '../ui/tray.js'
 import {tools,controls} from '../ui/toolbar.js'
-import {arrangedPositions,settled,cards,revealAssumption,revealInsertion,setPosition} from './layout.js'
-import {fit,isIn,nodeOf,point,portName,scopePalette,renderBoard,refresh} from './render.js'
+import {arrangedPositions,settled,visibleArea,cards,revealAssumption,revealInsertion,setPosition} from './layout.js'
+import {fit,isIn,nodeOf,portName,scopePalette,renderBoard,refresh} from './render.js'
 import {closeAll} from '../ui/dialogs.js'
 import {hideTooltip} from '../ui/tooltip.js'
 
@@ -48,7 +48,7 @@ export function switchCase(offset){
   else{
     session.task=lesson.cases[index]
     workspace.termFocus=''
-    render(true,true)
+    render(true)
   }
   $('announcement').textContent='案例 '+(index+1)+'，共 '+count+' 组。'+$('mission').querySelector('.case-values').innerText
 }
@@ -105,7 +105,7 @@ function history(back){
   ;(back?session.redo:session.undo).push(session.board)
   const previous=session.board
   session.board=from.pop()
-  workspace.port=workspace.sel=null;session.checked=session.checked&&JSON.stringify(previous.links)===JSON.stringify(session.board.links)&&JSON.stringify(previous.nodes)===JSON.stringify(session.board.nodes);stopRun();toast('');cue('undo');save();render(false,true)
+  workspace.port=workspace.sel=null;session.checked=session.checked&&JSON.stringify(previous.links)===JSON.stringify(session.board.links)&&JSON.stringify(previous.nodes)===JSON.stringify(session.board.nodes);stopRun();toast('');cue('undo');save();render()
 }
 function selectPort(k){
   workspace.port=k
@@ -150,12 +150,24 @@ export function move(id,x,y,layout){
   if(!layout)setPosition(id,x,y,next)
   edit(next,false,null,{move:id})
 }
-function insertionAnchor(key){
-  const id=nodeOf(key),cross=point(key)[workspace.phone?0:1]
-  const inputs=Object.keys(workspace.wiring.states).filter(k=>nodeOf(k)===id)
+function insertionAnchor(next){
+  const {phone,port,sel:selected,wiring}=workspace
+  const area=visibleArea(),origin=$('world').getBoundingClientRect(),z=workspace.camera.z
+  const ports=all('.port',$('ports')).map(el=>{
+    const key=el.dataset.port,r=el.getBoundingClientRect()
+    const x=(r.left+r.width/2-origin.left)/z,y=(r.top+r.height/2-origin.top)/z
+    const visible=r.right>area.left&&r.left<area.right&&r.bottom>area.top&&r.top<area.bottom
+    return {key,x,y,along:phone?y:x,visible}
+  })
+  const recent=recentFocus(session.board,session.undo,phone?'phone':'desk')
+  const intent=trayIntent(next,session.task,ports,{port,selected,recent,states:wiring.states,values:wiring.expected.values})
+  if(!intent)return null
+  const {primary}=intent,key=primary.key
+  const id=nodeOf(key),cross=phone?primary.x:primary.y
+  const inputs=Object.keys(wiring.states).filter(k=>nodeOf(k)===id)
   const side=isIn(key)&&inputs.length===2?(key.endsWith('.0')?-1:1):0
   const peer=side&&session.board.links[id+(side<0?'.1':'.0')]
-  return {id,cross,before:isIn(key),side,peer}
+  return {id,cross,before:isIn(key),side,peer,intent}
 }
 function add(kind,xy,layout){
   if(!canPlace(kind))return
@@ -168,12 +180,7 @@ function add(kind,xy,layout){
   if(manual&&!layout)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
   session.spot=null
   if(manual)edit(next,false,id,{move:id})
-  else{
-    const key=workspace.phone
-      ?highestOpenPort(all('.port',$('ports')).map(el=>({key:el.dataset.port,y:el.getBoundingClientRect().top})),next.links,workspace.port)
-      :trayAnchor(next,session.task,id,workspace.wiring.states,workspace.port,workspace.sel)
-    edit(next,false,null,{insert:id,anchor:key&&insertionAnchor(key)})
-  }
+  else edit(next,false,null,{insert:id,anchor:insertionAnchor(next)})
   cue('place')
 }
 function remove(id){
@@ -184,7 +191,7 @@ function remove(id){
   const next=structuredClone(session.board)
   next.nodes=next.nodes.filter(n=>n.id!==id)
   for(const [k,v] of Object.entries(session.board.links))if(nodeOf(k)===id||v===id||v===localId(id))delete next.links[k]
-  Object.values(next.pos).forEach(l=>{delete l[id];delete l[localId(id)]});edit(next,true)
+  Object.values(next.pos).forEach(l=>{delete l[id];delete l[localId(id)]});edit(next)
 }
 function stopRun(){
   clearTimeout(session.busy);session.busy=null
