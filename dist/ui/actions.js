@@ -90,7 +90,11 @@ function action(act,el){
       save();renderBoard();break
     case 'theme':data.theme=k;applyTheme(k);save();all('.play-themes:not(.math-fonts) button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
     case 'book':book();break
-    case 'hint':hint();break
+    case 'hint':
+      dialog('查看提示？','<p>提示会透露这道题的解题思路。</p>'+
+        actionBar(textBtn('close','取消'),primary('show-hint','查看提示')))
+      break
+    case 'show-hint':close();hint();break
     case 'more':close();session.tipCount++;hint();break
     case 'terms':
       workspace.phoneTermsOpen=!workspace.phoneTermsOpen
