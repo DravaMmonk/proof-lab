@@ -2,7 +2,7 @@ import {visibleLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts,trayAnchor} from '../dist/board/port-state.js'
 import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {flowLayout,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,grownCards,groupInsertion,trayLocation} from '../dist/board/flow.js'
+import {flowLayout,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,groupInsertion,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
@@ -79,8 +79,7 @@ for(const vertical of [false,true]){
     assert.deepEqual(row,before)
   }
 }
-// A resized gate keeps its centre. Move a whole wired branch, even if only
-// one member touches the gate. Dragging the same gate only pushes that member.
+// Resize pressure follows contacts. Automatic row insertion can still move a branch.
 {
   const card=(id,x,y)=>({id,x,y,w:80,h:60,left:-500,right:500,top:-500,bottom:500,gapX:10,gapY:10})
   const neighbours=[card('p0',90,0),card('s0',90,-100),card('p1',210,-100),card('t0',90,100)]
@@ -88,11 +87,19 @@ for(const vertical of [false,true]){
   const gate=card('p2',0,0),other=card('p3',-180,0)
   const previous=new Map([[gate.id,gate]])
   const cards=[...neighbours,other,{...gate,w:120}]
-  const layout=separateCards(cards,grownCards(cards,previous),links)
+  const resized=separateCards(cards,resizeAnchors(cards,previous),links)
+  assert.deepEqual(resized.get('p0'),[110,0])
+  assert.deepEqual(resized.get('p2'),[0,0])
+  for(const c of neighbours.slice(1))assert.deepEqual(resized.get(c.id),[c.x,c.y])
+  const smaller=cards.map(c=>({...c,x:resized.get(c.id)[0],w:c.id==='p2'?80:c.w}))
+  const shrinking=resizeAnchors(smaller,new Map(cards.map(c=>[c.id,c])))
+  assert.deepEqual(shrinking,new Set())
+  assert.deepEqual(separateCards(smaller,shrinking,links),resized)
+  const layout=separateCards(cards,'p2',links)
   assert.deepEqual(layout.get('p2'),[0,0])
   for(const c of neighbours)assert.deepEqual(layout.get(c.id),[c.x+20,c.y])
   assert.deepEqual(layout.get('p3'),[-180,0])
-  assert.deepEqual(separateCards(cards,'p2',links),layout)
+  assert.deepEqual(pushCards(cards,'p2'),resized)
   const drag=pushCards(cards,'p2')
   assert.deepEqual(drag.get('p0'),[110,0])
   assert.deepEqual(drag.get('s0'),[90,-100])
@@ -110,10 +117,10 @@ for(const vertical of [false,true]){
   for(const c of neighbours)assert.deepEqual(away.get(c.id),[c.x,c.y])
   const below=card('p0',0,70),edge={...card('s0',100,70),right:100}
   const vertical=[below,edge,{...gate,h:110}]
-  const taller=separateCards(vertical,grownCards(vertical,previous),links)
+  const taller=separateCards(vertical,resizeAnchors(vertical,previous),links)
   assert.deepEqual(taller.get('p2'),[0,0])
   assert.deepEqual(taller.get('p0'),[0,95])
-  assert.deepEqual(taller.get('s0'),[100,95])
+  assert.deepEqual(taller.get('s0'),[100,70])
   // A gap between linked cards is still usable, even on a narrow canvas.
   const gap=separateCards([card('s0',0,-100),card('p0',0,100),gate],'p2',links)
   assert.deepEqual(gap.get('s0'),[0,-100])

@@ -1,4 +1,4 @@
-import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards,groupInsertion,grownCards,pushCards} from './flow.js'
+import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards,groupInsertion,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
@@ -45,8 +45,7 @@ function settleBoard(priority){
   // Font changes can resize a card without creating a new board edit.
   const same=measured?.board===session.board&&measured.task===session.task&&measured.mode===mode
   if(priority?.resize||(!priority&&same)){
-    const grown=grownCards(cards,measured.sizes)
-    priority=grown.size?grown:null
+    priority=resizeAnchors(cards,measured.sizes)
   }
   const missing=cards.filter(c=>!saved[c.id])
   if(missing.length){

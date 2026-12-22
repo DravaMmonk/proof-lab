@@ -140,22 +140,26 @@ export function groupInsertion(cards,id,links,layout){
   return layout
 }
 
-export function grownCards(cards,previous){
+export function resizeAnchors(cards,previous){
   const grown=new Set()
+  let changed=false
   for(const {id,w,h} of cards){
     const old=previous.get(id)
-    if(old&&(w>old.w||h>old.h))grown.add(id)
+    if(!old||w===old.w&&h===old.h)continue
+    changed=true
+    if(w>old.w||h>old.h)grown.add(id)
   }
-  return grown
+  return changed?grown:null
 }
 export function spacing(c,p){
   return [Math.ceil((c.w+p.w)/2)+c.gapX,Math.ceil((c.h+p.h)/2)+c.gapY]
 }
 // Only contact propagates a drag. Settle each wave before testing the next.
-export function pushCards(cards,id){
+export function pushCards(cards,priority){
   const pending=new Map(cards.map(c=>[c.id,c]))
-  const queue=[pending.get(id)],fixed=[],result=new Map()
-  pending.delete(id)
+  const ids=priority instanceof Set?priority:new Set([priority])
+  const queue=cards.filter(c=>ids.has(c.id)),fixed=[],result=new Map()
+  for(const id of ids)pending.delete(id)
   for(const card of queue){
     const placed=placeCards([card],fixed)
     if(!placed)return null
@@ -168,11 +172,17 @@ export function pushCards(cards,id){
       queue.push(c)
     }
   }
-  for(const c of pending.values())result.set(c.id,[c.x,c.y])
+  // A resize can also reveal new assumptions or change the viewport bounds.
+  if(priority instanceof Set){
+    const rest=placeCards([...pending.values()],fixed)
+    if(!rest)return null
+    for(const [id,xy] of rest)result.set(id,xy)
+  }else for(const c of pending.values())result.set(c.id,[c.x,c.y])
   return result
 }
 export function separateCards(cards,priority,links={}){
-  const anchors=priority instanceof Set?priority:new Set(priority?[priority]:[])
+  if(priority instanceof Set)return pushCards(cards,priority)
+  const anchors=new Set(priority?[priority]:[])
   const groups=anchors.size?linkedGroups(cards,links,anchors):cards.map(c=>[c])
   groups.sort(([a],[b])=>Number(anchors.has(b.id))-Number(anchors.has(a.id)))
   // A narrow phone may need to pack from one edge to fit a long proof.
