@@ -1,7 +1,7 @@
 import {flowLayout,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
-import {openSlot} from './open-slot.js'
+import {openSlot,phonePair,phoneRow} from './open-slot.js'
 import {workspace} from './workspace.js'
 
 function measure(){
@@ -68,12 +68,14 @@ function insertCard(cards,{insert:id,anchor}){
     const length=path.getTotalLength()
     for(let d=0;d<=length;d+=8/z)wires.push(path.getPointAtLength(d))
   }
-  let slot=openSlot(part,obstacles,view,wires,preferred)
+  const pair=phone&&phonePair(part,obstacles,view,wires,session.board.links)
+  const findSlot=phone?phoneRow:openSlot
+  let slot=pair?.slot??findSlot(part,obstacles,view,wires,preferred)
   // On a full board, pan to a nearby gap before moving a connected goal.
   if(!slot){
     const row=part.h+part.gapY+32/z
     const top=phone?Math.max(view.top-row,canvasTop+(area.top-$('board').getBoundingClientRect().top)/z):view.top-row
-    slot=openSlot(part,obstacles,{...view,top,bottom:view.bottom+row},wires,
+    slot=findSlot(part,obstacles,{...view,top,bottom:view.bottom+row},wires,
       [(view.left+view.right)/2,(view.top+view.bottom)/2])
   }
   if(!slot){
@@ -82,6 +84,7 @@ function insertCard(cards,{insert:id,anchor}){
     slot=layout.get(id)
   }
   part.x=slot[0];part.y=slot[1]
+  if(pair?.move)cards=cards.map(c=>c.id===pair.move.id?pair.move:c)
   return pushCards(cards,new Set([id]))
 }
 function settleBoard(priority){

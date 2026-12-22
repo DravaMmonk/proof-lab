@@ -51,3 +51,47 @@ export function openSlot(part,others,view,wires,preferred){
   }
   return best
 }
+
+// Complete a visible row before opening another. Only an unwired card may
+// slide sideways to accommodate a wider neighbour.
+export function phonePair(part,others,view,wires,links){
+  const gates=others.filter(c=>c.id?.startsWith('p')&&c.x>=view.left&&c.x<=view.right)
+  const mid=(view.left+view.right)/2
+  const linked=new Set(Object.entries(links).flatMap(([key,id])=>[key.split('.')[0],id]))
+  for(const peer of gates.reverse()){
+    const {x,y}=peer
+    if(y<view.top||y>view.bottom||y<part.top||y>part.bottom)continue
+    if(gates.some(c=>c!==peer&&Math.abs(c.y-y)<(peer.h+c.h)/2))continue
+    const row={...view,top:y-part.h/2,bottom:y+part.h/2}
+    const dx=spacing(part,peer)[0]
+    const slot=openSlot(part,others,row,wires,[x<=mid?x+dx:x-dx,y])
+    if(slot)return {slot}
+    if(linked.has(peer.id))continue
+    const left=Math.max(part.left,Math.ceil(view.left+part.w/2))
+    const right=Math.min(part.right,Math.floor(view.right-part.w/2))
+    const rest=others.filter(c=>c!==peer)
+    for(const sign of x<=mid?[1,-1]:[-1,1]){
+      const u=sign>0?right:left,v=u-sign*dx
+      if(u<left||u>right||v<peer.left||v>peer.right||v-peer.w/2<view.left||v+peer.w/2>view.right)continue
+      const clear=(c,cx)=>rest.every(b=>{
+        const [sx,sy]=spacing(c,b)
+        return Math.abs(cx-b.x)>=sx||Math.abs(y-b.y)>=sy
+      })
+      if(clear(peer,v)&&clear(part,u))return {slot:[u,y],move:{...peer,x:v}}
+    }
+  }
+  return null
+}
+
+// Reserve both columns together so the next tap can leave this card in place.
+export function phoneRow(part,others,view,wires,preferred){
+  const dx=spacing(part,part)[0]
+  const half=Math.ceil(dx/2)
+  const pair={...part,w:part.w+2*half,left:part.left+half,right:part.right-half}
+  const blocks=others.map(c=>c.id?.startsWith('p')&&c.x>=view.left&&c.x<=view.right
+    ?{...c,w:Infinity}:c)
+  const slot=openSlot(pair,blocks,view,wires,preferred)
+  if(!slot)return openSlot(part,blocks,view,wires,preferred)
+  const [x,y]=slot
+  return [preferred?.[0]>x?x+half:x-half,y]
+}
