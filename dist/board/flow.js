@@ -18,43 +18,88 @@ function flowOrder(cards,links){
   for(const {id} of cards)if(id.startsWith('p')&&!levels.has(id))visit(id,1)
   return {levels,order}
 }
-export function flowLayout(cards,links,phone,width,top,span){
+// Keep wire order. Among equally short wraps, balance the unused space
+// across rows so a wide formula does not strand one card on a line.
+function wrapLayer(layer,across,along,space,gap){
+  const best=[{rows:[],cost:0}]
+  for(let end=1;end<=layer.length;end++){
+    let span=0,depth=0
+    for(let start=end-1;start>=0;start--){
+      span+=across(layer[start])+(start===end-1?0:gap)
+      if(span>space&&start<end-1)break
+      depth=Math.max(depth,along(layer[start]))
+      const {rows,cost}=best[start]
+      const score=cost+(space-span)**2
+      const prev=best[end]
+      if(prev&&(prev.rows.length<=rows.length||prev.rows.length===rows.length+1&&prev.cost<=score))continue
+      best[end]={cost:score,rows:[...rows,{cards:layer.slice(start,end),span,depth}]}
+    }
+  }
+  return best[layer.length].rows
+}
+
+export function flowLayout(cards,links,phone,width,top,span,height=520){
   const {levels,order}=flowOrder(cards,links)
   const first=1+Math.max(0,...cards.filter(c=>c.id.startsWith('p')).map(c=>levels.get(c.id)))
   const layers=Array.from({length:first+1},()=>[])
   for(const c of cards)layers[terminalDirection(c.id)<0?first:levels.get(c.id)].push(c)
   const across=c=>phone?c.w:c.h,along=c=>phone?c.h:c.w
-  const gap=phone?12:32,between=phone?28:96,space=phone?width-22:Infinity
+  const gap=phone?10:32,between=phone?28:96,space=phone?width-32:Math.max(1,height)
   const rows=[]
   for(const [index,layer] of layers.reverse().entries()){
-    let row
-    for(const c of layer.sort((x,y)=>(order.get(x.id)??999)-(order.get(y.id)??999))){
-      if(!row||row.span+gap+across(c)>space){
-        row={index,cards:[],span:0,depth:0};rows.push(row)
-      }
-      row.span+=across(c)+(row.cards.length?gap:0)
-      row.depth=Math.max(row.depth,along(c))
-      row.cards.push(c)
-    }
+    layer.sort((x,y)=>(order.get(x.id)??999)-(order.get(y.id)??999))
+    // Desktop columns can grow vertically. Keep all their sockets accessible.
+    const limit=phone?space:layer.reduce((sum,c)=>sum+across(c)+gap,0)
+    for(const row of wrapLayer(layer,across,along,limit,gap))rows.push({...row,index})
   }
   const positions={}
   const length=rows.reduce((s,r)=>s+r.depth+between,0)-between
-  // Extra space belongs between proof layers, never between wrapped rows.
-  const extra=Math.max(0,span-length)
+  // A tall column will shrink at fit time. Reserve its full screen width now.
+  const scale=phone?1:Math.max(1,...rows.map(r=>r.span/space))
+  const extra=Math.max(0,Math.min(9000,span*scale)-length)
   const step=extra/first
   let cursor=phone?top+8:-(length+extra)/2
   for(const row of rows){
-    const center=Math.round(cursor+row.index*step+row.depth/2)
-    let x=-row.span/2
+    const dir=terminalDirection(row.cards[0].id)
+    const count=row.cards.length
+    // Share the outer lanes across matching input and output banks. Keep
+    // middle layers compact and leave a margin for fingers near the edges.
+    const pitch=Math.min(phone?174:188,space/count)
+    const slack=dir&&count>1?Math.max(0,Math.min(space-row.span,
+      pitch*(count-1)+(across(row.cards[0])+across(row.cards.at(-1)))/2-row.span)):0
+    let x=-(row.span+slack)/2
     for(const c of row.cards){
-      const coord=[Math.round(x+across(c)/2),center]
+      // Face the working area with a straight line of ports, even for
+      // mixed-height formulas on phones or mixed-width cards on desktop.
+      const center=cursor+row.index*step+row.depth/2-dir*(row.depth-along(c))/2
+      const coord=[Math.round(x+across(c)/2),Math.round(center)]
       if(coord.some(v=>Math.abs(v)>4800))return null
       positions[c.id]=phone?coord:coord.reverse()
-      x+=across(c)+gap
+      x+=across(c)+gap+slack/Math.max(1,count-1)
     }
     cursor+=row.depth+between
   }
   return positions
+}
+
+// A tall proof can use the extra horizontal room exposed by fitting it.
+// Compare whole layouts, keeping the narrowest one when the fit is equal.
+export function portraitLayout(cards,links,width,top,span){
+  let best,score=Infinity
+  for(const scale of [1,.9,.8,.7,.6,.5,.4,.33,.25]){
+    const pos=flowLayout(cards,links,true,(width-32)/scale+32,top,span)
+    if(!pos)continue
+    const height=Math.max(...cards.map(c=>pos[c.id][1]+c.h/2))-top
+    const breadth=Math.max(...cards.map(c=>2*Math.abs(pos[c.id][0])+c.w))
+    const overflow=Math.max(1,breadth/(width-18),height/Math.max(1,span+8))
+    if(overflow<score){
+      best=height<(span+8)*overflow
+        ?flowLayout(cards,links,true,(width-32)/scale+32,top,(span+8)*overflow-8):pos
+      score=overflow
+    }
+    if(overflow<=1/scale)break
+  }
+  return best
 }
 
 // Swap axes so both layouts search from the input side toward the goals.

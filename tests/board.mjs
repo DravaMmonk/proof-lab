@@ -2,7 +2,7 @@ import {visibleLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts} from '../dist/board/port-state.js'
 import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {flowLayout,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,trayLocation} from '../dist/board/flow.js'
+import {flowLayout,portraitLayout,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
@@ -434,4 +434,24 @@ for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
     const edge={...terminal,[sign<0?'top':'bottom']:0}
     assert.deepEqual(pushCards([gate,edge],anchor).get(id),[80,-70*sign])
   }
+}
+
+// Unequal formulas still share the same port line. Sparse banks spread
+// across the available space, and wrapping keeps the last row usable.
+{
+  const inputs=Array.from({length:4},(_,i)=>({id:'s'+i,w:90+i,h:60+8*i}))
+  const goals=inputs.slice(0,2).map(c=>({...c,id:'t'+c.id[1]}))
+  const cards=[...inputs,...goals]
+  const pos=flowLayout(cards,{},true,390,0,480)
+  assert.equal(pos.s0[1]+30,pos.s1[1]+34)
+  assert.equal(pos.s2[1]+38,pos.s3[1]+42)
+  assert(pos.s2[1]>pos.s1[1])
+  assert.equal(pos.t0[1]-30,pos.t1[1]-34)
+  assert(pos.t1[0]-pos.t0[0]>150)
+  const desk=flowLayout(cards,{},false,1200,0,900,540)
+  assert.equal(desk.s0[0]+45,desk.s2[0]+46)
+  assert(desk.t1[1]-desk.t0[1]>150)
+  const dense=portraitLayout(cards,{},390,0,190)
+  assert.equal(dense.s0[1]+30,dense.s2[1]+38)
+  assert(dense.t0[1]<pos.t0[1])
 }

@@ -1,4 +1,4 @@
-import {flowLayout,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
+import {flowLayout,portraitLayout,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {openSlot,phoneSlot,deskSlot} from './open-slot.js'
@@ -15,7 +15,6 @@ export const minZoom=()=>workspace.phone?.25:.08
 const maxZoom=()=>workspace.phone?1.8:2.4
 
 const cards={localEntries:[]}
-const inputRows=()=>Math.max(1,Math.ceil((session.task.given.length+cards.localEntries.length)/3))
 const position=id=>settled.get(id)
 function overlayHeight(){
   const toolbar=$('tools').querySelector('.board-zoom')
@@ -42,8 +41,9 @@ export function phoneSpace(){
 }
 export function arrangedPositions(boxes=boardCards()){
   const {phone,size}=workspace
-  const span=phone?phoneSpace()-8:deskSpace().width
-  return flowLayout(boxes,session.board.links,phone,size.w,mobileTop,span)
+  if(phone)return portraitLayout(boxes,session.board.links,size.w,mobileTop,phoneSpace()-8)
+  const {width,top,bottom}=deskSpace()
+  return flowLayout(boxes,session.board.links,false,size.w,0,width,bottom-top)
 }
 export function visibleArea(){
   const board=$('board').getBoundingClientRect()
@@ -120,6 +120,18 @@ function settleBoard(priority){
     if(missing.length<cards.length)cards.sort((a,b)=>Number(!saved[a.id])-Number(!saved[b.id]))
   }
   for(const c of cards)if(saved[c.id])[c.x,c.y]=saved[c.id]
+  // Restore the width of a fitted layout before resolving collisions.
+  if(workspace.phone&&!priority){
+    for(const c of cards){
+      const side=Math.ceil(Math.abs(c.x))
+      if(side<=c.right)continue
+      workspace.layoutScale=Math.min(workspace.layoutScale,(workspace.size.w-16)/(2*side+c.w))
+    }
+    for(const c of cards){
+      c.right=boundX(4800,c.w)
+      c.left=-c.right
+    }
+  }
   let result
   if(priority?.move)result=pushCards(cards,priority.move)
   else if(!priority?.insert){
@@ -283,4 +295,4 @@ function zoom(factor,dx=0,dy=0){
   applyView()
 }
 
-export {measure,mobileTop,maxZoom,inputRows,overlayHeight,settled,boundY,settleBoard,cards,position,boundX,setPosition,applyView,deskSpace,lowerPanelsTop,zoom}
+export {measure,mobileTop,maxZoom,overlayHeight,settled,boundY,settleBoard,cards,position,boundX,setPosition,applyView,deskSpace,lowerPanelsTop,zoom}

@@ -15,7 +15,7 @@ import {$,all,esc,rewriteMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '
 import {session} from '../course/session.js'
 import {showTooltip,hideTooltip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
-import {measure,mobileTop,inputRows,overlayHeight,settleBoard,cards,position,applyView,deskSpace,phoneSpace} from './layout.js'
+import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,position,applyView,deskSpace,phoneSpace} from './layout.js'
 
 function fit(reset=false){
   const nodes=all('.node',$('pieces'))
@@ -30,7 +30,7 @@ function fit(reset=false){
   if(workspace.phone){
     const available=phoneSpace()
     const height=Math.max(1,y2-mobileTop)
-    workspace.camera.z=clamp(Math.min((workspace.size.w-18)/(x2-x1),available/height),.4,1)
+    workspace.camera.z=clamp(Math.min((workspace.size.w-18)/(2*Math.max(-x1,x2)),available/height),minZoom(),1)
     workspace.camera.x=0
     workspace.camera.y=overlayHeight()-workspace.size.cy-mobileTop*workspace.camera.z
   }else{
@@ -122,7 +122,7 @@ function terminals(){
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(mathText(g)):portFormula(g))+'</b>'+
       (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
       socket(id+'.0',tag+' '+(terms?.names[id+'.0']&&!session.task.goalTerms[i]?view.full(terms.names[id+'.0'])+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
-      'data-io="out" data-goals="'+session.task.goals.length+'" aria-label="'+tag+' '+esc(mathText(g))+'"','is-sink'+(showResult?(r.pass?' pass':' fail'):''))
+      'data-io="out" aria-label="'+tag+' '+esc(mathText(g))+'"','is-sink'+(showResult?(r.pass?' pass':' fail'):''))
   }).join('')
 }
 let labels,scopePalette={byOwner:new Map(),byLocal:new Map()}
@@ -233,7 +233,10 @@ function renderBoard(priority){
   for(const [name,ids] of grouped)ids.forEach((id,i)=>labels.set(id,ids.length>1?name+' '+(i+1):name))
   measure()
   $('board').className='kit-board'+(session.lesson.presentation.mode==='match'?' intro':'')
-  $('board').style.setProperty('--num',Math.max(workspace.phone?Math.ceil((session.task.given.length+cards.localEntries.length)/inputRows()):session.task.given.length+cards.localEntries.length,session.task.goals.length))
+  const inputs=session.task.given.length+cards.localEntries.length
+  const columns=n=>n?Math.ceil(n/Math.ceil(n/3)):1
+  $('board').style.setProperty('--inputs',columns(inputs))
+  $('board').style.setProperty('--outputs',columns(session.task.goals.length))
   const localCards=cards.localEntries.map(([id,l])=>{
     const desc=slotIndex()(view.full(l.name+' : '+displayType(l.type))),tag=localTag(l)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='parameter'?faces[id]:desc)+'</div>'+
