@@ -1,12 +1,19 @@
-// Only output sockets gate submission. Internal proof errors still need feedback.
-export function submission({task,lesson,board,busy,checked,report}){
+// Layout, allocation counters and insertion order do not change the circuit.
+export function sameCircuit(a,b){
+  if(a.nodes.length!==b.nodes.length||Object.keys(a.links).length!==Object.keys(b.links).length)return false
+  if(!Object.entries(a.links).every(([socket,source])=>b.links[socket]===source))return false
+  const nodes=new Map(b.nodes.map(n=>[n.id,n]))
+  return a.nodes.every(({id,kind,positions=[]})=>{
+    const other=nodes.get(id)
+    const selected=other?.positions??[]
+    return other?.kind===kind&&positions.length===selected.length&&positions.every(i=>selected.includes(i))
+  })
+}
+
+export function submission({lesson,board,busy,checked,report}){
   if(busy)return {state:'busy',label:'快进',icon:'fast'}
   if(checked&&report.pass)return {state:'pass',label:'通关小结',icon:'check'}
+  if(lesson.optional&&sameCircuit(board,lesson.start))return {state:'skip',label:'跳过本关',icon:'taskNext'}
   const label={construction:'运行案例',definition:'检查函数',proof:'验证证明'}[lesson.taskKind]
-  const missing=task.goals.flatMap((_,i)=>board.links['t'+i+'.0']?[]:['t'+i])
-  if(missing.length){
-    if(lesson.optional)return {state:'skip',label:'跳过本关',icon:'taskNext'}
-    return {state:'incomplete',label,icon:'flag',missing}
-  }
   return {state:checked?'fail':'ready',label,icon:'flag'}
 }

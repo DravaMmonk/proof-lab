@@ -1,3 +1,4 @@
+import {sameCircuit} from './submission.js'
 import {definitionExamples} from '../core/computation.js'
 import {trayIntent,recentFocus} from './tray-intent.js'
 import {restoreBoard,taskKey,taskStatus,solved} from '../course/progress.js'
@@ -105,7 +106,7 @@ function history(back){
   ;(back?session.redo:session.undo).push(session.board)
   const previous=session.board
   session.board=from.pop()
-  workspace.port=workspace.sel=null;session.checked=session.checked&&JSON.stringify(previous.links)===JSON.stringify(session.board.links)&&JSON.stringify(previous.nodes)===JSON.stringify(session.board.nodes);stopRun();toast('');cue('undo');save();render()
+  workspace.port=workspace.sel=null;session.checked=session.checked&&sameCircuit(previous,session.board);stopRun();toast('');cue('undo');save();render()
 }
 function selectPort(k){
   workspace.port=k

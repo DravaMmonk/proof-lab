@@ -48,12 +48,7 @@ function locateNode(id,force=false){
   refresh()
 }
 function submit(){
-  const {state,missing}=submission(session)
-  if(state==='incomplete'){
-    locateNode(missing[0])
-    const card=session.lesson.presentation.mode==='match'?'类型卡':'目标卡'
-    return toast('还有 '+missing.length+' 张'+card+'未接线。请先接好再试。')
-  }
+  const {state}=submission(session)
   if(state==='skip'){
     const main=nextMain(data,lessons,session.at)
     const dest=main<0?'返回地图':'继续主线'
