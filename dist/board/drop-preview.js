@@ -1,6 +1,6 @@
 import {workspace} from './workspace.js'
 import {session} from '../course/session.js'
-import {separateCards} from './flow.js'
+import {pushCards} from './flow.js'
 import {boardCards,cardBox,position} from './layout.js'
 import {draftGate,draw} from './render.js'
 
@@ -20,7 +20,7 @@ export function beginPreview(id,kind){
     if(point){
       moving.x=Math.round(point[0])
       moving.y=Math.round(point[1])
-      layout=separateCards(cards,id,session.board.links)
+      layout=pushCards(cards,id)
     }
     if(cursor){
       const dest=layout?.get(id)

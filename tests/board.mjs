@@ -2,7 +2,7 @@ import {visibleLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts,trayAnchor} from '../dist/board/port-state.js'
 import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards,grownCards,groupInsertion,trayLocation} from '../dist/board/flow.js'
+import {flowLayout,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,grownCards,groupInsertion,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
@@ -58,8 +58,29 @@ for(const width of [390,430,768,1280]){
     }
   }
 }
+// Dragging propagates across physical contacts, independent of DOM and wire order.
+for(const vertical of [false,true]){
+  const point=(along,across=0)=>vertical?[across,along]:[along,across]
+  const card=(id,along,across)=>{
+    const [x,y]=point(along,across)
+    return {id,x,y,w:80,h:80,left:-500,right:500,top:-500,bottom:500,gapX:10,gapY:10}
+  }
+  const row=[card('end',220),card('next',110),card('first',0),card('aside',0,110)]
+  const before=structuredClone(row)
+  for(const distance of [10,20,21,40,41,52,0]){
+    const cards=[...row,card('moving',distance-90)]
+    const layout=pushCards(cards,'moving')
+    assert.deepEqual(layout,pushCards(cards.reverse(),'moving'))
+    assert.deepEqual(layout.get('moving'),point(distance-90))
+    assert.deepEqual(layout.get('first'),point(distance))
+    assert.deepEqual(layout.get('next'),point(Math.max(110,90+distance)))
+    assert.deepEqual(layout.get('end'),point(Math.max(220,180+distance)))
+    assert.deepEqual(layout.get('aside'),point(0,110))
+    assert.deepEqual(row,before)
+  }
+}
 // A resized gate keeps its centre. Move a whole wired branch, even if only
-// one member touches the gate. The same geometry drives drag previews.
+// one member touches the gate. Dragging the same gate only pushes that member.
 {
   const card=(id,x,y)=>({id,x,y,w:80,h:60,left:-500,right:500,top:-500,bottom:500,gapX:10,gapY:10})
   const neighbours=[card('p0',90,0),card('s0',90,-100),card('p1',210,-100),card('t0',90,100)]
@@ -72,6 +93,9 @@ for(const width of [390,430,768,1280]){
   for(const c of neighbours)assert.deepEqual(layout.get(c.id),[c.x+20,c.y])
   assert.deepEqual(layout.get('p3'),[-180,0])
   assert.deepEqual(separateCards(cards,'p2',links),layout)
+  const drag=pushCards(cards,'p2')
+  assert.deepEqual(drag.get('p0'),[110,0])
+  assert.deepEqual(drag.get('s0'),[90,-100])
   const split=new Map(layout)
   split.set('p1',[210,-100])
   const existing={...links}

@@ -1,4 +1,4 @@
-import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards,groupInsertion,grownCards} from './flow.js'
+import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards,groupInsertion,grownCards,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
@@ -58,7 +58,8 @@ function settleBoard(priority){
   }
   for(const c of cards)if(saved[c.id])[c.x,c.y]=saved[c.id]
   let result
-  if(!priority?.insert){
+  if(priority?.move)result=pushCards(cards,priority.move)
+  else if(!priority?.insert){
     if(priority instanceof Set)for(const c of cards){
       if(settled.has(c.id))[c.x,c.y]=settled.get(c.id)
     }

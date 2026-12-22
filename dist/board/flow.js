@@ -148,6 +148,29 @@ export function grownCards(cards,previous){
   }
   return grown
 }
+function spacing(c,p){
+  return [Math.ceil((c.w+p.w)/2)+c.gapX,Math.ceil((c.h+p.h)/2)+c.gapY]
+}
+// Only contact propagates a drag. Settle each wave before testing the next.
+export function pushCards(cards,id){
+  const pending=new Map(cards.map(c=>[c.id,c]))
+  const queue=[pending.get(id)],fixed=[],result=new Map()
+  pending.delete(id)
+  for(const card of queue){
+    const placed=placeCards([card],fixed)
+    if(!placed)return null
+    const [x,y]=placed.get(card.id)
+    result.set(card.id,[x,y])
+    for(const c of pending.values()){
+      const [dx,dy]=spacing(c,card)
+      if(Math.abs(x-c.x)>=dx||Math.abs(y-c.y)>=dy)continue
+      pending.delete(c.id)
+      queue.push(c)
+    }
+  }
+  for(const c of pending.values())result.set(c.id,[c.x,c.y])
+  return result
+}
 export function separateCards(cards,priority,links={}){
   const anchors=priority instanceof Set?priority:new Set(priority?[priority]:[])
   const groups=anchors.size?linkedGroups(cards,links,anchors):cards.map(c=>[c])
@@ -179,7 +202,7 @@ function placeGroups(groups,anchors,compact,fixed=[]){
       top=Math.max(top,c.top-oy)
       bottom=Math.min(bottom,c.bottom-oy)
       for(const p of fixed){
-        const dx=Math.ceil((c.w+p.w)/2)+c.gapX,dy=Math.ceil((c.h+p.h)/2)+c.gapY
+        const [dx,dy]=spacing(c,p)
         blocks.push({l:Math.floor(p.x-ox-dx),r:Math.ceil(p.x-ox+dx),
           t:Math.floor(p.y-oy-dy),b:Math.ceil(p.y-oy+dy)})
       }

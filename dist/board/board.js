@@ -148,7 +148,7 @@ function positionedBoard(){
 export function move(id,x,y){
   const next=positionedBoard()
   setPosition(id,x,y,next)
-  edit(next,false,null,id)
+  edit(next,false,null,{move:id})
 }
 function insertionAnchor(key){
   const id=nodeOf(key),cross=point(key)[workspace.phone?0:1]
@@ -167,7 +167,7 @@ function add(kind,xy){
   const positions=next.pos[workspace.phone?'phone':'desk']
   if(manual)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
   session.spot=null
-  if(manual)edit(next,false,id)
+  if(manual)edit(next,false,id,{move:id})
   else{
     const key=trayAnchor(next,session.task,id,workspace.wiring.states,workspace.port,workspace.sel)
     edit(next,true,null,{insert:id,anchor:key&&insertionAnchor(key)})
