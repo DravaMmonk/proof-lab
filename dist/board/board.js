@@ -1,5 +1,5 @@
 import {definitionExamples} from '../core/computation.js'
-import {trayAnchor} from './port-state.js'
+import {trayAnchor,highestOpenPort} from './port-state.js'
 import {restoreBoard,taskKey,taskStatus,solved} from '../course/progress.js'
 import {playableTask} from '../course/lessons.js'
 import {escapesScope,localId,starter,assessTask,loop} from '../core/proof.js'
@@ -169,7 +169,9 @@ function add(kind,xy,layout){
   session.spot=null
   if(manual)edit(next,false,id,{move:id})
   else{
-    const key=trayAnchor(next,session.task,id,workspace.wiring.states,workspace.port,workspace.sel)
+    const key=workspace.phone
+      ?highestOpenPort(all('.port',$('ports')).map(el=>({key:el.dataset.port,y:el.getBoundingClientRect().top})),next.links,workspace.port)
+      :trayAnchor(next,session.task,id,workspace.wiring.states,workspace.port,workspace.sel)
     edit(next,false,null,{insert:id,anchor:key&&insertionAnchor(key)})
   }
   cue('place')

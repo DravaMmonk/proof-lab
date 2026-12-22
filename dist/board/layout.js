@@ -1,7 +1,7 @@
 import {flowLayout,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
-import {openSlot,phonePair,phoneRow} from './open-slot.js'
+import {openSlot,phoneSlot} from './open-slot.js'
 import {workspace} from './workspace.js'
 
 function measure(){
@@ -68,23 +68,28 @@ function insertCard(cards,{insert:id,anchor}){
     const length=path.getTotalLength()
     for(let d=0;d<=length;d+=8/z)wires.push(path.getPointAtLength(d))
   }
-  const pair=phone&&phonePair(part,obstacles,view,wires,session.board.links)
-  const findSlot=phone?phoneRow:openSlot
-  let slot=pair?.slot??findSlot(part,obstacles,view,wires,preferred)
-  // On a full board, pan to a nearby gap before moving a connected goal.
-  if(!slot){
+  const locate=area=>phone?phoneSlot(part,obstacles,area,wires,preferred,session.board.links,anchor)
+    :{slot:openSlot(part,obstacles,area,wires,preferred)}
+  let placement=locate(view)
+  // Pan only when the visible area cannot accommodate the card.
+  if(!placement.slot){
     const row=part.h+part.gapY+32/z
     const top=phone?Math.max(view.top-row,canvasTop+(area.top-$('board').getBoundingClientRect().top)/z):view.top-row
-    slot=findSlot(part,obstacles,{...view,top,bottom:view.bottom+row},wires,
-      [(view.left+view.right)/2,(view.top+view.bottom)/2])
+    // A goal can already sit below the tray after an earlier insertion.
+    const bottom=phone?Math.max(view.bottom,...others.map(c=>c.y+c.h/2)):view.bottom
+    const extended={...view,top,bottom:bottom+row}
+    placement=phone?locate(extended):{slot:openSlot(part,obstacles,extended,wires,
+      [(view.left+view.right)/2,(view.top+view.bottom)/2])}
   }
+  if(placement.layout)return placement.layout
+  let {slot,move}=placement
   if(!slot){
     const layout=phone?trayLayout(cards,id,mobileTop,anchor):desktopTrayLayout(cards,id,area.bottom-area.top,anchor)
     if(!layout)return null
     slot=layout.get(id)
   }
   part.x=slot[0];part.y=slot[1]
-  if(pair?.move)cards=cards.map(c=>c.id===pair.move.id?pair.move:c)
+  if(move)cards=cards.map(c=>c.id===move.id?move:c)
   return pushCards(cards,new Set([id]))
 }
 function settleBoard(priority){

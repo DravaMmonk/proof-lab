@@ -63,6 +63,17 @@ export function matchingPorts(board,task,selected,candidates){
   })
 }
 
+// A source with any outgoing wire is already in use.
+export function highestOpenPort(ports,links,selected){
+  const used=new Set([...Object.keys(links),...Object.values(links)])
+  let best
+  for(const {key,y} of ports){
+    if(used.has(key))continue
+    if(!best||y<best.y||(y===best.y&&key===selected))best={key,y}
+  }
+  return best?.key
+}
+
 // Prefer the player's focus, then open premises on the proof already in use.
 export function trayAnchor(board,task,id,states,port,selected){
   if(port&&!port.includes('.'))return port

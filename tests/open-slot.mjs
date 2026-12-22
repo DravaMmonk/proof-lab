@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import {openSlot,phonePair,phoneRow} from '../dist/board/open-slot.js'
+import {highestOpenPort} from '../dist/board/port-state.js'
+import {openSlot,phonePair,phoneRow,phoneSlot} from '../dist/board/open-slot.js'
 
 const part={w:100,h:60,gapX:10,gapY:10,left:-4800,right:4800,top:-4800,bottom:4800}
 for(const z of [.6,1,1.5]){
@@ -18,7 +19,7 @@ for(const z of [.6,1,1.5]){
 }
 
 const phone={z:1,left:-179,right:179,top:0,bottom:480}
-const small={...part,w:140,gapX:8}
+const small={...part,id:'p9',w:140,gapX:8}
 const wide={...small,w:210,h:80}
 const gates=[]
 for(let i=0;i<4;i++){
@@ -47,3 +48,57 @@ assert(Math.abs(phoneRow(wide,[large],phone,[])[1]-large.y)>=90)
 const right={...first,x:90}
 assert(phonePair(small,[right],phone,[],{}).slot[0]<=-58)
 assert.equal(phonePair(small,[right,{...first,id:'t0'}],phone,[],{}),null)
+
+const input={...small,id:'s0',x:0,y:40}
+const goal={...small,id:'t0',x:0,y:145}
+const place=(others,view=phone)=>phoneSlot(small,others,view,[],[0,110],{},{id:'s0',before:false})
+const opened=place([input,goal])
+assert.equal(opened.slot[1],110)
+assert.equal(opened.layout.get(goal.id)[1],180)
+const shifted={...goal,y:180}
+const middle={...first,x:opened.slot[0],y:110}
+
+// The source wins even if it takes two contacts to open the requested row.
+const second=place([input,shifted,middle])
+assert.equal(second.slot[1],110)
+assert.deepEqual(second.layout.get(middle.id),[middle.x,180])
+assert.deepEqual(second.layout.get(goal.id),[0,250])
+const beforeGoal=phoneSlot(small,[input,shifted,middle],phone,[],[0,110],{},{id:'t0',before:true})
+assert.equal(beforeGoal.slot[1],170)
+assert.equal(beforeGoal.layout.get('t0')[1],240)
+
+// An empty band outside the proof still outranks a half-filled row.
+const outside=place([input,shifted,middle,{...input,id:'l0',y:250}],{...phone,bottom:370})
+assert(outside.slot[1]>=320)
+const full=place([input,shifted,middle],{...phone,bottom:215})
+assert.equal(full.slot[1],middle.y)
+assert(Math.abs(full.slot[0]-middle.x)>=148)
+assert(!full.layout)
+
+// A connected source and its destination are both excluded.
+const ports=[{key:'p1.0',y:150},{key:'s0',y:10},{key:'p0.0',y:40},{key:'p2',y:100}]
+assert.equal(highestOpenPort(ports,{'p0.0':'s0'},'p1.0'),'p2')
+assert.equal(highestOpenPort(ports,{'p0.0':'s0','p1.0':'p2'}),undefined)
+
+// Staggered terminals leave usable space beyond the innermost rows.
+const staggered=[input,{...input,id:'s1',y:310},{...goal,y:240},{...goal,id:'t1',y:430}]
+const high=phoneSlot(small,staggered,phone,[],[-80,110],{})
+assert(high.slot[1]>=110&&high.slot[1]<170)
+assert(!high.layout)
+const low=phoneSlot(small,[input,{...goal,y:180},{...goal,id:'t1',y:430}],phone,[],[80,345],{})
+assert(low.slot[1]>300&&low.slot[1]<=360)
+assert(!low.layout)
+
+// A full, short viewport can still fit one row by sharing the slack.
+const short={...phone,bottom:200}
+const tight=phoneSlot(small,[{...input,y:55},goal],short,[],[0,100],{})
+assert(tight.layout)
+assert.deepEqual(tight.layout.get('s0'),[0,30])
+assert.deepEqual(tight.layout.get('t0'),[0,170])
+
+// A wire between rows should pass through the gap between columns.
+const vertical=Array.from({length:121},(_,i)=>({x:0,y:i*4}))
+const clear=phoneSlot(small,[input,{...goal,y:300}],phone,vertical,[-45,110],{})
+assert(clear.slot[0]<=-70)
+const stretched=phoneSlot(small,[input,goal],phone,[{x:0,y:72}],[-45,110],{})
+assert(stretched.slot[0]<=-70)
