@@ -1,0 +1,104 @@
+// Slots are scoped to one instance. Reusing a slot across ports shares its constraint.
+const slot=(sort,index,domain)=>({op:'slot',sort,index,domain})
+const A=slot('type',1),B=slot('type',2)
+const P=slot('prop',1),Q=slot('prop',2),R=slot('prop',3)
+const term=(index,domain=A)=>slot('term',index,domain)
+const atom=text=>({op:'atom',text})
+const binary=op=>(left,right)=>({op,left,right})
+const arrow=binary('→'),and=binary('∧'),or=binary('∨'),eq=binary('='),le=binary('≤'),apply=binary('pred')
+const not=p=>arrow(p,atom('False')),nat=atom('Nat')
+const fn=arrow(A,B),f=term(3,fn),x=term(1),y=term(2),z=term(3),w=term(4)
+const n=term(1,nat),m=term(2,nat)
+const predicate=slot('predicate',3)
+const family=right=>({op:'family',left:predicate,right})
+const all=(variable,body,implicit=false)=>({op:'∀',variable,body,implicit})
+const exists=variable=>({op:'∃',variable,body:family(variable)})
+const allNat=all(n,family(n))
+const input=(label,value,tag)=>value.sort==='term'
+  ?{label,type:value.domain,item:value}:{label,type:value,tag}
+// Allocate free slots in index order, independent of which port mentions them first.
+function rule(out,...inputs){
+  const slots=new Set()
+  function visit(t){
+    if(t.op==='slot')slots.add(t)
+    else if(t.op==='family')visit(t.right)
+    else if(t.left){visit(t.left);visit(t.right)}
+  }
+  visit(out)
+  inputs.forEach(p=>visit(p.item||p.type))
+  return {out,inputs,slots:[...slots].sort((a,b)=>a.index-b.index)}
+}
+const deferred=(...args)=>({...rule(...args),deferred:true})
+const orderedNumbers=['Nat','Int','Rat','Real']
+const ordered=schema=>({...schema,domain:A,allowed:orderedNumbers,error:'不等式需要同一有序数系中的项。'})
+function arithmetic(op){
+  const combine=binary(op)
+  return {...rule(eq(combine(x,z),combine(y,w)),input('左等式',eq(x,y)),input('右等式',eq(z,w))),
+    domain:A,allowed:[...orderedNumbers,'Complex'],error:'需要同一数系中的两条等式。'}
+}
+const rules={
+  probe:rule(P,input('实例',A)),
+  app:deferred(B,input('函数',fn),input('参数',A)),
+  bind:deferred(fn,input('函数体',B)),
+  pair:rule(and(P,Q),input('左证据',P),input('右证据',Q)),
+  left:rule(P,input('合取',and(P,Q))),
+  right:rule(Q,input('合取',and(P,Q))),
+  andSwap:rule(and(Q,P),input('合取',and(P,Q))),
+  split:rule(R,input('合取',and(P,Q)),input('处理规则',arrow(P,arrow(Q,R)))),
+  inl:rule(or(P,Q),input('左证据',P)),
+  inr:rule(or(P,Q),input('右证据',Q)),
+  either:rule(arrow(or(P,Q),R),input('左分支',arrow(P,R)),input('右分支',arrow(Q,R))),
+  absurd:rule(P,input('矛盾',atom('False'))),
+  em:rule(or(P,not(P))),
+  contra:rule(not(P),input('条件句',arrow(P,Q)),input('否定结论',not(Q))),
+  dne:rule(P,input('双重否定',not(not(P)))),
+  witness:deferred(exists(y),input('见证',x),input('证据',family(x))),
+  unpack:deferred(Q,input('存在证明',exists(x)),input('处理规则',all(x,arrow(family(x),Q)))),
+  refl:rule(eq(x,x),input('项',x)),
+  symm:rule(eq(y,x),input('等式',eq(x,y))),
+  trans:rule(eq(x,z),input('第一式',eq(x,y)),input('第二式',eq(y,z))),
+  congr:rule(eq(apply(f,x),apply(f,y)),input('函数',f),input('等式',eq(x,y))),
+  subst:rule(family(y),input('等式',eq(x,y)),input('原证明',family(x))),
+  addEq:arithmetic('+'),mulEq:arithmetic('*'),
+  succ:rule(nat,input('自然数',nat)),predNat:rule(nat,input('自然数',nat)),
+  leChain:ordered(rule(le(x,z),input('前段',le(x,y)),input('后段',le(y,z)))),
+  leAnti:ordered(rule(eq(x,y),input('正向',le(x,y)),input('反向',le(y,x)))),
+  choose:rule(arrow(atom('Bool'),A),input('假值分支',A,'⊥'),input('真值分支',A,'⊤')),
+  recur:rule(arrow(nat,A),input('初值',A),input('递推规则',arrow(nat,arrow(A,A)))),
+  induction:deferred(allNat,input('基础情形',family(atom('0'))),
+    input('归纳步骤',all(n,arrow(family(n),family(apply(atom('Nat.succ'),n))),true))),
+  strong:deferred(allNat,input('递降步骤',all(n,arrow(all(m,arrow(binary('<')(m,n),family(m))),family(n)))))
+}
+export const signature=kind=>rules[kind.startsWith('bind')?'bind':kind]
+
+// Materialize the same trees used by the socket renderer. Bound variables and
+// predicate families can be supplied by a goal once its quantifier is known.
+export function instantiate(schema,fresh,bindings=new Map(),specialize){
+  const domains=[]
+  function build(t){
+    if(bindings.has(t))return bindings.get(t)
+    if(t.op==='slot'){
+      const prefix=t.sort==='prop'?'P':t.sort==='type'?'A':t.domain.op==='→'?'f':'x'
+      const value=fresh(prefix,t.sort==='prop')
+      bindings.set(t,value)
+      if(t.domain)domains.push([value,build(t.domain)])
+      return value
+    }
+    if(t.op==='atom')return t
+    if(t.op==='family')return specialize?specialize(build(t.right)):fresh('P',true)
+    if(t.body){
+      if(!bindings.has(t.variable)){
+        const used=new Set([...bindings.values()].map(t=>t.text))
+        let text='m'
+        while(used.has(text))text+='1'
+        bindings.set(t.variable,atom(text))
+      }
+      const name=build(t.variable).text
+      return {op:t.op,name,dom:build(t.variable.domain),body:build(t.body)}
+    }
+    return {op:t.op,left:build(t.left),right:build(t.right)}
+  }
+  if(!schema.deferred)schema.slots.forEach(build)
+  const inputs=schema.inputs.map(p=>({ty:build(p.type),item:p.item&&build(p.item)}))
+  return {inputs,out:build(schema.out),domains,domain:schema.domain&&build(schema.domain)}
+}

@@ -1,0 +1,152 @@
+import {displayType,negationArrow} from '../core/proof.js'
+import {slotIndex} from './term-index.js'
+import {typeReader} from '../core/proof-ir.js'
+import {show} from '../core/type-text.js'
+import {signature} from '../core/signatures.js'
+import {formula,portSymbols,slotSymbol,portGlyph} from './port-pattern.js'
+export {portSymbols}
+
+// Match tree positions directly, independent of spacing and notation.
+function componentSlots({facts,types},id,schema){
+  const ids=new Map(),terms=new Map()
+  function bind(template,index){
+    const t=types[index]
+    if(template.op==='slot'){
+      if(template.sort==='term')terms.set(template,index)
+      if(t.op==='meta'&&!ids.has(t.text))ids.set(t.text,slotSymbol(template))
+      return
+    }
+    if(template.op!==t.op)return
+    if(t.body!=null)bind(template.body,t.body)
+    if(t.left!=null){
+      bind(template.left,t.left)
+      bind(template.right,t.right)
+    }
+  }
+  const fact=facts[id]
+  bind(schema.out,fact.type)
+  fact.inputs.forEach((type,i)=>bind(schema.inputs[i].type,type))
+  return {slots:slotIndex(ids),terms}
+}
+function requirement(text,symbol,slots){
+  if(!text.includes('?'))return text
+  if(/^\?\w[₀-₉]+$/u.test(text))return symbol
+  if(/^[○◎]\d+$/.test(symbol)&&/^\?\w[₀-₉]+ → \?\w[₀-₉]+$/u.test(text))return symbol
+  return slots(text)
+}
+// A proof of P b can constrain the witness before the object is wired.
+export function inputLabel(report,key,text,rename=name=>name){
+  const [id,index]=key.split('.')
+  const port=report.ports[key]
+  const node=report.ir.nodes.find(n=>n.id===id)
+  if(!node||port.suggestions)return text
+  const spec=signature(node.op).inputs[index]
+  if(text.endsWith(' : '+rename(displayType(port.type))))return text
+  // An arbitrary object can be wired before its consumer is specialized.
+  const local=report.locals[node.args[index]]
+  if(local?.role==='arbitrary'&&port.filled&&rename(displayType(local.type))===text)
+    return rename(local.name)+' : '+text
+  if(!port.itemIndex)return text
+  const symbol=portGlyph(report.ir,id,index)+port.itemIndex
+  if(text===symbol||text.startsWith(symbol+' : '))return text
+  const resolved=port.filled||spec.item&&!port.name.startsWith('?')
+  const term=resolved&&rename(displayType(port.type))===text?rename(port.name):symbol
+  return term+' : '+text
+}
+export function portDetail(value,type,port,rename,slots,face,hole='○'){
+  if(port?.suggestions||/^[○◎]\d+ : /u.test(face)||/[○◎]/u.test(face)&&face.endsWith(' : '+rename(displayType(type))))return {text:face,negation:false}
+  const inferred=port&&!port.connected&&!port.name.startsWith('?')&&port.name
+  const item=face?.match(/^([○◎]\d+)(?: : |$)/u)?.[1]
+  const term=value&&!value.msg&&value.term||inferred||item||hole+(port?.itemIndex??'')
+  const arrow=negationArrow(type)
+  const fullType=type.includes('?')&&!item&&/[□◇○◎]/.test(face)?face:rename(displayType(type))
+  const text=rename(term)+' : '+fullType+(arrow?' ≡ '+rename(arrow):'')
+  return {text:slots(text),negation:!!arrow}
+}
+
+export const faceType=(value,format=text=>text)=>(value.suggestions??[value.type]).map(format).join(' / ')
+
+export function socketLabels(report,rename=text=>text,visible=new Set(),names={}){
+  const expected=report.ports,read=typeReader(report.ir.types)
+  const labels={}
+  report.ir.given.forEach((_,i)=>labels['s'+i]=rename(displayType(report.values['s'+i].type)))
+  for(const [id,v] of Object.entries(report.locals))labels[id]=slotIndex()(rename(displayType(v.type)))
+  // Keep the catalog pattern until a wire constrains the component.
+  const {nodes,goals}=report.ir
+  const expressions=new Map()
+  for(const id of visible){
+    const v=report.values[id]
+    if(!v?.term||v.msg)continue
+    const compact=id.startsWith('s')||v.term.length>24||/^\(?fun /.test(v.term)
+    expressions.set(id,rename(compact&&names[id]?names[id]:v.term))
+  }
+  for(const [id,local] of Object.entries(report.locals))
+    if(local.role==='parameter'&&expressions.has(id))labels[id]=expressions.get(id)+' : '+labels[id]
+  const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
+  for(const {id,op,args} of nodes){
+    const schema=signature(op),[output,...inputs]=portSymbols(op)
+    const {slots,terms}=componentSlots(report.ir,id,schema)
+    const unresolvedItem=op==='refl'&&!report.values[id].suggestions&&expected[id+'.0'].name.startsWith('?')
+    const fresh=unresolvedItem||(!sources.has(id)&&!args.some(Boolean))
+    labels[id]=fresh?output:faceType(report.values[id],text=>requirement(rename(displayType(text),id),output,slots))
+    args.forEach((_,i)=>{
+      const key=id+'.'+i
+      let symbol=inputs[i]
+      if(schema.inputs[i].type.op==='∀'&&schema.out.sort==='prop'){
+        // The conclusion is shared even before the existential premise is known.
+        const result=labels[id]
+        symbol=symbol.replace(output,/^[∀∃]/.test(result)?'('+result+')':result)
+      }
+      labels[key]=fresh?symbol:faceType(expected[key],text=>requirement(rename(displayType(text),key),symbol,slots))
+    })
+    // A known argument can specialize a family before its predicate is known.
+    function specialize(t,key){
+      if(t.op!=='family'||labels[key]!==formula(t))return
+      const index=terms.get(t.right)
+      const i=schema.inputs.findIndex(p=>p.item===t.right)
+      const port=expected[id+'.'+i]
+      const arg=index!=null?slots(rename(displayType(show(read(index))))):port?.filled&&rename(port.name)
+      if(arg)labels[key]=formula(t,new Map([[t.right,arg]]))
+    }
+    specialize(schema.out,id)
+    schema.inputs.forEach((p,i)=>specialize(p.type,id+'.'+i))
+  }
+  // Build unfinished applications from the same holes as their inputs.
+  // These expressions belong to the display only, never to the proof.
+  const byId=new Map(nodes.map(n=>[n.id,n]))
+  // Different open arguments can appear together in a downstream expression.
+  let next=0
+  function expression(id){
+    if(expressions.has(id))return expressions.get(id)
+    const node=byId.get(id)
+    if(!node||!visible.has(id)||!report.values[id].empty)return
+    const {op,args}=node
+    const inputs=args.map((src,i)=>{
+      const key=id+'.'+i
+      if(!visible.has(key))return
+      if(src)return expression(src)
+      const hole=portGlyph(report.ir,id,i)+(++next)
+      expressions.set(key,hole)
+      return hole
+    })
+    const fn=op==='app'?inputs[0]:op==='succ'?'Nat.succ':op==='predNat'?'Nat.pred':null
+    const arg=inputs.at(-1)
+    const term=fn&&arg?fn+' '+(arg.includes(' ')?'('+arg+')':arg):portGlyph(report.ir,id)+(++next)
+    expressions.set(id,term)
+    return term
+  }
+  for(const {id,op,args} of nodes){
+    const term=expression(id)
+    if(term)labels[id]=term+' : '+labels[id]
+    args.forEach((src,i)=>{
+      const key=id+'.'+i,port=expected[key]
+      if(port.suggestions||!visible.has(key))return
+      const value=src?expression(src):expressions.get(key)
+      if(!value)return
+      if(!port.filled&&!port.name.startsWith('?'))return
+      labels[key]=value+' : '+rename(displayType(port.type))
+      if(op==='refl'&&!port.filled)labels[id]=value+' = '+value
+    })
+  }
+  return labels
+}
