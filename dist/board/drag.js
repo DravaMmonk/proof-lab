@@ -31,7 +31,7 @@ function plan(cards,moving,axis,delta,{skip,pinned}){
     for(const b of ahead){
       const distance=free+gap(a,b,axis,sign)
       if(distance>=limit)continue
-      if(b===pinned||(!i&&terminalDirection(b.id))){
+      if(b===pinned||(terminalDirection(b.id)&&key!==(b.flowAxis??'y'))){
         limit=distance
         contact={a,b}
         continue
@@ -40,12 +40,13 @@ function plan(cards,moving,axis,delta,{skip,pinned}){
       slack.set(b,distance)
       if(pinned||skip.has(b)||terminalDirection(b.id))continue
       const clearance=spacing(b,a)[1-i]
-      const grazing=Math.abs(b[cross]-a[cross])>=clearance*.8
+      const overlap=clearance-Math.abs(b[cross]-a[cross])
+      const corner=overlap<=clearance*.45
       const visible=b.view?Math.max(0,sign*(b.view[edge]-b[key])):Infinity
-      const stop=grazing?distance:distance+visible
+      const stop=corner?distance:distance+visible
       if(stop<limit){
         limit=stop
-        contact={a,b,optional:true,grazing}
+        contact={a,b,optional:true,corner,sign}
       }
     }
   }
@@ -59,37 +60,46 @@ function apply({moves},key){
   for(const [card,delta] of moves)card[key]+=delta
 }
 
-// Compare both sides of a blocked chain. Avoid displacing wired branches,
-// leaving the visible area, or moving several cards for a grazing contact.
-function detour(cards,moving,axis,{a,b,grazing,optional}){
-  const {key,i,low,high}=axis
-  const span=spacing(b,a)[i],direction=terminalDirection(b.id)
-  let best,cost=Infinity
-  for(const sign of direction?[direction,-direction]:[-1,1]){
-    const delta=a[key]+sign*span-b[key]
-    if(grazing&&Math.abs(delta)>span*.2)continue
+// Compare complete contact chains in board units. Count only newly
+// hidden distance and relative wire stretch, not a shared translation.
+function disruption({moves},{key,low,high}){
+  let cost=0
+  for(const [card,d] of moves){
+    const edge=card.view
+    const room=edge?Math.max(0,Math.sign(d)*(edge[d>0?high:low]-card[key])):Infinity
+    cost+=Math.abs(d)+Math.max(0,Math.abs(d)-room)*2
+    if(!card.peers)continue
+    cost+=Math.abs(d)*.25
+    for(const peer of card.peers){
+      const offset=card[key]-peer[key]
+      const relative=d-(moves.get(peer)??0)
+      cost+=Math.max(0,Math.abs(offset+relative)-Math.abs(offset))*.25
+    }
+  }
+  return cost
+}
+
+function detour(cards,moving,axis,{a,b,corner,optional,sign}){
+  const {key,i}=axis
+  const size=spacing(b,a),span=size[i],direction=terminalDirection(b.id)
+  let budget=optional?span*2:Infinity
+  if(corner){
+    // Look ahead a fixed distance rather than one pointer event. A glancing
+    // pass should avoid starting a long chain, even on slow touch screens.
+    const forward=axes[1-i]
+    const straight=plan(cards,b,forward,sign*Math.ceil(size[1-i]/3),{pinned:moving})
+    budget=straight?disruption(straight,forward):span
+  }
+  let best
+  for(const side of direction?[direction,-direction]:[-1,1]){
+    const delta=a[key]+side*span-b[key]
+    if(corner&&Math.abs(delta)>span*.45)continue
     const trial=plan(cards,b,axis,delta,{pinned:moving})
     if(!trial)continue
     if(direction)return trial
-    let value=0
-    for(const [card,d] of trial.moves){
-      const edge=card.view
-      // Charge only for the part of this displacement that leaves the view.
-      const room=edge?Math.max(0,Math.sign(d)*(edge[d>0?high:low]-card[key])):Infinity
-      const overflow=Math.max(0,Math.abs(d)-room)
-      value+=Math.abs(d)+overflow*2
-      if(card.peers){
-        value+=Math.abs(d)*.25
-        for(const peer of card.peers){
-          const offset=card[key]-peer[key]
-          const relative=d-(trial.moves.get(peer)??0)
-          value+=Math.max(0,Math.abs(offset+relative)-Math.abs(offset))*.25
-        }
-      }
-    }
-    if(value<cost){best=trial;cost=value}
+    const cost=disruption(trial,axis)
+    if(cost<budget){best=trial;budget=cost}
   }
-  if(optional&&cost>span*(grazing?.35:2))return null
   return best
 }
 
@@ -112,8 +122,10 @@ export function dragTo(cards,moving,[x,y]){
   // Subdivide fast diagonal gestures so a missed pointer event cannot skip a corner.
   const steps=dx&&dy?Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/12):1
   for(let i=1;i<=steps;i++){
-    slide(cards,moving,axes[0],startX+Math.round(dx*i/steps))
-    slide(cards,moving,axes[1],startY+Math.round(dy*i/steps))
+    const target=[startX+Math.round(dx*i/steps),startY+Math.round(dy*i/steps)]
+    const major=Math.abs(dx)>=Math.abs(dy)?0:1
+    slide(cards,moving,axes[major],target[major])
+    slide(cards,moving,axes[1-major],target[1-major])
   }
 }
 

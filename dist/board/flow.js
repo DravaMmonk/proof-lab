@@ -173,7 +173,7 @@ function linkedGroups(cards,links,anchors){
   return [...new Set(cards.map(c=>groups.get(c.id)))]
 }
 
-// Inputs (including local assumptions) yield upward, goals downward.
+// Inputs yield upstream and goals downstream along the board flow.
 export function terminalDirection(id){
   return id[0]==='t'?1:id[0]==='s'||id[0]==='l'?-1:0
 }
@@ -202,10 +202,12 @@ export function pushCards(cards,priority){
     const direction=priority===card.id?0:terminalDirection(card.id)
     let placed
     if(direction){
+      const horizontal=card.flowAxis==='x'
       const x=Math.max(card.left,Math.min(card.right,card.x))
-      const column={...card,left:x,right:x}
-      const preferred=direction<0?{...column,bottom:Math.min(card.y,card.bottom)}:{...column,top:Math.max(card.y,card.top)}
-      placed=placeCards([preferred],fixed)??placeCards([column],fixed)
+      const y=Math.max(card.top,Math.min(card.bottom,card.y))
+      const lane=horizontal?{...card,top:y,bottom:y}:{...card,left:x,right:x}
+      const edge=horizontal?(direction<0?'right':'left'):(direction<0?'bottom':'top')
+      placed=placeCards([{...lane,[edge]:horizontal?x:y}],fixed)??placeCards([lane],fixed)
     }else placed=placeCards([card],fixed)
     if(!placed)return null
     const [x,y]=placed.get(card.id)

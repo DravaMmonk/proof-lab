@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {dragTo,rebound} from '../dist/board/drag.js'
+import {pushCards} from '../dist/board/flow.js'
 
 const card=(id,x,y)=>({id,x,y,w:80,h:60,left:-500,right:500,top:-500,bottom:500,gapX:10,gapY:10})
 const positions=cards=>new Map(cards.map(c=>[c.id,[c.x,c.y]]))
@@ -94,4 +95,30 @@ for(const sign of [-1,1]){
   b.peers=[s]
   dragTo([a,b,s],a,[60,0])
   assert.deepEqual([a.x,b.x,b.y,s.y],[60,110,-70,-140])
+}
+
+// A landscape terminal yields along the wire direction, even when a
+// vertical gesture reaches it through a gate. Only the touched lane moves.
+for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
+  const a=card('p0',0,0),b=card('p1',0,90)
+  const end={...card(id,0,170),flowAxis:'x'},peer=card('p2',115*sign,170)
+  const cards=[a,b,end,peer],home=positions(cards)
+  dragTo(cards,a,[0,45])
+  assert.deepEqual([a.y,b.y,end.x,end.y,peer.x],[45,115,90*sign,170,180*sign])
+  dragTo(cards,a,[0,0])
+  for(let i=0;i<12;i++)rebound(cards,a,home,16)
+  assert.deepEqual(positions(cards),home)
+  const layout=pushCards([end,{...a,y:165}],a.id)
+  assert.deepEqual(layout.get(id),[90*sign,170])
+}
+
+// A moderate offset warrants a side step only when the straight route
+// would push another branch. Event frequency must not change the choice.
+for(const steps of [1,20]){
+  const a=card('p0',0,0),b=card('p1',100,42),c=card('p2',192,42)
+  for(let i=1;i<=steps;i++)dragTo([a,b,c],a,[80*i/steps,0])
+  assert.deepEqual([b.x,b.y,c.x,c.y],[100,70,192,42])
+  const d=card('p3',0,0),e=card('p4',100,42),f=card('p5',100,114)
+  for(let i=1;i<=steps;i++)dragTo([d,e,f],d,[80*i/steps,0])
+  assert.deepEqual([e.x,e.y,f.y],[170,42,114])
 }

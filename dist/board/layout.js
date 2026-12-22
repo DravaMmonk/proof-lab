@@ -30,7 +30,7 @@ function boundY(y,height){
 }
 export function cardBox(el,id,x,y){
   const w=el.offsetWidth,h=el.offsetHeight,side=boundX(4800,w)
-  return {id,el,w,h,x,y,left:-side,right:side,top:workspace.phone?boundY(-4800,h):-4800,
+  return {id,el,w,h,x,y,flowAxis:workspace.phone?'y':'x',left:-side,right:side,top:workspace.phone?boundY(-4800,h):-4800,
     bottom:4800,gapX:workspace.phone?8:28,gapY:workspace.phone?28:18}
 }
 export function boardCards(){
