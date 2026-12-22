@@ -31,6 +31,7 @@ function fit(reset=false){
     const available=phoneSpace()
     const height=Math.max(1,y2-mobileTop)
     workspace.camera.z=clamp(Math.min((workspace.size.w-18)/(x2-x1),available/height),.4,1)
+    workspace.camera.x=0
     workspace.camera.y=overlayHeight()-workspace.size.cy-mobileTop*workspace.camera.z
   }else{
     const {width,top,bottom}=deskSpace()
@@ -39,7 +40,7 @@ function fit(reset=false){
     const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.08,2)
     workspace.camera={x:-(x1+x2)*z/2,y:(top+bottom)/2-workspace.size.cy-(y1+y2)*z/2,z}
   }
-  workspace.minZoom=workspace.camera.z
+  workspace.layoutScale=workspace.camera.z
   if(workspace.phone)settleBoard()
   applyView()
   draw()

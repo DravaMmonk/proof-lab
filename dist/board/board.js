@@ -48,7 +48,7 @@ export function switchCase(offset){
   else{
     session.task=lesson.cases[index]
     workspace.termFocus=''
-    render(true,true)
+    render(true)
   }
   $('announcement').textContent='案例 '+(index+1)+'，共 '+count+' 组。'+$('mission').querySelector('.case-values').innerText
 }
@@ -105,7 +105,7 @@ function history(back){
   ;(back?session.redo:session.undo).push(session.board)
   const previous=session.board
   session.board=from.pop()
-  workspace.port=workspace.sel=null;session.checked=session.checked&&JSON.stringify(previous.links)===JSON.stringify(session.board.links)&&JSON.stringify(previous.nodes)===JSON.stringify(session.board.nodes);stopRun();toast('');cue('undo');save();render(false,true)
+  workspace.port=workspace.sel=null;session.checked=session.checked&&JSON.stringify(previous.links)===JSON.stringify(session.board.links)&&JSON.stringify(previous.nodes)===JSON.stringify(session.board.nodes);stopRun();toast('');cue('undo');save();render()
 }
 function selectPort(k){
   workspace.port=k
@@ -191,7 +191,7 @@ function remove(id){
   const next=structuredClone(session.board)
   next.nodes=next.nodes.filter(n=>n.id!==id)
   for(const [k,v] of Object.entries(session.board.links))if(nodeOf(k)===id||v===id||v===localId(id))delete next.links[k]
-  Object.values(next.pos).forEach(l=>{delete l[id];delete l[localId(id)]});edit(next,true)
+  Object.values(next.pos).forEach(l=>{delete l[id];delete l[localId(id)]});edit(next)
 }
 function stopRun(){
   clearTimeout(session.busy);session.busy=null

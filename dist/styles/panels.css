@@ -142,7 +142,8 @@
 }
 
 @media(max-width:679px){
-  .play-phone .board-zoom :is([data-do=minus],[data-do=plus],[data-do=fit],.sep:last-of-type){display:none}
+  .play-phone .board-zoom button{width:clamp(36px,9.2vw,44px)}
+  .play-phone .board-zoom .sep{display:none}
   .game .play-phone .assembly-tray-scroll button[data-assembly-part=tray]{flex:none;flex-direction:column;gap:3px;min-height:60px;padding:5px 10px 7px}
   .game .play-phone .assembly-tray-scroll .assembly-label{display:block}
 }
