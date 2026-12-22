@@ -1,0 +1,405 @@
+import {replacementRows} from './replacements.js'
+import {mathText} from './math-text.js'
+import {portGlyph} from './port-pattern.js'
+import {drawPortFormulas} from './port-glyphs.js'
+import {notation,compact} from './notation.js'
+import {scopeColors} from './scope-colors.js'
+import {portSymbols,inputLabel,portDetail,faceType,socketLabels} from './port-display.js'
+import {portState,matchingPorts,stateLabels} from './port-state.js'
+import {visibleLocals,termIndex,slotIndex} from './term-index.js'
+import {component,parts} from '../core/components.js'
+import {componentLabels} from '../course/lessons.js'
+import {displayType,negationArrow} from '../core/proof.js'
+import {icon,termArt,partArt} from '../assets/art.js'
+import {$,all,esc,rewriteMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
+import {session} from '../course/session.js'
+import {showTooltip,hideTooltip} from '../ui/tooltip.js'
+import {workspace} from './workspace.js'
+import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,position,applyView,deskSpace,phoneSpace} from './layout.js'
+
+function fit(reset=false){
+  const nodes=all('.node',$('pieces'))
+  let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity
+  for(const node of nodes){
+    const [x,y]=position(node.dataset.id)
+    x1=Math.min(x1,x-node.offsetWidth/2)
+    x2=Math.max(x2,x+node.offsetWidth/2)
+    y1=Math.min(y1,y-node.offsetHeight/2)
+    y2=Math.max(y2,y+node.offsetHeight/2)
+  }
+  if(workspace.phone){
+    const available=phoneSpace()
+    const height=Math.max(1,y2-mobileTop)
+    workspace.camera.z=clamp(Math.min((workspace.size.w-18)/(2*Math.max(-x1,x2)),available/height),minZoom(),1)
+    workspace.camera.x=0
+    workspace.camera.y=overlayHeight()-workspace.size.cy-mobileTop*workspace.camera.z
+  }else{
+    const {width,top,bottom}=deskSpace()
+    // Without premises, keep the empty input side in the fitted frame.
+    if(!nodes.some(n=>n.classList.contains('is-source')))x1=Math.min(x1,-Math.min(width/2,x2))
+    const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.08,2)
+    workspace.camera={x:-(x1+x2)*z/2,y:(top+bottom)/2-workspace.size.cy-(y1+y2)*z/2,z}
+  }
+  workspace.layoutScale=workspace.camera.z
+  if(workspace.phone)settleBoard()
+  applyView()
+  draw()
+}
+const isIn=k=>k.includes('.')
+const nodeOf=k=>k.split('.')[0]
+const portEl=k=>$('port-'+k)
+const portName=k=>portEl(k)?.getAttribute('aria-label')
+function boardFormula(value,plain=false,key){
+  value=view.full(value,key)
+  return slotFormula(terms?terms.slots(value):value,plain)
+}
+function socket(k,title,i=0,n=1){
+  const input=isIn(k)
+  const pos=(i+.5)/n*100
+  if(terms)title=terms.slots(title)
+  const plain=slotFormula(title,true)
+  return '<button class="port '+(input?'in':'out')+'" data-label="'+esc(title)+'" aria-label="'+plain+'" data-port="'+k+'" id="port-'+k+'" style="--offset:'+pos+'%" title="'+plain+'"></button>'
+}
+function tile(id,html,attr='',cls=''){
+  return '<div class="node '+cls+'" id="node-'+id+'" data-id="'+id+'" tabindex="0" '+attr+'>'+html+'</div>'
+}
+export function ruleFormula(kind){
+  const [out,...inputs]=portSymbols(kind)
+  return '<code>'+slotFormula((inputs.length?inputs.join('，')+' ⊢ ':'')+out)+'</code>'
+}
+const chinese={Nat:'自然数',Int:'整数',String:'字符串',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
+function portFormula(value){
+  value=compact(value)
+  if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+esc(value)+'</span>'
+  return slotFormula(value)
+}
+let terms,faces,view
+function paintTerms(){
+  const pane=$('term-panel')
+  pane.hidden=!terms||(workspace.phone&&!workspace.phoneTermsOpen)
+  pane.setAttribute('aria-label',workspace.phone?'类型速查':'类型检查')
+  const top=(pane.querySelector('.term-list')||pane).scrollTop
+  const rows=!pane.hidden?terms.rows.map((r,i)=>{
+    const key=r.ports.values().next().value
+    // Reuse the unfinished expression shown on the card, including its argument numbers.
+    const face=faces[key],suffix=' : '+view.full(displayType(r.type),key)
+    const pending=r.term.startsWith('?')&&/[○◎]/u.test(face)&&face.endsWith(suffix)
+    const term=pending?slotFormula(face.slice(0,-suffix.length)):boardFormula(r.term)
+    const title=pending?slotFormula(face,true):boardFormula(r.full+' : '+r.type,true,key)
+    return '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+title+'"><b>'+term+'</b><span>:</span><span>'+boardFormula(r.type,false,key)+'</span></button>'
+  }).join(''):''
+  pane.innerHTML=workspace.phone||!terms?rows:
+    sidebarHeading('类型检查','terms')+
+    '<div id="term-list" class="term-list">'+rows+'</div>'
+  const list=pane.querySelector('.term-list')||pane
+  list.scrollTop=top
+  highlightTerms()
+}
+function highlightTerms(){
+  for(const el of all('.term-lit',$('ports')))el.classList.remove('term-lit')
+  if($('term-panel').hidden)return
+  all('.term-line',$('term-panel')).forEach((el,i)=>{
+    const row=terms.rows[i],active=workspace.termFocus===JSON.stringify([row.term,row.type])
+    el.setAttribute('aria-pressed',active)
+    if(active)for(const k of row.ports)portEl(k)?.classList.add('term-lit')
+  })
+}
+function terminals(){
+  const intro=session.lesson.presentation.mode==='match'
+  return session.task.given.map(({term,type,local,label,trial,constant,origins,blocked,reference},i)=>{
+    term=mathText(label||term)
+    const id='s'+i,role=trial?'可检验':local?'局部':intro?'项':origins?(blocked?'待补':reference?'参考':'成果'):session.task.symbols&&!constant?'前提':'已知'
+    const desc=intro?term:view.givenLabel(i,faces[id])
+    const hint=session.task.symbols&&label?'<span class="fact-label">'+esc(label)+'</span>':''
+    const face=intro?'<b>'+esc(term)+'</b>':hint+'<b>'+portFormula(desc)+'</b>'
+    return tile(id,'<span class="io-badge">'+role+'</span>'+
+      (intro?termArt(term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
+      socket(id,role+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(desc))+'"','is-source'+(local?' local':''))
+  }).join('')+session.task.goals.map((_,i)=>{
+    const g=view.goalLabel(i)
+    const id='t'+i,tag=intro?'类型':'目标',r=session.report.results[i]
+    const showResult=session.checked&&(r.pass||!workspace.wiring.invalid.size)
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(mathText(g)):portFormula(g))+'</b>'+
+      (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
+      socket(id+'.0',tag+' '+(terms?.names[id+'.0']&&!session.task.goalTerms[i]?view.full(terms.names[id+'.0'])+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
+      'data-io="out" aria-label="'+tag+' '+esc(mathText(g))+'"','is-sink'+(showResult?(r.pass?' pass':' fail'):''))
+  }).join('')
+}
+let labels,scopePalette={byOwner:new Map(),byLocal:new Map()}
+function markScopes(){
+  const mark=(id,hue)=>{
+    const node=$('node-'+id)
+    node.style.setProperty('--scope-hue',hue)
+    node.classList.add('scope-colored')
+  }
+  for(const [id,l] of cards.localEntries){
+    const hue=scopePalette.byLocal.get(id)
+    mark(id,hue)
+    mark(l.owner,hue)
+  }
+  for(const node of all('.scope-body',$('pieces'))){
+    const {scope}=session.report.values[node.dataset.id]
+    const colors=[...scopePalette.byLocal].filter(([id])=>scope.has(id)).map(([,hue])=>hue)
+    if(!colors.length)continue
+    // Offset one dashed stroke per dependency on the same rounded border.
+    // A whole number of cycles keeps the colours alternating across the seam.
+    const cycle=12*colors.length,length=cycle*Math.ceil(48/colors.length)
+    node.insertAdjacentHTML('beforeend','<svg class="scope-border" aria-hidden="true">'+
+      colors.map((hue,i)=>'<rect width="100%" height="100%" pathLength="'+length+'" style="--scope-hue:'+hue+
+        '" stroke-dasharray="8 '+(cycle-8)+'" stroke-dashoffset="'+(-i*12)+'"/>').join('')+'</svg>')
+  }
+}
+function unit(node){
+  const {id,kind}=node,v=workspace.wiring.expected.values[id]
+  const reverse=session.lesson.features.named
+  const name=labels.get(id)
+  const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
+  return tile(id,gateFace(kind,name,id,faces[id]),
+    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long')
+}
+function alternatives(items){
+  return items.map((item,i)=>'<span class="formula-choice">'+item+(i+1<items.length?' /':'')+'</span>').join(' ')
+}
+function choiceFormula(text,port){
+  if(!(port?.suggestions?.length>1))return portFormula(text)
+  const items=text.split(' / ')
+  return items.length===port.suggestions.length?alternatives(items.map(portFormula)):portFormula(text)
+}
+function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
+  const d=component(kind,session.task)
+  const portAt=(j,s)=>id&&!draft?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
+    '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
+  function premise(s,j){
+    if(!id)return '<span>'+portFormula(portSymbols(kind)[j+1])+portAt(j,s)+'</span>'
+    const key=id+'.'+j
+    const expanded=!draft&&kind==='app'&&j===0&&workspace.wiring.expected.values[id].rule==='导出矛盾'
+    const short=draft?portSymbols(kind)[j+1]:expanded?view.full(negationArrow(workspace.wiring.expected.ports[key].type)):faces[key]
+    const text=s+' · '+short
+    const branch=kind==='choose'?'<small>'+(j?'true':'false')+' 时</small>':''
+    return '<span class="premise">'+branch+'<b>'+choiceFormula(short,!draft&&workspace.wiring.expected.ports[key])+'</b>'+portAt(j,text)+'</span>'
+  }
+  let content=choiceFormula(preview,id&&!draft&&workspace.wiring.expected.values[id])
+  if(id&&!draft&&kind==='probe'){
+    const detail=workspace.wiring.expected.values[id].detail
+    if(detail)content+='<span class="trial-detail">'+esc(detail)+'</span>'
+  }
+  if(id&&!draft&&kind==='subst'){
+    const {expected,links}=workspace.wiring,connected=Object.values(links).includes(id)
+    const rows=replacementRows(expected,id,connected,view.full)
+    if(rows.length)content=alternatives(rows.map(rewriteMarkup))
+    else if(!connected&&expected.values[id].sites?.count>3)content='点「替换位置」查看全部结果'
+  }
+  const output='<span class="readout">'+content+'</span>'+portAt(0)
+  return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
+    '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
+    (id?'<span class="gate-output">'+output+'</span>':output)
+}
+export function draftGate(kind,id){
+  const name=componentLabels([...session.board.nodes,{kind,id}],session.task).get(id)
+  const el=document.createElement('div')
+  el.className='node is-part dynamic long'
+  el.id='floating'
+  el.dataset.assemblyPart='gate'
+  el.setAttribute('aria-hidden','true')
+  el.style.setProperty('--wire',wireColor(id))
+  el.innerHTML=gateFace(kind,name,id,portSymbols(kind)[0],true)
+  $('board').append(el)
+  if(!workspace.phone&&document.documentElement.dataset.mathFont==='qed')drawPortFormulas(el)
+  return el
+}
+const localTag=l=>({parameter:'局部输入',assumption:'假设',arbitrary:'任取对象'})[l.role]
+function renderBoard(priority){
+  workspace.wiring=portState(session.board,session.task,session.report)
+  const {expected,invalid,links}=workspace.wiring
+  view=notation(session.task,expected)
+  cards.localEntries=visibleLocals(expected,session.board.links)
+  terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected,view.visible,cards.localEntries):null
+  faces=socketLabels(expected,view.full,view.visible,terms?.names)
+  for(const [key,port] of Object.entries(expected.ports)){
+    if(session.task.showTerms||port.itemIndex&&portGlyph(expected.ir,...key.split('.'))==='◎')
+      faces[key]=inputLabel(expected,key,faces[key],view.full)
+  }
+  labels=componentLabels(session.board.nodes,session.task)
+  scopePalette=scopeColors(session.board.nodes,cards.localEntries,scopePalette.byOwner)
+  for(const [,l] of cards.localEntries){
+    if(l.role!=='parameter')labels.set(l.owner,(l.role==='assumption'?'假设 ':'任取 ')+view.full(l.name))
+  }
+  const grouped=new Map()
+  for(const {id,kind} of session.board.nodes)if(kind==='app'){
+    const name=workspace.wiring.expected.values[id].rule||parts.app[0]
+    if(!grouped.has(name))grouped.set(name,[])
+    grouped.get(name).push(id)
+  }
+  for(const [name,ids] of grouped)ids.forEach((id,i)=>labels.set(id,ids.length>1?name+' '+(i+1):name))
+  measure()
+  $('board').className='kit-board'+(session.lesson.presentation.mode==='match'?' intro':'')
+  const inputs=session.task.given.length+cards.localEntries.length
+  const columns=n=>n?Math.ceil(n/Math.ceil(n/3)):1
+  $('board').style.setProperty('--inputs',columns(inputs))
+  $('board').style.setProperty('--outputs',columns(session.task.goals.length))
+  const localCards=cards.localEntries.map(([id,l])=>{
+    const desc=slotIndex()(view.full(l.name+' : '+displayType(l.type))),tag=localTag(l)
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='parameter'?faces[id]:desc)+'</div>'+
+      socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(desc))+'"','is-source local scope-local')
+  }).join('')
+  $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')
+  mountPorts(expected,invalid)
+  if(!workspace.phone&&document.documentElement.dataset.mathFont==='qed')drawPortFormulas($('pieces'))
+  for(const key of invalid)portEl(key)?.setAttribute('aria-invalid','true')
+  markScopes()
+  paintTerms()
+  if(!settleBoard(priority))return false
+  applyView()
+  refresh()
+  return true
+}
+// A transformed card creates its own stacking context. Keep the responsive
+// layout anchors on the cards, with interactive sockets in a separate layer.
+let sockets=[]
+function mountPorts(expected,invalid){
+  const slots=terms?.slots||slotIndex()
+  const layer=$('ports')
+  layer.replaceChildren()
+  sockets=all('button.port',$('pieces')).map(button=>{
+    if(!workspace.phone&&session.board.links[button.dataset.port]){
+      button.removeAttribute('title')
+      button.classList.add('detachable')
+      button.innerHTML=icon('detach',19)
+    }
+    const key=button.dataset.port
+    const state=workspace.wiring.states[key]
+    if(state==='awaiting')button.classList.add('awaiting')
+    if(session.lesson.presentation.mode!=='match'||!key.startsWith('s')){
+      const port=isIn(key)?expected.ports[key]:expected.values[key]
+      const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:faceType(port)
+      const src=isIn(key)?session.board.links[key]:key
+      const value=invalid.has(key)?null:expected.values[src]
+      const {text,negation}=portDetail(value,type,expected.ports[key],text=>view.full(text,key),slots,faces[key],portGlyph(expected.ir,...key.split('.')))
+      const status=stateLabels[state]||(port?.suggestions?'代换预览':'')
+      const explanation=status?status+' · '+text:text
+      const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
+      const tip=label.querySelector('u')?label.textContent:explanation
+      label.dataset.typeTip=tip
+      if(negation){
+        button.dataset.negation='true'
+        button.dataset.typeTip=explanation
+        button.removeAttribute('title')
+      }
+      button.setAttribute('aria-description',slotFormula(tip,true))
+    }
+    const anchor=document.createElement('span')
+    anchor.className=button.className+' port-anchor'
+    anchor.style.cssText=button.style.cssText
+    anchor.setAttribute('aria-hidden','true')
+    button.replaceWith(anchor)
+    layer.append(button)
+    return {anchor,button,owner:anchor.closest('.node')}
+  })
+}
+function positionPorts(){
+  const origin=$('world').getBoundingClientRect()
+  const centers=new Map()
+  for(const {anchor,button} of sockets){
+    const r=anchor.getBoundingClientRect()
+    centers.set(button.dataset.port,[(r.left+r.width/2-origin.left)/workspace.camera.z,(r.top+r.height/2-origin.top)/workspace.camera.z])
+  }
+  for(const {button,owner} of sockets){
+    const [x,y]=centers.get(button.dataset.port)
+    button.classList.toggle('moving',owner.classList.contains('moving'))
+    button.style.left=x+'px'
+    button.style.top=y+'px'
+  }
+  return centers
+}
+function point(k){
+  const el=portEl(k).getBoundingClientRect(),origin=$('world').getBoundingClientRect()
+  return [(el.left+el.width/2-origin.left)/workspace.camera.z,(el.top+el.height/2-origin.top)/workspace.camera.z]
+}
+function curve([x,y],[u,v]){
+  const dx=workspace.phone?0:Math.abs(x-u)*.51
+  const dy=workspace.phone?Math.abs(y-v)*.51:0
+  const d='M'+x+' '+y+' C'+[x+dx,y+dy,u-dx,v-dy,u,v].join(' ')
+  // Reverse wires bend past both sockets. Bound the full control polygon plus the halo.
+  const left=Math.min(x,u-dx)-6,top=Math.min(y,v-dy)-6
+  const right=Math.max(u,x+dx)+6,bottom=Math.max(v,y+dy)+6
+  const bounds=`x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"`
+  return {d,bounds}
+}
+const tone=id=>id[0]==='s'?(+id.slice(1)%6):(+id.slice(1)+3)%6
+function wireColor(id){
+  const hue=scopePalette.byLocal.get(id)
+  return hue==null?'var(--w'+tone(id)+')':'hsl('+hue+' 55% var(--scope-light))'
+}
+// Cut out only the 22px sockets this wire actually connects to.
+function maskedWire(index,[x,y],[u,v],bounds,content,snapped=true){
+  const id='wire-mask-'+index
+  const hole=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="black"/>`
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" ${bounds}><rect ${bounds} fill="white"/>${hole(x,y)}${snapped?hole(u,v):''}</mask>`+
+    `<g mask="url(#${id})">${content}</g>`
+}
+function draw(ghost=null,hover=''){
+  const centers=positionPorts()
+  const svg=[]
+  const lit=new Set()
+  const pairs=Object.entries(session.board.links)
+  for(const [input,output] of pairs){
+    const active=(!workspace.port&&workspace.sel&&(workspace.sel===output||workspace.sel===nodeOf(input)))||hover===output||hover===input||workspace.port===output||workspace.port===input
+    if(active){lit.add(input);lit.add(output)}
+    const start=centers.get(output),end=centers.get(input),{d,bounds}=curve(start,end)
+    const c=wireColor(output)
+    svg.push(maskedWire(svg.length,start,end,bounds,
+      `<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`))
+  }
+  if(ghost&&workspace.port){
+    const start=centers.get(workspace.port)
+    const {d,bounds}=isIn(workspace.port)?curve(ghost,start):curve(start,ghost)
+    svg.push(maskedWire(svg.length,start,ghost,bounds,`<path class="ghost" d="${d}"/>`,!!hover))
+  }
+  $('wires').classList.toggle('focus-wires',lit.size>0)
+  $('wires').innerHTML=svg.join('')
+  for(const el of all('.port',$('ports'))){
+    const k=el.dataset.port,src=isIn(k)?session.board.links[k]:k
+    el.style.setProperty('--wire',src?wireColor(src):'var(--w0)')
+    el.classList.toggle('connected',isIn(k)?!!src:pairs.some(([,s])=>s===k))
+    el.classList.toggle('armed',k===workspace.port)
+    el.classList.toggle('lit',lit.has(k)&&!el.classList.contains('unmatched'))
+    el.setAttribute('aria-pressed',String(k===workspace.port))
+  }
+}
+function refresh(){
+  if(workspace.port&&!portEl(workspace.port))workspace.port=null
+  if(workspace.sel&&!$('node-'+workspace.sel))workspace.sel=null
+  for(const n of all('.node',$('pieces')))n.classList.toggle('selected',n.dataset.id===workspace.sel)
+  // Resolve candidates once per selection, outside pointer-move redraws.
+  const selected=workspace.port
+  const source=selected&&portEl(selected)
+  if(source?.dataset.negation)showTooltip(source)
+  else hideTooltip()
+  const matches=selected
+    ?new Set(matchingPorts(session.board,session.task,selected,sockets.map(({button})=>button.dataset.port)))
+    :null
+  for(const {button} of sockets){
+    const k=button.dataset.port
+    const possible=matches?matches.has(k):!!selected&&isIn(k)!==isIn(selected)&&nodeOf(k)!==nodeOf(selected)
+    button.classList.toggle('possible',possible)
+    button.classList.toggle('unmatched',!!matches&&k!==selected&&!possible)
+  }
+  draw()
+  const node=session.board.nodes.find(n=>n.id===workspace.sel)
+  if(!node||workspace.moveTarget!==workspace.sel)workspace.moveTarget=null
+  $('board').classList.toggle('placing',!!workspace.moveTarget)
+  const selection=$('selection')
+  if(workspace.phone&&workspace.port){
+    selection.innerHTML='<div class="choice"><span>'+slotFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>'
+  }else if(node){
+    const inspect=textBtn('inspect','详情','info','')
+    const replace=node.kind==='subst'&&(session.report.values[node.id].sites?.count>1||node.positions)
+    selection.innerHTML=(workspace.phone?'<div class="choice inspect-choice">'+inspect+'</div>':'')+
+      '<div class="choice"><b>'+esc(labels.get(node.id))+'</b>'+(workspace.phone?'':inspect)+
+      (replace?textBtn('positions','替换位置','replace',''):'')+
+      textBtn('move','移动','move','','aria-pressed="'+!!workspace.moveTarget+'"')+
+      (session.lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>'
+  }else selection.replaceChildren()
+}
+
+export {fit,isIn,nodeOf,portName,boardFormula,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,renderBoard,point,draw,refresh}
