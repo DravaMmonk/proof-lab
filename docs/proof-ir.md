@@ -11,6 +11,10 @@
 
 ## 字段约定
 
+An earned part's `origins` entry names a stable level and task. A given card may have several `origins` if its Lean term combines earlier declarations. Each identifies a specific case and goal. `citedBy` in the compiled course drives the reverse links. The numeric course index is transient.
+
+For computation, `programs` holds the circuits invoked by a graph, including nested definitions. Each body has its own root, reachable nodes and ordered inputs. A null input binds an argument, while a literal names a closed constant. Calls use isolated binding environments and share a finite evaluation budget. A profile stores the submitted boards. The runtime rebuilds the library and propagates missing evidence and classical dependencies before lowering a player's graph. The offline exporter creates a separate graph from the installed reference answers.
+
 - qed.task 的 level、task 是稳定编号。policy 是本地元件范围和画布检查快照。origins 给出直接用到的衍生规则在课程中的出处，不代表已完成传递公理审计。
 - cases 按配置顺序排列。index 从 0 起。exercisePassed 表示单案例教学判定，judgments 记录成功展开的子目标。proof 是 qed.proof。未知版本应拒绝处理。
 - context 为原始课程声明。given 保留给定项、常量及旧式局部输入。nodes 的 op 为规则，args 按前提顺序引用项，null 表示缺口。binds 指向绑定的局部变量。positions 是显式指定的等式替换位置。共享子图只保存一次，允许保留未接入目标的片段。

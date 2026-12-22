@@ -15,6 +15,7 @@ function pattern(t,bindings){
   if(t.op==='atom')return t.text==='Nat'?{op:'atom',text:'ℕ'}:t
   if(t.implicit)return pattern(t.body,bindings)
   if(t.body)return {op:t.op,text:t.op+slotSymbol(t.variable)+' → '+formula(t.body,bindings)}
+  if(t.op==='pred'&&t.left.text==='Bool.not')return {op:'atom',text:'!('+formula(t.right,bindings)+')'}
   if(t.op==='pred'&&t.left.text==='Nat.succ')return {op:'atom',text:'S('+formula(t.right,bindings)+')'}
   return {op:t.op==='family'?'pred':t.op,left:pattern(t.left,bindings),right:pattern(t.right,bindings)}
 }

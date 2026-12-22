@@ -1,5 +1,11 @@
 网站使用静态部署。修改 dist 后运行 `node stamp.mjs`，提交时一并纳入 dist/index.html、dist/release.json 和 dist/changelog.json，让已打开的页面能检测更新。
 
+## Game design principle
+
+Every reusable part beyond the primitive rules must come from a player's own checked work. Introduce each new part through a producing task, then give the player a concrete reason to use it in a later puzzle. A construction can supply a closed value, a definition a function, and a proof a theorem. Preserve the route from each use back to the submitted circuit, its assumptions and its dependencies.
+
+Keep direct unlocks confined to the primitive list in `dist/core/components.js`. Use task-level `creates` for parts and explicit references for results used in later premises. Keep main routes solvable without challenge rewards. Check both routes, alternate implementations and recovery from missing work in `tests/library.mjs`. See [the level guide](docs/levels-guide.md).
+
 ## 测试版与更新日志
 
 - 版本号为 `0.b.c`，第一位固定为 0。以首次上线的 `0.1.0` 为起点。

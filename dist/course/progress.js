@@ -26,6 +26,11 @@ export function restoreLevelIds(state,lessons){
   const known=new Set([...done,...state.taskDone])
   if(!state.developer&&state.at)known.add(state.at)
   const waived=new Set()
+  // Preserve routes that already crossed a new workshop, without awarding its parts.
+  const added=new Set(['07-and','07-or','07-twice','07-toggle','s2-1-unit','s2-1-pred','s2-1-stride',
+    's2-2-mul','s2-2-power','s2-2-machine','s2-3-minimum','s2-6-prefix'])
+  for(const l of lessons)if(!added.has(l.id)&&known.has(l.id))
+    for(const i of l.ancestors)if(added.has(lessons[i].id)&&!done.has(lessons[i].id))waived.add(lessons[i].id)
   for(const [later,earlier] of [
     ['07-bool','07-fare'],['07-select','07-fare'],['08-dne','08-conflict'],['08-dne','08-branch'],
     ['08-em','08-conflict'],['08-em','08-branch'],
@@ -40,10 +45,24 @@ export function resumeTasks(state,lessons){
   // Earlier saves completed only the original task. Preserve access to later levels.
   state.taskDone??=state.done.map(i=>lessons[i].id)
   state.taskAt??={}
+  const legacy=!state.notebook
   for(const level of lessons)for(const t of level.tasks){
     const key=taskKey(level,t)
-    if(state.proofs?.[key])state.proofs[key]=migrateCircuit(state.proofs[key],t)
+    if(!solved(state,level,t)||state.notebook?.[key])continue
+    const group=state.sets?.[key],slots=group?.saves||[]
+    const proof=state.proofs?.[key]
+    const example=slots.some(s=>s.reference&&(!proof||JSON.stringify(s.board)===JSON.stringify(proof)))
+    if(example)continue
+    // Older profiles had no journal. Freeze the passed board once, never a later draft.
+    const slot=legacy&&slots[group?.index]
+    const board=proof||slot?.board
+    if(board){
+      state.notebook??={}
+      state.notebook[key]={name:slot?.name||'原通关线路',board:migrateCircuit(board,t)}
+    }
   }
+  state.notebook??={}
+  delete state.proofs
   // A previously completed full proof already discharged the new preparatory exercise.
   for(const i of state.done){
     const level=lessons[i]
@@ -80,11 +99,8 @@ export function recordTask(state,level,index,task,board,personalName){
   state.taskDone??=[]
   if(board&&personalName&&task.config.assessment!=='subgoals'){
     state.notebook??={}
-    state.notebook[key]={name:personalName,board:structuredClone({...board,pos:{}})}
-  }
-  if(board&&level.rewards.length){
-    state.proofs??={}
-    state.proofs[key]=structuredClone(board)
+    const pinned=state.notebook[key]?.pinned
+    state.notebook[key]={name:personalName,board:structuredClone({...board,pos:{}}),...(pinned?{pinned}:{})}
   }
   if(!state.taskDone.includes(key))state.taskDone.push(key)
   if(!state.done.includes(index)&&level.tasks.every(t=>solved(state,level,t)))state.done.push(index)
@@ -157,22 +173,23 @@ export function applyProgress(state,lessons,current,choice){
   return selected.length
 }
 
-// Completed reference slots are retained, but a fresh run opens a personal board.
-export function resetProgress(state,lessons){
-  Object.assign(state,{done:[],taskDone:[],taskAt:{},proofs:{},notebook:{},retained:[],waived:[],grants:[],open:false})
-  for(const level of lessons)for(const task of level.tasks){
-    const group=state.sets[taskKey(level,task)]
-    if(!group?.saves[group.index]?.reference)continue
-    const saved=group.saves[group.returnIndex]
-    let index=saved&&!saved.reference?group.returnIndex:group.saves.findIndex(s=>!s.reference)
-    if(index<0){
-      let n=1
-      while(group.saves.some(s=>s.name==='方案 '+n))n++
-      index=group.saves.push({name:'方案 '+n,board:structuredClone(task.start)})-1
-    }
-    group.index=index
-    delete group.returnIndex
+// Developer examples stay in the profile without becoming the active personal board.
+export function selectPersonalSlot(group,task){
+  if(!group?.saves[group.index]?.reference)return
+  const saved=group.saves[group.returnIndex]
+  let index=saved&&!saved.reference?group.returnIndex:group.saves.findIndex(s=>!s.reference)
+  if(index<0){
+    let n=1
+    while(group.saves.some(s=>s.name==='方案 '+n))n++
+    index=group.saves.push({name:'方案 '+n,board:structuredClone(task.start)})-1
   }
+  group.index=index
+  delete group.returnIndex
+}
+export function resetProgress(state,lessons){
+  Object.assign(state,{done:[],taskDone:[],taskAt:{},notebook:{},retained:[],waived:[],grants:[],open:false})
+  for(const level of lessons)for(const task of level.tasks)
+    selectPersonalSlot(state.sets[taskKey(level,task)],task)
 }
 
 // Each About window owns one gesture. Extra taps invalidate the current run.

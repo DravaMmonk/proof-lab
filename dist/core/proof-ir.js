@@ -1,17 +1,21 @@
 // One case per graph. IDs are stable references, never variable display names.
 // null is an open input. Layout and save metadata deliberately stay outside.
+import {programsUsed} from './creations.js'
 import {component} from './components.js'
 export const localId=id=>'l'+id.slice(1)
 export function lower(board,task){
   const nodes=board.nodes.map(({id,kind,positions})=>{
     const args=component(kind,task)[3].map((_,i)=>board.links[id+'.'+i]??null)
     const binds=kind==='bind'?localId(id):kind.startsWith('bind')?'s'+kind.slice(4):null
-    return {id,op:binds?'bind':kind,args,binds,...(positions?{positions:[...positions]}:{})}
+    const blocked=task.blocked?.[kind]
+    return {id,op:binds?'bind':kind,args,binds,...(positions?{positions:[...positions]}:{}),
+      ...(blocked?{blocked}:{}),...(task.classical?.includes(kind)?{classical:true}:{})}
   })
   return {
     format:'qed.proof',version:1,context:task.context||'',
     assessment:task.assessment||'proof',behavior:task.behavior||null,
     ...(task.sample?{sample:task.sample}:{}),
+    ...(task.programs?{programs:programsUsed(nodes,task.programs)}:{}),
     ...(task.symbols?{symbols:task.symbols}:{}),
     given:task.given.map((g,i)=>({id:'s'+i,...g,local:!!g.local,constant:!!g.constant})),
     nodes,goals:task.goals.map((statement,i)=>({id:'t'+i,statement,root:board.links['t'+i+'.0']??null}))

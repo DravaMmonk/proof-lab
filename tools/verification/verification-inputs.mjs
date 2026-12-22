@@ -16,7 +16,7 @@ export const projects={
 export function inputsHash(){
   const files=[...Object.values(projects).flatMap(p=>[...p.pins,...p.sources,...(p.after?[p.after]:[])]),
     ...['verify','lean-source','verification-inputs','export-proofs'].map(n=>'tools/verification/'+n+'.mjs'),
-    ...['computation','proof','proof-ir','proof-package','lean-preview','components','signatures','type-text'].map(n=>'dist/core/'+n+'.js'),'dist/course/lessons.js',
+    ...['computation','creations','proof','proof-ir','proof-package','lean-preview','components','signatures','type-text'].map(n=>'dist/core/'+n+'.js'),'dist/course/lessons.js',
     'dist/levels/index.json',...JSON.parse(read('dist/levels/index.json')).map(f=>'dist/levels/'+f)]
   return digest(JSON.stringify(hashes(files)))
 }

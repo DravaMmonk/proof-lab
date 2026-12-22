@@ -1,0 +1,276 @@
+{
+  "version": 2,
+  "id": "s2-6-prefix",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 6,
+    "title": "高级归纳"
+  },
+  "title": "逐步积累证据",
+  "encyclopedia": {
+    "title": "从普通归纳到强归纳",
+    "formula": "H(n) = ∀ m < n, P(m)",
+    "definition": "H(n) 表示每个比 n 小的位置都已有证据。先用普通归纳证明所有 H(n)，再从每份 H(n) 取出下一条结论 P(n)。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "proof",
+      "context": "(P : Nat → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "step",
+          "type": "∀ n : Nat, Q.Before P n → P n",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Q.extendBefore P",
+          "type": "∀ n : Nat, Q.Before P n → P n → Q.Before P (Nat.succ n)",
+          "role": "constant",
+          "label": "追加证据"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ n : Nat, Q.Before P n → Q.Before P (Nat.succ n)"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "p6",
+          "p2.0": "s0",
+          "p2.1": "l0",
+          "p3.0": "p2",
+          "p3.1": "l1",
+          "p4.0": "s1",
+          "p4.1": "l0",
+          "p5.0": "p4",
+          "p5.1": "l1",
+          "p6.0": "p5",
+          "p6.1": "p3",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "证明任意 n 都能从 H(n) 推出 H(n + 1)。",
+      "hints": [
+        "任取 n，假设 H(n)。用这份假设得到 P(n)。",
+        "给追加规则传入 n 和 H(n)。还差的 P(n) 可以把同一对输入传给 step 得到。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.Before": "H($2)",
+          "Nat.succ": "S($1)"
+        }
+      },
+      "introHeading": "为过去追加一项",
+      "intro": "把「所有 m < n 都有 P(m)」记作 H(n)。已知 step 能从 H(n) 推出 P(n)。要把已有记录延长一格，需要同时保留哪些证据？",
+      "example": "H(n) → P(n) → H(n + 1)",
+      "outro": "同一份 H(n) 用了两次。一份用来证明下一项，另一份保留此前的全部证据。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "为过去追加一项",
+            "description": "H(n) → P(n) → H(n + 1)"
+          }
+        ],
+        "links": [],
+        "caption": "H(n) → P(n) → H(n + 1)"
+      }
+    },
+    {
+      "taskId": "all",
+      "taskKind": "proof",
+      "context": "(P : Nat → Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "step",
+          "type": "∀ n : Nat, Q.Before P n → P n",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Q.emptyBefore P",
+          "type": "Q.Before P 0",
+          "role": "constant",
+          "label": "空记录"
+        },
+        {
+          "id": "s2",
+          "term": "q_s2_6_prefix_1_0_0 P",
+          "type": "(∀ n : Nat, Q.Before P n → P n) → ∀ n : Nat, Q.Before P n → Q.Before P (Nat.succ n)",
+          "role": "constant",
+          "label": "上一任务的递推"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ n : Nat, P n"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "induction",
+          "app",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "induction"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p0.1": "s0",
+          "p1.0": "s1",
+          "p1.1": "p0",
+          "p2.0": "p5",
+          "p3.0": "p1",
+          "p3.1": "l2",
+          "p4.0": "s0",
+          "p4.1": "l2",
+          "p5.0": "p4",
+          "p5.1": "p3",
+          "t0.0": "p2"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "已知每个 n 都能从 H(n) 推出 P(n)，证明所有自然数都满足 P。",
+      "hints": [
+        "归纳的对象是 H，不是 P。先得到对所有 n 成立的 H(n)。",
+        "给上一任务的递推传入 step，配合空记录做普通归纳。把函数抽象接到全称目标，任取 n，再把 H(n) 交给 step n。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.Before": "H($2)",
+          "Nat.succ": "S($1)"
+        }
+      },
+      "introHeading": "先证整段，再取一项",
+      "intro": "零以前没有自然数，H(0) 自动成立。把上一任务证明的递推交给普通归纳，就能得到每个位置以前的记录。",
+      "example": "H(n) 表示所有 m < n 都满足 P",
+      "outro": "你从普通归纳证明了强归纳。以后只要给出从全部较小情形推出当前情形的规则，就可以使用它。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "induction",
+            "label": "先证整段，再取一项",
+            "description": "H(n) 表示所有 m < n 都满足 P"
+          }
+        ],
+        "links": [],
+        "caption": "H(n) 表示所有 m < n 都满足 P"
+      },
+      "creates": "strong"
+    }
+  ],
+  "requires": [
+    "s2-6-list"
+  ],
+  "teaches": []
+}

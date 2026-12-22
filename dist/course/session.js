@@ -3,12 +3,13 @@ import {nextMain,canEnter,restoreLevelIds,resumeTasks,taskStatus} from './progre
 import {inventory} from './lessons.js'
 
 let lessons,chapters,number,archive,profileId,data,notify
+export let sources
 export function restorePreferences(){
   try{archive=readArchive(localStorage)}catch{archive=readArchive({getItem:()=>null})}
   return archive.preferences
 }
 function startSession(course,onMessage){
-  ;({lessons,chapters,number}=course)
+  ;({lessons,chapters,number,sources}=course)
   notify=onMessage
   activatePlayer()
   const index=locate(data.at)
@@ -27,7 +28,7 @@ export function playerProgress(id){
 }
 const session={
   at:0,taskIndex:0,caseIndex:0,lesson:null,group:null,board:null,task:null,
-  checked:false,report:null,undo:[],redo:[],busy:null,tipCount:1,spot:null
+  checked:false,report:null,undo:[],redo:[],busy:null,tipCount:1,spot:null,sourceTrail:[]
 }
 const taskLabel=()=>lessons[session.at].tasks.length>1?'任务'+(session.taskIndex+1):'任务'
 const canAdvance=()=>hasNextTask()&&taskStatus(data,lessons[session.at],session.taskIndex+1,true)!=='locked'

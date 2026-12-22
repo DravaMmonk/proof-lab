@@ -252,11 +252,12 @@
         "caption": "iterate f a 0 = a　·　iterate f a (n + 1) = f (iterate f a n)"
       },
       "behavior": "iterate",
-      "formerLevel": "07-iterate"
+      "formerLevel": "07-iterate",
+      "creates": "iterate"
     }
   ],
   "requires": [
-    "07-select"
+    "07-toggle"
   ],
   "teaches": []
 }

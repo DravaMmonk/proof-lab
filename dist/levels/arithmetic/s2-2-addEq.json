@@ -117,15 +117,13 @@
         ],
         "links": [],
         "caption": "a + c = b + d"
-      }
+      },
+      "creates": "addEq"
     }
   ],
   "requires": [
     "s2-2-assoc"
   ],
   "teaches": [],
-  "optional": true,
-  "proves": [
-    "addEq"
-  ]
+  "optional": true
 }

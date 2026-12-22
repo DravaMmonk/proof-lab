@@ -154,8 +154,8 @@ function settleBoard(priority){
   }
   return true
 }
-// Keep the new card clear of the task and tray on tall proofs.
-export function revealInsertion(id){
+// Move just enough to keep a new or expanded card clear of the panels.
+export function revealCard(id){
   const r=$('node-'+id).getBoundingClientRect()
   const {left,right,top,bottom}=visibleArea()
   const dx=Math.max(0,left-r.left)+Math.min(0,right-r.right)

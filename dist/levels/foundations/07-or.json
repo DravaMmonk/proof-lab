@@ -1,0 +1,153 @@
+{
+  "version": 2,
+  "id": "07-or",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "归纳类型与数学归纳法"
+  },
+  "title": "两条通路",
+  "encyclopedia": {
+    "title": "布尔或与德摩根律",
+    "formula": "a || b = !(!a && !b)",
+    "definition": "只要有一条路开着就能通过。两条路都关着，恰好是无法通过的情形。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "definition",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "false",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "true",
+          "type": "Bool",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Bool → Bool → Bool",
+          "term": "or"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "flip",
+          "boolAnd",
+          "choose"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "flip"
+          },
+          {
+            "id": "p3",
+            "kind": "flip"
+          },
+          {
+            "id": "p4",
+            "kind": "boolAnd"
+          },
+          {
+            "id": "p5",
+            "kind": "flip"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "p5",
+          "p2.0": "l0",
+          "p3.0": "l1",
+          "p4.0": "p2",
+          "p4.1": "p3",
+          "p5.0": "p4",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "定义布尔或，至少一个输入为 true 时返回 true。",
+      "hints": [
+        "把走不通的条件写成两个条件同时成立。",
+        "两层抽象各取一个输入。分别取反，求布尔与，再把结果取反。也可以重新做分支。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "什么时候走不通",
+      "intro": "现在任意一把钥匙都能开门。试试把上两关做出的取反和布尔与放在一起。",
+      "example": "false || false = false　·　true || false = true",
+      "outro": "你可以复用自己的取反和布尔与，也可以直接按开关分支。这两种定义对四组输入的结果一致。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "什么时候走不通",
+            "description": "false || false = false　·　true || false = true"
+          }
+        ],
+        "links": [],
+        "caption": "false || false = false　·　true || false = true"
+      },
+      "behavior": "boolOr",
+      "creates": "boolOr",
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "choose"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "l0",
+          "p1.1": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      }
+    }
+  ],
+  "requires": [
+    "07-and"
+  ],
+  "teaches": []
+}

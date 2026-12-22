@@ -1,12 +1,14 @@
 import {applyTheme} from './theme.js'
 import {insertSketch} from './notebook.js'
 import {proofPackage} from '../core/proof-package.js'
-import {nextMain,migrateCircuit,taskStatus} from '../course/progress.js'
+import {nextMain,migrateCircuit,taskStatus,solved} from '../course/progress.js'
+import {savedSubmission} from '../course/library.js'
+import {sameCircuit} from '../board/submission.js'
 import {retiredBoards} from '../course/merged-boards.js'
 import {starter,validate} from '../core/proof.js'
 import {restoreAudio,toggleAudio,cue} from '../assets/sound.js'
 import {$,all,esc,btn,textBtn,toast,slotFormula} from './dom.js'
-import {lessons,number,archive,profileId,data,session,canAdvance,slot,save,canPlace,unavailable} from '../course/session.js'
+import {lessons,number,archive,profileId,data,session,canAdvance,slot,save,canPlace,unavailable,unlocked} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
@@ -17,6 +19,7 @@ import {locateNode,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
 import {showVerification} from './verification.js'
+import {showSource,showInputs} from './origins.js'
 import {showDependencies} from './dependencies.js'
 import {showMap,locateLevel} from './map.js'
 import {exportConfig,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
@@ -119,10 +122,11 @@ function action(act,el){
       workspace.casesOpen=false
       mission();controls();break
     case 'copy':copyText();break
-    case 'proof-step':{
+    case 'find-input':case 'proof-step':{
       const node=$('node-'+k)
-      if(!node||!el.closest('dialog.success'))return
-      close()
+      if(!node||!el.closest('dialog.success,dialog.dependencies'))return
+      if(cmd==='find-input')closeAll()
+      else close()
       workspace.port=workspace.moveTarget=null
       workspace.sel=k
       locateNode(k,true)
@@ -143,6 +147,22 @@ function action(act,el){
     case 'minus':case 'plus':zoom(cmd==='minus'?.85:1/.85);break
     case 'add':add(k);break
     case 'notebook':notebook();break
+    case 'source':showSource(k);break
+    case 'sources':showInputs();break
+    case 'source-level':{
+      const [index,id]=k.split('/'),level=lessons[index]
+      const task=level?.tasks.findIndex(t=>t.taskId===id)
+      if(!level||task<0)return
+      if(unlocked(+index))session.sourceTrail.push({level:session.at,task:session.taskIndex})
+      go(+index,false,taskStatus(data,level,task,true)==='locked'?level.tasks.findIndex(t=>!solved(data,level,t)):task)
+      break
+    }
+    case 'return-source':{
+      const back=session.sourceTrail.at(-1)
+      if(back)go(back.level,false,back.task)
+      break
+    }
+    case 'use-part':if(canPlace(k)){closeAll();add(k)}break
     case 'reuse':{
       const e=topDialog()?.proofEntries?.[i]
       if(!e)return
@@ -184,7 +204,11 @@ function action(act,el){
       const name=$('name').value.trim()
       if(!name||session.group.saves.some((s,i)=>s.name===name&&(cmd==='savecopy'||i!==session.group.index)))return topDialog().querySelector('.form-error').textContent='请填写未使用的名称。'
       if(cmd==='savecopy')addSlot(name,structuredClone(session.board))
-      else{slot().name=name;save();closeAll();tools()}
+      else{
+        const submitted=savedSubmission(data,lessons[session.at],session.lesson)
+        if(submitted?.name===slot().name&&sameCircuit(submitted.board,session.board))submitted.name=name
+        slot().name=name;save();closeAll();tools()
+      }
       break}
     case 'export':case 'import':transfer(cmd==='export');break
     case 'lean-report':showVerification(true);break

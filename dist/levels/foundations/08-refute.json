@@ -191,6 +191,26 @@
         ],
         "links": [],
         "caption": "(¬P → Q) → ¬Q → P"
+      },
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "contra"
+          },
+          {
+            "id": "p1",
+            "kind": "dne"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "p1.0": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
       }
     }
   ],

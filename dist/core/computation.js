@@ -9,6 +9,7 @@ const some=call('some')
 const step=pair('step')
 const successor=x=>arg(x)+' + 1'
 const previous='上一步的结果'
+const binary=(f)=>({inputs:[false,true],tests:[false,true].flatMap(x=>[false,true].map(y=>[x,y,f(x,y)]))})
 const rules={
   apply:{inputs:[unary,'a'],expected:[unary('a')]},
   chain:{inputs:['a',unary,second],expected:[second(unary('a'))]},
@@ -25,10 +26,15 @@ const rules={
   compose:{inputs:[unary,second],tests:[['x',second(unary('x'))]]},
   wrap:{inputs:[some,'none'],tests:[['x',some('x')]]},
   lift:{inputs:[_=>x=>x==='[x]'?unary('x'):null,'ok'],tests:[['[x]',unary('x')]]},
-  fare:{},
+  fare:{},one:{},arithmetic:{},
   price:{inputs:[2,7],tests:[[false,2],[true,7]]},
   branches:{inputs:['a','b'],tests:[[false,'a'],[true,'b']]},
   flip:{inputs:[false,true],tests:[[false,true],[true,false]]},
+  boolAnd:binary((x,y)=>x&&y),
+  boolOr:binary((x,y)=>x||y),
+  predNat:{inputs:[0],tests:[[0,0],['n + 1','n']]},
+  mulNat:{inputs:['a',0],tests:[[0,0],['n + 1',previous+' + a']]},
+  powNat:{inputs:['a'],tests:[[0,1],['n + 1',previous+' * a']]},
   rec:{inputs:['a',step],tests:[[0,'a'],['n + 1',step('n')(previous)]]},
   iterate:{inputs:['a',unary],tests:[[0,'a'],['n + 1',unary(previous)]]},
   addNat:{inputs:['a'],tests:[[0,'a'],['n + 1',successor(previous)]]},
@@ -48,7 +54,10 @@ const examples={
   lift:{context:'按相等分组，f(x) = x + 1',inputs:[_=>x=>plusOne(Number(x.slice(1,-1))),'ok'],tests:[['[0]',1],['[4]',5],['[9]',10]]},
   price:rules.price,
   branches:{...rules.price,context:'a = 2，b = 7'},
-  flip:rules.flip,
+  flip:rules.flip,boolAnd:rules.boolAnd,boolOr:rules.boolOr,
+  predNat:{inputs:[0],tests:[[0,0],[1,0],[2,1],[8,7]]},
+  mulNat:{context:'a = 3',inputs:[3,0],tests:[[0,0],[1,3],[2,6],[5,15]]},
+  powNat:{context:'a = 2',inputs:[2],tests:[[0,1],[1,2],[2,4],[4,16]]},
   rec:{context:'a = 1，step(n, r) = r + n + 1',inputs:[1,n=>r=>r+n+1],tests:[[0,1],[1,2],[2,4],[3,7]]},
   iterate:{context:'a = 2，f(x) = 2x',inputs:[2,x=>2*x],tests:[[0,2],[1,4],[2,8],[3,16]]},
   addNat:{context:'a = 3',inputs:[3],tests:[[0,3],[1,4],[4,7],[10,13]]},
@@ -73,40 +82,72 @@ function literal({term}){
   return /^\d+$/.test(term)?Number(term):constants[term]
 }
 export function compute(task,index){
-  const rule=rules[task.behavior],byId=new Map(task.nodes.map(n=>[n.id,n]))
+  const rule=rules[task.behavior]
   const pack=task.behavior==='pack'
   const inputs=task.sample?task.given.map(literal):rule.inputs.slice()
   if(pack)inputs[0]=task.given[0].term
+  // All nested calls share one budget. Each call gets its own source and binder environment.
   function evaluate(sources){
-    let fuel=4096
-    function run(id,env){
-      if(--fuel<0)throw Error('Evaluation limit')
-      if(id.startsWith('l'))return env[id]
-      if(id.startsWith('s'))return sources[Number(id.slice(1))]
-      const node=byId.get(id),input=i=>run(node.args[i],env)
-      switch(node.op){
-        case 'bind':return x=>run(node.args[0],{...env,[node.binds]:x})
-        case 'app':return input(0)(input(1))
-        case 'succ':{
-          const n=input(0)
-          return typeof n==='number'?n+1:successor(n)
-        }
-        case 'choose':return x=>input(x?1:0)
-        case 'recur':return n=>{
-          if(n===0)return input(0)
-          if(Number.isSafeInteger(n)&&n>0&&n<=fuel){
-            let result=input(0)
-            const step=input(1)
-            for(let i=0;i<n;i++)result=step(i)(result)
-            return result
+    let fuel=8192,depth=0
+    function execute(body,root,params){
+      const byId=new Map(body.nodes.map(n=>[n.id,n]))
+      function run(id,env){
+        if(--fuel<0)throw Error('Evaluation limit')
+        if(id.startsWith('l'))return env[id]
+        if(id.startsWith('s'))return params[Number(id.slice(1))]
+        const node=byId.get(id),input=i=>run(node.args[i],env)
+        switch(node.op){
+          case 'bind':return x=>run(node.args[0],{...env,[node.binds]:x})
+          case 'app':return input(0)(input(1))
+          case 'succ':{
+            const n=input(0)
+            return typeof n==='number'?n+1:successor(n)
           }
-          if(n==='n + 1')return input(1)('n')(previous)
-          throw Error('Unknown predecessor')
+          case 'choose':return x=>{
+            if(typeof x!=='boolean')throw Error('Expected Bool')
+            return input(x?1:0)
+          }
+          case 'recur':return n=>{
+            const base=input(0)
+            if(n===0)return base
+            const next=input(1)
+            if(Number.isSafeInteger(n)&&n>0&&n<=fuel){
+              let result=base
+              for(let i=0;i<n;i++){
+                if(--fuel<0)throw Error('Iteration limit')
+                result=next(i)(result)
+              }
+              return result
+            }
+            // Compare the actual recursive call at n with the one in the successor step.
+            // Two recursors with different initial values or bodies cannot share a hypothesis.
+            if(n!=='n'&&n!=='n + 1')throw Error('Unknown predecessor')
+            const level=++depth
+            const step=next('i'+level)('r'+level)
+            depth--
+            if(typeof base==='function'||typeof step==='function')throw Error('Higher-order recursion')
+            const prior='rec['+encodeURIComponent(base)+';'+encodeURIComponent(step)+']'
+            if(prior.length>2048)throw Error('Expression limit')
+            return n==='n'?prior:next('n')(prior)
+          }
+          default:{
+            const program=task.programs?.[node.op]
+            if(!program)throw Error('Missing construction')
+            const args=node.args.map((_,i)=>input(i))
+            // For open arithmetic terms use previously established equations. Closed
+            // examples always run the stored circuit, including all nested definitions.
+            if(['addNat','mulNat','powNat'].includes(node.op)&&args.some(x=>typeof x!=='number')){
+              const op={addNat:'+',mulNat:'*',powNat:'^'}[node.op]
+              return arg(args[0])+' '+op+' '+arg(args[1])
+            }
+            const params=program.inputs.map(term=>term===null?args.shift():literal({term}))
+            return args.reduce((fn,x)=>fn(x),execute(program,program.root,params))
+          }
         }
-        default:throw Error('Unsupported operation')
       }
+      return run(root,{})
     }
-    return run(task.goals[index].root,{})
+    return execute(task,task.goals[index].root,sources)
   }
   try{
     const value=evaluate(inputs)
@@ -121,8 +162,9 @@ export function compute(task,index){
       const output=typeof value==='function'?value('x'):value
       return output===rule.expected[index]?{}:{msg:'类型正确，但构造出的值不符合目标。请检查传入的参数和顺序。'}
     }
-    const prior={rec:'rec a step n',iterate:'iterate f a n',addNat:'add a n'}[task.behavior]
-    const display=x=>String(x).replace(previous,prior?'('+prior+')':previous)
+    const prior={rec:'rec a step n',iterate:'iterate f a n',addNat:'add a n',mulNat:'mul a n',powNat:'pow a n'}[task.behavior]
+    const previousTerm=prior?value('n'):null
+    const display=x=>String(x).replace(/rec\[[^\]]*\]/g,'递归结果').replace(previous,prior?'('+prior+')':previous)
     const checks=[],calls=[]
     const sample=examples[task.behavior]
     // Show a concrete counterexample first. Passing the examples still requires the general law.
@@ -130,11 +172,12 @@ export function compute(task,index){
       const fn=spec===rule?value:evaluate(spec.inputs)
       for(const test of spec.tests){
         const args=test.slice(0,-1),expected=test.at(-1)
-        const actual=args.reduce((f,x)=>f(x),fn)
+        const result=args.reduce((f,x)=>f(x),fn)
+        const target=spec===rule&&prior&&typeof expected==='string'?expected.replace(previous,()=>previousTerm):expected
         const input=args.join('、')
-        if(actual!==expected)return {msg:'类型正确，但输入 '+input+' 时应得到 '+display(expected)+'，实际得到 '+display(actual)+'。'}
-        if(spec===rule)checks.push({input,output:display(actual)})
-        if(spec===sample)calls.push({input,output:String(actual),context:spec.context})
+        if(result!==target)return {msg:'类型正确，但输入 '+input+' 时应得到 '+display(expected)+'，实际得到 '+display(result)+'。'}
+        if(spec===rule)checks.push({input,output:display(expected)})
+        if(spec===sample)calls.push({input,output:String(result),context:spec.context})
       }
     }
     return {checks,calls}

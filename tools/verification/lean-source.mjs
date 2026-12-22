@@ -4,7 +4,25 @@ import {assess,validate} from '../../dist/core/proof.js'
 import {playableTask} from '../../dist/course/lessons.js'
 import {preview} from '../../dist/core/lean-preview.js'
 
-function behavior(ir,name,ctx,i,add){
+// The two Lean workspaces are independent. Within a workspace, replay an
+// earned rule by applying its originating declaration with inferred parameters.
+function referencePrinter(declarations){
+  const parameters={identity:1,constant:2,compose:3,iterate:1,left:2,right:2,andSwap:2,
+    symm:3,trans:4,leAnti:3,leChain:4,addEq:5,mulEq:5,strong:1}
+  return (op,args,ir)=>{
+    const name=declarations.get(op)
+    if(!name)return
+    // Open arithmetic expressions use the standard notation connected by
+    // the universally quantified laws below. Closed computations use the def.
+    if(!ir.behavior&&['addNat','mulNat','powNat','predNat','flip','boolAnd','boolOr'].includes(op))return
+    const terms=args.map(s=>s.includes(' ')?'('+s+')':s)
+    if(op==='congr')return name+' _ _ _ '+terms[0]+' _ '+terms[1]
+    if(op==='contra')return name+' _ _ False '+terms.join(' ')
+    if(op==='dne')return name+' _ False False '+terms[0]
+    return [name,...Array(parameters[op]||0).fill('_'),...terms].join(' ')
+  }
+}
+function behavior(ir,name,ctx,i,add,declarations){
   const vars=ir.given.map(x=>x.term),[a,f,g]=vars
   const params=[...ir.context.matchAll(/\(([^():]+) : /g)].map(m=>m[1])
   const fn=[name,...params,...vars.filter((_,i)=>!ir.given[i].constant)].join(' ')
@@ -28,9 +46,32 @@ function behavior(ir,name,ctx,i,add){
     case 'lift':law(1,'∀ x : '+params[0].split(' ')[0]+', '+fn+' (Quot.mk '+params[1]+' x) = '+params[2]+' x','fun _ => rfl');break
     case 'bits':law(1,'Q.BitSpec '+name,'Q.bitsOK q_s2_6_half_1_0_0');break
     case 'addNat':
-      law(1,'∀ n : Nat, '+fn+' n = '+a+' + n','fun n => by induction n with\n  | zero => rfl\n  | succ n ih => exact congrArg Nat.succ ih');break
-    case 'fare':if(!ir.sample)throw Error('Missing fare sample');break
+      law(1,'∀ n : Nat, '+fn+' n = '+a+' + n','fun n => by induction n with\n  | zero => rfl\n  | succ n ih => exact congrArg Nat.succ ih')
+      law(2,a+' + 0 = '+a,'Eq.symm ('+name+'_law1 '+a+' 0)')
+      law(3,'∀ n : Nat, '+a+' + Nat.succ n = Nat.succ ('+a+' + n)',
+        'fun n => Eq.trans (Eq.symm ('+name+'_law1 '+a+' (n+1))) (congrArg Nat.succ ('+name+'_law1 '+a+' n))')
+      break
+    case 'one':case 'arithmetic':case 'fare':if(!ir.sample)throw Error('Missing fare sample');break
     case 'price':case 'branches':law(1,fn+' false = '+a);law(2,fn+' true = '+f);break
+    case 'predNat':law(1,fn+' 0 = 0');law(2,'∀ n : Nat, '+fn+' (n+1) = n','fun _ => rfl');break
+    case 'mulNat':case 'powNat':{
+      const mul=ir.behavior==='mulNat'
+      law(1,fn+' 0 = '+(mul?'0':'1'))
+      const operation=mul?'+':'*',result=mul?'*':'^'
+      const step=declarations.get(mul?'addNat':'mulNat')+(mul?'_law1':'_law3')
+      law(2,'∀ n : Nat, '+fn+' (n+1) = '+fn+' n '+operation+' '+a,'fun n => '+step+' ('+fn+' n) '+a)
+      law(3,'∀ n : Nat, '+fn+' n = '+a+' '+result+' n',
+        'fun n => by induction n with\n  | zero => rfl\n  | succ n ih => exact Eq.trans ('+name+'_law2 '+a+' n) (congrArg (fun v => v '+operation+' '+a+') ih)')
+      law(4,'∀ n : Nat, '+a+' '+result+' (n+1) = '+a+' '+result+' n '+operation+' '+a,
+        'fun n => Eq.trans (Eq.symm ('+name+'_law3 '+a+' (n+1))) (Eq.trans ('+name+'_law2 '+a+' n) (congrArg (fun v => v '+operation+' '+a+') ('+name+'_law3 '+a+' n)))')
+      break
+    }
+    case 'boolAnd':case 'boolOr':{
+      let k=0
+      for(const x of ['false','true'])for(const y of ['false','true'])
+        law(++k,fn+' '+x+' '+y+' = '+(ir.behavior==='boolAnd'?'Bool.and':'Bool.or')+' '+x+' '+y)
+      break
+    }
     case 'flip':law(1,fn+' true = false');law(2,fn+' false = true');break
     case 'rec':case 'iterate':
       law(1,fn+' 0 = '+a)
@@ -41,6 +82,7 @@ function behavior(ir,name,ctx,i,add){
 
 export function leanSource({sources,after},lessons,tasks){
   const available=lessons.map((_,i)=>i)
+  const declarations=new Map(),referenceStep=referencePrinter(declarations)
   const lines=sources.map(f=>read(f,'utf8')),rows=[],checks=[]
   const declaredAxioms=new Map(),noChoice=new Set()
   function add(name,decl,kind='theorem'){
@@ -59,11 +101,11 @@ export function leanSource({sources,after},lessons,tasks){
     const kind=g=>base.taskKind==='proof'||props.includes(g.statement)?'theorem':'noncomputable def'
     // Check every trial, including any counterexamples unused in the reference.
     for(const v of ir.given)if(v.constant){
-      if(/^s\d+-/.test(t.level)||v.axioms)add(key+'_'+v.id,ctx+' : '+v.type+' := '+v.term,'noncomputable abbrev')
+      if(/^s\d+-/.test(t.level)||v.axioms||v.origins)add(key+'_'+v.id,ctx+' : '+v.type+' := '+v.term,'noncomputable abbrev')
       if(v.axioms)declaredAxioms.set(key+'_'+v.id,v.axioms)
       if(v.trial)add(key+'_trial_'+v.id,ctx+' : '+v.trial.type+' := '+v.trial.term)
     }
-    const {terms}=preview(ir)
+    const {terms}=preview(ir,referenceStep)
     for(const [i,g] of ir.goals.entries()){
       const name=key+'_'+i
       let term=terms[g.root]
@@ -73,12 +115,13 @@ export function leanSource({sources,after},lessons,tasks){
         const [hyp,target]=judgments[i].split(' ⊢ ')
         const next=tasks.find(u=>u.level===t.level&&u.task==='1').cases[index].proof
         if(n.args[0]!==null)throw Error(key)
-        term='by\n  intro '+local+'\n  guard_hyp '+hyp+'\n  guard_target = '+target+'\n  exact ('+preview(next).terms[next.goals[i].root]+') '+local
+        term='by\n  intro '+local+'\n  guard_hyp '+hyp+'\n  guard_target = '+target+'\n  exact ('+preview(next,referenceStep).terms[next.goals[i].root]+') '+local
       }else if(!term||!ir.verification.local)throw Error(key)
       add(name,ctx+' : '+g.statement+' := '+term,kind(g))
       targets.push(name)
       if(ir.assessment==='noChoice')noChoice.add(name)
-      if(ir.behavior)behavior(ir,name,ctx,i,add)
+      if(ir.behavior)behavior(ir,name,ctx,i,add,declarations)
+      if(base.creationCase===index)declarations.set(base.config.creates,name)
     }
     const alt=base.config.alternativeAnswer
     if(alt){
@@ -86,10 +129,11 @@ export function leanSource({sources,after},lessons,tasks){
       if(!validate(alt,opened))throw Error('Invalid alternative '+key)
       const answer=assess(alt,base.cases[index])
       if(!answer.pass)throw Error('Failed alternative '+key+' '+answer.first.msg)
-      const printed=preview(answer.ir)
+      const printed=preview(answer.ir,referenceStep)
       ir.goals.forEach((g,i)=>{
         const name=key+'_alt_'+i
         add(name,ctx+' : '+g.statement+' := '+printed.terms[answer.ir.goals[i].root],kind(g))
+        if(answer.ir.behavior)behavior(answer.ir,name,ctx,i,add,declarations)
         alternatives.push(name)
         if(ir.assessment==='noChoice')noChoice.add(name)
       })

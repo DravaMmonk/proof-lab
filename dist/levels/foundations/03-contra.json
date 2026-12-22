@@ -127,14 +127,12 @@
         ],
         "links": [],
         "caption": "(P → Q) → (¬Q → ¬P)"
-      }
+      },
+      "creates": "contra"
     }
   ],
   "requires": [
     "03-neg"
   ],
-  "teaches": [],
-  "proves": [
-    "contra"
-  ]
+  "teaches": []
 }

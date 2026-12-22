@@ -1,0 +1,308 @@
+{
+  "version": 2,
+  "id": "s2-3-minimum",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 3,
+    "title": "序关系"
+  },
+  "title": "把比较写成等式",
+  "encyclopedia": {
+    "title": "用较小值刻画顺序",
+    "formula": "a ≤ b ↔ min a b = a",
+    "definition": "全序中，若两个方向的比较都成立，那么同一个较小值分别等于两端。三项比较还可以利用较小值的结合律。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "proof",
+      "context": "(A : Type) [LinearOrder A] (a b : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a ≤ b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "b ≤ a",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "Q.toMin a b",
+          "type": "a ≤ b → min a b = a",
+          "role": "constant",
+          "label": "取较小值 a、b"
+        },
+        {
+          "id": "s3",
+          "term": "Q.toMin b a",
+          "type": "b ≤ a → min b a = b",
+          "role": "constant",
+          "label": "取较小值 b、a"
+        },
+        {
+          "id": "s4",
+          "term": "min_comm a b",
+          "type": "min a b = min b a",
+          "role": "constant",
+          "label": "交换顺序"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a = b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "symm",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "trans"
+          },
+          {
+            "id": "p4",
+            "kind": "trans"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p0.1": "s0",
+          "p1.0": "s3",
+          "p1.1": "s1",
+          "p2.0": "p0",
+          "p3.0": "p2",
+          "p3.1": "s4",
+          "p4.0": "p3",
+          "p4.1": "p1",
+          "t0.0": "p4"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "已知 a ≤ b 和 b ≤ a，用较小值的等式证明 a = b。",
+      "hints": [
+        "把两条比较都变成等式。",
+        "从 a 走到 min a b，再到 min b a，最后到 b。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "min": "min($1, $2)"
+        }
+      },
+      "introHeading": "两个方向的比较",
+      "intro": "在一个全序里，若 a ≤ b，取两者的较小值就得到 a。反过来看同一对数，较小值会改变吗？",
+      "example": "min a b = min b a",
+      "outro": "你证明了反对称性。完成本关后，就能直接用两个方向的比较得到等式。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "两个方向的比较",
+            "description": "min a b = min b a"
+          }
+        ],
+        "links": [],
+        "caption": "min a b = min b a"
+      },
+      "creates": "leAnti"
+    },
+    {
+      "taskId": "chain",
+      "taskKind": "proof",
+      "context": "(A : Type) [LinearOrder A] (a b c : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a ≤ b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "b ≤ c",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "Q.toMin a b",
+          "type": "a ≤ b → min a b = a",
+          "role": "constant",
+          "label": "取较小值 a、b"
+        },
+        {
+          "id": "s3",
+          "term": "Q.toMin b c",
+          "type": "b ≤ c → min b c = b",
+          "role": "constant",
+          "label": "取较小值 b、c"
+        },
+        {
+          "id": "s4",
+          "term": "min_assoc a b c",
+          "type": "min (min a b) c = min a (min b c)",
+          "role": "constant",
+          "label": "改变分组"
+        },
+        {
+          "id": "s5",
+          "term": "Q.fromMin a c",
+          "type": "min a c = a → a ≤ c",
+          "role": "constant",
+          "label": "读回比较"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a ≤ c"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "subst",
+          "trans"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p0.1": "s0",
+          "p1.0": "s3",
+          "p1.1": "s1"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "trans"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p0.1": "s0",
+          "p1.0": "s3",
+          "p1.1": "s1",
+          "p2.0": "p0",
+          "p2.1": "s4",
+          "p3.0": "p1",
+          "p3.1": "p2",
+          "p4.0": "p3",
+          "p4.1": "p0",
+          "p5.0": "s5",
+          "p5.1": "p4",
+          "t0.0": "p5"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "已知 a ≤ b 和 b ≤ c，证明 a ≤ c。",
+      "hints": [
+        "先找出 min a b 和 min b c 分别等于谁。",
+        "在改变分组的等式两侧逐次代换。由 min a c = min a b 和 min a b = a 得到所需的等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "min": "min($1, $2)"
+        }
+      },
+      "introHeading": "换一种分组",
+      "intro": "从三项里取最小值，可以先比较前两项，也可以先比较后两项。两种分组的结果相同。",
+      "example": "min (min a b) c = min a (min b c)",
+      "outro": "以后接入两条首尾相接的比较，就能省去中间项。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "app",
+            "label": "换一种分组",
+            "description": "min (min a b) c = min a (min b c)"
+          }
+        ],
+        "links": [],
+        "caption": "min (min a b) c = min a (min b c)"
+      },
+      "creates": "leChain"
+    }
+  ],
+  "requires": [
+    "s2-2-pow"
+  ],
+  "teaches": []
+}

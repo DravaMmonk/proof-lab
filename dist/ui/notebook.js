@@ -1,5 +1,5 @@
-import {assessTask,localId,validate} from '../core/proof.js'
-import {playableTask} from '../course/lessons.js'
+import {localId,validate} from '../core/proof.js'
+import {buildLibrary,personalSolution,withLibrary,usesPreview} from '../course/library.js'
 import {taskKey,solved} from '../course/progress.js'
 
 // A sketch is the reachable proof only. Source ports and goal connections
@@ -21,23 +21,17 @@ export function sketch(board,task){
   return {nodes,links}
 }
 
-export function entries(state,levels,current){
+export function entries(state,levels,current,library=buildLibrary(levels,state,current)){
   const result=[]
   for(const [index,level] of levels.entries()){
     if(index>current)break
     for(const [i,base] of level.tasks.entries()){
       if(!solved(state,level,base)||base.config.assessment==='subgoals')continue
-      const key=taskKey(level,base),t=playableTask(base,state.done)
-      // Old saves can contribute only an actual, still valid personal solution.
-      const choices=[state.notebook?.[key],...(state.sets[key]?.saves||[]).filter(s=>!s.reference)]
-      for(const slot of choices){
-        if(!slot||!validate(slot.board,t))continue
-        const check=assessTask(slot.board,t)
-        if(!check.pass)continue
-        const shape=sketch(slot.board,t)
-        if(shape.nodes.length)result.push({key,index,level,i,t,shape,check,name:slot.name})
-        break
-      }
+      const key=taskKey(level,base),t=withLibrary(base,state,library)
+      const solution=personalSolution(state,level,t)
+      if(!solution||usesPreview(solution.check.ir,library))continue
+      const shape=sketch(solution.slot.board,t)
+      result.push({key,index,level,i,t,shape,check:solution.check,name:solution.slot.name})
     }
   }
   return result.reverse()
@@ -46,8 +40,9 @@ export function entries(state,levels,current){
 export function insertSketch(board,lesson,entry,current){
   const {nodes,links}=entry.shape
   if(entry.index>=current)return {reason:'只能在后续关卡复用'}
+  if(!nodes.length)return {reason:'这份解法只用了题面卡片'}
   if(!lesson.canAdd)return {reason:'本关不可添加元件'}
-  if(nodes.some(n=>!lesson.tools.includes(n.kind)))return {reason:'包含本关不可用的元件'}
+  if(nodes.some(n=>!lesson.tools.includes(n.kind)||lesson.blocked?.[n.kind]))return {reason:'包含本关不可用的元件'}
   if(board.nodes.length+nodes.length>48)return {reason:'放入后会超过 48 个元件'}
   const next=structuredClone(board),ids=new Map()
   for(const n of nodes){

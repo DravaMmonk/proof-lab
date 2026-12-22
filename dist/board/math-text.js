@@ -18,6 +18,8 @@ const atom=String.raw`(?:[a-zA-Z0-9_][\w₀-₉']*|\?\w*[₀-₉]+|[○◎]\d+|�
 const application=new RegExp(String.raw`(?<![\w.])([A-Zfgkh][₀-₉]*|fn|ι|id|some|mid|Root|Smaller|Least|Falls|Step|ConsStep|BitSpec|step|bits|mod2|List|Option|Quot|Prime|Coprime|gcd|lcm|fact|φ|π|ζ|exp|log|conj) (\(|den\(q\)|num\(q\)|${atom})(?: (${atom}))?`,'gu')
 export function mathText(value){
   return String(value)
+    .replace(/\bq_07_rec_iterate_0_0 _ /g,'iterate ')
+    .replace(/\bFunction\.comp ([\w.]+) ([\w.]+)/g,'$1 ∘ $2')
     .replace(/Type 1|[A-Za-z][\w.]*/g,name=>Object.hasOwn(symbols,name)?symbols[name]:name.replace(/^Q\./,''))
     .replace(/fun (\w+|_) => /g,'$1 ↦ ')
     .replace(/([∀∃])\s*(\S+) : ([^,]+), /gu,(_,q,x,domain)=>q+x+(domain.includes('→')?' : ':' ∈ ')+domain+', ')

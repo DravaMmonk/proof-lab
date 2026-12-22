@@ -367,7 +367,31 @@
         "caption": "P ∧ Q 比 P ∨ Q 要求更强。"
       },
       "introHeading": "条件的强弱",
-      "formerLevel": "03-05"
+      "formerLevel": "03-05",
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "andSwap"
+          },
+          {
+            "id": "p1",
+            "kind": "left"
+          },
+          {
+            "id": "p2",
+            "kind": "inl"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "p0",
+          "p2.0": "p1",
+          "t0.0": "p2"
+        },
+        "uid": 3,
+        "pos": {}
+      }
     }
   ],
   "requires": [

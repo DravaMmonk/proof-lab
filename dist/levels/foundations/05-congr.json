@@ -154,13 +154,11 @@
           ""
         ],
         "caption": "一个值可以有多种表达方式。"
-      }
+      },
+      "creates": "congr"
     }
   ],
   "teaches": [],
-  "proves": [
-    "congr"
-  ],
   "requires": [
     "04-04"
   ]

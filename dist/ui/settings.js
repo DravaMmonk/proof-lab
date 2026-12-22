@@ -1,5 +1,5 @@
 import {applyTheme} from './theme.js'
-import {taskStatus,actions,targets,applyProgress,aboutGesture} from '../course/progress.js'
+import {actions,targets,applyProgress,aboutGesture} from '../course/progress.js'
 import {retiredBoards} from '../course/merged-boards.js'
 import {icon} from '../assets/art.js'
 import {soundSettings,audible} from '../assets/sound.js'
@@ -45,7 +45,8 @@ function setDeveloper(enabled){
   data.developer=enabled
   syncDeveloper()
   save()
-  render(true)
+  if(unlocked(session.at))go(session.at,true)
+  else go(nextOpen())
 }
 function logButton(){
   return btn('changelog','更新日志 · 测试版 '+gameVersion,null,'log-link','aria-haspopup="dialog"',
@@ -88,8 +89,6 @@ function showAbout(){
   d.addEventListener('close',()=>{
     if(!sequence.close(closedAt??performance.now()))return
     setDeveloper(!data.developer)
-    if(!unlocked(session.at))go(nextOpen())
-    else if(taskStatus(data,lessons[session.at],session.taskIndex,true)==='locked')go(session.at,false,0)
   },{once:true})
 }
 function manageProfiles(){
@@ -146,7 +145,7 @@ function manageProgress(){
       '<small>'+esc(detail)+'</small></label>'
   }).join('')
   const d=dialog('关卡解锁','<div class="progress-options">'+options+'</div>'+
-    '<p class="sub">解锁仅开放全部所选任务，当前方案保持不变。通关会逐任务填入参考答案并标记通过，原有方案保留。</p>'+
+    '<p class="sub">解锁只开放所选任务。通关会逐题填入参考答案并标记通过，原有方案保留。开发者参考线路只供预览，退出开发者模式后会返回个人方案。</p>'+
     '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),textBtn('apply-progress','确认','code','btn dev-control','disabled')),'bottom-sheet progress-dialog')
   d.addEventListener('change',e=>{
     const button=d.querySelector('[data-do=apply-progress]')

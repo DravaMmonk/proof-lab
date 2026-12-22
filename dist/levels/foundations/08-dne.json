@@ -150,15 +150,13 @@
         ],
         "links": [],
         "caption": "¬¬P → P"
-      }
+      },
+      "creates": "dne"
     }
   ],
   "requires": [
     "08-em"
   ],
   "teaches": [],
-  "optional": true,
-  "proves": [
-    "dne"
-  ]
+  "optional": true
 }

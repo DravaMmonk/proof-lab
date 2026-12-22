@@ -28,7 +28,7 @@
         },
         {
           "id": "s1",
-          "term": "Nat.mul_one a",
+          "term": "Eq.trans (q_s2_2_mul_1_0_0_law4 a 0) (q_s2_2_add_1_0_0 a)",
           "type": "a * 1 = a",
           "role": "constant",
           "label": "右单位元"
@@ -120,7 +120,7 @@
         },
         {
           "id": "s2",
-          "term": "Nat.add_comm (a*b) (a*c)",
+          "term": "q_s2_2_comm_all_0_0 (a*b) (a*c)",
           "type": "a * b + a * c = a * c + a * b",
           "role": "constant",
           "label": "交换两块"
@@ -202,7 +202,7 @@
     }
   ],
   "requires": [
-    "s2-2-sub"
+    "s2-2-mul"
   ],
   "teaches": []
 }

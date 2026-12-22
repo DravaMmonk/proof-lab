@@ -1,8 +1,8 @@
 import {sameCircuit} from './submission.js'
 import {definitionExamples} from '../core/computation.js'
 import {trayIntent,recentFocus} from './tray-intent.js'
-import {restoreBoard,taskKey,taskStatus,solved} from '../course/progress.js'
-import {playableTask} from '../course/lessons.js'
+import {restoreBoard,taskKey,taskStatus,solved,selectPersonalSlot} from '../course/progress.js'
+import {buildLibrary,savedSubmission,withLibrary} from '../course/library.js'
 import {escapesScope,localId,starter,assessTask,loop} from '../core/proof.js'
 import {cue} from '../assets/sound.js'
 import {$,all,clamp,toast} from '../ui/dom.js'
@@ -12,7 +12,7 @@ import {header,locked} from '../ui/map.js'
 import {mission,preface} from '../ui/mission.js'
 import {shelf,fitTray} from '../ui/tray.js'
 import {tools,controls} from '../ui/toolbar.js'
-import {arrangedPositions,settled,visibleArea,cards,revealAssumption,revealInsertion,setPosition} from './layout.js'
+import {arrangedPositions,settled,visibleArea,cards,revealAssumption,revealCard,setPosition} from './layout.js'
 import {fit,isIn,nodeOf,portName,scopePalette,renderBoard,refresh} from './render.js'
 import {closeAll} from '../ui/dialogs.js'
 import {hideTooltip} from '../ui/tooltip.js'
@@ -35,7 +35,7 @@ function render(full=false,reset=false,priority){
   shelf();tools();controls();fitTray()
   if(!renderBoard(priority))return false
   if(reset)fit(true)
-  if(priority?.insert)revealInsertion(priority.insert)
+  if(priority?.insert)revealCard(priority.insert)
   return true
 }
 export function switchCase(offset){
@@ -68,22 +68,30 @@ function go(i,keep=false,requested){
   const remembered=level.tasks.findIndex(t=>t.taskId===data.taskAt[level.id])
   const index=requested??remembered
   session.taskIndex=level.tasks[index]&&taskStatus(data,level,index,true)!=='locked'?index:0
+  // Direct navigation leaves a source visit. Task switches within it keep the way back.
+  if(!keep&&requested==null)session.sourceTrail=[]
+  const previous=session.sourceTrail.at(-1)
+  const returning=previous?.level===i&&previous.task===session.taskIndex
+  if(returning)session.sourceTrail.pop()
   if(session.at!==i)workspace.trayPosition=null
   session.at=i
-  session.lesson={...level,...playableTask(level.tasks[session.taskIndex],data.done)}
+  session.library=buildLibrary(lessons,data,i)
+  session.lesson={...level,...withLibrary(level.tasks[session.taskIndex],data,session.library)}
   session.caseIndex=0
   workspace.casesOpen=false
   session.task=session.lesson.cases[0]
-  if(level.id==='s2-2-frame')session.lesson.tray=session.lesson.tray.concat(['addEq','mulEq'].filter(k=>session.lesson.tools.includes(k)))
   data.taskAt[level.id]=session.lesson.taskId
   session.group=data.sets[taskKey(level,session.lesson)]??={index:0,saves:[newSlot()]}
+  if(!data.developer)selectPersonalSlot(session.group,session.lesson)
   restoreBoard(slot(),session.lesson)
   session.board=slot().board
   session.undo=[];session.redo=[];workspace.sel=workspace.port=null;session.spot=null
-  session.checked=solved(data,level,session.lesson)&&assessTask(session.board,session.lesson).pass
+  const submitted=savedSubmission(data,level,session.lesson)
+  const checked=slot().reference?solved(data,level,session.lesson):!!submitted&&sameCircuit(submitted.board,session.board)
+  session.checked=checked&&assessTask(session.board,session.lesson).pass
   if(!keep){resetPanels();session.tipCount=1}
   toast('');render(true,true)
-  if(!keep&&session.lesson.text&&!data.done.includes(i))preface()
+  if(!keep&&!returning&&session.lesson.text&&!data.done.includes(i))preface()
   save()
 }
 function edit(next,refit=false,chosen=null,priority=chosen){
@@ -135,6 +143,8 @@ function pick(k){
     const previous=workspace.wiring.invalid
     edit(next)
     if(session.board!==next)return
+    // A long inferred formula can push the next socket behind the sidebar.
+    if(!workspace.phone&&input.startsWith('p'))revealCard(nodeOf(input))
     const blocked=[...workspace.wiring.invalid].some(key=>key===input||!previous.has(key))
     cue(blocked?'blocked':'connect')
   }

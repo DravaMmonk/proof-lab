@@ -172,7 +172,8 @@
         "caption": "加一和翻倍次序不同，结果也可能不同。"
       },
       "introHeading": "从求值到复合",
-      "behavior": "compose"
+      "behavior": "compose",
+      "creates": "compose"
     },
     {
       "taskKind": "construction",
@@ -335,7 +336,7 @@
         "把交给 k 的东西单独画出来，它的输入和输出分别是什么？",
         "用两次应用构造 g(f(x))，把它放进抽象。交给 k 的是整个抽象。"
       ],
-      "outro": "上一题的目标是定义复合函数。这次把它当作参数传入，最终得到的是类型为 D 的值。",
+      "outro": "两段函数串在一起，得到一条新规则。以后可用「函数复合」把它们封装起来，先接执行顺序靠前的函数。",
       "introFigure": {
         "items": [
           {

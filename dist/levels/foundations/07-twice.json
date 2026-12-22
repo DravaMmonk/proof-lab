@@ -1,0 +1,145 @@
+{
+  "version": 2,
+  "id": "07-twice",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "归纳类型与数学归纳法"
+  },
+  "title": "按两次会怎样",
+  "encyclopedia": {
+    "title": "布尔值的分类证明",
+    "formula": "∀ b : Bool, Bool.not (Bool.not b) = b",
+    "definition": "布尔值只有 false 和 true。要证明每个布尔值都满足一个性质，可以分别给出这两种情况的证明，再用布尔消去规则合并。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "proof",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "q_07_select_1_0_0_law2",
+          "type": "Bool.not false = true",
+          "role": "constant",
+          "label": "假值分支"
+        },
+        {
+          "id": "s1",
+          "term": "q_07_select_1_0_0_law1",
+          "type": "Bool.not true = false",
+          "role": "constant",
+          "label": "真值分支"
+        },
+        {
+          "id": "s2",
+          "term": "Bool.rec (motive := fun b => Bool.not (Bool.not b) = b)",
+          "type": "(Bool.not (Bool.not false) = false) → (Bool.not (Bool.not true) = true) → ∀ b : Bool, Bool.not (Bool.not b) = b",
+          "role": "constant",
+          "label": "按开关分类"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ b : Bool, Bool.not (Bool.not b) = b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "symm",
+          "subst",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "symm"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s1",
+          "p2.0": "p0",
+          "p2.1": "s1",
+          "p3.0": "p1",
+          "p3.1": "s0",
+          "p4.0": "s2",
+          "p4.1": "p2",
+          "p5.0": "p4",
+          "p5.1": "p3",
+          "t0.0": "p5"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "证明每个布尔值取反两次都等于原值。",
+      "hints": [
+        "取反的两条计算规则来自你写的函数。先试着把「非真＝假」中的真改成「非假」。",
+        "反转第一条等式，再到第二条等式中代换。交换两条等式的角色就能完成另一支。最后按假、真的顺序交给分类规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Bool.not": "!($1)"
+        }
+      },
+      "introHeading": "两次取反",
+      "intro": "你已经让开关能取反。现在用这个定义的两条计算规则，证明无论开关原来是什么状态，取反两次都会复原。布尔分类规则需要你分别证明假值和真值两支。",
+      "example": "!(!false) = false　·　!(!true) = true",
+      "outro": "分类覆盖了布尔类型的两个构造器。以后把任意布尔值交给「两次取反」，就能得到对应的等式。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "subst",
+            "label": "两次取反",
+            "description": "!(!false) = false　·　!(!true) = true"
+          }
+        ],
+        "links": [],
+        "caption": "!(!false) = false　·　!(!true) = true"
+      },
+      "creates": "flipTwice"
+    }
+  ],
+  "requires": [
+    "07-or"
+  ],
+  "teaches": []
+}

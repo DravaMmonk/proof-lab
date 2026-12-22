@@ -12,6 +12,7 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .dependency small{display:inline-block;margin-left:8px;font-weight:600}
 .dependency code{overflow-wrap:anywhere}
 .dependency .used{color:var(--play-link)}
+.dependencies .dependency .review-button{margin:4px 6px 0 0;white-space:normal;line-height:1.5;text-align:left}
 .outcomes{margin-top:16px}
 .outcomes h3{font-size:1.05rem}
 .outcomes ul{margin:8px 0 0;padding:4px 12px;border-radius:12px;background:var(--play-mint);color:var(--play-link)}
@@ -43,7 +44,7 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .proof-steps p { margin-top: 2px; line-height: 1.65; }
 .proof-path .origin { border-top: var(--thin); }
 .proof-path pre { margin-top: 0; }
-.success .dialog-actions { position: sticky; bottom: 0; padding: 12px 0; margin: 6px 0 -10px; background: var(--play-panel); box-shadow: 0 -8px 9px var(--play-panel); z-index: 1; }
+:is(.success,.source-sheet) .dialog-actions { position: sticky; bottom: 0; padding: 12px 0; margin: 6px 0 -10px; background: var(--play-panel); box-shadow: 0 -8px 9px var(--play-panel); z-index: 1; }
 .won p{text-align:left}
 .config-preview{max-height:39dvh;overflow:auto;white-space:pre;tab-size:2}
 .play-phone .play-mission.shut{visibility:hidden;pointer-events:none}
@@ -89,6 +90,8 @@ dialog.play-dialog.success[open] > div { animation: none; }
  .success.bottom-sheet pre{margin:0 0 12px;padding:10px;font-size:.9rem}
  .success.bottom-sheet .dialog-actions{gap:6px;flex-wrap:nowrap}
  .success.bottom-sheet .dialog-actions .btn{padding-inline:10px}
+ .source-sheet.bottom-sheet .dialog-actions{margin-bottom:0}
+ .source-sheet.bottom-sheet .dialog-actions .btn{flex:1 1 auto;padding-inline:8px}
 }
 @media(max-width:1132px) and (prefers-reduced-motion:no-preference){
  :root dialog.bottom-sheet[open]{animation:sheet-up .24s ease-out}
@@ -110,3 +113,37 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .case-values small{grid-column:1/-1;line-height:1.35;font-size:.84rem;overflow-wrap:anywhere}
 .play-phone .case-picker+.brief-text{display:none}
 .play-phone .case-picker{border:0;margin:0;padding:0}
+.map-parts{display:block;margin-top:2px;font-size:.78rem;color:var(--play-link);font-weight:600}
+.earned,.part-filter,.source-rule,.build-part{display:flex;align-items:center;gap:10px}
+.build-part{margin-top:14px;line-height:1.6;font-size:.92rem}
+.build-part b{color:var(--play-link)}
+.earned{justify-content:center;flex-wrap:wrap}
+.earned-part{display:flex;align-items:center;gap:12px;padding:9px 15px;border:var(--thin);border-radius:12px;background:var(--play-mint);color:var(--play-link);text-align:left}
+.earned-part small{display:block;margin-top:3px}
+:is(.earned-part,.source-rule,.build-part) .part-art{width:32px;height:32px;flex:none}
+.source-rule{padding:10px 0;border-top:var(--thin);flex-wrap:wrap}
+.source-rule .origin{min-width:0;flex:1 1 145px}
+.source-sheet .review-button,.origin .review-button{white-space:normal;line-height:1.5;text-align:left}
+.source-sheet .proof-path{margin:14px 0;overflow-wrap:anywhere}
+.source-sheet .dialog-actions:empty{display:none}
+.trace-diagram{display:block;max-width:390px;width:100%;margin:0 auto 12px;background:var(--play-canvas);border:var(--thin);border-radius:12px;color:var(--play-ink)}
+.trace-diagram path{fill:none;stroke-width:2}
+.trace-diagram rect{fill:var(--play-panel);stroke:currentColor;stroke-width:1.3}
+.trace-diagram text{font-size:13px;font-weight:650;fill:currentColor;text-anchor:middle}
+.trace-diagram .trace-binder rect{fill:var(--play-dock)}
+.trace-diagram .trace-part rect{fill:var(--play-mint)}
+.trace-diagram .trace-output rect{fill:var(--play-link);stroke:var(--play-link)}
+.trace-diagram .trace-output text{fill:var(--play-panel)}
+.part-filter{padding:10px 14px 0}
+.picker .part-filter :is(input,select){min-width:0;border:var(--thin);background:var(--play-canvas);color:var(--play-ink);border-radius:9px;padding:7px 10px;font-size:1rem}
+.picker .part-filter input{flex:1}
+.part-copy .origin{margin-top:10px}
+.notebook .origin{padding:10px 0;border-top:var(--thin);overflow-wrap:anywhere}
+.notebook summary{cursor:pointer;font-weight:650;line-height:1.65}
+.notebook summary small,.notebook summary code{display:block}
+.notebook summary svg{flex:none}
+.notebook summary span{min-width:0}
+.notebook summary small{color:var(--play-link)}
+.notebook .proof-list{margin-top:14px}
+.notebook .dialog-actions{flex-wrap:wrap}
+.notebook input{width:100%;min-width:0}

@@ -2,11 +2,12 @@ import {notation} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
 import {compareTerms,proofPath,formatLean,summaryKind} from './proof-summary.js'
 import {parts} from '../core/components.js'
-import {icon} from '../assets/art.js'
+import {icon,partArt} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
 import {esc,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,taskLabel,hasNextTask,session,unlocked} from '../course/session.js'
 import {nextMain} from '../course/progress.js'
+import {findResult} from '../course/library.js'
 import {levelTitle} from './map.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 
@@ -64,6 +65,8 @@ function outcomePanel(lesson,report){
     (equations?'<p>一般规则　'+equations+'</p>':'')+'</div>'
 }
 function summaryAdvance(){
+  const back=session.sourceTrail.at(-1)
+  if(back&&(data.done.includes(session.at)||back.level===session.at))return primary('return-source','返回原题','undo')
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
   const next=lessons[session.at+1]
   if(next?.optional||!unlocked(session.at+1)){
@@ -74,12 +77,27 @@ function summaryAdvance(){
   const title=next.config.series.id!==session.lesson.config.series.id?'下一系列':next.chapterIndex!==session.lesson.chapterIndex?'下一章':'下一关'
   return primary('level:'+(session.at+1),title)
 }
+function resultCard(level,task){
+  const next=task.citedBy?.[0]
+  if(!next||task.config.creates)return ''
+  const entry=findResult(session.library,{level:level.id,task:task.taskId})
+  const to=lessons[next.index]
+  const destination=to===level?'本关任务 '+(to.tasks.findIndex(t=>t.taskId===next.task)+1):to.number+' '+to.name
+  const title=entry?.reference?'开发者参考线路':entry?'已收录 · '+(task.scope?.label||task.kindLabel+'成果'):'请亲自完成并提交'
+  return '<div class="earned">'+btn('source:'+session.at+'/'+task.taskId,'查看来源 · '+title,null,'earned-part','',
+    icon('book',22)+'<span><b>'+title+'</b><small>'+esc(destination)+' 会用到这份成果</small></span>'+icon('down',15))+'</div>'
+}
 function summary(){
   const series=session.lesson.config.series
   const cleared=lessons.every((l,i)=>l.config.series.id!==series.id||l.optional||data.done.includes(i))
-  const earned=lessons[session.at].rewards
-  const prize=earned.length&&!hasNextTask()&&data.done.includes(session.at)?
-    '<div class="earned">后续关卡可用 · '+earned.map(k=>esc(parts[k][0])).join('、')+'</div>':''
+  const level=lessons[session.at],complete=data.done.includes(session.at)
+  const earned=level.tasks.filter(t=>t.config.creates&&(complete||t.taskId===session.lesson.taskId))
+  const prize=earned.length?'<div class="earned">'+earned.map(t=>{
+    const k=t.config.creates,part=parts[k],entry=session.library.parts.get(k)
+    const note=!complete?'完成本关后可用':entry?.reference?'开发者参考线路':entry?'已收录 · 后续关卡可用':'请亲自完成并提交'
+    return btn('source:'+session.at+'/'+t.taskId,'查看来源 · '+part[0],null,'earned-part','',
+      partArt(part)+'<span><b>'+esc(part[0])+'</b><small>'+note+'</small></span>'+icon('book',18))
+  }).join('')+'</div>':''
   const kind=summaryKind(session.lesson,session.report)
   const heading=kind==='subgoals'?'子目标推导':session.lesson.kindLabel+'过程'
   const scope=session.lesson.scope
@@ -88,7 +106,7 @@ function summary(){
   dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+'　'+levelTitle(session.lesson)+'</h3>'+
     (session.lesson.outro?'<p>'+esc(session.lesson.outro)+'</p>':'')+
     (scope?'<p class="grading-note">'+scope.note+'</p>':'')+'</div>'+
-    prize+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+textBtn('reference-check','参考核验','check','review-button')+'</div>'+pathPanel(session.report,kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
+    prize+resultCard(level,session.lesson)+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+textBtn('reference-check','参考核验','check','review-button')+'</div>'+pathPanel(session.report,kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
     actionBar(textBtn('close','留在本关'),summaryAdvance()),'success bottom-sheet')
 }
 

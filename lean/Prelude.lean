@@ -167,3 +167,20 @@ namespace Q
 def BitSpec (f : Nat → Nat) := f 0 = 0 ∧ ∀ n, 0 < n → f n = Nat.succ (f (n/2))
 theorem bitsOK (d : Shrinks) : BitSpec (run (bitsBody d)) := ⟨zeroBits d,stepBits d⟩
 end Q
+
+namespace Q
+theorem toMin {A : Type} [LinearOrder A] (a b : A) : a ≤ b → min a b = a :=
+  min_eq_left
+theorem fromMin {A : Type} [LinearOrder A] (a b : A) (h : min a b = a) : a ≤ b :=
+  h ▸ min_le_right a b
+
+def Before (P : Nat → Prop) (n : Nat) := ∀ m : Nat, m < n → P m
+theorem emptyBefore (P : Nat → Prop) : Before P 0 :=
+  fun m h => False.elim (Nat.not_lt_zero m h)
+theorem extendBefore (P : Nat → Prop) (n : Nat) (earlier : Before P n) (current : P n) :
+    Before P (Nat.succ n) := by
+  intro m h
+  rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ h) with hm | hm
+  · exact earlier m hm
+  · exact hm.symm ▸ current
+end Q

@@ -120,15 +120,13 @@
         ],
         "caption": "交换合取的两侧，命题的真假不变。"
       },
-      "introHeading": "顺序与含义"
+      "introHeading": "顺序与含义",
+      "creates": "andSwap"
     }
   ],
   "requires": [
     "03-02"
   ],
   "teaches": [],
-  "proves": [
-    "andSwap"
-  ],
   "optional": true
 }

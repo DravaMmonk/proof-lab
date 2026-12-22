@@ -106,9 +106,9 @@ function highlightTerms(){
 }
 function terminals(){
   const intro=session.lesson.presentation.mode==='match'
-  return session.task.given.map(({term,type,local,label,trial,constant},i)=>{
+  return session.task.given.map(({term,type,local,label,trial,constant,origins,blocked,reference},i)=>{
     term=mathText(label||term)
-    const id='s'+i,role=trial?'可检验':local?'局部':intro?'项':session.task.symbols&&!constant?'前提':'已知'
+    const id='s'+i,role=trial?'可检验':local?'局部':intro?'项':origins?(blocked?'待补':reference?'参考':'成果'):session.task.symbols&&!constant?'前提':'已知'
     const desc=intro?term:view.givenLabel(i,faces[id])
     const hint=session.task.symbols&&label?'<span class="fact-label">'+esc(label)+'</span>':''
     const face=intro?'<b>'+esc(term)+'</b>':hint+'<b>'+portFormula(desc)+'</b>'

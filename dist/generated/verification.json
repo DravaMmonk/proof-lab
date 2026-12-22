@@ -3,8 +3,8 @@
     "course": {
       "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
       "module": "References",
-      "sourceSHA256": "5cd2d0aa6824a19f6c484e8b5388eccbee7c9c16ce679a5693e259d87eadf0e6",
-      "declarations": 1615
+      "sourceSHA256": "18fcbf2d61ebd8e2ce9669ca4344aff943e953dca71ad1a02779a988bd6bbfcf",
+      "declarations": 1766
     },
     "frontier": {
       "version": "Lean (version 4.38.0-rc2, arm64-apple-darwin24.6.0, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)",
@@ -40,13 +40,13 @@
       }
     }
   },
-  "inputsSHA256": "4e76e06e7043f2b771546b8ee2ff39400a9d0be26ee9325dabc80c86ae170663",
-  "referencesSHA256": "d17cdb0ba273cffae2b090cdb2f52e80679a9a6292959a7613ffeb8f1a78639c",
-  "levels": 286,
-  "tasks": 414,
-  "cases": 521,
+  "inputsSHA256": "7f911d6f5b7f6abf61f141c2d7aed520bbd30d5d0a8bca3bdff3d3070d84c2ad",
+  "referencesSHA256": "e031ad221d82a72c31e30d96fa57b4c0febb2eecdf3859d559437f41bb480b9c",
+  "levels": 298,
+  "tasks": 431,
+  "cases": 552,
   "subgoals": 0,
-  "declarations": 1714,
+  "declarations": 1865,
   "rows": [
     {
       "level": "01-01",
@@ -620,9 +620,14 @@
       "targets": [
         "q_02_pass_id_1_0_0"
       ],
+      "alternatives": [
+        "q_02_pass_id_1_0_alt_0"
+      ],
       "checks": [
         "q_02_pass_id_1_0_0",
-        "q_02_pass_id_1_0_0_law1"
+        "q_02_pass_id_1_0_0_law1",
+        "q_02_pass_id_1_0_alt_0",
+        "q_02_pass_id_1_0_alt_0_law1"
       ],
       "workspace": "course"
     },
@@ -634,9 +639,14 @@
       "targets": [
         "q_02_pass_id_1_1_0"
       ],
+      "alternatives": [
+        "q_02_pass_id_1_1_alt_0"
+      ],
       "checks": [
         "q_02_pass_id_1_1_0",
-        "q_02_pass_id_1_1_0_law1"
+        "q_02_pass_id_1_1_0_law1",
+        "q_02_pass_id_1_1_alt_0",
+        "q_02_pass_id_1_1_alt_0_law1"
       ],
       "workspace": "course"
     },
@@ -648,10 +658,16 @@
       "targets": [
         "q_02_pass_id_1_2_0"
       ],
+      "alternatives": [
+        "q_02_pass_id_1_2_alt_0"
+      ],
       "checks": [
         "q_02_pass_id_1_2_0",
         "q_02_pass_id_1_2_0_law0",
-        "q_02_pass_id_1_2_0_law1"
+        "q_02_pass_id_1_2_0_law1",
+        "q_02_pass_id_1_2_alt_0",
+        "q_02_pass_id_1_2_alt_0_law0",
+        "q_02_pass_id_1_2_alt_0_law1"
       ],
       "workspace": "course"
     },
@@ -663,9 +679,14 @@
       "targets": [
         "q_02_pass_id_2_0_0"
       ],
+      "alternatives": [
+        "q_02_pass_id_2_0_alt_0"
+      ],
       "checks": [
         "q_02_pass_id_2_0_0",
-        "q_02_pass_id_2_0_0_law1"
+        "q_02_pass_id_2_0_0_law1",
+        "q_02_pass_id_2_0_alt_0",
+        "q_02_pass_id_2_0_alt_0_law1"
       ],
       "workspace": "course"
     },
@@ -677,9 +698,14 @@
       "targets": [
         "q_02_pass_id_2_1_0"
       ],
+      "alternatives": [
+        "q_02_pass_id_2_1_alt_0"
+      ],
       "checks": [
         "q_02_pass_id_2_1_0",
-        "q_02_pass_id_2_1_0_law1"
+        "q_02_pass_id_2_1_0_law1",
+        "q_02_pass_id_2_1_alt_0",
+        "q_02_pass_id_2_1_alt_0_law1"
       ],
       "workspace": "course"
     },
@@ -691,10 +717,16 @@
       "targets": [
         "q_02_pass_id_2_2_0"
       ],
+      "alternatives": [
+        "q_02_pass_id_2_2_alt_0"
+      ],
       "checks": [
         "q_02_pass_id_2_2_0",
         "q_02_pass_id_2_2_0_law0",
-        "q_02_pass_id_2_2_0_law1"
+        "q_02_pass_id_2_2_0_law1",
+        "q_02_pass_id_2_2_alt_0",
+        "q_02_pass_id_2_2_alt_0_law0",
+        "q_02_pass_id_2_2_alt_0_law1"
       ],
       "workspace": "course"
     },
@@ -706,9 +738,14 @@
       "targets": [
         "q_02_pass_id_fixed_0_0"
       ],
+      "alternatives": [
+        "q_02_pass_id_fixed_0_alt_0"
+      ],
       "checks": [
         "q_02_pass_id_fixed_0_0",
-        "q_02_pass_id_fixed_0_0_law1"
+        "q_02_pass_id_fixed_0_0_law1",
+        "q_02_pass_id_fixed_0_alt_0",
+        "q_02_pass_id_fixed_0_alt_0_law1"
       ],
       "workspace": "course"
     },
@@ -720,9 +757,14 @@
       "targets": [
         "q_02_pass_id_fixed_1_0"
       ],
+      "alternatives": [
+        "q_02_pass_id_fixed_1_alt_0"
+      ],
       "checks": [
         "q_02_pass_id_fixed_1_0",
-        "q_02_pass_id_fixed_1_0_law1"
+        "q_02_pass_id_fixed_1_0_law1",
+        "q_02_pass_id_fixed_1_alt_0",
+        "q_02_pass_id_fixed_1_alt_0_law1"
       ],
       "workspace": "course"
     },
@@ -1152,8 +1194,12 @@
       "targets": [
         "q_03_04_3_0_0"
       ],
+      "alternatives": [
+        "q_03_04_3_0_alt_0"
+      ],
       "checks": [
-        "q_03_04_3_0_0"
+        "q_03_04_3_0_0",
+        "q_03_04_3_0_alt_0"
       ],
       "workspace": "course"
     },
@@ -1165,8 +1211,12 @@
       "targets": [
         "q_03_04_3_1_0"
       ],
+      "alternatives": [
+        "q_03_04_3_1_alt_0"
+      ],
       "checks": [
-        "q_03_04_3_1_0"
+        "q_03_04_3_1_0",
+        "q_03_04_3_1_alt_0"
       ],
       "workspace": "course"
     },
@@ -2278,8 +2328,12 @@
       "targets": [
         "q_08_refute_1_0_0"
       ],
+      "alternatives": [
+        "q_08_refute_1_0_alt_0"
+      ],
       "checks": [
-        "q_08_refute_1_0_0"
+        "q_08_refute_1_0_0",
+        "q_08_refute_1_0_alt_0"
       ],
       "workspace": "course"
     },
@@ -2291,8 +2345,12 @@
       "targets": [
         "q_08_refute_1_1_0"
       ],
+      "alternatives": [
+        "q_08_refute_1_1_alt_0"
+      ],
       "checks": [
-        "q_08_refute_1_1_0"
+        "q_08_refute_1_1_0",
+        "q_08_refute_1_1_alt_0"
       ],
       "workspace": "course"
     },
@@ -2857,6 +2915,132 @@
       "workspace": "course"
     },
     {
+      "level": "07-and",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_07_and_1_0_0"
+      ],
+      "checks": [
+        "q_07_and_1_0_0",
+        "q_07_and_1_0_0_law1",
+        "q_07_and_1_0_0_law2",
+        "q_07_and_1_0_0_law3",
+        "q_07_and_1_0_0_law4"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "07-or",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_07_or_1_0_0"
+      ],
+      "alternatives": [
+        "q_07_or_1_0_alt_0"
+      ],
+      "checks": [
+        "q_07_or_1_0_0",
+        "q_07_or_1_0_0_law1",
+        "q_07_or_1_0_0_law2",
+        "q_07_or_1_0_0_law3",
+        "q_07_or_1_0_0_law4",
+        "q_07_or_1_0_alt_0",
+        "q_07_or_1_0_alt_0_law1",
+        "q_07_or_1_0_alt_0_law2",
+        "q_07_or_1_0_alt_0_law3",
+        "q_07_or_1_0_alt_0_law4"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "07-twice",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_07_twice_1_0_0"
+      ],
+      "checks": [
+        "q_07_twice_1_0_s0",
+        "q_07_twice_1_0_s1",
+        "q_07_twice_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "07-toggle",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_07_toggle_1_0_0"
+      ],
+      "checks": [
+        "q_07_toggle_1_0_0",
+        "q_07_toggle_1_0_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "07-toggle",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "targets": [
+        "q_07_toggle_1_1_0"
+      ],
+      "checks": [
+        "q_07_toggle_1_1_0",
+        "q_07_toggle_1_1_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "07-toggle",
+      "task": "1",
+      "case": 3,
+      "kind": "proof",
+      "targets": [
+        "q_07_toggle_1_2_0"
+      ],
+      "checks": [
+        "q_07_toggle_1_2_0",
+        "q_07_toggle_1_2_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "07-toggle",
+      "task": "1",
+      "case": 4,
+      "kind": "proof",
+      "targets": [
+        "q_07_toggle_1_3_0"
+      ],
+      "checks": [
+        "q_07_toggle_1_3_0",
+        "q_07_toggle_1_3_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "07-toggle",
+      "task": "price",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_07_toggle_price_0_0"
+      ],
+      "checks": [
+        "q_07_toggle_price_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
       "level": "07-rec",
       "task": "1",
       "case": 1,
@@ -2995,6 +3179,178 @@
       "workspace": "course"
     },
     {
+      "level": "s2-1-unit",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_unit_1_0_0"
+      ],
+      "checks": [
+        "q_s2_1_unit_1_0_s0",
+        "q_s2_1_unit_1_0_s1",
+        "q_s2_1_unit_1_0_0",
+        "q_s2_1_unit_1_0_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-unit",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_unit_1_1_0"
+      ],
+      "checks": [
+        "q_s2_1_unit_1_1_s0",
+        "q_s2_1_unit_1_1_s1",
+        "q_s2_1_unit_1_1_0",
+        "q_s2_1_unit_1_1_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-pred",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_pred_1_0_0"
+      ],
+      "checks": [
+        "q_s2_1_pred_1_0_s0",
+        "q_s2_1_pred_1_0_0",
+        "q_s2_1_pred_1_0_0_law1",
+        "q_s2_1_pred_1_0_0_law2"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-stride",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_stride_1_0_0"
+      ],
+      "checks": [
+        "q_s2_1_stride_1_0_s0",
+        "q_s2_1_stride_1_0_s1",
+        "q_s2_1_stride_1_0_0",
+        "q_s2_1_stride_1_0_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-stride",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_stride_1_1_0"
+      ],
+      "checks": [
+        "q_s2_1_stride_1_1_s0",
+        "q_s2_1_stride_1_1_s1",
+        "q_s2_1_stride_1_1_0",
+        "q_s2_1_stride_1_1_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-stride",
+      "task": "1",
+      "case": 3,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_stride_1_2_0"
+      ],
+      "checks": [
+        "q_s2_1_stride_1_2_s0",
+        "q_s2_1_stride_1_2_s1",
+        "q_s2_1_stride_1_2_0",
+        "q_s2_1_stride_1_2_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-stride",
+      "task": "1",
+      "case": 4,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_stride_1_3_0"
+      ],
+      "checks": [
+        "q_s2_1_stride_1_3_s0",
+        "q_s2_1_stride_1_3_s1",
+        "q_s2_1_stride_1_3_0",
+        "q_s2_1_stride_1_3_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-stride",
+      "task": "back",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_stride_back_0_0"
+      ],
+      "checks": [
+        "q_s2_1_stride_back_0_s0",
+        "q_s2_1_stride_back_0_0",
+        "q_s2_1_stride_back_0_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-stride",
+      "task": "back",
+      "case": 2,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_stride_back_1_0"
+      ],
+      "checks": [
+        "q_s2_1_stride_back_1_s0",
+        "q_s2_1_stride_back_1_0",
+        "q_s2_1_stride_back_1_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-stride",
+      "task": "back",
+      "case": 3,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_stride_back_2_0"
+      ],
+      "checks": [
+        "q_s2_1_stride_back_2_s0",
+        "q_s2_1_stride_back_2_0",
+        "q_s2_1_stride_back_2_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-stride",
+      "task": "back",
+      "case": 4,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_stride_back_3_0"
+      ],
+      "checks": [
+        "q_s2_1_stride_back_3_s0",
+        "q_s2_1_stride_back_3_0",
+        "q_s2_1_stride_back_3_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
       "level": "s2-1-back",
       "task": "1",
       "case": 1,
@@ -3099,9 +3455,18 @@
       "targets": [
         "q_s2_2_count_1_0_0"
       ],
+      "alternatives": [
+        "q_s2_2_count_1_0_alt_0"
+      ],
       "checks": [
         "q_s2_2_count_1_0_0",
-        "q_s2_2_count_1_0_0_law1"
+        "q_s2_2_count_1_0_0_law1",
+        "q_s2_2_count_1_0_0_law2",
+        "q_s2_2_count_1_0_0_law3",
+        "q_s2_2_count_1_0_alt_0",
+        "q_s2_2_count_1_0_alt_0_law1",
+        "q_s2_2_count_1_0_alt_0_law2",
+        "q_s2_2_count_1_0_alt_0_law3"
       ],
       "workspace": "course"
     },
@@ -3227,6 +3592,32 @@
       "workspace": "course"
     },
     {
+      "level": "s2-2-mul",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_mul_1_0_0"
+      ],
+      "alternatives": [
+        "q_s2_2_mul_1_0_alt_0"
+      ],
+      "checks": [
+        "q_s2_2_mul_1_0_s1",
+        "q_s2_2_mul_1_0_0",
+        "q_s2_2_mul_1_0_0_law1",
+        "q_s2_2_mul_1_0_0_law2",
+        "q_s2_2_mul_1_0_0_law3",
+        "q_s2_2_mul_1_0_0_law4",
+        "q_s2_2_mul_1_0_alt_0",
+        "q_s2_2_mul_1_0_alt_0_law1",
+        "q_s2_2_mul_1_0_alt_0_law2",
+        "q_s2_2_mul_1_0_alt_0_law3",
+        "q_s2_2_mul_1_0_alt_0_law4"
+      ],
+      "workspace": "course"
+    },
+    {
       "level": "s2-2-product",
       "task": "1",
       "case": 1,
@@ -3268,6 +3659,124 @@
       "checks": [
         "q_s2_2_mulEq_1_0_s2",
         "q_s2_2_mulEq_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-2-power",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_power_1_0_0"
+      ],
+      "alternatives": [
+        "q_s2_2_power_1_0_alt_0"
+      ],
+      "checks": [
+        "q_s2_2_power_1_0_0",
+        "q_s2_2_power_1_0_0_law1",
+        "q_s2_2_power_1_0_0_law2",
+        "q_s2_2_power_1_0_0_law3",
+        "q_s2_2_power_1_0_0_law4",
+        "q_s2_2_power_1_0_alt_0",
+        "q_s2_2_power_1_0_alt_0_law1",
+        "q_s2_2_power_1_0_alt_0_law2",
+        "q_s2_2_power_1_0_alt_0_law3",
+        "q_s2_2_power_1_0_alt_0_law4"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-2-machine",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_machine_1_0_0"
+      ],
+      "checks": [
+        "q_s2_2_machine_1_0_s0",
+        "q_s2_2_machine_1_0_s1",
+        "q_s2_2_machine_1_0_0",
+        "q_s2_2_machine_1_0_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-2-machine",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_machine_1_1_0"
+      ],
+      "checks": [
+        "q_s2_2_machine_1_1_s0",
+        "q_s2_2_machine_1_1_s1",
+        "q_s2_2_machine_1_1_0",
+        "q_s2_2_machine_1_1_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-2-machine",
+      "task": "1",
+      "case": 3,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_machine_1_2_0"
+      ],
+      "checks": [
+        "q_s2_2_machine_1_2_s0",
+        "q_s2_2_machine_1_2_s1",
+        "q_s2_2_machine_1_2_0",
+        "q_s2_2_machine_1_2_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-2-machine",
+      "task": "1",
+      "case": 4,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_machine_1_3_0"
+      ],
+      "checks": [
+        "q_s2_2_machine_1_3_s0",
+        "q_s2_2_machine_1_3_s1",
+        "q_s2_2_machine_1_3_0",
+        "q_s2_2_machine_1_3_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-2-machine",
+      "task": "1",
+      "case": 5,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_machine_1_4_0"
+      ],
+      "checks": [
+        "q_s2_2_machine_1_4_s0",
+        "q_s2_2_machine_1_4_s1",
+        "q_s2_2_machine_1_4_0",
+        "q_s2_2_machine_1_4_0_law0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-2-machine",
+      "task": "exchange",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_machine_exchange_0_0"
+      ],
+      "checks": [
+        "q_s2_2_machine_exchange_0_0"
       ],
       "workspace": "course"
     },
@@ -3333,6 +3842,39 @@
       "checks": [
         "q_s2_2_div_1_0_s1",
         "q_s2_2_div_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-3-minimum",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_3_minimum_1_0_0"
+      ],
+      "checks": [
+        "q_s2_3_minimum_1_0_s2",
+        "q_s2_3_minimum_1_0_s3",
+        "q_s2_3_minimum_1_0_s4",
+        "q_s2_3_minimum_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-3-minimum",
+      "task": "chain",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_3_minimum_chain_0_0"
+      ],
+      "checks": [
+        "q_s2_3_minimum_chain_0_s2",
+        "q_s2_3_minimum_chain_0_s3",
+        "q_s2_3_minimum_chain_0_s4",
+        "q_s2_3_minimum_chain_0_s5",
+        "q_s2_3_minimum_chain_0_0"
       ],
       "workspace": "course"
     },
@@ -3726,6 +4268,35 @@
         "q_s2_6_list_1_0_s6",
         "q_s2_6_list_1_0_0",
         "q_s2_6_list_1_0_1"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-6-prefix",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_6_prefix_1_0_0"
+      ],
+      "checks": [
+        "q_s2_6_prefix_1_0_s1",
+        "q_s2_6_prefix_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-6-prefix",
+      "task": "all",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_6_prefix_all_0_0"
+      ],
+      "checks": [
+        "q_s2_6_prefix_all_0_s1",
+        "q_s2_6_prefix_all_0_s2",
+        "q_s2_6_prefix_all_0_0"
       ],
       "workspace": "course"
     },
@@ -8257,22 +8828,40 @@
     "q_02_nested_2_1_0_law1": [],
     "q_02_pass_id_1_0_0": [],
     "q_02_pass_id_1_0_0_law1": [],
+    "q_02_pass_id_1_0_alt_0": [],
+    "q_02_pass_id_1_0_alt_0_law1": [],
     "q_02_pass_id_1_1_0": [],
     "q_02_pass_id_1_1_0_law1": [],
+    "q_02_pass_id_1_1_alt_0": [],
+    "q_02_pass_id_1_1_alt_0_law1": [],
     "q_02_pass_id_1_2_0": [],
     "q_02_pass_id_1_2_0_law0": [],
     "q_02_pass_id_1_2_0_law1": [],
+    "q_02_pass_id_1_2_alt_0": [],
+    "q_02_pass_id_1_2_alt_0_law0": [],
+    "q_02_pass_id_1_2_alt_0_law1": [],
     "q_02_pass_id_2_0_0": [],
     "q_02_pass_id_2_0_0_law1": [],
+    "q_02_pass_id_2_0_alt_0": [],
+    "q_02_pass_id_2_0_alt_0_law1": [],
     "q_02_pass_id_2_1_0": [],
     "q_02_pass_id_2_1_0_law1": [],
+    "q_02_pass_id_2_1_alt_0": [],
+    "q_02_pass_id_2_1_alt_0_law1": [],
     "q_02_pass_id_2_2_0": [],
     "q_02_pass_id_2_2_0_law0": [],
     "q_02_pass_id_2_2_0_law1": [],
+    "q_02_pass_id_2_2_alt_0": [],
+    "q_02_pass_id_2_2_alt_0_law0": [],
+    "q_02_pass_id_2_2_alt_0_law1": [],
     "q_02_pass_id_fixed_0_0": [],
     "q_02_pass_id_fixed_0_0_law1": [],
+    "q_02_pass_id_fixed_0_alt_0": [],
+    "q_02_pass_id_fixed_0_alt_0_law1": [],
     "q_02_pass_id_fixed_1_0": [],
     "q_02_pass_id_fixed_1_0_law1": [],
+    "q_02_pass_id_fixed_1_alt_0": [],
+    "q_02_pass_id_fixed_1_alt_0_law1": [],
     "q_02_05_1_0_0": [],
     "q_02_05_1_1_0": [],
     "q_02_05_consume_0_0": [],
@@ -8318,7 +8907,9 @@
     "q_03_04_2_0_0": [],
     "q_03_04_2_1_0": [],
     "q_03_04_3_0_0": [],
+    "q_03_04_3_0_alt_0": [],
     "q_03_04_3_1_0": [],
+    "q_03_04_3_1_alt_0": [],
     "q_03_06_1_0_0": [],
     "q_03_06_1_1_0": [],
     "q_03_cases_1_0_0": [],
@@ -8436,7 +9027,17 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_08_refute_1_0_alt_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_08_refute_1_1_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_08_refute_1_1_alt_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -8513,6 +9114,33 @@
     "q_07_select_branches_1_0": [],
     "q_07_select_branches_1_0_law1": [],
     "q_07_select_branches_1_0_law2": [],
+    "q_07_and_1_0_0": [],
+    "q_07_and_1_0_0_law1": [],
+    "q_07_and_1_0_0_law2": [],
+    "q_07_and_1_0_0_law3": [],
+    "q_07_and_1_0_0_law4": [],
+    "q_07_or_1_0_0": [],
+    "q_07_or_1_0_0_law1": [],
+    "q_07_or_1_0_0_law2": [],
+    "q_07_or_1_0_0_law3": [],
+    "q_07_or_1_0_0_law4": [],
+    "q_07_or_1_0_alt_0": [],
+    "q_07_or_1_0_alt_0_law1": [],
+    "q_07_or_1_0_alt_0_law2": [],
+    "q_07_or_1_0_alt_0_law3": [],
+    "q_07_or_1_0_alt_0_law4": [],
+    "q_07_twice_1_0_s0": [],
+    "q_07_twice_1_0_s1": [],
+    "q_07_twice_1_0_0": [],
+    "q_07_toggle_1_0_0": [],
+    "q_07_toggle_1_0_0_law0": [],
+    "q_07_toggle_1_1_0": [],
+    "q_07_toggle_1_1_0_law0": [],
+    "q_07_toggle_1_2_0": [],
+    "q_07_toggle_1_2_0_law0": [],
+    "q_07_toggle_1_3_0": [],
+    "q_07_toggle_1_3_0_law0": [],
+    "q_07_toggle_price_0_0": [],
     "q_07_rec_1_0_0": [],
     "q_07_rec_1_0_0_law1": [],
     "q_07_rec_1_0_0_law2": [],
@@ -8531,6 +9159,46 @@
     "q_07_invariant_1_1_0": [],
     "q_s2_1_step_1_0_0": [],
     "q_s2_1_step_2_0_0": [],
+    "q_s2_1_unit_1_0_s0": [],
+    "q_s2_1_unit_1_0_s1": [],
+    "q_s2_1_unit_1_0_0": [],
+    "q_s2_1_unit_1_0_0_law0": [],
+    "q_s2_1_unit_1_1_s0": [],
+    "q_s2_1_unit_1_1_s1": [],
+    "q_s2_1_unit_1_1_0": [],
+    "q_s2_1_unit_1_1_0_law0": [],
+    "q_s2_1_pred_1_0_s0": [],
+    "q_s2_1_pred_1_0_0": [],
+    "q_s2_1_pred_1_0_0_law1": [],
+    "q_s2_1_pred_1_0_0_law2": [],
+    "q_s2_1_stride_1_0_s0": [],
+    "q_s2_1_stride_1_0_s1": [],
+    "q_s2_1_stride_1_0_0": [],
+    "q_s2_1_stride_1_0_0_law0": [],
+    "q_s2_1_stride_1_1_s0": [],
+    "q_s2_1_stride_1_1_s1": [],
+    "q_s2_1_stride_1_1_0": [],
+    "q_s2_1_stride_1_1_0_law0": [],
+    "q_s2_1_stride_1_2_s0": [],
+    "q_s2_1_stride_1_2_s1": [],
+    "q_s2_1_stride_1_2_0": [],
+    "q_s2_1_stride_1_2_0_law0": [],
+    "q_s2_1_stride_1_3_s0": [],
+    "q_s2_1_stride_1_3_s1": [],
+    "q_s2_1_stride_1_3_0": [],
+    "q_s2_1_stride_1_3_0_law0": [],
+    "q_s2_1_stride_back_0_s0": [],
+    "q_s2_1_stride_back_0_0": [],
+    "q_s2_1_stride_back_0_0_law0": [],
+    "q_s2_1_stride_back_1_s0": [],
+    "q_s2_1_stride_back_1_0": [],
+    "q_s2_1_stride_back_1_0_law0": [],
+    "q_s2_1_stride_back_2_s0": [],
+    "q_s2_1_stride_back_2_0": [],
+    "q_s2_1_stride_back_2_0_law0": [],
+    "q_s2_1_stride_back_3_s0": [],
+    "q_s2_1_stride_back_3_0": [],
+    "q_s2_1_stride_back_3_0_law0": [],
     "q_s2_1_back_1_0_s1": [],
     "q_s2_1_back_1_0_0": [],
     "q_s2_1_back_2_0_s3": [],
@@ -8550,6 +9218,12 @@
     "q_s2_1_gap_1_0_0": [],
     "q_s2_2_count_1_0_0": [],
     "q_s2_2_count_1_0_0_law1": [],
+    "q_s2_2_count_1_0_0_law2": [],
+    "q_s2_2_count_1_0_0_law3": [],
+    "q_s2_2_count_1_0_alt_0": [],
+    "q_s2_2_count_1_0_alt_0_law1": [],
+    "q_s2_2_count_1_0_alt_0_law2": [],
+    "q_s2_2_count_1_0_alt_0_law3": [],
     "q_s2_2_add_1_0_s0": [],
     "q_s2_2_add_1_0_s1": [],
     "q_s2_2_add_1_0_0": [],
@@ -8589,6 +9263,17 @@
     "q_s2_2_sub_2_0_0": [
       "propext"
     ],
+    "q_s2_2_mul_1_0_s1": [],
+    "q_s2_2_mul_1_0_0": [],
+    "q_s2_2_mul_1_0_0_law1": [],
+    "q_s2_2_mul_1_0_0_law2": [],
+    "q_s2_2_mul_1_0_0_law3": [],
+    "q_s2_2_mul_1_0_0_law4": [],
+    "q_s2_2_mul_1_0_alt_0": [],
+    "q_s2_2_mul_1_0_alt_0_law1": [],
+    "q_s2_2_mul_1_0_alt_0_law2": [],
+    "q_s2_2_mul_1_0_alt_0_law3": [],
+    "q_s2_2_mul_1_0_alt_0_law4": [],
     "q_s2_2_product_1_0_s0": [],
     "q_s2_2_product_1_0_s1": [],
     "q_s2_2_product_1_0_0": [],
@@ -8598,6 +9283,47 @@
     "q_s2_2_product_split_0_0": [],
     "q_s2_2_mulEq_1_0_s2": [],
     "q_s2_2_mulEq_1_0_0": [],
+    "q_s2_2_power_1_0_0": [],
+    "q_s2_2_power_1_0_0_law1": [],
+    "q_s2_2_power_1_0_0_law2": [],
+    "q_s2_2_power_1_0_0_law3": [
+      "propext"
+    ],
+    "q_s2_2_power_1_0_0_law4": [
+      "propext"
+    ],
+    "q_s2_2_power_1_0_alt_0": [],
+    "q_s2_2_power_1_0_alt_0_law1": [],
+    "q_s2_2_power_1_0_alt_0_law2": [],
+    "q_s2_2_power_1_0_alt_0_law3": [
+      "propext"
+    ],
+    "q_s2_2_power_1_0_alt_0_law4": [
+      "propext"
+    ],
+    "q_s2_2_machine_1_0_s0": [],
+    "q_s2_2_machine_1_0_s1": [],
+    "q_s2_2_machine_1_0_0": [],
+    "q_s2_2_machine_1_0_0_law0": [],
+    "q_s2_2_machine_1_1_s0": [],
+    "q_s2_2_machine_1_1_s1": [],
+    "q_s2_2_machine_1_1_0": [],
+    "q_s2_2_machine_1_1_0_law0": [],
+    "q_s2_2_machine_1_2_s0": [],
+    "q_s2_2_machine_1_2_s1": [],
+    "q_s2_2_machine_1_2_0": [],
+    "q_s2_2_machine_1_2_0_law0": [],
+    "q_s2_2_machine_1_3_s0": [],
+    "q_s2_2_machine_1_3_s1": [],
+    "q_s2_2_machine_1_3_0": [],
+    "q_s2_2_machine_1_3_0_law0": [],
+    "q_s2_2_machine_1_4_s0": [],
+    "q_s2_2_machine_1_4_s1": [],
+    "q_s2_2_machine_1_4_0": [],
+    "q_s2_2_machine_1_4_0_law0": [],
+    "q_s2_2_machine_exchange_0_0": [
+      "propext"
+    ],
     "q_s2_2_pow_1_0_s0": [
       "propext"
     ],
@@ -8630,15 +9356,52 @@
     "q_s2_2_div_1_0_0": [
       "propext"
     ],
-    "q_s2_3_chain_1_0_0": [],
-    "q_s2_3_chain_2_0_0": [],
-    "q_s2_3_chain_cycle_0_0": [],
+    "q_s2_3_minimum_1_0_s2": [
+      "propext"
+    ],
+    "q_s2_3_minimum_1_0_s3": [
+      "propext"
+    ],
+    "q_s2_3_minimum_1_0_s4": [
+      "propext"
+    ],
+    "q_s2_3_minimum_1_0_0": [
+      "propext"
+    ],
+    "q_s2_3_minimum_chain_0_s2": [
+      "propext"
+    ],
+    "q_s2_3_minimum_chain_0_s3": [
+      "propext"
+    ],
+    "q_s2_3_minimum_chain_0_s4": [
+      "propext"
+    ],
+    "q_s2_3_minimum_chain_0_s5": [
+      "propext"
+    ],
+    "q_s2_3_minimum_chain_0_0": [
+      "propext"
+    ],
+    "q_s2_3_chain_1_0_0": [
+      "propext"
+    ],
+    "q_s2_3_chain_2_0_0": [
+      "propext"
+    ],
+    "q_s2_3_chain_cycle_0_0": [
+      "propext"
+    ],
     "q_s2_3_move_1_0_s2": [],
-    "q_s2_3_move_1_0_0": [],
+    "q_s2_3_move_1_0_0": [
+      "propext"
+    ],
     "q_s2_3_order_1_0_s0": [],
     "q_s2_3_order_1_0_0": [],
     "q_s2_3_strict_1_0_s1": [],
-    "q_s2_3_strict_1_0_0": [],
+    "q_s2_3_strict_1_0_0": [
+      "propext"
+    ],
     "q_s2_3_min_warmup_0_s2": [],
     "q_s2_3_min_warmup_0_0": [],
     "q_s2_3_min_1_0_s1": [
@@ -8894,6 +9657,11 @@
     "q_s2_6_list_1_0_s6": [],
     "q_s2_6_list_1_0_0": [],
     "q_s2_6_list_1_0_1": [],
+    "q_s2_6_prefix_1_0_s1": [],
+    "q_s2_6_prefix_1_0_0": [],
+    "q_s2_6_prefix_all_0_s1": [],
+    "q_s2_6_prefix_all_0_s2": [],
+    "q_s2_6_prefix_all_0_0": [],
     "q_s2_6_strong_2_0_s1": [],
     "q_s2_6_strong_2_0_0": [],
     "q_s2_6_strong_1_0_0": [],

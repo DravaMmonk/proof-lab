@@ -1,0 +1,376 @@
+{
+  "version": 2,
+  "id": "s2-1-stride",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "自然数"
+  },
+  "title": "两格一跳",
+  "encyclopedia": {
+    "title": "复合与迭代",
+    "formula": "step x = S (S x)",
+    "definition": "把两个动作复合成一步，再决定要走几步。迭代零次时保留初值。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "construction",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "Nat.succ",
+          "type": "Nat → Nat",
+          "role": "constant",
+          "label": "后继函数"
+        },
+        {
+          "id": "s1",
+          "term": "0",
+          "type": "Nat",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat",
+          "term": "position"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Nat.succ",
+              "type": "Nat → Nat",
+              "role": "constant",
+              "label": "后继函数"
+            },
+            {
+              "id": "s1",
+              "term": "1",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat",
+              "term": "position"
+            }
+          ],
+          "sample": {
+            "label": "跳 1 次",
+            "expected": [
+              3
+            ]
+          }
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Nat.succ",
+              "type": "Nat → Nat",
+              "role": "constant",
+              "label": "后继函数"
+            },
+            {
+              "id": "s1",
+              "term": "3",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat",
+              "term": "position"
+            }
+          ],
+          "sample": {
+            "label": "跳 3 次",
+            "expected": [
+              7
+            ]
+          }
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Nat.succ",
+              "type": "Nat → Nat",
+              "role": "constant",
+              "label": "后继函数"
+            },
+            {
+              "id": "s1",
+              "term": "5",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat",
+              "term": "position"
+            }
+          ],
+          "sample": {
+            "label": "跳 5 次",
+            "expected": [
+              11
+            ]
+          }
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "one",
+          "compose",
+          "iterate",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "one"
+          },
+          {
+            "id": "p1",
+            "kind": "compose"
+          },
+          {
+            "id": "p2",
+            "kind": "iterate"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p1.1": "s0",
+          "p2.0": "p0",
+          "p2.1": "p1",
+          "p3.0": "p2",
+          "p3.1": "s1",
+          "t0.0": "p3"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "构造跳完指定次数后的位置。",
+      "hints": [
+        "从一次跳跃开始，再想跳零次。",
+        "将后继与自身复合。用自然数一作初值，迭代这条复合函数，再传入次数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "把两个动作当作一步",
+      "intro": "棋子从 1 出发，每次跳两格。后继一次只能前进一格，怎样让迭代一次刚好走两格？",
+      "example": "跳 0 次 → 1",
+      "outro": "用函数复合把两次后继变成一步，再交给迭代。换掉每一步的函数，整条线路还能继续用。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "one",
+            "label": "把两个动作当作一步",
+            "description": "跳 0 次 → 1"
+          }
+        ],
+        "links": [],
+        "caption": "跳 0 次 → 1"
+      },
+      "behavior": "arithmetic",
+      "sample": {
+        "label": "跳 0 次",
+        "expected": [
+          1
+        ]
+      }
+    },
+    {
+      "taskId": "back",
+      "taskKind": "construction",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "0",
+          "type": "Nat",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat",
+          "term": "previous"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "1",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat",
+              "term": "previous"
+            }
+          ],
+          "sample": {
+            "label": "位置 1",
+            "expected": [
+              0
+            ]
+          }
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "4",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat",
+              "term": "previous"
+            }
+          ],
+          "sample": {
+            "label": "位置 4",
+            "expected": [
+              3
+            ]
+          }
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "9",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat",
+              "term": "previous"
+            }
+          ],
+          "sample": {
+            "label": "位置 9",
+            "expected": [
+              8
+            ]
+          }
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "predNat"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "predNat"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "构造后退一格后的位置，最低为零。",
+      "hints": [
+        "打开元件库，找找刚才定义的函数。",
+        "用前驱处理给定位置。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "退到哪里",
+      "intro": "现在让棋子朝反方向退一格。要考虑站在起点的情形。",
+      "example": "位置 0 → 0",
+      "outro": "零和一都退到零。前驱会丢失信息。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "predNat",
+            "label": "退到哪里",
+            "description": "位置 0 → 0"
+          }
+        ],
+        "links": [],
+        "caption": "位置 0 → 0"
+      },
+      "behavior": "arithmetic",
+      "sample": {
+        "label": "位置 0",
+        "expected": [
+          0
+        ]
+      }
+    }
+  ],
+  "requires": [
+    "s2-1-pred"
+  ],
+  "teaches": []
+}

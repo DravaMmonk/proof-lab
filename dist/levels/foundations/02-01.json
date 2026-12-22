@@ -118,7 +118,8 @@
           "body": "之前我们用已有的函数求结果。现在试着自己定义一条规则。把「函数抽象」的输出接到目标，同色卡片就代表将来收到的输入。接到函数体入口的内容决定每次返回什么。"
         }
       ],
-      "behavior": "identity"
+      "behavior": "identity",
+      "creates": "identity"
     },
     {
       "taskKind": "definition",
@@ -194,7 +195,7 @@
         "给定的固定值不依赖局部变量。",
         "把固定值接入抽象元件的函数体，局部变量可以不接线。"
       ],
-      "outro": "恒等函数返回这次的输入，常值函数返回事先选好的值。常值函数的局部输入可以不接线。",
+      "outro": "两种函数都收进了你的元件库。以后需要完整的函数时，可以直接取用。长按元件能看到自己的接线。",
       "introFigure": {
         "items": [
           {
@@ -221,7 +222,8 @@
       },
       "introHeading": "固定返回一个值",
       "formerLevel": "02-02",
-      "behavior": "constant"
+      "behavior": "constant",
+      "creates": "constant"
     }
   ],
   "requires": [

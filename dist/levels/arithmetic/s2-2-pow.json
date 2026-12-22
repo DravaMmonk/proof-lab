@@ -21,7 +21,7 @@
       "inputs": [
         {
           "id": "s0",
-          "term": "Nat.pow_succ a b",
+          "term": "q_s2_2_power_1_0_0_law4 a b",
           "type": "a ^ Nat.succ b = a ^ b * a",
           "role": "constant",
           "label": "乘方递推"
@@ -107,14 +107,14 @@
       "inputs": [
         {
           "id": "s0",
-          "term": "Nat.pow_succ a (b+1)",
+          "term": "q_s2_2_power_1_0_0_law4 a (b+1)",
           "type": "a ^ (b + 1 + 1) = a ^ (b + 1) * a",
           "role": "constant",
           "label": "幂的递推"
         },
         {
           "id": "s1",
-          "term": "Nat.pow_succ a b",
+          "term": "q_s2_2_power_1_0_0_law4 a b",
           "type": "a ^ (b + 1) = a ^ b * a",
           "role": "constant",
           "label": "幂的递推"
@@ -198,7 +198,7 @@
     }
   ],
   "requires": [
-    "s2-2-product"
+    "s2-2-machine"
   ],
   "teaches": []
 }

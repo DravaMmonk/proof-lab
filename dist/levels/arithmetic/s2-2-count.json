@@ -39,7 +39,8 @@
         "recommended": [
           "recur",
           "bind",
-          "succ"
+          "succ",
+          "iterate"
         ]
       },
       "initialBoard": {
@@ -81,7 +82,8 @@
       "objective": "从 a 开始向前走 n 步，定义加法函数，使 add a n = a + n。",
       "hints": [
         "增加一次输入，需要怎样改变上次的结果？",
-        "递归初值是 a，递推收到索引和先前的结果。只给后者取后继。"
+        "递归初值是 a，递推收到索引和先前的结果。只给后者取后继。",
+        "每一步只用到了上一次的结果。试试把这一步单独写成函数，交给你做过的「迭代」。"
       ],
       "presentation": {
         "mode": "proof",
@@ -105,6 +107,32 @@
         ],
         "links": [],
         "caption": "从三出发，还没有走动。"
+      },
+      "creates": "addNat",
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "iterate"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "succ"
+          }
+        ],
+        "uid": 3,
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "p1",
+          "p1.0": "p2",
+          "p2.0": "l1",
+          "t0.0": "p0"
+        },
+        "pos": {}
       }
     }
   ],

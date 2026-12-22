@@ -1,0 +1,110 @@
+{
+  "version": 2,
+  "id": "s2-1-pred",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "自然数"
+  },
+  "title": "向后退一步",
+  "encyclopedia": {
+    "title": "定义前驱",
+    "formula": "pred 0 = 0　·　pred (n + 1) = n",
+    "definition": "递归步骤拿到两个数，即前一个位置和上一步的结果。求前驱只需要位置。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "definition",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "0",
+          "type": "Nat",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat → Nat",
+          "term": "pred"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "recur",
+          "bind"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "recur"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "p1",
+          "p1.0": "p2",
+          "p2.0": "l1",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "定义前驱函数，使零仍返回零，n 的后继返回 n。",
+      "hints": [
+        "递归步骤会收到位置 n 和前一次的返回值，它们可能不同。",
+        "把 0 接作初值。递推用两层抽象，返回外层的输入。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "哪个数是前驱",
+      "intro": "零没有更小的自然数，约定在零处停下。对后继取前驱，刚好回到上一个位置。",
+      "example": "pred 0 = 0　·　pred 4 = 3",
+      "outro": "递归函数可以忽略上一步的值。接下来用你定义的前驱处理新的输入。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "recur",
+            "label": "哪个数是前驱",
+            "description": "pred 0 = 0　·　pred 4 = 3"
+          }
+        ],
+        "links": [],
+        "caption": "pred 0 = 0　·　pred 4 = 3"
+      },
+      "behavior": "predNat",
+      "creates": "predNat"
+    }
+  ],
+  "requires": [
+    "s2-1-unit"
+  ],
+  "teaches": []
+}

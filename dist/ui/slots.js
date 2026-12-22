@@ -1,5 +1,5 @@
 import {$,esc,textBtn} from './dom.js'
-import {session,slot} from '../course/session.js'
+import {session,slot,data} from '../course/session.js'
 import {go} from '../board/board.js'
 import {dialog,topDialog,actionBar,primary} from './dialogs.js'
 
@@ -14,7 +14,7 @@ function closeSlots(focus=false){
 function slots(trigger){
   const menu=$('slot-menu')
   if(!menu.hidden)return closeSlots(true)
-  menu.innerHTML='<div class="slot-list">'+session.group.saves.map((s,i)=>
+  menu.innerHTML='<div class="slot-list">'+session.group.saves.map((s,i)=>s.reference&&!data.developer?'':
     textBtn('slot:'+i,s.name,i===session.group.index?'check':'file','slot-choice','aria-pressed="'+(i===session.group.index)+'"')).join('')+'</div>'+
     '<div class="slot-actions">'+textBtn('duplicate','另存为','copy')+textBtn('rename','重命名','edit')+
     textBtn('import','导入电路','file')+textBtn('export','导出电路','save')+'</div>'+

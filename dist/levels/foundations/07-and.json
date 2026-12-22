@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "id": "07-and",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "归纳类型与数学归纳法"
+  },
+  "title": "两把钥匙",
+  "encyclopedia": {
+    "title": "布尔与",
+    "formula": "true && b = b",
+    "definition": "两个开关都开，门才开。固定其中一把钥匙后，剩下的是一个只接收另一把钥匙的函数。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "definition",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "false",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "true",
+          "type": "Bool",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Bool → Bool → Bool",
+          "term": "and"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "choose"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "choose"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "s0",
+          "p1.1": "l0",
+          "t0.0": "p0"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "定义布尔与，只有两个输入都是 true 时才返回 true。",
+      "hints": [
+        "外层函数收到 a，还要交出一条接收 b 的规则。",
+        "用布尔分支接收 b。假值分支返回 false，真值分支返回 a。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "两个开关",
+      "intro": "门上有两把锁。任意一把没开，门就关着。先看一个开关，再决定另一个开关能否影响结果。",
+      "example": "a && false = false　·　a && true = a",
+      "outro": "你只画了一条线路。两个开关的四种组合都由它处理。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "bind",
+            "label": "两个开关",
+            "description": "a && false = false　·　a && true = a"
+          }
+        ],
+        "links": [],
+        "caption": "a && false = false　·　a && true = a"
+      },
+      "behavior": "boolAnd",
+      "creates": "boolAnd"
+    }
+  ],
+  "requires": [
+    "07-select"
+  ],
+  "teaches": []
+}

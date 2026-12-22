@@ -130,7 +130,7 @@ assert.deepEqual(verified.rows.at(-1).targets,[frontier.trace.root])
 assert.match(referenceDeclaration(readFileSync('dist/generated/Frontier.lean','utf8'),frontier.trace.root),
   /^theorem q_s9_5_line_2_0_0\s+: RiemannHypothesis := Q\.assemble /)
 const arithmetic=lessons.filter(l=>l.config.series.id===2)
-assert.equal(arithmetic.length,41)
+assert.equal(arithmetic.length,49)
 assert.equal(arithmetic.filter(l=>l.optional).length,8)
 assert.equal(chapters.length,63)
 assert.deepEqual(chapters.slice(0,8).map(c=>c.title),['类型与项','函数与证明','命题逻辑','谓词与量词','等式与代换','经典逻辑','集合与关系','归纳类型与数学归纳法'])

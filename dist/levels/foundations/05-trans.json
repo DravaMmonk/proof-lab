@@ -124,13 +124,11 @@
           ""
         ],
         "caption": "两个判断中有一个共同对象。"
-      }
+      },
+      "creates": "trans"
     }
   ],
   "teaches": [],
-  "proves": [
-    "trans"
-  ],
   "requires": [
     "05-symm"
   ]

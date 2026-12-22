@@ -1,0 +1,154 @@
+{
+  "version": 2,
+  "id": "s2-2-power",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "从一开始连乘",
+  "encyclopedia": {
+    "title": "递归定义乘方",
+    "formula": "a ^ 0 = 1　·　a ^ (n + 1) = a ^ n × a",
+    "definition": "零次乘法留下乘法单位元一。每增加一次指数，就在原来的结果右边乘以底数。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "definition",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "Nat",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat → Nat",
+          "term": "pow a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "one",
+          "recur",
+          "bind",
+          "mulNat",
+          "iterate"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "one"
+          },
+          {
+            "id": "p1",
+            "kind": "recur"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "mulNat"
+          }
+        ],
+        "links": {
+          "p1.0": "p0",
+          "p1.1": "p2",
+          "p2.0": "p3",
+          "p3.0": "p4",
+          "p4.0": "l3",
+          "p4.1": "s0",
+          "t0.0": "p1"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "定义乘方函数。零次幂为 1，下一项在上一次的结果右边乘以 a。",
+      "hints": [
+        "试着把乘法使用的加法换成乘法，同时调整初值。",
+        "用自然数一作初值。两层抽象中，把第二个输入和 a 依次交给自然数乘法。",
+        "每一步只用到了上一次的结果。试试把这一步单独写成函数，交给你做过的「迭代」。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "乘法的起点",
+      "intro": "每轮都把当前数量扩大到原来的 a 倍。零轮过后应该还剩多少，才能让一轮后的结果恰好是 a？",
+      "example": "2 ^ 0 = 1　·　2 ^ 3 = 8",
+      "outro": "取用这个元件时，里面的乘法还会继续调用加法。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "one",
+            "label": "乘法的起点",
+            "description": "2 ^ 0 = 1　·　2 ^ 3 = 8"
+          }
+        ],
+        "links": [],
+        "caption": "2 ^ 0 = 1　·　2 ^ 3 = 8"
+      },
+      "behavior": "powNat",
+      "creates": "powNat",
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "iterate"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "mulNat"
+          },
+          {
+            "id": "p3",
+            "kind": "one"
+          }
+        ],
+        "uid": 4,
+        "links": {
+          "p0.0": "p3",
+          "p0.1": "p1",
+          "p1.0": "p2",
+          "p2.0": "l1",
+          "p2.1": "s0",
+          "t0.0": "p0"
+        },
+        "pos": {}
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-product"
+  ],
+  "teaches": []
+}

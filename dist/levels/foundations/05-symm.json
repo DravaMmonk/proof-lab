@@ -147,13 +147,11 @@
           "·"
         ],
         "caption": "同一对象可以在一句话里担任不同角色。"
-      }
+      },
+      "creates": "symm"
     }
   ],
   "teaches": [],
-  "proves": [
-    "symm"
-  ],
   "requires": [
     "05-subst"
   ]

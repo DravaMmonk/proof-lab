@@ -118,14 +118,14 @@
         },
         {
           "id": "s2",
-          "term": "Nat.pred_succ a",
+          "term": "q_s2_1_pred_1_0_0_law2 a",
           "type": "Nat.pred (Nat.succ a) = a",
           "role": "constant",
           "label": "左端计算"
         },
         {
           "id": "s3",
-          "term": "Nat.pred_succ b",
+          "term": "q_s2_1_pred_1_0_0_law2 b",
           "type": "Nat.pred (Nat.succ b) = b",
           "role": "constant",
           "label": "右端计算"

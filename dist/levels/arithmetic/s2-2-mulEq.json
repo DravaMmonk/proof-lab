@@ -117,15 +117,13 @@
         ],
         "links": [],
         "caption": "a * c = b * d"
-      }
+      },
+      "creates": "mulEq"
     }
   ],
   "requires": [
     "s2-2-product"
   ],
   "teaches": [],
-  "optional": true,
-  "proves": [
-    "mulEq"
-  ]
+  "optional": true
 }

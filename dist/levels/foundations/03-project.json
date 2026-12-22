@@ -146,7 +146,8 @@
           "·"
         ],
         "caption": "括号标明了两层假设的范围。"
-      }
+      },
+      "creates": "left"
     },
     {
       "taskKind": "proof",
@@ -261,14 +262,11 @@
           ""
         ],
         "caption": "最外层函数返回的仍是一个函数。"
-      }
+      },
+      "creates": "right"
     }
   ],
   "teaches": [],
-  "proves": [
-    "left",
-    "right"
-  ],
   "requires": [
     "03-elim",
     "04-03-reverse"

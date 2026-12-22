@@ -1,0 +1,141 @@
+{
+  "version": 2,
+  "id": "s2-1-unit",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 1,
+    "title": "自然数"
+  },
+  "title": "从零走一步",
+  "encyclopedia": {
+    "title": "封装一个数",
+    "formula": "1 = Nat.succ 0",
+    "definition": "固定的构造也能保存为元件。只依赖零和后继的线路封装后不需要外部输入。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "construction",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "0",
+          "type": "Nat",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "1",
+          "type": "Nat",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat",
+          "term": "1"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "0",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "4",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat",
+              "term": "1"
+            }
+          ],
+          "sample": {
+            "label": "零和另一个数 4",
+            "expected": [
+              1
+            ]
+          }
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "succ"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "succ"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 1,
+        "pos": {}
+      },
+      "objective": "无论另一张卡片是什么，都构造出自然数 1。",
+      "hints": [
+        "切换案例，观察哪张卡片始终可用。",
+        "从零取一次后继。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "没有输入的元件",
+      "intro": "一张卡片始终是零，另一张卡片会变化。你要做出一个固定的数，之后可以像使用常量一样使用它。",
+      "example": "零和另一个数 1 → 1",
+      "outro": "以后需要 1 时，直接取用「自然数一」。长按它可以看到里面的那一步。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "succ",
+            "label": "没有输入的元件",
+            "description": "零和另一个数 1 → 1"
+          }
+        ],
+        "links": [],
+        "caption": "零和另一个数 1 → 1"
+      },
+      "behavior": "one",
+      "creates": "one",
+      "sample": {
+        "label": "零和另一个数 1",
+        "expected": [
+          1
+        ]
+      }
+    }
+  ],
+  "requires": [
+    "s2-1-step"
+  ],
+  "teaches": []
+}

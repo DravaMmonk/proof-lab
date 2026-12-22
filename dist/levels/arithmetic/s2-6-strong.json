@@ -125,9 +125,7 @@
       ],
       "additionalCases": [],
       "components": {
-        "unlock": [
-          "strong"
-        ],
+        "unlock": [],
         "recommended": [
           "strong"
         ]
@@ -182,7 +180,7 @@
     }
   ],
   "requires": [
-    "s2-6-list"
+    "s2-6-prefix"
   ],
   "teaches": []
 }

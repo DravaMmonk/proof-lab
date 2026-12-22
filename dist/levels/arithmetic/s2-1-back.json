@@ -27,7 +27,7 @@
         },
         {
           "id": "s1",
-          "term": "Nat.pred_succ n",
+          "term": "q_s2_1_pred_1_0_0_law2 n",
           "type": "Nat.pred (Nat.succ n) = n",
           "role": "constant",
           "label": "前驱计算"
@@ -41,9 +41,7 @@
       ],
       "additionalCases": [],
       "components": {
-        "unlock": [
-          "predNat"
-        ],
+        "unlock": [],
         "recommended": [
           "symm"
         ]
@@ -81,7 +79,7 @@
       "taskKind": "proof",
       "taskId": "1",
       "introHeading": "前驱与后继",
-      "intro": "自然数轴有左端点。Nat.pred 取前驱，在零处停留。",
+      "intro": "前驱是你刚才定义的递归函数。这里把它在后继处的计算规则写成等式，看看能否反向使用。",
       "example": "n = Nat.pred (Nat.succ n)",
       "outro": "",
       "introFigure": {
@@ -119,7 +117,7 @@
         },
         {
           "id": "s3",
-          "term": "Nat.pred_succ n",
+          "term": "q_s2_1_pred_1_0_0_law2 n",
           "type": "Nat.pred (Nat.succ n) = n",
           "role": "constant",
           "label": "前驱计算"
@@ -195,7 +193,7 @@
     }
   ],
   "requires": [
-    "s2-1-step"
+    "s2-1-stride"
   ],
   "teaches": []
 }

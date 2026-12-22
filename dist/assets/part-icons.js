@@ -9,6 +9,19 @@ const fork='M5 8v3h14V8M12 11v3'
 const branches=dot(5,5)+dot(19,5)
 const steps='M3 20h6v-6h6V8h6'
 const marks={
+  identity:['M3 12h18l-5-5m5 5-5 5',dot(5,12,2)],
+  constant:['M3 5l8 7-8 7M11 12h7',dot(19,12,3)],
+  compose:[fn,dot(16,12,4)+'M19 15l3 3'],
+  flip:['M3 4l13 8-13 8z',dot(19,12,3)],
+  boolAnd:[branches+fork,'M6 20l6-6 6 6'],
+  boolOr:[branches+fork,'M6 15l6 6 6-6'],
+  flipTwice:['M3 9a9 9 0 0 1 17-1l-5-1m6 8a9 9 0 0 1-17 1l5 1','M8 11h8M8 14h8'],
+  iterate:[fn,'M14 10a6 6 0 1 1-3 6M14 6v5h5'],
+  one:['M8 8l5-4v16M7 20h12'],
+  addNat:['M4 12h16','M12 4v16'],
+  mulNat:['M5 5l14 14','M19 5L5 19'],
+  powNat:['M3 11h9v9H3z','M15 6l3-3 3 3M18 3v9'],
+  addComm:['M3 5h18l-4-3M21 19H3l4 3','M8 12h8M12 8v8'],
   probe:[dot(10,10,7)+'M15 15l6 6','M6.8 10l2.3 2.4 4.5-5'],
   bind:['M5 4q4-1 6 4l5 10q1 2 4 2M4 20l7-12'],
   app:[fn,'M15 8q-5 6 0 12M20 8q5 6 0 12M17.5 14v.1'],

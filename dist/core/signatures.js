@@ -36,7 +36,23 @@ function arithmetic(op){
   return {...rule(eq(combine(x,z),combine(y,w)),input('左等式',eq(x,y)),input('右等式',eq(z,w))),
     domain:A,allowed:[...orderedNumbers,'Complex'],error:'需要同一数系中的两条等式。'}
 }
+const bool=atom('Bool'),negate=value=>apply(atom('Bool.not'),value),bit=term(1,bool)
+const sum=binary('+'),C=slot('type',3)
+const twoNumbers=(a,b)=>[input(a,nat),input(b,nat)]
 const rules={
+  identity:rule(arrow(A,A)),
+  constant:rule(arrow(A,B),input('返回值',B)),
+  compose:rule(arrow(A,C),input('先执行',fn),input('后执行',arrow(B,C))),
+  flip:rule(bool,input('开关',bool)),
+  boolAnd:rule(bool,input('左值',bool),input('右值',bool)),
+  boolOr:rule(bool,input('左值',bool),input('右值',bool)),
+  flipTwice:rule(eq(negate(negate(bit)),bit),input('开关',bit)),
+  iterate:rule(arrow(nat,A),input('初值',A),input('每一步',arrow(A,A))),
+  one:rule(nat),
+  addNat:rule(nat,...twoNumbers('起点','步数')),
+  mulNat:rule(nat,...twoNumbers('每份','份数')),
+  powNat:rule(nat,...twoNumbers('底数','指数')),
+  addComm:rule(eq(sum(n,m),sum(m,n)),input('左加数',n),input('右加数',m)),
   probe:rule(P,input('实例',A)),
   app:deferred(B,input('函数',fn),input('参数',A)),
   bind:deferred(fn,input('函数体',B)),

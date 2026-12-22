@@ -86,7 +86,10 @@ for(const level of lessons.filter(l=>l.number.startsWith('1-'))){
 }
 const functions=lessons.filter(l=>l.number.startsWith('2-'))
 for(const [i,level] of functions.entries()){
-  assert.deepEqual(level.known,i<3?['app']:['app','bind'],level.number)
+  const known=i<3?['app']:['app','bind']
+  if(i>=4)known.push('identity','constant')
+  if(i>=8)known.push('compose')
+  assert.deepEqual(level.known,known,level.number)
   const kinds=new Set(level.config.tasks[0].referenceAnswer.nodes.map(n=>n.kind))
   assert.deepEqual(kinds,new Set(i<3?['app']:i<5?['bind']:['app','bind']),level.number)
 }

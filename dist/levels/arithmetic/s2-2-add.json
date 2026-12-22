@@ -28,7 +28,7 @@
         },
         {
           "id": "s1",
-          "term": "Nat.add_zero n",
+          "term": "q_s2_2_count_1_0_0_law2 n",
           "type": "n + 0 = n",
           "role": "constant",
           "label": "递归初值"

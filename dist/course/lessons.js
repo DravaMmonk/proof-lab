@@ -1,6 +1,8 @@
 import {computationKind} from '../core/computation.js'
 import {displayType} from '../core/proof.js'
-import {parts,derived,component} from '../core/components.js'
+import {checkCreation,program} from '../core/creations.js'
+import {lower} from '../core/proof-ir.js'
+import {parts,primitives,derived,component} from '../core/components.js'
 export const taskLabels={construction:'构造',definition:'定义',proof:'证明'}
 const proofScopes={
   reduction:{label:'证明归约',result:'归约完成',note:'本题核验从一个陈述到另一个陈述的推导。要得到结论，还需提供起点的证明。'},
@@ -14,7 +16,7 @@ export function inventory(lessons,lesson){
   return known.flatMap(k=>k==='bind'&&lesson.local.length?lesson.local:[k]).map(kind=>{
     const reason=!lesson.canAdd?'本关不可添加元件':
       kind==='bind'&&!lesson.features?.abstraction?'需要先学习函数抽象':
-      !lesson.tools.includes(kind)?'本关限制使用':''
+      !lesson.tools.includes(kind)?'本关限制使用':lesson.blocked?.[kind]||''
     return {kind,reason}
   })
 }
@@ -104,11 +106,14 @@ function compileTask(config){
 // Reference answers and recommended trays use only the guaranteed toolkit.
 export function playableTask(task,done){
   const earned=task.bonuses.filter(b=>done.includes(b.index))
+  const additional=earned.filter(b=>b.allowed).map(b=>b.kind)
+  const alternative=task.config.alternativeAnswer?.nodes
   return {...task,known:[...task.known,...earned.map(b=>b.kind)],
-    tools:[...task.tools,...earned.filter(b=>b.allowed).map(b=>b.kind)]}
+    tools:[...task.tools,...additional],
+    tray:[...task.tray,...additional.filter(k=>alternative?.some(n=>n.kind===k))]}
 }
 export function course(configs){
-  const bonuses=[]
+  const bonuses=[],sources=new Map(),declarations=new Map(),programs={}
   const lessons=configs.map(compile)
   const chapters=[],ids=new Set(),byId=new Map()
   for(const [i,l] of lessons.entries()){
@@ -122,9 +127,8 @@ export function course(configs){
     if(!l.optional&&deps.some(d=>d.optional))throw Error('主线不能依赖挑战关 '+l.id)
     l.ancestors=[...new Set(deps.flatMap(d=>[...d.ancestors,byId.get(d.id)]))]
     const inherited=[...new Set(deps.flatMap(d=>[...d.known,...d.rewards]))]
-    l.rewards=l.config.proves||[]
-    if(l.unlock.some(k=>derived.includes(k))||l.rewards.some(k=>!derived.includes(k)||inherited.includes(k))||
-      (l.rewards.length&&l.tasks.some(t=>t.config.assessment==='subgoals')))throw Error('定理来源无效 '+l.id)
+    if(l.tasks.some(t=>t.config.proves)||l.unlock.some(k=>!Object.hasOwn(primitives,k)))throw Error('仅基础元件可直接引入 '+l.id)
+    l.rewards=l.tasks.flatMap(t=>t.config.creates?[t.config.creates]:[])
     const known=[...new Set([...inherited,...l.unlock])]
     const features=Object.assign({},...deps.map(d=>d.features))
     for(const name of l.config.teaches||[])features[name]=true
@@ -136,7 +140,38 @@ export function course(configs){
       t.bonuses=bonuses.filter(b=>!introduced.has(b.kind)).map(b=>({...b,allowed:t.tools.includes(b.kind)}))
       t.tools=t.tools.filter(k=>introduced.has(family(k))&&(k!=='bind'||features.abstraction))
       if(t.tray.some(k=>!t.tools.includes(k)))throw Error('推荐元件尚未引入 '+l.id)
-      for(const c of t.cases)c.features=features
+      for(const c of t.cases){
+        c.features=features
+        if(c.behavior)c.programs={...programs}
+        for(const g of c.given){
+          if(!g.constant)continue
+          for(const [,name] of g.term.matchAll(/\b(q_\w+_\d+_\d+)(?:_law\d+)?\b/g)){
+            const source=declarations.get(name)
+            if(!source||source.index!==i&&!l.ancestors.includes(source.index))
+              throw Error('引用未完成的前置成果 '+l.id+' / '+name)
+            const producer=lessons[source.index].tasks.find(item=>item.taskId===source.task)
+            if(producer.config.assessment==='subgoals')throw Error('不能引用未完成的子目标 '+name)
+            if(producer.taskKind==='proof'&&source.case!==0)throw Error('不能引用未提交的辅助证明案例 '+name)
+            producer.citedBy??=[]
+            if(!producer.citedBy.some(x=>x.index===i&&x.task===t.taskId))
+              producer.citedBy.push({index:i,task:t.taskId})
+            g.origins??=[]
+            if(!g.origins.includes(source))g.origins.push(source)
+          }
+        }
+      }
+      const origin={level:l.id,task:t.taskId,index:i}
+      t.cases.forEach((c,j)=>c.goals.forEach((_,goal)=>{
+        const name='q_'+l.id.replaceAll('-','_')+'_'+t.taskId+'_'+j+'_'+goal
+        declarations.set(name,{...origin,goal,case:j})
+      }))
+      const kind=t.config.creates
+      if(kind){
+        if(!derived.includes(kind)||sources.has(kind))throw Error('元件来源无效 '+l.id+' / '+kind)
+        t.creationCase=checkCreation(t)
+        sources.set(kind,{...origin,case:t.creationCase})
+        if(t.taskKind!=='proof')programs[kind]=program(lower(t.config.referenceAnswer,t.cases[t.creationCase]))
+      }
     }
     if(l.optional)for(const kind of l.rewards)bonuses.push({kind,index:i})
     Object.assign(l,{known,features,tools:l.tasks[0].tools,bonuses:l.tasks[0].bonuses})
@@ -147,7 +182,7 @@ export function course(configs){
     const chapter=chapters.at(-1)
     l.number=(series.id===1?'':series.id+'·')+chapter.id+'-'+(++chapter.count)
   }
-  return {lessons,chapters,number:i=>lessons[i].number}
+  return {lessons,chapters,sources,number:i=>lessons[i].number}
 }
 
 // Preserve the course order and the full chapter path, including in filtered results.

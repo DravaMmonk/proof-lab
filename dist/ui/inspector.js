@@ -3,17 +3,18 @@ import {stateLabels} from '../board/port-state.js'
 import {faceType} from '../board/port-display.js'
 import {notation} from '../board/notation.js'
 import {pathPanel} from './summary.js'
+import {circuitDiagram} from './circuit.js'
 import {entries,insertSketch} from './notebook.js'
 import {component,parts} from '../core/components.js'
 import {displayType,localId} from '../core/proof.js'
-import {partArt} from '../assets/art.js'
+import {partArt,icon} from '../assets/art.js'
 import {esc,code,rewriteMarkup} from './dom.js'
-import {lessons,data,session} from '../course/session.js'
+import {lessons,data,session,canPlace,save} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {labels,boardFormula,ruleFormula} from '../board/render.js'
 import {edit} from '../board/board.js'
 import {dialog,actionBar,primary} from './dialogs.js'
-import {origin} from './tray.js'
+import {origin} from './origins.js'
 
 function choosePositions(){
   const id=workspace.sel,raw=session.report.values[id].sites
@@ -78,26 +79,53 @@ function detail(k){
     origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(displayType(v.type),false,workspace.sel)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))
 }
 function notebook(){
-  const list=entries(data,lessons,session.at)
-  const d=dialog('我的解法','<p class="sub">本档案中亲自完成的解法可以在后续关卡复用。放入时保留内部接线，输入、目标和代换位置由新题决定。</p>'+
-    '<input type="search" aria-label="搜索我的解法" placeholder="搜题型、关卡、目标或元件"><div class="proof-list"></div>','reading notebook')
+  const list=entries(data,lessons,session.at,session.library).map(e=>{
+    const {level:l,t,shape,check}=e,kind=t.config.creates
+    const name=l.number+'　'+l.name+(l.tasks.length>1?' · 任务 '+(e.i+1):'')
+    const rules=[...new Set(shape.nodes.map(n=>parts[n.kind]?.[0]||'函数抽象'))]
+    const {full}=notation(check.ir,check)
+    const goals=check.ir.goals.map(g=>full(displayType(g.statement)))
+    const part=parts[kind]?.[0]||''
+    const search=[name,t.kindLabel+'题',e.name,part,...rules,...goals,...t.cases[0].goals].join(' ').toLowerCase()
+    return {...e,kind,part,title:name,rules,goals,search}
+  })
+  const d=dialog('我的解法','<p class="sub">在后续关卡可以放入整个元件，也可以取出内部接线，重新连接输入和目标。收藏的解法会排在前面。</p>'+
+    '<input type="search" aria-label="搜索我的解法" placeholder="搜题型、关卡、方案名或元件"><div class="proof-list"></div>','reading notebook')
   d.proofEntries=list
   const input=d.querySelector('input'),root=d.querySelector('.proof-list')
   function drawList(){
     const query=input.value.trim().toLowerCase()
-    root.innerHTML=list.map((e,i)=>{
-      const {level:l,t,shape,check}=e,c=t.cases[0]
-      const name=l.number+'　'+l.name+(l.tasks.length>1?' · 任务 '+(e.i+1):'')+' · '+t.kindLabel+'题'
-      const rules=[...new Set(shape.nodes.map(n=>parts[n.kind]?.[0]||'函数抽象'))]
-      const goals=c.goals.map(displayType)
-      if(![name,e.name,...rules,...goals].join(' ').toLowerCase().includes(query))return ''
-      const {reason}=insertSketch(session.board,session.lesson,e,session.at)
-      return '<details class="origin"><summary>'+esc(name)+'<code>'+esc(goals.join('，'))+'</code></summary>'+
-        '<p>'+esc(e.name)+' · '+shape.nodes.length+' 个元件</p><p>'+esc(rules.join(' · '))+'</p>'+
-        actionBar(reason?'<small>'+esc(reason)+'</small>':primary('reuse:'+i,'放入工作台','tray'))+
-        '<details><summary>展开解法</summary>'+pathPanel(check)+'</details></details>'
+    const matches=list.flatMap((e,i)=>{
+      if(!e.search.includes(query))return []
+      const pinned=!!data.notebook[e.key].pinned
+      const rank=(query&&e.part.includes(query)?2:0)+Number(pinned)
+      return [{e,i,pinned,rank}]
+    }).sort((a,b)=>b.rank-a.rank)
+    root.innerHTML=matches.map(({e,i,pinned})=>{
+      return '<details class="origin" data-entry="'+i+'"><summary><span>'+esc(e.title)+
+        '<small>'+(pinned?'已收藏 · ':'')+e.t.kindLabel+'题'+(e.part?' · '+esc(e.part):'')+'</small>'+
+        code(e.goals.join('，'))+'</span>'+icon('down',17)+'</summary></details>'
     }).join('')||'<p class="sub">'+(list.length?'没有匹配的解法。':'用元件完成任务后，就能在这里找到你的解法。')+'</p>'
   }
+  // Only materialize a board copy and its proof trace when the entry is opened.
+  root.addEventListener('toggle',event=>{
+    const item=event.target
+    if(!item.open||!item.hasAttribute('data-entry')||item.childElementCount>1)return
+    const i=item.dataset.entry,e=list[i],slot=data.notebook[e.key]
+    const part=e.kind&&canPlace(e.kind)?primary('use-part:'+e.kind,'放入「'+e.part+'」','tray'):''
+    const {reason}=insertSketch(session.board,session.lesson,e,session.at)
+    item.insertAdjacentHTML('beforeend','<p>'+esc(e.name)+' · '+e.shape.nodes.length+' 个元件　<button class="review-button" type="button"></button></p>'+
+      (e.rules.length?'<p>'+esc(e.rules.join(' · '))+'</p>':'')+
+      actionBar(part,reason?'<small>'+esc(reason)+'</small>':primary('reuse:'+i,'放入内部接线','wire'))+
+      '<details><summary>展开解法'+icon('down',16)+'</summary>'+circuitDiagram(e.check)+pathPanel(e.check)+'</details>')
+    const pin=item.querySelector('button')
+    function update(){
+      pin.textContent=slot.pinned?'取消收藏':'收藏'
+      item.querySelector('summary small').textContent=(slot.pinned?'已收藏 · ':'')+e.t.kindLabel+'题'+(e.part?' · '+e.part:'')
+    }
+    pin.onclick=()=>{slot.pinned=!slot.pinned;save();update()}
+    update()
+  },true)
   input.addEventListener('input',drawList);drawList()
 }
 

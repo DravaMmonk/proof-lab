@@ -34,7 +34,7 @@
         },
         {
           "id": "s2",
-          "term": "Nat.add_succ a b",
+          "term": "q_s2_2_count_1_0_0_law3 a b",
           "type": "a + Nat.succ b = Nat.succ (a + b)",
           "role": "constant",
           "label": "右递归"
@@ -225,7 +225,8 @@
         "links": [],
         "caption": "∀ b : Nat, a + b = b + a"
       },
-      "formerLevel": "s2-2-total"
+      "formerLevel": "s2-2-total",
+      "creates": "addComm"
     }
   ],
   "requires": [

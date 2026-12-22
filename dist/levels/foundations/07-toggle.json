@@ -1,0 +1,351 @@
+{
+  "version": 2,
+  "id": "07-toggle",
+  "series": {
+    "id": 1,
+    "title": "数学基础"
+  },
+  "chapter": {
+    "id": 8,
+    "title": "归纳类型与数学归纳法"
+  },
+  "title": "开关接到计价器",
+  "encyclopedia": {
+    "title": "从计算到保等",
+    "formula": "f (!(!b)) = f b",
+    "definition": "取反两次保持开关状态。对相等的输入使用同一个计价函数，结果也相等。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "construction",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "false",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "false",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "2",
+          "type": "Nat",
+          "role": "constant"
+        },
+        {
+          "id": "s3",
+          "term": "7",
+          "type": "Nat",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat",
+          "term": "fare"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "true",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "false",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "2",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s3",
+              "term": "7",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat",
+              "term": "fare"
+            }
+          ],
+          "sample": {
+            "label": "true、false",
+            "expected": [
+              7
+            ]
+          }
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "false",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "true",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "2",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s3",
+              "term": "7",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat",
+              "term": "fare"
+            }
+          ],
+          "sample": {
+            "label": "false、true",
+            "expected": [
+              7
+            ]
+          }
+        },
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "true",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s1",
+              "term": "true",
+              "type": "Bool",
+              "role": "constant"
+            },
+            {
+              "id": "s2",
+              "term": "2",
+              "type": "Nat",
+              "role": "constant"
+            },
+            {
+              "id": "s3",
+              "term": "7",
+              "type": "Nat",
+              "role": "constant"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Nat",
+              "term": "fare"
+            }
+          ],
+          "sample": {
+            "label": "true、true",
+            "expected": [
+              7
+            ]
+          }
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "boolOr",
+          "choose",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "boolOr"
+          },
+          {
+            "id": "p1",
+            "kind": "choose"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "s1",
+          "p1.0": "s2",
+          "p1.1": "s3",
+          "p2.0": "p1",
+          "p2.1": "p0",
+          "t0.0": "p2"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "任意一方要求加急就收 7 元，否则收 2 元。用同一条线路完成四次报价。",
+      "hints": [
+        "决定运费的开关只有一个。",
+        "先用布尔或合并请求，再把它交给按 false 和 true 分支的计价函数。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "合并两次请求",
+      "intro": "发件人和收件人都可以要求加急。一份包裹只计算一次运费。",
+      "example": "false、false → 2",
+      "outro": "合并开关的规则和计价的规则可以分开修改。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "boolOr",
+            "label": "合并两次请求",
+            "description": "false、false → 2"
+          }
+        ],
+        "links": [],
+        "caption": "false、false → 2"
+      },
+      "behavior": "arithmetic",
+      "sample": {
+        "label": "false、false",
+        "expected": [
+          2
+        ]
+      }
+    },
+    {
+      "taskId": "price",
+      "taskKind": "proof",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "b",
+          "type": "Bool",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "f",
+          "type": "Bool → Nat",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "f (Bool.not (Bool.not b)) = f b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "flipTwice",
+          "congr",
+          "flip"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "flipTwice"
+          },
+          {
+            "id": "p1",
+            "kind": "congr"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p1.0": "s1",
+          "p1.1": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      },
+      "objective": "证明开关取反两次后的价格等于原价。",
+      "hints": [
+        "先找出开关之间的等式。",
+        "把 b 送入两次取反，再把 f 和等式交给函数保等。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Bool.not": "!($1)"
+        }
+      },
+      "introHeading": "换一张价目表",
+      "intro": "这次不再指定收费标准。对任意计价规则 f，来回切换两次会改变价格吗？",
+      "example": "f (!(!b)) = f b",
+      "outro": "开关的定理和函数的定理可以直接接在一起。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "flipTwice",
+            "label": "换一张价目表",
+            "description": "f (!(!b)) = f b"
+          }
+        ],
+        "links": [],
+        "caption": "f (!(!b)) = f b"
+      }
+    }
+  ],
+  "requires": [
+    "07-twice"
+  ],
+  "teaches": []
+}

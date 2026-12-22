@@ -41,12 +41,13 @@ function line(words,...math){
   return words.flatMap((word,i)=>i<math.length?[word,{math:math[i]}]:[word])
 }
 
-function reasoning(node,values,local){
+function reasoning(node,values,local,output){
   const result=values[node.id],goal=result.type
   const [a,b]=node.args.map(id=>values[id])
   switch(node.op){
     case 'probe':return line`检验 ${a.term} 得到 ${goal}。${result.detail}`
     case 'app':
+      if(output!==undefined)return line`把 ${b.term} 传给类型为 ${a.type} 的函数，这组输入得到 ${output}。`
       if(result.rule==='代入特例')return line`在 ${a.type} 中取 ${b.term}，得到 ${goal}。`
       if(result.rule==='导出矛盾')return line`把 ${a.type} 的证明当作函数，传入 ${b.type} 的证明，得到矛盾 ${goal}。`
       if(result.rule==='应用条件')return line`我们有 ${a.type}，又已得到 ${b.type}，因此可推出 ${goal}。`
@@ -55,6 +56,19 @@ function reasoning(node,values,local){
       if(local.role==='assumption')return line`在假设 ${local.type} 下，我们得到了 ${a.type}。解除这个假设，就证明了 ${goal}。`
       if(local.role==='arbitrary')return line`已经证明 ${a.type}。由于 ${local.name} 是任取的，这就证明了 ${goal}。`
       return line`让输入 ${local.name} 对应到刚构造的 ${a.type} 类型的结果，得到类型为 ${goal} 的函数。`
+    case 'identity':return line`让每个输入原样返回，得到恒等函数 ${goal}。`
+    case 'constant':return line`无论输入是什么，都返回 ${a.term}。这个常值函数的类型是 ${goal}。`
+    case 'compose':return line`先用 ${a.term}，再把输出交给 ${b.term}，复合得到 ${goal}。`
+    case 'flip':return line`将开关 ${a.term} 取反，得到 ${result.term}。`
+    case 'boolAnd':return line`检查 ${a.term} 和 ${b.term} 是否同时为真，得到 ${result.term}。`
+    case 'boolOr':return line`检查 ${a.term} 和 ${b.term} 中是否至少一个为真，得到 ${result.term}。`
+    case 'flipTwice':return line`把开关 ${a.term} 代入两次取反的定理，得到 ${goal}。`
+    case 'iterate':return line`从 ${a.term} 开始，每一步应用 ${b.term}，得到以步数为输入的函数 ${goal}。`
+    case 'one':return line`取出先前从零构造的常量 ${result.term}。`
+    case 'addNat':return line`从 ${a.term} 开始取 ${b.term} 次后继，得到 ${result.term}。`
+    case 'mulNat':return line`从零开始，把 ${a.term} 累加 ${b.term} 次，得到 ${result.term}。`
+    case 'powNat':return line`从一开始，连续乘 ${b.term} 次 ${a.term}，得到 ${result.term}。`
+    case 'addComm':return line`按加法交换律调换 ${a.term} 和 ${b.term} 的位置，得到 ${goal}。`
     case 'pair':return line`已分别证明 ${a.type} 和 ${b.type}。把两份证明按顺序合在一起，得到 ${goal}。`
     case 'left':return line`从 ${a.type} 中取出左边的证明，得到 ${goal}。`
     case 'right':return line`从 ${a.type} 中取出右边的证明，得到 ${goal}。`
@@ -87,8 +101,9 @@ function reasoning(node,values,local){
 
 // Follow the submitted roots only. Introduce each local before its body,
 // discharge it afterwards and cite shared steps by number on subsequent uses.
-export function proofPath({ir,values,locals,judgments}){
+export function proofPath({ir,values,locals,judgments,results}){
   const nodes=new Map(ir.nodes.map(n=>[n.id,n]))
+  const outputs=new Map(ir.goals.map((g,i)=>[g.root,results[i].output]))
   const steps=[],numbers=new Map(),used=new Set()
   function add(id,title,text,dependencies=[]){
     const refs=[...new Set(dependencies.map(k=>numbers.get(k)).filter(Boolean))].sort((a,b)=>a-b)
@@ -108,7 +123,7 @@ export function proofPath({ir,values,locals,judgments}){
     }
     node.args.forEach(visit)
     const title=key?({assumption:'引入蕴含',arbitrary:'全称引入'})[local.role]:values[id].rule
-    add(id,title||parts[node.op][0],reasoning(node,values,local),[key,...node.args])
+    add(id,title||parts[node.op][0],reasoning(node,values,local,outputs.get(id)),[key,...node.args])
   }
   ir.goals.forEach(({root,statement},i)=>{
     if(judgments){

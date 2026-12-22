@@ -10,7 +10,7 @@
 
 ## 依赖与能力
 
-optional 为 true 表示可跳过的挑战关。主线关不能依赖挑战关。挑战关的 proves 奖励只有通关后才进入后续关卡的全部元件。解锁关卡本身不授予奖励。所有主线参考答案和初始方案都必须在未获得挑战奖励时有效。验证对每个案例独立检查证明，允许不同解法。
+An `optional` level may offer a shorter or different solution to a later puzzle. Keep every main route, starting board and reference answer usable without it. The additional part appears on the tray when a player has earned it and a verified `alternativeAnswer` uses it. A level grant alone supplies no implementation.
 
 
 requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普通进度要求所有直接和间接前置关通过。teaches 表示本关新开放的能力，沿 requires 传递。地图序号只用于展示。
@@ -26,13 +26,16 @@ requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普�
 
 等量代换元件 subst 支持可选的 positions 字段。省略时按接线推断。指定时，使用从 0 起算的非空位置数组，按原证明中匹配子项的阅读顺序编号。例如 x = x 沿 x = y 代换，[0] 得到 y = x，[1] 得到 x = y。所有案例使用同一组位置，结果仍须符合下游端口。暂不在量词内部做代换。
 
-## 定理与元件
+## Player-built parts
 
-关卡字段 proves 按任务顺序列出证明所得的定理元件。全关通过后，后继关卡才可使用。证明关自身不可用待证定理，开发者跳关也遵守本关的元件范围。开发者仅解锁时不写入证明。已证明元件的详情可以展开通关线路和前置规则。
+Design a sequence of puzzles around one reusable result. First give the player a reason to build it. Then use it in a different context where the player can see the benefit of the abstraction. Keep an inspectable path back to the actual solution. For example, `07-select` produces negation, `07-twice` cites both of its equations to prove involution, and `07-toggle` reuses that theorem for an arbitrary pricing function.
 
-* 03-project 的两个任务分别证明 left、right，03-03 证明 andSwap。
-* 05-symm、05-trans、05-congr 分别证明 symm、trans、congr。
-* subst 根据给定等式、原证明和目标推断发生变化的位置，仅支持本课程无绑定的命题片段。
+* Reserve `components.unlock` for language rules, constructors, eliminators, explicitly named principles and the instance checker in `primitives`. A given assumption or external lemma belongs to its exercise.
+* Put `"creates": "mulNat"` on the exact task that establishes the part's interface. Each part has a single producer. Define its signature, contract, rendering, computation or inference and Lean interpretation together. The public contract must be established on abstract inputs or a closed value. Concrete tests alone cannot certify a general rule. Scope-limited tasks and open subgoals cannot create unrestricted parts.
+* Finish the producing level before placing a part in an eligible later level. Within one level, a later task can already cite a submitted result. A constant such as `q_s2_6_prefix_1_0_0 P` identifies a declaration by level, task, zero-based case and goal. Use only a preceding task in the same level or a prerequisite. The compiler records every citation, including a calculation law such as `q_07_select_1_0_0_law1`.
+* Leave unencapsulated solutions in the notebook. Reusing a sketch copies only the internal wires and binders. The player must connect new inputs and goals and reselect substitution positions.
+* Preserve the source task's stable ID and the distinction between a checked submission and a draft. If evidence is missing, keep old route access and point the player back to the source. Developer reference circuits are labeled previews and grant no personal part.
+* Run `node --test tests/library.mjs` to exercise both routes, the producing interfaces, dependency checks and recovery. Regenerate the Lean reports and downloadable archives as described in the README.
 
 ## 子目标练习
 
@@ -47,7 +50,8 @@ Set presentation.compareTerms to true for independent matching goals or a single
 | 字段 | 含义 |
 | --- | --- |
 | version、id、chapter | 配置版本、唯一标识和章节。文件名使用 id 加 .json |
-| behavior | Required for definitions and non-matching constructions. Declare the computation in dist/core/computation.js and the corresponding Lean equation in tools/verification/verify.mjs. |
+| behavior | Required for definitions and non-matching constructions. Declare the computation in dist/core/computation.js and the corresponding Lean equation in tools/verification/lean-source.mjs. |
+| creates | Optional part ID produced by this task. Its interface is checked in dist/core/creations.js. |
 | taskKind | Required per task. Use construction for values and type matching, definition for functions with specified behavior, and proof for propositions. Classify by the final goal, including when a function is an intermediate argument. |
 | title、intro、objective | 关卡题名、可选的任务前言和一句话任务目标 |
 | series | 百科所属系列，包含 id 和 title。系列下按 chapter 分章 |

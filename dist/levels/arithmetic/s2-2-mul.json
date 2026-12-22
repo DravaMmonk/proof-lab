@@ -1,0 +1,151 @@
+{
+  "version": 2,
+  "id": "s2-2-mul",
+  "series": {
+    "id": 2,
+    "title": "算术"
+  },
+  "chapter": {
+    "id": 2,
+    "title": "算术运算"
+  },
+  "title": "把加法重复起来",
+  "encyclopedia": {
+    "title": "递归定义乘法",
+    "formula": "a × 0 = 0　·　a × (n + 1) = a × n + a",
+    "definition": "每份有 a 个物品。多一份时，把已经装好的数量再增加 a。递归沿份数展开。"
+  },
+  "tasks": [
+    {
+      "taskId": "1",
+      "taskKind": "definition",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "Nat",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "0",
+          "type": "Nat",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "Nat → Nat",
+          "term": "mul a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "recur",
+          "bind",
+          "addNat",
+          "iterate"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "recur"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "addNat"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "p1",
+          "p1.0": "p2",
+          "p2.0": "p3",
+          "p3.0": "l2",
+          "p3.1": "s0",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "定义乘法函数。盒数为零时返回 0，每多一盒就在原总数右边加 a。",
+      "hints": [
+        "递推收到的第一个数是盒数，第二个才是总数。",
+        "以 0 为初值。用两层抽象，把内层的总数和 a 接入自然数加法。",
+        "每一步只用到了上一次的结果。试试把这一步单独写成函数，交给你做过的「迭代」。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "introHeading": "每次多一份",
+      "intro": "每盒装 a 件。把盒数看成递归的输入，已经装好的总数看成递归的结果。",
+      "example": "3 × 0 = 0　·　3 × 2 = 3 + 3",
+      "outro": "这条乘法线路可以调用你当初构造的加法。长按乘法，能沿着它找到加法里的后继。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "recur",
+            "label": "每次多一份",
+            "description": "3 × 0 = 0　·　3 × 2 = 3 + 3"
+          }
+        ],
+        "links": [],
+        "caption": "3 × 0 = 0　·　3 × 2 = 3 + 3"
+      },
+      "behavior": "mulNat",
+      "creates": "mulNat",
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "iterate"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "addNat"
+          }
+        ],
+        "uid": 3,
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "p1",
+          "p1.0": "p2",
+          "p2.0": "l1",
+          "p2.1": "s0",
+          "t0.0": "p0"
+        },
+        "pos": {}
+      }
+    }
+  ],
+  "requires": [
+    "s2-2-sub"
+  ],
+  "teaches": []
+}

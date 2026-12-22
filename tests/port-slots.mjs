@@ -32,6 +32,9 @@ assert.match(checkInputs('trans','a = b','b = c').msg,/类型不匹配/)
 // Supply every subset of each component's sockets, including output-only
 // and each individual input. A settled slot must vanish from every face.
 const instantiations={
+  identity:['A → A'],constant:['A → B','B'],compose:['A → C','A → B','B → C'],
+  flipTwice:['Bool.not (Bool.not h) = h','Bool'],addComm:['h + k = k + h','Nat','Nat'],
+  iterate:['Nat → A','A','A → A'],
   addEq:['a + c = b + d','a = b','c = d'],mulEq:['a * c = b * d','a = b','c = d'],
   leChain:['a ≤ c','a ≤ b','b ≤ c'],leAnti:['a = b','a ≤ b','b ≤ a'],
   strong:['∀ n : Nat, P n','∀ n : Nat, (∀ m : Nat, m < n → P m) → P n'],

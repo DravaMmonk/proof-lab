@@ -1,11 +1,9 @@
 import {trayLocation} from '../board/flow.js'
-import {taskKey} from '../course/progress.js'
-import {playableTask,componentLabels} from '../course/lessons.js'
-import {component,parts} from '../core/components.js'
-import {displayType,assess,validate} from '../core/proof.js'
+import {origin} from './origins.js'
+import {component,primitives} from '../core/components.js'
 import {icon,partArt} from '../assets/art.js'
-import {$,all,esc,slotFormula,btn,textBtn,code} from './dom.js'
-import {lessons,data,session,available,canPlace,hasCatalog} from '../course/session.js'
+import {$,all,esc,slotFormula,btn,textBtn} from './dom.js'
+import {session,available,canPlace,hasCatalog} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {restriction} from './mission.js'
 import {gateFace,ruleFormula} from '../board/render.js'
@@ -64,7 +62,15 @@ function catalog(compact=false){
   const d=partPicker()
   d.querySelector('.picker-main').innerHTML='<header><h2>全部元件</h2>'+
     btn('notebook','我的解法','book','proof-open')+btn('view-mode','切换显示方式',null,'view-mode')+btn('close','关闭','close','dialog-back')+'</header>'+
-    '<p class="picker-tip"></p><div class="part-grid"></div>'
+    '<div class="part-filter"><input type="search" aria-label="搜索元件" placeholder="搜索元件">'+
+    '<select aria-label="筛选来源"><option value="all">全部来源</option><option value="earned">我的元件</option>'+
+    '<option value="construction">构造</option><option value="definition">定义</option><option value="proof">定理</option>'+
+    '<option value="basic">基础规则</option></select></div><p class="picker-tip"></p><div class="part-grid"></div>'
+  d.querySelector('.part-filter').addEventListener('input',()=>{
+    d.currentKind=null
+    d.querySelector('.part-sheet').hidden=true
+    drawCatalog(d,d.classList.contains('compact'))
+  })
   drawCatalog(d,compact)
   d.showModal()
 }
@@ -76,47 +82,21 @@ function drawCatalog(d,compact){
   toggle.title=label
   toggle.setAttribute('aria-label',label)
   grid.classList.toggle('assembly-tray-scroll',compact)
+  const query=d.querySelector('input').value.trim().toLowerCase(),filter=d.querySelector('select').value
   grid.innerHTML=available().map(({kind,reason})=>{
-    const def=component(kind,session.task)
+    const def=component(kind,session.task),entry=session.library.parts.get(kind)
+    const key=kind.replace(/^bind\d+$/,'bind')
+    const category=primitives[key]?'basic':entry?.task.taskKind
+    if(filter==='earned'?!entry||entry.reference:filter!=='all'&&filter!==category)return ''
+    if(![kind,def[0],def[5],entry?.level.name,entry?.level.number].join(' ').toLowerCase().includes(query))return ''
     const content=compact?trayFace(def):gateFace(kind,def[0],null)
     const item=btn('browse:'+kind,def[0],null,compact?'tray-item':'node is-part',
       'data-choice="'+kind+'" data-assembly-part="'+(compact?'tray':'gate')+'"'+(reason?' aria-description="'+esc(reason)+'"':''),content)
-    return '<div class="sample">'+item+(reason?'<small>'+esc(reason)+'</small>':'')+'</div>'
-  }).join('')
+    const note=reason||(entry?.reference?'开发者参考':entry?'我的'+({proof:'定理',construction:'构造',definition:'定义'}[category]):'')
+    return '<div class="sample">'+item+(note?'<small>'+esc(note)+'</small>':'')+'</div>'
+  }).join('')||'<p class="sub">没有符合条件的元件。</p>'
   d.querySelector('.picker-tip').innerHTML='点击放置，长按查看详情。'+restriction()
   if(d.currentKind)inspectPart(d,d.currentKind)
-}
-function origin(kind,limit=session.at){
-  const k=kind.replace(/^bind\d+$/,'bind')
-  const i=lessons.findIndex((l,j)=>j<=limit&&(l.rewards.includes(k)||l.unlock.includes(k)))
-  if(i<0)return ''
-  const level=lessons[i],derived=level.rewards.includes(k)
-  const category=['leChain','leAnti','strong','predNat'].includes(k)?'算术规则':k==='em'?'经典原则':k==='dne'?'已证定理 · 依赖排中律':derived?'已证定理':['bind','app'].includes(k)?'语言规则':['split','subst','either','unpack','absurd','choose','recur','induction'].includes(k)?'消去规则':'构造器'
-  const source=level.number+' '+esc(level.name)
-  if(!derived)return '<div class="origin">'+category+' · '+source+'</div>'
-  if(!data.done.includes(i))return '<div class="origin">开发者预览 · 待证明于 '+source+'</div>'
-  const t=playableTask(level.tasks[level.rewards.indexOf(k)]||level.tasks[0],data.done)
-  const key=taskKey(level,t)
-  const c=t.cases[0]
-  const saved=data.proofs?.[key]||data.sets[key]?.saves.find(s=>validate(s.board,t)&&assess(s.board,c).pass)?.board
-  const b=saved&&validate(saved,t)&&assess(saved,c).pass?saved:t.config.referenceAnswer
-  const result=assess(b,c),names=componentLabels(b.nodes,c)
-  const steps=[],used=new Set(),visited=new Set()
-  function follow(id){
-    if(!id||visited.has(id))return
-    visited.add(id)
-    const n=b.nodes.find(x=>x.id===id)
-    if(!n)return
-    const inputs=component(n.kind,c)[3].map((_,a)=>b.links[id+'.'+a])
-    inputs.forEach(follow)
-    const label=x=>esc(names.get(x)||result.values[x]?.term||'')
-    steps.push('<li>'+inputs.map(label).join('、')+' → <b>'+label(id)+'</b> · '+code(displayType(result.values[id].type))+'</li>')
-    used.add(n.kind.replace(/^bind\d+$/,'bind'))
-  }
-  c.goals.forEach((_,j)=>follow(b.links['t'+j+'.0']))
-  return '<details class="origin"><summary>'+category+' · '+source+'</summary>'+
-    '<small>'+(b===saved?'通关线路':'参考线路')+'</small><ol>'+steps.join('')+'</ol>'+
-    [...used].map(u=>'<div class="dependency"><strong>'+esc(parts[u][0])+'</strong>'+origin(u,i-1)+'</div>').join('')+'</details>'
 }
 const partDescription=def=>def[4].replace('紫色卡片','与抽象元件同色的卡片')
 function inspectPart(d,k){
@@ -158,4 +138,4 @@ function inspectTray(k){
   revealPart(d)
 }
 
-export {shelf,positionTray,fitTray,catalog,drawCatalog,origin,inspectPart,inspectTray}
+export {shelf,positionTray,fitTray,catalog,drawCatalog,inspectPart,inspectTray}

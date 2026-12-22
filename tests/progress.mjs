@@ -159,11 +159,12 @@ for(const [i,l] of lessons.entries()){
   assert(canEnter(pathState,lessons,i))
   for(const t of l.tasks){
     const {only,disabled=[]}=t.config.components
-    const allowed=[...library].filter(k=>(!only||only.includes(k))&&!disabled.includes(k))
+    const reachable=new Set([...l.ancestors.map(j=>lessons[j]),...lessons.slice(0,i).filter(x=>x.optional)].flatMap(x=>x.rewards))
+    const allowed=[...library].filter(k=>reachable.has(k)&&(!only||only.includes(k))&&!disabled.includes(k))
     assert.deepEqual(new Set(playableTask(t,pathState.done).tools.filter(k=>derived.includes(k))),new Set(allowed),l.number)
     for(const k of l.rewards)assert(!validate(puzzle([k]),t))
     if(lessons[i+1]?.requires.includes(i))assert(!canEnter(pathState,lessons,i+1))
-    recordTask(pathState,l,i,t,t.config.referenceAnswer)
+    recordTask(pathState,l,i,t,t.config.referenceAnswer,'通关线路')
   }
   l.rewards.forEach(k=>library.add(k))
 }
@@ -175,9 +176,10 @@ oldSave.done=oldSave.done.filter(i=>lessons[i].id!=='03-project')
 assert(!canEnter(oldSave,lessons,lessons.length-1))
 assert(canEnter(oldSave,lessons,lessons.indexOf(atNumber('3-4'))))
 assert.throws(()=>course([{...lessons[0].config,tasks:[{...lessons[0].config.tasks[0],components:{unlock:['symm']}}]}]))
-assert.equal(Object.keys(pathState.proofs).length,derived.length)
+assert.equal(Object.keys(pathState.notebook).length,lessons.flatMap(l=>l.tasks).length)
+assert.equal(lessons.flatMap(l=>l.rewards).length,derived.length)
 resetProgress(pathState,lessons)
-assert.deepEqual(pathState.proofs,{})
+assert.deepEqual(pathState.notebook,{})
 const mainPlayer={...player(),developer:false,taskDone:[]}
 const challenges=lessons.filter(l=>l.optional)
 assert.deepEqual(challenges.filter(l=>l.config.series.id<=2).map(l=>l.id),['02-06','02-two-modes','03-03','03-06','03-morgan','03-mirror','04-06','04-carry','05-chain','05-counter','05-places','08-dne','08-deny','08-equivalence','08-morgan','06-embed','09-distinguish','07-invariant','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])

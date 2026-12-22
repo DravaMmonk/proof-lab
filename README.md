@@ -2,6 +2,12 @@
 
 The game runs as native ES modules. Serve or publish the entire `dist/` directory over HTTP. It contains the editable application source and must be kept in version control. No bundler, server-side game logic, or browser-side Lean installation is required.
 
+## Build the tools you use
+
+Players start with basic language rules, constructors and eliminators. They build a value, define a function or prove a theorem, then use that work as a part in a later puzzle. For example, a player defines addition by recursion, builds multiplication from addition and exponentiation from multiplication, then combines those definitions with a proof of commutativity.
+
+Each profile stores submitted circuits separately from editable drafts. The library rechecks those circuits in dependency order. Players can inspect what a part uses, trace a premise back to an earlier task, or bring the internal wiring into a new puzzle. A finite example, a partial goal or a conditional result keeps its original scope. The course specifies which results have an interface suitable for independent reuse.
+
 ## Preview and test
 
 Run commands from the repository root with Node.js 22.12 or later.

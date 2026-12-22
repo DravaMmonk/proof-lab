@@ -339,6 +339,7 @@ for(const [id,step,i,expected] of [
 // The board renders the same canonical proof with mathematical notation.
 assert.equal(slotFormula('∀ x : Nat, P (Nat.succ x)'),'∀x ∈ ℕ, P(S(x))')
 assert.equal(slotFormula('Nat.pred (Nat.succ a) = f (g a)'),'P(S(a)) = f(g(a))')
+assert.equal(slotFormula('q_07_rec_iterate_0_0 _ 1 (Function.comp Nat.succ Nat.succ) 3'),'iterate 1 (S ∘ S) 3')
 assert.equal(slotFormula('R x y → P x'),'R(x, y) → P(x)')
 assert.equal(slotFormula('Int → Rat'),'ℤ → ℚ')
 

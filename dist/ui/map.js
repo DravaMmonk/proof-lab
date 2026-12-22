@@ -1,3 +1,4 @@
+import {parts} from '../core/components.js'
 import {taskMark,taskSymbol} from './task-mark.js'
 import {taskLabels,taskCaption} from '../course/lessons.js'
 import {taskStatus} from '../course/progress.js'
@@ -111,7 +112,11 @@ function mapRows({id,start,count,title}){
       const i=start+k
       const scope=l.tasks.find(t=>t.scope)?.scope
       const tag=scope?'<b class="proof-scope">'+scope.label+'</b>':''
-      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+tag+'</span>'+taskMarks(l,i))
+      const uses=new Set(l.tasks.flatMap(t=>(t.citedBy||[]).map(d=>d.index)).filter(j=>j!==i))
+      const output=l.rewards.length?l.rewards.map(k=>parts[k][0]).join(' · '):
+        uses.size?'成果用于 '+Array.from(uses,number).slice(0,2).join('、')+(uses.size>2?' 等关卡':''):''
+      const reward=output?'<small class="map-parts">'+esc(output)+'</small>':''
+      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+tag+reward+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
 }
 function showMap(){

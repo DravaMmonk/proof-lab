@@ -94,7 +94,8 @@
         ],
         "links": [],
         "caption": "not false = true　·　not true = false"
-      }
+      },
+      "creates": "flip"
     },
     {
       "context": "(A : Type)",
@@ -188,7 +189,7 @@
       "introHeading": "通用选择函数",
       "intro": "运费函数返回自然数，取反函数返回布尔值。如果把结果类型写成 A，同一套接线还能用吗？",
       "example": "choose a b false = a　·　choose a b true = b",
-      "outro": "给定 a 和 b 后，choose a b 的类型就是 Bool → A。它对应 Lean 的 Bool.rec，先给出 false 和 true 两个分支，再等待布尔输入。",
+      "outro": "选择函数的两个分支可以返回任意同类型的值。下一关，你还会用到刚才定义的布尔取反。",
       "introFigure": {
         "items": [
           {

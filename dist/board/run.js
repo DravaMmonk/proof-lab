@@ -1,6 +1,7 @@
 import {slotIndex} from './term-index.js'
 import {notation} from './notation.js'
 import {submission} from './submission.js'
+import {buildLibrary,usesPreview} from '../course/library.js'
 import {recordTask,nextMain} from '../course/progress.js'
 import {component} from '../core/components.js'
 import {cue} from '../assets/sound.js'
@@ -92,7 +93,9 @@ function finish(){
     toast(session.report.values[err.id]?.outputConflict?slotIndex()(message):message)
     cue('miss')
   }else{
-    recordTask(data,lessons[session.at],session.at,session.lesson,session.board,slot().reference?null:slot().name)
+    const preview=slot().reference||usesPreview(session.report.ir,session.library)
+    recordTask(data,lessons[session.at],session.at,session.lesson,session.board,preview?null:slot().name)
+    if(session.lesson.config.creates||session.lesson.citedBy)session.library=buildLibrary(lessons,data,session.at)
     save();render(true);cue('win');summary()
   }
 }

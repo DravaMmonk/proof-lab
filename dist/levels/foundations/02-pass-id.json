@@ -19,7 +19,7 @@
     {
       "taskKind": "construction",
       "taskId": "1",
-      "intro": "函数 (A → A) → B 的参数本身是一个函数。即使没有给出类型为 A 的项，也可以定义恒等函数 A → A。",
+      "intro": "规则 k 需要的参数本身是一个函数。你刚才定义的恒等函数可以原样交给它，也可以重新接线。",
       "objective": "把恒等函数 A → A 作为参数传入，得到类型为 B 的值。",
       "example": "参数的类型是 A → A。",
       "context": "(A B : Type)",
@@ -82,6 +82,7 @@
       "components": {
         "unlock": [],
         "recommended": [
+          "identity",
           "app",
           "bind"
         ]
@@ -153,7 +154,26 @@
         "caption": "参数的类型是 A → A。"
       },
       "introHeading": "把自己定义的函数交出去",
-      "behavior": "passId"
+      "behavior": "passId",
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "identity"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p1.0": "s0",
+          "p1.1": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      }
     },
     {
       "taskKind": "construction",
@@ -239,6 +259,7 @@
       "components": {
         "unlock": [],
         "recommended": [
+          "constant",
           "bind",
           "app"
         ]
@@ -304,7 +325,27 @@
       },
       "introHeading": "常值函数作为参数",
       "formerLevel": "02-pass-constant",
-      "behavior": "passConst"
+      "behavior": "passConst",
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "constant"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p1.0": "s0",
+          "p1.1": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      }
     },
     {
       "taskKind": "definition",
@@ -361,6 +402,7 @@
       "components": {
         "unlock": [],
         "recommended": [
+          "constant",
           "app",
           "bind"
         ]
@@ -426,7 +468,27 @@
       },
       "introHeading": "计算常值",
       "behavior": "fixed",
-      "formerLevel": "02-fixed"
+      "formerLevel": "02-fixed",
+      "alternativeAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "constant"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "p1.0": "p0",
+          "t0.0": "p1"
+        },
+        "uid": 2,
+        "pos": {}
+      }
     }
   ],
   "requires": [

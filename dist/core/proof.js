@@ -135,6 +135,10 @@ function substitute(t,x,value,reserved){
 
 const join=(op,left,right)=>({op,left,right})
 
+const application=(fn,arg)=>join('pred',fn,arg)
+const dataFunctions={succ:'Nat.succ',predNat:'Nat.pred',flip:'Bool.not',boolAnd:'Bool.and',boolOr:'Bool.or',identity:'id'}
+const operations={addNat:'+',mulNat:'*',powNat:'^'}
+
 export function starter(lesson){
   return structuredClone(lesson.start)
 }
@@ -221,10 +225,15 @@ function solve(task,conflictsOnly){
   function source(id,term,ty,local){
     values[id]={term,ty,scope:new Set(local?[id]:[])}
   }
-  task.given.forEach((v,i)=>source('s'+i,v.term,parse(v.type),v.local))
+  task.given.forEach((v,i)=>{
+    const id='s'+i
+    source(id,v.term,parse(v.type),v.local)
+    if(v.blocked)Object.assign(values[id],bad(v.blocked,id))
+  })
   const names=new Set(task.given.map(t=>t.term))
   for(const node of task.nodes){
     const {id,op,positions,binds}=node
+    if(node.blocked)errors[id]=bad(node.blocked,id)
     const kind=binds?.startsWith('s')?'bind'+binds.slice(1):op
     const parameter=kind==='bind'?type():null
     const inputs=node.args.map((src,i)=>({src,key:id+'.'+i,ty:parameter?fresh('B'):type()}))
@@ -273,8 +282,9 @@ function solve(task,conflictsOnly){
     const args=inputs.map(p=>object(p.src))
     if(!args.every(Boolean))return
     const [x,y]=args
-    const term=kind==='succ'||kind==='predNat'?join('pred',parse(kind==='succ'?'Nat.succ':'Nat.pred'),x):
-      kind==='app'?join('pred',x,y):{op:'atom',text:'⟨'+id+'⟩'}
+    const term=kind==='one'?parse('1'):operations[kind]?join(operations[kind],x,y):
+      dataFunctions[kind]?args.reduce(application,parse(dataFunctions[kind])):
+      kind==='app'?application(x,y):{op:'atom',text:'⟨'+id+'⟩'}
     objects.set(id,term)
     return term
   }
@@ -751,8 +761,8 @@ function solve(task,conflictsOnly){
 // The offline verifier checks the declared dependencies of every candidate.
 export function choiceSource(ir){
   const used=new Set(ir.used)
-  return ir.given.find(g=>used.has(g.id)&&g.axioms?.includes('Classical.choice'))||
-    ir.nodes.find(n=>used.has(n.id)&&['em','dne'].includes(n.op))
+  return ir.given.find(g=>used.has(g.id)&&(g.classical||g.axioms?.includes('Classical.choice')))||
+    ir.nodes.find(n=>used.has(n.id)&&(n.classical||['em','dne'].includes(n.op)))
 }
 
 // An exercise may ask for a proof state only. Keep infer().pass strict even then.

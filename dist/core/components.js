@@ -1,7 +1,24 @@
 import {signature} from './signatures.js'
-// A derived part can enter the catalog only through a predecessor's proof.
-export const derived=['addEq','mulEq','contra','dne','left','right','andSwap','symm','trans','congr']
+// Only primitives may enter through unlock. Every other part needs a producing task.
+export const primitives={
+  app:'语言规则',bind:'语言规则',pair:'构造器',inl:'构造器',inr:'构造器',refl:'构造器',witness:'构造器',succ:'构造器',
+  split:'消去规则',subst:'消去规则',either:'消去规则',unpack:'消去规则',absurd:'消去规则',
+  choose:'消去规则',recur:'消去规则',induction:'消去规则',em:'经典原则',probe:'实例核验工具'
+}
 const catalog = {
+  identity:['恒等函数','sky','identity','返回输入本身。把它传给需要同一类型进出的函数参数。','fun x => x'],
+  constant:['常值函数','mint','constant','接入一个值，得到一个始终返回它的函数。输入的类型由下游决定。','fun _ => b'],
+  compose:['函数复合','lilac','compose','先执行第一条函数，再把结果传给第二条。中间的类型必须一致。','fun x => g (f x)'],
+  flip:['布尔取反','mint','flip','开变关，关变开。接入一个布尔值，得到相反的布尔值。','Bool.not b'],
+  boolAnd:['布尔与','sky','boolAnd','仅当两个输入都为 true 时返回 true。','a && b'],
+  boolOr:['布尔或','gold','boolOr','至少一个输入为 true 时返回 true。','a || b'],
+  flipTwice:['两次取反','lilac','flipTwice','对任意布尔值，连续取反两次就会回到原值。','Bool.not (Bool.not b) = b'],
+  iterate:['迭代','gold','iterate','从初值出发，反复应用同一个函数。输出的函数接收迭代次数。','iterate a f'],
+  one:['自然数一','mint','one','从零出发取一次后继。这个值不再需要输入。','1 : Nat'],
+  addNat:['自然数加法','mint','addNat','从第一个数出发，按第二个数指定的次数取后继。','a + b'],
+  mulNat:['自然数乘法','gold','mulNat','从零出发，按第二个数指定的次数累加第一个数。','a * b'],
+  powNat:['自然数乘方','berry','powNat','从一出发，按指数指定的次数乘以底数。','a ^ n'],
+  addComm:['加法交换律','sky','addComm','交换两个自然数的位置，和保持不变。','a + b = b + a'],
   probe:['检验实例','mint','probe','接入标有“可检验”的项，得到关于这个实例的证据。反例也能派上用场。每个实例的结论都经过 Lean 核验。','a ⊢ P a 或 ¬P a'],
   addEq:['加法保等','mint','addEq','由 a = b 和 c = d 得到 a + c = b + d。加数的位置保持不变。','a = b → c = d → a + c = b + d'],
   mulEq:['乘法保等','gold','mulEq','由 a = b 和 c = d 得到 a * c = b * d。两端各有一个因子来自第一条等式。','a = b → c = d → a * c = b * d'],
@@ -35,6 +52,7 @@ const catalog = {
   trans: ['传递性','mint','trans','第一式的右端要与第二式的左端一致。由 x = y 和 y = z 得到 x = z。','Eq.trans h₁ h₂'],
   witness: ['给出见证','gold','witness','给出具体的 x : A 和 P x 的证明，得到 ∃ x : A, P x 的证明。','Exists.intro x hx']
 }
+export const derived=Object.keys(catalog).filter(k=>!Object.hasOwn(primitives,k))
 export const parts=Object.fromEntries(Object.entries(catalog).map(([kind,[label,tone,art,...info]])=>
   [kind,[label,tone,art,signature(kind).inputs.map(p=>p.label),...info]]))
 export function component(kind,task) {
