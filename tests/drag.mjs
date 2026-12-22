@@ -49,3 +49,49 @@ for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
   dragTo(cards,terminal,[250,70*sign])
   assert.equal(terminal.x,250)
 }
+
+// A shallow corner contact should not push the whole row.
+for(const sign of [-1,1]){
+  const a=card('p0',0,0),b=card('p1',100,sign*62),c=card('p2',200,sign*62)
+  const cards=[a,b,c],home=positions(cards)
+  dragTo(cards,a,[100,0])
+  assert.deepEqual([b.x,b.y,c.x,c.y],[100,sign*70,200,sign*62])
+  for(let i=0;i<5;i++)rebound(cards,a,home,16)
+  assert.equal(b.y,sign*70)
+  dragTo(cards,a,[0,0])
+  for(let i=0;i<5;i++)rebound(cards,a,home,16)
+  assert.deepEqual(positions(cards),home)
+}
+
+// Redirect the end of a chain toward the empty side, without displacing
+// the wired neighbour or the card that has not yet been contacted.
+for(const sign of [-1,1]){
+  const a=card('p0',0,0),b=card('p1',100,0),c=card('p2',200,0)
+  const gate=card('p3',200,sign*85)
+  c.view={left:-220,right:210,top:-200,bottom:200}
+  gate.peers=[c]
+  const cards=[gate,a,b,c]
+  dragTo(cards,a,[25,0])
+  assert.deepEqual([b.x,c.x,c.y],[115,205,0])
+  dragTo(cards,a,[65,0])
+  assert.deepEqual([a.x,b.x,c.x,c.y,gate.y],[65,155,210,-sign*70,sign*85])
+}
+
+// An equally clear detour should avoid lengthening the existing wire.
+for(const sign of [-1,1]){
+  const a=card('p0',0,0),b=card('p1',100,0),peer=card('p2',100,sign*180)
+  b.view={left:-120,right:110,top:-220,bottom:220}
+  b.peers=[peer]
+  dragTo([a,b,peer],a,[50,0])
+  assert.equal(b.y,sign*70)
+}
+
+// A terminal already beyond the toolbar needs just four more pixels.
+{
+  const a=card('p0',0,0),b=card('p1',100,0),s=card('s0',100,-136)
+  b.view={left:-110,right:110,top:-90,bottom:30}
+  s.view=b.view
+  b.peers=[s]
+  dragTo([a,b,s],a,[60,0])
+  assert.deepEqual([a.x,b.x,b.y,s.y],[60,110,-70,-140])
+}
