@@ -148,7 +148,7 @@ export function grownCards(cards,previous){
   }
   return grown
 }
-function spacing(c,p){
+export function spacing(c,p){
   return [Math.ceil((c.w+p.w)/2)+c.gapX,Math.ceil((c.h+p.h)/2)+c.gapY]
 }
 // Only contact propagates a drag. Settle each wave before testing the next.

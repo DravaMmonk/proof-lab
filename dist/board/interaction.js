@@ -106,6 +106,7 @@ document.addEventListener('keydown',e=>{
 
 const canDrop=over=>!over?.closest('#shelf')&&over?.closest(workspace.phone?'.stage-pane, #mission':'.stage-pane')
 function stopDrag(){
+  workspace.gesture?.preview?.stop()
   clearHold()
   if(workspace.gesture?.type==='tray'){
     $('shelf').classList.remove('dragging')
@@ -137,6 +138,7 @@ document.addEventListener('pointerdown',e=>{
   const x=e.clientX,y=e.clientY
   points.set(e.pointerId,[x,y])
   if(points.size===2){
+    workspace.gesture?.preview?.stop()
     $('floating')?.remove()
     $('shelf').classList.remove('drop')
     workspace.gesture={type:'pinch',z:workspace.camera.z,...pinchState(),camera:{...workspace.camera},moved:true};workspace.port=null;renderBoard();return
@@ -181,9 +183,9 @@ document.addEventListener('pointermove',e=>{
     const over=document.elementFromPoint(x,y)
     const deleting=g.id.startsWith('p')&&!!over?.closest('#shelf')
     $('shelf').classList.toggle('drop',deleting)
-    g.preview(!deleting&&(workspace.phone||!over?.closest('#sidebar'))?[u,v]:null)
+    g.preview.show(!deleting&&(workspace.phone||!over?.closest('#sidebar'))?[u,v]:null)
   }else if(g.type==='add'){
-    g.preview(canDrop(document.elementFromPoint(x,y))?localXY(x,y):null,[x,y])
+    g.preview.show(canDrop(document.elementFromPoint(x,y))?localXY(x,y):null,[x,y])
   }else if(g.type==='wire'){
     const k=near(x,y)
     draw(k?point(k):localXY(x,y),k)
@@ -193,7 +195,7 @@ document.addEventListener('pointerup',e=>{
   const g=workspace.gesture
   if(!g||!points.has(e.pointerId))return
   if(g.type==='pinch'){stopDrag();return}
-  if(g.type==='add')g.preview?.(null)
+  const layout=g.preview?.finish()
   points.delete(e.pointerId);workspace.gesture=null
   if(!g.moved)return
   workspace.ignoreClick=performance.now()+300
@@ -207,12 +209,15 @@ document.addEventListener('pointerup',e=>{
   if(g.type==='move'){
     if(!workspace.phone&&over?.closest('#sidebar'))return renderBoard()
     if(g.id.startsWith('p')&&over?.closest('#shelf'))return remove(g.id)
-    move(g.id,g.loc[0]+(x-g.x)/workspace.camera.z,g.loc[1]+(y-g.y)/workspace.camera.z)
+    move(g.id,g.loc[0]+(x-g.x)/workspace.camera.z,g.loc[1]+(y-g.y)/workspace.camera.z,layout)
   }else if(g.type==='wire'){
     const k=near(x,y)
     if(k)pick(k)
     else{workspace.port=null;refresh()}
-  }else if(g.type==='add'&&canDrop(over))add(g.kind,localXY(x,y))
+  }else if(g.type==='add'){
+    if(canDrop(over))add(g.kind,localXY(x,y),layout)
+    else renderBoard()
+  }
 })
 document.addEventListener('pointercancel',stopDrag)
 window.addEventListener('blur',stopDrag)

@@ -139,15 +139,15 @@ function pick(k){
   }
   refresh()
 }
-function positionedBoard(){
+function positionedBoard(layout=settled){
   const next=structuredClone(session.board)
   const positions=next.pos[workspace.phone?'phone':'desk']??={}
-  for(const [key,point] of settled)positions[key]=[...point]
+  for(const [key,point] of layout)positions[key]=[...point]
   return next
 }
-export function move(id,x,y){
-  const next=positionedBoard()
-  setPosition(id,x,y,next)
+export function move(id,x,y,layout){
+  const next=positionedBoard(layout)
+  if(!layout)setPosition(id,x,y,next)
   edit(next,false,null,{move:id})
 }
 function insertionAnchor(key){
@@ -157,15 +157,15 @@ function insertionAnchor(key){
   const peer=side&&session.board.links[id+(side<0?'.1':'.0')]
   return {id,cross,before:isIn(key),side,peer}
 }
-function add(kind,xy){
+function add(kind,xy,layout){
   if(!canPlace(kind))return
   if(session.board.nodes.length>=48)return toast('工作台最多放 48 个元件。')
   const id='p'+session.board.uid
-  const next=positionedBoard()
+  const next=positionedBoard(layout)
   next.uid++;next.nodes.push({kind,id})
   const manual=!!xy||!!session.spot
   const positions=next.pos[workspace.phone?'phone':'desk']
-  if(manual)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
+  if(manual&&!layout)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
   session.spot=null
   if(manual)edit(next,false,id,{move:id})
   else{
