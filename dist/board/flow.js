@@ -54,9 +54,11 @@ export function flowLayout(cards,links,phone,width,top,span,height=520){
   }
   const positions={}
   const length=rows.reduce((s,r)=>s+r.depth+between,0)-between
-  // A tall column will shrink at fit time. Reserve its full screen width now.
+  // Leave room for two tray parts on an empty desktop. Longer proofs
+  // grow by their measured columns, not by the width of the monitor.
   const scale=phone?1:Math.max(1,...rows.map(r=>r.span/space))
-  const extra=Math.max(0,Math.min(9000,span*scale)-length)
+  const preferred=phone?span:Math.min(span*scale,Math.max(800,length+first*112))
+  const extra=Math.max(0,Math.min(9000,preferred)-length)
   const step=extra/first
   let cursor=phone?top+8:-(length+extra)/2
   for(const row of rows){

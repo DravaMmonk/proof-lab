@@ -455,3 +455,18 @@ for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
   assert.equal(dense.s0[1]+30,dense.s2[1]+38)
   assert(dense.t0[1]<pos.t0[1])
 }
+
+// The fare exercise should leave space for two parts without forcing
+// players to drag a wire across the full width of an ultrawide display.
+{
+  const cards=['s0','s1','t0'].map(id=>({id,w:138,h:76}))
+  const layout=width=>flowLayout(cards,{},false,width,0,width-84,540)
+  const wide=layout(1600)
+  assert.deepEqual(layout(3440),wide)
+  assert.equal(wide.s0[0],-wide.t0[0])
+  const gap=wide.t0[0]-wide.s0[0]-138
+  assert(gap>=2*180+3*28&&gap<=560)
+  assert(layout(780).t0[0]<wide.t0[0])
+  const goal=flowLayout([cards[2]],{},false,3440,0,3356,540)
+  assert.equal(goal.t0[0],wide.t0[0])
+}

@@ -36,7 +36,7 @@ function fit(reset=false){
   }else{
     const {width,top,bottom}=deskSpace()
     // Without premises, keep the empty input side in the fitted frame.
-    if(!nodes.some(n=>n.classList.contains('is-source')))x1=Math.min(x1,-width/2)
+    if(!nodes.some(n=>n.classList.contains('is-source')))x1=Math.min(x1,-Math.min(width/2,x2))
     const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.08,2)
     workspace.camera={x:-(x1+x2)*z/2,y:(top+bottom)/2-workspace.size.cy-(y1+y2)*z/2,z}
   }
