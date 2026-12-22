@@ -1,9 +1,10 @@
 import {slotIndex} from './term-index.js'
 import {notation} from './notation.js'
-import {recordTask} from '../course/progress.js'
+import {submission} from './submission.js'
+import {recordTask,nextMain} from '../course/progress.js'
 import {component} from '../core/components.js'
 import {cue} from '../assets/sound.js'
-import {$,all,clamp,toast} from '../ui/dom.js'
+import {$,all,clamp,toast,textBtn} from '../ui/dom.js'
 import {lessons,data,session,slot,save,unavailable} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {mission} from '../ui/mission.js'
@@ -12,6 +13,7 @@ import {focusCard} from './layout.js'
 import {paintTerms,labels,refresh} from './render.js'
 import {controls} from '../ui/toolbar.js'
 import {render,stopRun} from './board.js'
+import {dialog,actionBar,primary} from '../ui/dialogs.js'
 import {summary} from '../ui/summary.js'
 
 // Walk only the submitted circuit, in dependency order. No stored solutions are needed.
@@ -46,6 +48,18 @@ function locateNode(id,force=false){
   refresh()
 }
 function submit(){
+  const {state,missing}=submission(session)
+  if(state==='incomplete'){
+    locateNode(missing[0])
+    const card=session.lesson.presentation.mode==='match'?'类型卡':'目标卡'
+    return toast('还有 '+missing.length+' 张'+card+'未接线。请先接好再试。')
+  }
+  if(state==='skip'){
+    const main=nextMain(data,lessons,session.at)
+    const dest=main<0?'返回地图':'继续主线'
+    return dialog('跳过本关？','<p>跳过后将'+dest+'。当前方案会保留，跳过不计通关。你可以从地图回来继续挑战。</p>'+
+      actionBar(textBtn('close','取消'),primary(main<0?'map':'level:'+main,'确认跳过')))
+  }
   workspace.closed=false
   workspace.casesOpen=false
   workspace.trayOpen=workspace.phoneTermsOpen=false
