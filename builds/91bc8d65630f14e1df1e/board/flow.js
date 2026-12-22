@@ -124,32 +124,61 @@ function linkedGroups(cards,links,anchors){
   return [...new Set(cards.map(c=>groups.get(c.id)))]
 }
 
-// Tray placement can open a row by moving only part of a wired branch.
-// Keep the proposed slot, but resolve that displacement as a group.
-export function groupInsertion(cards,id,links,layout){
-  const byId=new Map(cards.map(c=>[c.id,c]))
-  for(const [socket,source] of Object.entries(links)){
-    const a=byId.get(source),b=byId.get(socket.split('.')[0])
-    if(!a||!b)continue
-    const [x,y]=layout.get(a.id),[u,v]=layout.get(b.id)
-    if(x-u===a.x-b.x&&y-v===a.y-b.y)continue
-    const [left,top]=layout.get(id)
-    const placed=cards.map(c=>c.id===id?{...c,x:left,y:top}:c)
-    return separateCards(placed,id,links)
-  }
-  return layout
+// Inputs (including local assumptions) yield upward, goals downward.
+export function terminalDirection(id){
+  return id[0]==='t'?1:id[0]==='s'||id[0]==='l'?-1:0
 }
 
-export function grownCards(cards,previous){
+export function resizeAnchors(cards,previous){
   const grown=new Set()
+  let changed=false
   for(const {id,w,h} of cards){
     const old=previous.get(id)
-    if(old&&(w>old.w||h>old.h))grown.add(id)
+    if(!old||w===old.w&&h===old.h)continue
+    changed=true
+    if(w>old.w||h>old.h)grown.add(id)
   }
-  return grown
+  return changed?grown:null
+}
+export function spacing(c,p){
+  return [Math.ceil((c.w+p.w)/2)+c.gapX,Math.ceil((c.h+p.h)/2)+c.gapY]
+}
+// Only contact propagates a drag. Settle each wave before testing the next.
+export function pushCards(cards,priority){
+  const pending=new Map(cards.map(c=>[c.id,c]))
+  const ids=priority instanceof Set?priority:new Set([priority])
+  const queue=cards.filter(c=>ids.has(c.id)),fixed=[],result=new Map()
+  for(const id of ids)pending.delete(id)
+  for(const card of queue){
+    const direction=priority===card.id?0:terminalDirection(card.id)
+    let placed
+    if(direction){
+      const x=Math.max(card.left,Math.min(card.right,card.x))
+      const column={...card,left:x,right:x}
+      const preferred=direction<0?{...column,bottom:Math.min(card.y,card.bottom)}:{...column,top:Math.max(card.y,card.top)}
+      placed=placeCards([preferred],fixed)??placeCards([column],fixed)
+    }else placed=placeCards([card],fixed)
+    if(!placed)return null
+    const [x,y]=placed.get(card.id)
+    result.set(card.id,[x,y])
+    for(const c of pending.values()){
+      const [dx,dy]=spacing(c,card)
+      if(Math.abs(x-c.x)>=dx||Math.abs(y-c.y)>=dy)continue
+      pending.delete(c.id)
+      queue.push(c)
+    }
+  }
+  // A resize can also reveal new assumptions or change the viewport bounds.
+  if(priority instanceof Set){
+    const rest=placeCards([...pending.values()],fixed)
+    if(!rest)return null
+    for(const [id,xy] of rest)result.set(id,xy)
+  }else for(const c of pending.values())result.set(c.id,[c.x,c.y])
+  return result
 }
 export function separateCards(cards,priority,links={}){
-  const anchors=priority instanceof Set?priority:new Set(priority?[priority]:[])
+  if(priority instanceof Set)return pushCards(cards,priority)
+  const anchors=new Set(priority?[priority]:[])
   const groups=anchors.size?linkedGroups(cards,links,anchors):cards.map(c=>[c])
   groups.sort(([a],[b])=>Number(anchors.has(b.id))-Number(anchors.has(a.id)))
   // A narrow phone may need to pack from one edge to fit a long proof.
@@ -179,7 +208,7 @@ function placeGroups(groups,anchors,compact,fixed=[]){
       top=Math.max(top,c.top-oy)
       bottom=Math.min(bottom,c.bottom-oy)
       for(const p of fixed){
-        const dx=Math.ceil((c.w+p.w)/2)+c.gapX,dy=Math.ceil((c.h+p.h)/2)+c.gapY
+        const [dx,dy]=spacing(c,p)
         blocks.push({l:Math.floor(p.x-ox-dx),r:Math.ceil(p.x-ox+dx),
           t:Math.floor(p.y-oy-dy),b:Math.ceil(p.y-oy+dy)})
       }

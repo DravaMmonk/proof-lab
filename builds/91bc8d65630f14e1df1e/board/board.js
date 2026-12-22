@@ -1,5 +1,5 @@
 import {definitionExamples} from '../core/computation.js'
-import {trayAnchor} from './port-state.js'
+import {trayAnchor,highestOpenPort} from './port-state.js'
 import {restoreBoard,taskKey,taskStatus,solved} from '../course/progress.js'
 import {playableTask} from '../course/lessons.js'
 import {escapesScope,localId,starter,assessTask,loop} from '../core/proof.js'
@@ -34,7 +34,7 @@ function render(full=false,reset=false,priority){
   shelf();tools();controls();fitTray()
   if(!renderBoard(priority))return false
   if(reset)fit(true)
-  if(priority?.insert&&workspace.phone)revealInsertion(priority.insert)
+  if(priority?.insert)revealInsertion(priority.insert)
   return true
 }
 export function switchCase(offset){
@@ -139,16 +139,16 @@ function pick(k){
   }
   refresh()
 }
-function positionedBoard(){
+function positionedBoard(layout=settled){
   const next=structuredClone(session.board)
   const positions=next.pos[workspace.phone?'phone':'desk']??={}
-  for(const [key,point] of settled)positions[key]=[...point]
+  for(const [key,point] of layout)positions[key]=[...point]
   return next
 }
-export function move(id,x,y){
-  const next=positionedBoard()
-  setPosition(id,x,y,next)
-  edit(next,false,null,id)
+export function move(id,x,y,layout){
+  const next=positionedBoard(layout)
+  if(!layout)setPosition(id,x,y,next)
+  edit(next,false,null,{move:id})
 }
 function insertionAnchor(key){
   const id=nodeOf(key),cross=point(key)[workspace.phone?0:1]
@@ -157,20 +157,22 @@ function insertionAnchor(key){
   const peer=side&&session.board.links[id+(side<0?'.1':'.0')]
   return {id,cross,before:isIn(key),side,peer}
 }
-function add(kind,xy){
+function add(kind,xy,layout){
   if(!canPlace(kind))return
   if(session.board.nodes.length>=48)return toast('工作台最多放 48 个元件。')
   const id='p'+session.board.uid
-  const next=positionedBoard()
+  const next=positionedBoard(layout)
   next.uid++;next.nodes.push({kind,id})
   const manual=!!xy||!!session.spot
   const positions=next.pos[workspace.phone?'phone':'desk']
-  if(manual)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
+  if(manual&&!layout)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
   session.spot=null
-  if(manual)edit(next,false,id)
+  if(manual)edit(next,false,id,{move:id})
   else{
-    const key=trayAnchor(next,session.task,id,workspace.wiring.states,workspace.port,workspace.sel)
-    edit(next,true,null,{insert:id,anchor:key&&insertionAnchor(key)})
+    const key=workspace.phone
+      ?highestOpenPort(all('.port',$('ports')).map(el=>({key:el.dataset.port,y:el.getBoundingClientRect().top})),next.links,workspace.port)
+      :trayAnchor(next,session.task,id,workspace.wiring.states,workspace.port,workspace.sel)
+    edit(next,false,null,{insert:id,anchor:key&&insertionAnchor(key)})
   }
   cue('place')
 }
