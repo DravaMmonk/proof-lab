@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QED Math · 公式试排</title>
+<link rel="stylesheet" href="math.css">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:700px;padding:24px 18px 60px;font:15px/1.5 system-ui,sans-serif;color:#203e40;background:#f6f5ed;--size:16px;--weight:700}
+header,label,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,small,a,output{color:#176b61;font-weight:650}a{text-underline-offset:4px}
+h1{font:700 46px/1.2 "QED Math",sans-serif;margin:28px 0 8px}
+nav{position:sticky;top:0;padding:14px 0;background:#f6f5ed;z-index:1;flex-wrap:wrap}
+label{flex:1}input{min-width:76px;flex:1;width:90px;accent-color:#186859}
+button{border:1px solid #b5c8be;padding:7px 14px;border-radius:9px;background:white;color:#205052;font:inherit}
+section{margin-top:14px;border:1px solid #d3ded5;background:#fffef9;border-radius:18px;padding:16px}
+p{margin:5px 0 13px;overflow-wrap:anywhere;font:var(--weight) var(--size)/1.5 'SFMono-Regular',Consolas,'Liberation Mono',monospace;word-spacing:-.23em;letter-spacing:-.015em}
+p:last-child{font-family:"QED Math",monospace;word-spacing:normal;letter-spacing:normal;margin-bottom:0}
+small:first-child{color:#637373}
+i{font-style:normal;border:1px dashed #247864;color:#176458;background:#e0f2ea;border-radius:.38em;padding:.1em .26em;white-space:nowrap;display:inline-block;line-height:1.18}
+footer{margin:24px 0}
+</style>
+<header>证明完毕　/　公式试排<a href="../">进入游戏 ↗</a></header>
+<h1>QED Math</h1>
+在同一屏幕上对比两种字体。原版等宽字形随设备变化。
+<nav><label>字号<input id="size" type="range" min="12" max="26" value="16"><output id="px">16 px</output></label><button id="weight" aria-pressed="true">粗体</button></nav>
+<main></main>
+<footer><a href="LICENSE.txt">字形来源与许可</a></footer>
+<script>
+const main=document.querySelector('main'),control=document.querySelector('#size'),button=document.querySelector('#weight')
+for(const example of ['⊤　⊥　¬P　¬¬P　¬(P ∧ Q)　⊥ → P','P ∧ (P → Q) → Q','∀x ∈ ℕ, P(x) → Q(S(x))','∃y ∈ ℤ, y ≤ x ∧ y ≠ 0','ℕ ℤ ℚ ℝ ℂ 𝔹　⊢ ⊨ ∀ ∃ ∄ ∈ ∉ ↦ ⇒ ⇔','<i>?A₂</i> → <i>?B₁</i>　　<i>?P₁</i> ∨ Q','(a + b) × (c + d) = (x + b) × (c + y)','¬P ∨ Q ↔ (P → Q)','x ≠ 0 → x × x⁻¹ = 1','I l 1　 O 0　 x ×　 v ∨　 λ α β　 ℕ ℤ ℚ']){
+ const row=document.createElement('section')
+ row.innerHTML='<small>原版等宽</small><p>'+example+'</p><small>QED Math</small><p>'+example+'</p>'
+ main.append(row)
+}
+control.oninput=()=>{document.body.style.setProperty('--size',control.value+'px');document.querySelector('#px').textContent=control.value+' px'}
+button.onclick=()=>{const bold=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(bold));button.textContent=bold?'粗体':'中等';document.body.style.setProperty('--weight',bold?700:500)}
+</script>
+</html>
