@@ -18,32 +18,36 @@ function flowOrder(cards,links){
   for(const {id} of cards)if(id.startsWith('p')&&!levels.has(id))visit(id,1)
   return {levels,order}
 }
-export function flowLayout(cards,links,phone,width,top){
+export function flowLayout(cards,links,phone,width,top,span){
   const {levels,order}=flowOrder(cards,links)
   const first=1+Math.max(0,...cards.filter(c=>c.id.startsWith('p')).map(c=>levels.get(c.id)))
   const layers=Array.from({length:first+1},()=>[])
-  for(const c of cards)layers[levels.get(c.id)??first].push(c)
-  const gap=phone?18:32,space=phone?width-22:Infinity
+  for(const c of cards)layers[terminalDirection(c.id)<0?first:levels.get(c.id)].push(c)
   const across=c=>phone?c.w:c.h,along=c=>phone?c.h:c.w
+  const gap=phone?12:32,between=phone?28:96,space=phone?width-22:Infinity
   const rows=[]
-  for(const layer of layers.reverse()){
+  for(const [index,layer] of layers.reverse().entries()){
     let row
     for(const c of layer.sort((x,y)=>(order.get(x.id)??999)-(order.get(y.id)??999))){
       if(!row||row.span+gap+across(c)>space){
-        row={cards:[],span:0,depth:0};rows.push(row)
+        row={index,cards:[],span:0,depth:0};rows.push(row)
       }
       row.span+=across(c)+(row.cards.length?gap:0)
       row.depth=Math.max(row.depth,along(c))
       row.cards.push(c)
     }
   }
-  const positions={},between=phone?44:96
+  const positions={}
   const length=rows.reduce((s,r)=>s+r.depth+between,0)-between
-  let cursor=phone?top+8:-length/2
+  // Extra space belongs between proof layers, never between wrapped rows.
+  const extra=Math.max(0,span-length)
+  const step=extra/first
+  let cursor=phone?top+8:-(length+extra)/2
   for(const row of rows){
+    const center=Math.round(cursor+row.index*step+row.depth/2)
     let x=-row.span/2
     for(const c of row.cards){
-      const coord=[Math.round(x+across(c)/2),Math.round(cursor+row.depth/2)]
+      const coord=[Math.round(x+across(c)/2),center]
       if(coord.some(v=>Math.abs(v)>4800))return null
       positions[c.id]=phone?coord:coord.reverse()
       x+=across(c)+gap

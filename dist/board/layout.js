@@ -35,8 +35,13 @@ export function cardBox(el,id,x,y){
 export function boardCards(){
   return all('.node',$('pieces')).map(el=>cardBox(el,el.dataset.id))
 }
+export function phoneSpace(){
+  return Math.floor(visibleArea().bottom-$('board').getBoundingClientRect().top-overlayHeight())
+}
 export function arrangedPositions(boxes=boardCards()){
-  return flowLayout(boxes,session.board.links,workspace.phone,workspace.size.w,mobileTop)
+  const {phone,size}=workspace
+  const span=phone?phoneSpace()-8:deskSpace().width
+  return flowLayout(boxes,session.board.links,phone,size.w,mobileTop,span)
 }
 function visibleArea(){
   const board=$('board').getBoundingClientRect()
@@ -250,7 +255,7 @@ export function focusCard(el,force){
 // Fit the board between the upper toolbar and the bottom controls.
 function deskSpace(){
   const work=$('board').getBoundingClientRect()
-  return {top:$('tools').getBoundingClientRect().bottom-work.top+22,
+  return {width:workspace.size.w-84,top:$('tools').getBoundingClientRect().bottom-work.top+22,
     bottom:lowerPanelsTop()-work.top-18}
 }
 // The workspace stays full-size. Measure only the overlays that sit below

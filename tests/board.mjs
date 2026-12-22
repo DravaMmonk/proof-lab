@@ -388,12 +388,30 @@ for(const level of lessons)for(const task of level.tasks){
   const desk=desktopTrayLayout(cards.map(c=>({...c,x:c.y,y:0,left:-4800,right:4800})), 'p1',500,anchor)
   assert(desk.get('l0')[0]<desk.get('p1')[0]&&desk.get('p1')[0]<desk.get('p0')[0])
   const {nodes,links}=lessons.find(l=>l.id==='08-dne').start
-  const arranged=flowLayout(nodes.map(n=>({...box,id:n.id})),links,true,390,-292)
+  const arranged=flowLayout(nodes.map(n=>({...box,id:n.id})),links,true,390,-292,440)
   assert(arranged.p1[1]<arranged.p0[1])
   const pair=trayLayout([{...box,id:'p0',y:16},{...box,id:'p1',x:-28,y:-128},{...box,id:'p2'}],
     'p2',-292,{...anchor,cross:42,peer:'p1',side:1})
   assert.equal(pair.get('p1')[1],pair.get('p2')[1])
   assert(pair.get('p2')[0]-pair.get('p1')[0]>=148)
+}
+
+// Even sources feeding different stages share the outer input layer.
+{
+  const boxes=['s0','l0','p0','p1','t0','t1'].map(id=>({id,w:96,h:60}))
+  const links={'p0.0':'s0','p1.0':'p0','p1.1':'l0','t0.0':'p1','t1.0':'s0'}
+  const desk=flowLayout(boxes,links,false,1084,0,1000)
+  assert.equal(desk.s0[0],-452)
+  assert.equal(desk.l0[0],desk.s0[0])
+  assert.equal(desk.t0[0],452)
+  assert.equal(desk.t1[0],desk.t0[0])
+  const phone=flowLayout(boxes,links,true,390,-292,520)
+  assert.equal(phone.s0[1],-254)
+  assert.equal(phone.l0[1],phone.s0[1])
+  assert.equal(phone.t0[1],206)
+  assert.equal(phone.t1[1],phone.t0[1])
+  const goals=flowLayout([{id:'t0',w:90,h:60}],{},true,390,-292,520)
+  assert.equal(goals.t0[1],206)
 }
 
 // Only a changed abstraction signature reveals a new local.

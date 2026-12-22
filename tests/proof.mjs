@@ -264,7 +264,7 @@ console.log('Type annotations and independent matching cases passed.')
     for(const [phone,width] of [[true,390],[true,744],[false,1280]]){
       const ids=[...Object.keys(proof.values),...c.goals.map((_,i)=>'t'+i)]
       const cards=ids.map((id,i)=>({id,w:phone?140+i%3*33:235,h:90+i%4*24}))
-      const pos=flowLayout(cards,ref.links,phone,width,-292)
+      const pos=flowLayout(cards,ref.links,phone,width,-292,phone?460:width-84)
       assert(pos,l.id)
       for(const a of cards){
         const [x,y]=pos[a.id]
