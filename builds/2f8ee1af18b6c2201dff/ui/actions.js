@@ -44,8 +44,7 @@ function action(act,el){
     case 'cases':
       workspace.casesOpen=!workspace.casesOpen
       mission();controls()
-      if(workspace.phone)fit(true)
-      else $('mission').scrollTop=0
+      if(!workspace.phone)$('mission').scrollTop=0
       $('dock').querySelector('[data-do="cases"]').focus({preventScroll:true})
       break
     case 'case':{
@@ -149,7 +148,7 @@ function action(act,el){
       if(!e)return
       const {next,reason,focus}=insertSketch(session.board,session.lesson,e,session.at)
       if(reason||unavailable(next))return toast(reason||'本关未解锁相应元件')
-      closeAll();session.spot=null;edit(next,true,focus);locateNode(focus,true);cue('place')
+      closeAll();session.spot=null;edit(next,false,focus);locateNode(focus,true);cue('place')
       toast('已放入 '+e.shape.nodes.length+' 个元件，原题的输入和目标已断开。')
       break
     }

@@ -15,7 +15,7 @@ function tools(){
     (session.board.nodes.length>1?'<i class="sep"></i>'+btn('arrange','整理画布','arrange','arrange'):'')+
     '<i class="sep"></i>'+btn('minus','缩小','minus')+
     (workspace.phone?'':'<output id="zoom">'+Math.round(workspace.camera.z*100)+'%</output>')+btn('plus','放大','plus')+
-    textBtn('fit',workspace.phone?'恢复最小比例并回到顶部':'适配画布','fit','')+'</div>'
+    textBtn('fit','适配画布','fit','')+'</div>'
   alignTools()
 }
 function alignSelection(){

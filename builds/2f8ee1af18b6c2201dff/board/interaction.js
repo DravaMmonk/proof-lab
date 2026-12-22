@@ -5,7 +5,7 @@ import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {header} from '../ui/map.js'
 import {positionTray,inspectPart,inspectTray} from '../ui/tray.js'
-import {maxZoom,boundY,position,boundX,applyView,zoom} from './layout.js'
+import {minZoom,maxZoom,boundY,position,boundX,applyView,zoom} from './layout.js'
 import {isIn,nodeOf,renderBoard,point,draw,refresh} from './render.js'
 import {beginPreview} from './drop-preview.js'
 import {history,pick,add,remove,move} from './board.js'
@@ -154,7 +154,7 @@ document.addEventListener('pointermove',e=>{
   points.set(e.pointerId,[x,y])
   if(g.type==='pinch'){
     if(points.size===2){
-      const p=pinchState(),z=clamp(g.z*p.distance/g.distance,workspace.minZoom,maxZoom())
+      const p=pinchState(),z=clamp(g.z*p.distance/g.distance,minZoom(),maxZoom())
       workspace.camera={x:p.cx+(g.camera.x-g.cx)*z/g.z,y:p.cy+(g.camera.y-g.cy)*z/g.z,z}
       applyView()
     }

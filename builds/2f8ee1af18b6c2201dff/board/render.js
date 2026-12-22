@@ -15,7 +15,7 @@ import {$,all,esc,rewriteMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '
 import {session} from '../course/session.js'
 import {showTooltip,hideTooltip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
-import {measure,mobileTop,inputRows,overlayHeight,settleBoard,cards,position,applyView,deskSpace} from './layout.js'
+import {measure,mobileTop,inputRows,overlayHeight,settleBoard,cards,position,applyView,deskSpace,phoneSpace} from './layout.js'
 
 function fit(reset=false){
   const nodes=all('.node',$('pieces'))
@@ -27,22 +27,20 @@ function fit(reset=false){
     y1=Math.min(y1,y-node.offsetHeight/2)
     y2=Math.max(y2,y+node.offsetHeight/2)
   }
-  const {top,bottom}=workspace.phone?{top:0,bottom:workspace.size.h-100}:deskSpace()
-  const width=workspace.size.w-(workspace.phone?18:84)
-  const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.08,2)
   if(workspace.phone){
-    workspace.camera.z=clamp(Math.min(z,(workspace.size.h-104)/(y2-mobileTop)),.9,1)
-    const preview=session.lesson.taskKind==='construction'||workspace.casesOpen
-    if(preview||session.board.nodes.length){
-      const bottom=workspace.trayOpen?$('shelf').getBoundingClientRect().top-$('board').getBoundingClientRect().top:workspace.size.h-$('controls').offsetHeight
-      const available=bottom-overlayHeight()-14
-      workspace.camera.z=Math.min(workspace.camera.z,Math.max(preview ? .4 : .7,available/(y2-mobileTop)))
-    }
+    const available=phoneSpace()
+    const height=Math.max(1,y2-mobileTop)
+    workspace.camera.z=clamp(Math.min((workspace.size.w-18)/(x2-x1),available/height),.4,1)
+    workspace.camera.x=0
     workspace.camera.y=overlayHeight()-workspace.size.cy-mobileTop*workspace.camera.z
   }else{
+    const {width,top,bottom}=deskSpace()
+    // Without premises, keep the empty input side in the fitted frame.
+    if(!nodes.some(n=>n.classList.contains('is-source')))x1=Math.min(x1,-width/2)
+    const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.08,2)
     workspace.camera={x:-(x1+x2)*z/2,y:(top+bottom)/2-workspace.size.cy-(y1+y2)*z/2,z}
   }
-  workspace.minZoom=workspace.camera.z
+  workspace.layoutScale=workspace.camera.z
   if(workspace.phone)settleBoard()
   applyView()
   draw()

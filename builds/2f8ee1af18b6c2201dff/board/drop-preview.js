@@ -1,14 +1,30 @@
+import {$} from '../ui/dom.js'
 import {workspace} from './workspace.js'
 import {session} from '../course/session.js'
 import {pushCards} from './flow.js'
 import {dragTo,rebound} from './drag.js'
-import {boardCards,cardBox,position} from './layout.js'
+import {boardCards,cardBox,position,visibleArea} from './layout.js'
 import {draftGate,draw} from './render.js'
 
 // Only detached boxes move during a gesture. Save their last visible positions on drop.
 export function beginPreview(id,kind){
   const cards=boardCards(),home=new Map()
+  const area=visibleArea(),origin=$('world').getBoundingClientRect(),z=workspace.camera.z
+  const byId=new Map(cards.map(c=>[c.id,c]))
+  for(const [socket,source] of Object.entries(session.board.links)){
+    const a=byId.get(source),b=byId.get(socket.split('.')[0])
+    if(a&&b){
+      a.peers??=[]
+      b.peers??=[]
+      a.peers.push(b)
+      b.peers.push(a)
+    }
+  }
   for(const c of cards){
+    c.view={
+      left:Math.ceil((area.left-origin.left)/z+c.w/2),right:Math.floor((area.right-origin.left)/z-c.w/2),
+      top:Math.ceil((area.top-origin.top)/z+c.h/2),bottom:Math.floor((area.bottom-origin.top)/z-c.h/2)
+    }
     const xy=position(c.id)
     home.set(c.id,xy)
     c.x=xy[0];c.y=xy[1]

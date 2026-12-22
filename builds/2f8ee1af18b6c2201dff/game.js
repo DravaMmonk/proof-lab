@@ -48,17 +48,16 @@ export function start(configs){
     if(!sameLayout)layoutPanels()
     if(!session.lesson)go(session.at)
     else{
-      const previous=workspace.size
       if(!sameLayout)resetPanels()
       render(true)
-      if(!sameLayout||previous.w!==workspace.size.w||previous.h!==workspace.size.h)fit(true)
+      if(!sameLayout)fit(true)
     }
   })
   new ResizeObserver(alignTools).observe($('mission'))
   new ResizeObserver(()=>{
     if(!session.lesson||$('screen-notice').open)return
     if(workspace.size.w===$('board').clientWidth&&workspace.size.h===$('board').clientHeight)return
-    fitTray();renderBoard();fit(true)
+    fitTray();renderBoard()
   }).observe($('board'))
 
   watchRelease()

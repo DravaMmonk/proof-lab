@@ -1,7 +1,8 @@
 import {flowLayout,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
-import {openSlot,phonePair,phoneRow} from './open-slot.js'
+import {openSlot,phoneSlot,deskSlot} from './open-slot.js'
+import {placementGuide} from './tray-intent.js'
 import {workspace} from './workspace.js'
 
 function measure(){
@@ -10,6 +11,7 @@ function measure(){
 }
 // Anchor the default rows below the opening overlays.
 const mobileTop=-292
+export const minZoom=()=>workspace.phone?.25:.08
 const maxZoom=()=>workspace.phone?1.8:2.4
 
 const cards={localEntries:[]}
@@ -35,10 +37,15 @@ export function cardBox(el,id,x,y){
 export function boardCards(){
   return all('.node',$('pieces')).map(el=>cardBox(el,el.dataset.id))
 }
-export function arrangedPositions(boxes=boardCards()){
-  return flowLayout(boxes,session.board.links,workspace.phone,workspace.size.w,mobileTop)
+export function phoneSpace(){
+  return Math.floor(visibleArea().bottom-$('board').getBoundingClientRect().top-overlayHeight())
 }
-function visibleArea(){
+export function arrangedPositions(boxes=boardCards()){
+  const {phone,size}=workspace
+  const span=phone?phoneSpace()-8:deskSpace().width
+  return flowLayout(boxes,session.board.links,phone,size.w,mobileTop,span)
+}
+export function visibleArea(){
   const board=$('board').getBoundingClientRect()
   const top=$('tools').getBoundingClientRect().bottom+22
   const bottom=Math.min(lowerPanelsTop(),board.top+termsTop())-20
@@ -57,6 +64,8 @@ function insertCard(cards,{insert:id,anchor}){
     const [dx,dy]=spacing(part,target),sign=anchor.before?-1:1
     preferred=phone?[anchor.cross,target.y+sign*dy]:[target.x+sign*dx,anchor.cross]
   }
+  const guide=target&&placementGuide(anchor.intent,phone,part,preferred)
+  if(guide)preferred=guide.aim
   const obstacles=[...others]
   const shelf=$('shelf').getBoundingClientRect()
   if(shelf.height&&shelf.top<area.bottom)obstacles.push({
@@ -68,27 +77,32 @@ function insertCard(cards,{insert:id,anchor}){
     const length=path.getTotalLength()
     for(let d=0;d<=length;d+=8/z)wires.push(path.getPointAtLength(d))
   }
-  const pair=phone&&phonePair(part,obstacles,view,wires,session.board.links)
-  const findSlot=phone?phoneRow:openSlot
-  let slot=pair?.slot??findSlot(part,obstacles,view,wires,preferred)
-  // On a full board, pan to a nearby gap before moving a connected goal.
-  if(!slot){
+  const locate=area=>phone?phoneSlot(part,obstacles,area,wires,preferred,session.board.links,anchor,guide)
+    :deskSlot(part,obstacles,area,wires,preferred,guide,target)
+  let placement=locate(view)
+  // Pan only when the visible area cannot accommodate the card.
+  if(!placement.slot){
     const row=part.h+part.gapY+32/z
     const top=phone?Math.max(view.top-row,canvasTop+(area.top-$('board').getBoundingClientRect().top)/z):view.top-row
-    slot=findSlot(part,obstacles,{...view,top,bottom:view.bottom+row},wires,
-      [(view.left+view.right)/2,(view.top+view.bottom)/2])
+    // A goal can already sit below the tray after an earlier insertion.
+    const bottom=phone?Math.max(view.bottom,...others.map(c=>c.y+c.h/2)):view.bottom
+    const extended={...view,top,bottom:bottom+row}
+    placement=phone?locate(extended):{slot:openSlot(part,obstacles,extended,wires,
+      [(view.left+view.right)/2,(view.top+view.bottom)/2])}
   }
+  if(placement.layout)return placement.layout
+  let {slot,move}=placement
   if(!slot){
     const layout=phone?trayLayout(cards,id,mobileTop,anchor):desktopTrayLayout(cards,id,area.bottom-area.top,anchor)
     if(!layout)return null
     slot=layout.get(id)
   }
   part.x=slot[0];part.y=slot[1]
-  if(pair?.move)cards=cards.map(c=>c.id===pair.move.id?pair.move:c)
+  if(move)cards=cards.map(c=>c.id===move.id?move:c)
   return pushCards(cards,new Set([id]))
 }
 function settleBoard(priority){
-  if(workspace.phone)canvasTop=mobileTop-overlayHeight()/workspace.minZoom
+  if(workspace.phone)canvasTop=mobileTop-overlayHeight()/workspace.layoutScale
   const cards=boardCards()
   const mode=workspace.phone?'phone':'desk'
   const saved=session.board.pos[mode]??{}
@@ -183,7 +197,7 @@ export function revealAssumption(id){
 // Mobile uses a fixed-width board. Measure rendered cards, including saved layouts.
 function boundX(x,width){
   if(!workspace.phone)return x
-  const edge=Math.max(0,Math.floor((workspace.size.w/2-8)/workspace.minZoom-width/2))
+  const edge=Math.max(0,Math.floor((workspace.size.w/2-8)/workspace.layoutScale-width/2))
   return clamp(x,-edge,edge)
 }
 function setPosition(id,x,y,board=session.board){
@@ -195,7 +209,13 @@ function setPosition(id,x,y,board=session.board){
 }
 function applyView(){
   if(workspace.phone){
-    const range=workspace.size.w/2*Math.max(0,workspace.camera.z/workspace.minZoom-1)
+    // Zooming out can expose more working space. Zooming in must never
+    // narrow placement bounds and push existing cards into each other.
+    if(workspace.camera.z<workspace.layoutScale){
+      workspace.layoutScale=workspace.camera.z
+      canvasTop=mobileTop-overlayHeight()/workspace.layoutScale
+    }
+    const range=workspace.size.w/2*Math.max(0,workspace.camera.z/workspace.layoutScale-1)
     workspace.camera.x=clamp(workspace.camera.x,-range,range)
     let bottom=mobileTop
     for(const node of all('.node',$('pieces'))){
@@ -214,7 +234,7 @@ function applyView(){
   $('world').style.transform='translate('+(workspace.size.cx+x)+'px,'+(workspace.size.cy+y)+'px) scale('+z+')'
   $('board').style.backgroundSize=23*z+'px '+23*z+'px'
   $('board').style.backgroundPosition=x+'px '+y+'px'
-  $('tools').querySelector('[data-do="minus"]').disabled=z<=workspace.minZoom
+  $('tools').querySelector('[data-do="minus"]').disabled=z<=minZoom()
   $('tools').querySelector('[data-do="plus"]').disabled=z>=maxZoom()
   if($('zoom'))$('zoom').textContent=Math.round(z*100)+'%'
 }
@@ -232,11 +252,9 @@ export function focusCard(el,force){
     bottom:Math.min(termsTop(),lowerPanelsTop()-work.top)-16
   }:deskSpace()
   const rect=el.getBoundingClientRect()
-  if(!force&&camera.z>=.8&&rect.left>=work.left+10&&rect.right<=work.right-10&&
+  if(!force&&rect.left>=work.left+10&&rect.right<=work.right-10&&
       rect.top>=work.top+top&&rect.bottom<=work.top+bottom)return
   const [x,y]=position(el.dataset.id)
-  const scale=Math.min((size.w-32)/el.offsetWidth,(bottom-top)/el.offsetHeight)
-  camera.z=Math.max(workspace.minZoom,Math.min(Math.max(1,camera.z),scale))
   camera.x=-x*camera.z
   camera.y=(top+bottom)/2-size.cy-y*camera.z
   applyView()
@@ -245,7 +263,7 @@ export function focusCard(el,force){
 // Fit the board between the upper toolbar and the bottom controls.
 function deskSpace(){
   const work=$('board').getBoundingClientRect()
-  return {top:$('tools').getBoundingClientRect().bottom-work.top+22,
+  return {width:workspace.size.w-84,top:$('tools').getBoundingClientRect().bottom-work.top+22,
     bottom:lowerPanelsTop()-work.top-18}
 }
 // The workspace stays full-size. Measure only the overlays that sit below
@@ -257,7 +275,7 @@ function lowerPanelsTop(){
   return Math.min(...boxes.map(el=>el.getBoundingClientRect()).filter(r=>r.height).map(r=>r.top))
 }
 function zoom(factor,dx=0,dy=0){
-  const z=clamp(workspace.camera.z*factor,workspace.minZoom,maxZoom())
+  const z=clamp(workspace.camera.z*factor,minZoom(),maxZoom())
   if(z===workspace.camera.z)return
   workspace.camera.x=dx+(workspace.camera.x-dx)*z/workspace.camera.z
   workspace.camera.y=dy+(workspace.camera.y-dy)*z/workspace.camera.z

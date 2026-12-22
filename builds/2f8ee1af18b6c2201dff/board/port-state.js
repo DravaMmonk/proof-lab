@@ -62,18 +62,3 @@ export function matchingPorts(board,task,selected,candidates){
     return invalid.size>0&&[...invalid].every(k=>k!==input&&existing.has(k))
   })
 }
-
-// Prefer the player's focus, then open premises on the proof already in use.
-export function trayAnchor(board,task,id,states,port,selected){
-  if(port&&!port.includes('.'))return port
-  const used=new Set(Object.values(board.links))
-  const inputs=Object.keys(states).filter(key=>{
-    const owner=key.split('.')[0]
-    return !board.links[key]&&(key===port||owner===selected||used.has(owner))
-  })
-  if(!inputs.length)return null
-  const matches=new Set(matchingPorts(board,task,id,inputs))
-  const rank=key=>key===port?0:key.split('.')[0]===selected?1:states[key]==='awaiting'?2:3
-  inputs.sort((a,b)=>rank(a)-rank(b))
-  return inputs.find(key=>matches.has(key))??inputs[0]
-}
