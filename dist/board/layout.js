@@ -1,6 +1,7 @@
-import {flowLayout,freePosition,desktopTrayLayout,trayLayout,separateCards,groupInsertion,resizeAnchors,pushCards} from './flow.js'
+import {flowLayout,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,groupInsertion,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
+import {openSlot} from './open-slot.js'
 import {workspace} from './workspace.js'
 
 function measure(){
@@ -37,6 +38,44 @@ export function boardCards(){
 export function arrangedPositions(boxes=boardCards()){
   return flowLayout(boxes,session.board.links,workspace.phone,workspace.size.w,mobileTop)
 }
+function visibleArea(){
+  const board=$('board').getBoundingClientRect()
+  const top=$('tools').getBoundingClientRect().bottom+22
+  const bottom=Math.min(lowerPanelsTop(),board.top+termsTop())-20
+  return {left:board.left+16,right:board.right-16,top,bottom}
+}
+function insertCard(cards,{insert:id,anchor}){
+  const part=cards.find(c=>c.id===id)
+  const others=cards.filter(c=>c!==part)
+  const {phone,camera:{z}}=workspace
+  const area=visibleArea(),origin=$('world').getBoundingClientRect()
+  const view={z,left:(area.left-origin.left)/z,right:(area.right-origin.left)/z,
+    top:(area.top-origin.top)/z,bottom:(area.bottom-origin.top)/z}
+  const target=anchor&&others.find(c=>c.id===anchor.id)
+  let preferred
+  if(target){
+    const [dx,dy]=spacing(part,target),sign=anchor.before?-1:1
+    preferred=phone?[anchor.cross,target.y+sign*dy]:[target.x+sign*dx,anchor.cross]
+  }
+  const obstacles=[...others]
+  const shelf=$('shelf').getBoundingClientRect()
+  if(shelf.height&&shelf.top<area.bottom)obstacles.push({
+    x:(shelf.left+shelf.width/2-origin.left)/z,y:(shelf.top+shelf.height/2-origin.top)/z,
+    w:shelf.width/z,h:shelf.height/z})
+  // The previous wire layer remains mounted until the new positions are settled.
+  const wires=[]
+  for(const path of all('.lead',$('wires'))){
+    const length=path.getTotalLength()
+    for(let d=0;d<=length;d+=8/z)wires.push(path.getPointAtLength(d))
+  }
+  const slot=openSlot(part,obstacles,view,wires,preferred)
+  if(slot){
+    part.x=slot[0];part.y=slot[1]
+    return pushCards(cards,new Set([id]))
+  }
+  const layout=phone?trayLayout(cards,id,mobileTop,anchor):desktopTrayLayout(cards,id,area.bottom-area.top,anchor)
+  return layout&&groupInsertion(cards,id,session.board.links,layout)
+}
 function settleBoard(priority){
   if(workspace.phone)canvasTop=mobileTop-overlayHeight()/workspace.minZoom
   const cards=boardCards()
@@ -48,7 +87,7 @@ function settleBoard(priority){
     priority=resizeAnchors(cards,measured.sizes)
   }
   const missing=cards.filter(c=>!saved[c.id])
-  if(missing.length){
+  if(missing.length&&!priority?.insert){
     const positions=arrangedPositions(cards)
     if(!positions)return false
     for(const c of missing)[c.x,c.y]=positions[c.id]
@@ -63,12 +102,7 @@ function settleBoard(priority){
       if(settled.has(c.id))[c.x,c.y]=settled.get(c.id)
     }
     result=separateCards(cards,priority,session.board.links)
-  }else if(workspace.phone)result=trayLayout(cards,priority.insert,mobileTop,priority.anchor)
-  else{
-    const {top,bottom}=deskSpace()
-    result=desktopTrayLayout(cards,priority.insert,bottom-top,priority.anchor)
-  }
-  if(result&&priority?.insert)result=groupInsertion(cards,priority.insert,session.board.links,result)
+  }else result=insertCard(cards,priority)
   if(!result)return false
   measured={board:session.board,task:session.task,mode,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
   settled=result
@@ -86,10 +120,13 @@ function settleBoard(priority){
 // Keep the new card clear of the task and tray on tall proofs.
 export function revealInsertion(id){
   const r=$('node-'+id).getBoundingClientRect()
-  const top=$('tools').querySelector('.board-zoom').getBoundingClientRect().bottom+20
-  const bottom=lowerPanelsTop()-18
+  const {left,right,top,bottom}=visibleArea()
+  const dx=Math.max(0,left-r.left)+Math.min(0,right-r.right)
   const dy=Math.max(0,top-r.top)+Math.min(0,bottom-r.bottom)
-  if(dy){workspace.camera.y+=dy;applyView()}
+  if(Math.abs(dx)<1&&Math.abs(dy)<1)return
+  workspace.camera.x+=dx
+  workspace.camera.y+=dy
+  applyView()
 }
 // Resolve the visible rectangle after wiring has removed the port picker.
 export function revealAssumption(id){

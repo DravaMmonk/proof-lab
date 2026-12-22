@@ -34,7 +34,7 @@ function render(full=false,reset=false,priority){
   shelf();tools();controls();fitTray()
   if(!renderBoard(priority))return false
   if(reset)fit(true)
-  if(priority?.insert&&workspace.phone)revealInsertion(priority.insert)
+  if(priority?.insert)revealInsertion(priority.insert)
   return true
 }
 export function switchCase(offset){
@@ -170,7 +170,7 @@ function add(kind,xy,layout){
   if(manual)edit(next,false,id,{move:id})
   else{
     const key=trayAnchor(next,session.task,id,workspace.wiring.states,workspace.port,workspace.sel)
-    edit(next,true,null,{insert:id,anchor:key&&insertionAnchor(key)})
+    edit(next,false,null,{insert:id,anchor:key&&insertionAnchor(key)})
   }
   cue('place')
 }
