@@ -23,11 +23,11 @@ function edited(cwd){
   catch{return true}
 }
 
-// A push closes a batch at its existing number. The first edit of the
-// next batch starts at 0.(b+1).0, even before the first commit is made.
+// Only a reviewed batch can advance the minor version. Keep its decision
+// through retries and CI stamping, then consume it at the push boundary.
 export function changelog(snapshot,cwd=project){
   const entries=snapshot.entries.filter(e=>!e.pending)
-  const draft=snapshot.entries.find(e=>e.pending&&e.changes.some(s=>s!==placeholder))
+  const draft=snapshot.entries.find(e=>e.pending)
   const base=entries[0]
   if(!base||entries.some(e=>!/^0\.\d+\.\d+$/.test(e.version)))throw Error('测试版号必须为 0.b.c')
   if(!existsSync(join(cwd,'.git')))return snapshot
@@ -57,16 +57,20 @@ export function changelog(snapshot,cwd=project){
     const {republish,...published}=base
     entries[0]={...published,commit:commits.shift().sha}
   }
-  let b=Number(base.version.split('.')[1])
   let batch=[]
   function record(published){
     const last=batch.at(-1)
-    const notes=entries[0]===base?draft:null
+    const previous=entries[0]
+    const notes=previous===base?draft:null
+    const [,minor,patch]=previous.version.split('.').map(Number)
+    const count=Math.max(1,batch.length)
+    const advance=notes?.minor===true
     // Commit subjects are internal. Player-facing summaries are reviewed per push.
     entries.unshift({
-      version:'0.'+(++b)+'.'+Math.max(0,batch.length-1),
+      version:advance?`0.${minor+1}.${count-1}`:`0.${minor}.${patch+count}`,
       date:pushes.get(last?.sha)||last?.date||notes?.date||new Date().toLocaleDateString('sv-SE'),
       ...(published?{commit:last.sha}:{pending:true}),
+      ...(!published&&advance?{minor:true}:{}),
       changes:notes?.changes??[placeholder]
     })
     batch=[]
