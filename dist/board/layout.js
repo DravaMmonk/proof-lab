@@ -1,7 +1,8 @@
 import {flowLayout,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
-import {openSlot,phoneSlot} from './open-slot.js'
+import {openSlot,phoneSlot,deskSlot} from './open-slot.js'
+import {placementGuide} from './tray-intent.js'
 import {workspace} from './workspace.js'
 
 function measure(){
@@ -43,7 +44,7 @@ export function arrangedPositions(boxes=boardCards()){
   const span=phone?phoneSpace()-8:deskSpace().width
   return flowLayout(boxes,session.board.links,phone,size.w,mobileTop,span)
 }
-function visibleArea(){
+export function visibleArea(){
   const board=$('board').getBoundingClientRect()
   const top=$('tools').getBoundingClientRect().bottom+22
   const bottom=Math.min(lowerPanelsTop(),board.top+termsTop())-20
@@ -62,6 +63,8 @@ function insertCard(cards,{insert:id,anchor}){
     const [dx,dy]=spacing(part,target),sign=anchor.before?-1:1
     preferred=phone?[anchor.cross,target.y+sign*dy]:[target.x+sign*dx,anchor.cross]
   }
+  const guide=target&&placementGuide(anchor.intent,phone,part,preferred)
+  if(guide)preferred=guide.aim
   const obstacles=[...others]
   const shelf=$('shelf').getBoundingClientRect()
   if(shelf.height&&shelf.top<area.bottom)obstacles.push({
@@ -73,8 +76,8 @@ function insertCard(cards,{insert:id,anchor}){
     const length=path.getTotalLength()
     for(let d=0;d<=length;d+=8/z)wires.push(path.getPointAtLength(d))
   }
-  const locate=area=>phone?phoneSlot(part,obstacles,area,wires,preferred,session.board.links,anchor)
-    :{slot:openSlot(part,obstacles,area,wires,preferred)}
+  const locate=area=>phone?phoneSlot(part,obstacles,area,wires,preferred,session.board.links,anchor,guide)
+    :deskSlot(part,obstacles,area,wires,preferred,guide,target)
   let placement=locate(view)
   // Pan only when the visible area cannot accommodate the card.
   if(!placement.slot){

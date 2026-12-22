@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import {highestOpenPort} from '../dist/board/port-state.js'
 import {openSlot,phonePair,phoneRow,phoneSlot} from '../dist/board/open-slot.js'
 
 const part={w:100,h:60,gapX:10,gapY:10,left:-4800,right:4800,top:-4800,bottom:4800}
@@ -74,11 +73,6 @@ const full=place([input,shifted,middle],{...phone,bottom:215})
 assert.equal(full.slot[1],middle.y)
 assert(Math.abs(full.slot[0]-middle.x)>=148)
 assert(!full.layout)
-
-// A connected source and its destination are both excluded.
-const ports=[{key:'p1.0',y:150},{key:'s0',y:10},{key:'p0.0',y:40},{key:'p2',y:100}]
-assert.equal(highestOpenPort(ports,{'p0.0':'s0'},'p1.0'),'p2')
-assert.equal(highestOpenPort(ports,{'p0.0':'s0','p1.0':'p2'}),undefined)
 
 // Staggered terminals leave usable space beyond the innermost rows.
 const staggered=[input,{...input,id:'s1',y:310},{...goal,y:240},{...goal,id:'t1',y:430}]

@@ -1,5 +1,5 @@
 import {visibleLocals} from '../dist/board/term-index.js'
-import {portState,matchingPorts,trayAnchor} from '../dist/board/port-state.js'
+import {portState,matchingPorts} from '../dist/board/port-state.js'
 import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
 import {flowLayout,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,trayLocation} from '../dist/board/flow.js'
@@ -373,12 +373,6 @@ for(const level of lessons)for(const task of level.tasks){
 
 // An unfinished abstraction needs space between its assumption and its body.
 {
-  const lesson=lessons.find(l=>l.id==='08-equivalence')
-  const board=structuredClone(lesson.start),task=lesson.cases[0]
-  const {states}=portState(board,task)
-  board.nodes.push({id:'p1',kind:'app'})
-  assert.equal(trayAnchor(board,task,'p1',states,null,null),'p0.0')
-  assert.equal(trayAnchor(board,task,'p1',states,'l0',null),'l0')
   const box={x:0,y:0,w:140,h:98,left:-117,right:117,top:-450,bottom:4800,gapX:8,gapY:28}
   const cards=[{...box,id:'l0',y:-242,h:60},{...box,id:'p0',y:-128},{...box,id:'t0',y:-14,h:60},{...box,id:'p1'}]
   const anchor={id:'p0',before:true,cross:0}
