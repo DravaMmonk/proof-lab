@@ -102,3 +102,21 @@ const clear=phoneSlot(small,[input,{...goal,y:300}],phone,vertical,[-45,110],{})
 assert(clear.slot[0]<=-70)
 const stretched=phoneSlot(small,[input,goal],phone,[{x:0,y:72}],[-45,110],{})
 assert(stretched.slot[0]<=-70)
+
+// A wired application sits below two curved leads. Keep its row in place
+// when the free column is nearer the open port than a new row at the edge.
+for(const side of [-1,1]){
+  const card={...small,h:98,gapY:28}
+  const source={...card,id:'s1',x:0,y:50,w:82,h:62}
+  const app={...card,id:'p6',x:side*90,y:193}
+  const bounds={...phone,z:.7,left:-280,right:280,bottom:620}
+  const leads=Array.from({length:20},(_,i)=>({x:side*(125-i*3),y:85+3*i}))
+  leads.push(...Array.from({length:20},(_,i)=>({x:side*(i*8-100),y:85+3*i})))
+  const links={'p6.0':'s0','p6.1':'l3'}
+  const near=phoneSlot(card,[source,app],bounds,leads,[0,158],links,{id:'s1',before:false})
+  assert.deepEqual(near.slot,[-side*58,app.y])
+  assert(!near.move&&!near.layout)
+  const blocked=phoneSlot(card,[source,app],bounds,[...leads,{x:-side*58,y:app.y}],
+    [0,158],links,{id:'s1',before:false})
+  assert(blocked.slot[1]!==app.y||Math.abs(blocked.slot[0]+side*58)>=card.w/2)
+}

@@ -52,23 +52,34 @@ export function openSlot(part,others,view,wires,preferred){
   return best
 }
 
-// Complete a visible row before opening another. Only an unwired card may
-// slide sideways to accommodate a wider neighbour.
+function linkedCards(links){
+  return new Set(Object.entries(links).flatMap(([key,id])=>[key.split('.')[0],id]))
+}
+
+// Only an unwired card may slide sideways to accommodate a wider neighbour.
 export function phonePair(part,others,view,wires,links,preferred){
   const gates=others.filter(c=>c.id?.startsWith('p')&&c.x>=view.left&&c.x<=view.right)
   const mid=(view.left+view.right)/2
-  const linked=new Set(Object.entries(links).flatMap(([key,id])=>[key.split('.')[0],id]))
-  gates.reverse()
-  if(preferred)gates.sort((a,b)=>Math.abs(a.y-preferred[1])-Math.abs(b.y-preferred[1]))
-  for(const peer of gates){
+  const linked=linkedCards(links)
+  let best=null,cost=Infinity
+  function consider(slot,move,shift=0){
+    const distance=placementCost(part,view,wires,preferred,slot)
+    const value=distance+(move?shift+part.w/2:0)
+    if(value<cost){
+      best=move?{slot,move}:{slot}
+      cost=value
+    }
+  }
+  for(const peer of gates.reverse()){
     const {x,y}=peer
     if(y-part.h/2<view.top-1/view.z||y+part.h/2>view.bottom+1/view.z||y<part.top||y>part.bottom)continue
     if(gates.some(c=>c!==peer&&Math.abs(c.y-y)<(peer.h+c.h)/2))continue
     const row={...view,top:y-part.h/2,bottom:y+part.h/2}
     const dx=spacing(part,peer)[0]
-    const slot=openSlot(part,others,row,wires,[x<=mid?x+dx:x-dx,y])
-    if(slot)return {slot}
-    if(linked.has(peer.id))continue
+    const side=(preferred?.[0]??mid)>=x?1:-1
+    const slot=openSlot(part,others,row,wires,[x+side*dx,y])
+    if(slot)consider(slot)
+    if(slot||linked.has(peer.id))continue
     const left=Math.max(part.left,Math.ceil(view.left+part.w/2))
     const right=Math.min(part.right,Math.floor(view.right-part.w/2))
     const rest=others.filter(c=>c!==peer)
@@ -79,10 +90,22 @@ export function phonePair(part,others,view,wires,links,preferred){
         const [sx,sy]=spacing(c,b)
         return Math.abs(cx-b.x)>=sx||Math.abs(y-b.y)>=sy
       })
-      if(clear(peer,v)&&clear(part,u))return {slot:[u,y],move:{...peer,x:v}}
+      if(clear(peer,v)&&clear(part,u))consider([u,y],{...peer,x:v},Math.abs(x-v))
     }
   }
-  return null
+  return best
+}
+
+// Compare in board units so zoom does not change the relative penalties.
+function placementCost(part,view,wires,preferred,[x,y]){
+  const [cx,cy]=preferred??[(view.left+view.right)/2,(view.top+view.bottom)/2]
+  return Math.hypot(x-cx,y-cy)+obstruction(part,view,wires,[x,y])
+}
+
+function obstruction(part,view,wires,[x,y]){
+  const edge=Math.min(x-view.left,view.right-x)-part.w/2
+  const overlap=wires.some(p=>Math.abs(p.y-y)<part.h/2&&Math.abs(p.x-x)<part.w/2)
+  return Math.max(0,part.w/4-edge)+(overlap?part.w:0)
 }
 
 // Reserve both columns together so the next tap can leave this card in place.
@@ -169,6 +192,7 @@ export function phoneSlot(part,others,view,wires,preferred,links,anchor){
   const last=rows.findLastIndex(r=>r.cards.some(c=>terminalDirection(c.id)>0))
   const target=rows.findIndex(r=>r.cards.some(c=>c.id===anchor?.id))
   const aim=preferred?.[1]??(min+max)/2
+  const pair=phonePair(part,others,view,wires,links,preferred)
   const gaps=[]
   for(let i=0;i<=rows.length;i++){
     const a=rows[i-1],b=rows[i]
@@ -194,12 +218,27 @@ export function phoneSlot(part,others,view,wires,preferred,links,anchor){
       &&p.y<(rows[i]?.top??view.bottom)).map(p=>({x:p.x,y}))
     const slot=phoneRow({...part,...range},fixed,view,crossing,preferred)
     if(!slot)continue
-    if(lo<=hi)return {slot}
-    const layout=new Map(cards.map(c=>[c.id,[c.x,c.y]]))
-    layout.set(part.id,slot)
-    spread(rows.slice(0,i).reverse(),-1,y-part.h/2,gap,layout)
-    spread(rows.slice(i),1,y+part.h/2,gap,layout)
-    return {slot,layout}
+    const row={slot}
+    if(lo>hi){
+      const layout=new Map(cards.map(c=>[c.id,[c.x,c.y]]))
+      layout.set(part.id,slot)
+      spread(rows.slice(0,i).reverse(),-1,y-part.h/2,gap,layout)
+      spread(rows.slice(i),1,y+part.h/2,gap,layout)
+      row.layout=layout
+    }
+    // Keep a clear new row by default. A nearby open column can spare
+    // the player a detour around wires or a shift of a connected branch.
+    if(pair&&!pair.move&&preferred&&Math.abs(pair.slot[1]-aim)<=part.h+gap){
+      const linked=linkedCards(links)
+      const travel=row.layout?Math.max(0,...cards.filter(c=>linked.has(c.id))
+        .map(c=>Math.abs(row.layout.get(c.id)[1]-c.y))):0
+      const penalty=obstruction(part,view,crossing,slot)+travel
+      if(!penalty)return row
+      const rowCost=Math.hypot(slot[0]-preferred[0],slot[1]-aim)+penalty
+      const pairCost=placementCost(part,view,wires,preferred,pair.slot)+(travel?gap:part.h)
+      if(pairCost<rowCost)return pair
+    }
+    return row
   }
-  return phonePair(part,others,view,wires,links,preferred)??{slot:null}
+  return pair??{slot:null}
 }
