@@ -177,10 +177,13 @@ export function course(configs){
     Object.assign(l,{known,features,tools:l.tasks[0].tools,bonuses:l.tasks[0].bonuses})
     byId.set(l.id,i)
     const series=l.config.series||{id:1,title:'数学基础'}
-    if(chapters.at(-1)?.series.id!==series.id||chapters.at(-1)?.id!==l.chapter.id)chapters.push({...l.chapter,series,start:i,count:0})
+    // Authored chapter IDs are local to a series. Display numbers follow the full course.
+    if(chapters.at(-1)?.series.id!==series.id||chapters.at(-1)?.id!==l.chapter.id){
+      chapters.push({...l.chapter,series,number:chapters.length+1,start:i,count:0})
+    }
     l.chapterIndex=chapters.length-1
-    const chapter=chapters.at(-1)
-    l.number=(series.id===1?'':series.id+'·')+chapter.id+'-'+(++chapter.count)
+    l.chapter=chapters.at(-1)
+    l.number=l.chapter.number+'-'+(++l.chapter.count)
   }
   return {lessons,chapters,sources,number:i=>lessons[i].number}
 }
@@ -205,7 +208,7 @@ export function findEntries(lessons,query){
     const group=seriesMap.get(series.id)
     let section=group.chapters.find(c=>c.id===chapter.id)
     if(!section){
-      section={id:chapter.id,title:chapter.title,entries:[]}
+      section={id:chapter.id,number:chapter.number,title:chapter.title,entries:[]}
       group.chapters.push(section)
     }
     section.entries.push(l)

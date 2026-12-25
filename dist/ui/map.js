@@ -106,8 +106,8 @@ function taskMarks(l,i){
     return taskMark(t,status,' data-mark="任务'+(j+1)+' · '+taskCaption(t)+' · '+labels[status]+'"')
   }).join('')+'</span>'
 }
-function mapRows({id,start,count,title}){
-  return '<details class="chapter" open><summary><span class="ordinal">'+id+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
+function mapRows({number:ordinal,start,count,title}){
+  return '<details class="chapter" open><summary><span class="ordinal">'+ordinal+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
     lessons.slice(start,start+count).map((l,k)=>{
       const i=start+k
       const scope=l.tasks.find(t=>t.scope)?.scope

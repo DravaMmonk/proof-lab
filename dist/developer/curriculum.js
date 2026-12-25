@@ -279,7 +279,7 @@ export function pages(lessons){
       const levels=lessons.filter(l=>(l.config.series?.id??1)===s.id&&l.chapter.id===i+1)
       const challenges=levels.filter(l=>l.optional).length
       const badge='主线 '+(levels.length-challenges)+(challenges?' · 挑战 '+challenges:'')
-      return '<article><details><summary><b>'+pad(i+1)+'</b><span>'+c.title+'<small>'+c.en+'</small></span><em class="live">'+badge+'</em></summary>'+
+      return '<article><details><summary><b>'+pad(levels[0]?.chapter.number??'—')+'</b><span>'+c.title+'<small>'+c.en+'</small></span><em class="live">'+badge+'</em></summary>'+
         '<ol class="plan-levels">'+levels.map(l=>'<li>'+l.number+' '+l.name+(l.optional?' ★':'')+'</li>').join('')+'</ol><strong class="plan-label">知识要点</strong>'+list(c.topics)+'</details></article>'
     }).join('')
     return [pad(s.id)+'　'+s.title,head+chapters+group('系列里程碑',list(s.awards))]

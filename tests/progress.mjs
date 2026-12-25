@@ -300,7 +300,7 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
   assert(canEnter(old,lessons,lessons.indexOf(atNumber('8-1'))))
   for(const n of ['3-1','7-2'])assert(old.taskDone.includes(taskKey(atNumber(n),atNumber(n).tasks[0])))
   assert.deepEqual(['6-1','7-1','8-1'].map(n=>atNumber(n).id),['08-conflict','09-member','07-option'])
-  assert.deepEqual(atNumber('2·1-1').config.requires,['07-induct'])
+  assert.deepEqual(atNumber('9-1').config.requires,['07-induct'])
   assert.equal(atNumber('7-3').id,'06-inj')
   assert.equal(atNumber('7-4').id,'06-embed')
   assert(atNumber('7-4').optional)

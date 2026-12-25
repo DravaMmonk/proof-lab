@@ -50,7 +50,10 @@ for(const level of lessons)for(const lesson of level.tasks){
 }
 const all=findEntries(lessons,' ')
 assert.equal(all.total,lessons.length)
-assert.equal(all.groups.flatMap(s=>s.chapters).length,chapters.length)
+assert.deepEqual(all.groups.flatMap(s=>s.chapters.map(c=>c.number)),chapters.map((_,i)=>i+1))
+const frame=findEntries(lessons,'10-14').groups[0].chapters[0]
+assert.equal(frame.number,10)
+assert.equal(frame.entries[0].id,'s2-2-frame')
 assert.equal(findEntries(lessons,'eQ. syMm').groups[0].chapters[0].entries[0].id,'04-04')
 assert.equal(findEntries(lessons,'A -> B').total,findEntries(lessons,'A → B').total)
 assert(findEntries(lessons,'见证').total)
@@ -123,7 +126,13 @@ assert.deepEqual(syllabus.map(s=>s.chapters.length),[8,6,7,8,8,7,5,9,5])
 assert(syllabus.every(s=>s.chapters.every(c=>c.en&&c.title&&c.topics.length>=3)))
 assert.deepEqual(chapters.map(c=>[c.series.id,c.series.title,c.id,c.title]),
   syllabus.flatMap(s=>s.chapters.map((c,i)=>[s.id,s.title,i+1,c.title])))
-assert(chapters.every(c=>lessons.slice(c.start,c.start+c.count).some(l=>!l.optional)))
+for(const [i,c] of chapters.entries()){
+  assert.equal(c.number,i+1)
+  const levels=lessons.slice(c.start,c.start+c.count)
+  assert(levels.some(l=>!l.optional))
+  assert(levels.every((l,j)=>l.number===(i+1)+'-'+(j+1)&&l.config.chapter.id===c.id))
+  assert(sections[c.series.id][1].includes('<b>'+String(i+1).padStart(2,'0')+'</b><span>'+c.title))
+}
 assert.equal(sections.length,27)
 assert.equal(sections[10][1].match(/class="plan-step"/g).length,19)
 assert.equal(sections[13][1].match(/<small>/g).length,11)

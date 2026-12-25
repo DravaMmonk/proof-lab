@@ -116,7 +116,7 @@ Player grading uses assessTask. Constructions run the same circuit on at least t
 
 ## 系列二与 Lean 核验
 
-系列二使用 s2- 开头的稳定关卡编号。章节编号在系列内重新计数。带 label 的输入在画布上显示简称，term 保留 Lean 声明。角色为 constant 的规则及前置结论在核验时必须能够从标准库、配套证明或更早声明构造。addNat 检查加法递归，bits 检查二进制位数递归。算术的两条路线在平方奇偶性一关汇合。
+系列二使用 s2- 开头的稳定关卡编号。配置中的 chapter.id 在系列内计数，地图和关卡号按课程顺序跨系列连续编号。比如数学基础共 8 章，算术的第一个章节显示为第 9 章，第一关为 9-1。带 label 的输入在画布上显示简称，term 保留 Lean 声明。角色为 constant 的规则及前置结论在核验时必须能够从标准库、配套证明或更早声明构造。addNat 检查加法递归，bits 检查二进制位数递归。算术的两条路线在平方奇偶性一关汇合。
 
 The success dialog links to the current reference and the developer settings provide the whole report. Download the replay kit for both pinned Lean workspaces. The project root supplies `References.lean`. Set `proofWorkspace` to `frontier` on a level that needs the other project. Its declarations are generated in `Frontier.lean`. Only refer to earlier declarations in the same workspace. Names encode the level, task, zero-based case and goal. The law suffix adds computation specifications.
 

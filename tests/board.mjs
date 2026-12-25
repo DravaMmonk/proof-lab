@@ -121,7 +121,7 @@ for(const vertical of [false,true]){
   assert.deepEqual(gap.get('s0'),[0,-100])
   assert.deepEqual(gap.get('p0'),[0,100])
 }
-// In 2·2-14, wiring reflexivity opens three long substitution alternatives.
+// In 10-14, wiring reflexivity opens three long substitution alternatives.
 // The source above reflexivity must not be sent below the enlarged card.
 {
   function card(id,x,y,w,h){

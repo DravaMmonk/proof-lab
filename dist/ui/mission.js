@@ -172,8 +172,8 @@ function book(){
     list.innerHTML=groups.map(series=>'<details class="book-series" open><summary>'+icon('book',20)+
       '<span>系列 '+String(series.id).padStart(2,'0')+'</span><strong>'+esc(series.title)+'</strong>'+icon('down',17)+'</summary>'+
       series.chapters.map(chapter=>{
-        const here=chapter.entries.includes(session.lesson)
-        return '<details class="book-chapter" '+(here||searching?'open':'')+'><summary><span>第 '+esc(chapter.id)+' 章</span><strong>'+
+        const here=chapter.entries.some(l=>l.id===session.lesson.id)
+        return '<details class="book-chapter" '+(here||searching?'open':'')+'><summary><span>第 '+esc(chapter.number)+' 章</span><strong>'+
           esc(chapter.title)+'</strong><small>'+chapter.entries.length+' 条</small>'+icon('down',17)+'</summary>'+
           chapter.entries.map(l=>{
             const {title,formula,definition}=l.config.encyclopedia

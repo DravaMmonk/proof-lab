@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {assess,validate} from '../dist/core/proof.js'
 import {lessons,puzzle,reference,targetCase} from './helpers/course.mjs'
 
-const key='3·1-1',trial=targetCase(key)
+const key='15-1',trial=targetCase(key)
 const plug=(witness,evidence)=>{
   const b=structuredClone(reference(key))
   b.links['p0.0']='s'+witness
@@ -41,11 +41,11 @@ for(const l of lessons)for(const t of l.tasks){
 console.log(trials,'positive and negative trial certificates checked.')
 
 // Typed numerals must survive printing and stay distinct across domains.
-const neg=assess(reference('3·5-1',1),targetCase('3·5-1',1))
+const neg=assess(reference('19-1',1),targetCase('19-1',1))
 assert(neg.pass&&neg.code.includes('3 ∣ (4 : Int)'),neg.code)
-const wrongDomain=structuredClone(targetCase('3·5-1',1))
+const wrongDomain=structuredClone(targetCase('19-1',1))
 wrongDomain.given[3].type='3 ∣ (4 : Nat) → False'
-assert(!assess(reference('3·5-1',1),wrongDomain).pass)
+assert(!assess(reference('19-1',1),wrongDomain).pass)
 
 const both=lessons.find(l=>l.id==='s3-2-factor').tasks[0]
 assert(assess(both.config.referenceAnswer,both.cases[0]).pass)
@@ -55,27 +55,27 @@ switched.links['p0.0']='s3'
 assert(!assess(switched,both.cases[0]).pass)
 
 import {notation} from '../dist/board/notation.js'
-const count=notation(targetCase('3·3-1'))
+const count=notation(targetCase('17-1'))
 assert.equal(count.full('Q.Count (12 * 18) 2 = 3'),'ν((12 * 18), 2) = 3')
 assert.equal(count.full('fQ.Count 1 2'),'fQ.Count 1 2')
-assert.equal(notation(targetCase('3·7-3')).full('Q.Residue p q ∧ Q.Residue q p'),'平方剩余(p, q) ∧ 平方剩余(q, p)')
+assert.equal(notation(targetCase('21-3')).full('Q.Residue p q ∧ Q.Residue q p'),'平方剩余(p, q) ∧ 平方剩余(q, p)')
 
-const triangle=targetCase('4·2-1')
+const triangle=targetCase('23-1')
 for(const [i,point] of triangle.given.entries()){
-  const b=structuredClone(reference('4·2-1'))
+  const b=structuredClone(reference('23-1'))
   b.links['p0.0']=b.links['p1.0']='s'+i
   assert.equal(assess(b,triangle).pass,point.term!=='3')
 }
-const plane=targetCase('4·6-3')
+const plane=targetCase('27-3')
 assert.equal(plane.given[1].type,'Q.Vec')
 assert.equal(notation(plane).givenLabel(1,'ℚ²'),'(1,0) : ℚ²')
 
-const radius=notation(targetCase('5·8-1'))
+const radius=notation(targetCase('37-1'))
 assert.equal(radius.full('Q.geomValue Q.halfReal = 2'),'1/(1−½) = 2')
 assert.equal(radius.full('HasSum (Q.powers Q.halfReal) (Q.geomValue Q.halfReal)'),'求和((½ⁿ)ₙ, 1/(1−½))')
 assert.equal(radius.full('HasSum (Q.powers §0§) (Q.geomValue §1§)'),'求和((§0§ⁿ)ₙ, 1/(1−§1§))')
 
-const character=notation(targetCase('8·5-1'))
+const character=notation(targetCase('54-1'))
 assert.equal(character.full('Q.charSeq c 5 = 1'),'χ(5) = 1')
 const hardy=lessons.find(l=>l.id==='s8-9-hardy').tasks[0]
 const gap=structuredClone(hardy.config.referenceAnswer)
