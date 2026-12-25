@@ -120,10 +120,11 @@ function terminals(){
     const id='s'+i,role=trial?'可检验':local?'局部':intro?'项':origins?(blocked?'待补':reference?'参考':'成果'):session.task.symbols&&!constant?'前提':'已知'
     const desc=intro?term:view.givenLabel(i,faces[id])
     const hint=session.task.symbols&&label?'<span class="fact-label">'+esc(label)+'</span>':''
+    const description=hint&&!intro?label+' '+desc:desc
     const face=intro?'<b>'+esc(term)+'</b>':hint+'<b>'+portFormula(desc)+'</b>'
     return tile(id,'<span class="io-badge">'+role+'</span>'+
       (intro?termArt(term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
-      socket(id,role+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(desc))+'"','is-source'+(local?' local':''))
+      socket(id,role+' '+description+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(description))+'"','is-source'+(local?' local':''))
   }).join('')+session.task.goals.map((_,i)=>{
     const g=view.goalLabel(i)
     const id='t'+i,tag=intro?'类型':'目标',r=session.report.results[i]

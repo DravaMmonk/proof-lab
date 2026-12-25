@@ -336,6 +336,20 @@ assert.equal(referenceLabels('04-01').p0,'P b')
   assert.equal(notation(lessons.find(l=>l.id==='05-refl').tasks[2].cases[0]).goalLabel(0),'f a = f a')
 }
 
+// Both inputs can have the same value, so identify them by role, not by number.
+{
+  const [compute,prove]=lessons.find(l=>l.id==='s2-2-machine').tasks
+  for(const c of compute.cases){
+    const [a,n]=c.given
+    assert.deepEqual([a.label,n.label],['底数 a','指数 n'])
+    assert.equal(c.sample.label,'底数 a = '+a.term+'，指数 n = '+n.term)
+    assert.equal(notation(c).goalLabel(0),'a ^ n + 1 : Nat')
+  }
+  const view=notation(prove.cases[0])
+  assert.equal(view.givenLabel(1,'Nat'),'n : Nat')
+  assert.equal(view.goalLabel(0),'a ^ n + 1 = 1 + a ^ n')
+}
+
 // Exercises in the same level can switch from evidence to a concrete witness.
 for(const [id,step,i,expected] of [
   ['01-04',0,0,'A → B'],['05-refl',2,1,'f : A → B'],

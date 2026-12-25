@@ -25,13 +25,15 @@
           "id": "s0",
           "term": "2",
           "type": "Nat",
-          "role": "constant"
+          "role": "constant",
+          "label": "底数 a"
         },
         {
           "id": "s1",
           "term": "3",
           "type": "Nat",
-          "role": "constant"
+          "role": "constant",
+          "label": "指数 n"
         }
       ],
       "outputs": [
@@ -49,13 +51,15 @@
               "id": "s0",
               "term": "3",
               "type": "Nat",
-              "role": "constant"
+              "role": "constant",
+              "label": "底数 a"
             },
             {
               "id": "s1",
               "term": "2",
               "type": "Nat",
-              "role": "constant"
+              "role": "constant",
+              "label": "指数 n"
             }
           ],
           "outputs": [
@@ -66,7 +70,7 @@
             }
           ],
           "sample": {
-            "label": "底数 3，指数 2",
+            "label": "底数 a = 3，指数 n = 2",
             "expected": [
               10
             ]
@@ -79,13 +83,15 @@
               "id": "s0",
               "term": "4",
               "type": "Nat",
-              "role": "constant"
+              "role": "constant",
+              "label": "底数 a"
             },
             {
               "id": "s1",
               "term": "0",
               "type": "Nat",
-              "role": "constant"
+              "role": "constant",
+              "label": "指数 n"
             }
           ],
           "outputs": [
@@ -96,7 +102,7 @@
             }
           ],
           "sample": {
-            "label": "底数 4，指数 0",
+            "label": "底数 a = 4，指数 n = 0",
             "expected": [
               2
             ]
@@ -109,13 +115,15 @@
               "id": "s0",
               "term": "0",
               "type": "Nat",
-              "role": "constant"
+              "role": "constant",
+              "label": "底数 a"
             },
             {
               "id": "s1",
               "term": "0",
               "type": "Nat",
-              "role": "constant"
+              "role": "constant",
+              "label": "指数 n"
             }
           ],
           "outputs": [
@@ -126,7 +134,7 @@
             }
           ],
           "sample": {
-            "label": "底数 0，指数 0",
+            "label": "底数 a = 0，指数 n = 0",
             "expected": [
               2
             ]
@@ -139,13 +147,15 @@
               "id": "s0",
               "term": "0",
               "type": "Nat",
-              "role": "constant"
+              "role": "constant",
+              "label": "底数 a"
             },
             {
               "id": "s1",
               "term": "2",
               "type": "Nat",
-              "role": "constant"
+              "role": "constant",
+              "label": "指数 n"
             }
           ],
           "outputs": [
@@ -156,7 +166,7 @@
             }
           ],
           "sample": {
-            "label": "底数 0，指数 2",
+            "label": "底数 a = 0，指数 n = 2",
             "expected": [
               1
             ]
@@ -203,34 +213,35 @@
         "uid": 3,
         "pos": {}
       },
-      "objective": "用同一条线路构造 a 的 n 次幂加一。",
+      "objective": "用同一条线路计算 a ^ n + 1。a 是底数，n 是指数。",
       "hints": [
-        "先处理底数和指数。注意零次幂。",
+        "乘方元件的第一个输入接底数 a，第二个输入接指数 n。注意零次幂。",
         "可以对乘方结果取后继，也可以加上自然数一。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto",
-        "showTerms": true
+        "showTerms": true,
+        "symbols": {}
       },
       "introHeading": "运算顺序",
-      "intro": "先按给定底数和指数求幂，再把结果增加一。试试底数和指数对调后会发生什么。",
-      "example": "底数 2，指数 3 → 9",
+      "intro": "a 是底数，n 是指数。比如 a = 2、n = 3 时，先算 2 × 2 × 2，再加 1。把底数和指数对调，结果会怎样？",
+      "example": "a = 2，n = 3 时，2 ^ 3 + 1 = 9",
       "outro": "同一个计算既能由小元件组成，也能由已经封装的函数完成。",
       "introFigure": {
         "items": [
           {
             "icon": "powNat",
             "label": "运算顺序",
-            "description": "底数 2，指数 3 → 9"
+            "description": "底数 a = 2，指数 n = 3"
           }
         ],
         "links": [],
-        "caption": "底数 2，指数 3 → 9"
+        "caption": "2 ^ 3 + 1 = 9"
       },
       "behavior": "arithmetic",
       "sample": {
-        "label": "底数 2，指数 3",
+        "label": "底数 a = 2，指数 n = 3",
         "expected": [
           9
         ]
@@ -245,13 +256,15 @@
           "id": "s0",
           "term": "a",
           "type": "Nat",
-          "role": "given"
+          "role": "given",
+          "label": "底数"
         },
         {
           "id": "s1",
           "term": "n",
           "type": "Nat",
-          "role": "given"
+          "role": "given",
+          "label": "指数"
         }
       ],
       "outputs": [
@@ -308,10 +321,11 @@
       "presentation": {
         "mode": "proof",
         "layout": "auto",
-        "showTerms": true
+        "showTerms": true,
+        "symbols": {}
       },
       "introHeading": "让等式接收计算结果",
-      "intro": "这次 a 和 n 没有给出具体数值。计算更多样例不能证明所有情况。",
+      "intro": "这次底数 a 和指数 n 可以是任意自然数。要证明等式总是成立，只检验几个数值还不够。",
       "example": "a ^ n + 1 = 1 + a ^ n",
       "outro": "你的构造、定义和证明现在可以在一张画布上协作。",
       "introFigure": {
