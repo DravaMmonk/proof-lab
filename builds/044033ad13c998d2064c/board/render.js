@@ -403,8 +403,7 @@ function refresh(){
   }else if(node){
     const inspect=textBtn('inspect','详情','info','')
     const replace=node.kind==='subst'&&(session.report.values[node.id].sites?.count>1||node.positions)
-    selection.innerHTML=(workspace.phone?'<div class="choice inspect-choice">'+inspect+'</div>':'')+
-      '<div class="choice"><b>'+esc(labels.get(node.id))+'</b>'+(workspace.phone?'':inspect)+
+    selection.innerHTML='<div class="choice"><b>'+esc(labels.get(node.id))+'</b>'+inspect+
       (replace?textBtn('positions','替换位置','replace',''):'')+
       textBtn('move','移动','move','','aria-pressed="'+!!workspace.moveTarget+'"')+
       (session.lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>'

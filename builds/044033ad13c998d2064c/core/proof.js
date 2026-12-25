@@ -447,9 +447,21 @@ function solve(task,conflictsOnly){
     }
     return true
   }
-  // For a unary predicate on a single variable the argument identifies
-  // the equality endpoint. Complex motives still use structural replacement.
   const substitutions=[...defs.values()].filter(d=>d.kind==='subst')
+  // Follow the proposition wire only. A fork has no unique target to guide us.
+  const nextSubstitution=new Map()
+  for(const d of substitutions){
+    const src=d.inputs[1].src
+    if(src)nextSubstitution.set(src,nextSubstitution.has(src)?null:d)
+  }
+  function chainTarget(d){
+    const seen=new Set()
+    while(d&&!seen.has(d.id)&&deref(d.out).op==='meta'){
+      seen.add(d.id)
+      d=nextSubstitution.get(d.id)
+    }
+    if(d&&!/[?…]/.test(show(d.out)))return deref(d.out)
+  }
   function propagateSubstitution(d){
     const [eq,proof]=d.inputs,rel=deref(eq.ty)
     const endpoints=[rel.left,rel.right],sides=[proof.ty,d.out]
@@ -572,15 +584,17 @@ function solve(task,conflictsOnly){
       // Number matching subterms in reading order. Occurrences are structural,
       // so x never matches x₂ and replacement never crosses a binder.
       let count=0
-      function rewrite(node,replacement){
+      function rewrite(node,replacement,target){
         const t=deref(node)
         if(show(t)===from){
+          if(target&&show(target)===from)return t
           const i=count++
           if(!replacement)return {op:'atom',text:'§'+i+'§'}
           return !selected||selected.includes(i)?replacement:t
         }
         if(t.text||t.body)return t
-        return {...t,left:rewrite(t.left,replacement),right:rewrite(t.right,replacement)}
+        const aligned=target&&deref(target).op===t.op?deref(target):null
+        return {...t,left:rewrite(t.left,replacement,aligned?.left),right:rewrite(t.right,replacement,aligned?.right)}
       }
       const template=show(rewrite(proof.ty))
       if(count>0&&count<=128)d.sites={from,to,count,template,selected}
@@ -601,8 +615,12 @@ function solve(task,conflictsOnly){
         return
       }
       if(d.sites&&(selected||deref(d.out).op==='meta')){
+        // Keep occurrences that survive unchanged in the final goal. Each
+        // intermediate result still has to pass the usual motive check.
+        const target=!selected&&count>1?chainTarget(d):null
         count=0
-        constrain(d.out,rewrite(proof.ty,rel.right),d.id)
+        const result=rewrite(proof.ty,rel.right,target)
+        constrain(d.out,count?result:rewrite(proof.ty,rel.right),d.id)
       }
     }
     if([proof.ty,d.out].some(t=>show(t).includes('?')))return
