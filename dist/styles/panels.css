@@ -38,7 +38,7 @@
  .preface-link,.choice button,.btn.aux{min-width:42px;min-height:42px;padding-inline:6px}
  .preface-link span,.choice button span,.btn.aux span{display:none}
  .preface-link svg,.choice button svg,.btn.aux svg{width:20px;height:20px}
- .play-phone .choice button{width:clamp(40px,10.3vw,44px);min-width:40px;padding:0}
+ .play-phone .choice button{width:var(--action-key);min-width:40px;padding:0}
  .game .play-phone .assembly-tray-scroll{gap:8px}
  .game .play-phone .assembly-tray-scroll button[data-assembly-part=tray]{min-width:55px;padding:3px 6px 6px}
 }

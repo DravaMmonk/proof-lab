@@ -160,18 +160,18 @@ svg.slot-symbol:has(polygon){
  .game .play-phone #tools:has(.arrange) .slots-toggle span{max-width:15vw}
 }
 
-/* Portrait keeps type lookup on the board. */
+/* Reserve the widest action row (four buttons) even before a selection.
+   The type list keeps its position and line breaks while wiring. */
+.play-phone .stage-pane{--action-key:clamp(40px,10.3vw,44px)}
 .play-phone #term-panel{
-  --terms-bottom:var(--action-bottom,12px);
-  position:absolute;z-index:5;left:var(--action-inset,12px);bottom:var(--terms-bottom);
-  width:max-content;min-width:130px;max-width:min(320px,72%);
+  position:absolute;z-index:5;left:var(--action-inset,12px);bottom:var(--action-bottom,12px);
+  width:max-content;min-width:130px;max-width:min(320px,100% - 2 * var(--action-inset,12px) - 4 * var(--action-key) - 22px);
   /* Leave room to read the card selected in the list, even on long tasks. */
-  max-height:clamp(84px,100% - var(--task-height,0px) - var(--terms-bottom) - 252px,min(34%,350px));
+  max-height:clamp(84px,100% - var(--task-height,0px) - var(--action-bottom,12px) - 252px,min(34%,350px));
   overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
   border:var(--edge);border-radius:14px;background:var(--play-panel);color:var(--play-ink);
   padding:6px;box-shadow:var(--float-shadow);user-select:none;-webkit-user-select:none;
 }
-.play-phone:has(#selection:not(:empty)) #term-panel{--terms-bottom:calc(var(--action-bottom,12px) + 58px)}
 .play-desk #term-panel:not([hidden]) {
   display: flex;
   flex-direction: column;

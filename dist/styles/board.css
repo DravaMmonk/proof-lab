@@ -139,10 +139,8 @@
 #slot-menu .slot-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-block: 5px; padding-block: 6px; border-block: var(--thin); }
 #slot-menu .slot-actions button { justify-content: center; }
 #slot-menu button svg { width: 18px; height: 18px; }
-#selection{position:absolute;inset:auto var(--action-inset,16px) var(--action-bottom,12px);z-index:6;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:none}
+#selection{position:absolute;inset:auto var(--action-inset,16px) var(--action-bottom,12px) auto;z-index:6;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:none}
 #selection .choice{pointer-events:auto;margin:0}
-.play-desk #selection{left:auto}
-.play-phone #selection .inspect-choice{margin-right:auto;flex:none;padding-inline:2px}
 #selection:empty{display:none}
 .choice{position:static;gap:10px;padding:4px 6px 4px 13px;max-width:100%;font-size:.92rem}
 .choice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
