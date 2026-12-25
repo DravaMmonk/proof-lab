@@ -1,7 +1,7 @@
 import {applyTheme} from './theme.js'
 import {insertSketch} from './notebook.js'
 import {proofPackage} from '../core/proof-package.js'
-import {nextMain,migrateCircuit,taskStatus,solved} from '../course/progress.js'
+import {nextUnfinished,migrateCircuit,taskStatus,solved} from '../course/progress.js'
 import {savedSubmission} from '../course/library.js'
 import {sameCircuit} from '../board/submission.js'
 import {retiredBoards} from '../course/merged-boards.js'
@@ -14,7 +14,7 @@ import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {arrange,switchCase,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
 import {matchingPorts} from '../board/port-state.js'
-import {fit,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
+import {fit,zoom,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
 import {locateNode,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
@@ -26,7 +26,7 @@ import {exportConfig,showCurriculum,showChangelog,showAbout,manageProfiles,editP
 import {catalog,drawCatalog,inspectPart} from './tray.js'
 import {choosePositions,detail,notebook} from './inspector.js'
 import {closeSlots,slots,naming,downloadJSON,transfer,addSlot,copyText} from './slots.js'
-import {zoom} from '../board/layout.js'
+import {applyView} from '../board/layout.js'
 
 function browsePart(el,k){
   const d=el.closest('.picker')
@@ -47,6 +47,7 @@ function action(act,el){
     case 'cases':
       workspace.casesOpen=!workspace.casesOpen
       mission();controls()
+      if(workspace.phone)applyView()
       if(!workspace.phone)$('mission').scrollTop=0
       $('dock').querySelector('[data-do="cases"]').focus({preventScroll:true})
       break
@@ -59,7 +60,7 @@ function action(act,el){
     case 'task':
       if(lessons[session.at].tasks[i]&&taskStatus(data,lessons[session.at],i,true)!=='locked')go(session.at,false,i)
       break
-    case 'continue':{const next=nextMain(data,lessons);go(next<0?session.at:next);break}
+    case 'continue':{const next=nextUnfinished(data,lessons,session.at-1);go(next<0?session.at:next);break}
     case 'nextTask':if(canAdvance())go(session.at,false,session.taskIndex+1);break
     case 'unlock':if(data.developer)manageProgress();break
     case 'apply-progress':if(data.developer)confirmProgress();break
@@ -102,6 +103,7 @@ function action(act,el){
       workspace.phoneTermsOpen=!workspace.phoneTermsOpen
       workspace.termFocus=''
       paintTerms()
+      if(workspace.phone)applyView()
       el.setAttribute('aria-pressed',workspace.phoneTermsOpen)
       el.setAttribute('aria-expanded',workspace.phoneTermsOpen)
       break
@@ -116,11 +118,14 @@ function action(act,el){
     case 'tray':
       workspace.trayOpen=!workspace.trayOpen
       $('shelf').classList.toggle('open',workspace.trayOpen);controls()
+      if(workspace.phone)applyView()
       break
     case 'fold':
       workspace.closed=workspace.casesOpen?false:!workspace.closed
       workspace.casesOpen=false
-      mission();controls();break
+      mission();controls()
+      if(workspace.phone)applyView()
+      break
     case 'copy':copyText();break
     case 'find-input':case 'proof-step':{
       const node=$('node-'+k)
@@ -207,7 +212,7 @@ function action(act,el){
       else{
         const submitted=savedSubmission(data,lessons[session.at],session.lesson)
         if(submitted?.name===slot().name&&sameCircuit(submitted.board,session.board))submitted.name=name
-        slot().name=name;save();closeAll();tools()
+        slot().name=name;save();closeAll();tools();applyView()
       }
       break}
     case 'export':case 'import':transfer(cmd==='export');break

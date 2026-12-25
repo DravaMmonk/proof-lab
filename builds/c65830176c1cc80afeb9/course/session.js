@@ -1,5 +1,5 @@
 import {readArchive,loadPlayer,writePlayer} from './profiles.js'
-import {nextMain,canEnter,restoreLevelIds,resumeTasks,taskStatus} from './progress.js'
+import {nextUnfinished,canEnter,restoreLevelIds,resumeTasks,taskStatus} from './progress.js'
 import {inventory} from './lessons.js'
 
 let lessons,chapters,number,archive,profileId,data,notify
@@ -46,7 +46,7 @@ function save(){
   try{persist()}catch{if(!storeFailed)notify('浏览器无法保存进度，请导出本关方案。');storeFailed=true}
 }
 const unlocked=i=>canEnter(data,lessons,i)
-const nextOpen=()=>Math.max(0,nextMain(data,lessons))
+const nextOpen=()=>Math.max(0,nextUnfinished(data,lessons))
 const available=()=>inventory(lessons,session.lesson)
 const canPlace=k=>available().some(item=>item.kind===k&&!item.reason)
 const hasCatalog=()=>available().length>0

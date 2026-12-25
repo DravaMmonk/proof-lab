@@ -84,24 +84,18 @@ export function flowLayout(cards,links,phone,width,top,span,height=520){
   return positions
 }
 
-// A tall proof can use the extra horizontal room exposed by fitting it.
-// Compare whole layouts, keeping the narrowest one when the fit is equal.
-export function portraitLayout(cards,links,width,top,span){
-  let best,score=Infinity
-  for(const scale of [1,.9,.8,.7,.6,.5,.4,.33,.25]){
-    const pos=flowLayout(cards,links,true,(width-32)/scale+32,top,span)
-    if(!pos)continue
-    const height=Math.max(...cards.map(c=>pos[c.id][1]+c.h/2))-top
-    const breadth=Math.max(...cards.map(c=>2*Math.abs(pos[c.id][0])+c.w))
-    const overflow=Math.max(1,breadth/(width-18),height/Math.max(1,span+8))
-    if(overflow<score){
-      best=height<(span+8)*overflow
-        ?flowLayout(cards,links,true,(width-32)/scale+32,top,(span+8)*overflow-8):pos
-      score=overflow
-    }
-    if(overflow<=1/scale)break
-  }
-  return best
+// A phone page wraps at its visible width. More rows extend the page
+// vertically instead of reducing every card to fit a single screen.
+export const phoneMinZoom=.85
+export function portraitLayout(cards,links,width,top,span,z=phoneMinZoom){
+  return flowLayout(cards,links,true,(width-32)/z+32,top,span/phoneMinZoom-8)
+}
+export function phoneEdge(width,cardWidth,z){
+  return Math.max(0,Math.floor((width/2-8)/z-cardWidth/2))
+}
+export function phoneScroll(y,top,space,height,z){
+  const overflow=Math.max(0,height*z-space)
+  return Math.max(top-overflow,Math.min(top,y))
 }
 
 // Swap axes so both layouts search from the input side toward the goals.

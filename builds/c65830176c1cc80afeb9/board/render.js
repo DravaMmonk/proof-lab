@@ -15,35 +15,44 @@ import {$,all,esc,rewriteMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '
 import {session} from '../course/session.js'
 import {showTooltip,hideTooltip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
-import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,position,applyView,deskSpace,phoneSpace} from './layout.js'
+import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,position,applyView,deskSpace,maxZoom} from './layout.js'
 
 function fit(reset=false){
-  const nodes=all('.node',$('pieces'))
-  let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity
-  for(const node of nodes){
-    const [x,y]=position(node.dataset.id)
-    x1=Math.min(x1,x-node.offsetWidth/2)
-    x2=Math.max(x2,x+node.offsetWidth/2)
-    y1=Math.min(y1,y-node.offsetHeight/2)
-    y2=Math.max(y2,y+node.offsetHeight/2)
-  }
   if(workspace.phone){
-    const available=phoneSpace()
-    const height=Math.max(1,y2-mobileTop)
-    workspace.camera.z=clamp(Math.min((workspace.size.w-18)/(2*Math.max(-x1,x2)),available/height),minZoom(),1)
-    workspace.camera.x=0
-    workspace.camera.y=overlayHeight()-workspace.size.cy-mobileTop*workspace.camera.z
+    const z=minZoom()
+    workspace.camera={x:0,y:overlayHeight()-workspace.size.cy-mobileTop*z,z}
+    settleBoard()
   }else{
+    const nodes=all('.node',$('pieces'))
+    let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity
+    for(const node of nodes){
+      const [x,y]=position(node.dataset.id)
+      x1=Math.min(x1,x-node.offsetWidth/2)
+      x2=Math.max(x2,x+node.offsetWidth/2)
+      y1=Math.min(y1,y-node.offsetHeight/2)
+      y2=Math.max(y2,y+node.offsetHeight/2)
+    }
     const {width,top,bottom}=deskSpace()
     // Without premises, keep the empty input side in the fitted frame.
     if(!nodes.some(n=>n.classList.contains('is-source')))x1=Math.min(x1,-Math.min(width/2,x2))
     const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.08,2)
     workspace.camera={x:-(x1+x2)*z/2,y:(top+bottom)/2-workspace.size.cy-(y1+y2)*z/2,z}
   }
-  workspace.layoutScale=workspace.camera.z
-  if(workspace.phone)settleBoard()
   applyView()
   draw()
+}
+// Buttons, wheel and pinch all use the same bounds and reflow the same rows.
+export function zoom(factor,dx=0,dy=0,base=workspace.camera,startX=dx,startY=dy){
+  const z=clamp(base.z*factor,minZoom(),maxZoom())
+  const previous=workspace.camera
+  const reflow=workspace.phone&&z!==previous.z
+  workspace.camera={x:dx+(base.x-startX)*z/base.z,y:dy+(base.y-startY)*z/base.z,z}
+  if(reflow&&!settleBoard()){
+    workspace.camera=previous
+    settleBoard()
+  }
+  applyView()
+  if(reflow)draw()
 }
 const isIn=k=>k.includes('.')
 const nodeOf=k=>k.split('.')[0]
@@ -394,8 +403,7 @@ function refresh(){
   }else if(node){
     const inspect=textBtn('inspect','详情','info','')
     const replace=node.kind==='subst'&&(session.report.values[node.id].sites?.count>1||node.positions)
-    selection.innerHTML=(workspace.phone?'<div class="choice inspect-choice">'+inspect+'</div>':'')+
-      '<div class="choice"><b>'+esc(labels.get(node.id))+'</b>'+(workspace.phone?'':inspect)+
+    selection.innerHTML='<div class="choice"><b>'+esc(labels.get(node.id))+'</b>'+inspect+
       (replace?textBtn('positions','替换位置','replace',''):'')+
       textBtn('move','移动','move','','aria-pressed="'+!!workspace.moveTarget+'"')+
       (session.lesson.deletable?'<i class="sep"></i>'+textBtn('remove','删除','delete',''):'')+'</div>'

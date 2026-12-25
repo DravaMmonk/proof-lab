@@ -6,7 +6,7 @@ import {icon,partArt} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
 import {esc,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,taskLabel,hasNextTask,session,unlocked} from '../course/session.js'
-import {nextMain} from '../course/progress.js'
+import {nextUnfinished} from '../course/progress.js'
 import {findResult} from '../course/library.js'
 import {levelTitle} from './map.js'
 import {dialog,actionBar,primary} from './dialogs.js'
@@ -69,10 +69,9 @@ function summaryAdvance(){
   if(back&&(data.done.includes(session.at)||back.level===session.at))return primary('return-source','返回原题','undo')
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
   const next=lessons[session.at+1]
-  if(next?.optional||!unlocked(session.at+1)){
-    const challenge=next?.optional&&unlocked(session.at+1)?textBtn('level:'+(session.at+1),'选做挑战'):''
-    const main=nextMain(data,lessons,session.at)
-    return challenge+(main<0?primary('map','地图'):primary('level:'+main,'继续主线'))
+  if(!unlocked(session.at+1)){
+    const index=nextUnfinished(data,lessons,session.at)
+    return index<0?primary('map','地图'):primary('level:'+index,'继续游玩')
   }
   const title=next.config.series.id!==session.lesson.config.series.id?'下一系列':next.chapterIndex!==session.lesson.chapterIndex?'下一章':'下一关'
   return primary('level:'+(session.at+1),title)

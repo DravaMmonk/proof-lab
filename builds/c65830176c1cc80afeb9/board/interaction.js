@@ -5,8 +5,8 @@ import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {header} from '../ui/map.js'
 import {positionTray,inspectPart,inspectTray} from '../ui/tray.js'
-import {minZoom,maxZoom,boundY,position,boundX,applyView,zoom} from './layout.js'
-import {isIn,nodeOf,renderBoard,point,draw,refresh} from './render.js'
+import {boundY,position,boundX,applyView} from './layout.js'
+import {isIn,nodeOf,renderBoard,point,draw,refresh,zoom} from './render.js'
 import {beginPreview} from './drop-preview.js'
 import {history,pick,add,remove,move} from './board.js'
 import {submit} from './run.js'
@@ -141,7 +141,7 @@ document.addEventListener('pointerdown',e=>{
     workspace.gesture?.preview?.stop()
     $('floating')?.remove()
     $('shelf').classList.remove('drop')
-    workspace.gesture={type:'pinch',z:workspace.camera.z,...pinchState(),camera:{...workspace.camera},moved:true};workspace.port=null;renderBoard();return
+    workspace.gesture={type:'pinch',...pinchState(),camera:{...workspace.camera},moved:true};workspace.port=null;renderBoard();return
   }
   if(points.size>2)return
   const id=card?.dataset.id
@@ -154,9 +154,8 @@ document.addEventListener('pointermove',e=>{
   points.set(e.pointerId,[x,y])
   if(g.type==='pinch'){
     if(points.size===2){
-      const p=pinchState(),z=clamp(g.z*p.distance/g.distance,minZoom(),maxZoom())
-      workspace.camera={x:p.cx+(g.camera.x-g.cx)*z/g.z,y:p.cy+(g.camera.y-g.cy)*z/g.z,z}
-      applyView()
+      const p=pinchState()
+      zoom(p.distance/g.distance,p.cx,p.cy,g.camera,g.cx,g.cy)
     }
     return
   }
@@ -174,7 +173,9 @@ document.addEventListener('pointermove',e=>{
     if(g.type==='wire'){workspace.port=g.jack;workspace.sel=null;refresh()}
   }
   if(g.type==='pan'){
-    workspace.camera.x=g.camera.x+dx;workspace.camera.y=g.camera.y+dy;applyView()
+    if(!workspace.phone)workspace.camera.x=g.camera.x+dx
+    workspace.camera.y=g.camera.y+dy
+    applyView()
   }else if(g.type==='move'){
     const n=$('node-'+g.id)
     const u=boundX(g.loc[0]+dx/workspace.camera.z,n.offsetWidth),v=boundY(g.loc[1]+dy/workspace.camera.z,n.offsetHeight)

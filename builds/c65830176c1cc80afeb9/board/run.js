@@ -2,7 +2,7 @@ import {slotIndex} from './term-index.js'
 import {notation} from './notation.js'
 import {submission} from './submission.js'
 import {buildLibrary,usesPreview} from '../course/library.js'
-import {recordTask,nextMain} from '../course/progress.js'
+import {recordTask,nextUnfinished} from '../course/progress.js'
 import {component} from '../core/components.js'
 import {cue} from '../assets/sound.js'
 import {$,all,clamp,toast,textBtn} from '../ui/dom.js'
@@ -51,10 +51,10 @@ function locateNode(id,force=false){
 function submit(){
   const {state}=submission(session)
   if(state==='skip'){
-    const main=nextMain(data,lessons,session.at)
-    const dest=main<0?'返回地图':'继续主线'
+    const next=nextUnfinished(data,lessons,session.at)
+    const dest=next<0?'返回地图':'进入 '+lessons[next].number
     return dialog('跳过本关？','<p>跳过后将'+dest+'。当前方案会保留，跳过不计通关。你可以从地图回来继续挑战。</p>'+
-      actionBar(textBtn('close','取消'),primary(main<0?'map':'level:'+main,'确认跳过')))
+      actionBar(textBtn('close','取消'),primary(next<0?'map':'level:'+next,'确认跳过')))
   }
   workspace.closed=false
   workspace.casesOpen=false

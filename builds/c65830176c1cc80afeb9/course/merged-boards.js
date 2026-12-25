@@ -3,6 +3,7 @@ import {assess,validate} from '../core/proof.js'
 // These exercises have no equivalent board. Keep the port meanings with the
 // personal circuits so that an exported draft can still be read on its own.
 const retired=[
+  ['05-refl-joint','万物皆可自反（旧版）','(A B : Type)',['a : A','P : Prop','f : A → B'],['a = a','P = P','f a = f a']],
   ['04-03-reverse','从目标出发','(P Q : Prop)',['hq : Q','hp : P'],'P ∧ Q'],
   ['04-04','等式的反向与传递','',['x : Nat','y : Nat','h : x = y'],'y = x'],
   ['09-chain','看不见的中间人','(A B C : Type) (f : A → B) (x y z : A)',
@@ -17,7 +18,8 @@ export function retiredBoards(state){
     const notebook=state.notebook?.[level]
     if(!saves.length&&!notebook)return []
     const sources=Object.fromEntries(inputs.map((text,i)=>['s'+i,text]))
-    return [{level,taskId:'1',title,context,sources,targets:{'t0.0':goal},saves,notebook}]
+    const targets=Object.fromEntries([].concat(goal).map((text,i)=>['t'+i+'.0',text]))
+    return [{level,taskId:'1',title,context,sources,targets,saves,notebook}]
   })
 }
 
@@ -69,7 +71,51 @@ function joinSaves(state,lesson,inputs,keys){
   for(const key of keys.slice(1))delete state.sets[key]
 }
 
+// Follow one old target back to its premises. A shared wire can belong to
+// several new boards. Keep the original draft available for export as well.
+function splitReflexivity(state,lessons){
+  const id='05-refl',tasks=lessons.find(l=>l.id===id)?.tasks
+  if(state.splitReflexivity||tasks?.length!==3)return
+  state.splitReflexivity=true
+  const group=state.sets?.[id],note=state.notebook?.[id],proof=state.proofs?.[id]
+  if(group)state.sets['05-refl-joint']=group
+  if(note)state.notebook['05-refl-joint']=note
+  const passed=state.done.includes(id)
+  for(const [i,task] of tasks.entries()){
+    const key=i?id+'@'+task.taskId:id
+    if(passed&&!state.taskDone.includes(key))state.taskDone.push(key)
+    const inputs=[['s0'],['s1'],['s0','s2']][i]
+    function project(board){
+      if(!Array.isArray(board?.nodes)||!board.links)return structuredClone(task.start)
+      const links={},keep=new Set()
+      function visit(port,target=port){
+        const src=board.links[port]
+        if(!src)return
+        if(inputs.includes(src))links[target]='s'+inputs.indexOf(src)
+        if(!/^[pl]/.test(src))return
+        links[target]=src
+        const owner='p'+src.slice(1)
+        if(keep.has(owner))return
+        keep.add(owner)
+        for(const k of Object.keys(board.links))if(k.startsWith(owner+'.'))visit(k)
+      }
+      visit('t'+i+'.0','t0.0')
+      const nodes=board.nodes.filter(n=>keep.has(n?.id))
+      const result={nodes:structuredClone(nodes),links,uid:board.uid,pos:{}}
+      return validate(result,task)?result:structuredClone(task.start)
+    }
+    if(group?.saves)state.sets[key]={...group,saves:group.saves.map(s=>({...s,board:project(s.board)}))}
+    if(proof)state.proofs[key]=project(proof)
+    if(note){
+      const board=project(note.board)
+      if(task.cases.every(c=>assess(board,c).pass))state.notebook[key]={...note,board}
+      else delete state.notebook[key]
+    }
+  }
+}
+
 export function restoreJointGoals(state,lessons){
+  splitReflexivity(state,lessons)
   // Run once. A new solution can be edited or replaced with a partial draft.
   if(state.jointGoals)return
   state.jointGoals=true

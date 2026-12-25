@@ -1,4 +1,4 @@
-import {flowLayout,portraitLayout,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
+import {flowLayout,portraitLayout,phoneMinZoom,phoneEdge,phoneScroll,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {openSlot,phoneSlot,deskSlot} from './open-slot.js'
@@ -11,22 +11,18 @@ function measure(){
 }
 // Anchor the default rows below the opening overlays.
 const mobileTop=-292
-export const minZoom=()=>workspace.phone?.25:.08
+export const minZoom=()=>workspace.phone?phoneMinZoom:.08
 const maxZoom=()=>workspace.phone?1.8:2.4
 
 const cards={localEntries:[]}
 const position=id=>settled.get(id)
 function overlayHeight(){
   const toolbar=$('tools').querySelector('.board-zoom')
-  const inset=toolbar.getBoundingClientRect().bottom-$('board').getBoundingClientRect().top+24
-  // Keep pan bounds stable when only the floating task is toggled.
-  const extra=workspace.closed&&!workspace.casesOpen?$('mission').offsetHeight+10:0
-  return inset+extra
+  return toolbar.getBoundingClientRect().bottom-$('board').getBoundingClientRect().top+24
 }
-// The toolbar sets the opening camera, not the edge of the dotted canvas.
-let canvasTop=mobileTop,settled=new Map(),measured
+let settled=new Map(),measured
 function boundY(y,height){
-  return workspace.phone?Math.max(y,Math.ceil(canvasTop+height/2)):y
+  return workspace.phone?Math.max(y,Math.ceil(mobileTop+height/2)):y
 }
 export function cardBox(el,id,x,y){
   const w=el.offsetWidth,h=el.offsetHeight,side=boundX(4800,w)
@@ -36,12 +32,12 @@ export function cardBox(el,id,x,y){
 export function boardCards(){
   return all('.node',$('pieces')).map(el=>cardBox(el,el.dataset.id))
 }
-export function phoneSpace(){
-  return Math.floor(visibleArea().bottom-$('board').getBoundingClientRect().top-overlayHeight())
+function phoneSpace(){
+  return visibleArea().bottom-$('board').getBoundingClientRect().top-overlayHeight()
 }
-export function arrangedPositions(boxes=boardCards()){
+export function arrangedPositions(boxes=boardCards(),z=phoneMinZoom){
   const {phone,size}=workspace
-  if(phone)return portraitLayout(boxes,session.board.links,size.w,mobileTop,phoneSpace()-8)
+  if(phone)return portraitLayout(boxes,session.board.links,size.w,mobileTop,Math.floor(phoneSpace())-1,z)
   const {width,top,bottom}=deskSpace()
   return flowLayout(boxes,session.board.links,false,size.w,0,width,bottom-top)
 }
@@ -83,7 +79,7 @@ function insertCard(cards,{insert:id,anchor}){
   // Pan only when the visible area cannot accommodate the card.
   if(!placement.slot){
     const row=part.h+part.gapY+32/z
-    const top=phone?Math.max(view.top-row,canvasTop+(area.top-$('board').getBoundingClientRect().top)/z):view.top-row
+    const top=phone?Math.max(view.top-row,mobileTop):view.top-row
     // A goal can already sit below the tray after an earlier insertion.
     const bottom=phone?Math.max(view.bottom,...others.map(c=>c.y+c.h/2)):view.bottom
     const extended={...view,top,bottom:bottom+row}
@@ -102,36 +98,30 @@ function insertCard(cards,{insert:id,anchor}){
   return pushCards(cards,new Set([id]))
 }
 function settleBoard(priority){
-  if(workspace.phone)canvasTop=mobileTop-overlayHeight()/workspace.layoutScale
+  if(workspace.phone){
+    const z=workspace.camera.z
+    $('board').style.setProperty('--page-width',Math.floor((workspace.size.w-18)/z)+'px')
+  }
   const cards=boardCards()
   const mode=workspace.phone?'phone':'desk'
   const saved=session.board.pos[mode]??{}
   // Font changes can resize a card without creating a new board edit.
-  const same=measured?.board===session.board&&measured.task===session.task&&measured.mode===mode
+  const same=measured?.board===session.board&&measured.task===session.task&&measured.mode===mode&&
+    (!workspace.phone||measured.zoom===workspace.camera.z)
   if(priority?.resize||(!priority&&same)){
     priority=resizeAnchors(cards,measured.sizes)
   }
   const missing=cards.filter(c=>!saved[c.id])
   if(missing.length&&!priority?.insert){
-    const positions=arrangedPositions(cards)
+    const positions=arrangedPositions(cards,workspace.camera.z)
     if(!positions)return false
     for(const c of missing)[c.x,c.y]=positions[c.id]
     // A newly visible assumption must yield to the player's existing layout.
     if(missing.length<cards.length)cards.sort((a,b)=>Number(!saved[a.id])-Number(!saved[b.id]))
   }
   for(const c of cards)if(saved[c.id])[c.x,c.y]=saved[c.id]
-  // Restore the width of a fitted layout before resolving collisions.
-  if(workspace.phone&&!priority){
-    for(const c of cards){
-      const side=Math.ceil(Math.abs(c.x))
-      if(side<=c.right)continue
-      workspace.layoutScale=Math.min(workspace.layoutScale,(workspace.size.w-16)/(2*side+c.w))
-    }
-    for(const c of cards){
-      c.right=boundX(4800,c.w)
-      c.left=-c.right
-    }
-  }
+  // Reflow saved rows in reading order without overwriting the player's positions.
+  if(workspace.phone&&!priority)cards.sort((a,b)=>a.y-b.y||a.x-b.x)
   let result
   if(priority?.move)result=pushCards(cards,priority.move)
   else if(!priority?.insert){
@@ -141,7 +131,7 @@ function settleBoard(priority){
     result=separateCards(cards,priority,session.board.links)
   }else result=insertCard(cards,priority)
   if(!result)return false
-  measured={board:session.board,task:session.task,mode,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
+  measured={board:session.board,task:session.task,mode,zoom:workspace.camera.z,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
   settled=result
   for(const {id,el,x,y} of cards){
     const [u,v]=settled.get(id)
@@ -209,7 +199,7 @@ export function revealAssumption(id){
 // Mobile uses a fixed-width board. Measure rendered cards, including saved layouts.
 function boundX(x,width){
   if(!workspace.phone)return x
-  const edge=Math.max(0,Math.floor((workspace.size.w/2-8)/workspace.layoutScale-width/2))
+  const edge=phoneEdge(workspace.size.w,width,workspace.camera.z)
   return clamp(x,-edge,edge)
 }
 function setPosition(id,x,y,board=session.board){
@@ -221,26 +211,15 @@ function setPosition(id,x,y,board=session.board){
 }
 function applyView(){
   if(workspace.phone){
-    // Zooming out can expose more working space. Zooming in must never
-    // narrow placement bounds and push existing cards into each other.
-    if(workspace.camera.z<workspace.layoutScale){
-      workspace.layoutScale=workspace.camera.z
-      canvasTop=mobileTop-overlayHeight()/workspace.layoutScale
+    const {camera,size}=workspace
+    camera.x=0
+    const top=overlayHeight()-size.cy-mobileTop*camera.z
+    const space=phoneSpace()
+    let height=0
+    for(const [id,[,y]] of settled){
+      height=Math.max(height,y+$('node-'+id).offsetHeight/2-mobileTop)
     }
-    const range=workspace.size.w/2*Math.max(0,workspace.camera.z/workspace.layoutScale-1)
-    workspace.camera.x=clamp(workspace.camera.x,-range,range)
-    let bottom=mobileTop
-    for(const node of all('.node',$('pieces'))){
-      const id=node.dataset.id
-      const [,y]=position(id)
-      bottom=Math.max(bottom,y+node.offsetHeight/2)
-    }
-    // Allow panning past floating controls without resizing or refitting the board.
-    const clearance=Math.max($('controls').offsetHeight+$('shelf').offsetHeight+48,
-      workspace.size.h-termsTop()+20)
-    const top=-workspace.size.cy-canvasTop*workspace.camera.z
-    const limit=workspace.size.h-workspace.size.cy-bottom*workspace.camera.z-clearance
-    workspace.camera.y=clamp(workspace.camera.y,Math.min(limit,top),top)
+    camera.y=phoneScroll(camera.y,top,space,height,camera.z)
   }
   const {x,y,z}=workspace.camera
   $('world').style.transform='translate('+(workspace.size.cx+x)+'px,'+(workspace.size.cy+y)+'px) scale('+z+')'
@@ -286,13 +265,4 @@ function lowerPanelsTop(){
   else if($('shelf').getBoundingClientRect().bottom>boxes[0].getBoundingClientRect().top-72)boxes.push($('shelf'))
   return Math.min(...boxes.map(el=>el.getBoundingClientRect()).filter(r=>r.height).map(r=>r.top))
 }
-function zoom(factor,dx=0,dy=0){
-  const z=clamp(workspace.camera.z*factor,minZoom(),maxZoom())
-  if(z===workspace.camera.z)return
-  workspace.camera.x=dx+(workspace.camera.x-dx)*z/workspace.camera.z
-  workspace.camera.y=dy+(workspace.camera.y-dy)*z/workspace.camera.z
-  workspace.camera.z=z
-  applyView()
-}
-
-export {measure,mobileTop,maxZoom,overlayHeight,settled,boundY,settleBoard,cards,position,boundX,setPosition,applyView,deskSpace,lowerPanelsTop,zoom}
+export {measure,mobileTop,maxZoom,overlayHeight,settled,boundY,settleBoard,cards,position,boundX,setPosition,applyView,deskSpace,lowerPanelsTop}

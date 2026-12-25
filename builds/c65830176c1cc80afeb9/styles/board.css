@@ -5,6 +5,7 @@
 .kit-board{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--play-canvas);background-image:radial-gradient(circle,color-mix(in srgb,var(--rule) 56%,transparent) 1.05px,transparent 1.3px);background-size:23px 23px}
 [data-theme=night] .kit-board{background-image:radial-gradient(circle,#283134 1.1px,transparent 1.4px)}
 .kit-board:active{cursor:grabbing}
+.play-phone .kit-board{overflow:clip;overscroll-behavior:none}
 .board-layer,.board-wires{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0;overflow:visible}
 /* Highlighted sockets sit above wires and below the dragged card. */
 #ports{position:absolute;inset:0;pointer-events:none}
@@ -138,10 +139,8 @@
 #slot-menu .slot-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-block: 5px; padding-block: 6px; border-block: var(--thin); }
 #slot-menu .slot-actions button { justify-content: center; }
 #slot-menu button svg { width: 18px; height: 18px; }
-#selection{position:absolute;inset:auto var(--action-inset,16px) var(--action-bottom,12px);z-index:6;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:none}
+#selection{position:absolute;inset:auto var(--action-inset,16px) var(--action-bottom,12px) auto;z-index:6;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:none}
 #selection .choice{pointer-events:auto;margin:0}
-.play-desk #selection{left:auto}
-.play-phone #selection .inspect-choice{margin-right:auto;flex:none;padding-inline:2px}
 #selection:empty{display:none}
 .choice{position:static;gap:10px;padding:4px 6px 4px 13px;max-width:100%;font-size:.92rem}
 .choice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

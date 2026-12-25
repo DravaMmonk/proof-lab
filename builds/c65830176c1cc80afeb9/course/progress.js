@@ -115,10 +115,12 @@ export function canEnter(state,lessons,i){
   return l.ancestors.every(j=>state.done.includes(j)||state.waived?.includes(lessons[j].id)||
     lessons[j].id===early&&state.retained?.includes(early)&&state.taskDone.includes(early))
 }
-export function nextMain(state,lessons,after=-1){
-  const ready=(l,i)=>!l.optional&&!state.done.includes(i)&&canEnter(state,lessons,i)
+// Stars are optional for unlocking later levels, but still have a place in order.
+export function nextUnfinished(state,lessons,after=-1){
+  const ready=(l,i)=>!state.done.includes(i)&&canEnter(state,lessons,i)
   const next=lessons.findIndex((l,i)=>i>after&&ready(l,i))
-  return next<0?lessons.findIndex(ready):next
+  // Do not loop back to a challenge the player has just skipped.
+  return next<0?lessons.findIndex((l,i)=>!l.optional&&ready(l,i)):next
 }
 export function taskStatus(state,level,index,available){
   if(solved(state,level,level.tasks[index]))return 'done'
