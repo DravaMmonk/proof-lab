@@ -5,6 +5,7 @@
 .kit-board{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--play-canvas);background-image:radial-gradient(circle,color-mix(in srgb,var(--rule) 56%,transparent) 1.05px,transparent 1.3px);background-size:23px 23px}
 [data-theme=night] .kit-board{background-image:radial-gradient(circle,#283134 1.1px,transparent 1.4px)}
 .kit-board:active{cursor:grabbing}
+.play-phone .kit-board{overflow:clip;overscroll-behavior:none}
 .board-layer,.board-wires{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0;overflow:visible}
 /* Highlighted sockets sit above wires and below the dragged card. */
 #ports{position:absolute;inset:0;pointer-events:none}

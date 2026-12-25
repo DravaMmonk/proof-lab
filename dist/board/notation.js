@@ -6,7 +6,7 @@ const builtinTypes=['Nat','Bool','Int','Rat','Real','Complex','String','Prop','T
 const variable=/^[a-z][₀-₉]*$/u
 const identifier=/[?a-zA-Z0-9₀-₉_'.]+/gu
 const binder=/([∀∃]) (\S+) : ([^,]+),/gu
-const alphabet='xyz'
+const alphabet='xyz',objects='abcdef'
 // Match arguments only in the course's prefix notation. This affects the
 // rendered formula, never substitution, grading or the exported statement.
 function notationRules(symbols,aliases){
@@ -91,86 +91,70 @@ export function notation(task,report){
     if(!g.local&&!g.constant&&objectType(g.type)&&variable.test(g.term))known.add(g.term)
   const used=new Set(task.given.filter(g=>!known.has(g.term)).map(g=>g.term))
   for(const name of [...known].sort()){
-    const alias=task.symbols||/^[abcd]$/.test(name)?name:available('abcdef',used)
+    const alias=task.symbols||/^[abcd]$/.test(name)?name:available(objects,used)
     aliases.set(name,alias)
     used.add(alias)
   }
   for(const {term,label} of task.given)
     if(label&&/^q_\w+$/.test(term))aliases.set(term,label)
   const format=notationRules(task.symbols,aliases)
-  const binders=new Map(),nodes=report?.ir.nodes||[]
-  const problem=new Set(used)
+  const holes=new Map(),predicates=new Map(),nodes=report?.ir.nodes||[]
   const goals=report?report.ir.goals.map(g=>g.statement):task.goals
   for(const text of [task.context,...task.given.flatMap(g=>[g.label||g.term,g.type]),...goals]){
-    for(const name of (text+' '+full(text)).match(identifier)||[])problem.add(name)
+    for(const name of full(text).match(identifier)||[])used.add(name)
   }
-  // A quantified goal supplies its own parameter. Invented names must be fresh.
-  const handlers=new Set(nodes.flatMap(({op,args})=>
-    op==='unpack'||op==='induction'?[args[1]]:op==='strong'?[args[0]]:[]))
-  const taken=new Set(problem)
+  // Arbitrary objects share the given objects' alphabet, independently of quantifiers.
   for(const local of Object.values(report?.locals||{})){
     if(local.role==='assumption')continue
-    const preferred=!handlers.has(local.owner)&&report.values[local.owner].type.match(/^∀ ([xyz])[₀-₉]* :/)?.[1]
-    const letters=local.role==='parameter'&&/→|^∀/.test(local.type)?'fg':alphabet
-    const alias=preferred&&!used.has(preferred)?preferred:available(letters,taken)
+    const letters=local.role==='arbitrary'?objects:/→|^∀/.test(local.type)?'fg':alphabet
+    const alias=available(letters,used)
     aliases.set(local.name,alias)
     used.add(alias)
-    taken.add(alias)
   }
-  // Rename only binders introduced by the rule, leaving its conclusion intact.
   const consumers=new Set([...(report?.ir.goals||[]).map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
-    // Evidence fixes the predicate and witness, not the goal's binder name.
+    // Keep the slot on a witness whose output has no consumer yet.
     const schema=signature(op)
-    if(schema.out.op==='∃'&&!consumers.has(id))binders.set(id,[slotSymbol(schema.out.variable)])
-    const index=schema.inputs.findIndex(p=>p.type.op==='∀')
-    if(index<0)continue
-    const handler=args[index]
-    const local=report.locals[nodes.find(n=>n.id===handler)?.binds]
-    const reserved=new Set(problem)
-    for(const name of full(report.values[id].type).match(identifier)||[])reserved.add(name)
-    const first=local?.role==='arbitrary'?aliases.get(local.name):available(alphabet,reserved)
-    const names=[first]
-    reserved.add(first)
-    if(schema.inputs[index].type.body.left?.op==='∀')names.push(available(alphabet,reserved))
-    if(schema.inputs[0].type.op==='∃'){
-      binders.set(id+'.0',names)
-      // An open handler shares the existential premise's predicate application.
-      const {types,facts}=report.ir
-      const premise=types[facts[id].inputs[0]]
-      const body=types[premise.body]
-      if(premise.op==='∃'&&body.op==='meta'){
-        const {variable,body:family}=schema.inputs[0].type
-        aliases.set(body.text,formula(family,new Map([[variable,first]])))
-      }
-      if(nodes.some(n=>n.id===args[0]&&n.op==='witness')&&!report.ir.goals.some(g=>g.root===args[0]))
-        binders.set(args[0],names)
-    }
-    binders.set(id+'.'+index,names)
-    if(local?.role==='arbitrary')binders.set(handler,names)
+    if(schema.out.op==='∃'&&!consumers.has(id))holes.set(id,slotSymbol(schema.out.variable))
+    if(op!=='unpack')continue
+    const {types,facts}=report.ir
+    const premise=types[facts[id].inputs[0]]
+    const body=types[premise.body]
+    if(premise.op!=='∃'||body.op!=='meta')continue
+    // An open predicate applies to the bound variable in the rule, and to
+    // the arbitrary object inside the proof of the rule.
+    const {variable,body:family}=schema.inputs[0].type
+    const apply=name=>formula(family,new Map([[variable,name]]))
+    predicates.set(body.text,apply)
+    const local=report.locals[nodes.find(n=>n.id===args[1])?.binds]
+    if(local?.role==='arbitrary')aliases.set(body.text,apply(aliases.get(local.name)))
   }
   function full(text,key){
     return format(rename(text,key))
   }
   function rename(text,key){
-    const introduced=binders.get(key)
-    let index=0
+    let hole=holes.get(key)
     if(!/[∀∃]/.test(text))return text.replace(identifier,n=>aliases.get(n)??n)
     // A binder shadows aliases only to the end of its parenthesized expression.
     const reserved=new Set()
     const declared=new Set([...text.matchAll(binder)].map(m=>m[2]))
     for(const token of text.match(identifier)||[])
-      if(!declared.has(token)&&aliases.has(token))reserved.add(aliases.get(token))
+      if(!declared.has(token))reserved.add(aliases.get(token)??token)
     const scopes=[{names:new Map(aliases),used:reserved}]
+    let argument
     return text.replace(tokenPattern,(token,op,name,domain)=>{
       const {names,used}=scopes.at(-1)
       if(op){
-        const preferred=introduced?.[index++]??(task.symbols||/^[xyz]$/.test(name)?name:null)
-        const alias=preferred&&!used.has(preferred)?preferred:available(alphabet,used)
+        const alias=hole??available(alphabet,used)
+        hole=null
         used.add(alias)
         names.set(name,alias)
+        argument=alias
         return op+' '+alias+' : '+domain+','
       }
+      // The first identifier can be a pending predicate, even after ¬.
+      if(argument&&predicates.has(token))names.set(token,predicates.get(token)(argument))
+      argument=null
       if(token==='(')scopes.push({names:new Map(names),used:new Set(used)})
       if(token===')'&&scopes.length>1)scopes.pop()
       return names.get(token)??token

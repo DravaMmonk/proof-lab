@@ -2,7 +2,7 @@ import {visibleLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts} from '../dist/board/port-state.js'
 import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {flowLayout,portraitLayout,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,trayLocation} from '../dist/board/flow.js'
+import {flowLayout,portraitLayout,phoneMinZoom,phoneEdge,phoneScroll,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
@@ -454,6 +454,28 @@ for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
   const dense=portraitLayout(cards,{},390,0,190)
   assert.equal(dense.s0[1]+30,dense.s2[1]+38)
   assert(dense.t0[1]<pos.t0[1])
+}
+
+// Short phone pages stay put. Long pages stop at the final card, even
+// when the opening rows wrap again at higher magnification.
+{
+  const cards=Array.from({length:12},(_,i)=>({id:'s'+i,w:120,h:70}))
+  const start=portraitLayout(cards,{},390,0,310)
+  assert.equal(start.s0[1],start.s2[1])
+  assert(start.s3[1]>start.s2[1])
+  assert.deepEqual(portraitLayout(cards,{},390,0,310,phoneMinZoom),start)
+  for(const z of [phoneMinZoom,1,1.4,1.8]){
+    const pos=portraitLayout(cards,{},390,0,310,z)
+    for(const [x] of Object.values(pos)){
+      assert(Math.abs(x)<=phoneEdge(390,120,z))
+      assert((phoneEdge(390,120,z)+60)*z<=195-8)
+    }
+    if(z===1.8)assert(pos.s1[1]>pos.s0[1])
+    const height=pos.s11[1]+35
+    assert.equal(phoneScroll(1000,20,310,height,z),20)
+    assert.equal(phoneScroll(-10000,20,310,height,z),20-(height*z-310))
+    assert.equal(phoneScroll(-1000,20,310,100,z),20)
+  }
 }
 
 // The fare exercise should leave space for two parts without forcing

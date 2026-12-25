@@ -3,8 +3,20 @@
     "course": {
       "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
       "module": "References",
-      "sourceSHA256": "18fcbf2d61ebd8e2ce9669ca4344aff943e953dca71ad1a02779a988bd6bbfcf",
-      "declarations": 1766
+      "sourceSHA256": "b78b6c446b88308cbcaccbd855ab681bbe4a6d6133e9cc6d1102cda9ed597c5b",
+      "declarations": 1766,
+      "incremental": {
+        "version": "Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
+        "checks": [
+          "q_05_refl_1_0_0",
+          "q_05_refl_1_1_0",
+          "q_05_refl_2_0_0",
+          "q_05_refl_2_1_0",
+          "q_05_refl_3_0_0",
+          "q_05_refl_3_1_0"
+        ],
+        "baseSHA256": "18fcbf2d61ebd8e2ce9669ca4344aff943e953dca71ad1a02779a988bd6bbfcf"
+      }
     },
     "frontier": {
       "version": "Lean (version 4.38.0-rc2, arm64-apple-darwin24.6.0, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)",
@@ -40,11 +52,11 @@
       }
     }
   },
-  "inputsSHA256": "7f911d6f5b7f6abf61f141c2d7aed520bbd30d5d0a8bca3bdff3d3070d84c2ad",
-  "referencesSHA256": "e031ad221d82a72c31e30d96fa57b4c0febb2eecdf3859d559437f41bb480b9c",
+  "inputsSHA256": "c123846e2f98395426174443d54d84af3a8b16e1c9baf180e67677e4afe7442c",
+  "referencesSHA256": "796f9ecfd928dc83e72ef7934a7e143cd8b21c42d2c67395505f0cd294ea3a46",
   "levels": 298,
-  "tasks": 431,
-  "cases": 552,
+  "tasks": 433,
+  "cases": 556,
   "subgoals": 0,
   "declarations": 1865,
   "rows": [
@@ -1850,14 +1862,10 @@
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_05_refl_1_0_0",
-        "q_05_refl_1_0_1",
-        "q_05_refl_1_0_2"
+        "q_05_refl_1_0_0"
       ],
       "checks": [
-        "q_05_refl_1_0_0",
-        "q_05_refl_1_0_1",
-        "q_05_refl_1_0_2"
+        "q_05_refl_1_0_0"
       ],
       "workspace": "course"
     },
@@ -1867,14 +1875,62 @@
       "case": 2,
       "kind": "proof",
       "targets": [
-        "q_05_refl_1_1_0",
-        "q_05_refl_1_1_1",
-        "q_05_refl_1_1_2"
+        "q_05_refl_1_1_0"
       ],
       "checks": [
-        "q_05_refl_1_1_0",
-        "q_05_refl_1_1_1",
-        "q_05_refl_1_1_2"
+        "q_05_refl_1_1_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "05-refl",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_05_refl_2_0_0"
+      ],
+      "checks": [
+        "q_05_refl_2_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "05-refl",
+      "task": "2",
+      "case": 2,
+      "kind": "proof",
+      "targets": [
+        "q_05_refl_2_1_0"
+      ],
+      "checks": [
+        "q_05_refl_2_1_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "05-refl",
+      "task": "3",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_05_refl_3_0_0"
+      ],
+      "checks": [
+        "q_05_refl_3_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "05-refl",
+      "task": "3",
+      "case": 2,
+      "kind": "proof",
+      "targets": [
+        "q_05_refl_3_1_0"
+      ],
+      "checks": [
+        "q_05_refl_3_1_0"
       ],
       "workspace": "course"
     },
@@ -8959,11 +9015,11 @@
     "q_04_carry_1_0_0": [],
     "q_04_carry_1_1_0": [],
     "q_05_refl_1_0_0": [],
-    "q_05_refl_1_0_1": [],
-    "q_05_refl_1_0_2": [],
     "q_05_refl_1_1_0": [],
-    "q_05_refl_1_1_1": [],
-    "q_05_refl_1_1_2": [],
+    "q_05_refl_2_0_0": [],
+    "q_05_refl_2_1_0": [],
+    "q_05_refl_3_0_0": [],
+    "q_05_refl_3_1_0": [],
     "q_05_subst_1_0_0": [],
     "q_05_subst_1_1_0": [],
     "q_05_symm_1_0_0": [],

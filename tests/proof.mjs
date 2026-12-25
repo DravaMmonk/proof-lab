@@ -8,19 +8,23 @@ import {flowLayout} from '../dist/board/flow.js'
 
 const foundationsTask=id=>lessons.flatMap(l=>l.tasks).find(t=>(t.config.formerLevel??t.id)===id)
 
-// The three reflexivity goals are one task between substitution and symmetry.
+// Finish all three reflexivity tasks before moving on to substitution.
 {
   const level=atNumber('5-1'),next=atNumber('5-2')
   assert.equal(level.id,'05-refl')
-  assert.equal(level.tasks.length,1)
-  assert.deepEqual(level.cases[0].goals,['a = a','P = P','f a = f a'])
+  assert.deepEqual(level.tasks.map(t=>t.cases[0].goals),[['a = a'],['P = P'],['f a = f a']])
+  assert.deepEqual(level.tasks.map(t=>t.cases[1].goals),[['b = b'],['Q = Q'],['g b = g b']])
   assert.equal(next.id,'05-subst')
   assert.equal(atNumber('5-10').id,'05-places')
   const state={done:[...level.ancestors],taskDone:level.ancestors.flatMap(i=>lessons[i].tasks.map(t=>taskKey(lessons[i],t)))}
   resumeTasks(state,lessons)
   assert(canEnter(state,lessons,lessons.indexOf(level)))
-  assert(!canEnter(state,lessons,lessons.indexOf(next)))
-  recordTask(state,level,lessons.indexOf(level),level.tasks[0],reference('5-1'))
+  for(const [i,task] of level.tasks.entries()){
+    assert(!canEnter(state,lessons,lessons.indexOf(next)))
+    assert.equal(taskStatus(state,level,i,true),'ready')
+    if(i<2)assert.equal(taskStatus(state,level,i+1,true),'locked')
+    recordTask(state,level,lessons.indexOf(level),task,reference('5-1',i))
+  }
   assert(canEnter(state,lessons,lessons.indexOf(next)))
 }
 

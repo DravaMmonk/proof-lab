@@ -88,3 +88,37 @@ for(const id of ['09-relation','s2-5-dense']){
   assert.equal(entry.targets['t0.0'],'y = x')
   assert.deepEqual(entry.saves,[draft])
 }
+
+// The old 5-1 required all three goals. Split drafts and checked work independently.
+{
+  const id='05-refl',level=lessons.find(l=>l.id===id)
+  const solved=slot(['refl','refl','app','refl'],{
+    'p0.0':'s0','t0.0':'p0','p1.0':'s1','t1.0':'p1',
+    'p2.0':'s2','p2.1':'s0','p3.0':'p2','t2.0':'p3'
+  })
+  const draft=structuredClone(solved)
+  delete draft.board.links['p2.1']
+  const player={jointGoals:true,done:[id],grants:[],sets:{[id]:group(draft,solved)},notebook:{[id]:solved}}
+  restoreLevelIds(player,lessons)
+  assert.deepEqual(player.taskDone,[id,id+'@2',id+'@3'])
+  level.tasks.forEach((task,i)=>{
+    const key=player.taskDone[i],saves=player.sets[key].saves
+    assert(saves.every(s=>validate(s.board,task)))
+    for(const c of task.cases){
+      assert.equal(assess(saves[0].board,c).pass,i!==2)
+      assert(assess(saves[1].board,c).pass)
+      assert(assess(player.notebook[key].board,c).pass)
+    }
+  })
+  const [archive]=retiredBoards(player)
+  assert.deepEqual(archive.saves,[draft,solved])
+  assert.equal(archive.targets['t2.0'],'f a = f a')
+  const fresh={done:[],grants:[],sets:{[id]:group(draft)}}
+  restoreLevelIds(fresh,lessons)
+  assert.deepEqual(fresh.taskDone,[])
+  fresh.taskDone.push(id)
+  fresh.sets[id+'@2']=group(slot(['refl'],{}))
+  const before=structuredClone(fresh)
+  restoreLevelIds(fresh,lessons)
+  assert.deepEqual(fresh,before)
+}

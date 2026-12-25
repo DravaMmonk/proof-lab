@@ -1,6 +1,6 @@
 import {lessons,atNumber,puzzle,current,player} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {applyProgress,actions,targets,restoreLevelIds,taskKey,aboutGesture,resumeTasks,taskStatus,recordTask,resetProgress,canEnter,nextMain} from '../dist/course/progress.js'
+import {applyProgress,actions,targets,restoreLevelIds,taskKey,aboutGesture,resumeTasks,taskStatus,recordTask,resetProgress,canEnter,nextUnfinished} from '../dist/course/progress.js'
 import {course,compile,playableTask,inventory} from '../dist/course/lessons.js'
 import {assess,infer,validate} from '../dist/core/proof.js'
 import {derived} from '../dist/core/components.js'
@@ -192,8 +192,14 @@ assert(!validate(alternate,playableTask(route,granted.done)))
 const bonusKinds=challenges.flatMap(l=>l.rewards)
 let previous=-1
 for(const [i,l] of lessons.entries()){
-  if(l.optional)continue
-  assert.equal(nextMain(mainPlayer,lessons,previous),i)
+  if(l.optional){
+    if(canEnter(mainPlayer,lessons,i)){
+      assert.equal(nextUnfinished(mainPlayer,lessons,previous),i,l.number)
+      previous=i // Explicitly skip this challenge without granting its rewards.
+    }
+    continue
+  }
+  assert.equal(nextUnfinished(mainPlayer,lessons,previous),i)
   for(const t of l.tasks){
     const active=playableTask(t,mainPlayer.done)
     assert(!active.tools.some(k=>bonusKinds.includes(k)))
@@ -204,12 +210,12 @@ for(const [i,l] of lessons.entries()){
   if(l.id==='03-02'){
     assert(canEnter(mainPlayer,lessons,swap))
     assert(canEnter(mainPlayer,lessons,lessons.indexOf(atNumber('3-8'))))
-    assert.equal(nextMain(mainPlayer,lessons,swap),lessons.indexOf(atNumber('3-7')))
+    assert.equal(nextUnfinished(mainPlayer,lessons,swap),lessons.indexOf(atNumber('3-7')))
   }
   previous=i
 }
 assert.equal(mainPlayer.done.length,lessons.length-challenges.length)
-assert.equal(nextMain(mainPlayer,lessons),-1)
+assert.equal(nextUnfinished(mainPlayer,lessons,previous),-1)
 assert(!validate(alternate,playableTask(route,mainPlayer.done)))
 const reward=lessons[swap]
 recordTask(mainPlayer,reward,swap,reward.tasks[0],reward.tasks[0].config.referenceAnswer)
@@ -346,7 +352,10 @@ for(const [i,level] of lessons.entries())for(const [j,t] of level.tasks.entries(
 {
   const challenge=lessons.indexOf(atNumber('6-4'))
   const refute=atNumber('6-5')
-  assert.equal(nextMain({done:atNumber('6-4').ancestors},lessons,challenge-1),challenge+1)
+  assert.equal(nextUnfinished({done:atNumber('6-4').ancestors},lessons,challenge-1),challenge)
+  const star=lessons.indexOf(atNumber('2-3')),state={done:atNumber('2-3').ancestors}
+  assert.equal(nextUnfinished(state,lessons,star-1),star)
+  assert.equal(nextUnfinished(state,lessons,star),star+1)
   assert(!playableTask(refute,[]).tools.includes('dne'))
   assert(playableTask(refute,[challenge]).tools.includes('dne'))
   for(const n of ['6-6','6-7'])assert(!playableTask(atNumber(n),[challenge]).tools.includes('dne'))

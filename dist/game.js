@@ -11,7 +11,7 @@ import {workspace} from './board/workspace.js'
 import {fitHeader} from './ui/map.js'
 import {alignTools} from './ui/mission.js'
 import {fitTray} from './ui/tray.js'
-import {fit,renderBoard} from './board/render.js'
+import {renderBoard} from './board/render.js'
 import {layoutPanels} from './ui/toolbar.js'
 import {render,resetPanels,go,stopRun} from './board/board.js'
 import {syncDeveloper} from './ui/settings.js'
@@ -49,8 +49,7 @@ export function start(configs){
     if(!session.lesson)go(session.at)
     else{
       if(!sameLayout)resetPanels()
-      render(true)
-      if(!sameLayout)fit(true)
+      render(true,!sameLayout)
     }
   })
   new ResizeObserver(alignTools).observe($('mission'))

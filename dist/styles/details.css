@@ -28,7 +28,7 @@
   min-width:var(--card-width);
   max-width:calc(var(--card-width) * 1.5)
 }
-.game .play-phone .kit-board .node.is-part{--card-width:140px}
+.game .play-phone .kit-board .node.is-part{--card-width:140px;max-width:min(calc(var(--card-width) * 1.5),var(--page-width,100vw))}
 @media(min-width:680px){
   .game .play-phone .kit-board .node.is-part{--card-width:156px}
 }
@@ -43,7 +43,7 @@
 .game .play-phone .kit-board .readout{padding-inline:6px}
 .game .play-desk .kit-board:not(.intro) .node[data-io]{max-width:336px}
 .game .play-phone .kit-board:not(.intro) .node[data-io]{
-  max-width:min(calc((100vw - 20px) / var(--num) - 12px),300px)
+  max-width:min(calc((100vw - 20px) / var(--num) - 12px),300px,var(--page-width,100vw))
 }
 .game .play-phone .kit-board .node[data-io="in"]{--num:var(--inputs)}
 .game .play-phone .kit-board .node[data-io="out"]{--num:var(--outputs)}
@@ -230,6 +230,7 @@ svg.slot-symbol:has(polygon){
 .changelog li strong{margin-right:.35em;white-space:nowrap}
 
 .game .kit-board .node.is-part:has(.formula-choice){max-width:min(490px,92vw)}
+.game .play-phone .kit-board .node.is-part:has(.formula-choice){max-width:min(92vw,var(--page-width,100vw))}
 .game .kit-board .node:has(.formula-choice) :is(.premise b,.readout){min-width:0;max-width:100%;line-height:1.55;text-wrap:wrap}
 .formula-choice{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:middle}
 .rewrite-list{text-align:center;font-family:var(--mono);margin-block:12px}

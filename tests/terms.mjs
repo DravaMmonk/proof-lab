@@ -112,10 +112,11 @@ for(const links of [{},{'t0.0':'p0'},{'p0.0':'s0'},{'p0.0':'s0','t0.0':'p0'}]){
   const report=assess({nodes:[{id:'p0',kind:'unpack'}],links},carry)
   const view=notation(carry,report)
   const labels=socketLabels(report,view.full)
-  const name=links['p0.0']?'y':'○1'
-  const predicate=links['p0.0']?'P y':'◎3 ○1'
+  const name=links['p0.0']?'x':'○1'
+  const predicate=links['p0.0']?'P x':'◎3 ○1'
   assert.equal(compact(labels['p0.0']),'∃'+name+' → '+predicate)
-  const conclusion=links['t0.0']?'(∃x → Q x)':'◇2'
+  const nested=links['p0.0']?'(∃y → Q y)':'(∃x → Q x)'
+  const conclusion=links['t0.0']?nested:'◇2'
   assert.equal(compact(labels.p0),links['t0.0']?'∃x → Q x':'◇2')
   assert.equal(compact(labels['p0.1']),'∀'+name+' → '+predicate+' → '+conclusion)
   if(links['t0.0']&&!links['p0.0']){
@@ -132,15 +133,24 @@ function referenceLabels(id,index=0){
   const view=notation(task,r)
   return socketLabels(r,view.full,view.visible)
 }
+// A local instance uses a, while the same quantified statement keeps x on both ends.
+const reflexive=referenceLabels('04-03')
+assert.equal(reflexive['p1.0'],'a = a')
+assert.equal(reflexive.p1,'∀ x : Nat, x = x')
+const none=referenceLabels('04-none',1)
+assert.equal(none['p1.0'],none.l0)
+assert.equal(none['p1.1'],none.s0)
+assert.equal(none.l0,'∃ x : A, P x')
+assert.equal(none.s0,'∀ x : A, ¬P x')
 const carried=referenceLabels('04-carry')
 assert.equal(carried.p1,carried['p0.1'])
-assert.equal(carried.l2,'P y')
-assert.equal(carried['p3.1'],'Q y')
+assert.equal(carried.l2,'P a')
+assert.equal(carried['p3.1'],'Q a')
 const induct=referenceLabels('07-induct')
 assert.equal(induct.p0,'∀ x : Nat, P x')
-assert.equal(induct['p0.1'],'∀ y : Nat, P y → P (Nat.succ y)')
+assert.equal(induct['p0.1'],'∀ x : Nat, P x → P (Nat.succ x)')
 const strong=referenceLabels('s2-6-strong',1)
-assert.equal(strong['p0.0'],'∀ z : Nat, (∀ x₂ : Nat, x₂ < z → P x₂) → P z')
+assert.equal(strong['p0.0'],'∀ x : Nat, (∀ y : Nat, y < x → P y) → P x')
 const congrTask=lessons.find(l=>l.id==='05-chain').cases[0]
 function congrLabels(links){
   const r=assess({nodes:[{id:'p0',kind:'congr'}],links},congrTask)
@@ -162,18 +172,21 @@ const order=lessons.find(l=>l.id==='04-03').tasks[1]
 const proof=assess(order.config.referenceAnswer,order.cases[0])
 const notationForOrder=notation(order.cases[0],proof)
 assert.equal(compact(notationForOrder.full(proof.values.s0.type)),'∀x → ∀y → R x y')
-assert.equal(compact(notationForOrder.full(proof.values.p0.type)),'∀y → ∀x → R x y')
-assert.equal(notationForOrder.full(proof.locals.l0.name),'y')
-assert.equal(notationForOrder.full(proof.locals.l1.name),'x')
-assert.equal(notationForOrder.full('∀ y : A, P x'),'∀ x : A, P y')
-assert.equal(notationForOrder.full('P x₂'),'P x')
+assert.equal(compact(notationForOrder.full(proof.values.p0.type)),'∀x → ∀y → R y x')
+assert.equal(notationForOrder.full(proof.locals.l0.name),'a')
+assert.equal(notationForOrder.full(proof.locals.l1.name),'b')
+assert.equal(notationForOrder.full('∀ y : A, P x'),'∀ x : A, P a')
+assert.equal(notationForOrder.full('P x₂'),'P b')
+const withGiven=notation({...order.cases[0],given:[{term:'a',type:'A'}]},proof)
+assert.equal(withGiven.full('R x x₂'),'R b c')
+assert.equal(withGiven.full('(∀ y : A, P y) → (∃ z : A, Q z)'),'(∀ x : A, P x) → (∃ x : A, Q x)')
 assert.match(proof.code,/fun \(x : A\) => fun \(x₂ : A\) => h x₂ x$/)
 const detail=(v,type,port)=>portDetail(v,type,port,notationForOrder.full,slotIndex()).text
-assert.equal(detail(proof.values.l1,'A'),'x : A')
+assert.equal(detail(proof.values.l1,'A'),'b : A')
 assert.equal(detail(proof.values.s0,proof.values.s0.type),'h : ∀ x : A, ∀ y : A, R x y')
 assert.equal(detail(null,'Nat'),'○ : Nat')
 assert.equal(portDetail(null,'Nat',{name:'?x₁'},w=>w,slotIndex(),'○1 : Nat').text,'○1 : Nat')
-assert.equal(detail(null,'A',{name:'x₂',connected:false}),'x : A')
+assert.equal(detail(null,'A',{name:'x₂',connected:false}),'b : A')
 assert.equal(detail({term:'hn'},'P → False'),'hn : ¬P ≡ P → ⊥')
 const witnesses=notation(lessons.find(l=>l.id==='04-02').cases[0])
 assert.equal(witnesses.full('P m ∧ P n'),'P a ∧ P b')
@@ -220,12 +233,12 @@ const applyAll=assess({...wrong,links:{'p0.0':'s0'}},universal)
 assert.equal(inputLabel(applyAll,'p0.1',applyAll.ports['p0.1'].type),'○1 : Nat')
 assert.equal(inputLabel(expected,'p0.1','A'),'A')
 assert.equal(inputLabel(expected,'t0.0','B'),'B')
-assert.equal(inputLabel(proof,'p2.1','A',notationForOrder.full),'y : A')
-assert.equal(inputLabel(proof,'p3.1','A',notationForOrder.full),'x : A')
+assert.equal(inputLabel(proof,'p2.1','A',notationForOrder.full),'a : A')
+assert.equal(inputLabel(proof,'p3.1','A',notationForOrder.full),'b : A')
 // The argument can be wired first, before application becomes specialization.
 const pending=structuredClone(order.config.referenceAnswer)
 delete pending.links['p2.0']
-for(const [source,label] of [['l0','y : A'],['l1','x : A']]){
+for(const [source,label] of [['l0','a : A'],['l1','b : A']]){
   pending.links['p2.1']=source
   const r=assess(pending,order.cases[0]),view=notation(order.cases[0],r)
   assert.notEqual(r.values.p2.rule,'代入特例')
@@ -272,10 +285,11 @@ for(const level of levels)for(const lesson of level.tasks)for(const task of less
       const faces=socketLabels(r,view.full,view.visible,names)
       for(const label of Object.values(faces))assert.doesNotMatch(label,/\bq_s2_/)
       for(const [key,src] of Object.entries(board.links)){
-        if(!src.startsWith('s')||key.startsWith('t'))continue
-        const i=Number(src.slice(1)),given=view.givenLabel(i,faces[src])
-        // Rule binders may be alpha-renamed independently of the given.
-        if(view.visible.has(src)||!/[∀∃]/.test(given))assert.equal(faces[key],given,level.id+' '+key)
+        if(key.startsWith('t'))continue
+        const given=src.startsWith('s')
+        if(!given&&!/[∀∃]/.test(faces[src]))continue
+        const source=given?view.givenLabel(Number(src.slice(1)),faces[src]):faces[src]
+        assert.equal(faces[key],source,level.id+' '+key)
       }
     }
     const rendered=socketLabels(r,view.full)
@@ -319,12 +333,12 @@ assert.equal(referenceLabels('04-01').p0,'P b')
   }
   assert.deepEqual(render(task),['f : A → A','g : A → A','f x : A','f x : A'])
   assert.deepEqual(render({...task,showTerms:false}),['A → A','A → A','A','A'])
-  assert.equal(notation(lessons.find(l=>l.id==='05-refl').cases[0]).goalLabel(2),'f a = f a')
+  assert.equal(notation(lessons.find(l=>l.id==='05-refl').tasks[2].cases[0]).goalLabel(0),'f a = f a')
 }
 
 // Exercises in the same level can switch from evidence to a concrete witness.
 for(const [id,step,i,expected] of [
-  ['01-04',0,0,'A → B'],['05-refl',0,2,'f : A → B'],
+  ['01-04',0,0,'A → B'],['05-refl',2,1,'f : A → B'],
   ['07-option',0,1,'Option.some : A → Option A'],
   ['s2-2-addEq',0,2,'a + c : A'],['s2-2-mulEq',0,2,'a * c : A'],
   ['s2-2-frame',0,2,'(a + b) * (c + d) : Nat'],

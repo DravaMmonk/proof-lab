@@ -79,9 +79,9 @@ const carry=lessons.find(l=>l.id==='04-carry')
 const board=structuredClone(carry.tasks[0].config.referenceAnswer)
 delete board.links['p2.0']
 delete board.links['p3.0']
-assert.deepEqual(faces(carry.cases[0],board,'p3'),['∃○2 → Q ○2','y : A','Q y'])
+assert.deepEqual(faces(carry.cases[0],board,'p3'),['∃○2 → Q ○2','a : A','Q a'])
 board.links['p2.0']='p3'
-assert.deepEqual(faces(carry.cases[0],board,'p3'),['∃x → Q x','y : A','Q y'])
+assert.deepEqual(faces(carry.cases[0],board,'p3'),['∃x → Q x','a : A','Q a'])
 delete board.links['p2.0']
 delete board.links['p3.1']
 assert.deepEqual(faces(carry.cases[0],board,'p3'),portSymbols('witness'))
@@ -94,7 +94,7 @@ assert.deepEqual(faces(task,{nodes:[{id:'p0',kind:'app'}],links:{'p0.1':'s0'}}),
 const handler={nodes:[{id:'p0',kind:'unpack'}],links:{'p0.1':'s0'}}
 const fromRule=type=>faces({context:'(A : Type)',given:[{term:'h',type}],goals:['R']},handler)
 assert.deepEqual(fromRule('∀ x : A, P x → (∃ x : A, Q x)'),
-  ['∃x → Q x','∃z → P z','∀z → P z → (∃x → Q x)'])
+  ['∃x → Q x','∃x → P x','∀x → P x → (∃y → Q y)'])
 assert.equal(fromRule('∀ x : A, P x → Q x')[0],'◇2')
 
 const complex={context:'',given:[{term:'h',type:'P a → (∃ x : A, Q x)'}],goals:['R']}
@@ -145,18 +145,18 @@ assert.deepEqual(transported[1],['∃○2 → P ○2','b : Nat','P b'])
 const openRule={nodes:['unpack','bind','bind'].map((kind,i)=>({id:'p'+i,kind})),
   links:{'p0.1':'p1','p1.0':'p2','t0.0':'p0'}}
 const openFaces=faces(carry.cases[0],openRule)
-assert.deepEqual(openFaces,['∃x → Q x','∃y → ◎3 y','∀y → ◎3 y → (∃x → Q x)'])
+assert.deepEqual(openFaces,['∃x → Q x','∃x → ◎3 x','∀x → ◎3 x → (∃y → Q y)'])
 assert.equal(faces(carry.cases[0],openRule,'p1')[0],openFaces[2])
-assert.equal(faces(carry.cases[0],openRule,'p2')[0],'◎3 y → (∃x → Q x)')
+assert.equal(faces(carry.cases[0],openRule,'p2')[0],'◎3 a → (∃x → Q x)')
 openRule.links['p0.0']='s0'
-assert.equal(faces(carry.cases[0],openRule,'p2')[0],'P y → (∃x → Q x)')
+assert.equal(faces(carry.cases[0],openRule,'p2')[0],'P a → (∃x → Q x)')
 delete openRule.links['t0.0']
-assert.equal(faces(carry.cases[0],openRule)[2],'∀y → P y → ◇2')
+assert.equal(faces(carry.cases[0],openRule)[2],'∀x → P x → ◇2')
 
 const counter=lessons.find(l=>l.id==='05-counter')
 const partialCounter=structuredClone(counter.tasks[0].config.referenceAnswer)
 delete partialCounter.links['p1.0']
-assert.deepEqual(faces(counter.cases[0],partialCounter,'p1'),['⊥','∃z → ◎3 z','∀z → ¬◎3 z'])
+assert.deepEqual(faces(counter.cases[0],partialCounter,'p1'),['⊥','∃x → ◎3 x','∀x → ¬◎3 x'])
 assert.deepEqual(portSymbols('strong'),['∀○1 → ◎3 ○1','∀○1 → (∀○2 → ○2 < ○1 → ◎3 ○2) → ◎3 ○1'])
 
 const symmetry=lessons.find(l=>l.number==='5-3').cases[0]
@@ -216,9 +216,9 @@ assert.deepEqual(chain(['subst','refl'],openReflLinks,symmetry),[
 ])
 
 // A type alone cannot distinguish two applications in an equality.
-const anyItem=lessons.find(l=>l.id==='05-refl').cases[0]
-assert.deepEqual(chain(['app'],{'p0.0':'s2','p0.1':'s0'},anyItem)[0],['f a : B','f : A → B','a : A'])
-assert.deepEqual(chain(['app'],{'p0.0':'s2'},anyItem)[0],['f ○1 : B','f : A → B','○1 : A'])
+const anyItem=lessons.find(l=>l.id==='05-refl').tasks[2].cases[0]
+assert.deepEqual(chain(['app'],{'p0.0':'s1','p0.1':'s0'},anyItem)[0],['f a : B','f : A → B','a : A'])
+assert.deepEqual(chain(['app'],{'p0.0':'s1'},anyItem)[0],['f ○1 : B','f : A → B','○1 : A'])
 assert.deepEqual(chain(['app'],{'p0.0':'s0','p0.1':'s1'},underFunction)[0],['f a : B','f : A → B','a : A'])
 
 // The authored policy stays fixed when the same calculation is rewired.
@@ -241,14 +241,14 @@ assert.deepEqual(chain(['app'],calculation,logic)[0],['Q','P → Q','P'])
 
 // Exactly the same application has type-only or named faces before and after wiring.
 const typeOnly={...anyItem,showTerms:false}
-assert.deepEqual(chain(['app'],{'p0.0':'s2'},typeOnly)[0],['B','A → B','A'])
-assert.deepEqual(chain(['app'],{'p0.0':'s2','p0.1':'s0'},typeOnly)[0],['B','A → B','A'])
+assert.deepEqual(chain(['app'],{'p0.0':'s1'},typeOnly)[0],['B','A → B','A'])
+assert.deepEqual(chain(['app'],{'p0.0':'s1','p0.1':'s0'},typeOnly)[0],['B','A → B','A'])
 const selfMap={...anyItem,given:[{term:'f',type:'A → A'}]}
 assert.deepEqual(chain(['app'],{'p0.0':'s0'},selfMap)[0],['f ○1 : A','f : A → A','○1 : A'])
 const partialChain=chain(['app','app'],{'p0.0':'s0','p1.0':'s0','p1.1':'p0'},selfMap)
 assert.equal(partialChain[0][0],partialChain[1][2])
 assert.equal(partialChain[1][0],'f (f ○1) : A')
-const waiting=chain(['app','refl'],{'p0.0':'s2','p1.0':'p0'},anyItem)
+const waiting=chain(['app','refl'],{'p0.0':'s1','p1.0':'p0'},anyItem)
 assert.deepEqual(waiting[1],['f ○1 = f ○1','f ○1 : B'])
 
 // Two partially applied inputs should have independent slots.

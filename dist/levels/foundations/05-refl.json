@@ -19,9 +19,202 @@
     {
       "taskKind": "proof",
       "taskId": "1",
-      "intro": "手里有一个对象、一句话和一条函数。即使这句话还没有证明，能判断它和自身相等吗？",
-      "objective": "用自反性分别证明 a、P 和 f a 都等于自身。",
-      "example": "圆框可以放入一个完整的项。",
+      "introHeading": "对象的自反性",
+      "intro": "只知道 a 属于类型 A，不知道它的具体值，能证明 a 等于自身吗？",
+      "objective": "用自反性证明 a = a。",
+      "example": "a = a",
+      "context": "(A : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "a",
+          "type": "A",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a = a"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "(A : Type)",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "b",
+              "type": "A",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "b = b"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "refl"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0"
+        },
+        "pos": {},
+        "uid": 1
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "hints": [
+        "观察等号两边，找出重复出现的项。",
+        "把 a 接入「自反性」，将输出接到目标。"
+      ],
+      "outro": "只要给出对象 a，自反性就能证明 a = a。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "a : A",
+            "description": "已知对象"
+          },
+          {
+            "icon": "refl",
+            "label": "a = a",
+            "description": "自反性"
+          }
+        ],
+        "links": [
+          "→"
+        ],
+        "caption": "等号两边是同一个对象。"
+      }
+    },
+    {
+      "taskKind": "proof",
+      "taskId": "2",
+      "introHeading": "命题也能比较",
+      "intro": "手里只有命题 P，还不知道它是真是假。要证明 P = P，需要先证明 P 吗？",
+      "objective": "用自反性证明 P = P。",
+      "example": "P = P",
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "P",
+          "type": "Prop",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P = P"
+        }
+      ],
+      "additionalCases": [
+        {
+          "context": "",
+          "inputs": [
+            {
+              "id": "s0",
+              "term": "Q",
+              "type": "Prop",
+              "role": "given"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "t0",
+              "type": "Q = Q"
+            }
+          ]
+        }
+      ],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "refl"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "pos": {},
+        "uid": 0
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "refl"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "t0.0": "p0"
+        },
+        "pos": {},
+        "uid": 1
+      },
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "hints": [
+        "等号两边都是命题 P。想想「自反性」需要接收什么。",
+        "把 P : Prop 直接接入「自反性」，将输出接到目标。"
+      ],
+      "outro": "P = P 只说明命题 P 与自身相等，无需知道 P 的真假。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "prop",
+            "label": "P : Prop",
+            "description": "已知命题"
+          },
+          {
+            "icon": "refl",
+            "label": "P = P",
+            "description": "命题相等"
+          }
+        ],
+        "links": [
+          "→"
+        ],
+        "caption": "P : Prop 表示 P 是一个命题。"
+      }
+    },
+    {
+      "taskKind": "proof",
+      "taskId": "3",
+      "introHeading": "函数结果的自反性",
+      "intro": "现在等号两边都是 f a。已知对象 a 和函数 f，怎样拼出这个项？",
+      "objective": "先构造 f a，再证明 f a = f a。",
+      "example": "f a = f a",
       "context": "(A B : Type)",
       "inputs": [
         {
@@ -32,12 +225,6 @@
         },
         {
           "id": "s1",
-          "term": "P",
-          "type": "Prop",
-          "role": "given"
-        },
-        {
-          "id": "s2",
           "term": "f",
           "type": "A → B",
           "role": "given"
@@ -46,14 +233,6 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "a = a"
-        },
-        {
-          "id": "t1",
-          "type": "P = P"
-        },
-        {
-          "id": "t2",
           "type": "f a = f a"
         }
       ],
@@ -69,12 +248,6 @@
             },
             {
               "id": "s1",
-              "term": "Q",
-              "type": "Prop",
-              "role": "given"
-            },
-            {
-              "id": "s2",
               "term": "g",
               "type": "A → B",
               "role": "given"
@@ -83,14 +256,6 @@
           "outputs": [
             {
               "id": "t0",
-              "type": "b = b"
-            },
-            {
-              "id": "t1",
-              "type": "Q = Q"
-            },
-            {
-              "id": "t2",
               "type": "g b = g b"
             }
           ]
@@ -99,8 +264,8 @@
       "components": {
         "unlock": [],
         "recommended": [
-          "refl",
-          "app"
+          "app",
+          "refl"
         ]
       },
       "initialBoard": {
@@ -113,33 +278,21 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "refl"
+            "kind": "app"
           },
           {
             "id": "p1",
             "kind": "refl"
-          },
-          {
-            "id": "p2",
-            "kind": "app"
-          },
-          {
-            "id": "p3",
-            "kind": "refl"
           }
         ],
         "links": {
-          "p0.0": "s0",
-          "t0.0": "p0",
-          "p1.0": "s1",
-          "t1.0": "p1",
-          "p2.0": "s2",
-          "p2.1": "s0",
-          "p3.0": "p2",
-          "t2.0": "p3"
+          "p0.0": "s1",
+          "p0.1": "s0",
+          "p1.0": "p0",
+          "t0.0": "p1"
         },
         "pos": {},
-        "uid": 4
+        "uid": 2
       },
       "presentation": {
         "mode": "proof",
@@ -147,34 +300,27 @@
         "showTerms": true
       },
       "hints": [
-        "把三个目标分别接到三个「自反性」的输出，看看各自需要什么项。",
-        "把 a 和 P 分别接入前两个元件。再把 f 和 a 接入「函数应用」，将得到的 f a 接入第三个元件。"
+        "等号两边重复的是整个 f a。先找出能产生这个结果的元件。",
+        "把 f 和 a 接入「函数应用」，再将输出接入「自反性」，最后接到目标。"
       ],
-      "outro": "P = P 比较的是两个命题。它和证明 P 是两回事。自反性只要求两端是同一个项，项可以是数据、命题，也可以是函数的计算结果。",
-      "introHeading": "万物皆可自反",
+      "outro": "对象、命题和函数的计算结果都可以作为一个完整的项交给「自反性」。",
       "introFigure": {
         "items": [
           {
-            "icon": "type",
-            "label": "a : A",
-            "description": "对象"
-          },
-          {
-            "icon": "prop",
-            "label": "P : Prop",
-            "description": "命题"
-          },
-          {
             "icon": "app",
             "label": "f a : B",
-            "description": "函数的输出"
+            "description": "函数应用"
+          },
+          {
+            "icon": "refl",
+            "label": "f a = f a",
+            "description": "自反性"
           }
         ],
         "links": [
-          "",
-          ""
+          "→"
         ],
-        "caption": "三种不同的项，都能放进「自反性」的圆框。"
+        "caption": "把 f 作用于 a，得到类型为 B 的项 f a。"
       }
     }
   ],

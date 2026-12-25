@@ -12,7 +12,7 @@ import {header,locked} from '../ui/map.js'
 import {mission,preface} from '../ui/mission.js'
 import {shelf,fitTray} from '../ui/tray.js'
 import {tools,controls} from '../ui/toolbar.js'
-import {arrangedPositions,settled,visibleArea,cards,revealAssumption,revealCard,setPosition} from './layout.js'
+import {minZoom,arrangedPositions,settled,visibleArea,cards,revealAssumption,revealCard,setPosition} from './layout.js'
 import {fit,isIn,nodeOf,portName,scopePalette,renderBoard,refresh} from './render.js'
 import {closeAll} from '../ui/dialogs.js'
 import {hideTooltip} from '../ui/tooltip.js'
@@ -33,6 +33,7 @@ function render(full=false,reset=false,priority){
   $('level').className='level '+(workspace.phone?'play-phone cl-phone':'play-desk cl-level')
   if(full){header();mission()}
   shelf();tools();controls();fitTray()
+  if(reset&&workspace.phone)workspace.camera.z=minZoom()
   if(!renderBoard(priority))return false
   if(reset)fit(true)
   if(priority?.insert)revealCard(priority.insert)
