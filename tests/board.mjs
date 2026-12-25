@@ -121,6 +121,31 @@ for(const vertical of [false,true]){
   assert.deepEqual(gap.get('s0'),[0,-100])
   assert.deepEqual(gap.get('p0'),[0,100])
 }
+// In 2·2-14, wiring reflexivity opens three long substitution alternatives.
+// The source above reflexivity must not be sent below the enlarged card.
+{
+  function card(id,x,y,w,h){
+    const side=phoneEdge(390,w,phoneMinZoom)
+    return {id,x,y,w,h,flowAxis:'y',left:-side,right:side,top:-292+Math.ceil(h/2),
+      bottom:4800,gapX:8,gapY:28}
+  }
+  const upstream=[card('s0',-152,-255,82,62),card('s1',-21,-256,82,62),
+    card('s2',132,-255,111,70),card('s3',-78,-165,82,62),card('s4',39,-161,82,62),
+    card('p0',121,-53,198,98)]
+  const gate=card('p1',-112,40,359,161),goal=card('t0',0,174,218,62)
+  const cards=[goal,gate,...upstream],previous=new Map([['p1',{w:140,h:98}]])
+  const enlarged=resizeAnchors(cards,previous)
+  const result=separateCards(cards,enlarged)
+  assert.deepEqual(separateCards([...cards].reverse(),enlarged),result)
+  for(const c of upstream)assert.deepEqual(result.get(c.id),[c.x,c.y])
+  const [x,y]=result.get('p1')
+  assert(x>=gate.left&&x<=gate.right)
+  assert(y>=upstream.at(-1).y+Math.ceil((gate.h+98)/2)+gate.gapY)
+  assert(result.get('t0')[1]>=y+Math.ceil((gate.h+goal.h)/2)+goal.gapY)
+  const limited=separateCards(cards.map(c=>({...c,y:c.y+4560})),enlarged)
+  assert(limited.get('s2')[1]<limited.get('p0')[1])
+  assert(limited.get('p1')[1]<limited.get('t0')[1]&&limited.get('t0')[1]===goal.y+4560)
+}
 // A tray tap fills the first available row without moving the downstream proof.
 {
   const part={id:'p1',w:120,h:90,top:-450,bottom:4800,left:-132,right:132,gapX:8,gapY:28}

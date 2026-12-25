@@ -479,12 +479,15 @@ function solve(task,conflictsOnly){
       }
       return unify(proof.ty,reverse(goal),isProp)
     }
+    // A consumer such as transitivity can supply an equality with one or
+    // both endpoints still open. Propagate changes inside that equality too.
+    const before=show(goal)
+    if(before.includes('?')&&!/[?…]/.test(show(rel)+show(original))){
+      transport(d)
+      return show(d.out)!==before
+    }
     const unknown=[...endpoints,...sides].filter(t=>deref(t).op==='meta')
     if(!unknown.length)return false
-    if(!show(rel).includes('?')&&deref(d.out).op==='meta'&&!show(proof.ty).includes('?')){
-      transport(d)
-      return deref(d.out).op!=='meta'
-    }
     for(const i of [0,1]){
       const source=deref(sides[i])
       if(source.op!=='pred'||deref(source.left).op!=='atom'||deref(source.right).op!=='atom')continue
@@ -614,13 +617,24 @@ function solve(task,conflictsOnly){
         d.motive={name,body:rewrite(proof.ty,parse(name))}
         return
       }
-      if(d.sites&&(selected||deref(d.out).op==='meta')){
+      if(d.sites&&(selected||show(d.out).includes('?'))){
+        const partial=deref(d.out).op!=='meta'
         // Keep occurrences that survive unchanged in the final goal. Each
         // intermediate result still has to pass the usual motive check.
-        const target=!selected&&count>1?chainTarget(d):null
+        const target=!selected&&!partial&&count>1?chainTarget(d):null
         count=0
         const result=rewrite(proof.ty,rel.right,target)
-        constrain(d.out,count?result:rewrite(proof.ty,rel.right),d.id)
+        if(partial&&!selected&&count>1){
+          // With several possible sites, only fill branches that no choice
+          // of occurrences can change. Leave the rest to the consumer.
+          function fixed(original,rewritten,expected){
+            const a=deref(original),b=deref(rewritten),t=deref(expected)
+            if(show(a)===show(b))return a
+            if(show(a)===from||a.op!==t.op||!a.left)return t
+            return join(a.op,fixed(a.left,b.left,t.left),fixed(a.right,b.right,t.right))
+          }
+          constrain(d.out,fixed(proof.ty,result,d.out),d.id)
+        }else constrain(d.out,count?result:rewrite(proof.ty,rel.right),d.id)
       }
     }
     if([proof.ty,d.out].some(t=>show(t).includes('?')))return
