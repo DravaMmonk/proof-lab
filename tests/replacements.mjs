@@ -71,6 +71,28 @@ for(const id of ['s2-2-addEq','s2-2-mulEq','s2-2-frame']){
   const expected=assess(chain,goal)
   const first=chain.nodes.find(n=>n.positions)
   delete first.positions
+  // Connecting the next substitution alone does not choose any sites.
+  const open=structuredClone(chain)
+  delete open.links['t0.0']
+  const waiting=assess(open,goal)
+  const choices=r=>replacementRows(r,first.id,true,notation(goal,r).full)
+  assert.equal(choices(waiting).length,3,id)
+  assert.equal(waiting.values[first.id].term,undefined)
+  assert.equal(waiting.ir.facts[first.id].motive,undefined)
+  assert.equal(waiting.values.p0.sites,undefined)
+  assert.equal(waiting.ports['p0.1'].type,waiting.values[first.id].type)
+  assert.match(waiting.ports['p0.1'].type,/^\?/)
+  const state=portState(open,goal,waiting)
+  assert.equal(state.states['p0.1'],'pending')
+  assert.equal(state.invalid.size,0)
+  assert.deepEqual(matchingPorts(open,goal,'p0',['t0.0']),['t0.0'])
+  for(const positions of [[0],[1],[0,1]]){
+    open.nodes.find(n=>n.id===first.id).positions=positions
+    const chosen=assess(open,goal)
+    assert.equal(choices(chosen).length,1)
+    assert.equal(chosen.ports['p0.1'].filled,true)
+    assert.equal(replacementRows(chosen,'p0',false,notation(goal,chosen).full).length,3)
+  }
   for(const nodes of [chain.nodes,chain.nodes.toReversed()]){
     const graph={...chain,nodes},report=assess(graph,goal)
     assert(report.pass,id)

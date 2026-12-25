@@ -621,9 +621,20 @@ function solve(task,conflictsOnly){
         const partial=deref(d.out).op!=='meta'
         // Keep occurrences that survive unchanged in the final goal. Each
         // intermediate result still has to pass the usual motive check.
-        const target=!selected&&!partial&&count>1?chainTarget(d):null
+        const needsChoice=!selected&&!partial&&count>1
+        const target=needsChoice?chainTarget(d):null
+        // A wire to another open substitution does not select all sites.
+        // Keep the proposition open until a goal or a manual choice resolves it.
+        if(needsChoice&&!target){
+          d.sites.pending=true
+          return
+        }
         count=0
         const result=rewrite(proof.ty,rel.right,target)
+        if(target&&!count){
+          d.sites.pending=true
+          return
+        }
         if(partial&&!selected&&count>1){
           // With several possible sites, only fill branches that no choice
           // of occurrences can change. Leave the rest to the consumer.
@@ -634,7 +645,7 @@ function solve(task,conflictsOnly){
             return join(a.op,fixed(a.left,b.left,t.left),fixed(a.right,b.right,t.right))
           }
           constrain(d.out,fixed(proof.ty,result,d.out),d.id)
-        }else constrain(d.out,count?result:rewrite(proof.ty,rel.right),d.id)
+        }else constrain(d.out,result,d.id)
       }
     }
     if([proof.ty,d.out].some(t=>show(t).includes('?')))return
@@ -678,7 +689,7 @@ function solve(task,conflictsOnly){
     if(!issue){
       if(kind==='subst'){
         transport(d)
-        if(!d.motive)errors[id]??=bad('还需要确定等式两端和替换后的目标。',id,true)
+        if(!d.motive)errors[id]??=bad(d.sites?.pending?'请连接目标或选择替换位置。':'还需要确定等式两端和替换后的目标。',id,true)
       }
       // Bound expanded work independently of how a backend prints it.
       v.cost=1+args.reduce((sum,arg)=>sum+(arg.cost||1),0)

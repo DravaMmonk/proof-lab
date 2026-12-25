@@ -195,9 +195,12 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
   }
   if(id&&!draft&&kind==='subst'){
     const {expected,links}=workspace.wiring,connected=Object.values(links).includes(id)
+    const value=expected.values[id]
     const rows=replacementRows(expected,id,connected,view.full)
     if(rows.length)content=alternatives(rows.map(rewriteMarkup))
-    else if(!connected&&expected.values[id].sites?.count>3)content='点「替换位置」查看全部结果'
+    else if((!connected||value.sites?.pending)&&value.sites?.count>3)content='点「替换位置」查看全部结果'
+    else if(value.empty&&value.id!==id&&expected.values[value.id]?.sites?.pending)
+      content+='<span class="trial-detail">待上一步确定替换位置</span>'
   }
   const output='<span class="readout">'+content+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
