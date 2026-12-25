@@ -2770,20 +2770,28 @@ theorem q_04_carry_1_1_0 (D : Type) (U V : D → Prop) (e : ∃ u : D, U u) (fn 
 #print axioms q_04_carry_1_1_0
 
 -- q_05_refl_1_0
-theorem q_05_refl_1_0_0 (A B : Type) (a : A) (P : Prop) (f : A → B) : a = a := Eq.refl a
+theorem q_05_refl_1_0_0 (A : Type) (a : A) : a = a := Eq.refl a
 #print axioms q_05_refl_1_0_0
-theorem q_05_refl_1_0_1 (A B : Type) (a : A) (P : Prop) (f : A → B) : P = P := Eq.refl P
-#print axioms q_05_refl_1_0_1
-theorem q_05_refl_1_0_2 (A B : Type) (a : A) (P : Prop) (f : A → B) : f a = f a := Eq.refl (f a)
-#print axioms q_05_refl_1_0_2
 
 -- q_05_refl_1_1
-theorem q_05_refl_1_1_0 (A B : Type) (b : A) (Q : Prop) (g : A → B) : b = b := Eq.refl b
+theorem q_05_refl_1_1_0 (A : Type) (b : A) : b = b := Eq.refl b
 #print axioms q_05_refl_1_1_0
-theorem q_05_refl_1_1_1 (A B : Type) (b : A) (Q : Prop) (g : A → B) : Q = Q := Eq.refl Q
-#print axioms q_05_refl_1_1_1
-theorem q_05_refl_1_1_2 (A B : Type) (b : A) (Q : Prop) (g : A → B) : g b = g b := Eq.refl (g b)
-#print axioms q_05_refl_1_1_2
+
+-- q_05_refl_2_0
+theorem q_05_refl_2_0_0 (P : Prop) : P = P := Eq.refl P
+#print axioms q_05_refl_2_0_0
+
+-- q_05_refl_2_1
+theorem q_05_refl_2_1_0 (Q : Prop) : Q = Q := Eq.refl Q
+#print axioms q_05_refl_2_1_0
+
+-- q_05_refl_3_0
+theorem q_05_refl_3_0_0 (A B : Type) (a : A) (f : A → B) : f a = f a := Eq.refl (f a)
+#print axioms q_05_refl_3_0_0
+
+-- q_05_refl_3_1
+theorem q_05_refl_3_1_0 (A B : Type) (b : A) (g : A → B) : g b = g b := Eq.refl (g b)
+#print axioms q_05_refl_3_1_0
 
 -- q_05_subst_1_0
 theorem q_05_subst_1_0_0 (A : Type) (x y : A) (P : A → Prop) (h : x = y) (u : P x) : P y := Eq.rec (motive := fun w _ => P w) u h
