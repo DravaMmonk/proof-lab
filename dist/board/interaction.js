@@ -8,6 +8,7 @@ import {positionTray,inspectPart,inspectTray} from '../ui/tray.js'
 import {boundY,position,boundX,applyView} from './layout.js'
 import {isIn,nodeOf,renderBoard,point,draw,refresh,zoom} from './render.js'
 import {beginPreview} from './drop-preview.js'
+import {traySwipe} from './drag.js'
 import {history,pick,add,remove,move} from './board.js'
 import {submit} from './run.js'
 import {topDialog} from '../ui/dialogs.js'
@@ -160,6 +161,11 @@ document.addEventListener('pointermove',e=>{
     return
   }
   if(g.pointer!==e.pointerId||(!g.moved&&Math.hypot(dx,dy)<6))return
+  if(!g.moved&&g.type==='add'&&workspace.phone&&e.pointerType==='touch'){
+    if(g.swipe==='scroll')return
+    g.swipe=traySwipe(dx,dy)
+    if(g.swipe!=='drag')return
+  }
   if(g.type==='tray'){
     g.moved=true
     $('shelf').classList.add('dragging')
@@ -198,8 +204,9 @@ document.addEventListener('pointerup',e=>{
   if(g.type==='pinch'){stopDrag();return}
   const layout=g.preview?.finish()
   points.delete(e.pointerId);workspace.gesture=null
+  // At a scroll boundary the browser may still synthesize a click.
+  if(g.moved||g.swipe)workspace.ignoreClick=performance.now()+300
   if(!g.moved)return
-  workspace.ignoreClick=performance.now()+300
   if(g.type==='tray'){
     $('shelf').classList.remove('dragging')
     positionTray({x:g.left+e.clientX-g.x,y:g.top+e.clientY-g.y})

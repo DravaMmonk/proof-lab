@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
-import {dragTo,rebound} from '../dist/board/drag.js'
+import {dragTo,rebound,traySwipe} from '../dist/board/drag.js'
 import {pushCards} from '../dist/board/flow.js'
+
+assert.equal(traySwipe(2,-9),'pending')
+assert.equal(traySwipe(0,20),'scroll')
+for(const sign of [-1,1]){
+  assert.equal(traySwipe(sign*9,-2),'scroll')
+  assert.equal(traySwipe(sign*45,-49),'scroll')
+  assert.equal(traySwipe(sign*120,-4),'scroll')
+  assert.equal(traySwipe(sign*6,-22),'drag')
+}
 
 const card=(id,x,y)=>({id,x,y,w:80,h:60,left:-500,right:500,top:-500,bottom:500,gapX:10,gapY:10})
 const positions=cards=>new Map(cards.map(c=>[c.id,[c.x,c.y]]))
