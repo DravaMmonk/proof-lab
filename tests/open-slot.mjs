@@ -134,3 +134,31 @@ for(const side of [-1,1]){
   assert(x>=69&&x<=147&&y>=161&&y<=178)
   assert.equal(put([...cards,{...gate,id:'p5',x,y}],view).slot,null)
 }
+
+// 11-2: selecting the other given must not push the two projections down
+// when the new gate fits alongside them. Check both sides of the board.
+for(const side of [1,-1]){
+  const gate={...small,h:98,gapY:28}
+  const view={z:.85,left:-240,right:240,top:-292,bottom:257}
+  const cards=[
+    {...gate,id:'s0',x:-84*side,y:-250,w:93,h:62},
+    {...gate,id:'s1',x:162*side,y:-250,w:82,h:62},
+    {...gate,id:'p0',x:-170*side,y:-135},
+    {...gate,id:'p1',x:-22*side,y:-135},
+    {...gate,id:'t0',x:0,y:225,w:82,h:62}
+  ]
+  const links={'p0.0':'s0','p1.0':'s0'}
+  const aim=[162*side,-142]
+  const guide={explicit:true,cost:(x,y)=>3*Math.hypot(x-aim[0],y-aim[1])}
+  const anchor={id:'s1',before:false}
+  const result=phoneSlot(gate,cards,view,[],aim,links,anchor,guide)
+  assert(!result.layout&&!result.move)
+  assert(result.slot[0]*side>=126&&result.slot[0]*side<=170)
+  assert.equal(result.slot[1],-135)
+
+  // On a narrower screen keep the wired row and use the space below it.
+  const inset=cards.map(c=>c.id.startsWith('p')?{...c,x:c.x+30*side}:c)
+  const narrow=phoneSlot(gate,inset,{...view,left:-210,right:210},[],aim,links,anchor,guide)
+  assert(!narrow.layout&&!narrow.move)
+  assert(narrow.slot[1]>=-9&&narrow.slot[1]<=117)
+}

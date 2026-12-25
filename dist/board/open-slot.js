@@ -92,13 +92,14 @@ export function phonePair(part,others,view,wires,links,preferred){
   for(const peer of gates.reverse()){
     const {x,y}=peer
     if(y-part.h/2<view.top-1/view.z||y+part.h/2>view.bottom+1/view.z||y<part.top||y>part.bottom)continue
-    if(gates.some(c=>c!==peer&&Math.abs(c.y-y)<(peer.h+c.h)/2))continue
     const row={...view,top:y-part.h/2,bottom:y+part.h/2}
     const dx=spacing(part,peer)[0]
     const side=(preferred?.[0]??mid)>=x?1:-1
     const slot=openSlot(part,others,row,wires,[x+side*dx,y])
     if(slot)consider(slot)
     if(slot||linked.has(peer.id))continue
+    // Any row can have a free slot. Only a single gate may be shifted to make one.
+    if(gates.some(c=>c!==peer&&Math.abs(c.y-y)<(peer.h+c.h)/2))continue
     const left=Math.max(part.left,Math.ceil(view.left+part.w/2))
     const right=Math.min(part.right,Math.floor(view.right-part.w/2))
     const rest=others.filter(c=>c!==peer)
@@ -260,10 +261,10 @@ export function phoneSlot(part,others,view,wires,preferred,links,anchor,guide){
     }
   }
   // Whole rows miss pockets beside givens and between staggered cards.
-  // Search the visible rectangle before shifting cards or extending the page.
+  // Even with a selected port, try free space before moving wired cards.
   const targeted=guide?.explicit??!!preferred
-  if(!best||best.layout&&!targeted){
-    if(pair&&!pair.move)return pair
+  if(!best||best.layout&&(!targeted||shifted)){
+    if(pair&&!pair.move&&(!targeted||Math.abs(pair.slot[1]-aim)<=gap))return pair
     const slot=openSlot(part,others,view,wires,preferred,guide)
     if(slot)return {slot}
     if(!best)return pair??{slot:null}
