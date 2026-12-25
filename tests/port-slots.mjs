@@ -4,6 +4,7 @@ import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
 import {compact,notation} from '../dist/board/notation.js'
 import {inputLabel,portSymbols,socketLabels} from '../dist/board/port-display.js'
+import {portTypes} from '../dist/board/port-pattern.js'
 import {lessons,puzzle} from './helpers/course.mjs'
 
 function faces(task,board,id='p0'){
@@ -30,7 +31,8 @@ assert.match(checkInputs('pair','A','B').msg,/类型不匹配/)
 assert.match(checkInputs('trans','a = b','b = c').msg,/类型不匹配/)
 
 // Supply every subset of each component's sockets, including output-only
-// and each individual input. A settled slot must vanish from every face.
+// and each individual input. A settled type slot must vanish from every face.
+// A result type like Nat does not supply the two operands of a calculation.
 const instantiations={
   identity:['A → A'],constant:['A → B','B'],compose:['A → C','A → B','B → C'],
   flipTwice:['Bool.not (Bool.not h) = h','Bool'],addComm:['h + k = k + h','Nat','Nat'],
@@ -53,7 +55,7 @@ const instantiations={
 const slots=text=>text.match(/[□○◇◎]\d+/gu)||[]
 let count=0
 for(const kind of Object.keys(parts)){
-  const patterns=portSymbols(kind),all=patterns.flatMap(slots)
+  const patterns=portTypes(kind),all=patterns.flatMap(slots)
   if(new Set(all).size===all.length)continue
   const [goal,...inputs]=instantiations[kind]
   assert.equal(inputs.length+1,patterns.length)
@@ -236,6 +238,37 @@ const arithmetic=chain(['succ','predNat','refl'],{'p0.0':'s3','p1.0':'p0','p2.0'
 assert.deepEqual(arithmetic[0],['Nat.succ a : Nat','a : Nat'])
 assert.deepEqual(arithmetic[1],['Nat.pred (Nat.succ a) : Nat',arithmetic[0][0]])
 assert.equal(arithmetic[2][1],arithmetic[1][0])
+
+for(const [op,sign] of [['powNat','^'],['mulNat','×'],['addNat','+'],['boolAnd','&&'],['boolOr','||']]){
+  const bool=op.startsWith('bool'),type=bool?'Bool':'Nat',symbol=bool?'Bool':'ℕ'
+  const terms=bool?['true','false']:['2','3']
+  const task={showTerms:true,context:'',given:terms.map(term=>({term,type,constant:true})),goals:[type]}
+  const expected=(a,b,t)=>[a+' '+sign+' '+b+' : '+t,a+' : '+t,b+' : '+t]
+  assert.deepEqual(portSymbols(op),expected('○1','○2',symbol))
+  for(const target of [{},{'t0.0':'p0'}]){
+    for(const links of [{},{'p0.0':'s0'},{'p0.1':'s1'}]){
+      const graph=puzzle([op],{...links,...target})
+      const a=links['p0.0']?terms[0]:'○1',b=links['p0.1']?terms[1]:'○2'
+      assert.deepEqual(faces(task,graph),expected(a,b,type))
+      assert(!assess(graph,task).pass)
+    }
+  }
+}
+const nested=chain(['powNat','mulNat','addNat'],{'p2.0':'p0','p2.1':'p1','p0.0':'s3'})
+assert.equal(nested[2][0],'(a ^ ○2) + (○3 × ○4) : Nat')
+assert.deepEqual(nested[2].slice(1),[nested[0][0],nested[1][0]])
+const law=chain(['powNat','addComm'],{'p0.0':'s3','p1.0':'p0'})
+assert.deepEqual(law[1],['(a ^ ○2) + ○3 = ○3 + (a ^ ○2)',law[0][0],'○3 : Nat'])
+const twice=chain(['boolOr','flipTwice'],{'p1.0':'p0'})
+assert.deepEqual(twice[1],['!(!(○1 || ○2)) = ○1 || ○2',twice[0][0]])
+for(const [op,term] of [['succ','S(○1)'],['predNat','P(○1)'],['flip','!(○1)']]){
+  const type=op==='flip'?'Bool':'Nat'
+  assert.deepEqual(chain([op],{})[0],[term+' : '+type,'○1 : '+type])
+}
+for(const op of ['choose','iterate','recur']){
+  assert.deepEqual(chain([op],{})[0],portSymbols(op))
+  assert(chain([op],{'p0.0':'s3'})[0][0].includes(op==='choose'?'false ↦ a, true ↦ ○2':'(a, ◎2)'))
+}
 const logic={context:'(P Q : Prop)',given:[{term:'h',type:'P → Q'},{term:'hp',type:'P'}],goals:['Q']}
 assert.deepEqual(chain(['app'],calculation,logic)[0],['Q','P → Q','P'])
 

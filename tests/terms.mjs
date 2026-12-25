@@ -2,7 +2,7 @@ import {portState} from '../dist/board/port-state.js'
 import {notation,compact} from '../dist/board/notation.js'
 import {lessons} from './helpers/course.mjs'
 import {parts} from '../dist/core/components.js'
-import {portSymbols,inputLabel,portDetail,socketLabels} from '../dist/board/port-display.js'
+import {portSymbols,inputLabel,portDetail,socketLabels,pendingTerm} from '../dist/board/port-display.js'
 import assert from 'node:assert/strict'
 import {assess,displayType} from '../dist/core/proof.js'
 import {termIndex,slotIndex} from '../dist/board/term-index.js'
@@ -39,7 +39,7 @@ for(const [kind,def] of Object.entries(parts)){
   const symbols=portSymbols(kind)
   assert.equal(symbols.length,def[3].length+1,kind)
   for(const symbol of symbols){
-    assert(!/[?一-龥a-zA-Z]/u.test(symbol.replaceAll('Bool','').replaceAll('S(','(')),symbol)
+    assert(!/[?一-龥a-zA-Z]/u.test(symbol.replace(/Bool|false|true|(?:S|P|递归|迭代)\(/g,'')),symbol)
   }
 }
 assert.deepEqual(portSymbols('bind'),['□1 → □2','□2'])
@@ -186,6 +186,9 @@ assert.equal(detail(proof.values.l1,'A'),'b : A')
 assert.equal(detail(proof.values.s0,proof.values.s0.type),'h : ∀ x : A, ∀ y : A, R x y')
 assert.equal(detail(null,'Nat'),'○ : Nat')
 assert.equal(portDetail(null,'Nat',{name:'?x₁'},w=>w,slotIndex(),'○1 : Nat').text,'○1 : Nat')
+const iteration=portSymbols('iterate')[0]
+assert.equal(pendingTerm(iteration,'Nat → ?A₁'),'迭代(○1, ◎2)')
+assert.equal(portDetail(null,'Nat → ?A₁',null,w=>w,slotIndex(),iteration).text,iteration)
 assert.equal(detail(null,'A',{name:'x₂',connected:false}),'b : A')
 assert.equal(detail({term:'hn'},'P → False'),'hn : ¬P ≡ P → ⊥')
 const witnesses=notation(lessons.find(l=>l.id==='04-02').cases[0])

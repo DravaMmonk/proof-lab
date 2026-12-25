@@ -4,7 +4,7 @@ import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
-import {portSymbols,inputLabel,portDetail,faceType,socketLabels} from './port-display.js'
+import {portSymbols,inputLabel,portDetail,faceType,socketLabels,pendingTerm} from './port-display.js'
 import {portState,matchingPorts,stateLabels} from './port-state.js'
 import {visibleLocals,termIndex,slotIndex} from './term-index.js'
 import {component,parts} from '../core/components.js'
@@ -91,9 +91,9 @@ function paintTerms(){
   const rows=!pane.hidden?terms.rows.map((r,i)=>{
     const key=r.ports.values().next().value
     // Reuse the unfinished expression shown on the card, including its argument numbers.
-    const face=faces[key],suffix=' : '+view.full(displayType(r.type),key)
-    const pending=r.term.startsWith('?')&&/[○◎]/u.test(face)&&face.endsWith(suffix)
-    const term=pending?slotFormula(face.slice(0,-suffix.length)):boardFormula(r.term)
+    const face=faces[key]
+    const pending=r.term.startsWith('?')&&pendingTerm(face,view.full(displayType(r.type),key))
+    const term=pending?slotFormula(pending):boardFormula(r.term)
     const title=pending?slotFormula(face,true):boardFormula(r.full+' : '+r.type,true,key)
     return '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+title+'"><b>'+term+'</b><span>:</span><span>'+boardFormula(r.type,false,key)+'</span></button>'
   }).join(''):''

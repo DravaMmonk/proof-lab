@@ -1,5 +1,5 @@
 import {signature} from '../core/signatures.js'
-import {formula,slotSymbol} from './port-pattern.js'
+import {calculations,formula,slotSymbol} from './port-pattern.js'
 import {displayType} from '../core/proof.js'
 // Aliases belong to the display only. Proof terms and Lean keep their original names.
 const builtinTypes=['Nat','Bool','Int','Rat','Real','Complex','String','Prop','Type','Type 1','Q.Body']
@@ -168,6 +168,14 @@ export function notation(task,report){
     task.given.forEach(({type},i)=>{if(data(type))visible.add('s'+i)})
     if(report)for(const [key,v] of Object.entries({...report.values,...report.ports})){
       if(!/[?…]/.test(v.type)&&data(v.type))visible.add(key)
+    }
+    // A branch or recursion can still have an unknown result type.
+    for(const {id,op,args} of nodes)if(calculations[op]){
+      if(report.values[id].type.includes('?'))visible.add(id)
+      args.forEach((_,i)=>{
+        const key=id+'.'+i
+        if(report.ports[key].type.includes('?'))visible.add(key)
+      })
     }
   }
   function goalLabel(index){

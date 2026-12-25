@@ -24,7 +24,28 @@ function inputPattern({type,item,tag}){
   if(item)return slotSymbol(item)+(type.sort==='type'?'':' : '+formula(type))
   return (tag?tag+':':'')+formula(type)
 }
-export function portSymbols(kind){
+export function portTypes(kind){
   const {out,inputs}=signature(kind)
   return [formula(out),...inputs.map(inputPattern)]
+}
+
+// A data operation's result type alone cannot say how it uses its arguments.
+// Share this display notation between the catalog and unfinished circuits.
+export const operand=text=>text.includes(' ')?'('+text+')':text
+const infix=op=>(a,b)=>operand(a)+' '+op+' '+operand(b)
+export const calculations={
+  one:()=>'1',
+  succ:a=>'S('+a+')',predNat:a=>'P('+a+')',
+  addNat:infix('+'),mulNat:infix('×'),powNat:infix('^'),
+  flip:a=>'!('+a+')',boolAnd:infix('&&'),boolOr:infix('||'),
+  choose:(a,b)=>'false ↦ '+a+', true ↦ '+b,
+  iterate:(a,f)=>'迭代('+a+', '+f+')',
+  recur:(a,f)=>'递归('+a+', '+f+')'
+}
+export function portSymbols(kind){
+  const types=portTypes(kind),compute=calculations[kind]
+  if(!compute)return types
+  const {inputs}=signature(kind)
+  const args=inputs.map(({type},i)=>termGlyph(type)+(i+1))
+  return [compute(...args)+' : '+types[0],...args.map((arg,i)=>arg+' : '+formula(inputs[i].type))]
 }
