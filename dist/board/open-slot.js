@@ -259,7 +259,15 @@ export function phoneSlot(part,others,view,wires,preferred,links,anchor,guide){
       disrupted=penalty>0||rank===1&&target>=0
     }
   }
-  if(!best)return pair??{slot:null}
+  // Whole rows miss pockets beside givens and between staggered cards.
+  // Search the visible rectangle before shifting cards or extending the page.
+  const targeted=guide?.explicit??!!preferred
+  if(!best||best.layout&&!targeted){
+    if(pair&&!pair.move)return pair
+    const slot=openSlot(part,others,view,wires,preferred,guide)
+    if(slot)return {slot}
+    if(!best)return pair??{slot:null}
+  }
   if(!pair||pair.move||!preferred||Math.abs(pair.slot[1]-aim)>unit)return best
   // Sibling premises and separate goals can share a row without shifting
   // the first branch out of alignment with its socket.

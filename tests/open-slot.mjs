@@ -114,3 +114,23 @@ for(const side of [-1,1]){
     [0,158],links,{id:'s1',before:false})
   assert(blocked.slot[1]!==app.y||Math.abs(blocked.slot[0]+side*58)>=card.w/2)
 }
+
+// 11-1: a known fact on the left leaves a pocket between two wired rows.
+// The new gate fits beside the fact even though no full row can be opened.
+{
+  const gate={...small,w:124,h:86,gapY:28}
+  const top={...gate,x:0,y:45,w:400,h:90,id:'p0'}
+  const fact={...gate,id:'s4',x:-58,y:169,w:114,h:98}
+  const right={...gate,id:'p3',x:60,y:292,w:214}
+  const left={...gate,id:'p2',x:-125,y:330,w:140}
+  const bottom={...top,y:450,id:'p4'}
+  const cards=[top,fact,right,left,bottom]
+  const view={...phone,left:-209,right:209,bottom:495}
+  const links={'p2.1':'p3','p4.1':'p2'}
+  const put=(cards,view)=>phoneSlot(gate,cards,view,[],[0,430],links)
+  const result=put(cards,view)
+  assert(result.slot&&!result.layout&&!result.move)
+  const [x,y]=result.slot
+  assert(x>=69&&x<=147&&y>=161&&y<=178)
+  assert.equal(put([...cards,{...gate,id:'p5',x,y}],view).slot,null)
+}

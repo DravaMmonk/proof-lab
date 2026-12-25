@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {lessons,puzzle} from './helpers/course.mjs'
 import {assess,checkGraph} from '../dist/core/proof.js'
 import {portState,matchingPorts} from '../dist/board/port-state.js'
+import {socketLabels} from '../dist/board/port-display.js'
 import {notation} from '../dist/board/notation.js'
 import {replacementRows,replacementPage,replacementSites} from '../dist/board/replacements.js'
 
@@ -62,6 +63,43 @@ assert.deepEqual(rows(),['S(_a_) = S(_a_)'])
   assert(portState(graph,goal).invalid.size)
   delete graph.links['p0.1']
   assert.equal(assess(graph,goal).values.p1.type,'c = a + b')
+}
+
+// 11-1, second task: work backwards from min a c = a through two substitutions.
+{
+  const goal=lessons.find(l=>l.id==='s2-3-minimum').tasks[1].cases[0]
+  const base=puzzle(['app','app','subst','subst','app'],{
+    'p0.0':'s2','p0.1':'s0','p1.0':'s3','p1.1':'s1',
+    'p2.0':'p0','p4.0':'s5','p4.1':'p2','t0.0':'p4'
+  })
+  const key='p2.1',required='min (min a b) c = min a b'
+  assert.equal(assess(base,goal).ports[key].type,required)
+  const links={...base.links,[key]:'p3'}
+  for(const nodes of [base.nodes,base.nodes.toReversed()]){
+    for(const partial of [{},{'p3.0':'p1'},{'p3.1':'s4'}]){
+      const graph={nodes,links:{...links,...partial}}
+      const r=assess(graph,goal),view=notation(goal,r)
+      const labels=socketLabels(r,view.full,view.visible)
+      assert.equal(r.ports[key].type,required)
+      assert.equal(r.values.p3.type,required)
+      assert.equal(labels[key],'min(min(a, b), c) = min(a, b)')
+      assert.equal(labels.p3,labels[key])
+      assert(!r.pass&&!r.ports[key].filled&&!r.values.p3.term)
+      const state=portState(graph,goal,r)
+      assert.equal(state.states[key],'pending')
+      assert.equal(state.invalid.size,0)
+      for(const [input,src] of [['p3.0','p1'],['p3.1','s4']]){
+        if(!graph.links[input])assert.deepEqual(matchingPorts(graph,goal,input,[src]),[src])
+      }
+    }
+    const done=assess({nodes,links:{...links,'p3.0':'p1','p3.1':'s4'}},goal)
+    assert(done.pass&&done.ports[key].filled)
+    assert.equal(done.values.p3.type,required)
+    assert(checkGraph(done.ir).pass)
+  }
+  const detached={...links}
+  delete detached['p4.1']
+  assert.match(assess({...base,links:detached},goal).values.p3.type,/^\?/)
 }
 
 // Both substitutions are wired before the player chooses any occurrences.

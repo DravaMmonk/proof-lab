@@ -469,7 +469,12 @@ function solve(task,conflictsOnly){
     // before supplying the item must preserve the backward requirement.
     const original=deref(proof.ty),goal=deref(d.out)
     const openRefl=original.op==='='&&deref(original.left).op==='meta'&&deref(original.left)===deref(original.right)
-    if((openRefl||!proof.src&&original.op==='meta')&&!/[?…]/.test(show(rel)+show(goal))){
+    // An unfinished substitution can receive the same requirement as an
+    // empty socket. Leave shared outputs and supplied premises to forward inference.
+    const upstream=defs.get(proof.src)
+    const openSubst=upstream?.kind==='subst'&&nextSubstitution.get(proof.src)===d&&upstream.inputs.some(p=>!p.src)
+    const openProof=original.op==='meta'&&(!proof.src||openSubst)
+    if((openRefl||openProof)&&!/[?…]/.test(show(rel)+show(goal))){
       const to=show(rel.right)
       function reverse(node){
         const t=deref(node)
@@ -477,7 +482,14 @@ function solve(task,conflictsOnly){
         if(t.text||t.body)return t
         return {...t,left:reverse(t.left),right:reverse(t.right)}
       }
-      return unify(proof.ty,reverse(goal),isProp)
+      const required=reverse(goal)
+      // Reversing all occurrences is only a hint. A supplied premise may
+      // already contain some of them unchanged, leaving a different choice.
+      if(openSubst&&upstream.inputs[1].src){
+        const premise=upstream.inputs[1].ty
+        if(/[?…]/.test(show(premise))||possibleRewrites(premise,required)?.size===0)return false
+      }
+      return unify(proof.ty,required,isProp)
     }
     // A consumer such as transitivity can supply an equality with one or
     // both endpoints still open. Propagate changes inside that equality too.
