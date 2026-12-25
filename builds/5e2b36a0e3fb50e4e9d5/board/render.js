@@ -4,7 +4,7 @@ import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
-import {portSymbols,inputLabel,portDetail,faceType,socketLabels} from './port-display.js'
+import {portSymbols,inputLabel,portDetail,faceType,socketLabels,pendingTerm} from './port-display.js'
 import {portState,matchingPorts,stateLabels} from './port-state.js'
 import {visibleLocals,termIndex,slotIndex} from './term-index.js'
 import {component,parts} from '../core/components.js'
@@ -91,9 +91,9 @@ function paintTerms(){
   const rows=!pane.hidden?terms.rows.map((r,i)=>{
     const key=r.ports.values().next().value
     // Reuse the unfinished expression shown on the card, including its argument numbers.
-    const face=faces[key],suffix=' : '+view.full(displayType(r.type),key)
-    const pending=r.term.startsWith('?')&&/[○◎]/u.test(face)&&face.endsWith(suffix)
-    const term=pending?slotFormula(face.slice(0,-suffix.length)):boardFormula(r.term)
+    const face=faces[key]
+    const pending=r.term.startsWith('?')&&pendingTerm(face,view.full(displayType(r.type),key))
+    const term=pending?slotFormula(pending):boardFormula(r.term)
     const title=pending?slotFormula(face,true):boardFormula(r.full+' : '+r.type,true,key)
     return '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+title+'"><b>'+term+'</b><span>:</span><span>'+boardFormula(r.type,false,key)+'</span></button>'
   }).join(''):''
@@ -120,10 +120,11 @@ function terminals(){
     const id='s'+i,role=trial?'可检验':local?'局部':intro?'项':origins?(blocked?'待补':reference?'参考':'成果'):session.task.symbols&&!constant?'前提':'已知'
     const desc=intro?term:view.givenLabel(i,faces[id])
     const hint=session.task.symbols&&label?'<span class="fact-label">'+esc(label)+'</span>':''
+    const description=hint&&!intro?label+' '+desc:desc
     const face=intro?'<b>'+esc(term)+'</b>':hint+'<b>'+portFormula(desc)+'</b>'
     return tile(id,'<span class="io-badge">'+role+'</span>'+
       (intro?termArt(term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
-      socket(id,role+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(desc))+'"','is-source'+(local?' local':''))
+      socket(id,role+' '+description+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(description))+'"','is-source'+(local?' local':''))
   }).join('')+session.task.goals.map((_,i)=>{
     const g=view.goalLabel(i)
     const id='t'+i,tag=intro?'类型':'目标',r=session.report.results[i]
@@ -194,9 +195,12 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
   }
   if(id&&!draft&&kind==='subst'){
     const {expected,links}=workspace.wiring,connected=Object.values(links).includes(id)
+    const value=expected.values[id]
     const rows=replacementRows(expected,id,connected,view.full)
     if(rows.length)content=alternatives(rows.map(rewriteMarkup))
-    else if(!connected&&expected.values[id].sites?.count>3)content='点「替换位置」查看全部结果'
+    else if((!connected||value.sites?.pending)&&value.sites?.count>3)content='点「替换位置」查看全部结果'
+    else if(value.empty&&value.id!==id&&expected.values[value.id]?.sites?.pending)
+      content+='<span class="trial-detail">待上一步确定替换位置</span>'
   }
   const output='<span class="readout">'+content+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+

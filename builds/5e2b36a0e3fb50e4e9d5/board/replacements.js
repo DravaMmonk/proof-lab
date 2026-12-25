@@ -31,11 +31,11 @@ export function replacementPage(sites,start=1n){
 
 export function replacementRows(report,id,connected,rename){
   const value=report.values[id]
-  if(!value.sites||value.msg)return []
+  if(!value.sites||value.msg&&!(value.empty&&value.sites.pending))return []
   const sites=replacementSites(value.sites,rename)
   if(sites.from===sites.to)return []
   if(sites.selected)return [replacementLine(sites,new Set(sites.selected))]
-  if(!connected)return sites.count>3?[]:replacementPage(sites).rows
+  if(!connected||sites.pending)return sites.count>3?[]:replacementPage(sites).rows
   // The inferred motive records exactly the occurrences changed by this wire.
   const {types,facts}=report.ir,motive=facts[id].motive
   if(!motive)return []

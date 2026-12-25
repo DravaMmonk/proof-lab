@@ -447,9 +447,21 @@ function solve(task,conflictsOnly){
     }
     return true
   }
-  // For a unary predicate on a single variable the argument identifies
-  // the equality endpoint. Complex motives still use structural replacement.
   const substitutions=[...defs.values()].filter(d=>d.kind==='subst')
+  // Follow the proposition wire only. A fork has no unique target to guide us.
+  const nextSubstitution=new Map()
+  for(const d of substitutions){
+    const src=d.inputs[1].src
+    if(src)nextSubstitution.set(src,nextSubstitution.has(src)?null:d)
+  }
+  function chainTarget(d){
+    const seen=new Set()
+    while(d&&!seen.has(d.id)&&deref(d.out).op==='meta'){
+      seen.add(d.id)
+      d=nextSubstitution.get(d.id)
+    }
+    if(d&&!/[?…]/.test(show(d.out)))return deref(d.out)
+  }
   function propagateSubstitution(d){
     const [eq,proof]=d.inputs,rel=deref(eq.ty)
     const endpoints=[rel.left,rel.right],sides=[proof.ty,d.out]
@@ -467,12 +479,15 @@ function solve(task,conflictsOnly){
       }
       return unify(proof.ty,reverse(goal),isProp)
     }
+    // A consumer such as transitivity can supply an equality with one or
+    // both endpoints still open. Propagate changes inside that equality too.
+    const before=show(goal)
+    if(before.includes('?')&&!/[?…]/.test(show(rel)+show(original))){
+      transport(d)
+      return show(d.out)!==before
+    }
     const unknown=[...endpoints,...sides].filter(t=>deref(t).op==='meta')
     if(!unknown.length)return false
-    if(!show(rel).includes('?')&&deref(d.out).op==='meta'&&!show(proof.ty).includes('?')){
-      transport(d)
-      return deref(d.out).op!=='meta'
-    }
     for(const i of [0,1]){
       const source=deref(sides[i])
       if(source.op!=='pred'||deref(source.left).op!=='atom'||deref(source.right).op!=='atom')continue
@@ -572,15 +587,17 @@ function solve(task,conflictsOnly){
       // Number matching subterms in reading order. Occurrences are structural,
       // so x never matches x₂ and replacement never crosses a binder.
       let count=0
-      function rewrite(node,replacement){
+      function rewrite(node,replacement,target){
         const t=deref(node)
         if(show(t)===from){
+          if(target&&show(target)===from)return t
           const i=count++
           if(!replacement)return {op:'atom',text:'§'+i+'§'}
           return !selected||selected.includes(i)?replacement:t
         }
         if(t.text||t.body)return t
-        return {...t,left:rewrite(t.left,replacement),right:rewrite(t.right,replacement)}
+        const aligned=target&&deref(target).op===t.op?deref(target):null
+        return {...t,left:rewrite(t.left,replacement,aligned?.left),right:rewrite(t.right,replacement,aligned?.right)}
       }
       const template=show(rewrite(proof.ty))
       if(count>0&&count<=128)d.sites={from,to,count,template,selected}
@@ -600,9 +617,35 @@ function solve(task,conflictsOnly){
         d.motive={name,body:rewrite(proof.ty,parse(name))}
         return
       }
-      if(d.sites&&(selected||deref(d.out).op==='meta')){
+      if(d.sites&&(selected||show(d.out).includes('?'))){
+        const partial=deref(d.out).op!=='meta'
+        // Keep occurrences that survive unchanged in the final goal. Each
+        // intermediate result still has to pass the usual motive check.
+        const needsChoice=!selected&&!partial&&count>1
+        const target=needsChoice?chainTarget(d):null
+        // A wire to another open substitution does not select all sites.
+        // Keep the proposition open until a goal or a manual choice resolves it.
+        if(needsChoice&&!target){
+          d.sites.pending=true
+          return
+        }
         count=0
-        constrain(d.out,rewrite(proof.ty,rel.right),d.id)
+        const result=rewrite(proof.ty,rel.right,target)
+        if(target&&!count){
+          d.sites.pending=true
+          return
+        }
+        if(partial&&!selected&&count>1){
+          // With several possible sites, only fill branches that no choice
+          // of occurrences can change. Leave the rest to the consumer.
+          function fixed(original,rewritten,expected){
+            const a=deref(original),b=deref(rewritten),t=deref(expected)
+            if(show(a)===show(b))return a
+            if(show(a)===from||a.op!==t.op||!a.left)return t
+            return join(a.op,fixed(a.left,b.left,t.left),fixed(a.right,b.right,t.right))
+          }
+          constrain(d.out,fixed(proof.ty,result,d.out),d.id)
+        }else constrain(d.out,result,d.id)
       }
     }
     if([proof.ty,d.out].some(t=>show(t).includes('?')))return
@@ -646,7 +689,7 @@ function solve(task,conflictsOnly){
     if(!issue){
       if(kind==='subst'){
         transport(d)
-        if(!d.motive)errors[id]??=bad('还需要确定等式两端和替换后的目标。',id,true)
+        if(!d.motive)errors[id]??=bad(d.sites?.pending?'请连接目标或选择替换位置。':'还需要确定等式两端和替换后的目标。',id,true)
       }
       // Bound expanded work independently of how a backend prints it.
       v.cost=1+args.reduce((sum,arg)=>sum+(arg.cost||1),0)

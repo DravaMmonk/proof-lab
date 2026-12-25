@@ -224,6 +224,19 @@ export function pushCards(cards,priority){
   return result
 }
 export function separateCards(cards,priority,links={}){
+  if(priority instanceof Set&&cards[0]?.flowAxis==='y'){
+    // A phone page can grow downwards. Settle the original rows first so
+    // a widened formula cannot push an input past the top of the page.
+    const ordered=[...cards].sort((a,b)=>a.y-b.y||a.x-b.x)
+    const settle=rows=>placeCards(rows.map((c,i)=>({...c,top:Math.max(c.top,c.y),
+      after:rows[i-1]?.id,offset:0})))
+    const layout=settle(ordered)
+    if(layout)return layout
+    // At the page limit use available space above, in the same row order.
+    const upward=settle(ordered.reverse().map(c=>({...c,y:-c.y,top:-c.bottom,bottom:-c.top})))
+    if(upward)for(const xy of upward.values())xy[1]=-xy[1]
+    return upward
+  }
   if(priority instanceof Set)return pushCards(cards,priority)
   const anchors=new Set(priority?[priority]:[])
   const groups=anchors.size?linkedGroups(cards,links,anchors):cards.map(c=>[c])

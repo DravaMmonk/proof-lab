@@ -1,5 +1,13 @@
 import {spacing,terminalDirection} from './flow.js'
 
+// The phone tray scrolls horizontally. Once a swipe starts, curving up
+// over the canvas must not pick up the part under the finger.
+export function traySwipe(dx,dy){
+  const across=Math.abs(dx)
+  if(dy>=8||across>=8&&-dy<1.6*across)return 'scroll'
+  return dy<=-20?'drag':'pending'
+}
+
 const axes=[
   {key:'x',cross:'y',low:'left',high:'right',i:0},
   {key:'y',cross:'x',low:'top',high:'bottom',i:1}

@@ -3,8 +3,8 @@ import {slotIndex} from './term-index.js'
 import {typeReader} from '../core/proof-ir.js'
 import {show} from '../core/type-text.js'
 import {signature} from '../core/signatures.js'
-import {formula,portSymbols,slotSymbol,portGlyph} from './port-pattern.js'
-export {portSymbols}
+import {calculations,formula,operand,portTypes,slotSymbol,portGlyph} from './port-pattern.js'
+export {portSymbols} from './port-pattern.js'
 
 // Match tree positions directly, independent of spacing and notation.
 function componentSlots({facts,types},id,schema){
@@ -53,8 +53,15 @@ export function inputLabel(report,key,text,rename=name=>name){
   const term=resolved&&rename(displayType(port.type))===text?rename(port.name):symbol
   return term+' : '+text
 }
+// A pending calculation may also have a type slot, e.g. Bool → □1.
+export function pendingTerm(face,type){
+  const split=face?.lastIndexOf(' : ')??-1
+  if(split<0||!/[○◎]/u.test(face.slice(0,split)))return
+  const suffix=face.slice(split+3)
+  if(suffix===type||type.includes('?')&&suffix.includes('□'))return face.slice(0,split)
+}
 export function portDetail(value,type,port,rename,slots,face,hole='○'){
-  if(port?.suggestions||/^[○◎]\d+ : /u.test(face)||/[○◎]/u.test(face)&&face.endsWith(' : '+rename(displayType(type))))return {text:face,negation:false}
+  if(port?.suggestions||/^[○◎]\d+ : /u.test(face)||pendingTerm(face,rename(displayType(type))))return {text:face,negation:false}
   const inferred=port&&!port.connected&&!port.name.startsWith('?')&&port.name
   const item=face?.match(/^([○◎]\d+)(?: : |$)/u)?.[1]
   const term=value&&!value.msg&&value.term||inferred||item||hole+(port?.itemIndex??'')
@@ -84,7 +91,7 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
     if(local.role==='parameter'&&expressions.has(id))labels[id]=expressions.get(id)+' : '+labels[id]
   const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
-    const schema=signature(op),[output,...inputs]=portSymbols(op)
+    const schema=signature(op),[output,...inputs]=portTypes(op)
     const {slots,terms}=componentSlots(report.ir,id,schema)
     const unresolvedItem=op==='refl'&&!report.values[id].suggestions&&expected[id+'.0'].name.startsWith('?')
     const fresh=unresolvedItem||(!sources.has(id)&&!args.some(Boolean))
@@ -116,6 +123,15 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
   const byId=new Map(nodes.map(n=>[n.id,n]))
   // Different open arguments can appear together in a downstream expression.
   let next=0
+  // Reserve both positions even when the left operand is already wired.
+  // Number by card ID so traversal order cannot renumber nested expressions.
+  for(const {id,op,args} of [...nodes].sort((a,b)=>Number(a.id.slice(1))-Number(b.id.slice(1)))){
+    if(!calculations[op]||!visible.has(id)||!report.values[id].empty)continue
+    args.forEach((src,i)=>{
+      if(!src)expressions.set(id+'.'+i,portGlyph(report.ir,id,i)+(next+i+1))
+    })
+    next+=args.length
+  }
   function expression(id){
     if(expressions.has(id))return expressions.get(id)
     const node=byId.get(id)
@@ -125,28 +141,52 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
       const key=id+'.'+i
       if(!visible.has(key))return
       if(src)return expression(src)
+      if(expressions.has(key))return expressions.get(key)
       const hole=portGlyph(report.ir,id,i)+(++next)
       expressions.set(key,hole)
       return hole
     })
-    const fn=op==='app'?inputs[0]:op==='succ'?'Nat.succ':op==='predNat'?'Nat.pred':null
-    const arg=inputs.at(-1)
-    const term=fn&&arg?fn+' '+(arg.includes(' ')?'('+arg+')':arg):portGlyph(report.ir,id)+(++next)
+    const [fn,arg]=inputs
+    let term
+    if(calculations[op]&&inputs.every(Boolean))term=calculations[op](...inputs)
+    else if(op==='app'&&fn&&arg)term=(fn.includes('↦')?'('+fn+')':fn)+' '+operand(arg)
+    // Shared subgraphs can otherwise double the preview at every step.
+    if(!term||term.length>160)term=portGlyph(report.ir,id)+(++next)
     expressions.set(id,term)
     return term
   }
   for(const {id,op,args} of nodes){
     const term=expression(id)
-    if(term)labels[id]=term+' : '+labels[id]
+    if(term){
+      const type=report.values[id].type
+      if(calculations[op]&&!type.includes('?'))labels[id]=rename(displayType(type))
+      labels[id]=term+' : '+labels[id]
+    }
     args.forEach((src,i)=>{
       const key=id+'.'+i,port=expected[key]
       if(port.suggestions||!visible.has(key))return
       const value=src?expression(src):expressions.get(key)
       if(!value)return
       if(!port.filled&&!port.name.startsWith('?'))return
-      labels[key]=value+' : '+rename(displayType(port.type))
+      const type=port.type.includes('?')?labels[key].replace(/^[⊥⊤]:/,''):rename(displayType(port.type))
+      labels[key]=value+' : '+type
       if(op==='refl'&&!port.filled)labels[id]=value+' = '+value
     })
+    // A law applied to an unfinished calculation uses that expression in
+    // every occurrence. Its other argument needs a distinct slot.
+    if(op!=='addComm'&&op!=='flipTwice')continue
+    if(!args.some(src=>report.values[src]?.empty))continue
+    if(!args.every((src,i)=>{
+      const port=expected[id+'.'+i]
+      return (!src||expressions.has(src))&&(port.filled||port.name.startsWith('?'))
+    }))continue
+    const schema=signature(op),bindings=new Map()
+    args.forEach((src,i)=>{
+      const key=id+'.'+i,value=src?expressions.get(src):'○'+(++next)
+      bindings.set(schema.inputs[i].item,op==='addComm'?operand(value):value)
+      labels[key]=value+' : '+rename(displayType(expected[key].type))
+    })
+    labels[id]=formula(schema.out,bindings)
   }
   return labels
 }
