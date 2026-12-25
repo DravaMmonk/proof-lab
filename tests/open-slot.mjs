@@ -162,3 +162,57 @@ for(const side of [1,-1]){
   assert(!narrow.layout&&!narrow.move)
   assert(narrow.slot[1]>=-9&&narrow.slot[1]<=117)
 }
+
+// 11-4: adding symmetry after wiring cases to application. The output of
+// application is near the tray, but a whole row is vacant above cases.
+for(const width of [390,440]){
+  const half=(width/2-16)/.85
+  const view={z:.85,left:-half,right:half,top:-292,bottom:260}
+  const gate={...small,id:'p2',h:98,gapY:28}
+  const cards=[
+    ...[-158,0,158].map((x,i)=>({...gate,id:'s'+i,x,y:-250,w:95,h:62})),
+    {...gate,id:'p1',x:-19,y:82,w:155},
+    {...gate,id:'p0',x:0,y:218,w:210,h:114},
+    {...gate,id:'t0',x:0,y:354,w:82,h:62}
+  ]
+  const wires=Array.from({length:64},(_,i)=>({x:-i*.9,y:-219+4*i}))
+  const links={'p1.0':'s1','p0.0':'p1','t0.0':'p0'}
+  for(const explicit of [true,false]){
+    const guide={explicit,cost:(x,y)=>Math.hypot(x,y-352)*(explicit?3:1)}
+    const result=phoneSlot(gate,cards,view,wires,[0,352],links,{id:'p0',before:false},guide)
+    assert(!result.layout&&!result.move)
+    const [x,y]=result.slot
+    assert(y>=-142&&y<=-44,'use the gap between givens and cases')
+    assert(!wires.some(p=>Math.abs(p.x-x)<70&&Math.abs(p.y-y)<49))
+  }
+}
+
+// A clear position anywhere in the viewport should beat moving a wired
+// branch or covering a lead. Vary scale, scroll, card size and the active end.
+for(const z of [.85,1,1.4,1.8])for(const top of [-250,170]){
+  const half=199/z
+  const view={left:-half,right:half,top,bottom:top+550/z,z}
+  const gate={...small,w:Math.min(174,Math.floor(half*1.25)),h:86,gapY:28}
+  const cards=[
+    {...gate,id:'s0',x:0,y:top+32,w:110,h:62},
+    {...gate,id:'p0',x:0,y:top+140},
+    {...gate,id:'p1',x:0,y:top+390},
+    {...gate,id:'t0',x:0,y:top+500,w:90,h:62}
+  ]
+  const links={'p0.0':'s0','p1.0':'p0','t0.0':'p1'}
+  for(const sign of [-1,1]){
+    const wires=Array.from({length:60},(_,i)=>({x:sign*(half-15-i%4),y:top+8*i}))
+    wires.push(...Array.from({length:15},(_,i)=>({x:-sign*i,y:top+65+i*2})))
+    for(const before of [false,true]){
+      const aim=[0,top+(before?26:504)]
+      const anchor={id:before?'p0':'p1',before}
+      const result=phoneSlot(gate,cards,view,wires,aim,links,anchor)
+      assert(openSlot(gate,cards,view,wires,aim))
+      assert(result.slot&&!result.move&&!result.layout)
+      const [x,y]=result.slot
+      assert(Math.abs(x)+gate.w/2<=half&&y-gate.h/2>=top&&y+gate.h/2<=view.bottom)
+      for(const c of cards)assert(Math.abs(c.x-x)>=(c.w+gate.w)/2+gate.gapX||Math.abs(c.y-y)>=(c.h+gate.h)/2+gate.gapY)
+      assert(!wires.some(p=>Math.abs(p.x-x)<gate.w/2&&Math.abs(p.y-y)<gate.h/2))
+    }
+  }
+}

@@ -122,9 +122,13 @@ function placementCost(part,view,wires,preferred,[x,y]){
   return Math.hypot(x-cx,y-cy)+obstruction(part,view,wires,[x,y])
 }
 
+function coversWire(part,wires,[x,y]){
+  return wires.some(p=>Math.abs(p.y-y)<part.h/2&&Math.abs(p.x-x)<part.w/2)
+}
+
 function obstruction(part,view,wires,[x,y]){
   const edge=Math.min(x-view.left,view.right-x)-part.w/2
-  const overlap=wires.some(p=>Math.abs(p.y-y)<part.h/2&&Math.abs(p.x-x)<part.w/2)
+  const overlap=coversWire(part,wires,[x,y])
   return Math.max(0,part.w/4-edge)+(overlap?part.w:0)
 }
 
@@ -148,7 +152,7 @@ export function phoneRow(part,others,view,wires,preferred,parallel=false){
       const column=sign<0?{right:Math.min(part.right,Math.floor(view.right-margin))}
         :{left:Math.max(part.left,Math.ceil(view.left+margin))}
       const candidate=openSlot({...part,...column,top:y,bottom:y},blocks,view,wires,[x+sign*half,y])
-      if(candidate&&!wires.some(p=>Math.abs(p.y-y)<part.h/2&&Math.abs(p.x-candidate[0])<part.w/2))return candidate
+      if(candidate&&!coversWire(part,wires,candidate))return candidate
     }
   }
   return [x+side*half,y]
@@ -226,6 +230,7 @@ export function phoneSlot(part,others,view,wires,preferred,links,anchor,guide){
   }
   const linked=linkedCards(links)
   let best=null,score=Infinity,disrupted=false,shifted=false
+  let freeRow=null,freeScore=Infinity
   const unit=part.h+gap
   const cost=([x,y])=>guide?guide.cost(x,y):Math.hypot(x-(preferred?.[0]??0),y-aim)
   for(const {i,top,bottom,start,end,rank} of gaps){
@@ -253,6 +258,12 @@ export function phoneSlot(part,others,view,wires,preferred,links,anchor,guide){
     const penalty=travel+obstruction(part,view,crossing,slot)
     const priority=rank*unit*(guide?.explicit?3:1)
     const value=cost(slot)+priority+penalty
+    // Retain the best existing gap inside the proof even when the selected
+    // port or recent edit would favour opening a new row elsewhere.
+    if(!row.layout&&i>0&&i<rows.length&&value<freeScore&&!coversWire(part,wires,slot)){
+      freeRow={...part,top:lo,bottom:hi}
+      freeScore=value
+    }
     if(value<score){
       best=row
       score=value
@@ -263,13 +274,22 @@ export function phoneSlot(part,others,view,wires,preferred,links,anchor,guide){
   // Whole rows miss pockets beside givens and between staggered cards.
   // Even with a selected port, try free space before moving wired cards.
   const targeted=guide?.explicit??!!preferred
-  if(!best||best.layout&&(!targeted||shifted)){
-    if(pair&&!pair.move&&(!targeted||Math.abs(pair.slot[1]-aim)<=gap))return pair
+  const beside=pair&&!pair.move&&!coversWire(part,wires,pair.slot)
+  const wouldMove=best?.layout&&(!targeted||shifted||freeRow)
+  if(!best||wouldMove||coversWire(part,wires,best.slot)){
+    if(beside&&Math.abs(pair.slot[1]-aim)<=gap)return pair
+    // The preferred port was outside this gap. Centre the card in the
+    // available space instead of pinning it against the nearest edge.
+    if(freeRow){
+      const slot=openSlot(freeRow,others,view,wires)
+      if(slot&&!coversWire(part,wires,slot))return {slot}
+    }
+    if(beside&&!targeted)return pair
     const slot=openSlot(part,others,view,wires,preferred,guide)
     if(slot)return {slot}
     if(!best)return pair??{slot:null}
   }
-  if(!pair||pair.move||!preferred||Math.abs(pair.slot[1]-aim)>unit)return best
+  if(!beside||!preferred||Math.abs(pair.slot[1]-aim)>unit)return best
   // Sibling premises and separate goals can share a row without shifting
   // the first branch out of alignment with its socket.
   const aligned=guide?.parallel&&Math.abs(pair.slot[1]-aim)<=gap&&Math.abs(pair.slot[0]-preferred[0])<=part.w*.75
