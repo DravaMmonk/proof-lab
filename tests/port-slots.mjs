@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
 import {compact,notation} from '../dist/board/notation.js'
-import {inputLabel,portSymbols,socketLabels} from '../dist/board/port-display.js'
+import {inputLabel,portSymbols,socketLabels,joinChoices,portDetail} from '../dist/board/port-display.js'
 import {portTypes} from '../dist/board/port-pattern.js'
 import {lessons,puzzle} from './helpers/course.mjs'
 
@@ -163,7 +163,7 @@ assert.deepEqual(portSymbols('strong'),['∀○1 → ◎3 ○1','∀○1 → (�
 
 const symmetry=lessons.find(l=>l.number==='5-3').cases[0]
 const backwardEq=links=>chain(['subst'],{'t0.0':'p0',...links},symmetry)[0]
-assert.deepEqual(backwardEq({}),['b = a','○1 = b / ○1 = a','○1 = a / b = ○1'])
+assert.deepEqual(backwardEq({}),['b = a','○1 = b; ○1 = a','○1 = a; b = ○1'])
 assert.deepEqual(backwardEq({'p0.0':'s2'}),['b = a','a = b','a = a'])
 for(const [source,expected] of [['s0','a = b'],['s1','b = a']]){
   const labels=chain(['subst','refl'],{'t0.0':'p0','p0.1':'p1','p1.0':source},symmetry)
@@ -186,11 +186,29 @@ for(const [eq,term,original] of [['s2','s0','a = a'],['s3','s1','b = b']]){
   assert(assess(complete,choices).pass)
 }
 const underFunction=lessons.find(l=>l.number==='5-6').cases[0]
-assert.deepEqual(faces(underFunction,previewBoard),['f a = f b','○1 = a / ○1 = b','f ○1 = f b / f a = f ○1'])
+assert.deepEqual(faces(underFunction,previewBoard),['f a = f b','○1 = a; ○1 = b','f ○1 = f b; f a = f ○1'])
 
 const forwardBoard={...previewBoard,links:{'p0.1':'s2'}}
-assert.deepEqual(faces(symmetry,forwardBoard),['○2 = b / a = ○2','a = ○2 / b = ○2','a = b'])
+assert.deepEqual(faces(symmetry,forwardBoard),['○2 = b; a = ○2','a = ○2; b = ○2','a = b'])
 assert.deepEqual(faces({...symmetry,goals:['x = x']},previewBoard),['a = a','○1 = a','○1 = a'])
+
+// Division can appear several times within each alternative. Preserve the
+// grouping for wrapping, and use the same punctuation in the plain label.
+{
+  const task={context:'(a b : Rat)',given:[],goals:['a / 2 = b / 2']}
+  const r=assess(previewBoard,task),v=notation(task,r),choices={}
+  const labels=socketLabels(r,v.full,v.visible,{},choices)
+  assert.deepEqual(choices['p0.1'],['○1 / 2 = b / 2','a / 2 = ○1 / 2'])
+  assert.equal(labels['p0.1'],'○1 / 2 = b / 2; a / 2 = ○1 / 2')
+  assert.equal(joinChoices(choices['p0.1'],t=>'['+t+']'),'[○1 / 2 = b / 2;] [a / 2 = ○1 / 2]')
+  assert.equal(joinChoices([labels.p0]),'a / 2 = b / 2')
+  assert.equal(choices.p0,undefined)
+  const data={...task,given:[{term:'h',type:task.goals[0]}]}
+  const forward=assess(puzzle(['subst'],{'p0.1':'s0'}),data)
+  const value=forward.values.p0,face=socketLabels(forward).p0
+  assert.equal(face,'○2 / 2 = b / 2; a / 2 = ○2 / 2')
+  assert.equal(portDetail(value,value.type,null,v.full,t=>t,face).text,face)
+}
 
 // An open reflexivity input should retain the entire term, including applications.
 const backwardRefl={'t0.0':'p0','p0.0':'s2','p0.1':'p1'}
@@ -209,12 +227,12 @@ assert.deepEqual(chain(['refl'],{'t0.0':'p0'},predicateTask)[0],['P a = P a','P 
 // Both ends of an unfinished reflexivity wire preview the same alternatives.
 const openReflLinks={'t0.0':'p0','p0.1':'p1'}
 assert.deepEqual(chain(['subst','refl'],openReflLinks,underFunction),[
-  ['f a = f b','b = a / a = b','f b = f b / f a = f a'],
-  ['f b = f b / f a = f a','f b : B / f a : B']
+  ['f a = f b','b = a; a = b','f b = f b; f a = f a'],
+  ['f b = f b; f a = f a','f b : B; f a : B']
 ])
 assert.deepEqual(chain(['subst','refl'],openReflLinks,symmetry),[
-  ['b = a','a = b / b = a','a = a / b = b'],
-  ['a = a / b = b','a : A / b : A']
+  ['b = a','a = b; b = a','a = a; b = b'],
+  ['a = a; b = b','a : A; b : A']
 ])
 
 // A type alone cannot distinguish two applications in an equality.

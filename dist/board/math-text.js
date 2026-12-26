@@ -98,9 +98,9 @@ function types(text){
 // An implication has a proposition on the left. Preserve arrows in
 // function domains, maps, sequence limits and unknown type slots.
 function arrow(op,at,text){
-  const left=text.slice(0,at).split(/ [→⇒] |[，。]/u).at(-1)
+  const left=text.slice(0,at).split(/ [→⇒] |[，。;]/u).at(-1)
   if(/\/∼_/.test(left))return op
-  if(/^(?:[+−]?∞|0)(?=[ )，。]|$)(?! [=≠≤≥<>∣∤∈∉])/.test(text.slice(at+3)))return op
+  if(/^(?:[+−]?∞|0)(?=[ )，。;]|$)(?! [=≠≤≥<>∣∤∈∉])/.test(text.slice(at+3)))return op
   if(/[↪↠]/.test(left))return ' ⇒ '
   if(/ : [^,]*$/.test(left)&&!/[()]/.test(left))return op
   return /(?:^|[ (,.])(?:[PQR]|RH|(?:Sol|[A-Z])\([^)]*\)|◇\d+)\)*$|[∧∨⊥⊤¬=≠≤≥<>∣∤∈∉⊆≡≢∼≅≈↗↘]/u.test(left)?' ⇒ ':op
@@ -133,10 +133,11 @@ export function mathText(value){
     .replace(/\bpred\((S\(\w+\)|[\w₀-₉]+|○\d+)\)/gu,'max($1−1,0)')
     .replace(/κ\(([a-zA-Z0-9])\)/g,'$1̄')
     .replace(/κ\(([a-zA-Z0-9])̄\)/g,'$1̿')
-    .replace(/\b(\d+) \/ (\d+)\b/g,'$1/$2')
+    // A slot number labels a pending operand, not the numerator of a fraction.
+    .replace(/(?<![○◎□◇])\b(\d+) \/ (\d+)\b/g,'$1/$2')
     .replaceAll(' * ',' × ').replaceAll(' % ',' mod ')
     .replace(/([_^])\{([^{}]+)\}/g,(all,op,s)=>script(s,op==='^')||all)
-    .replace(/ \^ (\d+|[a-z])(?=$|[\s),，。/])/gu,(_,n)=>script(n,true)||'^{'+n+'}')
+    .replace(/ \^ (\d+|[a-z])(?=$|[\s),，。;/])/gu,(_,n)=>script(n,true)||'^{'+n+'}')
     .replace(/ \^ (\((?:[^()]|\([^()]*\))*\)|[Sφ]\(\w+\)|\|\w+\||○\d+)/gu,(_,n)=>'^{'+(n.startsWith('(')?n.slice(1,-1):n)+'}')
     .replace(/(^|[ (])pred(?= : |$)/g,'$1(n ↦ max(n−1,0))')
     .replace(/\bmod2(?= : |$)/g,'(n ↦ n mod 2)')

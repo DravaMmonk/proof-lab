@@ -376,4 +376,7 @@ assert.equal(slotFormula('Int → Rat'),'ℤ → ℚ')
 
 // Desktop outlines must cover every character in a mixed formula.
 assert.match(portRun('∀∃∄∧∨¬→↔↦⇒⇔⊢⊨⊥⊤≡≠≤≥∈∉ℕℤℚℝℂ𝔹'),/<svg /)
-assert.match(slotFormula('Nat.pred ○1 = b / Nat.pred a = ○1',true),/^max\(待定项 1−1,0\) = b \/ max\(a−1,0\) = 待定项 1$/)
+assert.match(portRun('a / 2; b / 2'),/<svg /)
+assert.equal(slotFormula('Nat.pred ○1 = b; Nat.pred a = ○1',true),'max(待定项 1−1,0) = b; max(a−1,0) = 待定项 1')
+assert.equal(slotFormula('○1 / 2 = x ^ 2; a / 2 = ○1 ^ 2',true),'待定项 1 / 2 = x²; a / 2 = 待定项 1²')
+assert.equal(slotFormula('P ∧ Q; A → B'),'P ∧ Q; A → B')

@@ -2,7 +2,7 @@ import {visibleLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts} from '../dist/board/port-state.js'
 import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {flowLayout,portraitLayout,phoneMinZoom,phoneEdge,phoneScroll,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,trayLocation} from '../dist/board/flow.js'
+import {flowLayout,portraitLayout,terminalColumns,phoneMinZoom,phoneEdge,phoneScroll,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
@@ -394,6 +394,18 @@ console.log('Floating tray, 48-card placement, mobile bounds, port mismatches an
 for(const level of lessons)for(const task of level.tasks){
   assert.deepEqual(task.start.pos,{},level.id)
   assert.deepEqual(task.config.referenceAnswer.pos,{},level.id)
+}
+
+// 13-2: revealing the nonzero assumption used to change a two-column width
+// to three columns, wrapping the unchanged right-inverse law on phones.
+{
+  const task=targetCase('13-2')
+  for(const connected of [false,true,false]){
+    const board=puzzle(['bind'],connected?{'t0.0':'p0'}:{})
+    const {expected}=portState(board,task)
+    assert.equal(visibleLocals(expected,board.links).length,Number(connected))
+    assert.deepEqual(terminalColumns(expected.ir),{inputs:2,outputs:1})
+  }
 }
 
 // An unfinished abstraction needs space between its assumption and its body.
