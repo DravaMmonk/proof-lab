@@ -271,7 +271,7 @@
     }
   ],
   "requires": [
-    "s9-1-strip"
+    "s3-1-witness"
   ],
   "teaches": []
 }

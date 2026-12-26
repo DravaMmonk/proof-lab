@@ -9,11 +9,11 @@
     "id": 5,
     "title": "有理数"
   },
-  "title": "两倍与一半",
+  "title": "两份和怎么相加",
   "encyclopedia": {
-    "title": "有理数分配律",
-    "formula": "a * 2 + b * 2 = a + b + (a + b)",
-    "definition": "同一段长度复制两份，可以记作两倍，也可以写成两段之和。 把两倍展开成和，能把中点问题化成加法比较。"
+    "title": "把两份和重新分组",
+    "formula": "a + a + (b + b) = a + b + (a + b)",
+    "definition": "两个表达式中各有两个 a、两个 b，却没有可以直接交换加数的规则。你能为这两种写法找到同一个中间式吗？把乘二看成连接两种分组的中间步骤，可以避免逐次交换四个加数。"
   },
   "tasks": [
     {
@@ -21,23 +21,35 @@
       "inputs": [
         {
           "id": "s0",
+          "term": "Rat.add_mul a b 2",
+          "type": "(a + b) * 2 = a * 2 + b * 2",
+          "role": "constant",
+          "label": "分配律"
+        },
+        {
+          "id": "s1",
+          "term": "Q.two b",
+          "type": "b * 2 = b + b",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
           "term": "Q.two (a+b)",
           "type": "(a + b) * 2 = a + b + (a + b)",
           "role": "constant",
           "label": "两倍"
         },
         {
-          "id": "s1",
-          "term": "Rat.add_mul a b 2",
-          "type": "(a + b) * 2 = a * 2 + b * 2",
-          "role": "constant",
-          "label": "分配律"
+          "id": "s3",
+          "term": "Q.two a",
+          "type": "a * 2 = a + a",
+          "role": "constant"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "a * 2 + b * 2 = a + b + (a + b)"
+          "type": "a + a + (b + b) = a + b + (a + b)"
         }
       ],
       "additionalCases": [],
@@ -45,7 +57,8 @@
         "unlock": [],
         "recommended": [
           "trans",
-          "symm"
+          "symm",
+          "subst"
         ]
       },
       "initialBoard": {
@@ -63,47 +76,60 @@
           {
             "id": "p1",
             "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
           }
         ],
         "links": {
-          "p1.0": "s1",
           "p0.0": "p1",
-          "p0.1": "s0",
+          "p0.1": "s2",
+          "p1.0": "p2",
+          "p2.0": "s1",
+          "p2.1": "p3",
+          "p3.0": "s3",
+          "p3.1": "s0",
           "t0.0": "p0"
         },
-        "uid": 2,
+        "uid": 4,
         "pos": {}
       },
-      "objective": "证明分别翻倍与整体相加等价。",
+      "objective": "证明先把每项加倍再相加，等于把总和加倍。",
       "hints": [
-        "两式有一个共同的起点。",
-        "找出整体的两倍。"
+        "从两边各找一段能写成乘二的形式。",
+        "把分配律右边的两项分别改写成重复加法。",
+        "两条等式在总和乘二处相遇，注意方向。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto"
       },
       "taskKind": "proof",
-      "taskId": "1",
-      "introHeading": "有理数分配律",
-      "intro": "同一段长度复制两份，可以记作两倍，也可以写成两段之和。",
-      "example": "a * 2 + b * 2 = a + b + (a + b)",
-      "outro": "把两倍展开成和，能把中点问题化成加法比较。",
+      "taskId": "double",
+      "introHeading": "把两份和重新分组",
+      "intro": "两个表达式中各有两个 a、两个 b，却没有可以直接交换加数的规则。你能为这两种写法找到同一个中间式吗？",
+      "example": "a + a + (b + b) = a + b + (a + b)",
+      "outro": "把乘二看成连接两种分组的中间步骤，可以避免逐次交换四个加数。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "有理数分配律",
+            "label": "把两份和重新分组",
             "description": "有理数"
           }
         ],
         "links": [],
-        "caption": "a * 2 + b * 2 = a + b + (a + b)"
+        "caption": "a + a + (b + b) = a + b + (a + b)"
       }
     }
   ],
   "requires": [
-    "s2-5-inverse"
+    "s2-1-unit"
   ],
   "teaches": []
 }

@@ -57,10 +57,13 @@ function elementary(text){
     })
     .replace(/\b(?:Q\.)?Step(?:\((\w+)\)| (\w+))/g,(_,a,b)=>'(∀n ∈ ℕ, P_{'+(a||b)+'}(n) ⇒ P_{'+(a||b)+'}(n+1))')
     .replace(/\b(?:Q\.)?ConsStep(?:\(P\)| P)/g,'(∀a ∈ A, ∀s ∈ A*, P(s) ⇒ P((a) ⧺ s))')
+    // These propositions lose their role once reduced to single letters.
+    .replace(/\bQ\.(?:Shrinks|Inverses|AddLaws|MulLaws|Distrib|RingLaws|FieldLaws) → (?!Q\.Body\b)/g,m=>m.replace('→','⇒'))
     .replace(/\b(?:Q\.)?BitSpec(?:\((\w+)\)| (\w+))?/g,(_,a,b)=>{
       const f=(a||b||'f').replace(/^bits$/,'b')
       return f+'(0) = 0 ∧ (∀n ≥ 1, '+f+'(n) = 1 + '+f+'(⌊n/2⌋))'
     })
+    .replace(/\bbits (\w+|\()/g,(_,arg)=>arg==='('?'b(':'b('+arg+')')
     .replace(/\b(?:Q\.)?Root(?:\((\w+)\)| (\w+(?:\.den)?))/g,(_,a,b)=>(a||b)+' ∈ D')
     .replace(/\b(?:Q\.)?Smaller(?:\((\w+)\)| (\w+))/g,(_,a,b)=>'∃m ∈ D, m < '+(a||b))
     .replace(/\b(?:Q\.)?mod2 (\w+)/g,'$1 mod 2')
@@ -97,7 +100,7 @@ function types(text){
 function arrow(op,at,text){
   const left=text.slice(0,at).split(/ [→⇒] |[，。]/u).at(-1)
   if(/\/∼_/.test(left))return op
-  if(/^(?:[+−]?∞|0)(?:[ )，。]|$)/.test(text.slice(at+3)))return op
+  if(/^(?:[+−]?∞|0)(?=[ )，。]|$)(?! [=≠≤≥<>∣∤∈∉])/.test(text.slice(at+3)))return op
   if(/[↪↠]/.test(left))return ' ⇒ '
   if(/ : [^,]*$/.test(left)&&!/[()]/.test(left))return op
   return /(?:^|[ (,.])(?:[PQR]|RH|(?:Sol|[A-Z])\([^)]*\)|◇\d+)\)*$|[∧∨⊥⊤¬=≠≤≥<>∣∤∈∉⊆≡≢∼≅≈↗↘]/u.test(left)?' ⇒ ':op

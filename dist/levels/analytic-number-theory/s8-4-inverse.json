@@ -150,7 +150,7 @@
     }
   ],
   "requires": [
-    "s8-3-euler"
+    "s3-1-witness"
   ],
   "teaches": []
 }

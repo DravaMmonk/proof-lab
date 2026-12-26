@@ -266,7 +266,7 @@
     }
   ],
   "requires": [
-    "s8-5-character"
+    "s3-1-witness"
   ],
   "teaches": []
 }

@@ -162,7 +162,7 @@
     }
   ],
   "requires": [
-    "s3-6-gap"
+    "s3-1-witness"
   ],
   "teaches": []
 }

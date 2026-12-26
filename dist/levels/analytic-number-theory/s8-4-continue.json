@@ -192,7 +192,7 @@
     }
   ],
   "requires": [
-    "s8-4-inverse"
+    "s3-1-witness"
   ],
   "teaches": []
 }

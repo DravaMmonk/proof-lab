@@ -154,5 +154,6 @@
   "teaches": [],
   "requires": [
     "05-subst"
-  ]
+  ],
+  "tutorial": "构造对称性元件"
 }

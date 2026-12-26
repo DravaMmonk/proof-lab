@@ -154,7 +154,7 @@
     }
   ],
   "requires": [
-    "s6-1-norm"
+    "s3-1-witness"
   ],
   "teaches": []
 }

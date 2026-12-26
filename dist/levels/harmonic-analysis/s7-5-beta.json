@@ -13,7 +13,7 @@
   "encyclopedia": {
     "title": "Beta 积分与 Gamma 乘积",
     "formula": "s * Complex.betaIntegral s 1 = 1",
-    "definition": "B(s,t) 为 x^(s−1)(1−x)^(t−1) 在 0 到 1 的积分。用 Γ(s)Γ(t) = Γ(s+t)B(s,t) 把它和上一关连起来。 正实部在这里有三种用途，保证积分关系成立、允许递推、保证公共因子不为零。"
+    "definition": "B(s,t) 为 x^(s−1)(1−x)^(t−1) 在 0 到 1 的积分。等式 Γ(s)Γ(t) = Γ(s+t)B(s,t) 把这个积分和 Γ 函数联系起来。 正实部在这里有三种用途，保证积分关系成立、允许递推、保证公共因子不为零。"
   },
   "tasks": [
     {
@@ -150,7 +150,7 @@
       },
       "taskKind": "proof",
       "introHeading": "Beta 积分与 Gamma 乘积",
-      "intro": "B(s,t) 为 x^(s−1)(1−x)^(t−1) 在 0 到 1 的积分。用 Γ(s)Γ(t) = Γ(s+t)B(s,t) 把它和上一关连起来。",
+      "intro": "B(s,t) 为 x^(s−1)(1−x)^(t−1) 在 0 到 1 的积分。等式 Γ(s)Γ(t) = Γ(s+t)B(s,t) 把这个积分和 Γ 函数联系起来。",
       "example": "s * Complex.betaIntegral s 1 = 1",
       "outro": "正实部在这里有三种用途，保证积分关系成立、允许递推、保证公共因子不为零。",
       "introFigure": {
@@ -168,7 +168,7 @@
     }
   ],
   "requires": [
-    "s7-5-gamma"
+    "s3-1-witness"
   ],
   "teaches": []
 }

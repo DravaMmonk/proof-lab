@@ -106,10 +106,115 @@
         "links": [],
         "caption": "0 < n → n / 2 < n"
       }
+    },
+    {
+      "context": "(n : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "q_s2_6_half_1_0_0 n",
+          "type": "0 < n → n / 2 < n",
+          "role": "constant",
+          "label": "一次折半"
+        },
+        {
+          "id": "s1",
+          "term": "Nat.div_le_self (n/2) 2",
+          "type": "n / 2 / 2 ≤ n / 2",
+          "role": "constant",
+          "label": "整除不增"
+        },
+        {
+          "id": "s2",
+          "term": "Nat.lt_of_le_of_lt",
+          "type": "n / 2 / 2 ≤ n / 2 → n / 2 < n → n / 2 / 2 < n",
+          "role": "constant",
+          "label": "连接两种比较"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "0 < n → n / 2 / 2 < n"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "p2",
+          "p1.1": "p3",
+          "p2.0": "s2",
+          "p2.1": "s1",
+          "p3.0": "s0",
+          "p3.1": "l0",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "证明正整数连续折半两次，所得结果仍然严格小于起点。",
+      "hints": [
+        "试试 n 为 1 的情况，看看哪一次比较只能用不严格的不等号。",
+        "第一次用正数条件，第二次只需保证结果不增加。",
+        "将两个方向一致的比较接起来，只要其中一段严格变小就够了。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "twice",
+      "introHeading": "第二次还会严格变小吗",
+      "intro": "第一次折半后可能已经到零。第二次操作未必还能严格缩小，这会不会妨碍整个过程的递降？",
+      "example": "0 < n → n / 2 / 2 < n",
+      "outro": "一次严格递降加上一次不增加，仍然得到严格递降。这里无需假设中间结果为正。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "第二次还会严格变小吗",
+            "description": "高级归纳"
+          }
+        ],
+        "links": [],
+        "caption": "0 < n → n / 2 / 2 < n"
+      }
     }
   ],
   "requires": [
-    "s2-6-strong"
+    "s2-1-unit"
   ],
   "teaches": []
 }

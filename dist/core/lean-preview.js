@@ -59,7 +59,8 @@ export function preview(ir,referenceStep){
       trial:n.op==='probe'&&ir.given.find(g=>g.id===n.args[0]).trial,
       base:(n.op==='choose'||n.op==='recur')&&show(type(f.inputs[0])),
       motive:f.motive&&'fun '+f.motive.name+' _ => '+show(type(f.motive.body)),
-      family:n.op==='induction'&&show(out.body.left),
+      family:n.op==='induction'&&(out.body?.op==='pred'&&out.body.right.text===out.name?
+        show(out.body.left):'(fun '+out.name+' : Nat => '+show(out.body)+')'),
       proposition:n.op==='em'&&show(out.left)
     })
     return terms[id]=text.length>16000?'…':text

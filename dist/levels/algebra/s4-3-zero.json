@@ -248,7 +248,7 @@
     }
   ],
   "requires": [
-    "s4-2-kernel"
+    "s3-1-witness"
   ],
   "teaches": []
 }

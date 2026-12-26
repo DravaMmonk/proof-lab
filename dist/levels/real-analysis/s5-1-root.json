@@ -247,7 +247,8 @@
     }
   ],
   "requires": [
-    "s5-1-completion"
+    "s2-6-sqrt",
+    "s3-1-witness"
   ],
   "teaches": []
 }

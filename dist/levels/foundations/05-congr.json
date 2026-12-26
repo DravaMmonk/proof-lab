@@ -160,6 +160,7 @@
   ],
   "teaches": [],
   "requires": [
-    "04-04"
-  ]
+    "05-trans"
+  ],
+  "tutorial": "构造函数保等元件"
 }

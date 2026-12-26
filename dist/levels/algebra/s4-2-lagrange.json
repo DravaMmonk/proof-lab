@@ -11,9 +11,9 @@
   },
   "title": "Lagrange 定理",
   "encyclopedia": {
-    "title": "子群、陪集与指数",
-    "formula": "∃ k : Nat, Nat.card G = Nat.card H * k",
-    "definition": "子群 H 的每个左陪集都与 H 等大。陪集把有限群 G 划分成互不相交的块，块数就是指数 [G:H]。整除证明需要哪一个数？ 分块计数给出 |G| = |H| × [G:H]。即便群本身不交换，计数时依然能交换两个自然数。"
+    "title": "陪集的个数",
+    "formula": "∃ k : Nat, Nat.card G = Nat.card H * k ∧ k = 3",
+    "definition": "每一份陪集都和子群一样大。哪一个数既是群的阶除以子群的阶所得的商，又能说明分成了几份？整除见证就是陪集的个数。先证明乘积公式，再代入阶数，就能同时得到结构和数值。"
   },
   "tasks": [
     {
@@ -44,12 +44,31 @@
           "role": "constant",
           "label": "自然数乘法可交换",
           "id": "s3"
+        },
+        {
+          "id": "s4",
+          "term": "hg",
+          "type": "Nat.card G = 12",
+          "role": "given"
+        },
+        {
+          "id": "s5",
+          "term": "hh",
+          "type": "Nat.card H = 4",
+          "role": "given"
+        },
+        {
+          "id": "s6",
+          "term": "by omega",
+          "type": "4 * Subgroup.index H = 12 → Subgroup.index H = 3",
+          "role": "constant",
+          "label": "从乘积确定份数"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "∃ k : Nat, Nat.card G = Nat.card H * k"
+          "type": "∃ k : Nat, Nat.card G = Nat.card H * k ∧ k = 3"
         }
       ],
       "additionalCases": [],
@@ -57,8 +76,11 @@
         "unlock": [],
         "recommended": [
           "witness",
+          "pair",
           "trans",
-          "symm"
+          "app",
+          "symm",
+          "subst"
         ]
       },
       "initialBoard": {
@@ -75,28 +97,58 @@
           },
           {
             "id": "p1",
-            "kind": "trans"
+            "kind": "pair"
           },
           {
             "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "symm"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
+          },
+          {
+            "id": "p6",
+            "kind": "subst"
+          },
+          {
+            "id": "p7",
             "kind": "symm"
           }
         ],
         "links": {
           "p0.0": "s0",
-          "p2.0": "s2",
-          "p1.0": "p2",
-          "p1.1": "s3",
           "p0.1": "p1",
+          "p1.0": "p2",
+          "p1.1": "p3",
+          "p2.0": "p4",
+          "p2.1": "s3",
+          "p3.0": "s6",
+          "p3.1": "p5",
+          "p4.0": "s2",
+          "p5.0": "s4",
+          "p5.1": "p6",
+          "p6.0": "s5",
+          "p6.1": "p7",
+          "p7.0": "p2",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 8,
         "pos": {}
       },
-      "objective": "用陪集个数构造整除见证，证明子群的阶整除有限群的阶。",
+      "objective": "群有 12 个元素，子群有 4 个。给出陪集个数，证明乘积公式和具体数值。",
       "hints": [
-        "整除的倍数是块数，不是对象总数。",
-        "这里交换的是两个自然数的乘法因子。"
+        "要为两个结论提供同一个见证，先找出表示份数的那张卡。",
+        "把指标乘以子群阶的等式调成目标需要的顺序。",
+        "保留这条等式供第一个目标使用。再把两个阶的具体数值代入，算出份数。"
       ],
       "presentation": {
         "mode": "proof",
@@ -108,26 +160,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "子群、陪集与指数",
-      "intro": "子群 H 的每个左陪集都与 H 等大。陪集把有限群 G 划分成互不相交的块，块数就是指数 [G:H]。整除证明需要哪一个数？",
-      "example": "∃ k : Nat, Nat.card G = Nat.card H * k",
-      "outro": "分块计数给出 |G| = |H| × [G:H]。即便群本身不交换，计数时依然能交换两个自然数。",
+      "taskId": "index",
+      "introHeading": "陪集的个数",
+      "intro": "每一份陪集都和子群一样大。哪一个数既是群的阶除以子群的阶所得的商，又能说明分成了几份？",
+      "example": "∃ k : Nat, Nat.card G = Nat.card H * k ∧ k = 3",
+      "outro": "整除见证就是陪集的个数。先证明乘积公式，再代入阶数，就能同时得到结构和数值。",
       "introFigure": {
         "items": [
           {
-            "icon": "witness",
-            "label": "|G| = 12    |H| = 4",
-            "description": "子群、陪集与指数"
+            "icon": "type",
+            "label": "陪集的个数",
+            "description": "群"
           }
         ],
         "links": [],
-        "caption": "每个陪集有 4 个元素，需要几个陪集？"
-      },
-      "taskId": "1"
+        "caption": "∃ k : Nat, Nat.card G = Nat.card H * k ∧ k = 3"
+      }
     }
   ],
   "requires": [
-    "s4-2-cancel"
+    "s3-1-witness"
   ],
   "teaches": []
 }

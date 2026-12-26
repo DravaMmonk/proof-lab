@@ -11,9 +11,9 @@
   },
   "title": "沿整除关系换方向",
   "encyclopedia": {
-    "title": "最大公约数与最小公倍数",
-    "formula": "d ∣ Nat.gcd a b · Nat.lcm a b ∣ m",
-    "definition": "在整除关系里，d ∣ a 表示 d 是 a 的约数。给定 d 同时整除 a、b，而 a、b 又都整除 m。试着把四条边压缩成两条。 每个公约数都整除 gcd，lcm 又整除每个公倍数。这两个界按整除关系定义，即便有一个输入为零也说得通。"
+    "title": "在整除关系里找中间数",
+    "formula": "d ∣ Nat.gcd a b",
+    "definition": "公约数能整除两者，公倍数又能被两者整除。要从公约数走到公倍数，是否必须先算出两个界的值？公约数、最大公约数与公倍数有不同的整除方向。利用中间数可以直接连接两端。"
   },
   "tasks": [
     {
@@ -46,6 +46,13 @@
           "role": "constant",
           "label": "公约数的界",
           "id": "s3"
+        },
+        {
+          "id": "s4",
+          "term": "Nat.dvd_trans",
+          "type": "d ∣ a → a ∣ m → d ∣ m",
+          "role": "constant",
+          "label": "整除传递"
         }
       ],
       "outputs": [
@@ -56,13 +63,19 @@
         {
           "id": "t1",
           "type": "Nat.lcm a b ∣ m"
+        },
+        {
+          "id": "t2",
+          "type": "d ∣ m"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "split"
+          "split",
+          "app",
+          "left"
         ]
       },
       "initialBoard": {
@@ -80,47 +93,69 @@
           {
             "id": "p1",
             "kind": "split"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "left"
+          },
+          {
+            "id": "p5",
+            "kind": "left"
           }
         ],
         "links": {
           "p0.0": "s0",
           "p0.1": "s3",
-          "t0.0": "p0",
           "p1.0": "s1",
           "p1.1": "s2",
-          "t1.0": "p1"
+          "p2.0": "p3",
+          "p2.1": "p4",
+          "p3.0": "s4",
+          "p3.1": "p5",
+          "p4.0": "s1",
+          "p5.0": "s0",
+          "t0.0": "p0",
+          "t1.0": "p1",
+          "t2.0": "p2"
         },
-        "uid": 2,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "分别把公约数 d、公倍数 m 送到对应的界。",
+      "objective": "证明公约数和公倍数各自的界，再证明公约数一定整除公倍数。",
       "hints": [
-        "先看 d 和 m 各在整除符号的哪一端。",
-        "每张成对的证据都能交给接收两个参数的规则。"
+        "前两个目标各自需要一整对条件。",
+        "第三个目标可以直接从 d 经过 a 走到 m。",
+        "分别取出 d ∣ a 与 a ∣ m，按顺序使用整除传递。"
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true,
-        "symbols": {}
+        "layout": "auto"
       },
       "taskKind": "proof",
-      "introHeading": "最大公约数与最小公倍数",
-      "intro": "在整除关系里，d ∣ a 表示 d 是 a 的约数。给定 d 同时整除 a、b，而 a、b 又都整除 m。试着把四条边压缩成两条。",
-      "example": "d ∣ Nat.gcd a b · Nat.lcm a b ∣ m",
-      "outro": "每个公约数都整除 gcd，lcm 又整除每个公倍数。这两个界按整除关系定义，即便有一个输入为零也说得通。",
+      "taskId": "chain",
+      "introHeading": "在整除关系里找中间数",
+      "intro": "公约数能整除两者，公倍数又能被两者整除。要从公约数走到公倍数，是否必须先算出两个界的值？",
+      "example": "d ∣ Nat.gcd a b",
+      "outro": "公约数、最大公约数与公倍数有不同的整除方向。利用中间数可以直接连接两端。",
       "introFigure": {
         "items": [
           {
-            "icon": "split",
-            "label": "d ∣ a ∧ d ∣ b    a ∣ m ∧ b ∣ m",
-            "description": "最大公约数与最小公倍数"
+            "icon": "type",
+            "label": "在整除关系里找中间数",
+            "description": "整除"
           }
         ],
         "links": [],
-        "caption": "谁整除谁，决定界的方向。"
-      },
-      "taskId": "1"
+        "caption": "d ∣ Nat.gcd a b"
+      }
     }
   ],
   "requires": [

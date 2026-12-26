@@ -140,7 +140,7 @@
     }
   ],
   "requires": [
-    "s6-7-rouche"
+    "s3-1-witness"
   ],
   "teaches": []
 }

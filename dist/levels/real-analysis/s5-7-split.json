@@ -162,7 +162,7 @@
     }
   ],
   "requires": [
-    "s5-7-riemann"
+    "s3-1-witness"
   ],
   "teaches": []
 }

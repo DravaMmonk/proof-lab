@@ -131,7 +131,7 @@ assert.match(referenceDeclaration(readFileSync('dist/generated/Frontier.lean','u
   /^theorem q_s9_5_line_2_0_0\s+: RiemannHypothesis := Q\.assemble /)
 const arithmetic=lessons.filter(l=>l.config.series.id===2)
 assert.equal(arithmetic.length,49)
-assert.equal(arithmetic.filter(l=>l.optional).length,8)
+assert.deepEqual(arithmetic.filter(l=>!l.optional).map(l=>l.id),['s2-1-step','s2-1-unit'])
 assert.equal(chapters.length,63)
 assert.deepEqual(chapters.slice(0,8).map(c=>c.title),['类型与项','函数与证明','命题逻辑','谓词与量词','等式与代换','经典逻辑','集合与关系','归纳类型与数学归纳法'])
 assert.equal(new Set(lessons.map(l=>l.number)).size,lessons.length)
@@ -150,7 +150,7 @@ for(const id of ['s2-2-count','s2-6-fix']){
   assert(!assess(identity,c).pass)
 }
 const gate=lessons.find(l=>l.id==='s2-6-parity')
-assert.deepEqual(gate.requires.map(i=>lessons[i].id),['s2-5-dense','s2-6-fix'])
+assert.deepEqual(gate.requires.map(i=>lessons[i].id),['s2-1-unit'])
 console.log('Arithmetic paths, isolated progress, calculation laws and offline verification manifest passed.')
 
 const scoped=verified.rows.filter(r=>r.scope)

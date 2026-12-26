@@ -291,7 +291,7 @@
     }
   ],
   "requires": [
-    "s7-1-period"
+    "s3-1-witness"
   ],
   "teaches": []
 }

@@ -183,7 +183,7 @@
     }
   ],
   "requires": [
-    "s6-7-unique"
+    "s3-1-witness"
   ],
   "teaches": []
 }

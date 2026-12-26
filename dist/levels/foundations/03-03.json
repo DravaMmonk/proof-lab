@@ -125,8 +125,7 @@
     }
   ],
   "requires": [
-    "03-02"
+    "03-project"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

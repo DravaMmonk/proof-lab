@@ -305,6 +305,7 @@
     }
   ],
   "requires": [
+    "s9-5-residue",
     "s9-5-power"
   ],
   "teaches": [],

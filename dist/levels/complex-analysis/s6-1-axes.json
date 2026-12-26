@@ -257,8 +257,7 @@
     }
   ],
   "requires": [
-    "s4-8-splitting",
-    "s5-8-parity"
+    "s3-1-witness"
   ],
   "teaches": []
 }

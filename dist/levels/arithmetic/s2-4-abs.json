@@ -11,9 +11,9 @@
   },
   "title": "距离没有方向",
   "encyclopedia": {
-    "title": "整数绝对值",
-    "formula": "Int.natAbs (b - a) = Int.natAbs (a - b)",
-    "definition": "Int.natAbs 把整数映射为到原点的自然数距离。方向信息在这里消失。 由绝对值相等不能推出原数相等。距离保留了大小，却没有保留朝向。"
+    "title": "距离没有方向",
+    "formula": "∃ r : Nat, Int.natAbs (b - a) = r ∧ Int.natAbs (a - b) = r",
+    "definition": "交换两个端点会改变差的符号。需要交出同一个长度，并说明它为什么适用于两个方向。差记录方向，绝对值只保留长度。两个方向可以共用一个非负整数作为长度。"
   },
   "tasks": [
     {
@@ -39,19 +39,29 @@
           "type": "Int.natAbs (-(a - b)) = Int.natAbs (a - b)",
           "role": "constant",
           "label": "反向等距"
+        },
+        {
+          "id": "s3",
+          "term": "Int.natAbs (a - b)",
+          "type": "Nat",
+          "role": "constant",
+          "label": "从 a 到 b 的距离"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Int.natAbs (b - a) = Int.natAbs (a - b)"
+          "type": "∃ r : Nat, Int.natAbs (b - a) = r ∧ Int.natAbs (a - b) = r"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "witness",
+          "pair",
           "trans",
+          "refl",
           "congr"
         ]
       },
@@ -65,27 +75,45 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "trans"
+            "kind": "witness"
           },
           {
             "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "refl"
+          },
+          {
+            "id": "p4",
             "kind": "congr"
           }
         ],
         "links": {
-          "p1.0": "s1",
-          "p1.1": "s0",
-          "p0.0": "p1",
-          "p0.1": "s2",
+          "p0.0": "s3",
+          "p0.1": "p1",
+          "p1.0": "p2",
+          "p1.1": "p3",
+          "p2.0": "p4",
+          "p2.1": "s2",
+          "p3.0": "s3",
+          "p4.0": "s1",
+          "p4.1": "s0",
           "t0.0": "p0"
         },
-        "uid": 2,
+        "uid": 5,
         "pos": {}
       },
-      "objective": "证明交换两点不改变距离。",
+      "objective": "找一个自然数，证明它同时量出了两个方向的距离。",
       "hints": [
-        "交换端点会改变位移的正负。",
-        "对位移等式取绝对值。"
+        "选一个方向的距离作见证，这一侧可以用自反性。",
+        "把另一侧的差写成原来那个差的相反数。",
+        "用函数保等把差的等式送到绝对值下，再消去负号。"
       ],
       "presentation": {
         "mode": "proof",
@@ -93,26 +121,26 @@
         "showTerms": true
       },
       "taskKind": "proof",
-      "taskId": "1",
-      "introHeading": "整数绝对值",
-      "intro": "Int.natAbs 把整数映射为到原点的自然数距离。方向信息在这里消失。",
-      "example": "Int.natAbs (b - a) = Int.natAbs (a - b)",
-      "outro": "由绝对值相等不能推出原数相等。距离保留了大小，却没有保留朝向。",
+      "taskId": "common",
+      "introHeading": "距离没有方向",
+      "intro": "交换两个端点会改变差的符号。需要交出同一个长度，并说明它为什么适用于两个方向。",
+      "example": "∃ r : Nat, Int.natAbs (b - a) = r ∧ Int.natAbs (a - b) = r",
+      "outro": "差记录方向，绝对值只保留长度。两个方向可以共用一个非负整数作为长度。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "整数绝对值",
+            "label": "距离没有方向",
             "description": "整数"
           }
         ],
         "links": [],
-        "caption": "Int.natAbs (b - a) = Int.natAbs (a - b)"
+        "caption": "∃ r : Nat, Int.natAbs (b - a) = r ∧ Int.natAbs (a - b) = r"
       }
     }
   ],
   "requires": [
-    "s2-4-times"
+    "s2-1-unit"
   ],
   "teaches": []
 }

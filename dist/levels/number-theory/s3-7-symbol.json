@@ -160,7 +160,7 @@
     }
   ],
   "requires": [
-    "s3-7-square"
+    "s3-1-witness"
   ],
   "teaches": []
 }

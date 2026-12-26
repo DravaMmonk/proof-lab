@@ -58,17 +58,10 @@
         ]
       },
       "initialBoard": {
-        "nodes": [
-          {
-            "id": "p0",
-            "kind": "app"
-          }
-        ],
-        "uid": 1,
-        "pos": {},
-        "links": {
-          "t0.0": "p0"
-        }
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
       },
       "referenceAnswer": {
         "nodes": [
@@ -170,37 +163,9 @@
         ]
       },
       "initialBoard": {
-        "nodes": [
-          {
-            "id": "p0",
-            "kind": "induction"
-          },
-          {
-            "id": "p1",
-            "kind": "bind"
-          },
-          {
-            "id": "p2",
-            "kind": "bind"
-          },
-          {
-            "id": "p3",
-            "kind": "app"
-          },
-          {
-            "id": "p4",
-            "kind": "app"
-          }
-        ],
-        "links": {
-          "t0.0": "p0",
-          "p0.1": "p1",
-          "p1.0": "p2",
-          "p2.0": "p3",
-          "p3.0": "p4",
-          "p4.0": "s2"
-        },
-        "uid": 5,
+        "nodes": [],
+        "links": {},
+        "uid": 0,
         "pos": {}
       },
       "referenceAnswer": {
@@ -282,7 +247,7 @@
     }
   ],
   "requires": [
-    "s2-1-zero"
+    "s2-1-unit"
   ],
   "teaches": []
 }

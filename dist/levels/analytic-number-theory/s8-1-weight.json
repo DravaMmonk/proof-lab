@@ -182,7 +182,7 @@
     }
   ],
   "requires": [
-    "s8-1-mobius"
+    "s3-1-witness"
   ],
   "teaches": []
 }

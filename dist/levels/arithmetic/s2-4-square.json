@@ -130,8 +130,7 @@
     }
   ],
   "requires": [
-    "s2-4-abs"
+    "s2-1-unit"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

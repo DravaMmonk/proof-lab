@@ -157,9 +157,10 @@
     }
   ],
   "requires": [
-    "03-01"
+    "03-elim"
   ],
   "teaches": [
     "backward"
-  ]
+  ],
+  "tutorial": "从目标反向接线"
 }

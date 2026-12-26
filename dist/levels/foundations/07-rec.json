@@ -257,7 +257,8 @@
     }
   ],
   "requires": [
-    "07-toggle"
+    "07-select"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "用起点和步骤定义递归函数"
 }

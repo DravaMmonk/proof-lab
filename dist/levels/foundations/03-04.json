@@ -395,9 +395,10 @@
     }
   ],
   "requires": [
-    "03-02"
+    "03-project"
   ],
   "teaches": [
     "metas"
-  ]
+  ],
+  "tutorial": "引入析取并补全待定命题"
 }

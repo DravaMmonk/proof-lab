@@ -286,7 +286,7 @@
     }
   ],
   "requires": [
-    "s7-4-theta"
+    "s3-1-witness"
   ],
   "teaches": []
 }

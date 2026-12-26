@@ -157,7 +157,7 @@
     }
   ],
   "requires": [
-    "s8-2-product"
+    "s3-1-witness"
   ],
   "teaches": []
 }

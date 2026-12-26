@@ -203,5 +203,6 @@
   "requires": [
     "03-cases"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "从矛盾得到结论"
 }

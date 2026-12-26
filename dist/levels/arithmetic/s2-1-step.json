@@ -198,5 +198,6 @@
   "requires": [
     "07-induct"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "用后继构造自然数"
 }

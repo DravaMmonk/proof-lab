@@ -150,7 +150,7 @@
     }
   ],
   "requires": [
-    "s5-3-product"
+    "s3-1-witness"
   ],
   "teaches": []
 }

@@ -294,7 +294,7 @@
     }
   ],
   "requires": [
-    "s7-3-gaussian"
+    "s3-1-witness"
   ],
   "teaches": []
 }

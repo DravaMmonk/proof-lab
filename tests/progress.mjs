@@ -181,21 +181,25 @@ assert.equal(lessons.flatMap(l=>l.rewards).length,derived.length)
 resetProgress(pathState,lessons)
 assert.deepEqual(pathState.notebook,{})
 const mainPlayer={...player(),developer:false,taskDone:[]}
-const challenges=lessons.filter(l=>l.optional)
-assert.deepEqual(challenges.filter(l=>l.config.series.id<=2).map(l=>l.id),['02-06','02-two-modes','03-03','03-06','03-morgan','03-mirror','04-06','04-carry','05-chain','05-counter','05-places','08-dne','08-deny','08-equivalence','08-morgan','06-embed','09-distinguish','07-invariant','s2-1-gap','s2-2-addEq','s2-2-mulEq','s2-2-frame','s2-2-div','s2-3-strict','s2-4-square','s2-5-unique'])
+const optionalLevels=lessons.filter(l=>l.optional)
+assert.deepEqual(lessons.filter(l=>!l.optional).map(l=>l.number),[
+  '1-1','1-2','1-3','1-4','2-1','2-2','2-4','2-5','2-6','2-7',
+  '3-1','3-2','3-3','3-4','3-7','3-9','3-10','3-11','4-1','4-2','4-3','4-5',
+  '5-1','5-2','5-3','5-4','5-6','5-8','6-1','6-3','8-2','8-3','8-8','8-9','9-1','9-2','15-1'
+])
 const swap=lessons.indexOf(atNumber('3-6'))
 const route=atNumber('3-7').tasks[2]
 const alternate=puzzle(['andSwap','left','inl'],{'p0.0':'s0','p1.0':'p0','p2.0':'p1','t0.0':'p2'})
 const granted=player()
 applyProgress(granted,lessons,current,'unlockAll')
 assert(!validate(alternate,playableTask(route,granted.done)))
-const bonusKinds=challenges.flatMap(l=>l.rewards)
+const bonusKinds=optionalLevels.flatMap(l=>l.rewards)
 let previous=-1
 for(const [i,l] of lessons.entries()){
   if(l.optional){
     if(canEnter(mainPlayer,lessons,i)){
       assert.equal(nextUnfinished(mainPlayer,lessons,previous),i,l.number)
-      previous=i // Explicitly skip this challenge without granting its rewards.
+      previous=i // Explicitly skip this optional level without granting its rewards.
     }
     continue
   }
@@ -207,14 +211,14 @@ for(const [i,l] of lessons.entries()){
     assert(t.cases.every(c=>assess(t.config.referenceAnswer,c).pass))
     recordTask(mainPlayer,l,i,t,t.config.referenceAnswer)
   }
-  if(l.id==='03-02'){
+  if(l.id==='03-project'){
     assert(canEnter(mainPlayer,lessons,swap))
-    assert(canEnter(mainPlayer,lessons,lessons.indexOf(atNumber('3-8'))))
+    assert(canEnter(mainPlayer,lessons,lessons.indexOf(atNumber('3-5'))))
     assert.equal(nextUnfinished(mainPlayer,lessons,swap),lessons.indexOf(atNumber('3-7')))
   }
   previous=i
 }
-assert.equal(mainPlayer.done.length,lessons.length-challenges.length)
+assert.equal(mainPlayer.done.length,lessons.length-optionalLevels.length)
 assert.equal(nextUnfinished(mainPlayer,lessons,previous),-1)
 assert(!validate(alternate,playableTask(route,mainPlayer.done)))
 const reward=lessons[swap]
@@ -229,8 +233,13 @@ for(const b of [alternate,route.config.referenceAnswer]){
 }
 const invalidCourse=lessons.map(l=>l.config)
 invalidCourse[swap+1]={...invalidCourse[swap+1],requires:[reward.id]}
-assert.throws(()=>course(invalidCourse),/主线不能依赖挑战关/)
-console.log('All main levels cleared without challenges. Both proofs passed all 3-7 task 3 cases. Grant and reward boundaries passed.')
+assert.throws(()=>course(invalidCourse),/基础教学关不能依赖选做关/)
+const implicit=lessons.slice(0,swap+2).map(l=>({...l.config}))
+delete implicit[swap+1].requires
+const following=course(implicit).lessons[swap+1]
+assert.deepEqual(following.requires,[lessons.indexOf(atNumber('3-4'))])
+assert(!following.ancestors.includes(swap))
+console.log('All main levels cleared without optional levels. Both proofs passed all 3-7 task 3 cases. Grant and reward boundaries passed.')
 
 const memory=new Map()
 const storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
@@ -301,7 +310,7 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
 
 // Moved lessons keep stable IDs. Earlier proofs cover their new warmups.
 {
-  const done=atNumber('8-1').ancestors
+  const done=[...atNumber('8-1').ancestors,lessons.indexOf(atNumber('7-2'))]
   const old={done,taskDone:done.flatMap(i=>lessons[i].tasks.filter(t=>!t.config.preparation).map(t=>taskKey(lessons[i],t)))}
   resumeTasks(old,lessons)
   assert(canEnter(old,lessons,lessons.indexOf(atNumber('8-1'))))
@@ -311,7 +320,7 @@ console.log('Profile migration, failed saves, independent boards, preferences, s
   assert.equal(atNumber('7-3').id,'06-inj')
   assert.equal(atNumber('7-4').id,'06-embed')
   assert(atNumber('7-4').optional)
-  assert.deepEqual(atNumber('5-1').config.requires,['04-none'])
+  assert.deepEqual(atNumber('5-1').config.requires,['04-open'])
   assert.deepEqual(atNumber('3-1').tasks.map(t=>t.taskId),['1'])
   assert(!atNumber('4-10')&&!atNumber('2-17'))
 }

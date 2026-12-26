@@ -162,7 +162,8 @@
     }
   ],
   "requires": [
-    "s8-9-hardy"
+    "s8-6-reflect",
+    "s8-9-margin"
   ],
   "teaches": []
 }

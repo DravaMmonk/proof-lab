@@ -158,7 +158,7 @@
     }
   ],
   "requires": [
-    "s8-3-primes"
+    "s3-1-witness"
   ],
   "teaches": []
 }

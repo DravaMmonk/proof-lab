@@ -127,8 +127,7 @@
     }
   ],
   "requires": [
-    "s2-3-order"
+    "s2-3-minimum"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

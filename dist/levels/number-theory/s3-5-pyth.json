@@ -131,7 +131,7 @@
     }
   ],
   "requires": [
-    "s3-5-linear"
+    "s3-1-witness"
   ],
   "teaches": []
 }

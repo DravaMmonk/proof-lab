@@ -342,7 +342,7 @@
     }
   ],
   "requires": [
-    "s8-8-zeros"
+    "s3-1-witness"
   ],
   "teaches": [],
   "proofWorkspace": "frontier"

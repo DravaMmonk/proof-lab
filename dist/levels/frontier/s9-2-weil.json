@@ -391,6 +391,5 @@
   "requires": [
     "s9-2-li"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

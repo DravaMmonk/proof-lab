@@ -137,5 +137,6 @@
   "requires": [
     "s2-1-step"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "从固定起点构造不依赖输入的常量"
 }

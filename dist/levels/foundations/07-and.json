@@ -102,6 +102,125 @@
       },
       "behavior": "boolAnd",
       "creates": "boolAnd"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "false",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "true",
+          "type": "Bool",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "q_07_and_1_0_0_law1",
+          "type": "q_07_and_1_0_0 false false = false",
+          "role": "constant"
+        },
+        {
+          "id": "s3",
+          "term": "q_07_and_1_0_0_law2",
+          "type": "q_07_and_1_0_0 false true = false",
+          "role": "constant"
+        },
+        {
+          "id": "s4",
+          "term": "q_07_and_1_0_0_law3",
+          "type": "q_07_and_1_0_0 true false = false",
+          "role": "constant"
+        },
+        {
+          "id": "s5",
+          "term": "q_07_and_1_0_0_law4",
+          "type": "q_07_and_1_0_0 true true = true",
+          "role": "constant"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ a : Bool, q_07_and_1_0_0 a false = q_07_and_1_0_0 a true"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "p1",
+          "p1.0": "s2",
+          "p1.1": "p2",
+          "p2.0": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "固定第一把钥匙的状态，证明第二把钥匙开或关都不影响结果。",
+      "hints": [
+        "目标里两个输入对的第一项相同。",
+        "从四种组合里选出第一项相同、输出也相同的一对。",
+        "把其中一条等式反向，再把两条等式连接起来，交出第一项作见证。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "q_07_and_1_0_0": "($1 ∧ $2)"
+        }
+      },
+      "taskKind": "proof",
+      "taskId": "mask",
+      "introHeading": "哪把锁能挡住另一把",
+      "intro": "用刚定义的布尔与做一次检查。第一把钥匙固定后，哪两种输入应该放在一起比较？",
+      "example": "∃ a : Bool, (a ∧ false) = (a ∧ true)",
+      "outro": "第一把钥匙关闭时，第二把钥匙的状态无法改变输出。这也说明只看输出无法还原两个输入。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "哪把锁能挡住另一把",
+            "description": "归纳类型与数学归纳法"
+          }
+        ],
+        "links": [],
+        "caption": "∃ a : Bool, (a ∧ false) = (a ∧ true)"
+      }
     }
   ],
   "requires": [

@@ -12,40 +12,48 @@
   "title": "跳两格",
   "encyclopedia": {
     "title": "二步归纳",
-    "formula": "P (Nat.succ n) ∧ P (Nat.succ (Nat.succ n))",
-    "definition": "每次走两格会把数轴分成奇偶两条路线。相邻两格合成的状态可以每次前进一步。 改变归纳命题，往往能把特别的步长化成普通归纳。"
+    "formula": "∀ n : Nat, P n",
+    "definition": "一条路线只经过偶数格，另一条只经过奇数格。怎样用一次普通归纳，同时覆盖这两条路线？把相邻两格作为归纳命题，保留重叠的一格，就能把步长为二的规则变成逐格推进的证明。"
   },
   "tasks": [
     {
-      "context": "(P : Nat → Prop) (n : Nat)",
+      "context": "(P : Nat → Prop)",
       "inputs": [
         {
           "id": "s0",
-          "term": "h",
-          "type": "P n ∧ P (Nat.succ n)",
+          "term": "start",
+          "type": "P 0",
           "role": "given"
         },
         {
           "id": "s1",
+          "term": "nextP",
+          "type": "P (Nat.succ 0)",
+          "role": "given"
+        },
+        {
+          "id": "s2",
           "term": "jump",
-          "type": "P n → P (Nat.succ (Nat.succ n))",
+          "type": "∀ n : Nat, P n → P (Nat.succ (Nat.succ n))",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "P (Nat.succ n) ∧ P (Nat.succ (Nat.succ n))"
+          "type": "∀ n : Nat, P n"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "pair",
-          "right",
+          "bind",
+          "left",
           "app",
-          "left"
+          "induction",
+          "pair",
+          "right"
         ]
       },
       "initialBoard": {
@@ -58,11 +66,11 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "pair"
+            "kind": "bind"
           },
           {
             "id": "p1",
-            "kind": "right"
+            "kind": "left"
           },
           {
             "id": "p2",
@@ -70,36 +78,82 @@
           },
           {
             "id": "p3",
+            "kind": "induction"
+          },
+          {
+            "id": "p4",
+            "kind": "pair"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "bind"
+          },
+          {
+            "id": "p7",
+            "kind": "pair"
+          },
+          {
+            "id": "p8",
+            "kind": "right"
+          },
+          {
+            "id": "p9",
+            "kind": "app"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
             "kind": "left"
           }
         ],
         "links": {
-          "p1.0": "s0",
           "p0.0": "p1",
-          "p2.0": "s1",
-          "p3.0": "s0",
-          "p2.1": "p3",
-          "p0.1": "p2",
+          "p1.0": "p2",
+          "p2.0": "p3",
+          "p2.1": "l0",
+          "p3.0": "p4",
+          "p3.1": "p5",
+          "p4.0": "s0",
+          "p4.1": "s1",
+          "p5.0": "p6",
+          "p6.0": "p7",
+          "p7.0": "p8",
+          "p7.1": "p9",
+          "p8.0": "l6",
+          "p9.0": "p10",
+          "p9.1": "p11",
+          "p10.0": "s2",
+          "p10.1": "l5",
+          "p11.0": "l6",
           "t0.0": "p0"
         },
-        "uid": 4,
+        "uid": 12,
         "pos": {}
       },
-      "objective": "证明相邻两格的性质能向前移动一格。",
+      "objective": "从第 0 格和第 1 格出发，每次跳两格，证明每一格都能到达。",
       "hints": [
-        "相邻窗口有一格重叠。",
-        "新窗口的末项来自旧窗口的首项。"
+        "普通归纳每次只前进一格。想一想，应该把哪两格的证据一起保存？",
+        "把前两个起点合成一对，交给归纳元件。旧的一对和新的一对共享一格。",
+        "在归纳步中，先任取下标，再假设已知相邻两格。保留后一格，从前一格跳两格。",
+        "最后任取一个自然数，把归纳得到的全称证明应用到它，再取左。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto"
       },
       "taskKind": "proof",
-      "taskId": "1",
+      "taskId": "induct",
       "introHeading": "二步归纳",
-      "intro": "每次走两格会把数轴分成奇偶两条路线。相邻两格合成的状态可以每次前进一步。",
-      "example": "P (Nat.succ n) ∧ P (Nat.succ (Nat.succ n))",
-      "outro": "改变归纳命题，往往能把特别的步长化成普通归纳。",
+      "intro": "一条路线只经过偶数格，另一条只经过奇数格。怎样用一次普通归纳，同时覆盖这两条路线？",
+      "example": "∀ n : Nat, P n",
+      "outro": "把相邻两格作为归纳命题，保留重叠的一格，就能把步长为二的规则变成逐格推进的证明。",
       "introFigure": {
         "items": [
           {
@@ -109,13 +163,12 @@
           }
         ],
         "links": [],
-        "caption": "P (Nat.succ n) ∧ P (Nat.succ (Nat.succ n))"
+        "caption": "∀ n : Nat, P n"
       }
     }
   ],
   "requires": [
-    "s2-1-all"
+    "s2-1-unit"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

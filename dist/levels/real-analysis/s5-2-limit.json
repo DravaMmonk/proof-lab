@@ -134,7 +134,7 @@
         "uid": 6,
         "pos": {}
       },
-      "objective": "已知 v 趋于 a，u + v 趋于 b。用上关建立的尾段估计证明 b = a。",
+      "objective": "已知 v 趋于 a，u + v 趋于 b。利用 u 的尾段估计证明 b = a。",
       "hints": [
         "先构造和趋向 0 + a 的证明。",
         "化简极限值后，把同一数列的两份极限证明交给唯一性。"
@@ -170,7 +170,7 @@
     }
   ],
   "requires": [
-    "s5-2-uniform"
+    "s5-2-threshold"
   ],
   "teaches": []
 }

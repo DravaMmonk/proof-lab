@@ -149,7 +149,7 @@
     }
   ],
   "requires": [
-    "s3-4-remainder"
+    "s3-1-witness"
   ],
   "teaches": []
 }

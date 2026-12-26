@@ -159,7 +159,7 @@
     }
   ],
   "requires": [
-    "s5-6-slope"
+    "s3-1-witness"
   ],
   "teaches": []
 }

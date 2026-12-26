@@ -140,7 +140,7 @@
     }
   ],
   "requires": [
-    "s9-4-audit"
+    "s3-1-witness"
   ],
   "teaches": [],
   "proofWorkspace": "frontier"

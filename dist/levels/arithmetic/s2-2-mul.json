@@ -145,7 +145,7 @@
     }
   ],
   "requires": [
-    "s2-2-sub"
+    "s2-2-count"
   ],
   "teaches": []
 }

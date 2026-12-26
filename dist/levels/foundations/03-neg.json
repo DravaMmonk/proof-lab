@@ -346,5 +346,6 @@
   "requires": [
     "03-false"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "把否定用作导出矛盾的规则"
 }

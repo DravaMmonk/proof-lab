@@ -219,8 +219,7 @@
     }
   ],
   "requires": [
-    "s6-5-identity"
+    "s3-1-witness"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

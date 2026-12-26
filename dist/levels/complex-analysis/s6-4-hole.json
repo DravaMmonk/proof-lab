@@ -169,7 +169,7 @@
     }
   ],
   "requires": [
-    "s6-4-path"
+    "s3-1-witness"
   ],
   "teaches": []
 }

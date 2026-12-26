@@ -268,7 +268,7 @@
   ],
   "teaches": [],
   "requires": [
-    "03-elim",
     "04-03-reverse"
-  ]
+  ],
+  "tutorial": "构造取左和取右元件"
 }

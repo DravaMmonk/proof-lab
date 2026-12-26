@@ -11,9 +11,9 @@
   },
   "title": "三项相加",
   "encyclopedia": {
-    "title": "加法结合律",
-    "formula": "a + b + c = a + (c + b)",
-    "definition": "括号决定先合并哪两段。结合律只改变分组，交换律才改变顺序。 合用两条规律，可以在保留公共前缀的同时重排后面的项。"
+    "title": "三项相加",
+    "formula": "a + b + c = c + b + a",
+    "definition": "一个加法等式可以交换两个数，也可以交换两整段。想一想，先把哪两个数放在同一对括号里最有用？结合律决定哪些项组成一段，交换律决定两段的顺序。代换时要保留等式另一侧的原式。"
   },
   "tasks": [
     {
@@ -21,32 +21,39 @@
       "inputs": [
         {
           "id": "s0",
-          "term": "Nat.add_assoc a b c",
-          "type": "a + b + c = a + (b + c)",
+          "term": "Nat.add_assoc c b a",
+          "type": "c + b + a = c + (b + a)",
           "role": "constant",
-          "label": "结合律"
+          "label": "改变分组"
         },
         {
           "id": "s1",
-          "term": "q_s2_2_comm_all_0_0 b c",
-          "type": "b + c = c + b",
+          "term": "q_s2_2_comm_all_0_0 a b",
+          "type": "a + b = b + a",
           "role": "constant",
-          "label": "交换律"
+          "label": "交换两项"
+        },
+        {
+          "id": "s2",
+          "term": "q_s2_2_comm_all_0_0 c (a+b)",
+          "type": "c + (a + b) = a + b + c",
+          "role": "constant",
+          "label": "交换两段"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "a + b + c = a + (c + b)"
+          "type": "a + b + c = c + b + a"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "subst",
+          "trans",
           "symm",
-          "trans"
+          "subst"
         ]
       },
       "initialBoard": {
@@ -59,42 +66,59 @@
         "nodes": [
           {
             "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
             "kind": "subst"
           }
         ],
         "links": {
-          "p0.0": "s1",
-          "p0.1": "s0",
+          "p0.0": "p1",
+          "p0.1": "p2",
+          "p1.0": "p3",
+          "p2.0": "s0",
+          "p3.0": "s1",
+          "p3.1": "s2",
           "t0.0": "p0"
         },
-        "uid": 1,
+        "uid": 4,
         "pos": {}
       },
-      "objective": "证明保留首段时后两段可互换。",
+      "objective": "只用给出的三条等式，把三个加数的顺序完全倒过来。",
       "hints": [
-        "先用结合律把后两个加数分到同一组。",
-        "只有结合律右端含有连续的 b + c，可以在这里代换。"
+        "从右端 c + b + a 出发，先改变分组。",
+        "交换两段的规则中，只有一个括号里的 a + b 需要改成 b + a。",
+        "把两条等式在 c + (b + a) 处接起来，再检查方向。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto"
       },
       "taskKind": "proof",
-      "taskId": "1",
-      "introHeading": "加法结合律",
-      "intro": "括号决定先合并哪两段。结合律只改变分组，交换律才改变顺序。",
-      "example": "a + b + c = a + (c + b)",
-      "outro": "合用两条规律，可以在保留公共前缀的同时重排后面的项。",
+      "taskId": "reverse",
+      "introHeading": "三项相加",
+      "intro": "一个加法等式可以交换两个数，也可以交换两整段。想一想，先把哪两个数放在同一对括号里最有用？",
+      "example": "a + b + c = c + b + a",
+      "outro": "结合律决定哪些项组成一段，交换律决定两段的顺序。代换时要保留等式另一侧的原式。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "加法结合律",
+            "label": "三项相加",
             "description": "算术运算"
           }
         ],
         "links": [],
-        "caption": "a + b + c = a + (c + b)"
+        "caption": "a + b + c = c + b + a"
       }
     }
   ],

@@ -119,11 +119,137 @@
         "caption": "a * c = b * d"
       },
       "creates": "mulEq"
+    },
+    {
+      "context": "(A : Type) [Mul A] (a b c d e f : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "a = b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "d = c",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "l",
+          "type": "f = e",
+          "role": "given"
+        },
+        {
+          "id": "s3",
+          "term": "q_s2_2_mulEq_1_0_0 A a b c d",
+          "type": "a = b → c = d → a * c = b * d",
+          "role": "constant",
+          "label": "内层乘积"
+        },
+        {
+          "id": "s4",
+          "term": "q_s2_2_mulEq_1_0_0 A (a * c) (b * d) e f",
+          "type": "a * c = b * d → e = f → a * c * e = b * d * f",
+          "role": "constant",
+          "label": "外层乘积"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a * c * e = b * d * f"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "app",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "app"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p0.1": "p2",
+          "p1.0": "s4",
+          "p1.1": "p3",
+          "p2.0": "s2",
+          "p3.0": "p4",
+          "p3.1": "p5",
+          "p4.0": "s3",
+          "p4.1": "s0",
+          "p5.0": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "不改变括号的位置，证明三个因子组成的两个积相等。",
+      "hints": [
+        "三个因子按从左到右的顺序相乘。先看哪两个因子组成了一个整体。",
+        "已知的第二、第三条等式方向都需要调整。",
+        "把内层乘积的等式作为外层规则的第一个输入。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "triple",
+      "introHeading": "把一整个积当作一个因子",
+      "intro": "每次只能比较两个因子。把刚证明的规则用在不同的层次上，能把三个因子的情况也处理好吗？",
+      "example": "(a * c) * e = (b * d) * f",
+      "outro": "同一条规则可以反复用于更大的表达式。全程保留了原来的括号，所以不必假设乘法满足结合律。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "把一整个积当作一个因子",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "(a * c) * e = (b * d) * f"
+      }
     }
   ],
   "requires": [
-    "s2-2-product"
+    "s2-1-unit"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

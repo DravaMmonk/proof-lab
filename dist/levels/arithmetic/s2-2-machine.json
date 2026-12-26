@@ -342,6 +342,7 @@
     }
   ],
   "requires": [
+    "s2-2-comm",
     "s2-2-power"
   ],
   "teaches": []

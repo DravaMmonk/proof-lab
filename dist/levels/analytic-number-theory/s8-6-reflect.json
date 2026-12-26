@@ -149,7 +149,7 @@
     }
   ],
   "requires": [
-    "s8-6-xi"
+    "s8-6-equation"
   ],
   "teaches": []
 }

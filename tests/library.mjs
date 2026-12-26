@@ -212,3 +212,72 @@ test('classical evidence follows only used wires through parts and cited declara
   assert(!assess(puzzle([],{'t0.0':'s0'}),guarded).pass)
   assert(assess(puzzle([],{'t0.0':'s1'}),guarded).pass)
 })
+
+test('later practice keeps earned results without completing the added tasks',()=>{
+  for(const [id,consumer,part] of [
+    ['03-contra','08-refute','contra'],
+    ['07-and','07-or','boolAnd'],['s2-2-mulEq','s2-2-frame','mulEq'],
+    ['s2-2-add','s2-2-comm'],['s2-6-half','s2-6-fix'],['s8-6-dual','s8-6-equation']
+  ]){
+    const i=index(id),j=index(consumer)
+    const state=structuredClone(complete)
+    // The player also finished any intervening tutorials before the update.
+    const cleared=lessons.slice(0,j).filter((l,k)=>k<=i||!l.optional)
+    state.done=cleared.map(l=>l.id)
+    state.taskDone=cleared.flatMap(l=>(l.id===id?l.tasks.slice(0,1):l.tasks).map(t=>taskKey(l,t)))
+    state.notebook=Object.fromEntries(Object.entries(state.notebook).filter(([key])=>state.taskDone.includes(key)))
+    for(let load=0;load<2;load++){
+      restoreLevelIds(state,lessons)
+      resumeTasks(state,lessons)
+      assert(!state.done.includes(i),id)
+      assert(!state.taskDone.includes(key(id,1)),id)
+      assert.equal(state.taskAt[id],task(id,load?0:1).taskId,id)
+      state.taskAt[id]=task(id).taskId
+      assert(canEnter(state,lessons,j),id)
+      const library=buildLibrary(lessons,state,j)
+      assert(findResult(library,{level:id,task:'1'}),id)
+      if(part){
+        assert(library.parts.has(part),id)
+        const usable=withLibrary(task(consumer),state,library)
+        assert(usable.tools.includes(part),id)
+        assert(!usable.blocked[part],id)
+      }
+      if(!load)state.done=state.done.map(k=>lessons[k].id)
+    }
+    delete state.notebook[id]
+    const empty=buildLibrary(lessons,state,j)
+    assert(!findResult(empty,{level:id,task:'1'}),id)
+    if(part)assert(!empty.parts.has(part),id)
+    resetProgress(state,lessons)
+    assert.deepEqual(state.previousWorkshops,[])
+  }
+})
+
+test('skipping a follow-up in a fresh game keeps the first submission but withholds the part',()=>{
+  for(const [id,part] of [['03-contra','contra'],['07-and','boolAnd'],['s2-2-mulEq','mulEq']]){
+    const state=structuredClone(complete)
+    state.done=state.done.filter(i=>lessons[i].id!==id).map(k=>lessons[k].id)
+    state.taskDone=state.taskDone.filter(k=>k!==key(id,1))
+    restoreLevelIds(state,lessons)
+    resumeTasks(state,lessons)
+    const partial=buildLibrary(lessons,state,index(id))
+    assert(findResult(partial,{level:id,task:'1'}))
+    assert(!partial.parts.has(part))
+    submit(state,id,1)
+    assert(buildLibrary(lessons,state,index(id)).parts.has(part))
+  }
+})
+
+test('composition shortens the first contraposition exercise but does not finish 3-12',()=>{
+  const [first,second]=level('03-contra').tasks.map(t=>withLibrary(t,complete,all))
+  const shortcut=puzzle(['compose'],{'p0.0':'s0','p0.1':'s1','t0.0':'p0'})
+  assert(validate(shortcut,first)&&assessTask(shortcut,first).pass)
+  assert(!assessTask(shortcut,second).pass)
+  const board=structuredClone(second.config.referenceAnswer)
+  assert(assessTask(board,second).pass)
+  for(const source of ['s0','s1','s2']){
+    const partial=structuredClone(board)
+    for(const [pin,value] of Object.entries(partial.links))if(value===source)delete partial.links[pin]
+    assert(!assessTask(partial,second).pass)
+  }
+})

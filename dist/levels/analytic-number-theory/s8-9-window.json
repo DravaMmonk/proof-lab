@@ -305,7 +305,8 @@
     }
   ],
   "requires": [
-    "s8-9-trivial"
+    "s2-3-minimum",
+    "s3-1-witness"
   ],
   "teaches": []
 }

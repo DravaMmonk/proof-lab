@@ -752,8 +752,7 @@
     }
   ],
   "requires": [
-    "s4-8-galois"
+    "s3-1-witness"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

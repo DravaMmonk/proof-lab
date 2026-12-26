@@ -288,7 +288,7 @@
     }
   ],
   "requires": [
-    "s6-3-analytic"
+    "s6-2-euler"
   ],
   "teaches": []
 }

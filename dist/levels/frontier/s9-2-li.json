@@ -349,7 +349,7 @@
     }
   ],
   "requires": [
-    "s9-2-error"
+    "s9-2-half"
   ],
   "teaches": []
 }

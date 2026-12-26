@@ -223,7 +223,7 @@
     }
   ],
   "requires": [
-    "s3-2-factor"
+    "s3-1-witness"
   ],
   "teaches": []
 }

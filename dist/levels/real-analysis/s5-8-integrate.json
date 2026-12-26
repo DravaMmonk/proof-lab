@@ -11,56 +11,68 @@
   },
   "title": "积分留下的分母",
   "encyclopedia": {
-    "title": "从幂函数到对数级数",
-    "formula": "HasSum (Q.integratedPower x) (Q.negLog x)",
-    "definition": "每个幂函数都可积分。单独积分能解释新分母，却不能保证无穷多项加起来会得到哪个值。另有一份已证的对数展开，试着认出它的通项。 分母 n+1 来自积分，等号右侧的 −log(1−x) 来自收敛定理。只会算单项的积分，不能随意交换积分与无穷求和。"
+    "title": "积分留下的分母",
+    "formula": "s = Q.negLog x",
+    "definition": "原级数的收敛给出了自变量的范围。逐项积分后，每一项都会多出一个分母，这时哪一个展开式适用？两条求和结论只有在对应同一个数列时才能用于比较。先对齐通项，再比较和。"
   },
   "tasks": [
     {
-      "context": "(x : Real)",
+      "context": "(x s : Real)",
       "inputs": [
         {
-          "type": "Q.InUnit x",
-          "term": "hx",
-          "role": "given",
-          "label": "点在收敛区间内",
-          "id": "s0"
+          "id": "s0",
+          "term": "hs",
+          "type": "Summable (Q.powers x)",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Q.geometricRadius x",
+          "type": "Summable (Q.powers x) → Q.InUnit x",
+          "role": "constant",
+          "label": "由收敛确定范围"
         },
         {
           "type": "Q.integratedPower x = Q.logTerms x",
           "term": "Q.integratePower x",
           "role": "constant",
           "label": "逐项积分",
-          "id": "s1"
+          "id": "s2"
         },
         {
           "type": "Q.InUnit x → HasSum (Q.logTerms x) (Q.negLog x)",
           "term": "Q.logExpansion x",
           "role": "constant",
           "label": "对数的收敛展开",
-          "id": "s2"
+          "id": "s3"
         },
         {
-          "type": "Q.InUnit x → HasSum (Q.powers x) (Q.geomValue x)",
-          "term": "Q.geometricSum x",
+          "id": "s4",
+          "term": "value",
+          "type": "HasSum (Q.integratedPower x) s",
+          "role": "given"
+        },
+        {
+          "id": "s5",
+          "term": "HasSum.unique",
+          "type": "HasSum (Q.integratedPower x) s → HasSum (Q.integratedPower x) (Q.negLog x) → s = Q.negLog x",
           "role": "constant",
-          "label": "原几何级数",
-          "id": "s3"
+          "label": "级数和唯一"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "HasSum (Q.integratedPower x) (Q.negLog x)"
+          "type": "s = Q.negLog x"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "app",
           "subst",
-          "symm",
-          "app"
+          "symm"
         ]
       },
       "initialBoard": {
@@ -73,32 +85,51 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "subst"
+            "kind": "app"
           },
           {
             "id": "p1",
-            "kind": "symm"
+            "kind": "app"
           },
           {
             "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
             "kind": "app"
           }
         ],
         "links": {
-          "p1.0": "s1",
           "p0.0": "p1",
-          "p2.0": "s2",
-          "p2.1": "s0",
           "p0.1": "p2",
+          "p1.0": "s5",
+          "p1.1": "s4",
+          "p2.0": "p3",
+          "p2.1": "p4",
+          "p3.0": "s2",
+          "p4.0": "s3",
+          "p4.1": "p5",
+          "p5.0": "s1",
+          "p5.1": "s0",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "算出从 0 到 x 逐项积分后的级数之和。",
+      "objective": "已知几何级数收敛，认出逐项积分所得级数的和 s。",
       "hints": [
-        "求和后的值应含对数。",
-        "把积分通项的等式反向用在对数展开上。"
+        "先从几何级数收敛得到对 x 的限制。",
+        "选用带分母的对数展开式。",
+        "把求和对象改写成逐项积分后的数列，才能用同一数列的和具有唯一性。"
       ],
       "presentation": {
         "mode": "proof",
@@ -117,26 +148,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "从幂函数到对数级数",
-      "intro": "每个幂函数都可积分。单独积分能解释新分母，却不能保证无穷多项加起来会得到哪个值。另有一份已证的对数展开，试着认出它的通项。",
-      "example": "HasSum (Q.integratedPower x) (Q.negLog x)",
-      "outro": "分母 n+1 来自积分，等号右侧的 −log(1−x) 来自收敛定理。只会算单项的积分，不能随意交换积分与无穷求和。",
+      "taskId": "sum",
+      "introHeading": "积分留下的分母",
+      "intro": "原级数的收敛给出了自变量的范围。逐项积分后，每一项都会多出一个分母，这时哪一个展开式适用？",
+      "example": "s = Q.negLog x",
+      "outro": "两条求和结论只有在对应同一个数列时才能用于比较。先对齐通项，再比较和。",
       "introFigure": {
         "items": [
           {
-            "icon": "subst",
-            "label": "∫₀ˣ tⁿ dt = xⁿ⁺¹/(n+1)",
-            "description": "从幂函数到对数级数"
+            "icon": "type",
+            "label": "积分留下的分母",
+            "description": "幂级数"
           }
         ],
         "links": [],
-        "caption": "单个幂函数的积分留下了什么？"
-      },
-      "taskId": "1"
+        "caption": "s = Q.negLog x"
+      }
     }
   ],
   "requires": [
-    "s5-8-radius"
+    "s3-1-witness"
   ],
   "teaches": []
 }

@@ -2,7 +2,7 @@ import {slotIndex} from './term-index.js'
 import {notation} from './notation.js'
 import {submission} from './submission.js'
 import {buildLibrary,usesPreview} from '../course/library.js'
-import {recordTask,nextUnfinished} from '../course/progress.js'
+import {recordTask,nextUnfinished,nextTutorial} from '../course/progress.js'
 import {component} from '../core/components.js'
 import {cue} from '../assets/sound.js'
 import {$,all,clamp,toast,textBtn} from '../ui/dom.js'
@@ -48,14 +48,20 @@ function locateNode(id,force=false){
   focusCard(el,force)
   refresh()
 }
+function skipLevel(){
+  if(!lessons[session.at].optional)return
+  const next=nextUnfinished(data,lessons,session.at)
+  const basic=nextTutorial(data,lessons,session.at)
+  const dest=next<0?'返回地图':'进入 '+lessons[next].number
+  const gap=next>session.at+1&&lessons.slice(session.at+1,next).some(l=>l.ancestors.includes(session.at))
+  const note=gap?'需要本关成果的题，等你回来完成后再做。':''
+  const shortcut=basic>next?textBtn('level:'+basic,'直达基础教学 '+lessons[basic].number):''
+  dialog('跳过本关？','<p>跳过后将'+dest+'。当前方案和已完成的任务都会保留，跳过不计通关。'+note+'</p>'+
+    actionBar(shortcut,textBtn('close','取消'),primary(next<0?'map':'level:'+next,'确认跳过')))
+}
 function submit(){
   const {state}=submission(session)
-  if(state==='skip'){
-    const next=nextUnfinished(data,lessons,session.at)
-    const dest=next<0?'返回地图':'进入 '+lessons[next].number
-    return dialog('跳过本关？','<p>跳过后将'+dest+'。当前方案会保留，跳过不计通关。你可以从地图回来继续挑战。</p>'+
-      actionBar(textBtn('close','取消'),primary(next<0?'map':'level:'+next,'确认跳过')))
-  }
+  if(state==='skip')return skipLevel()
   workspace.closed=false
   workspace.casesOpen=false
   workspace.trayOpen=workspace.phoneTermsOpen=false
@@ -100,4 +106,4 @@ function finish(){
   }
 }
 
-export {locateNode,submit}
+export {locateNode,submit,skipLevel}

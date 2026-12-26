@@ -163,7 +163,7 @@
     }
   ],
   "requires": [
-    "s8-6-reflect"
+    "s3-1-witness"
   ],
   "teaches": []
 }

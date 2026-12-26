@@ -11,9 +11,9 @@
   },
   "title": "计数函数的上界",
   "encyclopedia": {
-    "title": "素数计数函数 π",
-    "formula": "Nat.primeCounting (10 + n) ≤ 4 + (n / 2 + 1)",
-    "definition": "π(x) 数出不超过 x 的素数个数。10 以内有 2、3、5、7。继续向后数，偶数已经可以全部划掉，余下的位置最多有多少？ 筛法得到的是候选数的上界。奇数里仍有合数，所以不能把 ≤ 换成等号，更不能据此断定素数的渐近密度。"
+    "title": "计数函数的上界",
+    "formula": "Nat.primeCounting (10 + n) ≤ 5 + n / 2",
+    "definition": "起点之前已经有若干素数。新的区间给出随长度增长的部分，以及一项端点余量。哪些部分可以合并成一个常数？估计中随长度变化的是整除项。起点已有的素数和端点余量共同决定固定项。"
   },
   "tasks": [
     {
@@ -46,19 +46,33 @@
           "role": "constant",
           "label": "单位元",
           "id": "s3"
+        },
+        {
+          "id": "s4",
+          "term": "Nat.add_comm (n/2) 1",
+          "type": "n / 2 + 1 = 1 + n / 2",
+          "role": "constant"
+        },
+        {
+          "id": "s5",
+          "term": "Nat.add_assoc 4 1 (n/2)",
+          "type": "5 + n / 2 = 4 + (1 + n / 2)",
+          "role": "constant",
+          "label": "合并固定项"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Nat.primeCounting (10 + n) ≤ 4 + (n / 2 + 1)"
+          "type": "Nat.primeCounting (10 + n) ≤ 5 + n / 2"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "subst"
+          "subst",
+          "symm"
         ]
       },
       "initialBoard": {
@@ -75,57 +89,74 @@
           },
           {
             "id": "p1",
-            "kind": "subst"
+            "kind": "symm"
           },
           {
             "id": "p2",
             "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
           }
         ],
         "links": {
-          "p0.0": "s3",
-          "p1.0": "s2",
-          "p2.0": "s1",
-          "p2.1": "s0",
-          "p1.1": "p2",
-          "p0.1": "p1",
+          "p0.0": "p1",
+          "p0.1": "p2",
+          "p1.0": "s5",
+          "p2.0": "s4",
+          "p2.1": "p3",
+          "p3.0": "s3",
+          "p3.1": "p4",
+          "p4.0": "s2",
+          "p4.1": "p5",
+          "p5.0": "s1",
+          "p5.1": "s0",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "把已知的 π(10) 和筛法上界接起来，推出 π(10+n) 的估计。",
+      "objective": "把从 10 开始的筛法上界整理成一个固定项加上 n 的一半取整。",
       "hints": [
-        "把起点的计数和每两格允许的剩余类数分别代入上界。",
-        "剩下乘以 1 的位置可用单位元消去。"
+        "先化简起点的计数和模 2 的可用余数个数。",
+        "消去乘数 1 后，留意括号里的加数顺序。",
+        "把端点的 1 挪到 4 旁边，再用分组等式把两者合并。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto",
-        "showTerms": true,
-        "symbols": {}
+        "showTerms": true
       },
       "taskKind": "proof",
-      "introHeading": "素数计数函数 π",
-      "intro": "π(x) 数出不超过 x 的素数个数。10 以内有 2、3、5、7。继续向后数，偶数已经可以全部划掉，余下的位置最多有多少？",
-      "example": "Nat.primeCounting (10 + n) ≤ 4 + (n / 2 + 1)",
-      "outro": "筛法得到的是候选数的上界。奇数里仍有合数，所以不能把 ≤ 换成等号，更不能据此断定素数的渐近密度。",
+      "taskId": "estimate",
+      "introHeading": "计数函数的上界",
+      "intro": "起点之前已经有若干素数。新的区间给出随长度增长的部分，以及一项端点余量。哪些部分可以合并成一个常数？",
+      "example": "Nat.primeCounting (10 + n) ≤ 5 + n / 2",
+      "outro": "估计中随长度变化的是整除项。起点已有的素数和端点余量共同决定固定项。",
       "introFigure": {
         "items": [
           {
-            "icon": "subst",
-            "label": "π(10) = 4    φ(2) = 1",
-            "description": "素数计数函数 π"
+            "icon": "type",
+            "label": "计数函数的上界",
+            "description": "初等素数分布"
           }
         ],
         "links": [],
-        "caption": "每两个连续整数至多留下一个奇数。"
-      },
-      "taskId": "1"
+        "caption": "Nat.primeCounting (10 + n) ≤ 5 + n / 2"
+      }
     }
   ],
   "requires": [
-    "s3-6-sieve"
+    "s3-1-witness"
   ],
   "teaches": []
 }

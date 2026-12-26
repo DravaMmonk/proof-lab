@@ -155,11 +155,132 @@
         ],
         "caption": "证明可以作为后续证明的输入。"
       }
+    },
+    {
+      "context": "(A B : Type) (a b c : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "A → B",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "g",
+          "type": "A → B",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "hab",
+          "type": "a = b",
+          "role": "given"
+        },
+        {
+          "id": "s3",
+          "term": "hcb",
+          "type": "c = b",
+          "role": "given"
+        },
+        {
+          "id": "s4",
+          "term": "agree",
+          "type": "f b = g b",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "f a = g c"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "congr",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "congr"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "congr"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p0.1": "p2",
+          "p1.0": "s0",
+          "p1.1": "s2",
+          "p2.0": "s4",
+          "p2.1": "p3",
+          "p3.0": "p4",
+          "p4.0": "s1",
+          "p4.1": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "已知两个函数在 b 处取值相同，证明它们在指定输入上的值相等。",
+      "hints": [
+        "从 f 到 g，必须经过双方都认识的输入 b。",
+        "把两条输入等式分别送进对应的函数。",
+        "用 f b = g b 连接两段，把指向 g b 的等式反向。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskKind": "proof",
+      "taskId": "agreement",
+      "introHeading": "在同一个输入处换函数",
+      "intro": "函数只在 b 处被保证取值相同。输入与输出可能属于完全不同的类型，哪些等式能直接相接？",
+      "example": "f a = g c",
+      "outro": "先在各自的函数下传递输入等式，再用共同点处的等式从一个函数换到另一个函数。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "在同一个输入处换函数",
+            "description": "等式与代换"
+          }
+        ],
+        "links": [],
+        "caption": "f a = g c"
+      }
     }
   ],
   "teaches": [],
   "requires": [
     "05-congr"
-  ],
-  "optional": true
+  ]
 }

@@ -178,7 +178,7 @@
     }
   ],
   "requires": [
-    "s4-7-character"
+    "s3-1-witness"
   ],
   "teaches": []
 }

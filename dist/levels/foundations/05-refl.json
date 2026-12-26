@@ -326,6 +326,7 @@
   ],
   "teaches": [],
   "requires": [
-    "04-none"
-  ]
+    "04-open"
+  ],
+  "tutorial": "用自反性证明相等"
 }

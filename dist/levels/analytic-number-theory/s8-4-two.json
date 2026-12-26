@@ -11,13 +11,13 @@
   },
   "title": "三个式子，同一个数",
   "encyclopedia": {
-    "title": "ζ(2)、Euler 乘积与巴塞尔问题",
-    "formula": "HasProd (Q.geometricFactors 2) Q.piSquaredSix",
-    "definition": "前面把一条傅里叶级数在整数处取值，算出了平方倒数和。现在还要把按素数求积的式子，接到那条实数级数上。 傅里叶分析算出了值，素因子分解给出了乘积。两条路线在 ζ(2) 处相遇。"
+    "title": "三个式子，同一个数",
+    "formula": "ζ(2) = π²/6",
+    "definition": "素数上的乘积、正整数上的平方倒数和与 ζ 在 2 处的取值，看上去形式不同。哪一个可以把另外两个联系起来？欧拉乘积和巴塞尔求和都通向 ζ 在 2 处的值。乘积极限的唯一性保证任何正确记录都和它相符。"
   },
   "tasks": [
     {
-      "context": "",
+      "context": "(z : Complex)",
       "inputs": [
         {
           "type": "1 < Complex.re 2 → HasProd (Q.geometricFactors 2) (riemannZeta 2)",
@@ -46,12 +46,29 @@
           "role": "constant",
           "label": "把实级数嵌入复数",
           "id": "s3"
+        },
+        {
+          "id": "s4",
+          "term": "hz",
+          "type": "HasProd (Q.geometricFactors 2) z",
+          "role": "given"
+        },
+        {
+          "id": "s5",
+          "term": "HasProd.unique",
+          "type": "HasProd (Q.geometricFactors 2) z → HasProd (Q.geometricFactors 2) (riemannZeta 2) → z = riemannZeta 2",
+          "role": "constant",
+          "label": "无穷乘积的极限唯一"
         }
       ],
       "outputs": [
         {
           "id": "t0",
           "type": "HasProd (Q.geometricFactors 2) Q.piSquaredSix"
+        },
+        {
+          "id": "t1",
+          "type": "z = Q.piSquaredSix"
         }
       ],
       "additionalCases": [],
@@ -59,6 +76,7 @@
         "unlock": [],
         "recommended": [
           "subst",
+          "trans",
           "app"
         ]
       },
@@ -76,29 +94,49 @@
           },
           {
             "id": "p1",
-            "kind": "app"
+            "kind": "trans"
           },
           {
             "id": "p2",
             "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
           }
         ],
         "links": {
-          "p1.0": "s3",
-          "p1.1": "s2",
-          "p0.0": "p1",
-          "p2.0": "s0",
-          "p2.1": "s1",
-          "p0.1": "p2",
-          "t0.0": "p0"
+          "p0.0": "p2",
+          "p0.1": "p3",
+          "p1.0": "p4",
+          "p1.1": "p2",
+          "p2.0": "s3",
+          "p2.1": "s2",
+          "p3.0": "s0",
+          "p3.1": "s1",
+          "p4.0": "p5",
+          "p4.1": "p3",
+          "p5.0": "s5",
+          "p5.1": "s4",
+          "t0.0": "p0",
+          "t1.0": "p1"
         },
-        "uid": 3,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "证明所有素数上的因子 (1−p⁻²)⁻¹ 的乘积为 π²/6。",
+      "objective": "求出素数乘积的值，再证明任何记录下来的同一乘积的极限 z 与它相等。",
       "hints": [
-        "乘积先等于 ζ(2)。",
-        "平方倒数和原来是实数，移到复数里才能替换 ζ(2)。"
+        "先检查 2 是否落在欧拉乘积适用的范围内。",
+        "利用平方倒数和确定 ζ 在 2 处的值。",
+        "两份关于同一乘积的证明可用于确定 z。再把得到的等式与刚算出的值相接。"
       ],
       "presentation": {
         "mode": "proof",
@@ -116,28 +154,27 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "ζ(2)、Euler 乘积与巴塞尔问题",
-      "intro": "前面把一条傅里叶级数在整数处取值，算出了平方倒数和。现在还要把按素数求积的式子，接到那条实数级数上。",
-      "example": "HasProd (Q.geometricFactors 2) Q.piSquaredSix",
-      "outro": "傅里叶分析算出了值，素因子分解给出了乘积。两条路线在 ζ(2) 处相遇。",
+      "taskId": "limit",
+      "introHeading": "三个式子，同一个数",
+      "intro": "素数上的乘积、正整数上的平方倒数和与 ζ 在 2 处的取值，看上去形式不同。哪一个可以把另外两个联系起来？",
+      "example": "ζ(2) = π²/6",
+      "outro": "欧拉乘积和巴塞尔求和都通向 ζ 在 2 处的值。乘积极限的唯一性保证任何正确记录都和它相符。",
       "introFigure": {
         "items": [
           {
-            "icon": "subst",
-            "label": "∏ₚ (1−p⁻²)⁻¹ = ζ(2) = ∑ₙ 1/n²",
-            "description": "ζ(2)、Euler 乘积与巴塞尔问题"
+            "icon": "type",
+            "label": "三个式子，同一个数",
+            "description": "黎曼 ζ 函数"
           }
         ],
         "links": [],
-        "caption": "同一个复数连接两种不同的索引。"
-      },
-      "taskId": "1"
+        "caption": "ζ(2) = π²/6"
+      }
     }
   ],
   "requires": [
-    "s8-4-pole",
-    "s7-2-basel"
+    "s7-2-basel",
+    "s8-3-euler"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

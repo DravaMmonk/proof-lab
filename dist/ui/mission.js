@@ -82,7 +82,8 @@ function introduction(){
     ...(session.lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会提示需要接入的内容。点选元件后，可在「详情」查看完整类型。']]:[]),
     ...(session.lesson.features.abstraction&&!session.lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。与抽象元件同色的卡片代表函数的输入。']]:[]),
     ...(session.lesson.features.scope?[['tray','局部作用域','抽象元件与它生成的局部变量使用同色实线框。依赖局部变量的元件用同色虚线框，同时依赖多个变量时，边框上的颜色交替出现。局部变量只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
-    ['flag','提交验证','点旗子提交当前接线。多任务关卡中，点说明左侧的题型图标切换任务，下划线标出当前任务。通过后，点步骤名称回到画布查看对应的项，点 ✓ 重看通关小结。完成本关全部任务后解锁下一关。'],
+    ['taskNext','选择路线','只有基础教学必做。★ 标记元件拓展和阶段挑战。点「下一关」按顺序游玩。在前言或地图里跳过本关会保留接线，遇到连续的选做关还可直达下一节基础教学。'],
+    ['flag','提交验证','点旗子提交当前接线。多任务关卡中，点说明左侧的题型图标切换任务，下划线标出当前任务。通过后，点步骤名称回到画布查看对应的项，点 ✓ 重看通关小结。完成全部任务才算通关。'],
     ...(session.lesson.known.includes('probe')?[['check','检验实例','把“可检验”的卡片直接接到检验实例元件。输出可以是等式、性质或否定证明。换一张卡片，证据会跟着改变。只有配套的见证和证明才能一起提交。']]:[]),
     ['book','我的解法','在方案菜单或「全部元件」中打开。可以搜索、收藏和展开已通过的解法。放入整个元件即可接线，也可以取出内部结构，重新连接当前题目的条件和目标。'],
     ['slots','保存方案','点方案名展开下拉栏，可切换、重命名、另存和导入导出。方案按关卡和任务分别保存，另存为会复制当前接线。'],
@@ -142,6 +143,7 @@ function preface(){
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
+      (!index&&session.lesson.optional&&!data.done.includes(session.at)?textBtn('skip-level','跳过本关'):'')+
       (index?textBtn('intro-back','上一页'):'')+
       (page?primary('intro-next','下一页'):primary('close',session.lesson.presentation.mode==='match'?'开始连线':'开始拼装'))
     body.scrollTop=0

@@ -164,7 +164,7 @@
     }
   ],
   "requires": [
-    "s7-2-filter"
+    "s3-1-witness"
   ],
   "teaches": []
 }

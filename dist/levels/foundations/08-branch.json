@@ -11,110 +11,129 @@
   },
   "title": "不可能的分支",
   "encyclopedia": {
-    "title": "从矛盾得到分支结论",
-    "formula": "¬¬P → (¬P → P)",
-    "definition": "已知 ¬¬P。如果分类讨论遇到 ¬P 这一支，就会产生矛盾。这个分支仍然需要交出 P 的证明。 你已经证明了 ¬P → P。下一关，试试怎样把两种情况合起来，得到共同的结论。"
+    "title": "不可能的分支",
+    "formula": "P",
+    "definition": "已经知道 P 或 Q 至少有一个成立。双重否定可以排除其中一种可能，你能找出哪一种吗？直接给出的析取已经足以分类。只有进入 Q 分支后，矛盾才会出现。"
   },
   "tasks": [
     {
-      "context": "(P Q R : Prop)",
+      "context": "(P Q : Prop)",
       "inputs": [
         {
           "id": "s0",
-          "term": "nn",
+          "term": "hnn",
           "type": "(P → False) → False",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "hq",
+          "type": "Q → P → False",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "casesPQ",
+          "type": "P ∨ Q",
           "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "(P → False) → P"
+          "type": "P"
         }
       ],
-      "additionalCases": [
-        {
-          "context": "(U V W : Prop)",
-          "inputs": [
-            {
-              "id": "s0",
-              "term": "nn",
-              "type": "(U → False) → False",
-              "role": "given"
-            }
-          ],
-          "outputs": [
-            {
-              "id": "t0",
-              "type": "(U → False) → U"
-            }
-          ]
-        }
-      ],
+      "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "app",
+          "either",
           "bind",
-          "absurd",
-          "app"
+          "absurd"
         ]
       },
       "initialBoard": {
         "nodes": [],
+        "links": {},
         "uid": 0,
-        "pos": {},
-        "links": {}
+        "pos": {}
       },
       "referenceAnswer": {
         "nodes": [
           {
             "id": "p0",
-            "kind": "bind"
+            "kind": "app"
           },
           {
             "id": "p1",
-            "kind": "absurd"
+            "kind": "either"
           },
           {
             "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "bind"
+          },
+          {
+            "id": "p4",
+            "kind": "absurd"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
             "kind": "app"
           }
         ],
         "links": {
-          "p2.0": "s0",
-          "p2.1": "l0",
-          "p1.0": "p2",
           "p0.0": "p1",
+          "p0.1": "s2",
+          "p1.0": "p2",
+          "p1.1": "p3",
+          "p2.0": "l2",
+          "p3.0": "p4",
+          "p4.0": "p5",
+          "p5.0": "s0",
+          "p5.1": "p6",
+          "p6.0": "s1",
+          "p6.1": "l3",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 7,
         "pos": {}
       },
-      "objective": "已知 ¬¬P，证明 ¬P → P。",
+      "objective": "从两种可能中排除与双重否定冲突的一种，证明 P。",
       "hints": [
-        "用函数抽象假设 ¬P，再把这份假设交给已知的 ¬¬P，导出矛盾。",
-        "爆炸定理能把 ⊥ 变成这一支需要的 P。"
+        "按已知的析取分类，两个分支都要得到 P。",
+        "在 Q 的分支里，先尝试得到 P 的否定。",
+        "用双重否定导出矛盾，再从矛盾得到该分支所需的结论。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto"
       },
       "taskKind": "proof",
-      "taskId": "1",
-      "introHeading": "从矛盾得到分支结论",
-      "intro": "要由 ¬¬P 得到 P，眼下只会在收到 ¬P 时导出矛盾。先试试加上这个假设后能走到哪里。",
-      "example": "¬¬P → (¬P → P)",
-      "outro": "你构造了 ¬P → P。这个结论还带着条件。还缺一个办法，能把 P 成立和 ¬P 成立两种情况全部覆盖。",
+      "taskId": "branches",
+      "introHeading": "不可能的分支",
+      "intro": "已经知道 P 或 Q 至少有一个成立。双重否定可以排除其中一种可能，你能找出哪一种吗？",
+      "example": "P",
+      "outro": "直接给出的析取已经足以分类。只有进入 Q 分支后，矛盾才会出现。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "从矛盾得到分支结论",
+            "label": "不可能的分支",
             "description": "经典逻辑"
           }
         ],
         "links": [],
-        "caption": "¬¬P → (¬P → P)"
+        "caption": "P"
       }
     }
   ],

@@ -124,5 +124,6 @@
   "requires": [
     "07-rec"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "用起点和归纳步证明全称命题"
 }

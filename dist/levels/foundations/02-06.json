@@ -158,6 +158,5 @@
   "requires": [
     "01-05"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

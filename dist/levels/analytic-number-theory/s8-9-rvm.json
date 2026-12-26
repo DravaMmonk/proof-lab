@@ -792,7 +792,7 @@
       },
       "taskKind": "proof",
       "introHeading": "哪些界能传给子集",
-      "intro": "只看实部大于 a 的那部分零点，这次也计入重数，记作 W(a,t)。上一关只数位置的 D 和这里的 W 有所区别。总数的上下界，哪一个能直接传给窗口？",
+      "intro": "只看实部大于 a 的那部分零点，这次也计入重数，记作 W(a,t)。D(a,t) 只数不同的位置，W(a,t) 还要计入重数。总数的上下界，哪一个能直接传给窗口？",
       "example": "∃ c : Real, Q.mainTerm t - Q.logBound c t ≤ Q.countZeta t ∧ Q.windowCount a t ≤ Q.mainTerm t + Q.logBound c t",
       "outro": "子集的数量不超过总数，因此总数上界也限制了窗口。总数下界没有这种作用，哪怕总数很大，也不能据此断定这个窗口里有零点。",
       "introFigure": {
@@ -810,9 +810,9 @@
     }
   ],
   "requires": [
-    "s8-9-window"
+    "s2-3-minimum",
+    "s3-1-witness"
   ],
   "teaches": [],
-  "optional": true,
   "proofWorkspace": "frontier"
 }

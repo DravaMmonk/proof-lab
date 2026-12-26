@@ -175,7 +175,7 @@
     }
   ],
   "requires": [
-    "s5-6-rolle"
+    "s5-2-threshold"
   ],
   "teaches": []
 }

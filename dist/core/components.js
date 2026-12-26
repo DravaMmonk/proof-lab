@@ -33,7 +33,7 @@ const catalog = {
   unpack:['使用见证','sky','unpack','处理规则对任意见证及其证据都要成立，结论不能依赖该局部见证。','Exists.elim h f'],
   choose:['布尔分支','mint','choose','按 false 和 true 的顺序给出两个结果，构造布尔函数。','Bool.rec f t'],
   recur:['自然数递归','gold','recur','由初值和接收前驱、前一结果的规则构造函数。','Nat.rec z step'],
-  induction:['自然数归纳','lilac','induction','证明关于 0 的命题，并从任意前驱的证据推出后继情形。本系列使用一元谓词。','Nat.rec base step'],
+  induction:['自然数归纳','lilac','induction','证明关于 0 的命题，并从任意前驱的证据推出后继情形。也可用「且」同时推进几份证据。','Nat.rec base step'],
   em:['排中律','berry','em','经典原则。给定命题的类型约束后，提供该命题或其否定的证明。','Classical.em _'],
   dne:['双重否定律','berry','dne','在经典逻辑中，由 ¬¬P 推出 P。这一步依赖排中律。','Classical.byContradiction h'],
   split: ['合取消去','lilac','split','把 P ∧ Q 中的两份证据依次交给规则 P → Q → R，得到 R。','And.rec k h'],

@@ -195,7 +195,7 @@
     }
   ],
   "requires": [
-    "s6-6-residues"
+    "s6-5-identity"
   ],
   "teaches": []
 }

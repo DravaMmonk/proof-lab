@@ -225,7 +225,7 @@
     }
   ],
   "requires": [
-    "s8-7-pnt"
+    "s3-1-witness"
   ],
   "teaches": []
 }

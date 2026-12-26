@@ -349,7 +349,7 @@
     }
   ],
   "requires": [
-    "s5-7-split"
+    "s3-1-witness"
   ],
   "teaches": []
 }

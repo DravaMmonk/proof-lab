@@ -396,7 +396,7 @@
     }
   ],
   "requires": [
-    "s9-3-test"
+    "s3-1-witness"
   ],
   "teaches": []
 }

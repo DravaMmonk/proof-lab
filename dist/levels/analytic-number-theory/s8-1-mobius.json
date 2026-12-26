@@ -278,7 +278,7 @@
     }
   ],
   "requires": [
-    "s8-1-totient"
+    "s3-1-witness"
   ],
   "teaches": []
 }

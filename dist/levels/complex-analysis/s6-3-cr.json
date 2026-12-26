@@ -166,7 +166,7 @@
     }
   ],
   "requires": [
-    "s6-2-log"
+    "s3-1-witness"
   ],
   "teaches": []
 }

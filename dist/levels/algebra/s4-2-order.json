@@ -135,10 +135,160 @@
         "caption": "同一类型的函数可以有不同作用。"
       },
       "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "0",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.TurnFlip 0 = Q.FlipTurn 0 → False",
+            "term": "by decide",
+            "detail": "从 0 出发，先转得到 2，先翻得到 1。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "3",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.TurnFlip 3 = Q.FlipTurn 3",
+            "term": "by decide",
+            "detail": "中心保持不动，两条路线都回到 3。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "1",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.TurnFlip 1 = Q.FlipTurn 1 → False",
+            "term": "by decide",
+            "detail": "从 1 出发，两个结果是 1 和 0。"
+          },
+          "id": "s2"
+        },
+        {
+          "term": "2",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Q.TurnFlip 2 = Q.FlipTurn 2 → False",
+            "term": "by decide",
+            "detail": "从 2 出发，两个结果是 0 和 2。"
+          },
+          "id": "s3"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ x : Nat, Q.TurnFlip x = Q.FlipTurn x"
+        },
+        {
+          "id": "t1",
+          "type": "(∀ x : Nat, Q.TurnFlip x = Q.FlipTurn x) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "probe",
+          "bind",
+          "app"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "probe"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "probe"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "s1",
+          "p0.1": "p1",
+          "p1.0": "s1",
+          "p2.0": "p3",
+          "p3.0": "p4",
+          "p3.1": "p5",
+          "p4.0": "s2",
+          "p5.0": "l2",
+          "p5.1": "s2",
+          "t0.0": "p0",
+          "t1.0": "p2"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "证明两种顺序在某点结果相同，却不会在所有点都相同。",
+      "hints": [
+        "两个目标不必使用同一个点。",
+        "先寻找两种动作都固定的点，再选一个会被移动的点。",
+        "把全称假设用于结果不同的点，和该点的检验结果合用。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.TurnFlip": "s(r($1))",
+          "Q.FlipTurn": "r(s($1))"
+        }
+      },
+      "taskKind": "proof",
+      "taskId": "agreement",
+      "introHeading": "一个点和所有点",
+      "intro": "两次动作可以在某个点碰巧重合。怎样用两次检验，同时说明它们有重合的地方，也有不重合的地方？",
+      "example": "∃ x : Nat, Q.TurnFlip x = Q.FlipTurn x",
+      "outro": "断言存在重合点、断言处处相同，需要的证据并不一样。一个反例足以否定后者。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "一个点和所有点",
+            "description": "群"
+          }
+        ],
+        "links": [],
+        "caption": "∃ x : Nat, Q.TurnFlip x = Q.FlipTurn x"
+      }
     }
   ],
   "requires": [
-    "s4-1-quot"
+    "s3-1-witness"
   ],
   "teaches": []
 }

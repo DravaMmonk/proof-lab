@@ -288,7 +288,7 @@
     }
   ],
   "requires": [
-    "s5-4-subsequence"
+    "s3-1-witness"
   ],
   "teaches": []
 }

@@ -82,21 +82,9 @@
         ]
       },
       "initialBoard": {
-        "nodes": [
-          {
-            "id": "p0",
-            "kind": "app"
-          },
-          {
-            "id": "p1",
-            "kind": "app"
-          }
-        ],
-        "links": {
-          "p0.0": "s6",
-          "p1.0": "s2"
-        },
-        "uid": 2,
+        "nodes": [],
+        "links": {},
+        "uid": 0,
         "pos": {}
       },
       "referenceAnswer": {
@@ -163,7 +151,7 @@
     }
   ],
   "requires": [
-    "s2-3-min"
+    "s2-1-unit"
   ],
   "teaches": []
 }

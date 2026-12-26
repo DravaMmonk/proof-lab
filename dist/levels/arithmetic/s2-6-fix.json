@@ -134,12 +134,32 @@
           "type": "Q.Shrinks",
           "role": "constant",
           "label": "已证终止条件"
+        },
+        {
+          "id": "s3",
+          "term": "fun h => h.1",
+          "type": "Q.BitSpec q_s2_6_fix_1_0_0 → q_s2_6_fix_1_0_0 0 = 0",
+          "role": "constant",
+          "label": "零处的方程"
+        },
+        {
+          "id": "s4",
+          "term": "fun h => h.2 1 (by decide)",
+          "type": "Q.BitSpec q_s2_6_fix_1_0_0 → q_s2_6_fix_1_0_0 1 = Nat.succ (q_s2_6_fix_1_0_0 0)",
+          "role": "constant",
+          "label": "把 1 折半"
+        },
+        {
+          "id": "s5",
+          "term": "rfl",
+          "type": "Nat.succ 0 = 1",
+          "role": "constant"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "∃ f : Nat → Nat, Q.BitSpec f"
+          "type": "∃ f : Nat → Nat, Q.BitSpec f ∧ f 1 = 1"
         }
       ],
       "additionalCases": [],
@@ -147,7 +167,10 @@
         "unlock": [],
         "recommended": [
           "witness",
-          "app"
+          "pair",
+          "app",
+          "trans",
+          "subst"
         ]
       },
       "initialBoard": {
@@ -164,23 +187,54 @@
           },
           {
             "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "trans"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
             "kind": "app"
           }
         ],
         "links": {
           "p0.0": "s0",
-          "p1.0": "s1",
-          "p1.1": "s2",
           "p0.1": "p1",
+          "p1.0": "p2",
+          "p1.1": "p3",
+          "p2.0": "s1",
+          "p2.1": "s2",
+          "p3.0": "p4",
+          "p3.1": "s5",
+          "p4.0": "p5",
+          "p4.1": "p6",
+          "p5.0": "s3",
+          "p5.1": "p2",
+          "p6.0": "s4",
+          "p6.1": "p2",
           "t0.0": "p0"
         },
-        "uid": 2,
+        "uid": 7,
         "pos": {}
       },
-      "objective": "证明存在符合两条递归方程的函数。",
+      "objective": "给出符合递归方程的位数函数，并从方程证明 1 的二进制位数为 1。",
       "hints": [
-        "函数本身也能充当存在见证。",
-        "函数与规格证明必须针对同一个对象。"
+        "上一题定义的函数就是候选见证。",
+        "取得递归方程成立的证明，这份证明可重复使用。",
+        "把 1 折半后得到 0，先代入零处的取值，再化简后继。"
       ],
       "presentation": {
         "mode": "proof",
@@ -188,21 +242,21 @@
         "showTerms": true
       },
       "taskKind": "proof",
-      "taskId": "2",
-      "introHeading": "良基递归",
-      "intro": "",
-      "example": "∃ f : Nat → Nat, Q.BitSpec f",
-      "outro": "Q.BitSpec 同时规定了零处的值与正数处的递推等式。良基性使这两条等式有了可靠的计算含义。",
+      "taskId": "value",
+      "introHeading": "从递归方程读出一个值",
+      "intro": "函数的规格既约束零处的取值，也说明正数应当如何递归。要算出 1 的位数，需要让两条方程怎样配合？",
+      "example": "f 1 = 1",
+      "outro": "同一份递归规格既能说明函数满足要求，也能决定它在具体输入上的值。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "良基递归",
+            "label": "从递归方程读出一个值",
             "description": "高级归纳"
           }
         ],
         "links": [],
-        "caption": "∃ f : Nat → Nat, Q.BitSpec f"
+        "caption": "f 1 = 1"
       }
     }
   ],

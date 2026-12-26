@@ -5,6 +5,21 @@ import {restoreLevelIds} from '../dist/course/progress.js'
 import {retiredBoards} from '../dist/course/merged-boards.js'
 
 const task=id=>lessons.find(l=>l.id===id).tasks[0]
+// A redesigned exercise cannot reinterpret the saved ports of its predecessor.
+{
+  const old={name:'旧方案',board:puzzle(['left'],{'p0.0':'s0'})}
+  const sets=Object.fromEntries(['s2-1-gap','07-option@nonempty'].map(key=>[key,{saves:[old,{...old,reference:true}],index:0}]))
+  const saved=retiredBoards({sets,notebook:{'s2-1-gap':old}})
+  assert.equal(saved.length,2)
+  const gap=saved.find(b=>b.level==='s2-1-gap')
+  assert.equal(gap.taskId,'1')
+  assert.equal(gap.sources.s0,'h : P n ∧ P (Nat.succ n)')
+  assert.equal(gap.targets['t0.0'],'P (Nat.succ n) ∧ P (Nat.succ (Nat.succ n))')
+  assert.deepEqual(gap.saves,[old])
+  assert.deepEqual(gap.notebook,old)
+  assert.equal(saved.find(b=>b.level==='07-option').taskId,'nonempty')
+  assert.notEqual(task('s2-1-gap').taskId,gap.taskId)
+}
 const slot=(kinds,links,name='方案')=>({name,board:puzzle(kinds,links)})
 const group=(...saves)=>({index:0,saves})
 const midpoint=()=>slot(['app','app'],{'p0.0':'s2','p0.1':'p1','p1.0':'s1','p1.1':'s0','t0.0':'p0'})

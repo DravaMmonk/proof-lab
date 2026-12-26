@@ -239,7 +239,8 @@
     }
   ],
   "requires": [
-    "s2-6-sqrt"
+    "s2-1-unit"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "选择候选值并检验实例"
 }

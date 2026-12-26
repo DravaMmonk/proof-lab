@@ -131,6 +131,111 @@
         "caption": "从 P ∧ Q 可以分别推出 P 和 Q。"
       },
       "introHeading": "复合命题包含多少信息"
+    },
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "(P ∧ Q) ∧ R",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P ∧ R"
+        },
+        {
+          "id": "t1",
+          "type": "Q ∧ R"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "pair",
+          "left",
+          "right"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "pair"
+          },
+          {
+            "id": "p1",
+            "kind": "pair"
+          },
+          {
+            "id": "p2",
+            "kind": "left"
+          },
+          {
+            "id": "p3",
+            "kind": "right"
+          },
+          {
+            "id": "p4",
+            "kind": "right"
+          },
+          {
+            "id": "p5",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p0.0": "p2",
+          "p0.1": "p4",
+          "p1.0": "p3",
+          "p1.1": "p4",
+          "p2.0": "p5",
+          "p3.0": "p5",
+          "p4.0": "s0",
+          "p5.0": "s0",
+          "t0.0": "p0",
+          "t1.0": "p1"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "用同一份已知条件，分别证明两个新的合取。",
+      "hints": [
+        "先看两个目标里重复出现了哪个命题。",
+        "已知条件的左边还可以继续拆开。",
+        "取出一次 R，把同一个输出同时交给两张合并条件卡。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "share",
+      "introHeading": "一份证据，两个目标",
+      "intro": "两个目标各需要两份证据。已经取出的证据可以同时送往几个地方？",
+      "example": "P ∧ R",
+      "outro": "同一份证明可以接到多个输入。找出两个目标共用的部分，就能避免重复拆解。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "一份证据，两个目标",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "P ∧ R"
+      }
     }
   ],
   "requires": [

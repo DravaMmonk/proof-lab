@@ -8,6 +8,8 @@ Players start with basic language rules, constructors and eliminators. They buil
 
 Each profile stores submitted circuits separately from editable drafts. The library rechecks those circuits in dependency order. Players can inspect what a part uses, trace a premise back to an earlier task, or bring the internal wiring into a new puzzle. A finite example, a partial goal or a conditional result keeps its original scope. The course specifies which results have an interface suitable for independent reuse.
 
+Only introductory tutorials are required. A star marks a new use of a familiar component or a challenge that combines earlier ideas. Next follows the map in order, including stars. Skipping an exercise keeps drafts and completed tasks. If a later puzzle needs a result from that exercise, the map points back to its source. See the [level guide](docs/levels-guide.md) for the rules and examples.
+
 ## Preview and test
 
 Run commands from the repository root with Node.js 22.12 or later.

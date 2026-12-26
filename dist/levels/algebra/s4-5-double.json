@@ -169,7 +169,7 @@
     }
   ],
   "requires": [
-    "s4-5-factor"
+    "s3-1-witness"
   ],
   "teaches": []
 }

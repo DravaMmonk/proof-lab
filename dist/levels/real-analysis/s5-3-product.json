@@ -9,11 +9,11 @@
     "id": 3,
     "title": "无穷级数"
   },
-  "title": "把和的估计交给乘积",
+  "title": "这个上界管用吗",
   "encyclopedia": {
     "title": "比较判别法与无穷乘积",
-    "formula": "Q.ProductConverges u",
-    "definition": "乘积中的因子接近 1 还不够。把它们偏离 1 的量取出来，先找一个可和的上界。这里允许乘积的极限是零。 从可和的偏差得到了收敛的连乘。收敛与极限非零仍是两件事，若某一项为 −1，整串乘积就会为零。"
+    "formula": "Q.ProductConverges v",
+    "definition": "偏差的绝对值之和有限，就能控制连乘的收敛。如果已有一串不收敛的连乘，它的偏差还能被这样的上界逐项控制吗？绝对收敛的级数可以控制相应的连乘。反过来，一旦连乘发散，任何这样的候选上界都必有一项不够大。"
   },
   "tasks": [
     {
@@ -27,11 +27,10 @@
           "id": "s0"
         },
         {
-          "type": "Q.Dominated u v",
-          "term": "bound",
-          "role": "given",
-          "label": "逐项比较",
-          "id": "s1"
+          "id": "s1",
+          "term": "hu",
+          "type": "Q.ProductConverges u → False",
+          "role": "given"
         },
         {
           "type": "Q.Converges (Q.absolute v) → Summable v",
@@ -53,19 +52,31 @@
           "role": "constant",
           "label": "无穷乘积判据",
           "id": "s4"
+        },
+        {
+          "id": "s5",
+          "term": "Real.multipliable_one_add_of_summable",
+          "type": "Summable v → Q.ProductConverges v",
+          "role": "constant",
+          "label": "上界列的乘积判据"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Q.ProductConverges u"
+          "type": "Q.ProductConverges v"
+        },
+        {
+          "id": "t1",
+          "type": "Q.Dominated u v → False"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "app"
+          "app",
+          "bind"
         ]
       },
       "initialBoard": {
@@ -82,7 +93,7 @@
           },
           {
             "id": "p1",
-            "kind": "app"
+            "kind": "bind"
           },
           {
             "id": "p2",
@@ -91,26 +102,47 @@
           {
             "id": "p3",
             "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
           }
         ],
         "links": {
-          "p0.0": "s4",
-          "p2.0": "s3",
-          "p3.0": "s2",
-          "p3.1": "s0",
-          "p2.1": "p3",
-          "p1.0": "p2",
-          "p1.1": "s1",
-          "p0.1": "p1",
-          "t0.0": "p0"
+          "p0.0": "s5",
+          "p0.1": "p2",
+          "p1.0": "p3",
+          "p2.0": "s2",
+          "p2.1": "s0",
+          "p3.0": "s1",
+          "p3.1": "p4",
+          "p4.0": "s4",
+          "p4.1": "p5",
+          "p5.0": "p6",
+          "p5.1": "l1",
+          "p6.0": "s3",
+          "p6.1": "p2",
+          "t0.0": "p0",
+          "t1.0": "p1"
         },
-        "uid": 4,
+        "uid": 7,
         "pos": {}
       },
-      "objective": "已知 |u(n)| ≤ v(n) 且 v 的绝对值级数收敛，证明连乘 ∏(1+u(n)) 收敛。",
+      "objective": "已知 v 的级数绝对收敛，而 ∏(1+u(n)) 发散。证明 ∏(1+v(n)) 收敛，并排除 v 能逐项控制 |u| 的可能。",
       "hints": [
-        "先确定哪条级数是上界。",
-        "以 v 的可和性和逐项比较证明 u 可和，再交给乘积判据。"
+        "先判断哪一列是可和的。这份证据在两个目标里都要用。",
+        "把 v 可和交给乘积判据。在另一个目标中，暂时假设 ",
+        "u",
+        " ≤ v 成立。",
+        "比较判别法会给出 u 可和。把它也交给乘积判据，和发散条件相撞。"
       ],
       "presentation": {
         "mode": "proof",
@@ -130,26 +162,26 @@
         }
       },
       "taskKind": "proof",
+      "taskId": "bound",
       "introHeading": "比较判别法与无穷乘积",
-      "intro": "乘积中的因子接近 1 还不够。把它们偏离 1 的量取出来，先找一个可和的上界。这里允许乘积的极限是零。",
-      "example": "Q.ProductConverges u",
-      "outro": "从可和的偏差得到了收敛的连乘。收敛与极限非零仍是两件事，若某一项为 −1，整串乘积就会为零。",
+      "intro": "偏差的绝对值之和有限，就能控制连乘的收敛。如果已有一串不收敛的连乘，它的偏差还能被这样的上界逐项控制吗？",
+      "example": "Q.ProductConverges v",
+      "outro": "绝对收敛的级数可以控制相应的连乘。反过来，一旦连乘发散，任何这样的候选上界都必有一项不够大。",
       "introFigure": {
         "items": [
           {
-            "icon": "app",
-            "label": "∏ (1 + u(n))    ∑ |u(n)|",
-            "description": "比较判别法与无穷乘积"
+            "icon": "type",
+            "label": "比较判别法与无穷乘积",
+            "description": "无穷级数"
           }
         ],
         "links": [],
-        "caption": "想控制乘积，先估计因子偏离 1 的量。"
-      },
-      "taskId": "1"
+        "caption": "Q.ProductConverges v"
+      }
     }
   ],
   "requires": [
-    "s5-3-alternate"
+    "s3-1-witness"
   ],
   "teaches": []
 }

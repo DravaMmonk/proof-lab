@@ -2,11 +2,47 @@ import {compareTerms} from '../dist/ui/proof-summary.js'
 import {lessons,atNumber,targetCase,reference,puzzle,player} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
 import {course,inventory} from '../dist/course/lessons.js'
-import {validate,assess,infer,escapesScope,negationArrow} from '../dist/core/proof.js'
+import {validate,assess,infer,checkGraph,escapesScope,negationArrow} from '../dist/core/proof.js'
 import {canEnter,recordTask,migrateCircuit,restoreBoard,resumeTasks,taskKey,taskStatus} from '../dist/course/progress.js'
 import {flowLayout} from '../dist/board/flow.js'
 
 const foundationsTask=id=>lessons.flatMap(l=>l.tasks).find(t=>(t.config.formerLevel??t.id)===id)
+
+// The two-step challenge must construct the invariant and project its result.
+{
+  const l=atNumber('9-8'),c=targetCase('9-8'),answer=reference('9-8')
+  assert.deepEqual(l.start.nodes,[])
+  assert.deepEqual(l.start.links,{})
+  assert.deepEqual(c.given.map(g=>g.type),['P 0','P (Nat.succ 0)','∀ n : Nat, P n → P (Nat.succ (Nat.succ n))'])
+  assert.deepEqual(c.goals,['∀ n : Nat, P n'])
+  const proof=assess(answer,c)
+  assert(proof.pass&&checkGraph(proof.ir).pass)
+  assert.match(proof.code,/Nat\.rec \(motive := \(fun n : Nat => P n ∧ P \(Nat\.succ n\)\)\)/)
+  // The jump rule cannot serve as a one-step induction hypothesis.
+  assert(!assess(puzzle(['induction'],{'p0.0':'s0','p0.1':'s2','t0.0':'p0'}),c).pass)
+  const swapped=structuredClone(answer)
+  for(const [pin,source] of Object.entries(swapped.links))
+    if(['s0','s1'].includes(source))swapped.links[pin]=source==='s0'?'s1':'s0'
+  assert(!assess(swapped,c).pass)
+}
+
+// Generalising a starting pair must leave the fixed parameter of F intact.
+{
+  const c=targetCase('9-8')
+  const base='F 0 0 ∧ G (Nat.succ 0)'
+  const step='∀ n : Nat, F 0 n ∧ G (Nat.succ n) → F 0 (Nat.succ n) ∧ G (Nat.succ (Nat.succ n))'
+  const task={...c,context:'(F : Nat → Nat → Prop) (G : Nat → Prop)',
+    given:c.given.slice(0,2).map((g,i)=>({...g,type:i?step:base})),goals:['∀ i : Nat, F 0 i ∧ G (Nat.succ i)']}
+  const answer=puzzle(['induction'],{'p0.0':'s0','p0.1':'s1','t0.0':'p0'})
+  assert(assess(answer,task).pass)
+  for(const links of [{'p0.0':'s0'},{'p0.1':'s1'}]){
+    const inferred=infer(puzzle(['induction'],links),task)
+    assert.equal(inferred.values.p0.type,'∀ n : Nat, F 0 n ∧ G (Nat.succ n)')
+    assert(!inferred.pass)
+  }
+  for(const goal of ['∀ i : Nat, F i i ∧ G (Nat.succ i)','∀ i : Nat, F 0 i ∧ G i','∀ i : Nat, F 0 i ∨ G (Nat.succ i)'])
+    assert(!assess(answer,{...task,goals:[goal]}).pass)
+}
 
 // Finish all three reflexivity tasks before moving on to substitution.
 {
@@ -15,7 +51,7 @@ const foundationsTask=id=>lessons.flatMap(l=>l.tasks).find(t=>(t.config.formerLe
   assert.deepEqual(level.tasks.map(t=>t.cases[0].goals),[['a = a'],['P = P'],['f a = f a']])
   assert.deepEqual(level.tasks.map(t=>t.cases[1].goals),[['b = b'],['Q = Q'],['g b = g b']])
   assert.equal(next.id,'05-subst')
-  assert.equal(atNumber('5-10').id,'05-places')
+  assert.equal(atNumber('5-9').id,'05-places')
   const state={done:[...level.ancestors],taskDone:level.ancestors.flatMap(i=>lessons[i].tasks.map(t=>taskKey(lessons[i],t)))}
   resumeTasks(state,lessons)
   assert(canEnter(state,lessons,lessons.indexOf(level)))

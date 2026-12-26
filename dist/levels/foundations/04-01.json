@@ -154,7 +154,8 @@
     }
   ],
   "requires": [
-    "03-iff"
+    "03-neg"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "把全称命题用于一个对象"
 }

@@ -286,7 +286,7 @@
     }
   ],
   "requires": [
-    "s3-2-test"
+    "s3-1-witness"
   ],
   "teaches": []
 }

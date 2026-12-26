@@ -11,9 +11,9 @@
   },
   "title": "丢掉几维",
   "encyclopedia": {
-    "title": "基、维数与秩零化度定理",
-    "formula": "Module.finrank K f.range = 3",
-    "definition": "基给每个向量唯一的一组坐标。线性映射可能把一些方向送到 0，这些方向组成核。像和核的维数之和等于出发空间的维数。 维数计算不依赖选择哪组基。核记录了被压掉的方向，像的维数告诉我们还剩几个独立方向。"
+    "title": "消去再还原维数",
+    "formula": "Module.finrank K f.range = Module.finrank K f.ker + 1",
+    "definition": "秩与零度的和是空间的维数。题目最终要求比较两个子空间，哪些数值只在中途有用？具体维数可以帮助计算，最后还要把计算结果翻译为两个子空间之间的关系。"
   },
   "tasks": [
     {
@@ -46,20 +46,28 @@
           "role": "constant",
           "label": "恢复未知数",
           "id": "s3"
+        },
+        {
+          "id": "s4",
+          "term": "by decide",
+          "type": "3 = 2 + 1",
+          "role": "constant"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Module.finrank K f.range = 3"
+          "type": "Module.finrank K f.range = Module.finrank K f.ker + 1"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "app",
-          "subst"
+          "subst",
+          "symm",
+          "trans",
+          "app"
         ]
       },
       "initialBoard": {
@@ -72,33 +80,51 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "app"
-          },
-          {
-            "id": "p1",
             "kind": "subst"
           },
           {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
             "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
             "kind": "subst"
           }
         ],
         "links": {
-          "p0.0": "s3",
-          "p1.0": "s1",
-          "p2.0": "s0",
-          "p2.1": "s2",
-          "p1.1": "p2",
-          "p0.1": "p1",
+          "p0.0": "p1",
+          "p0.1": "p2",
+          "p1.0": "s0",
+          "p2.0": "p3",
+          "p2.1": "s4",
+          "p3.0": "s3",
+          "p3.1": "p4",
+          "p4.0": "s1",
+          "p4.1": "p5",
+          "p5.0": "s0",
+          "p5.1": "s2",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "已知一个基有 5 个向量，线性映射的核是 2 维。证明像是 3 维。",
+      "objective": "已知空间有 5 个基向量，核为 2 维。证明像比核多一维。",
       "hints": [
-        "先把两个已知维数代入等式。",
-        "未知量还在加法里，使用自然数的消去规则。"
+        "先在维数公式中代入基的大小和核的维数。",
+        "算出像的维数后，把它写成比 2 大 1 的形式。",
+        "把核的维数等式反向，恢复目标中出现的那个子空间。"
       ],
       "presentation": {
         "mode": "proof",
@@ -111,26 +137,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "基、维数与秩零化度定理",
-      "intro": "基给每个向量唯一的一组坐标。线性映射可能把一些方向送到 0，这些方向组成核。像和核的维数之和等于出发空间的维数。",
-      "example": "Module.finrank K f.range = 3",
-      "outro": "维数计算不依赖选择哪组基。核记录了被压掉的方向，像的维数告诉我们还剩几个独立方向。",
+      "taskId": "difference",
+      "introHeading": "消去再还原维数",
+      "intro": "秩与零度的和是空间的维数。题目最终要求比较两个子空间，哪些数值只在中途有用？",
+      "example": "Module.finrank K f.range = Module.finrank K f.ker + 1",
+      "outro": "具体维数可以帮助计算，最后还要把计算结果翻译为两个子空间之间的关系。",
       "introFigure": {
         "items": [
           {
-            "icon": "app",
-            "label": "dim V = 5    dim ker f = 2",
-            "description": "基、维数与秩零化度定理"
+            "icon": "type",
+            "label": "消去再还原维数",
+            "description": "线性代数"
           }
         ],
         "links": [],
-        "caption": "核里的向量有无穷多个时，维数仍可能很小。"
-      },
-      "taskId": "1"
+        "caption": "Module.finrank K f.range = Module.finrank K f.ker + 1"
+      }
     }
   ],
   "requires": [
-    "s4-5-double"
+    "s3-1-witness"
   ],
   "teaches": []
 }

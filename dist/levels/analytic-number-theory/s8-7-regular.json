@@ -176,7 +176,7 @@
     }
   ],
   "requires": [
-    "s8-7-count"
+    "s3-1-witness"
   ],
   "teaches": []
 }

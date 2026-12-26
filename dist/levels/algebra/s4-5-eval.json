@@ -11,9 +11,9 @@
   },
   "title": "在一点求值",
   "encyclopedia": {
-    "title": "多项式求值与根",
+    "title": "求值保持和与积",
     "formula": "Polynomial.eval a (p + q) = b",
-    "definition": "多项式 p 可以当成一个对象交给求值映射。固定输入 a 后，这个映射把多项式的加法、乘法分别变成域里的加法、乘法。 a 是 p 的根，就是在 a 处求值时 p 落入核。下一关要把这份消失的证据转成整除性。"
+    "definition": "同一个根代入和与积，零会起到两种不同的作用。两条线路可以共用哪些等式？求值把多项式加法和乘法变成数的加法和乘法。零在两种运算中所起的作用不同。"
   },
   "tasks": [
     {
@@ -53,12 +53,22 @@
           "role": "constant",
           "label": "零元",
           "id": "s4"
+        },
+        {
+          "id": "s5",
+          "term": "zero_mul b",
+          "type": "0 * b = 0",
+          "role": "constant"
         }
       ],
       "outputs": [
         {
           "id": "t0",
           "type": "Polynomial.eval a (p + q) = b"
+        },
+        {
+          "id": "t1",
+          "type": "Polynomial.eval a (p * q) = 0"
         }
       ],
       "additionalCases": [],
@@ -83,29 +93,49 @@
           },
           {
             "id": "p1",
-            "kind": "subst"
+            "kind": "trans"
           },
           {
             "id": "p2",
             "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
           }
         ],
         "links": {
-          "p1.0": "s1",
-          "p2.0": "s0",
-          "p2.1": "s2",
-          "p1.1": "p2",
-          "p0.0": "p1",
+          "p0.0": "p2",
           "p0.1": "s4",
-          "t0.0": "p0"
+          "p1.0": "p3",
+          "p1.1": "s5",
+          "p2.0": "s1",
+          "p2.1": "p4",
+          "p3.0": "s1",
+          "p3.1": "p5",
+          "p4.0": "s0",
+          "p4.1": "s2",
+          "p5.0": "s0",
+          "p5.1": "s3",
+          "t0.0": "p0",
+          "t1.0": "p1"
         },
-        "uid": 3,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "当 a 是 p 的根、q 在 a 处的值为 b 时，求 (p + q) 在 a 处的值。",
+      "objective": "已知两个多项式在同一点的值，分别求出它们的和与积在该点的值。",
       "hints": [
-        "先看输入是多项式的和还是积。",
-        "把两个求值结果分别换成 0 和 b。"
+        "分别找到和与积的求值公式。",
+        "两条求值公式都要使用 p 和 q 在 a 处的值。",
+        "检查每条线路最后需要的是加法还是乘法的零元规则。"
       ],
       "presentation": {
         "mode": "proof",
@@ -120,26 +150,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "多项式求值与根",
-      "intro": "多项式 p 可以当成一个对象交给求值映射。固定输入 a 后，这个映射把多项式的加法、乘法分别变成域里的加法、乘法。",
+      "taskId": "both",
+      "introHeading": "求值保持和与积",
+      "intro": "同一个根代入和与积，零会起到两种不同的作用。两条线路可以共用哪些等式？",
       "example": "Polynomial.eval a (p + q) = b",
-      "outro": "a 是 p 的根，就是在 a 处求值时 p 落入核。下一关要把这份消失的证据转成整除性。",
+      "outro": "求值把多项式加法和乘法变成数的加法和乘法。零在两种运算中所起的作用不同。",
       "introFigure": {
         "items": [
           {
-            "icon": "trans",
-            "label": "p(a) = 0    q(a) = b",
-            "description": "多项式求值与根"
+            "icon": "type",
+            "label": "求值保持和与积",
+            "description": "多项式"
           }
         ],
         "links": [],
-        "caption": "先求和再求值，还是先求值再求和？"
-      },
-      "taskId": "1"
+        "caption": "Polynomial.eval a (p + q) = b"
+      }
     }
   ],
   "requires": [
-    "s4-4-finite"
+    "s3-1-witness"
   ],
   "teaches": []
 }

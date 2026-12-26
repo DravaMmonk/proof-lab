@@ -11,9 +11,9 @@
   },
   "title": "换两次代表",
   "encyclopedia": {
-    "title": "商集上的二元运算",
-    "formula": "a * b % m = c * d % m",
-    "definition": "把整数按余数分组。若想用代表的乘积定义类的乘积，必须允许两边独立更换代表。每条已知规则只能换一边。 两次单侧相容性合成双侧相容性。这个条件保证商集上的乘法有确定结果，为商群和商环做准备。"
+    "title": "换代表与换顺序",
+    "formula": "a * b % m = d * c % m",
+    "definition": "一条余数等式的方向与目标相反。两条保持余数的规则又各自固定了一个因子，先改变哪一个更方便？先把因子逐个换成同类代表，再交换因子的顺序。余数相同与原数相同是两种不同的依据。"
   },
   "tasks": [
     {
@@ -27,7 +27,7 @@
           "id": "s0"
         },
         {
-          "type": "b % m = d % m",
+          "type": "d % m = b % m",
           "term": "k",
           "role": "given",
           "label": "第二对同余",
@@ -46,18 +46,26 @@
           "role": "constant",
           "label": "固定左侧",
           "id": "s3"
+        },
+        {
+          "id": "s4",
+          "term": "Nat.mul_comm d c",
+          "type": "d * c = c * d",
+          "role": "constant"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "a * b % m = c * d % m"
+          "type": "a * b % m = d * c % m"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "subst",
+          "symm",
           "trans",
           "app"
         ]
@@ -72,61 +80,77 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "trans"
+            "kind": "subst"
           },
           {
             "id": "p1",
-            "kind": "app"
+            "kind": "symm"
           },
           {
             "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
             "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "symm"
           }
         ],
         "links": {
-          "p1.0": "s2",
-          "p1.1": "s0",
           "p0.0": "p1",
-          "p2.0": "s3",
-          "p2.1": "s1",
           "p0.1": "p2",
+          "p1.0": "s4",
+          "p2.0": "p3",
+          "p2.1": "p4",
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p4.0": "s3",
+          "p4.1": "p5",
+          "p5.0": "s1",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "已知 a、b 分别换成同类代表 c、d，证明乘积也在同一类。",
+      "objective": "两对数的余数分别相同，证明调换顺序后的乘积仍给出同一个余数。",
       "hints": [
-        "先保留 b，再保留 c。",
-        "在两条等式之间找只换过一个代表的积。"
+        "让两个乘积在 c × b 处相接。",
+        "第二个因子的余数等式需要反向使用。",
+        "最后把乘法交换律代入余数表达式，留意替换方向。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto",
-        "showTerms": true,
-        "symbols": {}
+        "showTerms": true
       },
       "taskKind": "proof",
-      "introHeading": "商集上的二元运算",
-      "intro": "把整数按余数分组。若想用代表的乘积定义类的乘积，必须允许两边独立更换代表。每条已知规则只能换一边。",
-      "example": "a * b % m = c * d % m",
-      "outro": "两次单侧相容性合成双侧相容性。这个条件保证商集上的乘法有确定结果，为商群和商环做准备。",
+      "taskId": "swap",
+      "introHeading": "换代表与换顺序",
+      "intro": "一条余数等式的方向与目标相反。两条保持余数的规则又各自固定了一个因子，先改变哪一个更方便？",
+      "example": "a * b % m = d * c % m",
+      "outro": "先把因子逐个换成同类代表，再交换因子的顺序。余数相同与原数相同是两种不同的依据。",
       "introFigure": {
         "items": [
           {
-            "icon": "trans",
-            "label": "ab    cb    cd",
-            "description": "商集上的二元运算"
+            "icon": "type",
+            "label": "换代表与换顺序",
+            "description": "集合与映射的代数应用"
           }
         ],
         "links": [],
-        "caption": "同一类里选哪个代表都不应影响运算。"
-      },
-      "taskId": "1"
+        "caption": "a * b % m = d * c % m"
+      }
     }
   ],
   "requires": [
-    "s4-1-pigeon"
+    "s3-1-witness"
   ],
   "teaches": []
 }

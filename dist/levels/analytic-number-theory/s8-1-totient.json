@@ -157,8 +157,7 @@
     }
   ],
   "requires": [
-    "s3-7-symbol",
-    "s7-5-jacobi"
+    "s3-1-witness"
   ],
   "teaches": []
 }

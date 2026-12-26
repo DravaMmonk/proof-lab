@@ -149,7 +149,7 @@
     }
   ],
   "requires": [
-    "s7-5-mellin"
+    "s7-4-theta"
   ],
   "teaches": []
 }

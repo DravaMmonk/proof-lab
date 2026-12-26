@@ -149,42 +149,9 @@
         ]
       },
       "initialBoard": {
-        "nodes": [
-          {
-            "id": "p0",
-            "kind": "app"
-          },
-          {
-            "id": "p1",
-            "kind": "either"
-          },
-          {
-            "id": "p2",
-            "kind": "bind"
-          },
-          {
-            "id": "p3",
-            "kind": "bind"
-          },
-          {
-            "id": "p4",
-            "kind": "absurd"
-          },
-          {
-            "id": "p5",
-            "kind": "em"
-          }
-        ],
-        "links": {
-          "p2.0": "l2",
-          "p1.0": "p2",
-          "p3.0": "p4",
-          "p1.1": "p3",
-          "p0.0": "p1",
-          "p0.1": "p5",
-          "t0.0": "p0"
-        },
-        "uid": 6,
+        "nodes": [],
+        "links": {},
+        "uid": 0,
         "pos": {}
       },
       "referenceAnswer": {
@@ -247,13 +214,13 @@
       },
       "objective": "证明非空集合有最小元。",
       "hints": [
-        "若不存在最小元，集合中的每个数会怎样？",
-        "把不存在最小元的假设交给「没有最小元时」，再用递降原理和非空证据导出矛盾。"
+        "考虑两种情况，最小元存在或不存在。",
+        "假设不存在最小元，题中的哪一条规则会产生严格递降？",
+        "结合非空条件排除严格递降，再完成分类讨论。"
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "trayClosed": true
+        "layout": "auto"
       },
       "taskKind": "proof",
       "taskId": "1",
@@ -275,7 +242,7 @@
     }
   ],
   "requires": [
-    "s2-3-order"
+    "s2-1-unit"
   ],
   "teaches": []
 }

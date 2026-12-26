@@ -139,7 +139,7 @@
     }
   ],
   "requires": [
-    "s4-2-order"
+    "s3-1-witness"
   ],
   "teaches": []
 }

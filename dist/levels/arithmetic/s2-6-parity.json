@@ -130,8 +130,7 @@
     }
   ],
   "requires": [
-    "s2-5-dense",
-    "s2-6-fix"
+    "s2-1-unit"
   ],
   "teaches": []
 }

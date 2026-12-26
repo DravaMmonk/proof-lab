@@ -11,13 +11,13 @@
   },
   "title": "哪个坐标控制误差",
   "encyclopedia": {
-    "title": "零点项的振幅",
-    "formula": "Q.normPower x s = Real.sqrt x",
-    "definition": "显式公式中的一项形如 x^s/s。s 的实部和虚部分别控制幂的增长和相位。如果分别改变这两个坐标，哪一个会改变分子的模？ 一个临界线零点的贡献大小为 √x/|s|。要估计所有零点的总贡献，还得处理零点数目、重数和截断误差，不能把单项估计当成整个和的界。"
+    "title": "哪个坐标控制大小",
+    "formula": "Q.normPower x s = Q.normPower x t",
+    "definition": "两个复指数的虚部可能完全不同。先找出影响模的坐标，再使用其中一点位于临界线的条件。底数为正时，复幂的模由指数的实部决定。实部为二分之一时，这个模就是底数的平方根。"
   },
   "tasks": [
     {
-      "context": "(x : Real) (s : Complex)",
+      "context": "(x : Real) (s t : Complex)",
       "inputs": [
         {
           "type": "0 < x",
@@ -46,12 +46,29 @@
           "role": "constant",
           "label": "一半次幂",
           "id": "s3"
+        },
+        {
+          "id": "s4",
+          "term": "he",
+          "type": "Complex.re s = Complex.re t",
+          "role": "given"
+        },
+        {
+          "id": "s5",
+          "term": "Q.sizeOfPower x t",
+          "type": "0 < x → Q.normPower x t = Q.realPower x (Complex.re t)",
+          "role": "constant",
+          "label": "第二个复指数"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "Q.normPower x s = Real.sqrt x"
+          "type": "Q.normPower x s = Q.normPower x t"
+        },
+        {
+          "id": "t1",
+          "type": "Q.normPower x t = Real.sqrt x"
         }
       ],
       "additionalCases": [],
@@ -60,6 +77,7 @@
         "recommended": [
           "trans",
           "subst",
+          "symm",
           "app"
         ]
       },
@@ -77,29 +95,65 @@
           },
           {
             "id": "p1",
-            "kind": "subst"
+            "kind": "trans"
           },
           {
             "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
             "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "subst"
+          },
+          {
+            "id": "p8",
+            "kind": "symm"
           }
         ],
         "links": {
-          "p1.0": "s1",
-          "p2.0": "s2",
-          "p2.1": "s0",
-          "p1.1": "p2",
-          "p0.0": "p1",
-          "p0.1": "s3",
-          "t0.0": "p0"
+          "p0.0": "p2",
+          "p0.1": "p3",
+          "p1.0": "p4",
+          "p1.1": "s3",
+          "p2.0": "s4",
+          "p2.1": "p5",
+          "p3.0": "p6",
+          "p4.0": "s1",
+          "p4.1": "p7",
+          "p5.0": "s2",
+          "p5.1": "s0",
+          "p6.0": "s5",
+          "p6.1": "s0",
+          "p7.0": "p8",
+          "p7.1": "p6",
+          "p8.0": "s4",
+          "t0.0": "p0",
+          "t1.0": "p1"
         },
-        "uid": 3,
+        "uid": 9,
         "pos": {}
       },
-      "objective": "给定 x > 0，当 s 落在临界线上时，证明 xˢ 的模为 √x。",
+      "objective": "两个指数实部相同。证明对应的幂等模，并在临界线上求出共同的模。",
       "hints": [
-        "取模后只留下实部。",
-        "最后用半次幂与平方根的等式。"
+        "把两个模都写成实数幂。",
+        "先用两个实部相等这一条件完成第一个目标，不必代入具体数值。",
+        "把第二个实部改写成第一个实部，最后代入临界线条件。"
       ],
       "presentation": {
         "mode": "proof",
@@ -113,26 +167,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "零点项的振幅",
-      "intro": "显式公式中的一项形如 x^s/s。s 的实部和虚部分别控制幂的增长和相位。如果分别改变这两个坐标，哪一个会改变分子的模？",
-      "example": "Q.normPower x s = Real.sqrt x",
-      "outro": "一个临界线零点的贡献大小为 √x/|s|。要估计所有零点的总贡献，还得处理零点数目、重数和截断误差，不能把单项估计当成整个和的界。",
+      "taskId": "equal",
+      "introHeading": "哪个坐标控制大小",
+      "intro": "两个复指数的虚部可能完全不同。先找出影响模的坐标，再使用其中一点位于临界线的条件。",
+      "example": "Q.normPower x s = Q.normPower x t",
+      "outro": "底数为正时，复幂的模由指数的实部决定。实部为二分之一时，这个模就是底数的平方根。",
       "introFigure": {
         "items": [
           {
-            "icon": "trans",
-            "label": "|x^(σ+it)| = x^σ    x > 0",
-            "description": "零点项的振幅"
+            "icon": "type",
+            "label": "哪个坐标控制大小",
+            "description": "显式公式"
           }
         ],
         "links": [],
-        "caption": "实部相同的两个零点能有相同的振幅、不同的相位。"
-      },
-      "taskId": "1"
+        "caption": "Q.normPower x s = Q.normPower x t"
+      }
     }
   ],
   "requires": [
-    "s8-8-explicit"
+    "s3-1-witness"
   ],
   "teaches": []
 }

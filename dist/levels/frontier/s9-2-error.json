@@ -281,7 +281,7 @@
     }
   ],
   "requires": [
-    "s9-2-half"
+    "s3-1-witness"
   ],
   "teaches": []
 }

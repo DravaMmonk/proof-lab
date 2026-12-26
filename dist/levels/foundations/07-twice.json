@@ -139,7 +139,7 @@
     }
   ],
   "requires": [
-    "07-or"
+    "07-select"
   ],
   "teaches": []
 }

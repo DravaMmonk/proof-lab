@@ -332,7 +332,7 @@
     }
   ],
   "requires": [
-    "s9-3-gaps"
+    "s9-2-li"
   ],
   "teaches": []
 }

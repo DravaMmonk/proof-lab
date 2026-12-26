@@ -129,6 +129,115 @@
         "caption": "(P → Q) → (¬Q → ¬P)"
       },
       "creates": "contra"
+    },
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "P → Q",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "g",
+          "type": "P → R",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "h",
+          "type": "R ∧ Q → False",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "P → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "pair"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "pair"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "s2",
+          "p1.1": "p2",
+          "p2.0": "p3",
+          "p2.1": "p4",
+          "p3.0": "s1",
+          "p3.1": "l0",
+          "p4.0": "s0",
+          "p4.1": "l0",
+          "t0.0": "p0"
+        },
+        "uid": 5,
+        "pos": {}
+      },
+      "objective": "两条规则有同一个前提，结论却不能同时成立。证明这个前提不成立。",
+      "hints": [
+        "先假设 P 成立，目标就变成了矛盾。",
+        "两条规则都能使用这同一份假设。",
+        "把得到的证据按 R ∧ Q 的顺序合在一起，交给最后一条规则。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "conflict",
+      "introHeading": "两个不相容的结果",
+      "intro": "知道两件事不能同时发生，还不能断定其中哪一件不会发生。假如它们都由同一个条件推出呢？",
+      "example": "¬(R ∧ Q)",
+      "outro": "从 P 可以推出整个合取 R ∧ Q。已知这个合取不成立，逆否推理就排除了 P。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "两个不相容的结果",
+            "description": "命题逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "¬(R ∧ Q)"
+      }
     }
   ],
   "requires": [

@@ -9,31 +9,25 @@
     "id": 7,
     "title": "集合与关系"
   },
-  "title": "属于",
+  "title": "包含关系能传递吗",
   "encyclopedia": {
     "title": "集合与谓词",
-    "formula": "x ∈ S ≡ S x",
-    "definition": "集合可以用成员资格来描述。S 给每个对象指定一个命题，S x 的证据表示 x 属于 S。 每个成员都符合另一个条件，就是集合的包含关系。"
+    "formula": "S ⊆ T",
+    "definition": "把集合看成成员条件。证明集合之间的包含关系，需要让推理对每一个成员都成立。包含关系的传递性来自同一对象在三个集合中的成员条件。对象不变，关于它的证据在改变。"
   },
   "tasks": [
     {
-      "context": "(A : Type) (S T : A → Prop)",
+      "context": "(A : Type) (S T U : A → Prop)",
       "inputs": [
         {
           "id": "s0",
-          "term": "a",
-          "type": "A",
+          "term": "tu",
+          "type": "∀ x : A, T x → U x",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "ha",
-          "type": "S a",
-          "role": "given"
-        },
-        {
-          "id": "s2",
-          "term": "sub",
+          "term": "st",
           "type": "∀ x : A, S x → T x",
           "role": "given"
         }
@@ -41,77 +35,71 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "T a"
+          "type": "∀ x : A, S x → U x"
         }
       ],
-      "additionalCases": [
-        {
-          "context": "(D : Type) (L M : D → Prop)",
-          "inputs": [
-            {
-              "id": "s0",
-              "term": "d",
-              "type": "D",
-              "role": "given"
-            },
-            {
-              "id": "s1",
-              "term": "ha",
-              "type": "L d",
-              "role": "given"
-            },
-            {
-              "id": "s2",
-              "term": "sub",
-              "type": "∀ u : D, L u → M u",
-              "role": "given"
-            }
-          ],
-          "outputs": [
-            {
-              "id": "t0",
-              "type": "M d"
-            }
-          ]
-        }
-      ],
+      "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "bind",
           "app"
         ]
       },
       "initialBoard": {
         "nodes": [],
+        "links": {},
         "uid": 0,
-        "pos": {},
-        "links": {}
+        "pos": {}
       },
       "referenceAnswer": {
         "nodes": [
           {
             "id": "p0",
-            "kind": "app"
+            "kind": "bind"
           },
           {
             "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
             "kind": "app"
           }
         ],
         "links": {
-          "p1.0": "s2",
-          "p1.1": "s0",
           "p0.0": "p1",
-          "p0.1": "s1",
+          "p1.0": "p2",
+          "p2.0": "p3",
+          "p2.1": "p4",
+          "p3.0": "s0",
+          "p3.1": "l0",
+          "p4.0": "p5",
+          "p4.1": "l1",
+          "p5.0": "s1",
+          "p5.1": "l0",
           "t0.0": "p0"
         },
-        "uid": 2,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "证明给定对象属于第二个集合。",
+      "objective": "已知 S 包含于 T，T 包含于 U，证明 S 包含于 U。",
       "hints": [
-        "包含关系对所有对象都有效。",
-        "先代入对象，再给出成员证据。"
+        "先任取一个对象，再假设它属于 S。",
+        "两个全称条件都要用在同一个对象上。",
+        "先得到它属于 T 的证据，再把这份证据送入通往 U 的规则。"
       ],
       "presentation": {
         "mode": "proof",
@@ -119,11 +107,11 @@
         "showTerms": true
       },
       "taskKind": "proof",
-      "taskId": "1",
+      "taskId": "subset",
       "introHeading": "集合与谓词",
-      "intro": "把集合看成一条判断成员资格的条件。写 a ∈ S，就是说 S(a) 成立。已知 S 的每个成员都属于 T，怎样给 a 办一份 T 的成员证明？",
-      "example": "x ∈ S ≡ S x",
-      "outro": "集合 S 给每个 a 指定一个命题 S(a)。包含关系则给出一条规则，把同一个 a 的一份成员证明变成另一份。",
+      "intro": "把集合看成成员条件。证明集合之间的包含关系，需要让推理对每一个成员都成立。",
+      "example": "S ⊆ T",
+      "outro": "包含关系的传递性来自同一对象在三个集合中的成员条件。对象不变，关于它的证据在改变。",
       "introFigure": {
         "items": [
           {
@@ -133,12 +121,12 @@
           }
         ],
         "links": [],
-        "caption": "x ∈ S ≡ S x"
+        "caption": "S ⊆ T"
       }
     }
   ],
   "requires": [
-    "08-refute"
+    "08-em"
   ],
   "teaches": []
 }

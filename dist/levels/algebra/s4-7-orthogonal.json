@@ -155,7 +155,7 @@
     }
   ],
   "requires": [
-    "s4-7-dual"
+    "s3-1-witness"
   ],
   "teaches": []
 }

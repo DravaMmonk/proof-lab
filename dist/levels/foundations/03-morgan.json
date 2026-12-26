@@ -244,8 +244,7 @@
     }
   ],
   "requires": [
-    "03-iff"
+    "03-neg"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

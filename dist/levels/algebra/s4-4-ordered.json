@@ -201,8 +201,7 @@
     }
   ],
   "requires": [
-    "s4-4-finite"
+    "s3-1-witness"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

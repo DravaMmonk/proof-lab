@@ -231,5 +231,6 @@
   ],
   "teaches": [
     "abstraction"
-  ]
+  ],
+  "tutorial": "引入和使用局部输入"
 }

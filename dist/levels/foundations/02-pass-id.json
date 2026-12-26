@@ -494,5 +494,6 @@
   "requires": [
     "02-nested"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "把函数当作参数和返回值"
 }

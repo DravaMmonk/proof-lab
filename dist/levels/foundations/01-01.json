@@ -169,5 +169,6 @@
     }
   ],
   "requires": [],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "连接项和类型"
 }

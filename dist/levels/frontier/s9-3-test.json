@@ -157,7 +157,7 @@
     }
   ],
   "requires": [
-    "s9-2-li"
+    "s3-1-witness"
   ],
   "teaches": []
 }

@@ -132,7 +132,7 @@
     }
   ],
   "requires": [
-    "s3-3-unique"
+    "s3-1-witness"
   ],
   "teaches": []
 }

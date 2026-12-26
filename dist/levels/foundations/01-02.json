@@ -155,5 +155,6 @@
   "requires": [
     "01-letters"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "区分项、类型和类型的类型"
 }

@@ -346,7 +346,7 @@
     }
   ],
   "requires": [
-    "s9-4-circle"
+    "s3-1-witness"
   ],
   "teaches": []
 }

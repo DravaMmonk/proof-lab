@@ -124,6 +124,7 @@
     }
   ],
   "requires": [
+    "s2-3-min",
     "s2-6-shrink"
   ],
   "teaches": []

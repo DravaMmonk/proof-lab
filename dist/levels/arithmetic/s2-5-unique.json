@@ -147,8 +147,7 @@
     }
   ],
   "requires": [
-    "s2-5-dense"
+    "s2-1-unit"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

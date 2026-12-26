@@ -186,29 +186,44 @@
       "inputs": [
         {
           "id": "s0",
-          "term": "Int.sub_add_cancel a b",
-          "type": "a - b + b = a",
-          "role": "constant",
-          "label": "加回减数"
-        },
-        {
-          "id": "s1",
           "term": "e",
           "type": "a - b = c",
           "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "Int.sub_add_cancel a b",
+          "type": "a - b + b = a",
+          "role": "constant",
+          "label": "差与减数"
+        },
+        {
+          "id": "s2",
+          "term": "Int.add_comm c b",
+          "type": "c + b = b + c",
+          "role": "constant"
+        },
+        {
+          "id": "s3",
+          "term": "Int.add_sub_cancel b c",
+          "type": "b + c - c = b",
+          "role": "constant",
+          "label": "撤销加法"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "c + b = a"
+          "type": "a - c = b"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "subst"
+          "subst",
+          "symm",
+          "trans"
         ]
       },
       "initialBoard": {
@@ -222,46 +237,69 @@
           {
             "id": "p0",
             "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "symm"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
           }
         ],
         "links": {
-          "p0.0": "s1",
-          "p0.1": "s0",
+          "p0.0": "p1",
+          "p0.1": "s3",
+          "p1.0": "p2",
+          "p2.0": "p3",
+          "p2.1": "s2",
+          "p3.0": "p4",
+          "p4.0": "s0",
+          "p4.1": "s1",
           "t0.0": "p0"
         },
-        "uid": 1,
+        "uid": 5,
         "pos": {}
       },
-      "objective": "证明差加上减数等于被减数。",
+      "objective": "已知 a − b = c，证明 a − c = b。",
       "hints": [
-        "c 记录的是哪两个量的差？",
-        "给一段算式取名，等式仍然成立。"
+        "先把已知的差改写成一条关于加法的等式。",
+        "目标要求减去 c，因此把加数排成 b + c 的顺序。",
+        "利用 b + c = a，在撤销加法的等式中做代换。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto"
       },
       "taskKind": "proof",
-      "taskId": "2",
-      "introHeading": "整数减法",
-      "intro": "把 a − b 的结果记成 c。无论 a 与 b 谁大，加回 b 会怎样？",
-      "example": "c + b = a",
-      "outro": "在整数中，从 a 扣除 b 再加回总能恢复 a。自然数中若 a 小于 b，截断就会破坏这一步。",
+      "taskId": "recover",
+      "introHeading": "交换减数和差",
+      "intro": "把差补回去可以还原被减数。如果改为减去刚才得到的差，剩下的会是哪一部分？",
+      "example": "a - c = b",
+      "outro": "减数和差在同一条加法等式里是两个地位相同的加数，所以可以互换。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "整数减法",
+            "label": "交换减数和差",
             "description": "整数"
           }
         ],
         "links": [],
-        "caption": "c + b = a"
+        "caption": "a - c = b"
       }
     }
   ],
   "requires": [
-    "s2-4-sign"
+    "s2-1-unit"
   ],
   "teaches": []
 }

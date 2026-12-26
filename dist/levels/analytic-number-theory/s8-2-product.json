@@ -169,7 +169,7 @@
     }
   ],
   "requires": [
-    "s8-2-boundary"
+    "s3-1-witness"
   ],
   "teaches": []
 }

@@ -228,8 +228,7 @@
     }
   ],
   "requires": [
-    "s4-8-splitting"
+    "s3-1-witness"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

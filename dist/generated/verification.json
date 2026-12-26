@@ -1,25 +1,13 @@
 {
   "projects": {
     "course": {
-      "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
+      "version": "Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
       "module": "References",
-      "sourceSHA256": "b78b6c446b88308cbcaccbd855ab681bbe4a6d6133e9cc6d1102cda9ed597c5b",
-      "declarations": 1766,
-      "incremental": {
-        "version": "Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
-        "checks": [
-          "q_05_refl_1_0_0",
-          "q_05_refl_1_1_0",
-          "q_05_refl_2_0_0",
-          "q_05_refl_2_1_0",
-          "q_05_refl_3_0_0",
-          "q_05_refl_3_1_0"
-        ],
-        "baseSHA256": "18fcbf2d61ebd8e2ce9669ca4344aff943e953dca71ad1a02779a988bd6bbfcf"
-      }
+      "sourceSHA256": "bc9e3d83e50e81151c0692c9d5cb0a93c992091fc9057d0d9ea4f3cc9679e85e",
+      "declarations": 1861
     },
     "frontier": {
-      "version": "Lean (version 4.38.0-rc2, arm64-apple-darwin24.6.0, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)",
+      "version": "Lean (version 4.38.0-rc2, x86_64-unknown-linux-gnu, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)",
       "module": "Frontier",
       "sourceSHA256": "3f2d4d4d0eeaf6ad2a3578267e6b4c1dec906c21bf53fdb5bfe1b84798207dc1",
       "declarations": 99,
@@ -52,13 +40,13 @@
       }
     }
   },
-  "inputsSHA256": "2a88723bc65b9111a122de1054146873e88ed1e610912a979291587c880726bc",
-  "referencesSHA256": "33bd764a42bc275acb43a9e75102ff13da09e06505aa6e2513c932b6343791bf",
+  "inputsSHA256": "94a6db9753f791f24dd6d9b323531cc7fa2b6a1aa17ef1d9e5697b3f0dde060c",
+  "referencesSHA256": "59942eae85adce92802cda74fd1d28b945cc4c92676251d552e628ffcf7823ee",
   "levels": 298,
-  "tasks": 433,
-  "cases": 556,
+  "tasks": 447,
+  "cases": 566,
   "subgoals": 0,
-  "declarations": 1865,
+  "declarations": 1960,
   "rows": [
     {
       "level": "01-01",
@@ -1121,6 +1109,21 @@
       "workspace": "course"
     },
     {
+      "level": "03-02",
+      "task": "share",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_03_02_share_0_0",
+        "q_03_02_share_0_1"
+      ],
+      "checks": [
+        "q_03_02_share_0_0",
+        "q_03_02_share_0_1"
+      ],
+      "workspace": "course"
+    },
+    {
       "level": "03-03",
       "task": "1",
       "case": 1,
@@ -1234,27 +1237,14 @@
     },
     {
       "level": "03-06",
-      "task": "1",
+      "task": "chain",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_03_06_1_0_0"
+        "q_03_06_chain_0_0"
       ],
       "checks": [
-        "q_03_06_1_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "03-06",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "targets": [
-        "q_03_06_1_1_0"
-      ],
-      "checks": [
-        "q_03_06_1_1_0"
+        "q_03_06_chain_0_0"
       ],
       "workspace": "course"
     },
@@ -1467,6 +1457,19 @@
       "workspace": "course"
     },
     {
+      "level": "03-contra",
+      "task": "conflict",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_03_contra_conflict_0_0"
+      ],
+      "checks": [
+        "q_03_contra_conflict_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
       "level": "03-iff",
       "task": "warmup",
       "case": 1,
@@ -1506,58 +1509,6 @@
       "workspace": "course"
     },
     {
-      "level": "03-morgan",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_03_morgan_1_0_0"
-      ],
-      "checks": [
-        "q_03_morgan_1_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "03-morgan",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "targets": [
-        "q_03_morgan_1_1_0"
-      ],
-      "checks": [
-        "q_03_morgan_1_1_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "03-morgan",
-      "task": "2",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_03_morgan_2_0_0"
-      ],
-      "checks": [
-        "q_03_morgan_2_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "03-morgan",
-      "task": "2",
-      "case": 2,
-      "kind": "proof",
-      "targets": [
-        "q_03_morgan_2_1_0"
-      ],
-      "checks": [
-        "q_03_morgan_2_1_0"
-      ],
-      "workspace": "course"
-    },
-    {
       "level": "03-mirror",
       "task": "1",
       "case": 1,
@@ -1606,6 +1557,58 @@
       ],
       "checks": [
         "q_03_mirror_2_1_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "03-morgan",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_03_morgan_1_0_0"
+      ],
+      "checks": [
+        "q_03_morgan_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "03-morgan",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "targets": [
+        "q_03_morgan_1_1_0"
+      ],
+      "checks": [
+        "q_03_morgan_1_1_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "03-morgan",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_03_morgan_2_0_0"
+      ],
+      "checks": [
+        "q_03_morgan_2_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "03-morgan",
+      "task": "2",
+      "case": 2,
+      "kind": "proof",
+      "targets": [
+        "q_03_morgan_2_1_0"
+      ],
+      "checks": [
+        "q_03_morgan_2_1_0"
       ],
       "workspace": "course"
     },
@@ -2039,6 +2042,21 @@
       "workspace": "course"
     },
     {
+      "level": "04-04",
+      "task": "bridge",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_04_04_bridge_0_0",
+        "q_04_04_bridge_0_1"
+      ],
+      "checks": [
+        "q_04_04_bridge_0_0",
+        "q_04_04_bridge_0_1"
+      ],
+      "workspace": "course"
+    },
+    {
       "level": "05-congr",
       "task": "1",
       "case": 1,
@@ -2087,6 +2105,19 @@
       ],
       "checks": [
         "q_05_chain_1_1_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "05-chain",
+      "task": "agreement",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_05_chain_agreement_0_0"
+      ],
+      "checks": [
+        "q_05_chain_agreement_0_0"
       ],
       "workspace": "course"
     },
@@ -2143,32 +2174,6 @@
       "workspace": "course"
     },
     {
-      "level": "05-counter",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_05_counter_1_0_0"
-      ],
-      "checks": [
-        "q_05_counter_1_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "05-counter",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "targets": [
-        "q_05_counter_1_1_0"
-      ],
-      "checks": [
-        "q_05_counter_1_1_0"
-      ],
-      "workspace": "course"
-    },
-    {
       "level": "05-places",
       "task": "1",
       "case": 1,
@@ -2217,6 +2222,32 @@
       ],
       "checks": [
         "q_05_places_2_1_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "05-counter",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_05_counter_1_0_0"
+      ],
+      "checks": [
+        "q_05_counter_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "05-counter",
+      "task": "1",
+      "case": 2,
+      "kind": "proof",
+      "targets": [
+        "q_05_counter_1_1_0"
+      ],
+      "checks": [
+        "q_05_counter_1_1_0"
       ],
       "workspace": "course"
     },
@@ -2274,27 +2305,14 @@
     },
     {
       "level": "08-branch",
-      "task": "1",
+      "task": "branches",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_08_branch_1_0_0"
+        "q_08_branch_branches_0_0"
       ],
       "checks": [
-        "q_08_branch_1_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "08-branch",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "targets": [
-        "q_08_branch_1_1_0"
-      ],
-      "checks": [
-        "q_08_branch_1_1_0"
+        "q_08_branch_branches_0_0"
       ],
       "workspace": "course"
     },
@@ -2437,6 +2455,19 @@
       "workspace": "course"
     },
     {
+      "level": "08-deny",
+      "task": "block",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_08_deny_block_0_0"
+      ],
+      "checks": [
+        "q_08_deny_block_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
       "level": "08-equivalence",
       "task": "1",
       "case": 1,
@@ -2490,27 +2521,14 @@
     },
     {
       "level": "09-member",
-      "task": "1",
+      "task": "subset",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_09_member_1_0_0"
+        "q_09_member_subset_0_0"
       ],
       "checks": [
-        "q_09_member_1_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "09-member",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "targets": [
-        "q_09_member_1_1_0"
-      ],
-      "checks": [
-        "q_09_member_1_1_0"
+        "q_09_member_subset_0_0"
       ],
       "workspace": "course"
     },
@@ -2529,27 +2547,14 @@
     },
     {
       "level": "09-meet",
-      "task": "1",
+      "task": "distribute",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_09_meet_1_0_0"
+        "q_09_meet_distribute_0_0"
       ],
       "checks": [
-        "q_09_meet_1_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "09-meet",
-      "task": "1",
-      "case": 2,
-      "kind": "proof",
-      "targets": [
-        "q_09_meet_1_1_0"
-      ],
-      "checks": [
-        "q_09_meet_1_1_0"
+        "q_09_meet_distribute_0_0"
       ],
       "workspace": "course"
     },
@@ -2602,6 +2607,19 @@
       ],
       "checks": [
         "q_06_inj_onto_1_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "06-inj",
+      "task": "cancel",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_06_inj_cancel_0_0"
+      ],
+      "checks": [
+        "q_06_inj_cancel_0_0"
       ],
       "workspace": "course"
     },
@@ -2871,14 +2889,14 @@
     },
     {
       "level": "07-option",
-      "task": "nonempty",
+      "task": "filled",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_07_option_nonempty_0_0"
+        "q_07_option_filled_0_0"
       ],
       "checks": [
-        "q_07_option_nonempty_0_0"
+        "q_07_option_filled_0_0"
       ],
       "workspace": "course"
     },
@@ -2984,6 +3002,23 @@
         "q_07_and_1_0_0_law2",
         "q_07_and_1_0_0_law3",
         "q_07_and_1_0_0_law4"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "07-and",
+      "task": "mask",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_07_and_mask_0_0"
+      ],
+      "checks": [
+        "q_07_and_mask_0_s2",
+        "q_07_and_mask_0_s3",
+        "q_07_and_mask_0_s4",
+        "q_07_and_mask_0_s5",
+        "q_07_and_mask_0_0"
       ],
       "workspace": "course"
     },
@@ -3408,20 +3443,6 @@
     },
     {
       "level": "s2-1-back",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_s2_1_back_1_0_0"
-      ],
-      "checks": [
-        "q_s2_1_back_1_0_s1",
-        "q_s2_1_back_1_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "s2-1-back",
       "task": "2",
       "case": 1,
       "kind": "proof",
@@ -3431,6 +3452,23 @@
       "checks": [
         "q_s2_1_back_2_0_s3",
         "q_s2_1_back_2_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-1-back",
+      "task": "boundary",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_1_back_boundary_0_0"
+      ],
+      "checks": [
+        "q_s2_1_back_boundary_0_s0",
+        "q_s2_1_back_boundary_0_s1",
+        "q_s2_1_back_boundary_0_s2",
+        "q_s2_1_back_boundary_0_s3",
+        "q_s2_1_back_boundary_0_0"
       ],
       "workspace": "course"
     },
@@ -3492,14 +3530,14 @@
     },
     {
       "level": "s2-1-gap",
-      "task": "1",
+      "task": "induct",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s2_1_gap_1_0_0"
+        "q_s2_1_gap_induct_0_0"
       ],
       "checks": [
-        "q_s2_1_gap_1_0_0"
+        "q_s2_1_gap_induct_0_0"
       ],
       "workspace": "course"
     },
@@ -3542,6 +3580,22 @@
       "workspace": "course"
     },
     {
+      "level": "s2-2-add",
+      "task": "zeros",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_add_zeros_0_0"
+      ],
+      "checks": [
+        "q_s2_2_add_zeros_0_s2",
+        "q_s2_2_add_zeros_0_s3",
+        "q_s2_2_add_zeros_0_s4",
+        "q_s2_2_add_zeros_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
       "level": "s2-2-comm",
       "task": "1",
       "case": 1,
@@ -3575,16 +3629,17 @@
     },
     {
       "level": "s2-2-assoc",
-      "task": "1",
+      "task": "reverse",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s2_2_assoc_1_0_0"
+        "q_s2_2_assoc_reverse_0_0"
       ],
       "checks": [
-        "q_s2_2_assoc_1_0_s0",
-        "q_s2_2_assoc_1_0_s1",
-        "q_s2_2_assoc_1_0_0"
+        "q_s2_2_assoc_reverse_0_s0",
+        "q_s2_2_assoc_reverse_0_s1",
+        "q_s2_2_assoc_reverse_0_s2",
+        "q_s2_2_assoc_reverse_0_0"
       ],
       "workspace": "course"
     },
@@ -3604,16 +3659,17 @@
     },
     {
       "level": "s2-2-cancel",
-      "task": "1",
+      "task": "both",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s2_2_cancel_1_0_0"
+        "q_s2_2_cancel_both_0_0"
       ],
       "checks": [
-        "q_s2_2_cancel_1_0_s1",
-        "q_s2_2_cancel_1_0_s2",
-        "q_s2_2_cancel_1_0_0"
+        "q_s2_2_cancel_both_0_s2",
+        "q_s2_2_cancel_both_0_s3",
+        "q_s2_2_cancel_both_0_s4",
+        "q_s2_2_cancel_both_0_0"
       ],
       "workspace": "course"
     },
@@ -3715,6 +3771,35 @@
       "checks": [
         "q_s2_2_mulEq_1_0_s2",
         "q_s2_2_mulEq_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-2-mulEq",
+      "task": "triple",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_mulEq_triple_0_0"
+      ],
+      "checks": [
+        "q_s2_2_mulEq_triple_0_s3",
+        "q_s2_2_mulEq_triple_0_s4",
+        "q_s2_2_mulEq_triple_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-2-div",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_2_div_1_0_0"
+      ],
+      "checks": [
+        "q_s2_2_div_1_0_s1",
+        "q_s2_2_div_1_0_0"
       ],
       "workspace": "course"
     },
@@ -3888,20 +3973,6 @@
       "workspace": "course"
     },
     {
-      "level": "s2-2-div",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_s2_2_div_1_0_0"
-      ],
-      "checks": [
-        "q_s2_2_div_1_0_s1",
-        "q_s2_2_div_1_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
       "level": "s2-3-minimum",
       "task": "1",
       "case": 1,
@@ -3975,15 +4046,16 @@
     },
     {
       "level": "s2-3-move",
-      "task": "1",
+      "task": "closed",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s2_3_move_1_0_0"
+        "q_s2_3_move_closed_0_0"
       ],
       "checks": [
-        "q_s2_3_move_1_0_s2",
-        "q_s2_3_move_1_0_0"
+        "q_s2_3_move_closed_0_s3",
+        "q_s2_3_move_closed_0_s4",
+        "q_s2_3_move_closed_0_0"
       ],
       "workspace": "course"
     },
@@ -4106,15 +4178,17 @@
     },
     {
       "level": "s2-4-difference",
-      "task": "2",
+      "task": "recover",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s2_4_difference_2_0_0"
+        "q_s2_4_difference_recover_0_0"
       ],
       "checks": [
-        "q_s2_4_difference_2_0_s0",
-        "q_s2_4_difference_2_0_0"
+        "q_s2_4_difference_recover_0_s1",
+        "q_s2_4_difference_recover_0_s2",
+        "q_s2_4_difference_recover_0_s3",
+        "q_s2_4_difference_recover_0_0"
       ],
       "workspace": "course"
     },
@@ -4135,17 +4209,18 @@
     },
     {
       "level": "s2-4-abs",
-      "task": "1",
+      "task": "common",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s2_4_abs_1_0_0"
+        "q_s2_4_abs_common_0_0"
       ],
       "checks": [
-        "q_s2_4_abs_1_0_s0",
-        "q_s2_4_abs_1_0_s1",
-        "q_s2_4_abs_1_0_s2",
-        "q_s2_4_abs_1_0_0"
+        "q_s2_4_abs_common_0_s0",
+        "q_s2_4_abs_common_0_s1",
+        "q_s2_4_abs_common_0_s2",
+        "q_s2_4_abs_common_0_s3",
+        "q_s2_4_abs_common_0_0"
       ],
       "workspace": "course"
     },
@@ -4212,50 +4287,40 @@
     },
     {
       "level": "s2-5-sum",
-      "task": "1",
+      "task": "double",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s2_5_sum_1_0_0"
+        "q_s2_5_sum_double_0_0"
       ],
       "checks": [
-        "q_s2_5_sum_1_0_s0",
-        "q_s2_5_sum_1_0_s1",
-        "q_s2_5_sum_1_0_0"
+        "q_s2_5_sum_double_0_s0",
+        "q_s2_5_sum_double_0_s1",
+        "q_s2_5_sum_double_0_s2",
+        "q_s2_5_sum_double_0_s3",
+        "q_s2_5_sum_double_0_0"
       ],
       "workspace": "course"
     },
     {
       "level": "s2-5-field",
-      "task": "1",
+      "task": "structure",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s2_5_field_1_0_0"
+        "q_s2_5_field_structure_0_0",
+        "q_s2_5_field_structure_0_1"
       ],
       "checks": [
-        "q_s2_5_field_1_0_s0",
-        "q_s2_5_field_1_0_s1",
-        "q_s2_5_field_1_0_s2",
-        "q_s2_5_field_1_0_s3",
-        "q_s2_5_field_1_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "s2-5-field",
-      "task": "2",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_s2_5_field_2_0_0"
-      ],
-      "checks": [
-        "q_s2_5_field_2_0_s0",
-        "q_s2_5_field_2_0_s1",
-        "q_s2_5_field_2_0_s2",
-        "q_s2_5_field_2_0_s3",
-        "q_s2_5_field_2_0_0"
+        "q_s2_5_field_structure_0_s0",
+        "q_s2_5_field_structure_0_s1",
+        "q_s2_5_field_structure_0_s2",
+        "q_s2_5_field_structure_0_s3",
+        "q_s2_5_field_structure_0_s4",
+        "q_s2_5_field_structure_0_s5",
+        "q_s2_5_field_structure_0_s6",
+        "q_s2_5_field_structure_0_0",
+        "q_s2_5_field_structure_0_1"
       ],
       "workspace": "course"
     },
@@ -4372,14 +4437,14 @@
     },
     {
       "level": "s2-6-strong",
-      "task": "1",
+      "task": "step",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s2_6_strong_1_0_0"
+        "q_s2_6_strong_step_0_0"
       ],
       "checks": [
-        "q_s2_6_strong_1_0_0"
+        "q_s2_6_strong_step_0_0"
       ],
       "workspace": "course"
     },
@@ -4395,6 +4460,22 @@
         "q_s2_6_half_1_0_s0",
         "q_s2_6_half_1_0_s1",
         "q_s2_6_half_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s2-6-half",
+      "task": "twice",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_6_half_twice_0_0"
+      ],
+      "checks": [
+        "q_s2_6_half_twice_0_s0",
+        "q_s2_6_half_twice_0_s1",
+        "q_s2_6_half_twice_0_s2",
+        "q_s2_6_half_twice_0_0"
       ],
       "workspace": "course"
     },
@@ -4417,17 +4498,20 @@
     },
     {
       "level": "s2-6-fix",
-      "task": "2",
+      "task": "value",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s2_6_fix_2_0_0"
+        "q_s2_6_fix_value_0_0"
       ],
       "checks": [
-        "q_s2_6_fix_2_0_s0",
-        "q_s2_6_fix_2_0_s1",
-        "q_s2_6_fix_2_0_s2",
-        "q_s2_6_fix_2_0_0"
+        "q_s2_6_fix_value_0_s0",
+        "q_s2_6_fix_value_0_s1",
+        "q_s2_6_fix_value_0_s2",
+        "q_s2_6_fix_value_0_s3",
+        "q_s2_6_fix_value_0_s4",
+        "q_s2_6_fix_value_0_s5",
+        "q_s2_6_fix_value_0_0"
       ],
       "workspace": "course"
     },
@@ -4559,18 +4643,21 @@
     },
     {
       "level": "s3-1-bounds",
-      "task": "1",
+      "task": "chain",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s3_1_bounds_1_0_0",
-        "q_s3_1_bounds_1_0_1"
+        "q_s3_1_bounds_chain_0_0",
+        "q_s3_1_bounds_chain_0_1",
+        "q_s3_1_bounds_chain_0_2"
       ],
       "checks": [
-        "q_s3_1_bounds_1_0_s2",
-        "q_s3_1_bounds_1_0_s3",
-        "q_s3_1_bounds_1_0_0",
-        "q_s3_1_bounds_1_0_1"
+        "q_s3_1_bounds_chain_0_s2",
+        "q_s3_1_bounds_chain_0_s3",
+        "q_s3_1_bounds_chain_0_s4",
+        "q_s3_1_bounds_chain_0_0",
+        "q_s3_1_bounds_chain_0_1",
+        "q_s3_1_bounds_chain_0_2"
       ],
       "workspace": "course"
     },
@@ -4667,6 +4754,28 @@
         "q_s3_2_factor_1_0_trial_s3",
         "q_s3_2_factor_1_0_0",
         "q_s3_2_factor_1_0_alt_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s3-2-factor",
+      "task": "distinct",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s3_2_factor_distinct_0_0"
+      ],
+      "checks": [
+        "q_s3_2_factor_distinct_0_s0",
+        "q_s3_2_factor_distinct_0_trial_s0",
+        "q_s3_2_factor_distinct_0_s1",
+        "q_s3_2_factor_distinct_0_trial_s1",
+        "q_s3_2_factor_distinct_0_s2",
+        "q_s3_2_factor_distinct_0_trial_s2",
+        "q_s3_2_factor_distinct_0_s3",
+        "q_s3_2_factor_distinct_0_trial_s3",
+        "q_s3_2_factor_distinct_0_s4",
+        "q_s3_2_factor_distinct_0_0"
       ],
       "workspace": "course"
     },
@@ -4768,17 +4877,18 @@
     },
     {
       "level": "s3-3-exist",
-      "task": "1",
+      "task": "product",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s3_3_exist_1_0_0"
+        "q_s3_3_exist_product_0_0"
       ],
       "checks": [
-        "q_s3_3_exist_1_0_s0",
-        "q_s3_3_exist_1_0_s2",
-        "q_s3_3_exist_1_0_s3",
-        "q_s3_3_exist_1_0_0"
+        "q_s3_3_exist_product_0_s0",
+        "q_s3_3_exist_product_0_s3",
+        "q_s3_3_exist_product_0_s4",
+        "q_s3_3_exist_product_0_s5",
+        "q_s3_3_exist_product_0_0"
       ],
       "workspace": "course"
     },
@@ -4994,18 +5104,20 @@
     },
     {
       "level": "s3-6-count",
-      "task": "1",
+      "task": "estimate",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s3_6_count_1_0_0"
+        "q_s3_6_count_estimate_0_0"
       ],
       "checks": [
-        "q_s3_6_count_1_0_s0",
-        "q_s3_6_count_1_0_s1",
-        "q_s3_6_count_1_0_s2",
-        "q_s3_6_count_1_0_s3",
-        "q_s3_6_count_1_0_0"
+        "q_s3_6_count_estimate_0_s0",
+        "q_s3_6_count_estimate_0_s1",
+        "q_s3_6_count_estimate_0_s2",
+        "q_s3_6_count_estimate_0_s3",
+        "q_s3_6_count_estimate_0_s4",
+        "q_s3_6_count_estimate_0_s5",
+        "q_s3_6_count_estimate_0_0"
       ],
       "workspace": "course"
     },
@@ -5147,16 +5259,17 @@
     },
     {
       "level": "s4-1-quot",
-      "task": "1",
+      "task": "swap",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s4_1_quot_1_0_0"
+        "q_s4_1_quot_swap_0_0"
       ],
       "checks": [
-        "q_s4_1_quot_1_0_s2",
-        "q_s4_1_quot_1_0_s3",
-        "q_s4_1_quot_1_0_0"
+        "q_s4_1_quot_swap_0_s2",
+        "q_s4_1_quot_swap_0_s3",
+        "q_s4_1_quot_swap_0_s4",
+        "q_s4_1_quot_swap_0_0"
       ],
       "workspace": "course"
     },
@@ -5182,6 +5295,29 @@
       "workspace": "course"
     },
     {
+      "level": "s4-2-order",
+      "task": "agreement",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s4_2_order_agreement_0_0",
+        "q_s4_2_order_agreement_0_1"
+      ],
+      "checks": [
+        "q_s4_2_order_agreement_0_s0",
+        "q_s4_2_order_agreement_0_trial_s0",
+        "q_s4_2_order_agreement_0_s1",
+        "q_s4_2_order_agreement_0_trial_s1",
+        "q_s4_2_order_agreement_0_s2",
+        "q_s4_2_order_agreement_0_trial_s2",
+        "q_s4_2_order_agreement_0_s3",
+        "q_s4_2_order_agreement_0_trial_s3",
+        "q_s4_2_order_agreement_0_0",
+        "q_s4_2_order_agreement_0_1"
+      ],
+      "workspace": "course"
+    },
+    {
       "level": "s4-2-cancel",
       "task": "1",
       "case": 1,
@@ -5200,18 +5336,19 @@
     },
     {
       "level": "s4-2-lagrange",
-      "task": "1",
+      "task": "index",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s4_2_lagrange_1_0_0"
+        "q_s4_2_lagrange_index_0_0"
       ],
       "checks": [
-        "q_s4_2_lagrange_1_0_s0",
-        "q_s4_2_lagrange_1_0_s1",
-        "q_s4_2_lagrange_1_0_s2",
-        "q_s4_2_lagrange_1_0_s3",
-        "q_s4_2_lagrange_1_0_0"
+        "q_s4_2_lagrange_index_0_s0",
+        "q_s4_2_lagrange_index_0_s1",
+        "q_s4_2_lagrange_index_0_s2",
+        "q_s4_2_lagrange_index_0_s3",
+        "q_s4_2_lagrange_index_0_s6",
+        "q_s4_2_lagrange_index_0_0"
       ],
       "workspace": "course"
     },
@@ -5304,16 +5441,16 @@
     },
     {
       "level": "s4-3-hom",
-      "task": "1",
+      "task": "exclude",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s4_3_hom_1_0_0"
+        "q_s4_3_hom_exclude_0_0"
       ],
       "checks": [
-        "q_s4_3_hom_1_0_s1",
-        "q_s4_3_hom_1_0_s2",
-        "q_s4_3_hom_1_0_0"
+        "q_s4_3_hom_exclude_0_s1",
+        "q_s4_3_hom_exclude_0_s2",
+        "q_s4_3_hom_exclude_0_0"
       ],
       "workspace": "course"
     },
@@ -5371,34 +5508,38 @@
     },
     {
       "level": "s4-5-eval",
-      "task": "1",
+      "task": "both",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s4_5_eval_1_0_0"
+        "q_s4_5_eval_both_0_0",
+        "q_s4_5_eval_both_0_1"
       ],
       "checks": [
-        "q_s4_5_eval_1_0_s2",
-        "q_s4_5_eval_1_0_s3",
-        "q_s4_5_eval_1_0_s4",
-        "q_s4_5_eval_1_0_0"
+        "q_s4_5_eval_both_0_s2",
+        "q_s4_5_eval_both_0_s3",
+        "q_s4_5_eval_both_0_s4",
+        "q_s4_5_eval_both_0_s5",
+        "q_s4_5_eval_both_0_0",
+        "q_s4_5_eval_both_0_1"
       ],
       "workspace": "course"
     },
     {
       "level": "s4-5-factor",
-      "task": "1",
+      "task": "shared",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s4_5_factor_1_0_0"
+        "q_s4_5_factor_shared_0_0"
       ],
       "checks": [
-        "q_s4_5_factor_1_0_s0",
-        "q_s4_5_factor_1_0_s1",
-        "q_s4_5_factor_1_0_s3",
-        "q_s4_5_factor_1_0_s4",
-        "q_s4_5_factor_1_0_0"
+        "q_s4_5_factor_shared_0_s0",
+        "q_s4_5_factor_shared_0_s1",
+        "q_s4_5_factor_shared_0_s3",
+        "q_s4_5_factor_shared_0_s4",
+        "q_s4_5_factor_shared_0_s6",
+        "q_s4_5_factor_shared_0_0"
       ],
       "workspace": "course"
     },
@@ -5421,17 +5562,18 @@
     },
     {
       "level": "s4-6-rank",
-      "task": "1",
+      "task": "difference",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s4_6_rank_1_0_0"
+        "q_s4_6_rank_difference_0_0"
       ],
       "checks": [
-        "q_s4_6_rank_1_0_s1",
-        "q_s4_6_rank_1_0_s2",
-        "q_s4_6_rank_1_0_s3",
-        "q_s4_6_rank_1_0_0"
+        "q_s4_6_rank_difference_0_s1",
+        "q_s4_6_rank_difference_0_s2",
+        "q_s4_6_rank_difference_0_s3",
+        "q_s4_6_rank_difference_0_s4",
+        "q_s4_6_rank_difference_0_0"
       ],
       "workspace": "course"
     },
@@ -5472,18 +5614,39 @@
       "workspace": "course"
     },
     {
-      "level": "s4-7-character",
-      "task": "1",
+      "level": "s4-6-eigen",
+      "task": "independent",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s4_7_character_1_0_0"
+        "q_s4_6_eigen_independent_0_0",
+        "q_s4_6_eigen_independent_0_1"
       ],
       "checks": [
-        "q_s4_7_character_1_0_s1",
-        "q_s4_7_character_1_0_s2",
-        "q_s4_7_character_1_0_s3",
-        "q_s4_7_character_1_0_0"
+        "q_s4_6_eigen_independent_0_s0",
+        "q_s4_6_eigen_independent_0_trial_s0",
+        "q_s4_6_eigen_independent_0_s1",
+        "q_s4_6_eigen_independent_0_trial_s1",
+        "q_s4_6_eigen_independent_0_s2",
+        "q_s4_6_eigen_independent_0_trial_s2",
+        "q_s4_6_eigen_independent_0_0",
+        "q_s4_6_eigen_independent_0_1"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s4-7-character",
+      "task": "row",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s4_7_character_row_0_0"
+      ],
+      "checks": [
+        "q_s4_7_character_row_0_s1",
+        "q_s4_7_character_row_0_s2",
+        "q_s4_7_character_row_0_s3",
+        "q_s4_7_character_row_0_0"
       ],
       "workspace": "course"
     },
@@ -5878,17 +6041,20 @@
     },
     {
       "level": "s5-3-product",
-      "task": "1",
+      "task": "bound",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s5_3_product_1_0_0"
+        "q_s5_3_product_bound_0_0",
+        "q_s5_3_product_bound_0_1"
       ],
       "checks": [
-        "q_s5_3_product_1_0_s2",
-        "q_s5_3_product_1_0_s3",
-        "q_s5_3_product_1_0_s4",
-        "q_s5_3_product_1_0_0"
+        "q_s5_3_product_bound_0_s2",
+        "q_s5_3_product_bound_0_s3",
+        "q_s5_3_product_bound_0_s4",
+        "q_s5_3_product_bound_0_s5",
+        "q_s5_3_product_bound_0_0",
+        "q_s5_3_product_bound_0_1"
       ],
       "workspace": "course"
     },
@@ -6012,15 +6178,15 @@
     },
     {
       "level": "s5-5-ivt",
-      "task": "1",
+      "task": "common",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s5_5_ivt_1_0_0"
+        "q_s5_5_ivt_common_0_0"
       ],
       "checks": [
-        "q_s5_5_ivt_1_0_s3",
-        "q_s5_5_ivt_1_0_0"
+        "q_s5_5_ivt_common_0_s3",
+        "q_s5_5_ivt_common_0_0"
       ],
       "workspace": "course"
     },
@@ -6221,17 +6387,18 @@
     },
     {
       "level": "s5-8-integrate",
-      "task": "1",
+      "task": "sum",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s5_8_integrate_1_0_0"
+        "q_s5_8_integrate_sum_0_0"
       ],
       "checks": [
-        "q_s5_8_integrate_1_0_s1",
-        "q_s5_8_integrate_1_0_s2",
-        "q_s5_8_integrate_1_0_s3",
-        "q_s5_8_integrate_1_0_0"
+        "q_s5_8_integrate_sum_0_s1",
+        "q_s5_8_integrate_sum_0_s2",
+        "q_s5_8_integrate_sum_0_s3",
+        "q_s5_8_integrate_sum_0_s5",
+        "q_s5_8_integrate_sum_0_0"
       ],
       "workspace": "course"
     },
@@ -6320,17 +6487,19 @@
     },
     {
       "level": "s6-1-norm",
-      "task": "1",
+      "task": "reflect",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s6_1_norm_1_0_0"
+        "q_s6_1_norm_reflect_0_0",
+        "q_s6_1_norm_reflect_0_1"
       ],
       "checks": [
-        "q_s6_1_norm_1_0_s0",
-        "q_s6_1_norm_1_0_s1",
-        "q_s6_1_norm_1_0_s2",
-        "q_s6_1_norm_1_0_0"
+        "q_s6_1_norm_reflect_0_s1",
+        "q_s6_1_norm_reflect_0_s2",
+        "q_s6_1_norm_reflect_0_s3",
+        "q_s6_1_norm_reflect_0_0",
+        "q_s6_1_norm_reflect_0_1"
       ],
       "workspace": "course"
     },
@@ -6927,19 +7096,24 @@
     },
     {
       "level": "s7-2-filter",
-      "task": "1",
+      "task": "recover",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s7_2_filter_1_0_0"
+        "q_s7_2_filter_recover_0_0",
+        "q_s7_2_filter_recover_0_1"
       ],
       "checks": [
-        "q_s7_2_filter_1_0_s0",
-        "q_s7_2_filter_1_0_s1",
-        "q_s7_2_filter_1_0_s2",
-        "q_s7_2_filter_1_0_s3",
-        "q_s7_2_filter_1_0_s4",
-        "q_s7_2_filter_1_0_0"
+        "q_s7_2_filter_recover_0_s0",
+        "q_s7_2_filter_recover_0_s1",
+        "q_s7_2_filter_recover_0_s2",
+        "q_s7_2_filter_recover_0_s3",
+        "q_s7_2_filter_recover_0_s4",
+        "q_s7_2_filter_recover_0_s5",
+        "q_s7_2_filter_recover_0_s6",
+        "q_s7_2_filter_recover_0_s7",
+        "q_s7_2_filter_recover_0_0",
+        "q_s7_2_filter_recover_0_1"
       ],
       "workspace": "course"
     },
@@ -7307,18 +7481,22 @@
     },
     {
       "level": "s8-1-invert",
-      "task": "1",
+      "task": "unique",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s8_1_invert_1_0_0"
+        "q_s8_1_invert_unique_0_0",
+        "q_s8_1_invert_unique_0_1"
       ],
       "checks": [
-        "q_s8_1_invert_1_0_s0",
-        "q_s8_1_invert_1_0_s1",
-        "q_s8_1_invert_1_0_s2",
-        "q_s8_1_invert_1_0_s3",
-        "q_s8_1_invert_1_0_0"
+        "q_s8_1_invert_unique_0_s0",
+        "q_s8_1_invert_unique_0_s1",
+        "q_s8_1_invert_unique_0_s2",
+        "q_s8_1_invert_unique_0_s3",
+        "q_s8_1_invert_unique_0_s5",
+        "q_s8_1_invert_unique_0_s6",
+        "q_s8_1_invert_unique_0_0",
+        "q_s8_1_invert_unique_0_1"
       ],
       "workspace": "course"
     },
@@ -7496,18 +7674,21 @@
     },
     {
       "level": "s8-4-two",
-      "task": "1",
+      "task": "limit",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s8_4_two_1_0_0"
+        "q_s8_4_two_limit_0_0",
+        "q_s8_4_two_limit_0_1"
       ],
       "checks": [
-        "q_s8_4_two_1_0_s0",
-        "q_s8_4_two_1_0_s1",
-        "q_s8_4_two_1_0_s2",
-        "q_s8_4_two_1_0_s3",
-        "q_s8_4_two_1_0_0"
+        "q_s8_4_two_limit_0_s0",
+        "q_s8_4_two_limit_0_s1",
+        "q_s8_4_two_limit_0_s2",
+        "q_s8_4_two_limit_0_s3",
+        "q_s8_4_two_limit_0_s5",
+        "q_s8_4_two_limit_0_0",
+        "q_s8_4_two_limit_0_1"
       ],
       "workspace": "course"
     },
@@ -7525,6 +7706,25 @@
         "q_s8_5_character_1_0_s1",
         "q_s8_5_character_1_0_trial_s1",
         "q_s8_5_character_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s8-5-character",
+      "task": "even",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s8_5_character_even_0_0"
+      ],
+      "checks": [
+        "q_s8_5_character_even_0_s0",
+        "q_s8_5_character_even_0_trial_s0",
+        "q_s8_5_character_even_0_s1",
+        "q_s8_5_character_even_0_trial_s1",
+        "q_s8_5_character_even_0_s2",
+        "q_s8_5_character_even_0_s3",
+        "q_s8_5_character_even_0_0"
       ],
       "workspace": "course"
     },
@@ -7611,6 +7811,19 @@
       "workspace": "course"
     },
     {
+      "level": "s8-6-dual",
+      "task": "reverse",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s8_6_dual_reverse_0_0"
+      ],
+      "checks": [
+        "q_s8_6_dual_reverse_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
       "level": "s8-6-equation",
       "task": "1",
       "case": 1,
@@ -7624,6 +7837,23 @@
         "q_s8_6_equation_1_0_s2",
         "q_s8_6_equation_1_0_s3",
         "q_s8_6_equation_1_0_0"
+      ],
+      "workspace": "course"
+    },
+    {
+      "level": "s8-6-reflect",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s8_6_reflect_1_0_0"
+      ],
+      "checks": [
+        "q_s8_6_reflect_1_0_s1",
+        "q_s8_6_reflect_1_0_s2",
+        "q_s8_6_reflect_1_0_s3",
+        "q_s8_6_reflect_1_0_s4",
+        "q_s8_6_reflect_1_0_0"
       ],
       "workspace": "course"
     },
@@ -7661,23 +7891,6 @@
         "q_s8_6_xi_2_0_s3",
         "q_s8_6_xi_2_0_s4",
         "q_s8_6_xi_2_0_0"
-      ],
-      "workspace": "course"
-    },
-    {
-      "level": "s8-6-reflect",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_s8_6_reflect_1_0_0"
-      ],
-      "checks": [
-        "q_s8_6_reflect_1_0_s1",
-        "q_s8_6_reflect_1_0_s2",
-        "q_s8_6_reflect_1_0_s3",
-        "q_s8_6_reflect_1_0_s4",
-        "q_s8_6_reflect_1_0_0"
       ],
       "workspace": "course"
     },
@@ -7910,16 +8123,19 @@
     },
     {
       "level": "s8-8-size",
-      "task": "1",
+      "task": "equal",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_s8_8_size_1_0_0"
+        "q_s8_8_size_equal_0_0",
+        "q_s8_8_size_equal_0_1"
       ],
       "checks": [
-        "q_s8_8_size_1_0_s2",
-        "q_s8_8_size_1_0_s3",
-        "q_s8_8_size_1_0_0"
+        "q_s8_8_size_equal_0_s2",
+        "q_s8_8_size_equal_0_s3",
+        "q_s8_8_size_equal_0_s5",
+        "q_s8_8_size_equal_0_0",
+        "q_s8_8_size_equal_0_1"
       ],
       "workspace": "course"
     },
@@ -8956,6 +9172,8 @@
     "q_03_02_1_0_1": [],
     "q_03_02_1_1_0": [],
     "q_03_02_1_1_1": [],
+    "q_03_02_share_0_0": [],
+    "q_03_02_share_0_1": [],
     "q_03_03_1_0_0": [],
     "q_03_03_1_1_0": [],
     "q_03_04_1_0_0": [],
@@ -8966,8 +9184,7 @@
     "q_03_04_3_0_alt_0": [],
     "q_03_04_3_1_0": [],
     "q_03_04_3_1_alt_0": [],
-    "q_03_06_1_0_0": [],
-    "q_03_06_1_1_0": [],
+    "q_03_06_chain_0_0": [],
     "q_03_cases_1_0_0": [],
     "q_03_cases_1_1_0": [],
     "q_03_cases_2_0_0": [],
@@ -8984,17 +9201,18 @@
     "q_03_neg_1_1_0": [],
     "q_03_contra_1_0_0": [],
     "q_03_contra_1_1_0": [],
+    "q_03_contra_conflict_0_0": [],
     "q_03_iff_warmup_0_0": [],
     "q_03_iff_1_0_0": [],
     "q_03_iff_1_1_0": [],
-    "q_03_morgan_1_0_0": [],
-    "q_03_morgan_1_1_0": [],
-    "q_03_morgan_2_0_0": [],
-    "q_03_morgan_2_1_0": [],
     "q_03_mirror_1_0_0": [],
     "q_03_mirror_1_1_0": [],
     "q_03_mirror_2_0_0": [],
     "q_03_mirror_2_1_0": [],
+    "q_03_morgan_1_0_0": [],
+    "q_03_morgan_1_1_0": [],
+    "q_03_morgan_2_0_0": [],
+    "q_03_morgan_2_1_0": [],
     "q_04_01_1_0_0": [],
     "q_04_01_1_1_0": [],
     "q_04_02_1_0_0": [],
@@ -9028,26 +9246,28 @@
     "q_05_trans_1_1_0": [],
     "q_04_04_2_0_0": [],
     "q_04_04_2_1_0": [],
+    "q_04_04_bridge_0_0": [],
+    "q_04_04_bridge_0_1": [],
     "q_05_congr_1_0_0": [],
     "q_05_congr_1_1_0": [],
     "q_05_chain_1_0_0": [],
     "q_05_chain_1_1_0": [],
+    "q_05_chain_agreement_0_0": [],
     "q_05_def_1_0_0": [],
     "q_05_def_1_1_0": [],
     "q_05_def_2_0_0": [],
     "q_05_def_2_1_0": [],
-    "q_05_counter_1_0_0": [],
-    "q_05_counter_1_1_0": [],
     "q_05_places_1_0_0": [],
     "q_05_places_1_1_0": [],
     "q_05_places_2_0_0": [],
     "q_05_places_2_1_0": [],
+    "q_05_counter_1_0_0": [],
+    "q_05_counter_1_1_0": [],
     "q_08_conflict_1_0_0": [],
     "q_08_conflict_1_1_0": [],
     "q_08_conflict_intro_0_0": [],
     "q_08_conflict_intro_1_0": [],
-    "q_08_branch_1_0_0": [],
-    "q_08_branch_1_1_0": [],
+    "q_08_branch_branches_0_0": [],
     "q_08_em_1_0_0": [
       "propext",
       "Classical.choice",
@@ -9100,6 +9320,7 @@
     ],
     "q_08_deny_1_0_0": [],
     "q_08_deny_1_1_0": [],
+    "q_08_deny_block_0_0": [],
     "q_08_equivalence_1_0_0": [],
     "q_08_equivalence_1_1_0": [],
     "q_08_morgan_1_0_0": [
@@ -9112,15 +9333,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_09_member_1_0_0": [],
-    "q_09_member_1_1_0": [],
+    "q_09_member_subset_0_0": [],
     "q_09_meet_warmup_0_0": [],
-    "q_09_meet_1_0_0": [],
-    "q_09_meet_1_1_0": [],
+    "q_09_meet_distribute_0_0": [],
     "q_06_inj_1_0_0": [],
     "q_06_inj_1_1_0": [],
     "q_06_inj_onto_0_0": [],
     "q_06_inj_onto_1_0": [],
+    "q_06_inj_cancel_0_0": [],
     "q_06_embed_1_0_0": [],
     "q_06_embed_1_1_0": [],
     "q_09_relation_1_0_0": [],
@@ -9153,7 +9373,7 @@
     "q_07_option_1_5_0_law1": [],
     "q_07_option_wrap_0_0": [],
     "q_07_option_wrap_0_0_law1": [],
-    "q_07_option_nonempty_0_0": [],
+    "q_07_option_filled_0_0": [],
     "q_07_fare_1_0_0": [],
     "q_07_fare_1_0_0_law0": [],
     "q_07_fare_1_1_0": [],
@@ -9175,6 +9395,11 @@
     "q_07_and_1_0_0_law2": [],
     "q_07_and_1_0_0_law3": [],
     "q_07_and_1_0_0_law4": [],
+    "q_07_and_mask_0_s2": [],
+    "q_07_and_mask_0_s3": [],
+    "q_07_and_mask_0_s4": [],
+    "q_07_and_mask_0_s5": [],
+    "q_07_and_mask_0_0": [],
     "q_07_or_1_0_0": [],
     "q_07_or_1_0_0_law1": [],
     "q_07_or_1_0_0_law2": [],
@@ -9255,10 +9480,17 @@
     "q_s2_1_stride_back_3_s0": [],
     "q_s2_1_stride_back_3_0": [],
     "q_s2_1_stride_back_3_0_law0": [],
-    "q_s2_1_back_1_0_s1": [],
-    "q_s2_1_back_1_0_0": [],
     "q_s2_1_back_2_0_s3": [],
     "q_s2_1_back_2_0_0": [],
+    "q_s2_1_back_boundary_0_s0": [],
+    "q_s2_1_back_boundary_0_s1": [],
+    "q_s2_1_back_boundary_0_s2": [],
+    "q_s2_1_back_boundary_0_s3": [
+      "propext"
+    ],
+    "q_s2_1_back_boundary_0_0": [
+      "propext"
+    ],
     "q_s2_1_zero_1_0_s0": [
       "propext"
     ],
@@ -9271,7 +9503,7 @@
     "q_s2_1_zero_injective_0_0": [],
     "q_s2_1_all_warmup_0_0": [],
     "q_s2_1_all_1_0_0": [],
-    "q_s2_1_gap_1_0_0": [],
+    "q_s2_1_gap_induct_0_0": [],
     "q_s2_2_count_1_0_0": [],
     "q_s2_2_count_1_0_0_law1": [],
     "q_s2_2_count_1_0_0_law2": [],
@@ -9283,6 +9515,10 @@
     "q_s2_2_add_1_0_s0": [],
     "q_s2_2_add_1_0_s1": [],
     "q_s2_2_add_1_0_0": [],
+    "q_s2_2_add_zeros_0_s2": [],
+    "q_s2_2_add_zeros_0_s3": [],
+    "q_s2_2_add_zeros_0_s4": [],
+    "q_s2_2_add_zeros_0_0": [],
     "q_s2_2_comm_1_0_s1": [],
     "q_s2_2_comm_1_0_s2": [],
     "q_s2_2_comm_1_0_s3": [],
@@ -9291,16 +9527,18 @@
     "q_s2_2_comm_all_0_s1": [],
     "q_s2_2_comm_all_0_s2": [],
     "q_s2_2_comm_all_0_0": [],
-    "q_s2_2_assoc_1_0_s0": [],
-    "q_s2_2_assoc_1_0_s1": [],
-    "q_s2_2_assoc_1_0_0": [],
+    "q_s2_2_assoc_reverse_0_s0": [],
+    "q_s2_2_assoc_reverse_0_s1": [],
+    "q_s2_2_assoc_reverse_0_s2": [],
+    "q_s2_2_assoc_reverse_0_0": [],
     "q_s2_2_addEq_1_0_s2": [],
     "q_s2_2_addEq_1_0_0": [],
-    "q_s2_2_cancel_1_0_s1": [],
-    "q_s2_2_cancel_1_0_s2": [
+    "q_s2_2_cancel_both_0_s2": [],
+    "q_s2_2_cancel_both_0_s3": [],
+    "q_s2_2_cancel_both_0_s4": [
       "propext"
     ],
-    "q_s2_2_cancel_1_0_0": [
+    "q_s2_2_cancel_both_0_0": [
       "propext"
     ],
     "q_s2_2_sub_1_0_s1": [
@@ -9339,6 +9577,15 @@
     "q_s2_2_product_split_0_0": [],
     "q_s2_2_mulEq_1_0_s2": [],
     "q_s2_2_mulEq_1_0_0": [],
+    "q_s2_2_mulEq_triple_0_s3": [],
+    "q_s2_2_mulEq_triple_0_s4": [],
+    "q_s2_2_mulEq_triple_0_0": [],
+    "q_s2_2_div_1_0_s1": [
+      "propext"
+    ],
+    "q_s2_2_div_1_0_0": [
+      "propext"
+    ],
     "q_s2_2_power_1_0_0": [],
     "q_s2_2_power_1_0_0_law1": [],
     "q_s2_2_power_1_0_0_law2": [],
@@ -9406,12 +9653,6 @@
     "q_s2_2_frame_1_0_s4": [],
     "q_s2_2_frame_1_0_0": [],
     "q_s2_2_frame_1_0_alt_0": [],
-    "q_s2_2_div_1_0_s1": [
-      "propext"
-    ],
-    "q_s2_2_div_1_0_0": [
-      "propext"
-    ],
     "q_s2_3_minimum_1_0_s2": [
       "propext"
     ],
@@ -9448,8 +9689,9 @@
     "q_s2_3_chain_cycle_0_0": [
       "propext"
     ],
-    "q_s2_3_move_1_0_s2": [],
-    "q_s2_3_move_1_0_0": [
+    "q_s2_3_move_closed_0_s3": [],
+    "q_s2_3_move_closed_0_s4": [],
+    "q_s2_3_move_closed_0_0": [
       "propext"
     ],
     "q_s2_3_order_1_0_s0": [],
@@ -9495,10 +9737,16 @@
     "q_s2_4_difference_1_0_0": [
       "propext"
     ],
-    "q_s2_4_difference_2_0_s0": [
+    "q_s2_4_difference_recover_0_s1": [
       "propext"
     ],
-    "q_s2_4_difference_2_0_0": [
+    "q_s2_4_difference_recover_0_s2": [
+      "propext"
+    ],
+    "q_s2_4_difference_recover_0_s3": [
+      "propext"
+    ],
+    "q_s2_4_difference_recover_0_0": [
       "propext"
     ],
     "q_s2_4_times_1_0_s0": [
@@ -9510,13 +9758,14 @@
     "q_s2_4_times_1_0_0": [
       "propext"
     ],
-    "q_s2_4_abs_1_0_s0": [
+    "q_s2_4_abs_common_0_s0": [
       "propext",
       "Quot.sound"
     ],
-    "q_s2_4_abs_1_0_s1": [],
-    "q_s2_4_abs_1_0_s2": [],
-    "q_s2_4_abs_1_0_0": [
+    "q_s2_4_abs_common_0_s1": [],
+    "q_s2_4_abs_common_0_s2": [],
+    "q_s2_4_abs_common_0_s3": [],
+    "q_s2_4_abs_common_0_0": [
       "propext",
       "Quot.sound"
     ],
@@ -9575,66 +9824,71 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_sum_1_0_s0": [
+    "q_s2_5_sum_double_0_s0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_sum_1_0_s1": [
+    "q_s2_5_sum_double_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_sum_1_0_0": [
+    "q_s2_5_sum_double_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_field_1_0_s0": [
+    "q_s2_5_sum_double_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_field_1_0_s1": [
+    "q_s2_5_sum_double_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_field_1_0_s2": [
+    "q_s2_5_field_structure_0_s0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_field_1_0_s3": [
+    "q_s2_5_field_structure_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_field_1_0_0": [
+    "q_s2_5_field_structure_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_field_2_0_s0": [
+    "q_s2_5_field_structure_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_field_2_0_s1": [
+    "q_s2_5_field_structure_0_s4": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_field_2_0_s2": [
+    "q_s2_5_field_structure_0_s5": [
       "propext",
       "Quot.sound"
     ],
-    "q_s2_5_field_2_0_s3": [
+    "q_s2_5_field_structure_0_s6": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s2_5_field_2_0_0": [
+    "q_s2_5_field_structure_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_5_field_structure_0_1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -9720,12 +9974,22 @@
     "q_s2_6_prefix_all_0_0": [],
     "q_s2_6_strong_2_0_s1": [],
     "q_s2_6_strong_2_0_0": [],
-    "q_s2_6_strong_1_0_0": [],
+    "q_s2_6_strong_step_0_0": [],
     "q_s2_6_half_1_0_s0": [
       "propext"
     ],
     "q_s2_6_half_1_0_s1": [],
     "q_s2_6_half_1_0_0": [
+      "propext"
+    ],
+    "q_s2_6_half_twice_0_s0": [
+      "propext"
+    ],
+    "q_s2_6_half_twice_0_s1": [
+      "propext"
+    ],
+    "q_s2_6_half_twice_0_s2": [],
+    "q_s2_6_half_twice_0_0": [
       "propext"
     ],
     "q_s2_6_fix_1_0_s0": [
@@ -9739,16 +10003,23 @@
     "q_s2_6_fix_1_0_0_law1": [
       "propext"
     ],
-    "q_s2_6_fix_2_0_s0": [
+    "q_s2_6_fix_value_0_s0": [
       "propext"
     ],
-    "q_s2_6_fix_2_0_s1": [
+    "q_s2_6_fix_value_0_s1": [
       "propext"
     ],
-    "q_s2_6_fix_2_0_s2": [
+    "q_s2_6_fix_value_0_s2": [
       "propext"
     ],
-    "q_s2_6_fix_2_0_0": [
+    "q_s2_6_fix_value_0_s3": [
+      "propext"
+    ],
+    "q_s2_6_fix_value_0_s4": [
+      "propext"
+    ],
+    "q_s2_6_fix_value_0_s5": [],
+    "q_s2_6_fix_value_0_0": [
       "propext"
     ],
     "q_s2_6_parity_1_0_s1": [],
@@ -9836,21 +10107,27 @@
     "q_s3_1_witness_2_0_0": [
       "propext"
     ],
-    "q_s3_1_bounds_1_0_s2": [
+    "q_s3_1_bounds_chain_0_s2": [
       "propext",
       "Quot.sound"
     ],
-    "q_s3_1_bounds_1_0_s3": [
+    "q_s3_1_bounds_chain_0_s3": [
       "propext",
       "Quot.sound"
     ],
-    "q_s3_1_bounds_1_0_0": [
+    "q_s3_1_bounds_chain_0_s4": [
+      "propext"
+    ],
+    "q_s3_1_bounds_chain_0_0": [
       "propext",
       "Quot.sound"
     ],
-    "q_s3_1_bounds_1_0_1": [
+    "q_s3_1_bounds_chain_0_1": [
       "propext",
       "Quot.sound"
+    ],
+    "q_s3_1_bounds_chain_0_2": [
+      "propext"
     ],
     "q_s3_1_euclid_1_0_s0": [],
     "q_s3_1_euclid_1_0_s1": [
@@ -9941,6 +10218,36 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s3_2_factor_distinct_0_s0": [],
+    "q_s3_2_factor_distinct_0_trial_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s3_2_factor_distinct_0_s1": [],
+    "q_s3_2_factor_distinct_0_trial_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s3_2_factor_distinct_0_s2": [],
+    "q_s3_2_factor_distinct_0_trial_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s3_2_factor_distinct_0_s3": [],
+    "q_s3_2_factor_distinct_0_trial_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s3_2_factor_distinct_0_s4": [],
+    "q_s3_2_factor_distinct_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_s3_2_test_1_0_s1": [
       "propext",
       "Classical.choice",
@@ -10027,22 +10334,25 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s3_3_exist_1_0_s0": [
+    "q_s3_3_exist_product_0_s0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s3_3_exist_1_0_s2": [
+    "q_s3_3_exist_product_0_s3": [
+      "propext"
+    ],
+    "q_s3_3_exist_product_0_s4": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s3_3_exist_1_0_s3": [
+    "q_s3_3_exist_product_0_s5": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s3_3_exist_1_0_0": [
+    "q_s3_3_exist_product_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -10231,23 +10541,25 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s3_6_count_1_0_s0": [
+    "q_s3_6_count_estimate_0_s0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s3_6_count_1_0_s1": [
+    "q_s3_6_count_estimate_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s3_6_count_1_0_s2": [
+    "q_s3_6_count_estimate_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s3_6_count_1_0_s3": [],
-    "q_s3_6_count_1_0_0": [
+    "q_s3_6_count_estimate_0_s3": [],
+    "q_s3_6_count_estimate_0_s4": [],
+    "q_s3_6_count_estimate_0_s5": [],
+    "q_s3_6_count_estimate_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -10369,13 +10681,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_1_quot_1_0_s2": [
+    "q_s4_1_quot_swap_0_s2": [
       "propext"
     ],
-    "q_s4_1_quot_1_0_s3": [
+    "q_s4_1_quot_swap_0_s3": [
       "propext"
     ],
-    "q_s4_1_quot_1_0_0": [
+    "q_s4_1_quot_swap_0_s4": [],
+    "q_s4_1_quot_swap_0_0": [
       "propext"
     ],
     "q_s4_2_order_1_0_s0": [],
@@ -10387,6 +10700,16 @@
     "q_s4_2_order_1_0_s3": [],
     "q_s4_2_order_1_0_trial_s3": [],
     "q_s4_2_order_1_0_0": [],
+    "q_s4_2_order_agreement_0_s0": [],
+    "q_s4_2_order_agreement_0_trial_s0": [],
+    "q_s4_2_order_agreement_0_s1": [],
+    "q_s4_2_order_agreement_0_trial_s1": [],
+    "q_s4_2_order_agreement_0_s2": [],
+    "q_s4_2_order_agreement_0_trial_s2": [],
+    "q_s4_2_order_agreement_0_s3": [],
+    "q_s4_2_order_agreement_0_trial_s3": [],
+    "q_s4_2_order_agreement_0_0": [],
+    "q_s4_2_order_agreement_0_1": [],
     "q_s4_2_cancel_1_0_s1": [
       "propext"
     ],
@@ -10402,27 +10725,32 @@
     "q_s4_2_cancel_1_0_0": [
       "propext"
     ],
-    "q_s4_2_lagrange_1_0_s0": [
+    "q_s4_2_lagrange_index_0_s0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_2_lagrange_1_0_s1": [
+    "q_s4_2_lagrange_index_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_2_lagrange_1_0_s2": [
+    "q_s4_2_lagrange_index_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_2_lagrange_1_0_s3": [
+    "q_s4_2_lagrange_index_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_2_lagrange_1_0_0": [
+    "q_s4_2_lagrange_index_0_s6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_2_lagrange_index_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -10532,13 +10860,13 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_3_hom_1_0_s1": [],
-    "q_s4_3_hom_1_0_s2": [
+    "q_s4_3_hom_exclude_0_s1": [],
+    "q_s4_3_hom_exclude_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_3_hom_1_0_0": [
+    "q_s4_3_hom_exclude_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -10619,45 +10947,59 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_5_eval_1_0_s2": [
+    "q_s4_5_eval_both_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_5_eval_1_0_s3": [
+    "q_s4_5_eval_both_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_5_eval_1_0_s4": [
+    "q_s4_5_eval_both_0_s4": [
       "propext",
       "Quot.sound"
     ],
-    "q_s4_5_eval_1_0_0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_s4_5_factor_1_0_s0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_s4_5_factor_1_0_s1": [
+    "q_s4_5_eval_both_0_s5": [
       "propext",
       "Quot.sound"
     ],
-    "q_s4_5_factor_1_0_s3": [
+    "q_s4_5_eval_both_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_5_factor_1_0_s4": [
+    "q_s4_5_eval_both_0_1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_5_factor_1_0_0": [
+    "q_s4_5_factor_shared_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_factor_shared_0_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_5_factor_shared_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_factor_shared_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_factor_shared_0_s6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_5_factor_shared_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -10687,22 +11029,27 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_6_rank_1_0_s1": [
+    "q_s4_6_rank_difference_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_6_rank_1_0_s2": [
+    "q_s4_6_rank_difference_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_6_rank_1_0_s3": [
+    "q_s4_6_rank_difference_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_6_rank_1_0_0": [
+    "q_s4_6_rank_difference_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_rank_difference_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -10764,22 +11111,59 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_7_character_1_0_s1": [
+    "q_s4_6_eigen_independent_0_s0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_independent_0_trial_s0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_7_character_1_0_s2": [
+    "q_s4_6_eigen_independent_0_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_independent_0_trial_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_7_character_1_0_s3": [
+    "q_s4_6_eigen_independent_0_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_independent_0_trial_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s4_7_character_1_0_0": [
+    "q_s4_6_eigen_independent_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_6_eigen_independent_0_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_character_row_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_character_row_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_character_row_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s4_7_character_row_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -11291,22 +11675,32 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s5_3_product_1_0_s2": [
+    "q_s5_3_product_bound_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s5_3_product_1_0_s3": [
+    "q_s5_3_product_bound_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s5_3_product_1_0_s4": [
+    "q_s5_3_product_bound_0_s4": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s5_3_product_1_0_0": [
+    "q_s5_3_product_bound_0_s5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s5_3_product_bound_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s5_3_product_bound_0_1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -11460,12 +11854,12 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s5_5_ivt_1_0_s3": [
+    "q_s5_5_ivt_common_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s5_5_ivt_1_0_0": [
+    "q_s5_5_ivt_common_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -11710,22 +12104,27 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s5_8_integrate_1_0_s1": [
+    "q_s5_8_integrate_sum_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s5_8_integrate_1_0_s2": [
+    "q_s5_8_integrate_sum_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s5_8_integrate_1_0_s3": [
+    "q_s5_8_integrate_sum_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s5_8_integrate_1_0_0": [
+    "q_s5_8_integrate_sum_0_s5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s5_8_integrate_sum_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -11840,22 +12239,27 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s6_1_norm_1_0_s0": [
+    "q_s6_1_norm_reflect_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s6_1_norm_1_0_s1": [
+    "q_s6_1_norm_reflect_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s6_1_norm_1_0_s2": [
+    "q_s6_1_norm_reflect_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s6_1_norm_1_0_0": [
+    "q_s6_1_norm_reflect_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s6_1_norm_reflect_0_1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -12770,32 +13174,52 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s7_2_filter_1_0_s0": [
+    "q_s7_2_filter_recover_0_s0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s7_2_filter_1_0_s1": [
+    "q_s7_2_filter_recover_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s7_2_filter_1_0_s2": [
+    "q_s7_2_filter_recover_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s7_2_filter_1_0_s3": [
+    "q_s7_2_filter_recover_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s7_2_filter_1_0_s4": [
+    "q_s7_2_filter_recover_0_s4": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s7_2_filter_1_0_0": [
+    "q_s7_2_filter_recover_0_s5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s7_2_filter_recover_0_s6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s7_2_filter_recover_0_s7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s7_2_filter_recover_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s7_2_filter_recover_0_1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -13287,27 +13711,42 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_1_invert_1_0_s0": [
+    "q_s8_1_invert_unique_0_s0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_1_invert_1_0_s1": [
+    "q_s8_1_invert_unique_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_1_invert_1_0_s2": [
+    "q_s8_1_invert_unique_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_1_invert_1_0_s3": [
+    "q_s8_1_invert_unique_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_1_invert_1_0_0": [
+    "q_s8_1_invert_unique_0_s5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_1_invert_unique_0_s6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_1_invert_unique_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_1_invert_unique_0_1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -13564,27 +14003,37 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_4_two_1_0_s0": [
+    "q_s8_4_two_limit_0_s0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_4_two_1_0_s1": [
+    "q_s8_4_two_limit_0_s1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_4_two_1_0_s2": [
+    "q_s8_4_two_limit_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_4_two_1_0_s3": [
+    "q_s8_4_two_limit_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_4_two_1_0_0": [
+    "q_s8_4_two_limit_0_s5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_4_two_limit_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_4_two_limit_0_1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -13610,6 +14059,41 @@
       "Quot.sound"
     ],
     "q_s8_5_character_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_5_character_even_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_5_character_even_0_trial_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_5_character_even_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_5_character_even_0_trial_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_5_character_even_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_5_character_even_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_5_character_even_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -13704,6 +14188,7 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s8_6_dual_reverse_0_0": [],
     "q_s8_6_equation_1_0_s0": [
       "propext",
       "Classical.choice",
@@ -13725,6 +14210,31 @@
       "Quot.sound"
     ],
     "q_s8_6_equation_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_6_reflect_1_0_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_6_reflect_1_0_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_6_reflect_1_0_s3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_6_reflect_1_0_s4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_6_reflect_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -13790,31 +14300,6 @@
       "Quot.sound"
     ],
     "q_s8_6_xi_2_0_0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_s8_6_reflect_1_0_s1": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_s8_6_reflect_1_0_s2": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_s8_6_reflect_1_0_s3": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_s8_6_reflect_1_0_s4": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_s8_6_reflect_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -14056,17 +14541,27 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_8_size_1_0_s2": [
+    "q_s8_8_size_equal_0_s2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_8_size_1_0_s3": [
+    "q_s8_8_size_equal_0_s3": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_s8_8_size_1_0_0": [
+    "q_s8_8_size_equal_0_s5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_8_size_equal_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s8_8_size_equal_0_1": [
       "propext",
       "Classical.choice",
       "Quot.sound"

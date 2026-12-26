@@ -248,7 +248,8 @@
     }
   ],
   "requires": [
-    "07-option"
+    "08-em"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "根据布尔输入选择分支"
 }

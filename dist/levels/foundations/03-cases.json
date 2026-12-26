@@ -243,5 +243,6 @@
   "requires": [
     "03-04"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "让两个分支得出相同结论"
 }

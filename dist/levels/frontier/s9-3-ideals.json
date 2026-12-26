@@ -142,8 +142,7 @@
     }
   ],
   "requires": [
-    "s9-3-spectrum"
+    "s3-1-witness"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

@@ -196,10 +196,130 @@
         "caption": "∀ y, ∃ x, f x = y"
       },
       "formerLevel": "09-map"
+    },
+    {
+      "context": "(A B C : Type)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "A → B",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "g",
+          "type": "B → C",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "inj",
+          "type": "∀ x : A, ∀ y : A, g (f x) = g (f y) → x = y",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ x : A, ∀ y : A, f x = f y → x = y"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "congr"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "congr"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "p2",
+          "p2.0": "p3",
+          "p3.0": "p4",
+          "p3.1": "p6",
+          "p4.0": "p5",
+          "p4.1": "l1",
+          "p5.0": "s2",
+          "p5.1": "l0",
+          "p6.0": "s1",
+          "p6.1": "l2",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "若复合函数是单射，证明先执行的函数也一定是单射。",
+      "hints": [
+        "先任取两个输入，假设它们在 f 下的值相等。",
+        "不用为 g 假设任何单射性质。相等的值经过 g 后仍然相等。",
+        "把复合函数的单射条件用在这两个输入上，再提供所需的输出等式。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskKind": "proof",
+      "taskId": "cancel",
+      "introHeading": "复合之前丢失的信息",
+      "intro": "如果两个输入在第一步就变成同一个输出，接下来再做一次运算，还能把它们区分开吗？",
+      "example": "g ∘ f",
+      "outro": "复合结果能区分不同输入，第一步就必须已经能区分它们。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "复合之前丢失的信息",
+            "description": "集合与关系"
+          }
+        ],
+        "links": [],
+        "caption": "g ∘ f"
+      }
     }
   ],
   "requires": [
-    "09-meet"
+    "08-em"
   ],
   "teaches": []
 }

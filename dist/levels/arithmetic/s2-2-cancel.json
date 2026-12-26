@@ -11,33 +11,44 @@
   },
   "title": "相同的前缀",
   "encyclopedia": {
-    "title": "加法消去律",
+    "title": "相同的前缀",
     "formula": "c = b",
-    "definition": "两个和相等且有相同的加数时，可以消去这个公共加数，得到剩下两项相等。 加法可消去。乘法需要额外留意公共乘数是否为零。"
+    "definition": "公共的一段写在末尾，手里的消去规则却只认相同的前缀。要消去它，应当先让哪两项相等？消去律有方向和位置要求。先对齐等式，再消去共用的部分。"
   },
   "tasks": [
     {
-      "context": "(a b c : Nat)",
+      "context": "(a b c d : Nat)",
       "inputs": [
         {
           "id": "s0",
           "term": "h",
-          "type": "b + a = a + c",
+          "type": "b + a = d",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "q_s2_2_comm_all_0_0 a b",
-          "type": "a + b = b + a",
-          "role": "constant",
-          "label": "交换律"
+          "term": "k",
+          "type": "c + a = d",
+          "role": "given"
         },
         {
           "id": "s2",
+          "term": "q_s2_2_comm_all_0_0 a b",
+          "type": "a + b = b + a",
+          "role": "constant"
+        },
+        {
+          "id": "s3",
+          "term": "q_s2_2_comm_all_0_0 a c",
+          "type": "a + c = c + a",
+          "role": "constant"
+        },
+        {
+          "id": "s4",
           "term": "Nat.add_left_cancel",
           "type": "a + b = a + c → b = c",
           "role": "constant",
-          "label": "左消去"
+          "label": "消去相同前缀"
         }
       ],
       "outputs": [
@@ -74,39 +85,57 @@
           {
             "id": "p2",
             "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "trans"
+          },
+          {
+            "id": "p4",
+            "kind": "symm"
+          },
+          {
+            "id": "p5",
+            "kind": "trans"
           }
         ],
         "links": {
-          "p1.0": "s2",
-          "p2.0": "s1",
-          "p2.1": "s0",
-          "p1.1": "p2",
           "p0.0": "p1",
+          "p1.0": "s4",
+          "p1.1": "p2",
+          "p2.0": "p3",
+          "p2.1": "p4",
+          "p3.0": "s2",
+          "p3.1": "s0",
+          "p4.0": "p5",
+          "p5.0": "s3",
+          "p5.1": "s1",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "证明 c = b。",
+      "objective": "两段长度加上同一段后都得到 d，证明两段原长相等。",
       "hints": [
-        "公共项出现在不同位置。",
-        "先得到 a + b = a + c。"
+        "消去规则只有一个输入。先明确它要的整条等式。",
+        "分别得到 a + b = d 和 a + c = d。",
+        "把它们拼成所需的等式，用完消去规则后再检查目标方向。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto"
       },
       "taskKind": "proof",
-      "taskId": "1",
-      "introHeading": "加法消去律",
-      "intro": "两个和相等且有相同的加数时，可以消去这个公共加数，得到剩下两项相等。",
+      "taskId": "both",
+      "introHeading": "相同的前缀",
+      "intro": "公共的一段写在末尾，手里的消去规则却只认相同的前缀。要消去它，应当先让哪两项相等？",
       "example": "c = b",
-      "outro": "加法可消去。乘法需要额外留意公共乘数是否为零。",
+      "outro": "消去律有方向和位置要求。先对齐等式，再消去共用的部分。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "加法消去律",
+            "label": "相同的前缀",
             "description": "算术运算"
           }
         ],
@@ -116,7 +145,7 @@
     }
   ],
   "requires": [
-    "s2-2-assoc"
+    "s2-2-comm"
   ],
   "teaches": []
 }

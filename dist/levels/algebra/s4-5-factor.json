@@ -9,15 +9,15 @@
     "id": 5,
     "title": "多项式"
   },
-  "title": "把根变成因子",
+  "title": "把公共根变成因子",
   "encyclopedia": {
-    "title": "因式定理与不可约多项式",
-    "formula": "∃ d : Polynomial F, Irreducible d ∧ d ∣ p",
-    "definition": "在域上，一次多项式 X − a 不可约。因式定理把 p(a) = 0 翻译成 X − a 整除 p。试着把两条证据放进同一个存在证明。 域上的根给出一次不可约因子。反过来，不可约因子可以高于一次。例如实系数的 X² + 1 就没有实根。"
+    "title": "一个公共根，两份整除证明",
+    "formula": "∃ d : Polynomial F, Irreducible d ∧ (d ∣ p ∧ d ∣ q)",
+    "definition": "因子只选一次。它既要不可约，又要同时出现在两个多项式里。哪个候选因子只取决于公共根？公共根给出共同的一次因子。分开证明存在两个因子，无法保证两次选择相同。"
   },
   "tasks": [
     {
-      "context": "(F : Type) [Field F] (p : Polynomial F) (a : F)",
+      "context": "(F : Type) [Field F] (p q : Polynomial F) (a : F)",
       "inputs": [
         {
           "term": "Polynomial.X - Polynomial.C a",
@@ -51,12 +51,25 @@
           "role": "constant",
           "label": "因式定理",
           "id": "s4"
+        },
+        {
+          "id": "s5",
+          "term": "k",
+          "type": "Polynomial.eval a q = 0",
+          "role": "given"
+        },
+        {
+          "id": "s6",
+          "term": "Polynomial.dvd_iff_isRoot.mpr",
+          "type": "Polynomial.eval a q = 0 → Polynomial.X - Polynomial.C a ∣ q",
+          "role": "constant",
+          "label": "第二个根条件"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "∃ d : Polynomial F, Irreducible d ∧ d ∣ p"
+          "type": "∃ d : Polynomial F, Irreducible d ∧ (d ∣ p ∧ d ∣ q)"
         }
       ],
       "additionalCases": [],
@@ -86,25 +99,38 @@
           },
           {
             "id": "p2",
+            "kind": "pair"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
             "kind": "app"
           }
         ],
         "links": {
           "p0.0": "s0",
-          "p1.0": "s3",
-          "p2.0": "s4",
-          "p2.1": "s2",
-          "p1.1": "p2",
           "p0.1": "p1",
+          "p1.0": "s3",
+          "p1.1": "p2",
+          "p2.0": "p3",
+          "p2.1": "p4",
+          "p3.0": "s4",
+          "p3.1": "s2",
+          "p4.0": "s6",
+          "p4.1": "s5",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 5,
         "pos": {}
       },
-      "objective": "找出 p 的一个不可约因子，并交出不可约和整除的证明。",
+      "objective": "两个多项式有公共根 a，找一个同时整除它们的不可约因子。",
       "hints": [
-        "见证现在是一整个多项式。",
-        "p 自己整除自己，但未必不可约。选一次式才能凑齐两份证据。"
+        "要的见证不能随多项式改变。",
+        "从 a 构造一次多项式。",
+        "对两个多项式分别使用根与整除的关系，再把两份证明和不可约性合在一起。"
       ],
       "presentation": {
         "mode": "proof",
@@ -119,26 +145,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "因式定理与不可约多项式",
-      "intro": "在域上，一次多项式 X − a 不可约。因式定理把 p(a) = 0 翻译成 X − a 整除 p。试着把两条证据放进同一个存在证明。",
-      "example": "∃ d : Polynomial F, Irreducible d ∧ d ∣ p",
-      "outro": "域上的根给出一次不可约因子。反过来，不可约因子可以高于一次。例如实系数的 X² + 1 就没有实根。",
+      "taskId": "shared",
+      "introHeading": "一个公共根，两份整除证明",
+      "intro": "因子只选一次。它既要不可约，又要同时出现在两个多项式里。哪个候选因子只取决于公共根？",
+      "example": "∃ d : Polynomial F, Irreducible d ∧ (d ∣ p ∧ d ∣ q)",
+      "outro": "公共根给出共同的一次因子。分开证明存在两个因子，无法保证两次选择相同。",
       "introFigure": {
         "items": [
           {
-            "icon": "witness",
-            "label": "p(a) = 0    ⇒    (X − a) ∣ p",
-            "description": "因式定理与不可约多项式"
+            "icon": "type",
+            "label": "一个公共根，两份整除证明",
+            "description": "多项式"
           }
         ],
         "links": [],
-        "caption": "在这里，d 的类型是多项式。"
-      },
-      "taskId": "1"
+        "caption": "∃ d : Polynomial F, Irreducible d ∧ (d ∣ p ∧ d ∣ q)"
+      }
     }
   ],
   "requires": [
-    "s4-5-eval"
+    "s3-1-witness"
   ],
   "teaches": []
 }

@@ -163,7 +163,7 @@
     }
   ],
   "requires": [
-    "s4-3-zero"
+    "s3-1-witness"
   ],
   "teaches": []
 }

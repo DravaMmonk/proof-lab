@@ -128,7 +128,7 @@
     }
   ],
   "requires": [
-    "s3-2-infinitude"
+    "s3-1-witness"
   ],
   "teaches": []
 }

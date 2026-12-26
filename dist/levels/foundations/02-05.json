@@ -317,5 +317,6 @@
   "requires": [
     "02-pass-id"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "在假设下证明蕴含"
 }

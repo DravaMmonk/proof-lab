@@ -204,7 +204,7 @@
     }
   ],
   "requires": [
-    "s5-6-chain"
+    "s3-1-witness"
   ],
   "teaches": []
 }

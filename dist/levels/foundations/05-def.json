@@ -222,5 +222,6 @@
   "requires": [
     "05-congr"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "识别计算后相同的表达式"
 }

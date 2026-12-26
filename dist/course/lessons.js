@@ -26,6 +26,7 @@ export function compile(config){
   const {tasks:defs,version,...common}=config
   const entries=version===1?[{taskId:'1'}]:defs
   if(![1,2].includes(version)||!Array.isArray(entries)||!entries.length)throw Error('无效的任务配置 '+common.id)
+  if(common.tutorial!==undefined&&(typeof common.tutorial!=='string'||!common.tutorial.trim()))throw Error('基础教学关需要说明教学内容 '+common.id)
   const seen=new Set()
   const tasks=entries.map(def=>{
     if(!/^[a-zA-Z0-9_-]+$/.test(def.taskId||'')||seen.has(def.taskId))throw Error('无效或重复的任务编号 '+common.id)
@@ -98,14 +99,14 @@ function compileTask(config){
   const tools=kinds.filter(k=>(!only||only.includes(family(k)))&&!disabled.includes(family(k))&&
     (k!=='probe'||cases.every(c=>c.given.some(g=>g.trial))))
   const restriction=rules.length?'本关'+rules.join('，')+'。':''
-  return {config,id,chapter,presentation,taskKind,kindLabel:taskLabels[taskKind],scope:proofScopes[config.scope],cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
+  return {config,id,chapter,optional:!config.tutorial,presentation,taskKind,kindLabel:taskLabels[taskKind],scope:proofScopes[config.scope],cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
     tray:canAdd?recommended.filter(k=>tools.includes(k)):[],deletable:canDelete,
     name:config.title,task:config.objective,text:config.intro||'',formula:config.example||'',
     hints:config.hints||[],outro:config.outro?.trim()||''}
 }
 // Reference answers and recommended trays use only the guaranteed toolkit.
-export function playableTask(task,done){
-  const earned=task.bonuses.filter(b=>done.includes(b.index))
+export function playableTask(task,done,parts){
+  const earned=task.bonuses.filter(b=>done.includes(b.index)||parts?.get(b.kind)?.retained)
   const additional=earned.filter(b=>b.allowed).map(b=>b.kind)
   const alternative=task.config.alternativeAnswer?.nodes
   return {...task,known:[...task.known,...earned.map(b=>b.kind)],
@@ -116,15 +117,17 @@ export function course(configs){
   const bonuses=[],sources=new Map(),declarations=new Map(),programs={}
   const lessons=configs.map(compile)
   const chapters=[],ids=new Set(),byId=new Map()
+  let lastTutorial
   for(const [i,l] of lessons.entries()){
     if(ids.has(l.id))throw Error('重复关卡 '+l.id)
     ids.add(l.id)
-    const requirements=l.config.requires??(i?[lessons[i-1].id]:[])
+    // Inserting practice before a lesson must not make that practice compulsory.
+    const requirements=l.config.requires??(lastTutorial?[lastTutorial]:[])
     if(!Array.isArray(requirements)||requirements.some(k=>!byId.has(k)))throw Error('前置关卡缺失或顺序错误 '+l.id)
     l.requires=requirements.map(k=>byId.get(k))
     const deps=l.requires.map(j=>lessons[j])
-    l.optional=l.config.optional===true
-    if(!l.optional&&deps.some(d=>d.optional))throw Error('主线不能依赖挑战关 '+l.id)
+    if(!l.optional&&deps.some(d=>d.optional))throw Error('基础教学关不能依赖选做关 '+l.id)
+    if(!l.optional)lastTutorial=l.id
     l.ancestors=[...new Set(deps.flatMap(d=>[...d.ancestors,byId.get(d.id)]))]
     const inherited=[...new Set(deps.flatMap(d=>[...d.known,...d.rewards]))]
     if(l.tasks.some(t=>t.config.proves)||l.unlock.some(k=>!Object.hasOwn(primitives,k)))throw Error('仅基础元件可直接引入 '+l.id)

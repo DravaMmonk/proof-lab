@@ -269,7 +269,7 @@
     }
   ],
   "requires": [
-    "s5-2-limit"
+    "s3-1-witness"
   ],
   "teaches": []
 }

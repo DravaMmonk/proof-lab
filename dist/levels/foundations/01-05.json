@@ -372,5 +372,6 @@
   "requires": [
     "01-04"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "连续应用与部分应用"
 }

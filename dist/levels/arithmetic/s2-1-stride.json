@@ -370,6 +370,7 @@
     }
   ],
   "requires": [
+    "02-03",
     "s2-1-pred"
   ],
   "teaches": []

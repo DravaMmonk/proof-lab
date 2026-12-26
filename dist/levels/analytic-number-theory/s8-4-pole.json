@@ -138,7 +138,7 @@
     }
   ],
   "requires": [
-    "s8-4-continue"
+    "s3-1-witness"
   ],
   "teaches": []
 }

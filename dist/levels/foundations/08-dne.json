@@ -157,6 +157,5 @@
   "requires": [
     "08-em"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

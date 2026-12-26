@@ -1,3 +1,4 @@
+import {advanced} from '../course/advanced.js'
 import {notation} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
 import {compareTerms,proofPath,formatLean,summaryKind} from './proof-summary.js'
@@ -6,7 +7,7 @@ import {icon,partArt} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
 import {esc,formulaMarkup,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,taskLabel,hasNextTask,session,unlocked} from '../course/session.js'
-import {nextUnfinished} from '../course/progress.js'
+import {nextUnfinished,tutorialProgress} from '../course/progress.js'
 import {findResult} from '../course/library.js'
 import {levelTitle} from './map.js'
 import {dialog,actionBar,primary} from './dialogs.js'
@@ -88,12 +89,12 @@ function resultCard(level,task){
 }
 function summary(){
   const series=session.lesson.config.series
-  const cleared=lessons.every((l,i)=>l.config.series.id!==series.id||l.optional||data.done.includes(i))
+  const cleared=lessons.every((l,i)=>l.config.series.id!==series.id||data.done.includes(i))
   const level=lessons[session.at],complete=data.done.includes(session.at)
   const earned=level.tasks.filter(t=>t.config.creates&&(complete||t.taskId===session.lesson.taskId))
   const prize=earned.length?'<div class="earned">'+earned.map(t=>{
     const k=t.config.creates,part=parts[k],entry=session.library.parts.get(k)
-    const note=!complete?'完成本关后可用':entry?.reference?'开发者参考线路':entry?'已收录 · 后续关卡可用':'请亲自完成并提交'
+    const note=!complete&&!entry?.retained?'完成本关后可用':entry?.reference?'开发者参考线路':entry?'已收录 · 后续关卡可用':'请亲自完成并提交'
     return btn('source:'+session.at+'/'+t.taskId,'查看来源 · '+part[0],null,'earned-part','',
       partArt(part)+'<span><b>'+esc(part[0])+'</b><small>'+note+'</small></span>'+icon('book',18))
   }).join('')+'</div>':''
@@ -101,7 +102,11 @@ function summary(){
   const heading=kind==='subgoals'?'子目标推导':session.lesson.kindLabel+'过程'
   const scope=session.lesson.scope
   const result=scope?.result||{construction:'构造通过',definition:'定义通过',proof:'证明成立'}[kind]
-  const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+' · '+result:scope?result:session.lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':result
+  const rank=advanced(level)
+  const basics=tutorialProgress(data,lessons)
+  const lastTutorial=!level.optional&&basics.done===basics.total&&session.at===lessons.findLastIndex(l=>!l.optional)
+  const finish=cleared?series.title+' · 全部通过':lastTutorial?'基础教学全部完成':rank?rank.label+'通过':result
+  const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+' · '+result:scope?result:finish
   dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+'　'+levelTitle(session.lesson)+'</h3>'+
     (session.lesson.outro?'<p>'+formulaMarkup(notation(session.task).prose(session.lesson.outro))+'</p>':'')+
     (scope?'<p class="grading-note">'+scope.note+'</p>':'')+'</div>'+

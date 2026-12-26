@@ -11,13 +11,13 @@
   },
   "title": "从约数和找回原函数",
   "encyclopedia": {
-    "title": "Dirichlet 卷积与 Möbius 反演",
+    "title": "从约数和找回原函数",
     "formula": "ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt",
-    "definition": "这里的 * 表示 Dirichlet 卷积，按 d×e=n 汇总 f(d)g(e)。在正整数上 u 恒为 1，所以卷积 u 就是取约数和。单位元 δ 只在 1 处取 1。 在 Λ * u = log 中消去 u，得到 log * μ = Λ。这是 Möbius 反演的一次实际应用。下一章要看同一个卷积如何变成复数乘法。"
+    "definition": "两个算术函数的约数和都是对数函数。怎样从这个共同结果恢复两个原函数，进而说明它们相同？反演既给出一个满足条件的函数，也说明这样的函数只有一个。两条恢复路径会经过同一个中间式。"
   },
   "tasks": [
     {
-      "context": "",
+      "context": "(f : ArithmeticFunction Real)",
       "inputs": [
         {
           "type": "ArithmeticFunction.vonMangoldt * Q.divisorOne = ArithmeticFunction.log",
@@ -46,12 +46,36 @@
           "role": "constant",
           "label": "卷积单位元",
           "id": "s3"
+        },
+        {
+          "id": "s4",
+          "term": "hf",
+          "type": "f * Q.divisorOne = ArithmeticFunction.log",
+          "role": "given"
+        },
+        {
+          "id": "s5",
+          "term": "mul_assoc _ _ _",
+          "type": "f * Q.divisorOne * Q.mobiusReal = f * (Q.divisorOne * Q.mobiusReal)",
+          "role": "constant",
+          "label": "卷积结合律"
+        },
+        {
+          "id": "s6",
+          "term": "mul_one _",
+          "type": "f * Q.deltaDiv = f",
+          "role": "constant",
+          "label": "卷积单位元"
         }
       ],
       "outputs": [
         {
           "id": "t0",
           "type": "ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt"
+        },
+        {
+          "id": "t1",
+          "type": "f = ArithmeticFunction.vonMangoldt"
         }
       ],
       "additionalCases": [],
@@ -59,7 +83,8 @@
         "unlock": [],
         "recommended": [
           "trans",
-          "subst"
+          "subst",
+          "symm"
         ]
       },
       "initialBoard": {
@@ -76,29 +101,60 @@
           },
           {
             "id": "p1",
-            "kind": "subst"
+            "kind": "trans"
           },
           {
             "id": "p2",
             "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "trans"
+          },
+          {
+            "id": "p6",
+            "kind": "subst"
+          },
+          {
+            "id": "p7",
+            "kind": "subst"
           }
         ],
         "links": {
-          "p1.0": "s2",
-          "p2.0": "s0",
-          "p2.1": "s1",
-          "p1.1": "p2",
-          "p0.0": "p1",
+          "p0.0": "p2",
           "p0.1": "s3",
-          "t0.0": "p0"
+          "p1.0": "p3",
+          "p1.1": "p0",
+          "p2.0": "s2",
+          "p2.1": "p4",
+          "p3.0": "p5",
+          "p4.0": "s0",
+          "p4.1": "s1",
+          "p5.0": "p6",
+          "p5.1": "s6",
+          "p6.0": "s2",
+          "p6.1": "p7",
+          "p7.0": "s4",
+          "p7.1": "s5",
+          "t0.0": "p0",
+          "t1.0": "p1"
         },
-        "uid": 3,
+        "uid": 8,
         "pos": {}
       },
-      "objective": "已知 Λ * u = log，把等式两边再卷积 μ，恢复 Λ。",
+      "objective": "用反演公式恢复 Λ，再证明任意具有相同约数和的函数 f 都等于 Λ。",
       "hints": [
-        "结合律的一边已经出现 Λ * u，另一边出现 u * μ。",
-        "两边分别替换，再消去 δ。"
+        "把约数和与莫比乌斯函数做卷积。",
+        "改变分组，让互逆的两个函数先卷积，再消去单位元。",
+        "给 f 做同样的反演，在同一个中间式处连接两条等式。"
       ],
       "presentation": {
         "mode": "proof",
@@ -113,26 +169,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "Dirichlet 卷积与 Möbius 反演",
-      "intro": "这里的 * 表示 Dirichlet 卷积，按 d×e=n 汇总 f(d)g(e)。在正整数上 u 恒为 1，所以卷积 u 就是取约数和。单位元 δ 只在 1 处取 1。",
+      "taskId": "unique",
+      "introHeading": "从约数和找回原函数",
+      "intro": "两个算术函数的约数和都是对数函数。怎样从这个共同结果恢复两个原函数，进而说明它们相同？",
       "example": "ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt",
-      "outro": "在 Λ * u = log 中消去 u，得到 log * μ = Λ。这是 Möbius 反演的一次实际应用。下一章要看同一个卷积如何变成复数乘法。",
+      "outro": "反演既给出一个满足条件的函数，也说明这样的函数只有一个。两条恢复路径会经过同一个中间式。",
       "introFigure": {
         "items": [
           {
-            "icon": "trans",
-            "label": "(Λ * u) * μ = Λ * (u * μ)",
-            "description": "Dirichlet 卷积与 Möbius 反演"
+            "icon": "type",
+            "label": "从约数和找回原函数",
+            "description": "算术函数"
           }
         ],
         "links": [],
-        "caption": "改括号，找出可以消去的那一对。"
-      },
-      "taskId": "1"
+        "caption": "ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt"
+      }
     }
   ],
   "requires": [
-    "s8-1-weight"
+    "s3-1-witness"
   ],
   "teaches": []
 }

@@ -218,7 +218,7 @@
     }
   ],
   "requires": [
-    "s2-2-cancel"
+    "s2-1-unit"
   ],
   "teaches": []
 }

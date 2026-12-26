@@ -2541,6 +2541,12 @@ theorem q_03_02_1_1_0 (A B : Prop) (h : A ∧ B) : B := q_03_project_right_0_0 _
 theorem q_03_02_1_1_1 (A B : Prop) (h : A ∧ B) : A := q_03_project_1_0_0 _ _ h
 #print axioms q_03_02_1_1_1
 
+-- q_03_02_share_0
+theorem q_03_02_share_0_0 (P Q R : Prop) (h : (P ∧ Q) ∧ R) : P ∧ R := And.intro (q_03_project_1_0_0 _ _ (q_03_project_1_0_0 _ _ h)) (q_03_project_right_0_0 _ _ h)
+#print axioms q_03_02_share_0_0
+theorem q_03_02_share_0_1 (P Q R : Prop) (h : (P ∧ Q) ∧ R) : Q ∧ R := And.intro (q_03_project_right_0_0 _ _ (q_03_project_1_0_0 _ _ h)) (q_03_project_right_0_0 _ _ h)
+#print axioms q_03_02_share_0_1
+
 -- q_03_03_1_0
 theorem q_03_03_1_0_0 (P Q : Prop) : P ∧ Q → Q ∧ P := fun (h : P ∧ Q) => And.intro (q_03_project_right_0_0 _ _ h) (q_03_project_1_0_0 _ _ h)
 #print axioms q_03_03_1_0_0
@@ -2577,13 +2583,9 @@ theorem q_03_04_3_1_0 (A B C : Prop) (h : A ∧ B) : B ∨ C := Or.inl (q_03_pro
 theorem q_03_04_3_1_alt_0 (A B C : Prop) (h : A ∧ B) : B ∨ C := Or.inl (q_03_project_1_0_0 _ _ (q_03_03_1_0_0 _ _ h))
 #print axioms q_03_04_3_1_alt_0
 
--- q_03_06_1_0
-theorem q_03_06_1_0_0 (P Q : Prop) : P ∧ (P → Q) → Q := fun (h : P ∧ (P → Q)) => q_03_project_right_0_0 _ _ h (q_03_project_1_0_0 _ _ h)
-#print axioms q_03_06_1_0_0
-
--- q_03_06_1_1
-theorem q_03_06_1_1_0 (A B : Prop) : A ∧ (A → B) → B := fun (h : A ∧ (A → B)) => q_03_project_right_0_0 _ _ h (q_03_project_1_0_0 _ _ h)
-#print axioms q_03_06_1_1_0
+-- q_03_06_chain_0
+theorem q_03_06_chain_0_0 (P Q R : Prop) : P ∧ ((Q → R) ∧ (P → Q)) → P ∧ R := fun (h : P ∧ (Q → R) ∧ (P → Q)) => And.intro (q_03_project_1_0_0 _ _ h) (q_03_project_1_0_0 _ _ (q_03_project_right_0_0 _ _ h) (q_03_project_right_0_0 _ _ (q_03_project_right_0_0 _ _ h) (q_03_project_1_0_0 _ _ h)))
+#print axioms q_03_06_chain_0_0
 
 -- q_03_cases_1_0
 theorem q_03_cases_1_0_0 (P Q R : Prop) (f : P → R) (gq : Q → R) : P ∨ Q → R := (fun z₀ => Or.elim z₀ f gq)
@@ -2649,6 +2651,10 @@ theorem q_03_contra_1_0_0 (P Q R : Prop) (f : P → Q) (nq : Q → False) : P �
 theorem q_03_contra_1_1_0 (U V W : Prop) (fn : U → V) (nq : V → False) : U → False := fun (h : U) => nq (fn h)
 #print axioms q_03_contra_1_1_0
 
+-- q_03_contra_conflict_0
+theorem q_03_contra_conflict_0_0 (P Q R : Prop) (f : P → Q) (g : P → R) (h : R ∧ Q → False) : P → False := fun (h₂ : P) => h (And.intro (g h₂) (f h₂))
+#print axioms q_03_contra_conflict_0_0
+
 -- q_03_iff_warmup_0
 theorem q_03_iff_warmup_0_0 (P : Prop) : P → P ∧ P := fun (h : P) => And.intro h h
 #print axioms q_03_iff_warmup_0_0
@@ -2660,22 +2666,6 @@ theorem q_03_iff_1_0_0 (P Q R : Prop) : (P ∧ P → P) ∧ (P → P ∧ P) := A
 -- q_03_iff_1_1
 theorem q_03_iff_1_1_0 (U V W : Prop) : (U ∧ U → U) ∧ (U → U ∧ U) := And.intro (fun (h : U ∧ U) => q_03_project_1_0_0 _ _ h) (fun (h₂ : U) => And.intro h₂ h₂)
 #print axioms q_03_iff_1_1_0
-
--- q_03_morgan_1_0
-theorem q_03_morgan_1_0_0 (P Q R : Prop) (h : P ∨ Q → False) : (P → False) ∧ (Q → False) := And.intro (fun (h₂ : P) => h (Or.inl h₂)) (fun (h₃ : Q) => h (Or.inr h₃))
-#print axioms q_03_morgan_1_0_0
-
--- q_03_morgan_1_1
-theorem q_03_morgan_1_1_0 (U V W : Prop) (h : U ∨ V → False) : (U → False) ∧ (V → False) := And.intro (fun (h₂ : U) => h (Or.inl h₂)) (fun (h₃ : V) => h (Or.inr h₃))
-#print axioms q_03_morgan_1_1_0
-
--- q_03_morgan_2_0
-theorem q_03_morgan_2_0_0 (P Q R : Prop) (h : (P → False) ∧ (Q → False)) : P ∨ Q → False := (fun z₀ => Or.elim z₀ (q_03_project_1_0_0 _ _ h) (q_03_project_right_0_0 _ _ h))
-#print axioms q_03_morgan_2_0_0
-
--- q_03_morgan_2_1
-theorem q_03_morgan_2_1_0 (U V W : Prop) (h : (U → False) ∧ (V → False)) : U ∨ V → False := (fun z₀ => Or.elim z₀ (q_03_project_1_0_0 _ _ h) (q_03_project_right_0_0 _ _ h))
-#print axioms q_03_morgan_2_1_0
 
 -- q_03_mirror_1_0
 theorem q_03_mirror_1_0_0 (P : Prop) : P ∨ P → P := (fun z₀ => Or.elim z₀ (fun (h : P) => h) (fun (h₂ : P) => h₂))
@@ -2692,6 +2682,22 @@ theorem q_03_mirror_2_0_0 (P Q : Prop) : P ∨ Q → Q ∨ P := (fun z₀ => Or.
 -- q_03_mirror_2_1
 theorem q_03_mirror_2_1_0 (U V : Prop) : U ∨ V → V ∨ U := (fun z₀ => Or.elim z₀ (fun (h : U) => Or.inr h) (fun (h₂ : V) => Or.inl h₂))
 #print axioms q_03_mirror_2_1_0
+
+-- q_03_morgan_1_0
+theorem q_03_morgan_1_0_0 (P Q R : Prop) (h : P ∨ Q → False) : (P → False) ∧ (Q → False) := And.intro (fun (h₂ : P) => h (Or.inl h₂)) (fun (h₃ : Q) => h (Or.inr h₃))
+#print axioms q_03_morgan_1_0_0
+
+-- q_03_morgan_1_1
+theorem q_03_morgan_1_1_0 (U V W : Prop) (h : U ∨ V → False) : (U → False) ∧ (V → False) := And.intro (fun (h₂ : U) => h (Or.inl h₂)) (fun (h₃ : V) => h (Or.inr h₃))
+#print axioms q_03_morgan_1_1_0
+
+-- q_03_morgan_2_0
+theorem q_03_morgan_2_0_0 (P Q R : Prop) (h : (P → False) ∧ (Q → False)) : P ∨ Q → False := (fun z₀ => Or.elim z₀ (q_03_project_1_0_0 _ _ h) (q_03_project_right_0_0 _ _ h))
+#print axioms q_03_morgan_2_0_0
+
+-- q_03_morgan_2_1
+theorem q_03_morgan_2_1_0 (U V W : Prop) (h : (U → False) ∧ (V → False)) : U ∨ V → False := (fun z₀ => Or.elim z₀ (q_03_project_1_0_0 _ _ h) (q_03_project_right_0_0 _ _ h))
+#print axioms q_03_morgan_2_1_0
 
 -- q_04_01_1_0
 theorem q_04_01_1_0_0 (P : Nat → Prop) (h : ∀ x : Nat, P x) (m : Nat) (n : Nat) : P n := h n
@@ -2825,6 +2831,12 @@ theorem q_04_04_2_0_0 (x y z : Nat) (h : x = y) (k : z = y) : x = z := q_05_tran
 theorem q_04_04_2_1_0 (a b c : Bool) (h : a = b) (k : c = b) : a = c := q_05_trans_1_0_0 _ _ _ _ h (q_05_symm_1_0_0 _ _ _ k)
 #print axioms q_04_04_2_1_0
 
+-- q_04_04_bridge_0
+theorem q_04_04_bridge_0_0 (A : Type) (a b c d : A) (h : c = b) (k : d = c) (l : a = b) : a = d := q_05_trans_1_0_0 _ _ _ _ l (q_05_symm_1_0_0 _ _ _ (q_05_trans_1_0_0 _ _ _ _ k h))
+#print axioms q_04_04_bridge_0_0
+theorem q_04_04_bridge_0_1 (A : Type) (a b c d : A) (h : c = b) (k : d = c) (l : a = b) : d = b := q_05_trans_1_0_0 _ _ _ _ k h
+#print axioms q_04_04_bridge_0_1
+
 -- q_05_congr_1_0
 theorem q_05_congr_1_0_0 (A B : Type) (y : A) (f : A → B) (x : A) (h : x = y) : f x = f y := Eq.rec (motive := fun w _ => f x = f w) (Eq.refl (f x)) h
 #print axioms q_05_congr_1_0_0
@@ -2840,6 +2852,10 @@ theorem q_05_chain_1_0_0 (A B : Type) (x y z : A) (f : A → B) (h : x = y) (k :
 -- q_05_chain_1_1
 theorem q_05_chain_1_1_0 (A B : Type) (a b c : A) (g : A → B) (h : a = b) (k : c = b) : g a = g c := q_05_congr_1_0_0 _ _ _ g _ (q_05_trans_1_0_0 _ _ _ _ h (q_05_symm_1_0_0 _ _ _ k))
 #print axioms q_05_chain_1_1_0
+
+-- q_05_chain_agreement_0
+theorem q_05_chain_agreement_0_0 (A B : Type) (a b c : A) (f : A → B) (g : A → B) (hab : a = b) (hcb : c = b) (agree : f b = g b) : f a = g c := q_05_trans_1_0_0 _ _ _ _ (q_05_congr_1_0_0 _ _ _ f _ hab) (q_05_trans_1_0_0 _ _ _ _ agree (q_05_symm_1_0_0 _ _ _ (q_05_congr_1_0_0 _ _ _ g _ hcb)))
+#print axioms q_05_chain_agreement_0_0
 
 -- q_05_def_1_0
 theorem q_05_def_1_0_0 (A B : Type) (a : A) : id a = a := Eq.refl a
@@ -2857,14 +2873,6 @@ theorem q_05_def_2_0_0 (A B : Type) (a : A) (b : A) (h : a = b) : id b = a := q_
 theorem q_05_def_2_1_0 (D E : Type) (d : D) (e : D) (h : d = e) : id e = d := q_05_symm_1_0_0 _ _ _ h
 #print axioms q_05_def_2_1_0
 
--- q_05_counter_1_0
-theorem q_05_counter_1_0_0  : (∃ y : Bool, ∀ x : Bool, x = y) → False := fun (h : ∃ y : Bool, ∀ x : Bool, x = y) => Exists.elim h (fun (x₂ : Bool) => fun (h₂ : ∀ x : Bool, x = x₂) => Bool.noConfusion (q_05_trans_1_0_0 _ _ _ _ (h₂ true) (q_05_symm_1_0_0 _ _ _ (h₂ false))))
-#print axioms q_05_counter_1_0_0
-
--- q_05_counter_1_1
-theorem q_05_counter_1_1_0  : (∃ v : Bool, ∀ u : Bool, u = v) → False := fun (h : ∃ v : Bool, ∀ u : Bool, u = v) => Exists.elim h (fun (x₂ : Bool) => fun (h₂ : ∀ u : Bool, u = x₂) => Bool.noConfusion (q_05_trans_1_0_0 _ _ _ _ (h₂ true) (q_05_symm_1_0_0 _ _ _ (h₂ false))))
-#print axioms q_05_counter_1_1_0
-
 -- q_05_places_1_0
 theorem q_05_places_1_0_0 (A : Type) (R : A → A → Prop) (x y : A) (e : x = y) (h : R x x) : R y x := Eq.rec (motive := fun w _ => R w x) h e
 #print axioms q_05_places_1_0_0
@@ -2880,6 +2888,14 @@ theorem q_05_places_2_0_0 (A : Type) (R : A → A → Prop) (x y : A) (e : x = y
 -- q_05_places_2_1
 theorem q_05_places_2_1_0 (D : Type) (W : D → D → Prop) (u v : D) (e : u = v) (h : W u u) : W u v ∧ W v u := And.intro (Eq.rec (motive := fun w _ => W u w) h e) (Eq.rec (motive := fun w _ => W w u) h e)
 #print axioms q_05_places_2_1_0
+
+-- q_05_counter_1_0
+theorem q_05_counter_1_0_0  : (∃ y : Bool, ∀ x : Bool, x = y) → False := fun (h : ∃ y : Bool, ∀ x : Bool, x = y) => Exists.elim h (fun (x₂ : Bool) => fun (h₂ : ∀ x : Bool, x = x₂) => Bool.noConfusion (q_05_trans_1_0_0 _ _ _ _ (h₂ true) (q_05_symm_1_0_0 _ _ _ (h₂ false))))
+#print axioms q_05_counter_1_0_0
+
+-- q_05_counter_1_1
+theorem q_05_counter_1_1_0  : (∃ v : Bool, ∀ u : Bool, u = v) → False := fun (h : ∃ v : Bool, ∀ u : Bool, u = v) => Exists.elim h (fun (x₂ : Bool) => fun (h₂ : ∀ u : Bool, u = x₂) => Bool.noConfusion (q_05_trans_1_0_0 _ _ _ _ (h₂ true) (q_05_symm_1_0_0 _ _ _ (h₂ false))))
+#print axioms q_05_counter_1_1_0
 
 -- q_08_conflict_1_0
 theorem q_08_conflict_1_0_0 (P Q R : Prop) (nn : (P → False) → False) (np : P → False) : False := nn np
@@ -2897,13 +2913,9 @@ theorem q_08_conflict_intro_0_0 (P Q R : Prop) (hp : P) : (P → False) → Fals
 theorem q_08_conflict_intro_1_0 (U V W : Prop) (hp : U) : (U → False) → False := fun (h : U → False) => h hp
 #print axioms q_08_conflict_intro_1_0
 
--- q_08_branch_1_0
-theorem q_08_branch_1_0_0 (P Q R : Prop) (nn : (P → False) → False) : (P → False) → P := fun (h : P → False) => False.elim (nn h)
-#print axioms q_08_branch_1_0_0
-
--- q_08_branch_1_1
-theorem q_08_branch_1_1_0 (U V W : Prop) (nn : (U → False) → False) : (U → False) → U := fun (h : U → False) => False.elim (nn h)
-#print axioms q_08_branch_1_1_0
+-- q_08_branch_branches_0
+theorem q_08_branch_branches_0_0 (P Q : Prop) (hnn : (P → False) → False) (hq : Q → P → False) (casesPQ : P ∨ Q) : P := (fun z₀ => Or.elim z₀ (fun (h : P) => h) (fun (h₂ : Q) => False.elim (hnn (hq h₂)))) casesPQ
+#print axioms q_08_branch_branches_0_0
 
 -- q_08_em_1_0
 theorem q_08_em_1_0_0 (P Q R : Prop) : P ∨ (P → False) := Classical.em (P)
@@ -2930,13 +2942,13 @@ theorem q_08_dne_1_1_0 (U V W : Prop) (nn : (U → False) → False) : U := (fun
 #print axioms q_08_dne_1_1_0
 
 -- q_08_refute_1_0
-theorem q_08_refute_1_0_0 (P Q R : Prop) (f : (P → False) → Q) (nq : Q → False) : P := (fun z₀ => Or.elim z₀ (fun (h : P) => h) (fun (h₂ : P → False) => False.elim (q_03_contra_1_0_0 _ _ False f nq h₂))) (Classical.em (P))
+theorem q_08_refute_1_0_0 (P Q R : Prop) (f : (P → False) → Q) (nq : Q → False) : P := (fun z₀ => Or.elim z₀ (fun (h : P) => h) (fun (h₂ : P → False) => False.elim (nq (f h₂)))) (Classical.em (P))
 #print axioms q_08_refute_1_0_0
 theorem q_08_refute_1_0_alt_0 (P Q R : Prop) (f : (P → False) → Q) (nq : Q → False) : P := q_08_dne_1_0_0 _ False False (q_03_contra_1_0_0 _ _ False f nq)
 #print axioms q_08_refute_1_0_alt_0
 
 -- q_08_refute_1_1
-theorem q_08_refute_1_1_0 (U V W : Prop) (fn : (U → False) → V) (nq : V → False) : U := (fun z₀ => Or.elim z₀ (fun (h : U) => h) (fun (h₂ : U → False) => False.elim (q_03_contra_1_0_0 _ _ False fn nq h₂))) (Classical.em (U))
+theorem q_08_refute_1_1_0 (U V W : Prop) (fn : (U → False) → V) (nq : V → False) : U := (fun z₀ => Or.elim z₀ (fun (h : U) => h) (fun (h₂ : U → False) => False.elim (nq (fn h₂)))) (Classical.em (U))
 #print axioms q_08_refute_1_1_0
 theorem q_08_refute_1_1_alt_0 (U V W : Prop) (fn : (U → False) → V) (nq : V → False) : U := q_08_dne_1_0_0 _ False False (q_03_contra_1_0_0 _ _ False fn nq)
 #print axioms q_08_refute_1_1_alt_0
@@ -2948,6 +2960,10 @@ theorem q_08_deny_1_0_0 (P Q R : Prop) (deny : (P ∨ (P → False)) → False) 
 -- q_08_deny_1_1
 theorem q_08_deny_1_1_0 (U V W : Prop) (deny : (U ∨ (U → False)) → False) : U → False := fun (h : U) => deny (Or.inl h)
 #print axioms q_08_deny_1_1_0
+
+-- q_08_deny_block_0
+theorem q_08_deny_block_0_0 (P Q R : Prop) (deny : (P ∨ Q) → False) (rule : R → Q) : R → False := fun (h : R) => deny (Or.inr (rule h))
+#print axioms q_08_deny_block_0_0
 
 -- q_08_equivalence_1_0
 theorem q_08_equivalence_1_0_0 (P Q R : Prop) : ((P ∨ (P → False)) → False) → False := fun (h : P ∨ (P → False) → False) => h (Or.inr (fun (h₂ : P) => h (Or.inl h₂)))
@@ -2965,25 +2981,17 @@ theorem q_08_morgan_1_0_0 (P Q R : Prop) (h : P ∧ Q → False) : (P → False)
 theorem q_08_morgan_1_1_0 (U V W : Prop) (h : U ∧ V → False) : (U → False) ∨ (V → False) := (fun z₀ => Or.elim z₀ (fun (h₂ : U) => Or.inr (fun (h₃ : V) => h (And.intro h₂ h₃))) (fun (h₄ : U → False) => Or.inl h₄)) (Classical.em (U))
 #print axioms q_08_morgan_1_1_0
 
--- q_09_member_1_0
-theorem q_09_member_1_0_0 (A : Type) (S T : A → Prop) (a : A) (ha : S a) (sub : ∀ x : A, S x → T x) : T a := sub a ha
-#print axioms q_09_member_1_0_0
-
--- q_09_member_1_1
-theorem q_09_member_1_1_0 (D : Type) (L M : D → Prop) (d : D) (ha : L d) (sub : ∀ u : D, L u → M u) : M d := sub d ha
-#print axioms q_09_member_1_1_0
+-- q_09_member_subset_0
+theorem q_09_member_subset_0_0 (A : Type) (S T U : A → Prop) (tu : ∀ x : A, T x → U x) (st : ∀ x : A, S x → T x) : ∀ x : A, S x → U x := fun (x : A) => fun (h : S x) => tu x (st x h)
+#print axioms q_09_member_subset_0_0
 
 -- q_09_meet_warmup_0
 theorem q_09_meet_warmup_0_0 (A : Type) (S T : A → Prop) : ∀ x : A, S x ∧ T x → S x := fun (x : A) => fun (h : S x ∧ T x) => q_03_project_1_0_0 _ _ h
 #print axioms q_09_meet_warmup_0_0
 
--- q_09_meet_1_0
-theorem q_09_meet_1_0_0 (A : Type) (S T : A → Prop) : ∀ x : A, S x ∧ T x → S x ∨ T x := fun (x : A) => fun (h : S x ∧ T x) => Or.inl (q_03_project_1_0_0 _ _ h)
-#print axioms q_09_meet_1_0_0
-
--- q_09_meet_1_1
-theorem q_09_meet_1_1_0 (D : Type) (L M : D → Prop) : ∀ u : D, L u ∧ M u → L u ∨ M u := fun (x : D) => fun (h : L x ∧ M x) => Or.inl (q_03_project_1_0_0 _ _ h)
-#print axioms q_09_meet_1_1_0
+-- q_09_meet_distribute_0
+theorem q_09_meet_distribute_0_0 (A : Type) (S T U : A → Prop) : ∀ x : A, (S x ∧ T x) ∨ (U x ∧ S x) → S x := fun (x : A) => fun (h : S x ∧ T x ∨ U x ∧ S x) => (fun z₀ => Or.elim z₀ (fun (h₂ : S x ∧ T x) => q_03_project_1_0_0 _ _ h₂) (fun (h₃ : U x ∧ S x) => q_03_project_right_0_0 _ _ h₃)) h
+#print axioms q_09_meet_distribute_0_0
 
 -- q_06_inj_1_0
 theorem q_06_inj_1_0_0 (A : Type) : ∀ x : A, ∀ y : A, id x = id y → x = y := fun (x : A) => fun (x₂ : A) => fun (h : x = x₂) => h
@@ -3000,6 +3008,10 @@ theorem q_06_inj_onto_0_0 (A : Type) : ∀ y : A, ∃ x : A, id x = y := fun (x 
 -- q_06_inj_onto_1
 theorem q_06_inj_onto_1_0 (D : Type) : ∀ v : D, ∃ u : D, id u = v := fun (x : D) => Exists.intro x (Eq.refl x)
 #print axioms q_06_inj_onto_1_0
+
+-- q_06_inj_cancel_0
+theorem q_06_inj_cancel_0_0 (A B C : Type) (f : A → B) (g : B → C) (inj : ∀ x : A, ∀ y : A, g (f x) = g (f y) → x = y) : ∀ x : A, ∀ y : A, f x = f y → x = y := fun (x : A) => fun (x₂ : A) => fun (h : f x = f x₂) => inj x x₂ (q_05_congr_1_0_0 _ _ _ g _ h)
+#print axioms q_06_inj_cancel_0_0
 
 -- q_06_embed_1_0
 theorem q_06_embed_1_0_0 (A B : Type) (f : A → B) (x y : A) (g : B → A) (e : f x = f y) (h : g (f x) = x) (k : g (f y) = y) : x = y := q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ h) (q_05_trans_1_0_0 _ _ _ _ (q_05_congr_1_0_0 _ _ _ g _ e) k)
@@ -3103,9 +3115,9 @@ noncomputable def q_07_option_wrap_0_0 (A : Type) : A → Option A := fun (x : A
 theorem q_07_option_wrap_0_0_law1 (A : Type) : q_07_option_wrap_0_0 A = fun x => some x := rfl
 #print axioms q_07_option_wrap_0_0_law1
 
--- q_07_option_nonempty_0
-theorem q_07_option_nonempty_0_0 (A : Type) (a : A) : Option.some a = Option.none → False := Option.some_ne_none a
-#print axioms q_07_option_nonempty_0_0
+-- q_07_option_filled_0
+theorem q_07_option_filled_0_0 (A : Type) (a : A) (u : Option A) (filled : u = Option.some a) : u = Option.none → False := fun (h : u = Option.none) => Option.some_ne_none a (q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ filled) h)
+#print axioms q_07_option_filled_0_0
 
 -- q_07_fare_1_0
 noncomputable def q_07_fare_1_0_0  : Nat := Bool.rec (motive := fun _ => Nat) 2 7 false
@@ -3162,6 +3174,18 @@ theorem q_07_and_1_0_0_law3  : q_07_and_1_0_0 true false = Bool.and true false :
 #print axioms q_07_and_1_0_0_law3
 theorem q_07_and_1_0_0_law4  : q_07_and_1_0_0 true true = Bool.and true true := rfl
 #print axioms q_07_and_1_0_0_law4
+
+-- q_07_and_mask_0
+noncomputable abbrev q_07_and_mask_0_s2  : q_07_and_1_0_0 false false = false := q_07_and_1_0_0_law1
+#print axioms q_07_and_mask_0_s2
+noncomputable abbrev q_07_and_mask_0_s3  : q_07_and_1_0_0 false true = false := q_07_and_1_0_0_law2
+#print axioms q_07_and_mask_0_s3
+noncomputable abbrev q_07_and_mask_0_s4  : q_07_and_1_0_0 true false = false := q_07_and_1_0_0_law3
+#print axioms q_07_and_mask_0_s4
+noncomputable abbrev q_07_and_mask_0_s5  : q_07_and_1_0_0 true true = true := q_07_and_1_0_0_law4
+#print axioms q_07_and_mask_0_s5
+theorem q_07_and_mask_0_0  : ∃ a : Bool, q_07_and_1_0_0 a false = q_07_and_1_0_0 a true := Exists.intro false (q_05_trans_1_0_0 _ _ _ _ ((show q_07_and_1_0_0 false false = false from q_07_and_1_0_0_law1)) (q_05_symm_1_0_0 _ _ _ ((show q_07_and_1_0_0 false true = false from q_07_and_1_0_0_law2))))
+#print axioms q_07_and_mask_0_0
 
 -- q_07_or_1_0
 noncomputable def q_07_or_1_0_0  : Bool → Bool → Bool := fun (x : Bool) => fun (x₂ : Bool) => q_07_select_1_0_0 (q_07_and_1_0_0 (q_07_select_1_0_0 x) (q_07_select_1_0_0 x₂))
@@ -3379,17 +3403,23 @@ noncomputable def q_s2_1_stride_back_3_0  : Nat := q_s2_1_pred_1_0_0 9
 theorem q_s2_1_stride_back_3_0_law0  : q_s2_1_stride_back_3_0 = 8 := rfl
 #print axioms q_s2_1_stride_back_3_0_law0
 
--- q_s2_1_back_1_0
-noncomputable abbrev q_s2_1_back_1_0_s1 (n : Nat) : Nat.pred (Nat.succ n) = n := q_s2_1_pred_1_0_0_law2 n
-#print axioms q_s2_1_back_1_0_s1
-theorem q_s2_1_back_1_0_0 (n : Nat) : n = Nat.pred (Nat.succ n) := q_05_symm_1_0_0 _ _ _ ((show Nat.pred (Nat.succ n) = n from q_s2_1_pred_1_0_0_law2 n))
-#print axioms q_s2_1_back_1_0_0
-
 -- q_s2_1_back_2_0
 noncomputable abbrev q_s2_1_back_2_0_s3 (n : Nat) (m : Nat) (e : m = Nat.succ n) : Nat.pred (Nat.succ n) = n := q_s2_1_pred_1_0_0_law2 n
 #print axioms q_s2_1_back_2_0_s3
 theorem q_s2_1_back_2_0_0 (n : Nat) (m : Nat) (e : m = Nat.succ n) : Nat.pred m = n := Eq.rec (motive := fun w _ => Nat.pred w = n) ((show Nat.pred (Nat.succ n) = n from q_s2_1_pred_1_0_0_law2 n)) (q_05_symm_1_0_0 _ _ _ e)
 #print axioms q_s2_1_back_2_0_0
+
+-- q_s2_1_back_boundary_0
+noncomputable abbrev q_s2_1_back_boundary_0_s0  : Nat := 0
+#print axioms q_s2_1_back_boundary_0_s0
+noncomputable abbrev q_s2_1_back_boundary_0_s1  : Nat := 1
+#print axioms q_s2_1_back_boundary_0_s1
+noncomputable abbrev q_s2_1_back_boundary_0_s2  : Nat.pred 0 = 0 := q_s2_1_pred_1_0_0_law1
+#print axioms q_s2_1_back_boundary_0_s2
+noncomputable abbrev q_s2_1_back_boundary_0_s3  : Nat.succ 0 = 0 → False := Nat.succ_ne_zero 0
+#print axioms q_s2_1_back_boundary_0_s3
+theorem q_s2_1_back_boundary_0_0  : ∃ n : Nat, Nat.succ (Nat.pred n) = n → False := Exists.intro 0 (fun (h : Nat.succ (Nat.pred 0) = 0) => Nat.succ_ne_zero 0 (Eq.rec (motive := fun w _ => Nat.succ w = 0) h ((show Nat.pred 0 = 0 from q_s2_1_pred_1_0_0_law1))))
+#print axioms q_s2_1_back_boundary_0_0
 
 -- q_s2_1_zero_1_0
 noncomputable abbrev q_s2_1_zero_1_0_s0 (n : Nat) : Nat.succ n = 0 → False := Nat.succ_ne_zero n
@@ -3415,9 +3445,9 @@ theorem q_s2_1_all_warmup_0_0 (P Q : Nat → Prop) (n : Nat) (now : P n) (first 
 theorem q_s2_1_all_1_0_0 (P Q : Nat → Prop) (base : P 0) (first : ∀ n : Nat, P n → Q n) (last : ∀ n : Nat, Q n → P (Nat.succ n)) : ∀ n : Nat, P n := Nat.rec (motive := P) base (fun (x : Nat) => fun (h : P x) => last x (first x h))
 #print axioms q_s2_1_all_1_0_0
 
--- q_s2_1_gap_1_0
-theorem q_s2_1_gap_1_0_0 (P : Nat → Prop) (n : Nat) (h : P n ∧ P (Nat.succ n)) (jump : P n → P (Nat.succ (Nat.succ n))) : P (Nat.succ n) ∧ P (Nat.succ (Nat.succ n)) := And.intro (q_03_project_right_0_0 _ _ h) (jump (q_03_project_1_0_0 _ _ h))
-#print axioms q_s2_1_gap_1_0_0
+-- q_s2_1_gap_induct_0
+theorem q_s2_1_gap_induct_0_0 (P : Nat → Prop) (start : P 0) (nextP : P (Nat.succ 0)) (jump : ∀ n : Nat, P n → P (Nat.succ (Nat.succ n))) : ∀ n : Nat, P n := fun (x : Nat) => q_03_project_1_0_0 _ _ (Nat.rec (motive := (fun n : Nat => P n ∧ P (Nat.succ n))) (And.intro start nextP) (fun (x₂ : Nat) => fun (h : P x₂ ∧ P (Nat.succ x₂)) => And.intro (q_03_project_right_0_0 _ _ h) (jump x₂ (q_03_project_1_0_0 _ _ h))) x)
+#print axioms q_s2_1_gap_induct_0_0
 
 -- q_s2_2_count_1_0
 noncomputable def q_s2_2_count_1_0_0 (a : Nat) : Nat → Nat := Nat.rec (motive := fun _ => Nat) a (fun (x : Nat) => fun (x₂ : Nat) => Nat.succ x₂)
@@ -3449,6 +3479,16 @@ noncomputable abbrev q_s2_2_add_1_0_s1 (n : Nat) : n + 0 = n := q_s2_2_count_1_0
 theorem q_s2_2_add_1_0_0 (n : Nat) : 0 + n = n + 0 := q_05_trans_1_0_0 _ _ _ _ (Nat.zero_add n) (q_05_symm_1_0_0 _ _ _ ((show n + 0 = n from q_s2_2_count_1_0_0_law2 n)))
 #print axioms q_s2_2_add_1_0_0
 
+-- q_s2_2_add_zeros_0
+noncomputable abbrev q_s2_2_add_zeros_0_s2 (a b c : Nat) (ab : 0 + a = b + 0) (bc : 0 + b = c + 0) : 0 + b = b + 0 := q_s2_2_add_1_0_0 b
+#print axioms q_s2_2_add_zeros_0_s2
+noncomputable abbrev q_s2_2_add_zeros_0_s3 (a b c : Nat) (ab : 0 + a = b + 0) (bc : 0 + b = c + 0) : 0 + a = a := Nat.zero_add a
+#print axioms q_s2_2_add_zeros_0_s3
+noncomputable abbrev q_s2_2_add_zeros_0_s4 (a b c : Nat) (ab : 0 + a = b + 0) (bc : 0 + b = c + 0) : c + 0 = c := q_s2_2_count_1_0_0_law2 c
+#print axioms q_s2_2_add_zeros_0_s4
+theorem q_s2_2_add_zeros_0_0 (a b c : Nat) (ab : 0 + a = b + 0) (bc : 0 + b = c + 0) : a = c := q_05_trans_1_0_0 _ _ _ _ (q_05_trans_1_0_0 _ _ _ _ (q_05_trans_1_0_0 _ _ _ _ (q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (Nat.zero_add a)) ab) (q_05_symm_1_0_0 _ _ _ (q_s2_2_add_1_0_0 b))) bc) ((show c + 0 = c from q_s2_2_count_1_0_0_law2 c))
+#print axioms q_s2_2_add_zeros_0_0
+
 -- q_s2_2_comm_1_0
 noncomputable abbrev q_s2_2_comm_1_0_s1 (a b : Nat) (ih : a + b = b + a) : Nat → Nat := Nat.succ
 #print axioms q_s2_2_comm_1_0_s1
@@ -3469,13 +3509,15 @@ noncomputable abbrev q_s2_2_comm_all_0_s2 (a : Nat) : a + 0 = 0 + a → Q.Step a
 theorem q_s2_2_comm_all_0_0 (a : Nat) : ∀ b : Nat, a + b = b + a := Q.sumInd a (q_05_symm_1_0_0 _ _ _ (q_s2_2_add_1_0_0 a)) (q_s2_2_comm_1_0_0 a)
 #print axioms q_s2_2_comm_all_0_0
 
--- q_s2_2_assoc_1_0
-noncomputable abbrev q_s2_2_assoc_1_0_s0 (a b c : Nat) : a + b + c = a + (b + c) := Nat.add_assoc a b c
-#print axioms q_s2_2_assoc_1_0_s0
-noncomputable abbrev q_s2_2_assoc_1_0_s1 (a b c : Nat) : b + c = c + b := q_s2_2_comm_all_0_0 b c
-#print axioms q_s2_2_assoc_1_0_s1
-theorem q_s2_2_assoc_1_0_0 (a b c : Nat) : a + b + c = a + (c + b) := Eq.rec (motive := fun w _ => a + b + c = a + w) (Nat.add_assoc a b c) (q_s2_2_comm_all_0_0 b c)
-#print axioms q_s2_2_assoc_1_0_0
+-- q_s2_2_assoc_reverse_0
+noncomputable abbrev q_s2_2_assoc_reverse_0_s0 (a b c : Nat) : c + b + a = c + (b + a) := Nat.add_assoc c b a
+#print axioms q_s2_2_assoc_reverse_0_s0
+noncomputable abbrev q_s2_2_assoc_reverse_0_s1 (a b c : Nat) : a + b = b + a := q_s2_2_comm_all_0_0 a b
+#print axioms q_s2_2_assoc_reverse_0_s1
+noncomputable abbrev q_s2_2_assoc_reverse_0_s2 (a b c : Nat) : c + (a + b) = a + b + c := q_s2_2_comm_all_0_0 c (a+b)
+#print axioms q_s2_2_assoc_reverse_0_s2
+theorem q_s2_2_assoc_reverse_0_0 (a b c : Nat) : a + b + c = c + b + a := q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (Eq.rec (motive := fun w _ => c + w = a + b + c) (q_s2_2_comm_all_0_0 c (a+b)) (q_s2_2_comm_all_0_0 a b))) (q_05_symm_1_0_0 _ _ _ (Nat.add_assoc c b a))
+#print axioms q_s2_2_assoc_reverse_0_0
 
 -- q_s2_2_addEq_1_0
 noncomputable abbrev q_s2_2_addEq_1_0_s2 (A : Type) [Add A] (a b c d : A) (h : a = b) (k : c = d) : A := a + c
@@ -3483,13 +3525,15 @@ noncomputable abbrev q_s2_2_addEq_1_0_s2 (A : Type) [Add A] (a b c d : A) (h : a
 theorem q_s2_2_addEq_1_0_0 (A : Type) [Add A] (a b c d : A) (h : a = b) (k : c = d) : a + c = b + d := Eq.rec (motive := fun w _ => a + c = b + w) (Eq.rec (motive := fun w _ => a + c = w + c) (Eq.refl (a + c)) h) k
 #print axioms q_s2_2_addEq_1_0_0
 
--- q_s2_2_cancel_1_0
-noncomputable abbrev q_s2_2_cancel_1_0_s1 (a b c : Nat) (h : b + a = a + c) : a + b = b + a := q_s2_2_comm_all_0_0 a b
-#print axioms q_s2_2_cancel_1_0_s1
-noncomputable abbrev q_s2_2_cancel_1_0_s2 (a b c : Nat) (h : b + a = a + c) : a + b = a + c → b = c := Nat.add_left_cancel
-#print axioms q_s2_2_cancel_1_0_s2
-theorem q_s2_2_cancel_1_0_0 (a b c : Nat) (h : b + a = a + c) : c = b := q_05_symm_1_0_0 _ _ _ (Nat.add_left_cancel (q_05_trans_1_0_0 _ _ _ _ (q_s2_2_comm_all_0_0 a b) h))
-#print axioms q_s2_2_cancel_1_0_0
+-- q_s2_2_cancel_both_0
+noncomputable abbrev q_s2_2_cancel_both_0_s2 (a b c d : Nat) (h : b + a = d) (k : c + a = d) : a + b = b + a := q_s2_2_comm_all_0_0 a b
+#print axioms q_s2_2_cancel_both_0_s2
+noncomputable abbrev q_s2_2_cancel_both_0_s3 (a b c d : Nat) (h : b + a = d) (k : c + a = d) : a + c = c + a := q_s2_2_comm_all_0_0 a c
+#print axioms q_s2_2_cancel_both_0_s3
+noncomputable abbrev q_s2_2_cancel_both_0_s4 (a b c d : Nat) (h : b + a = d) (k : c + a = d) : a + b = a + c → b = c := Nat.add_left_cancel
+#print axioms q_s2_2_cancel_both_0_s4
+theorem q_s2_2_cancel_both_0_0 (a b c d : Nat) (h : b + a = d) (k : c + a = d) : c = b := q_05_symm_1_0_0 _ _ _ (Nat.add_left_cancel (q_05_trans_1_0_0 _ _ _ _ (q_05_trans_1_0_0 _ _ _ _ (q_s2_2_comm_all_0_0 a b) h) (q_05_symm_1_0_0 _ _ _ (q_05_trans_1_0_0 _ _ _ _ (q_s2_2_comm_all_0_0 a c) k))))
+#print axioms q_s2_2_cancel_both_0_0
 
 -- q_s2_2_sub_1_0
 noncomputable abbrev q_s2_2_sub_1_0_s1 (a b : Nat) (h : a ≤ b) : a ≤ b → a - b = 0 := Nat.sub_eq_zero_of_le
@@ -3558,6 +3602,20 @@ noncomputable abbrev q_s2_2_mulEq_1_0_s2 (A : Type) [Mul A] (a b c d : A) (h : a
 #print axioms q_s2_2_mulEq_1_0_s2
 theorem q_s2_2_mulEq_1_0_0 (A : Type) [Mul A] (a b c d : A) (h : a = b) (k : c = d) : a * c = b * d := Eq.rec (motive := fun w _ => a * c = b * w) (Eq.rec (motive := fun w _ => a * c = w * c) (Eq.refl (a * c)) h) k
 #print axioms q_s2_2_mulEq_1_0_0
+
+-- q_s2_2_mulEq_triple_0
+noncomputable abbrev q_s2_2_mulEq_triple_0_s3 (A : Type) [Mul A] (a b c d e f : A) (h : a = b) (k : d = c) (l : f = e) : a = b → c = d → a * c = b * d := q_s2_2_mulEq_1_0_0 A a b c d
+#print axioms q_s2_2_mulEq_triple_0_s3
+noncomputable abbrev q_s2_2_mulEq_triple_0_s4 (A : Type) [Mul A] (a b c d e f : A) (h : a = b) (k : d = c) (l : f = e) : a * c = b * d → e = f → a * c * e = b * d * f := q_s2_2_mulEq_1_0_0 A (a * c) (b * d) e f
+#print axioms q_s2_2_mulEq_triple_0_s4
+theorem q_s2_2_mulEq_triple_0_0 (A : Type) [Mul A] (a b c d e f : A) (h : a = b) (k : d = c) (l : f = e) : a * c * e = b * d * f := q_s2_2_mulEq_1_0_0 A (a * c) (b * d) e f (q_s2_2_mulEq_1_0_0 A a b c d h (q_05_symm_1_0_0 _ _ _ k)) (q_05_symm_1_0_0 _ _ _ l)
+#print axioms q_s2_2_mulEq_triple_0_0
+
+-- q_s2_2_div_1_0
+noncomputable abbrev q_s2_2_div_1_0_s1 (a b c : Nat) (h : 0 < a ∧ a * c = a * b) : 0 < a → a * b = a * c → b = c := Nat.mul_left_cancel
+#print axioms q_s2_2_div_1_0_s1
+theorem q_s2_2_div_1_0_0 (a b c : Nat) (h : 0 < a ∧ a * c = a * b) : b = c := Nat.mul_left_cancel (q_03_project_1_0_0 _ _ h) (q_05_symm_1_0_0 _ _ _ (q_03_project_right_0_0 _ _ h))
+#print axioms q_s2_2_div_1_0_0
 
 -- q_s2_2_power_1_0
 noncomputable def q_s2_2_power_1_0_0 (a : Nat) : Nat → Nat := Nat.rec (motive := fun _ => Nat) q_s2_1_unit_1_0_0 (fun (x : Nat) => fun (x₂ : Nat) => q_s2_2_mul_1_0_0 x₂ a)
@@ -3669,12 +3727,6 @@ theorem q_s2_2_frame_1_0_0 (a b c d x y : Nat) (h : a = x) (k : y = d) : (a + b)
 theorem q_s2_2_frame_1_0_alt_0 (a b c d x y : Nat) (h : a = x) (k : y = d) : (a + b) * (c + d) = (x + b) * (c + y) := q_s2_2_mulEq_1_0_0 _ _ _ _ _ (q_s2_2_addEq_1_0_0 _ _ _ _ _ h (Eq.refl b)) (q_s2_2_addEq_1_0_0 _ _ _ _ _ (Eq.refl c) (q_05_symm_1_0_0 _ _ _ k))
 #print axioms q_s2_2_frame_1_0_alt_0
 
--- q_s2_2_div_1_0
-noncomputable abbrev q_s2_2_div_1_0_s1 (a b c : Nat) (h : 0 < a ∧ a * c = a * b) : 0 < a → a * b = a * c → b = c := Nat.mul_left_cancel
-#print axioms q_s2_2_div_1_0_s1
-theorem q_s2_2_div_1_0_0 (a b c : Nat) (h : 0 < a ∧ a * c = a * b) : b = c := Nat.mul_left_cancel (q_03_project_1_0_0 _ _ h) (q_05_symm_1_0_0 _ _ _ (q_03_project_right_0_0 _ _ h))
-#print axioms q_s2_2_div_1_0_0
-
 -- q_s2_3_minimum_1_0
 noncomputable abbrev q_s2_3_minimum_1_0_s2 (A : Type) [LinearOrder A] (a b : A) (h : a ≤ b) (k : b ≤ a) : a ≤ b → min a b = a := Q.toMin a b
 #print axioms q_s2_3_minimum_1_0_s2
@@ -3709,11 +3761,13 @@ theorem q_s2_3_chain_2_0_0 (a b c d : Nat) (h : a ≤ b ∧ c ≤ d) (k : b ≤ 
 theorem q_s2_3_chain_cycle_0_0 (a b c : Nat) (h : a ≤ b) (k : b ≤ c) (l : c ≤ a) : b = a := q_s2_3_minimum_1_0_0 _ _ _ (q_s2_3_minimum_chain_0_0 _ _ _ _ k l) h
 #print axioms q_s2_3_chain_cycle_0_0
 
--- q_s2_3_move_1_0
-noncomputable abbrev q_s2_3_move_1_0_s2 (a b c d : Nat) (h : a ≤ b) (k : b ≤ c) : a ≤ c → d + a ≤ d + c := Q.move d
-#print axioms q_s2_3_move_1_0_s2
-theorem q_s2_3_move_1_0_0 (a b c d : Nat) (h : a ≤ b) (k : b ≤ c) : d + a ≤ d + c := Q.move d (q_s2_3_minimum_chain_0_0 _ _ _ _ h k)
-#print axioms q_s2_3_move_1_0_0
+-- q_s2_3_move_closed_0
+noncomputable abbrev q_s2_3_move_closed_0_s3 (a b c d : Nat) (ab : a ≤ b) (bc : b ≤ c) (ca : d + c ≤ d + a) : a ≤ b → d + a ≤ d + b := Q.move d
+#print axioms q_s2_3_move_closed_0_s3
+noncomputable abbrev q_s2_3_move_closed_0_s4 (a b c d : Nat) (ab : a ≤ b) (bc : b ≤ c) (ca : d + c ≤ d + a) : b ≤ c → d + b ≤ d + c := Q.move d
+#print axioms q_s2_3_move_closed_0_s4
+theorem q_s2_3_move_closed_0_0 (a b c d : Nat) (ab : a ≤ b) (bc : b ≤ c) (ca : d + c ≤ d + a) : d + b = d + a := q_s2_3_minimum_1_0_0 _ _ _ (q_s2_3_minimum_chain_0_0 _ _ _ _ (Q.move d bc) ca) (Q.move d ab)
+#print axioms q_s2_3_move_closed_0_0
 
 -- q_s2_3_order_1_0
 noncomputable abbrev q_s2_3_order_1_0_s0 (a b : Nat) (f : a ≤ b → a = b) (g : b ≤ a → b = a) : a ≤ b ∨ b ≤ a := Nat.le_total a b
@@ -3773,11 +3827,15 @@ noncomputable abbrev q_s2_4_difference_1_0_s1 (a b : Int) : a + -b = -b + a := I
 theorem q_s2_4_difference_1_0_0 (a b : Int) : -b + a = a - b := q_05_symm_1_0_0 _ _ _ (q_05_trans_1_0_0 _ _ _ _ Int.sub_eq_add_neg (Int.add_comm a (-b)))
 #print axioms q_s2_4_difference_1_0_0
 
--- q_s2_4_difference_2_0
-noncomputable abbrev q_s2_4_difference_2_0_s0 (a b c : Int) (e : a - b = c) : a - b + b = a := Int.sub_add_cancel a b
-#print axioms q_s2_4_difference_2_0_s0
-theorem q_s2_4_difference_2_0_0 (a b c : Int) (e : a - b = c) : c + b = a := Eq.rec (motive := fun w _ => w + b = a) (Int.sub_add_cancel a b) e
-#print axioms q_s2_4_difference_2_0_0
+-- q_s2_4_difference_recover_0
+noncomputable abbrev q_s2_4_difference_recover_0_s1 (a b c : Int) (e : a - b = c) : a - b + b = a := Int.sub_add_cancel a b
+#print axioms q_s2_4_difference_recover_0_s1
+noncomputable abbrev q_s2_4_difference_recover_0_s2 (a b c : Int) (e : a - b = c) : c + b = b + c := Int.add_comm c b
+#print axioms q_s2_4_difference_recover_0_s2
+noncomputable abbrev q_s2_4_difference_recover_0_s3 (a b c : Int) (e : a - b = c) : b + c - c = b := Int.add_sub_cancel b c
+#print axioms q_s2_4_difference_recover_0_s3
+theorem q_s2_4_difference_recover_0_0 (a b c : Int) (e : a - b = c) : a - c = b := Eq.rec (motive := fun w _ => w - c = b) (Int.add_sub_cancel b c) (q_05_symm_1_0_0 _ _ _ (q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (Eq.rec (motive := fun w _ => w + b = a) (Int.sub_add_cancel a b) e)) (Int.add_comm c b)))
+#print axioms q_s2_4_difference_recover_0_0
 
 -- q_s2_4_times_1_0
 noncomputable abbrev q_s2_4_times_1_0_s0 (a b c : Int) (h : c = -b) : a * -b = -(a * b) := Int.mul_neg a b
@@ -3787,15 +3845,17 @@ noncomputable abbrev q_s2_4_times_1_0_s1 (a b c : Int) (h : c = -b) : -a * b = -
 theorem q_s2_4_times_1_0_0 (a b c : Int) (h : c = -b) : -a * b = a * c := Eq.rec (motive := fun w _ => -a * b = a * w) (q_05_trans_1_0_0 _ _ _ _ (Int.neg_mul a b) (q_05_symm_1_0_0 _ _ _ (Int.mul_neg a b))) (q_05_symm_1_0_0 _ _ _ h)
 #print axioms q_s2_4_times_1_0_0
 
--- q_s2_4_abs_1_0
-noncomputable abbrev q_s2_4_abs_1_0_s0 (a b : Int) : b - a = -(a - b) := Q.subFlip a b
-#print axioms q_s2_4_abs_1_0_s0
-noncomputable abbrev q_s2_4_abs_1_0_s1 (a b : Int) : Int → Nat := Int.natAbs
-#print axioms q_s2_4_abs_1_0_s1
-noncomputable abbrev q_s2_4_abs_1_0_s2 (a b : Int) : Int.natAbs (-(a - b)) = Int.natAbs (a - b) := Int.natAbs_neg (a-b)
-#print axioms q_s2_4_abs_1_0_s2
-theorem q_s2_4_abs_1_0_0 (a b : Int) : Int.natAbs (b - a) = Int.natAbs (a - b) := q_05_trans_1_0_0 _ _ _ _ (q_05_congr_1_0_0 _ _ _ Int.natAbs _ (Q.subFlip a b)) (Int.natAbs_neg (a-b))
-#print axioms q_s2_4_abs_1_0_0
+-- q_s2_4_abs_common_0
+noncomputable abbrev q_s2_4_abs_common_0_s0 (a b : Int) : b - a = -(a - b) := Q.subFlip a b
+#print axioms q_s2_4_abs_common_0_s0
+noncomputable abbrev q_s2_4_abs_common_0_s1 (a b : Int) : Int → Nat := Int.natAbs
+#print axioms q_s2_4_abs_common_0_s1
+noncomputable abbrev q_s2_4_abs_common_0_s2 (a b : Int) : Int.natAbs (-(a - b)) = Int.natAbs (a - b) := Int.natAbs_neg (a-b)
+#print axioms q_s2_4_abs_common_0_s2
+noncomputable abbrev q_s2_4_abs_common_0_s3 (a b : Int) : Nat := Int.natAbs (a - b)
+#print axioms q_s2_4_abs_common_0_s3
+theorem q_s2_4_abs_common_0_0 (a b : Int) : ∃ r : Nat, Int.natAbs (b - a) = r ∧ Int.natAbs (a - b) = r := Exists.intro (Int.natAbs (a - b)) (And.intro (q_05_trans_1_0_0 _ _ _ _ (q_05_congr_1_0_0 _ _ _ Int.natAbs _ (Q.subFlip a b)) (Int.natAbs_neg (a-b))) (Eq.refl (Int.natAbs (a - b))))
+#print axioms q_s2_4_abs_common_0_0
 
 -- q_s2_4_square_1_0
 noncomputable abbrev q_s2_4_square_1_0_s1 (a b : Int) (h : a * a = b * b) : Int → Nat := Int.natAbs
@@ -3831,37 +3891,37 @@ noncomputable abbrev q_s2_5_inverse_divide_0_s2 (a : Rat) : a ≠ 0 → a⁻¹ *
 theorem q_s2_5_inverse_divide_0_0 (a : Rat) : a ≠ 0 → a / a = 1 := fun (h : a ≠ 0) => q_05_trans_1_0_0 _ _ _ _ (Rat.div_def a a) (q_05_trans_1_0_0 _ _ _ _ (Rat.mul_comm a (a⁻¹)) (q_s2_5_inverse_1_0_0 a h))
 #print axioms q_s2_5_inverse_divide_0_0
 
--- q_s2_5_sum_1_0
-noncomputable abbrev q_s2_5_sum_1_0_s0 (a b : Rat) : (a + b) * 2 = a + b + (a + b) := Q.two (a+b)
-#print axioms q_s2_5_sum_1_0_s0
-noncomputable abbrev q_s2_5_sum_1_0_s1 (a b : Rat) : (a + b) * 2 = a * 2 + b * 2 := Rat.add_mul a b 2
-#print axioms q_s2_5_sum_1_0_s1
-theorem q_s2_5_sum_1_0_0 (a b : Rat) : a * 2 + b * 2 = a + b + (a + b) := q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (Rat.add_mul a b 2)) (Q.two (a+b))
-#print axioms q_s2_5_sum_1_0_0
+-- q_s2_5_sum_double_0
+noncomputable abbrev q_s2_5_sum_double_0_s0 (a b : Rat) : (a + b) * 2 = a * 2 + b * 2 := Rat.add_mul a b 2
+#print axioms q_s2_5_sum_double_0_s0
+noncomputable abbrev q_s2_5_sum_double_0_s1 (a b : Rat) : b * 2 = b + b := Q.two b
+#print axioms q_s2_5_sum_double_0_s1
+noncomputable abbrev q_s2_5_sum_double_0_s2 (a b : Rat) : (a + b) * 2 = a + b + (a + b) := Q.two (a+b)
+#print axioms q_s2_5_sum_double_0_s2
+noncomputable abbrev q_s2_5_sum_double_0_s3 (a b : Rat) : a * 2 = a + a := Q.two a
+#print axioms q_s2_5_sum_double_0_s3
+theorem q_s2_5_sum_double_0_0 (a b : Rat) : a + a + (b + b) = a + b + (a + b) := q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (Eq.rec (motive := fun w _ => (a + b) * 2 = a + a + w) (Eq.rec (motive := fun w _ => (a + b) * 2 = w + b * 2) (Rat.add_mul a b 2) (Q.two a)) (Q.two b))) (Q.two (a+b))
+#print axioms q_s2_5_sum_double_0_0
 
--- q_s2_5_field_1_0
-noncomputable abbrev q_s2_5_field_1_0_s0  : Q.AddLaws := Q.ratAdd
-#print axioms q_s2_5_field_1_0_s0
-noncomputable abbrev q_s2_5_field_1_0_s1  : Q.MulLaws := Q.ratMul
-#print axioms q_s2_5_field_1_0_s1
-noncomputable abbrev q_s2_5_field_1_0_s2  : Q.Distrib := Rat.mul_add
-#print axioms q_s2_5_field_1_0_s2
-noncomputable abbrev q_s2_5_field_1_0_s3  : Q.AddLaws ∧ (Q.MulLaws ∧ Q.Distrib) → Q.RingLaws := Q.pack
-#print axioms q_s2_5_field_1_0_s3
-theorem q_s2_5_field_1_0_0  : Q.RingLaws := Q.pack (And.intro Q.ratAdd (And.intro Q.ratMul Rat.mul_add))
-#print axioms q_s2_5_field_1_0_0
-
--- q_s2_5_field_2_0
-noncomputable abbrev q_s2_5_field_2_0_s0  : Q.RingLaws := q_s2_5_field_1_0_0
-#print axioms q_s2_5_field_2_0_s0
-noncomputable abbrev q_s2_5_field_2_0_s1  : Q.Inverses := q_s2_5_inverse_1_0_0
-#print axioms q_s2_5_field_2_0_s1
-noncomputable abbrev q_s2_5_field_2_0_s2  : (0 : Rat) ≠ 1 := Q.distinct
-#print axioms q_s2_5_field_2_0_s2
-noncomputable abbrev q_s2_5_field_2_0_s3  : Q.RingLaws → Q.Inverses → ((0 : Rat) ≠ 1) → Q.FieldLaws := Q.makeField
-#print axioms q_s2_5_field_2_0_s3
-theorem q_s2_5_field_2_0_0  : Q.FieldLaws := Q.makeField q_s2_5_field_1_0_0 q_s2_5_inverse_1_0_0 Q.distinct
-#print axioms q_s2_5_field_2_0_0
+-- q_s2_5_field_structure_0
+noncomputable abbrev q_s2_5_field_structure_0_s0  : Q.AddLaws := Q.ratAdd
+#print axioms q_s2_5_field_structure_0_s0
+noncomputable abbrev q_s2_5_field_structure_0_s1  : Q.MulLaws := Q.ratMul
+#print axioms q_s2_5_field_structure_0_s1
+noncomputable abbrev q_s2_5_field_structure_0_s2  : Q.Distrib := Rat.mul_add
+#print axioms q_s2_5_field_structure_0_s2
+noncomputable abbrev q_s2_5_field_structure_0_s3  : Q.AddLaws ∧ (Q.MulLaws ∧ Q.Distrib) → Q.RingLaws := Q.pack
+#print axioms q_s2_5_field_structure_0_s3
+noncomputable abbrev q_s2_5_field_structure_0_s4  : Q.Inverses := q_s2_5_inverse_1_0_0
+#print axioms q_s2_5_field_structure_0_s4
+noncomputable abbrev q_s2_5_field_structure_0_s5  : (0 : Rat) ≠ 1 := Q.distinct
+#print axioms q_s2_5_field_structure_0_s5
+noncomputable abbrev q_s2_5_field_structure_0_s6  : Q.RingLaws → Q.Inverses → ((0 : Rat) ≠ 1) → Q.FieldLaws := Q.makeField
+#print axioms q_s2_5_field_structure_0_s6
+theorem q_s2_5_field_structure_0_0  : Q.RingLaws := Q.pack (And.intro Q.ratAdd (And.intro Q.ratMul Rat.mul_add))
+#print axioms q_s2_5_field_structure_0_0
+theorem q_s2_5_field_structure_0_1  : Q.FieldLaws := Q.makeField (Q.pack (And.intro Q.ratAdd (And.intro Q.ratMul Rat.mul_add))) q_s2_5_inverse_1_0_0 Q.distinct
+#print axioms q_s2_5_field_structure_0_1
 
 -- q_s2_5_dense_1_0
 noncomputable abbrev q_s2_5_dense_1_0_s1 (a b : Rat) (h : a < b) : a < b → a + a < a + b := Q.ratMoveL a b
@@ -3927,9 +3987,9 @@ noncomputable abbrev q_s2_6_strong_2_0_s1 (P : Nat → Prop) (m n : Nat) (hist :
 theorem q_s2_6_strong_2_0_0 (P : Nat → Prop) (m n : Nat) (hist : ∀ j : Nat, j < n → P j) (h : m < n) : P m := hist m h
 #print axioms q_s2_6_strong_2_0_0
 
--- q_s2_6_strong_1_0
-theorem q_s2_6_strong_1_0_0 (P : Nat → Prop) (step : ∀ n : Nat, (∀ m : Nat, m < n → P m) → P n) : ∀ n : Nat, P n := q_s2_6_prefix_all_0_0 _ step
-#print axioms q_s2_6_strong_1_0_0
+-- q_s2_6_strong_step_0
+theorem q_s2_6_strong_step_0_0 (P R : Nat → Prop) (collect : ∀ n : Nat, (∀ m : Nat, m < n → P m) → R n) (finishStep : ∀ n : Nat, R n → P n) : ∀ n : Nat, P n := q_s2_6_prefix_all_0_0 _ (fun (x : Nat) => fun (h : ∀ m : Nat, m < x → P m) => finishStep x (collect x h))
+#print axioms q_s2_6_strong_step_0_0
 
 -- q_s2_6_half_1_0
 noncomputable abbrev q_s2_6_half_1_0_s0 (n : Nat) : 0 < n → 1 < 2 → n / 2 < n := Nat.div_lt_self
@@ -3938,6 +3998,16 @@ noncomputable abbrev q_s2_6_half_1_0_s1 (n : Nat) : 1 < 2 := (by decide : 1 < 2)
 #print axioms q_s2_6_half_1_0_s1
 theorem q_s2_6_half_1_0_0 (n : Nat) : 0 < n → n / 2 < n := fun (h : 0 < n) => Nat.div_lt_self h ((by decide : 1 < 2))
 #print axioms q_s2_6_half_1_0_0
+
+-- q_s2_6_half_twice_0
+noncomputable abbrev q_s2_6_half_twice_0_s0 (n : Nat) : 0 < n → n / 2 < n := q_s2_6_half_1_0_0 n
+#print axioms q_s2_6_half_twice_0_s0
+noncomputable abbrev q_s2_6_half_twice_0_s1 (n : Nat) : n / 2 / 2 ≤ n / 2 := Nat.div_le_self (n/2) 2
+#print axioms q_s2_6_half_twice_0_s1
+noncomputable abbrev q_s2_6_half_twice_0_s2 (n : Nat) : n / 2 / 2 ≤ n / 2 → n / 2 < n → n / 2 / 2 < n := Nat.lt_of_le_of_lt
+#print axioms q_s2_6_half_twice_0_s2
+theorem q_s2_6_half_twice_0_0 (n : Nat) : 0 < n → n / 2 / 2 < n := fun (h : 0 < n) => Nat.lt_of_le_of_lt (Nat.div_le_self (n/2) 2) (q_s2_6_half_1_0_0 n h)
+#print axioms q_s2_6_half_twice_0_0
 
 -- q_s2_6_fix_1_0
 noncomputable abbrev q_s2_6_fix_1_0_s0  : Q.Shrinks := q_s2_6_half_1_0_0
@@ -3951,15 +4021,21 @@ noncomputable def q_s2_6_fix_1_0_0  : Nat → Nat := Q.run (Q.bitsBody q_s2_6_ha
 theorem q_s2_6_fix_1_0_0_law1  : Q.BitSpec q_s2_6_fix_1_0_0 := Q.bitsOK q_s2_6_half_1_0_0
 #print axioms q_s2_6_fix_1_0_0_law1
 
--- q_s2_6_fix_2_0
-noncomputable abbrev q_s2_6_fix_2_0_s0  : Nat → Nat := q_s2_6_fix_1_0_0
-#print axioms q_s2_6_fix_2_0_s0
-noncomputable abbrev q_s2_6_fix_2_0_s1  : Q.Shrinks → Q.BitSpec q_s2_6_fix_1_0_0 := Q.bitsOK
-#print axioms q_s2_6_fix_2_0_s1
-noncomputable abbrev q_s2_6_fix_2_0_s2  : Q.Shrinks := q_s2_6_half_1_0_0
-#print axioms q_s2_6_fix_2_0_s2
-theorem q_s2_6_fix_2_0_0  : ∃ f : Nat → Nat, Q.BitSpec f := Exists.intro q_s2_6_fix_1_0_0 (Q.bitsOK q_s2_6_half_1_0_0)
-#print axioms q_s2_6_fix_2_0_0
+-- q_s2_6_fix_value_0
+noncomputable abbrev q_s2_6_fix_value_0_s0  : Nat → Nat := q_s2_6_fix_1_0_0
+#print axioms q_s2_6_fix_value_0_s0
+noncomputable abbrev q_s2_6_fix_value_0_s1  : Q.Shrinks → Q.BitSpec q_s2_6_fix_1_0_0 := Q.bitsOK
+#print axioms q_s2_6_fix_value_0_s1
+noncomputable abbrev q_s2_6_fix_value_0_s2  : Q.Shrinks := q_s2_6_half_1_0_0
+#print axioms q_s2_6_fix_value_0_s2
+noncomputable abbrev q_s2_6_fix_value_0_s3  : Q.BitSpec q_s2_6_fix_1_0_0 → q_s2_6_fix_1_0_0 0 = 0 := fun h => h.1
+#print axioms q_s2_6_fix_value_0_s3
+noncomputable abbrev q_s2_6_fix_value_0_s4  : Q.BitSpec q_s2_6_fix_1_0_0 → q_s2_6_fix_1_0_0 1 = Nat.succ (q_s2_6_fix_1_0_0 0) := fun h => h.2 1 (by decide)
+#print axioms q_s2_6_fix_value_0_s4
+noncomputable abbrev q_s2_6_fix_value_0_s5  : Nat.succ 0 = 1 := rfl
+#print axioms q_s2_6_fix_value_0_s5
+theorem q_s2_6_fix_value_0_0  : ∃ f : Nat → Nat, Q.BitSpec f ∧ f 1 = 1 := Exists.intro q_s2_6_fix_1_0_0 (And.intro (Q.bitsOK q_s2_6_half_1_0_0) (q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => q_s2_6_fix_1_0_0 1 = Nat.succ w) ((show Q.BitSpec q_s2_6_fix_1_0_0 → q_s2_6_fix_1_0_0 1 = Nat.succ (q_s2_6_fix_1_0_0 0) from fun h => h.2 1 (by decide)) (Q.bitsOK q_s2_6_half_1_0_0)) ((show Q.BitSpec q_s2_6_fix_1_0_0 → q_s2_6_fix_1_0_0 0 = 0 from fun h => h.1) (Q.bitsOK q_s2_6_half_1_0_0))) rfl))
+#print axioms q_s2_6_fix_value_0_0
 
 -- q_s2_6_parity_1_0
 noncomputable abbrev q_s2_6_parity_1_0_s1 (a b : Nat) (h : a * a = 2 * (b * b)) : Nat → Nat := Q.mod2
@@ -4037,15 +4113,19 @@ noncomputable abbrev q_s3_1_witness_2_0_s3 (a b c u v : Nat) (hu : b = a * u) (h
 theorem q_s3_1_witness_2_0_0 (a b c u v : Nat) (hu : b = a * u) (hv : c = b * v) : ∃ k : Nat, c = a * k := Exists.intro (u * v) (q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => c = w * v) hv hu) (Nat.mul_assoc a u v))
 #print axioms q_s3_1_witness_2_0_0
 
--- q_s3_1_bounds_1_0
-noncomputable abbrev q_s3_1_bounds_1_0_s2 (a b d m : Nat) (hd : d ∣ a ∧ d ∣ b) (hm : a ∣ m ∧ b ∣ m) : a ∣ m → b ∣ m → Nat.lcm a b ∣ m := Nat.lcm_dvd
-#print axioms q_s3_1_bounds_1_0_s2
-noncomputable abbrev q_s3_1_bounds_1_0_s3 (a b d m : Nat) (hd : d ∣ a ∧ d ∣ b) (hm : a ∣ m ∧ b ∣ m) : d ∣ a → d ∣ b → d ∣ Nat.gcd a b := Nat.dvd_gcd
-#print axioms q_s3_1_bounds_1_0_s3
-theorem q_s3_1_bounds_1_0_0 (a b d m : Nat) (hd : d ∣ a ∧ d ∣ b) (hm : a ∣ m ∧ b ∣ m) : d ∣ Nat.gcd a b := And.rec Nat.dvd_gcd hd
-#print axioms q_s3_1_bounds_1_0_0
-theorem q_s3_1_bounds_1_0_1 (a b d m : Nat) (hd : d ∣ a ∧ d ∣ b) (hm : a ∣ m ∧ b ∣ m) : Nat.lcm a b ∣ m := And.rec Nat.lcm_dvd hm
-#print axioms q_s3_1_bounds_1_0_1
+-- q_s3_1_bounds_chain_0
+noncomputable abbrev q_s3_1_bounds_chain_0_s2 (a b d m : Nat) (hd : d ∣ a ∧ d ∣ b) (hm : a ∣ m ∧ b ∣ m) : a ∣ m → b ∣ m → Nat.lcm a b ∣ m := Nat.lcm_dvd
+#print axioms q_s3_1_bounds_chain_0_s2
+noncomputable abbrev q_s3_1_bounds_chain_0_s3 (a b d m : Nat) (hd : d ∣ a ∧ d ∣ b) (hm : a ∣ m ∧ b ∣ m) : d ∣ a → d ∣ b → d ∣ Nat.gcd a b := Nat.dvd_gcd
+#print axioms q_s3_1_bounds_chain_0_s3
+noncomputable abbrev q_s3_1_bounds_chain_0_s4 (a b d m : Nat) (hd : d ∣ a ∧ d ∣ b) (hm : a ∣ m ∧ b ∣ m) : d ∣ a → a ∣ m → d ∣ m := Nat.dvd_trans
+#print axioms q_s3_1_bounds_chain_0_s4
+theorem q_s3_1_bounds_chain_0_0 (a b d m : Nat) (hd : d ∣ a ∧ d ∣ b) (hm : a ∣ m ∧ b ∣ m) : d ∣ Nat.gcd a b := And.rec Nat.dvd_gcd hd
+#print axioms q_s3_1_bounds_chain_0_0
+theorem q_s3_1_bounds_chain_0_1 (a b d m : Nat) (hd : d ∣ a ∧ d ∣ b) (hm : a ∣ m ∧ b ∣ m) : Nat.lcm a b ∣ m := And.rec Nat.lcm_dvd hm
+#print axioms q_s3_1_bounds_chain_0_1
+theorem q_s3_1_bounds_chain_0_2 (a b d m : Nat) (hd : d ∣ a ∧ d ∣ b) (hm : a ∣ m ∧ b ∣ m) : d ∣ m := Nat.dvd_trans (q_03_project_1_0_0 _ _ hd) (q_03_project_1_0_0 _ _ hm)
+#print axioms q_s3_1_bounds_chain_0_2
 
 -- q_s3_1_euclid_1_0
 noncomputable abbrev q_s3_1_euclid_1_0_s0  : Nat.gcd 6 24 = 6 := rfl
@@ -4123,6 +4203,28 @@ theorem q_s3_2_factor_1_0_0  : ∃ p : Nat, Nat.Prime p ∧ p ∣ 21 := Exists.i
 theorem q_s3_2_factor_1_0_alt_0  : ∃ p : Nat, Nat.Prime p ∧ p ∣ 21 := Exists.intro 7 ((show Nat.Prime 7 ∧ 7 ∣ 21 from by decide))
 #print axioms q_s3_2_factor_1_0_alt_0
 
+-- q_s3_2_factor_distinct_0
+noncomputable abbrev q_s3_2_factor_distinct_0_s0  : Nat := 1
+#print axioms q_s3_2_factor_distinct_0_s0
+theorem q_s3_2_factor_distinct_0_trial_s0  : 1 ∣ 21 ∧ (Nat.Prime 1 → False) := by decide
+#print axioms q_s3_2_factor_distinct_0_trial_s0
+noncomputable abbrev q_s3_2_factor_distinct_0_s1  : Nat := 3
+#print axioms q_s3_2_factor_distinct_0_s1
+theorem q_s3_2_factor_distinct_0_trial_s1  : Nat.Prime 3 ∧ 3 ∣ 21 := by decide
+#print axioms q_s3_2_factor_distinct_0_trial_s1
+noncomputable abbrev q_s3_2_factor_distinct_0_s2  : Nat := 21
+#print axioms q_s3_2_factor_distinct_0_s2
+theorem q_s3_2_factor_distinct_0_trial_s2  : 21 ∣ 21 ∧ (Nat.Prime 21 → False) := by decide
+#print axioms q_s3_2_factor_distinct_0_trial_s2
+noncomputable abbrev q_s3_2_factor_distinct_0_s3  : Nat := 7
+#print axioms q_s3_2_factor_distinct_0_s3
+theorem q_s3_2_factor_distinct_0_trial_s3  : Nat.Prime 7 ∧ 7 ∣ 21 := by decide
+#print axioms q_s3_2_factor_distinct_0_trial_s3
+noncomputable abbrev q_s3_2_factor_distinct_0_s4  : 3 = 7 → False := by decide
+#print axioms q_s3_2_factor_distinct_0_s4
+theorem q_s3_2_factor_distinct_0_0  : (∀ p : Nat, Nat.Prime p ∧ p ∣ 21 → ∀ q : Nat, Nat.Prime q ∧ q ∣ 21 → p = q) → False := fun (h : ∀ p : Nat, Nat.Prime p ∧ p ∣ 21 → (∀ q : Nat, Nat.Prime q ∧ q ∣ 21 → p = q)) => (show 3 = 7 → False from by decide) (h 3 ((show Nat.Prime 3 ∧ 3 ∣ 21 from by decide)) 7 ((show Nat.Prime 7 ∧ 7 ∣ 21 from by decide)))
+#print axioms q_s3_2_factor_distinct_0_0
+
 -- q_s3_2_test_1_0
 noncomputable abbrev q_s3_2_test_1_0_s1 (n a b : Nat) (prod : a * b = n) : Nat.sqrt n < a → Nat.sqrt n < b → n < a * b := Q.bigFactors n a b
 #print axioms q_s3_2_test_1_0_s1
@@ -4183,15 +4285,17 @@ noncomputable abbrev q_s3_3_multiset_1_0_s3  : 2 + 1 = 3 := rfl
 theorem q_s3_3_multiset_1_0_0  : Q.Count (12 * 18) 2 = 3 := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.Count (12 * 18) 2 = 2 + w) (Eq.rec (motive := fun w _ => Q.Count (12 * 18) 2 = w + Q.Count 18 2) (Q.countMul 12 18 2 (by decide) (by decide)) ((show Q.Count 12 2 = 2 from by rw [show 12 = 2 * (2 * 3) by decide, Q.countMul _ _ _ (by decide) (by decide), Q.countMul _ _ _ (by decide) (by decide), Q.count2, Q.count3]))) ((show Q.Count 18 2 = 1 from by rw [show 18 = 2 * (3 * 3) by decide, Q.countMul _ _ _ (by decide) (by decide), Q.countMul _ _ _ (by decide) (by decide), Q.count2, Q.count3]))) rfl
 #print axioms q_s3_3_multiset_1_0_0
 
--- q_s3_3_exist_1_0
-noncomputable abbrev q_s3_3_exist_1_0_s0 (n : Nat) (hn : n ≠ 0) : List Nat := Nat.primeFactorsList n
-#print axioms q_s3_3_exist_1_0_s0
-noncomputable abbrev q_s3_3_exist_1_0_s2 (n : Nat) (hn : n ≠ 0) : n ≠ 0 → List.prod (Nat.primeFactorsList n) = n := Nat.prod_primeFactorsList
-#print axioms q_s3_3_exist_1_0_s2
-noncomputable abbrev q_s3_3_exist_1_0_s3 (n : Nat) (hn : n ≠ 0) : Q.AllPrime (Nat.primeFactorsList n) := Q.allPrime n
-#print axioms q_s3_3_exist_1_0_s3
-theorem q_s3_3_exist_1_0_0 (n : Nat) (hn : n ≠ 0) : ∃ l : List Nat, List.prod l = n ∧ Q.AllPrime l := Exists.intro (Nat.primeFactorsList n) (And.intro (Nat.prod_primeFactorsList hn) (Q.allPrime n))
-#print axioms q_s3_3_exist_1_0_0
+-- q_s3_3_exist_product_0
+noncomputable abbrev q_s3_3_exist_product_0_s0 (a b : Nat) (ha : a ≠ 0) (hb : b ≠ 0) : List Nat := Nat.primeFactorsList (a * b)
+#print axioms q_s3_3_exist_product_0_s0
+noncomputable abbrev q_s3_3_exist_product_0_s3 (a b : Nat) (ha : a ≠ 0) (hb : b ≠ 0) : a ≠ 0 → b ≠ 0 → a * b ≠ 0 := Nat.mul_ne_zero
+#print axioms q_s3_3_exist_product_0_s3
+noncomputable abbrev q_s3_3_exist_product_0_s4 (a b : Nat) (ha : a ≠ 0) (hb : b ≠ 0) : a * b ≠ 0 → List.prod (Nat.primeFactorsList (a * b)) = a * b := Nat.prod_primeFactorsList
+#print axioms q_s3_3_exist_product_0_s4
+noncomputable abbrev q_s3_3_exist_product_0_s5 (a b : Nat) (ha : a ≠ 0) (hb : b ≠ 0) : Q.AllPrime (Nat.primeFactorsList (a * b)) := Q.allPrime (a * b)
+#print axioms q_s3_3_exist_product_0_s5
+theorem q_s3_3_exist_product_0_0 (a b : Nat) (ha : a ≠ 0) (hb : b ≠ 0) : ∃ l : List Nat, List.prod l = a * b ∧ Q.AllPrime l := Exists.intro (Nat.primeFactorsList (a * b)) (And.intro (Nat.prod_primeFactorsList (Nat.mul_ne_zero ha hb)) (Q.allPrime (a * b)))
+#print axioms q_s3_3_exist_product_0_0
 
 -- q_s3_3_unique_1_0
 noncomputable abbrev q_s3_3_unique_1_0_s2 (n : Nat) (u v : List Nat) (hu : Q.Factors n u) (hv : Q.Factors n v) : Q.Factors n u → List.Perm u (Nat.primeFactorsList n) := Q.permCanon n u
@@ -4345,17 +4449,21 @@ noncomputable abbrev q_s3_6_sieve_1_0_s3  : ∀ p : Nat, 8 < p ∧ (2 ∣ p → 
 theorem q_s3_6_sieve_1_0_0  : ∃ p : Nat, 8 < p ∧ Nat.Prime p := Exists.intro 11 (Q.smallSieve 11 ((show 8 < 11 ∧ (2 ∣ 11 → False) ∧ (3 ∣ 11 → False) ∧ 11 < 16 from by decide)))
 #print axioms q_s3_6_sieve_1_0_0
 
--- q_s3_6_count_1_0
-noncomputable abbrev q_s3_6_count_1_0_s0 (n : Nat) : Nat.primeCounting (10 + n) ≤ Nat.primeCounting 10 + Nat.totient 2 * (n / 2 + 1) := Nat.primeCounting_add_le (a := 2) (k := 10) (by decide) (by decide) n
-#print axioms q_s3_6_count_1_0_s0
-noncomputable abbrev q_s3_6_count_1_0_s1 (n : Nat) : Nat.primeCounting 10 = 4 := Q.countTen
-#print axioms q_s3_6_count_1_0_s1
-noncomputable abbrev q_s3_6_count_1_0_s2 (n : Nat) : Nat.totient 2 = 1 := by decide
-#print axioms q_s3_6_count_1_0_s2
-noncomputable abbrev q_s3_6_count_1_0_s3 (n : Nat) : 1 * (n / 2 + 1) = n / 2 + 1 := one_mul _
-#print axioms q_s3_6_count_1_0_s3
-theorem q_s3_6_count_1_0_0 (n : Nat) : Nat.primeCounting (10 + n) ≤ 4 + (n / 2 + 1) := Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ 4 + w) (Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ 4 + w * (n / 2 + 1)) (Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ w + Nat.totient 2 * (n / 2 + 1)) (Nat.primeCounting_add_le (a := 2) (k := 10) (by decide) (by decide) n) Q.countTen) ((show Nat.totient 2 = 1 from by decide))) (one_mul _)
-#print axioms q_s3_6_count_1_0_0
+-- q_s3_6_count_estimate_0
+noncomputable abbrev q_s3_6_count_estimate_0_s0 (n : Nat) : Nat.primeCounting (10 + n) ≤ Nat.primeCounting 10 + Nat.totient 2 * (n / 2 + 1) := Nat.primeCounting_add_le (a := 2) (k := 10) (by decide) (by decide) n
+#print axioms q_s3_6_count_estimate_0_s0
+noncomputable abbrev q_s3_6_count_estimate_0_s1 (n : Nat) : Nat.primeCounting 10 = 4 := Q.countTen
+#print axioms q_s3_6_count_estimate_0_s1
+noncomputable abbrev q_s3_6_count_estimate_0_s2 (n : Nat) : Nat.totient 2 = 1 := by decide
+#print axioms q_s3_6_count_estimate_0_s2
+noncomputable abbrev q_s3_6_count_estimate_0_s3 (n : Nat) : 1 * (n / 2 + 1) = n / 2 + 1 := one_mul _
+#print axioms q_s3_6_count_estimate_0_s3
+noncomputable abbrev q_s3_6_count_estimate_0_s4 (n : Nat) : n / 2 + 1 = 1 + n / 2 := Nat.add_comm (n/2) 1
+#print axioms q_s3_6_count_estimate_0_s4
+noncomputable abbrev q_s3_6_count_estimate_0_s5 (n : Nat) : 5 + n / 2 = 4 + (1 + n / 2) := Nat.add_assoc 4 1 (n/2)
+#print axioms q_s3_6_count_estimate_0_s5
+theorem q_s3_6_count_estimate_0_0 (n : Nat) : Nat.primeCounting (10 + n) ≤ 5 + n / 2 := Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ w) (Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ 4 + w) (Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ 4 + w) (Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ 4 + w * (n / 2 + 1)) (Eq.rec (motive := fun w _ => Nat.primeCounting (10 + n) ≤ w + Nat.totient 2 * (n / 2 + 1)) (Nat.primeCounting_add_le (a := 2) (k := 10) (by decide) (by decide) n) Q.countTen) ((show Nat.totient 2 = 1 from by decide))) (one_mul _)) (Nat.add_comm (n/2) 1)) (q_05_symm_1_0_0 _ _ _ (Nat.add_assoc 4 1 (n/2)))
+#print axioms q_s3_6_count_estimate_0_0
 
 -- q_s3_6_gap_1_0
 noncomputable abbrev q_s3_6_gap_1_0_s1 (n k : Nat) (h : 2 ≤ k ∧ k ≤ n) : 2 ≤ k → k ≤ n → k ∣ Nat.factorial n := fun h => Nat.dvd_factorial (lt_of_lt_of_le (by decide) h)
@@ -4451,13 +4559,15 @@ noncomputable abbrev q_s4_1_pigeon_1_0_s3 (A B : Type) (f : A → B) (g : B → 
 theorem q_s4_1_pigeon_1_0_0 (A B : Type) (f : A → B) (g : B → A) [Fintype A] [Fintype B] (less : Fintype.card B < Fintype.card A) : Function.LeftInverse g f → False := fun (h : Function.LeftInverse g f) => (show Fintype.card B < Fintype.card A → Fintype.card A ≤ Fintype.card B → False from fun h => not_le_of_gt h) less (Fintype.card_le_of_injective f (Function.LeftInverse.injective h))
 #print axioms q_s4_1_pigeon_1_0_0
 
--- q_s4_1_quot_1_0
-noncomputable abbrev q_s4_1_quot_1_0_s2 (a b c d m : Nat) (h : a % m = c % m) (k : b % m = d % m) : a % m = c % m → a * b % m = c * b % m := fun h => Nat.ModEq.mul_right b h
-#print axioms q_s4_1_quot_1_0_s2
-noncomputable abbrev q_s4_1_quot_1_0_s3 (a b c d m : Nat) (h : a % m = c % m) (k : b % m = d % m) : b % m = d % m → c * b % m = c * d % m := fun h => Nat.ModEq.mul_left c h
-#print axioms q_s4_1_quot_1_0_s3
-theorem q_s4_1_quot_1_0_0 (a b c d m : Nat) (h : a % m = c % m) (k : b % m = d % m) : a * b % m = c * d % m := q_05_trans_1_0_0 _ _ _ _ ((show a % m = c % m → a * b % m = c * b % m from fun h => Nat.ModEq.mul_right b h) h) ((show b % m = d % m → c * b % m = c * d % m from fun h => Nat.ModEq.mul_left c h) k)
-#print axioms q_s4_1_quot_1_0_0
+-- q_s4_1_quot_swap_0
+noncomputable abbrev q_s4_1_quot_swap_0_s2 (a b c d m : Nat) (h : a % m = c % m) (k : d % m = b % m) : a % m = c % m → a * b % m = c * b % m := fun h => Nat.ModEq.mul_right b h
+#print axioms q_s4_1_quot_swap_0_s2
+noncomputable abbrev q_s4_1_quot_swap_0_s3 (a b c d m : Nat) (h : a % m = c % m) (k : d % m = b % m) : b % m = d % m → c * b % m = c * d % m := fun h => Nat.ModEq.mul_left c h
+#print axioms q_s4_1_quot_swap_0_s3
+noncomputable abbrev q_s4_1_quot_swap_0_s4 (a b c d m : Nat) (h : a % m = c % m) (k : d % m = b % m) : d * c = c * d := Nat.mul_comm d c
+#print axioms q_s4_1_quot_swap_0_s4
+theorem q_s4_1_quot_swap_0_0 (a b c d m : Nat) (h : a % m = c % m) (k : d % m = b % m) : a * b % m = d * c % m := Eq.rec (motive := fun w _ => a * b % m = w % m) (q_05_trans_1_0_0 _ _ _ _ ((show a % m = c % m → a * b % m = c * b % m from fun h => Nat.ModEq.mul_right b h) h) ((show b % m = d % m → c * b % m = c * d % m from fun h => Nat.ModEq.mul_left c h) (q_05_symm_1_0_0 _ _ _ k))) (q_05_symm_1_0_0 _ _ _ (Nat.mul_comm d c))
+#print axioms q_s4_1_quot_swap_0_0
 
 -- q_s4_2_order_1_0
 noncomputable abbrev q_s4_2_order_1_0_s0  : Nat := 0
@@ -4479,6 +4589,28 @@ theorem q_s4_2_order_1_0_trial_s3  : Q.TurnFlip 2 = Q.FlipTurn 2 → False := by
 theorem q_s4_2_order_1_0_0  : ∃ x : Nat, Q.TurnFlip x = Q.FlipTurn x → False := Exists.intro 0 ((show Q.TurnFlip 0 = Q.FlipTurn 0 → False from by decide))
 #print axioms q_s4_2_order_1_0_0
 
+-- q_s4_2_order_agreement_0
+noncomputable abbrev q_s4_2_order_agreement_0_s0  : Nat := 0
+#print axioms q_s4_2_order_agreement_0_s0
+theorem q_s4_2_order_agreement_0_trial_s0  : Q.TurnFlip 0 = Q.FlipTurn 0 → False := by decide
+#print axioms q_s4_2_order_agreement_0_trial_s0
+noncomputable abbrev q_s4_2_order_agreement_0_s1  : Nat := 3
+#print axioms q_s4_2_order_agreement_0_s1
+theorem q_s4_2_order_agreement_0_trial_s1  : Q.TurnFlip 3 = Q.FlipTurn 3 := by decide
+#print axioms q_s4_2_order_agreement_0_trial_s1
+noncomputable abbrev q_s4_2_order_agreement_0_s2  : Nat := 1
+#print axioms q_s4_2_order_agreement_0_s2
+theorem q_s4_2_order_agreement_0_trial_s2  : Q.TurnFlip 1 = Q.FlipTurn 1 → False := by decide
+#print axioms q_s4_2_order_agreement_0_trial_s2
+noncomputable abbrev q_s4_2_order_agreement_0_s3  : Nat := 2
+#print axioms q_s4_2_order_agreement_0_s3
+theorem q_s4_2_order_agreement_0_trial_s3  : Q.TurnFlip 2 = Q.FlipTurn 2 → False := by decide
+#print axioms q_s4_2_order_agreement_0_trial_s3
+theorem q_s4_2_order_agreement_0_0  : ∃ x : Nat, Q.TurnFlip x = Q.FlipTurn x := Exists.intro 3 ((show Q.TurnFlip 3 = Q.FlipTurn 3 from by decide))
+#print axioms q_s4_2_order_agreement_0_0
+theorem q_s4_2_order_agreement_0_1  : (∀ x : Nat, Q.TurnFlip x = Q.FlipTurn x) → False := fun (h : ∀ x : Nat, Q.TurnFlip x = Q.FlipTurn x) => (show Q.TurnFlip 1 = Q.FlipTurn 1 → False from by decide) (h 1)
+#print axioms q_s4_2_order_agreement_0_1
+
 -- q_s4_2_cancel_1_0
 noncomputable abbrev q_s4_2_cancel_1_0_s1 (G : Type) [Group G] (a b c : G) (h : a * b = a * c) : a * b = a * c → a⁻¹ * (a * b) = a⁻¹ * (a * c) := fun h => congrArg (fun z => a⁻¹ * z) h
 #print axioms q_s4_2_cancel_1_0_s1
@@ -4491,17 +4623,19 @@ noncomputable abbrev q_s4_2_cancel_1_0_s4 (G : Type) [Group G] (a b c : G) (h : 
 theorem q_s4_2_cancel_1_0_0 (G : Type) [Group G] (a b c : G) (h : a * b = a * c) : b = c := q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (inv_mul_cancel_left a b)) (q_05_trans_1_0_0 _ _ _ _ ((show a * b = a * c → a⁻¹ * (a * b) = a⁻¹ * (a * c) from fun h => congrArg (fun z => a⁻¹ * z) h) h) (inv_mul_cancel_left a c))
 #print axioms q_s4_2_cancel_1_0_0
 
--- q_s4_2_lagrange_1_0
-noncomputable abbrev q_s4_2_lagrange_1_0_s0 (G : Type) [Group G] [Finite G] (H : Subgroup G) : Nat := Subgroup.index H
-#print axioms q_s4_2_lagrange_1_0_s0
-noncomputable abbrev q_s4_2_lagrange_1_0_s1 (G : Type) [Group G] [Finite G] (H : Subgroup G) : Nat := Nat.card G
-#print axioms q_s4_2_lagrange_1_0_s1
-noncomputable abbrev q_s4_2_lagrange_1_0_s2 (G : Type) [Group G] [Finite G] (H : Subgroup G) : Subgroup.index H * Nat.card H = Nat.card G := H.index_mul_card
-#print axioms q_s4_2_lagrange_1_0_s2
-noncomputable abbrev q_s4_2_lagrange_1_0_s3 (G : Type) [Group G] [Finite G] (H : Subgroup G) : Subgroup.index H * Nat.card H = Nat.card H * Subgroup.index H := Nat.mul_comm _ _
-#print axioms q_s4_2_lagrange_1_0_s3
-theorem q_s4_2_lagrange_1_0_0 (G : Type) [Group G] [Finite G] (H : Subgroup G) : ∃ k : Nat, Nat.card G = Nat.card H * k := Exists.intro (Subgroup.index H) (q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ H.index_mul_card) (Nat.mul_comm _ _))
-#print axioms q_s4_2_lagrange_1_0_0
+-- q_s4_2_lagrange_index_0
+noncomputable abbrev q_s4_2_lagrange_index_0_s0 (G : Type) [Group G] [Finite G] (H : Subgroup G) (hg : Nat.card G = 12) (hh : Nat.card H = 4) : Nat := Subgroup.index H
+#print axioms q_s4_2_lagrange_index_0_s0
+noncomputable abbrev q_s4_2_lagrange_index_0_s1 (G : Type) [Group G] [Finite G] (H : Subgroup G) (hg : Nat.card G = 12) (hh : Nat.card H = 4) : Nat := Nat.card G
+#print axioms q_s4_2_lagrange_index_0_s1
+noncomputable abbrev q_s4_2_lagrange_index_0_s2 (G : Type) [Group G] [Finite G] (H : Subgroup G) (hg : Nat.card G = 12) (hh : Nat.card H = 4) : Subgroup.index H * Nat.card H = Nat.card G := H.index_mul_card
+#print axioms q_s4_2_lagrange_index_0_s2
+noncomputable abbrev q_s4_2_lagrange_index_0_s3 (G : Type) [Group G] [Finite G] (H : Subgroup G) (hg : Nat.card G = 12) (hh : Nat.card H = 4) : Subgroup.index H * Nat.card H = Nat.card H * Subgroup.index H := Nat.mul_comm _ _
+#print axioms q_s4_2_lagrange_index_0_s3
+noncomputable abbrev q_s4_2_lagrange_index_0_s6 (G : Type) [Group G] [Finite G] (H : Subgroup G) (hg : Nat.card G = 12) (hh : Nat.card H = 4) : 4 * Subgroup.index H = 12 → Subgroup.index H = 3 := by omega
+#print axioms q_s4_2_lagrange_index_0_s6
+theorem q_s4_2_lagrange_index_0_0 (G : Type) [Group G] [Finite G] (H : Subgroup G) (hg : Nat.card G = 12) (hh : Nat.card H = 4) : ∃ k : Nat, Nat.card G = Nat.card H * k ∧ k = 3 := Exists.intro (Subgroup.index H) (And.intro (q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ H.index_mul_card) (Nat.mul_comm _ _)) ((show 4 * Subgroup.index H = 12 → Subgroup.index H = 3 from by omega) (Eq.rec (motive := fun w _ => 4 * Subgroup.index H = w) (Eq.rec (motive := fun w _ => w * Subgroup.index H = Nat.card G) (q_05_symm_1_0_0 _ _ _ (q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ H.index_mul_card) (Nat.mul_comm _ _))) hh) hg)))
+#print axioms q_s4_2_lagrange_index_0_0
 
 -- q_s4_2_kernel_1_0
 noncomputable abbrev q_s4_2_kernel_1_0_s1 (G H : Type) [Group G] [Group H] (f : G →* H) (x y : G) (h : f x = f y) : f (x⁻¹ * y) = (f x)⁻¹ * f y := by rw [map_mul, map_inv]
@@ -4561,13 +4695,13 @@ theorem q_s4_3_ideal_1_0_0 (R : Type) [CommRing R] (I : Ideal R) (a r : R) (h : 
 theorem q_s4_3_ideal_1_0_alt_0 (R : Type) [CommRing R] (I : Ideal R) (a r : R) (h : Q.image I a = 0) : Q.image I (r * a) = 0 := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.image I (r * a) = Q.image I r * w) (map_mul (Ideal.Quotient.mk I) r a) h) (mul_zero _)
 #print axioms q_s4_3_ideal_1_0_alt_0
 
--- q_s4_3_hom_1_0
-noncomputable abbrev q_s4_3_hom_1_0_s1 (R S : Type) [CommRing R] [CommRing S] [IsDomain S] (f : R →+* S) (x y : R) (h : f (x * y) = 0) : f (x * y) = f x * f y := map_mul f x y
-#print axioms q_s4_3_hom_1_0_s1
-noncomputable abbrev q_s4_3_hom_1_0_s2 (R S : Type) [CommRing R] [CommRing S] [IsDomain S] (f : R →+* S) (x y : R) (h : f (x * y) = 0) : f x * f y = 0 → f x = 0 ∨ f y = 0 := mul_eq_zero.mp
-#print axioms q_s4_3_hom_1_0_s2
-theorem q_s4_3_hom_1_0_0 (R S : Type) [CommRing R] [CommRing S] [IsDomain S] (f : R →+* S) (x y : R) (h : f (x * y) = 0) : f x = 0 ∨ f y = 0 := mul_eq_zero.mp (q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (map_mul f x y)) h)
-#print axioms q_s4_3_hom_1_0_0
+-- q_s4_3_hom_exclude_0
+noncomputable abbrev q_s4_3_hom_exclude_0_s1 (R S : Type) [CommRing R] [CommRing S] [IsDomain S] (f : R →+* S) (x y : R) (h : f (x * y) = 0) (hx : f x = 0 → False) : f (x * y) = f x * f y := map_mul f x y
+#print axioms q_s4_3_hom_exclude_0_s1
+noncomputable abbrev q_s4_3_hom_exclude_0_s2 (R S : Type) [CommRing R] [CommRing S] [IsDomain S] (f : R →+* S) (x y : R) (h : f (x * y) = 0) (hx : f x = 0 → False) : f x * f y = 0 → f x = 0 ∨ f y = 0 := mul_eq_zero.mp
+#print axioms q_s4_3_hom_exclude_0_s2
+theorem q_s4_3_hom_exclude_0_0 (R S : Type) [CommRing R] [CommRing S] [IsDomain S] (f : R →+* S) (x y : R) (h : f (x * y) = 0) (hx : f x = 0 → False) : f y = 0 := (fun z₀ => Or.elim z₀ (fun (h₂ : f x = 0) => False.elim (hx h₂)) (fun (h₃ : f y = 0) => h₃)) (mul_eq_zero.mp (q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (map_mul f x y)) h))
+#print axioms q_s4_3_hom_exclude_0_0
 
 -- q_s4_4_division_1_0
 noncomputable abbrev q_s4_4_division_1_0_s1 (F : Type) [Field F] (a b : F) (ha : a ≠ 0) : F := a⁻¹ * b
@@ -4607,27 +4741,33 @@ noncomputable abbrev q_s4_4_ordered_1_0_s3 (F K : Type) [Field F] [Fintype F] [F
 theorem q_s4_4_ordered_1_0_0 (F K : Type) [Field F] [Fintype F] [Field K] [LinearOrder K] [IsStrictOrderedRing K] (f : F →+* K) : False := Exists.elim (Q.positiveChar F) (fun (x : Nat) => fun (h : 0 < x ∧ Q.numeral F x = 0) => (show ∀ n : Nat, 0 < n → Q.numeral K n = 0 → False from fun n hn => ne_of_gt (Nat.cast_pos.mpr hn)) x (q_03_project_1_0_0 _ _ h) (q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (Eq.rec (motive := fun w _ => f w = Q.numeral K x) ((show ∀ n : Nat, f (Q.numeral F n) = Q.numeral K n from fun n => map_natCast f n) x) (q_03_project_right_0_0 _ _ h))) (map_zero f)))
 #print axioms q_s4_4_ordered_1_0_0
 
--- q_s4_5_eval_1_0
-noncomputable abbrev q_s4_5_eval_1_0_s2 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : Polynomial.eval a (p + q) = Polynomial.eval a p + Polynomial.eval a q := Polynomial.eval_add
-#print axioms q_s4_5_eval_1_0_s2
-noncomputable abbrev q_s4_5_eval_1_0_s3 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : Polynomial.eval a (p * q) = Polynomial.eval a p * Polynomial.eval a q := Polynomial.eval_mul
-#print axioms q_s4_5_eval_1_0_s3
-noncomputable abbrev q_s4_5_eval_1_0_s4 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : 0 + b = b := zero_add b
-#print axioms q_s4_5_eval_1_0_s4
-theorem q_s4_5_eval_1_0_0 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : Polynomial.eval a (p + q) = b := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Polynomial.eval a (p + q) = 0 + w) (Eq.rec (motive := fun w _ => Polynomial.eval a (p + q) = w + Polynomial.eval a q) Polynomial.eval_add hp) hq) (zero_add b)
-#print axioms q_s4_5_eval_1_0_0
+-- q_s4_5_eval_both_0
+noncomputable abbrev q_s4_5_eval_both_0_s2 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : Polynomial.eval a (p + q) = Polynomial.eval a p + Polynomial.eval a q := Polynomial.eval_add
+#print axioms q_s4_5_eval_both_0_s2
+noncomputable abbrev q_s4_5_eval_both_0_s3 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : Polynomial.eval a (p * q) = Polynomial.eval a p * Polynomial.eval a q := Polynomial.eval_mul
+#print axioms q_s4_5_eval_both_0_s3
+noncomputable abbrev q_s4_5_eval_both_0_s4 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : 0 + b = b := zero_add b
+#print axioms q_s4_5_eval_both_0_s4
+noncomputable abbrev q_s4_5_eval_both_0_s5 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : 0 * b = 0 := zero_mul b
+#print axioms q_s4_5_eval_both_0_s5
+theorem q_s4_5_eval_both_0_0 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : Polynomial.eval a (p + q) = b := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Polynomial.eval a (p + q) = 0 + w) (Eq.rec (motive := fun w _ => Polynomial.eval a (p + q) = w + Polynomial.eval a q) Polynomial.eval_add hp) hq) (zero_add b)
+#print axioms q_s4_5_eval_both_0_0
+theorem q_s4_5_eval_both_0_1 (F : Type) [Field F] (p q : Polynomial F) (a : F) (b : F) (hp : Polynomial.eval a p = 0) (hq : Polynomial.eval a q = b) : Polynomial.eval a (p * q) = 0 := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Polynomial.eval a (p * q) = 0 * w) (Eq.rec (motive := fun w _ => Polynomial.eval a (p * q) = w * Polynomial.eval a q) Polynomial.eval_mul hp) hq) (zero_mul b)
+#print axioms q_s4_5_eval_both_0_1
 
--- q_s4_5_factor_1_0
-noncomputable abbrev q_s4_5_factor_1_0_s0 (F : Type) [Field F] (p : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) : Polynomial F := Polynomial.X - Polynomial.C a
-#print axioms q_s4_5_factor_1_0_s0
-noncomputable abbrev q_s4_5_factor_1_0_s1 (F : Type) [Field F] (p : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) : Polynomial F := p
-#print axioms q_s4_5_factor_1_0_s1
-noncomputable abbrev q_s4_5_factor_1_0_s3 (F : Type) [Field F] (p : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) : Irreducible (Polynomial.X - Polynomial.C a) := Polynomial.irreducible_X_sub_C a
-#print axioms q_s4_5_factor_1_0_s3
-noncomputable abbrev q_s4_5_factor_1_0_s4 (F : Type) [Field F] (p : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) : Polynomial.eval a p = 0 → Polynomial.X - Polynomial.C a ∣ p := Polynomial.dvd_iff_isRoot.mpr
-#print axioms q_s4_5_factor_1_0_s4
-theorem q_s4_5_factor_1_0_0 (F : Type) [Field F] (p : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) : ∃ d : Polynomial F, Irreducible d ∧ d ∣ p := Exists.intro (Polynomial.X - Polynomial.C a) (And.intro (Polynomial.irreducible_X_sub_C a) (Polynomial.dvd_iff_isRoot.mpr h))
-#print axioms q_s4_5_factor_1_0_0
+-- q_s4_5_factor_shared_0
+noncomputable abbrev q_s4_5_factor_shared_0_s0 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) (k : Polynomial.eval a q = 0) : Polynomial F := Polynomial.X - Polynomial.C a
+#print axioms q_s4_5_factor_shared_0_s0
+noncomputable abbrev q_s4_5_factor_shared_0_s1 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) (k : Polynomial.eval a q = 0) : Polynomial F := p
+#print axioms q_s4_5_factor_shared_0_s1
+noncomputable abbrev q_s4_5_factor_shared_0_s3 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) (k : Polynomial.eval a q = 0) : Irreducible (Polynomial.X - Polynomial.C a) := Polynomial.irreducible_X_sub_C a
+#print axioms q_s4_5_factor_shared_0_s3
+noncomputable abbrev q_s4_5_factor_shared_0_s4 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) (k : Polynomial.eval a q = 0) : Polynomial.eval a p = 0 → Polynomial.X - Polynomial.C a ∣ p := Polynomial.dvd_iff_isRoot.mpr
+#print axioms q_s4_5_factor_shared_0_s4
+noncomputable abbrev q_s4_5_factor_shared_0_s6 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) (k : Polynomial.eval a q = 0) : Polynomial.eval a q = 0 → Polynomial.X - Polynomial.C a ∣ q := Polynomial.dvd_iff_isRoot.mpr
+#print axioms q_s4_5_factor_shared_0_s6
+theorem q_s4_5_factor_shared_0_0 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.eval a p = 0) (k : Polynomial.eval a q = 0) : ∃ d : Polynomial F, Irreducible d ∧ (d ∣ p ∧ d ∣ q) := Exists.intro (Polynomial.X - Polynomial.C a) (And.intro (Polynomial.irreducible_X_sub_C a) (And.intro (Polynomial.dvd_iff_isRoot.mpr h) (Polynomial.dvd_iff_isRoot.mpr k)))
+#print axioms q_s4_5_factor_shared_0_0
 
 -- q_s4_5_double_1_0
 noncomputable abbrev q_s4_5_double_1_0_s1 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.IsRoot p a ∧ Polynomial.IsRoot q a) : Polynomial.derivative (p * q) = Polynomial.derivative p * q + p * Polynomial.derivative q := Polynomial.derivative_mul
@@ -4641,15 +4781,17 @@ noncomputable abbrev q_s4_5_double_1_0_s4 (F : Type) [Field F] (p q : Polynomial
 theorem q_s4_5_double_1_0_0 (F : Type) [Field F] (p q : Polynomial F) (a : F) (h : Polynomial.IsRoot p a ∧ Polynomial.IsRoot q a) : Polynomial.IsRoot (Polynomial.derivative (p * q)) a := Eq.rec (motive := fun w _ => Polynomial.IsRoot w a) (Q.sumRoot _ _ a ((show Polynomial.IsRoot q a → Polynomial.IsRoot (Polynomial.derivative p * q) a from fun h => h.dvd (dvd_mul_left _ _)) (q_03_project_right_0_0 _ _ h)) ((show Polynomial.IsRoot p a → Polynomial.IsRoot (p * Polynomial.derivative q) a from fun h => h.dvd (dvd_mul_right _ _)) (q_03_project_1_0_0 _ _ h))) (q_05_symm_1_0_0 _ _ _ Polynomial.derivative_mul)
 #print axioms q_s4_5_double_1_0_0
 
--- q_s4_6_rank_1_0
-noncomputable abbrev q_s4_6_rank_1_0_s1 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K V = 5 := Q.fiveBasis b
-#print axioms q_s4_6_rank_1_0_s1
-noncomputable abbrev q_s4_6_rank_1_0_s2 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K f.range + Module.finrank K f.ker = Module.finrank K V := f.finrank_range_add_finrank_ker
-#print axioms q_s4_6_rank_1_0_s2
-noncomputable abbrev q_s4_6_rank_1_0_s3 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K f.range + 2 = 5 → Module.finrank K f.range = 3 := by omega
-#print axioms q_s4_6_rank_1_0_s3
-theorem q_s4_6_rank_1_0_0 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K f.range = 3 := (show Module.finrank K f.range + 2 = 5 → Module.finrank K f.range = 3 from by omega) (Eq.rec (motive := fun w _ => Module.finrank K f.range + 2 = w) (Eq.rec (motive := fun w _ => Module.finrank K f.range + w = Module.finrank K V) f.finrank_range_add_finrank_ker h) (Q.fiveBasis b))
-#print axioms q_s4_6_rank_1_0_0
+-- q_s4_6_rank_difference_0
+noncomputable abbrev q_s4_6_rank_difference_0_s1 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K V = 5 := Q.fiveBasis b
+#print axioms q_s4_6_rank_difference_0_s1
+noncomputable abbrev q_s4_6_rank_difference_0_s2 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K f.range + Module.finrank K f.ker = Module.finrank K V := f.finrank_range_add_finrank_ker
+#print axioms q_s4_6_rank_difference_0_s2
+noncomputable abbrev q_s4_6_rank_difference_0_s3 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K f.range + 2 = 5 → Module.finrank K f.range = 3 := by omega
+#print axioms q_s4_6_rank_difference_0_s3
+noncomputable abbrev q_s4_6_rank_difference_0_s4 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : 3 = 2 + 1 := by decide
+#print axioms q_s4_6_rank_difference_0_s4
+theorem q_s4_6_rank_difference_0_0 (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (b : Module.Basis (Fin 5) K V) (f : V →ₗ[K] V) (h : Module.finrank K f.ker = 2) : Module.finrank K f.range = Module.finrank K f.ker + 1 := Eq.rec (motive := fun w _ => Module.finrank K f.range = w + 1) (q_05_trans_1_0_0 _ _ _ _ ((show Module.finrank K f.range + 2 = 5 → Module.finrank K f.range = 3 from by omega) (Eq.rec (motive := fun w _ => Module.finrank K f.range + 2 = w) (Eq.rec (motive := fun w _ => Module.finrank K f.range + w = Module.finrank K V) f.finrank_range_add_finrank_ker h) (Q.fiveBasis b))) ((show 3 = 2 + 1 from by decide))) (q_05_symm_1_0_0 _ _ _ h)
+#print axioms q_s4_6_rank_difference_0_0
 
 -- q_s4_6_det_1_0
 noncomputable abbrev q_s4_6_det_1_0_s1 (n K : Type) [Fintype n] [DecidableEq n] [Field K] (A B : Matrix n n K) (h : Matrix.det A = 0) : Matrix.det (B * A) = Matrix.det B * Matrix.det A := Matrix.det_mul B A
@@ -4679,15 +4821,33 @@ theorem q_s4_6_eigen_1_0_trial_s2  : Q.NonzeroVec Q.ey ∧ (Q.EigenAt Q.ey → F
 theorem q_s4_6_eigen_1_0_0  : ∃ v : Q.Vec, Q.EigenAt v ∧ Q.NonzeroVec v := Exists.intro Q.ex ((show Q.EigenAt Q.ex ∧ Q.NonzeroVec Q.ex from Q.axisOne))
 #print axioms q_s4_6_eigen_1_0_0
 
--- q_s4_7_character_1_0
-noncomputable abbrev q_s4_7_character_1_0_s1 (n : Nat) [NeZero n] (a b : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : (IsUnit a → False) → c a = 0 := MulChar.map_nonunit c
-#print axioms q_s4_7_character_1_0_s1
-noncomputable abbrev q_s4_7_character_1_0_s2 (n : Nat) [NeZero n] (a b : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : c (a * b) = c a * c b := map_mul c a b
-#print axioms q_s4_7_character_1_0_s2
-noncomputable abbrev q_s4_7_character_1_0_s3 (n : Nat) [NeZero n] (a b : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : 0 * c b = 0 := zero_mul _
-#print axioms q_s4_7_character_1_0_s3
-theorem q_s4_7_character_1_0_0 (n : Nat) [NeZero n] (a b : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : c (a * b) = 0 := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => c (a * b) = w * c b) (map_mul c a b) (MulChar.map_nonunit c h)) (zero_mul _)
-#print axioms q_s4_7_character_1_0_0
+-- q_s4_6_eigen_independent_0
+noncomputable abbrev q_s4_6_eigen_independent_0_s0  : Q.Vec := Q.origin
+#print axioms q_s4_6_eigen_independent_0_s0
+theorem q_s4_6_eigen_independent_0_trial_s0  : Q.EigenAt Q.origin ∧ (Q.NonzeroVec Q.origin → False) := Q.zeroVec
+#print axioms q_s4_6_eigen_independent_0_trial_s0
+noncomputable abbrev q_s4_6_eigen_independent_0_s1  : Q.Vec := Q.ex
+#print axioms q_s4_6_eigen_independent_0_s1
+theorem q_s4_6_eigen_independent_0_trial_s1  : Q.EigenAt Q.ex ∧ Q.NonzeroVec Q.ex := Q.axisOne
+#print axioms q_s4_6_eigen_independent_0_trial_s1
+noncomputable abbrev q_s4_6_eigen_independent_0_s2  : Q.Vec := Q.ey
+#print axioms q_s4_6_eigen_independent_0_s2
+theorem q_s4_6_eigen_independent_0_trial_s2  : Q.NonzeroVec Q.ey ∧ (Q.EigenAt Q.ey → False) := Q.axisTwo
+#print axioms q_s4_6_eigen_independent_0_trial_s2
+theorem q_s4_6_eigen_independent_0_0  : (∀ v : Q.Vec, Q.EigenAt v → Q.NonzeroVec v) → False := fun (h : ∀ v : Q.Vec, Q.EigenAt v → Q.NonzeroVec v) => q_03_project_right_0_0 _ _ ((show Q.EigenAt Q.origin ∧ (Q.NonzeroVec Q.origin → False) from Q.zeroVec)) (h Q.origin (q_03_project_1_0_0 _ _ ((show Q.EigenAt Q.origin ∧ (Q.NonzeroVec Q.origin → False) from Q.zeroVec))))
+#print axioms q_s4_6_eigen_independent_0_0
+theorem q_s4_6_eigen_independent_0_1  : (∀ v : Q.Vec, Q.NonzeroVec v → Q.EigenAt v) → False := fun (h₂ : ∀ v : Q.Vec, Q.NonzeroVec v → Q.EigenAt v) => q_03_project_right_0_0 _ _ ((show Q.NonzeroVec Q.ey ∧ (Q.EigenAt Q.ey → False) from Q.axisTwo)) (h₂ Q.ey (q_03_project_1_0_0 _ _ ((show Q.NonzeroVec Q.ey ∧ (Q.EigenAt Q.ey → False) from Q.axisTwo))))
+#print axioms q_s4_6_eigen_independent_0_1
+
+-- q_s4_7_character_row_0
+noncomputable abbrev q_s4_7_character_row_0_s1 (n : Nat) [NeZero n] (a : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : (IsUnit a → False) → c a = 0 := MulChar.map_nonunit c
+#print axioms q_s4_7_character_row_0_s1
+noncomputable abbrev q_s4_7_character_row_0_s2 (n : Nat) [NeZero n] (a : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : ∀ b : ZMod n, c (a * b) = c a * c b := fun b => map_mul c a b
+#print axioms q_s4_7_character_row_0_s2
+noncomputable abbrev q_s4_7_character_row_0_s3 (n : Nat) [NeZero n] (a : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : ∀ b : ZMod n, 0 * c b = 0 := fun b => zero_mul (c b)
+#print axioms q_s4_7_character_row_0_s3
+theorem q_s4_7_character_row_0_0 (n : Nat) [NeZero n] (a : ZMod n) (c : DirichletCharacter Complex n) (h : IsUnit a → False) : ∀ b : ZMod n, c (a * b) = 0 := fun (x : ZMod n) => q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => c (a * x) = w * c x) ((show ∀ b : ZMod n, c (a * b) = c a * c b from fun b => map_mul c a b) x) (MulChar.map_nonunit c h)) ((show ∀ b : ZMod n, 0 * c b = 0 from fun b => zero_mul (c b)) x)
+#print axioms q_s4_7_character_row_0_0
 
 -- q_s4_7_dual_1_0
 noncomputable abbrev q_s4_7_dual_1_0_s0 (n : Nat) [NeZero n] (hn : 0 < n) : ∀ k : Nat, 0 < k → Nat.card (DirichletCharacter Complex k) = Nat.totient k := Q.countChars
@@ -4955,15 +5115,19 @@ noncomputable abbrev q_s5_3_alternate_1_0_s4  : Q.Converges Q.recip → False :=
 theorem q_s5_3_alternate_1_0_0  : Q.Converges Q.alternating ∧ (Q.Converges (Q.absolute Q.alternating) → False) := And.intro (Q.altConverges ((show Antitone Q.recip from fun _ _ h => Q.recipAnti h)) (Q.tailLimit q_s5_2_threshold_2_0_0)) (Eq.rec (motive := fun w _ => Q.Converges w → False) q_s5_3_harmonic_1_0_0 (q_05_symm_1_0_0 _ _ _ Q.absAlt))
 #print axioms q_s5_3_alternate_1_0_0
 
--- q_s5_3_product_1_0
-noncomputable abbrev q_s5_3_product_1_0_s2 (u v : Nat → Real) (hv : Q.Converges (Q.absolute v)) (bound : Q.Dominated u v) : Q.Converges (Q.absolute v) → Summable v := Q.absSummable v
-#print axioms q_s5_3_product_1_0_s2
-noncomputable abbrev q_s5_3_product_1_0_s3 (u v : Nat → Real) (hv : Q.Converges (Q.absolute v)) (bound : Q.Dominated u v) : Summable v → Q.Dominated u v → Summable u := fun h b => Summable.of_norm_bounded h b
-#print axioms q_s5_3_product_1_0_s3
-noncomputable abbrev q_s5_3_product_1_0_s4 (u v : Nat → Real) (hv : Q.Converges (Q.absolute v)) (bound : Q.Dominated u v) : Summable u → Q.ProductConverges u := Real.multipliable_one_add_of_summable
-#print axioms q_s5_3_product_1_0_s4
-theorem q_s5_3_product_1_0_0 (u v : Nat → Real) (hv : Q.Converges (Q.absolute v)) (bound : Q.Dominated u v) : Q.ProductConverges u := Real.multipliable_one_add_of_summable ((show Summable v → Q.Dominated u v → Summable u from fun h b => Summable.of_norm_bounded h b) (Q.absSummable v hv) bound)
-#print axioms q_s5_3_product_1_0_0
+-- q_s5_3_product_bound_0
+noncomputable abbrev q_s5_3_product_bound_0_s2 (u v : Nat → Real) (hv : Q.Converges (Q.absolute v)) (hu : Q.ProductConverges u → False) : Q.Converges (Q.absolute v) → Summable v := Q.absSummable v
+#print axioms q_s5_3_product_bound_0_s2
+noncomputable abbrev q_s5_3_product_bound_0_s3 (u v : Nat → Real) (hv : Q.Converges (Q.absolute v)) (hu : Q.ProductConverges u → False) : Summable v → Q.Dominated u v → Summable u := fun h b => Summable.of_norm_bounded h b
+#print axioms q_s5_3_product_bound_0_s3
+noncomputable abbrev q_s5_3_product_bound_0_s4 (u v : Nat → Real) (hv : Q.Converges (Q.absolute v)) (hu : Q.ProductConverges u → False) : Summable u → Q.ProductConverges u := Real.multipliable_one_add_of_summable
+#print axioms q_s5_3_product_bound_0_s4
+noncomputable abbrev q_s5_3_product_bound_0_s5 (u v : Nat → Real) (hv : Q.Converges (Q.absolute v)) (hu : Q.ProductConverges u → False) : Summable v → Q.ProductConverges v := Real.multipliable_one_add_of_summable
+#print axioms q_s5_3_product_bound_0_s5
+theorem q_s5_3_product_bound_0_0 (u v : Nat → Real) (hv : Q.Converges (Q.absolute v)) (hu : Q.ProductConverges u → False) : Q.ProductConverges v := Real.multipliable_one_add_of_summable (Q.absSummable v hv)
+#print axioms q_s5_3_product_bound_0_0
+theorem q_s5_3_product_bound_0_1 (u v : Nat → Real) (hv : Q.Converges (Q.absolute v)) (hu : Q.ProductConverges u → False) : Q.Dominated u v → False := fun (h : Q.Dominated u v) => hu (Real.multipliable_one_add_of_summable ((show Summable v → Q.Dominated u v → Summable u from fun h b => Summable.of_norm_bounded h b) (Q.absSummable v hv) h))
+#print axioms q_s5_3_product_bound_0_1
 
 -- q_s5_4_open_1_0
 noncomputable abbrev q_s5_4_open_1_0_s2 (M : Type) [MetricSpace M] (x y : M) (r : Real) (S : Set M) (h : dist x y < r) (sub : Metric.ball x r ⊆ S) : dist x y = dist y x := dist_comm x y
@@ -5045,11 +5209,11 @@ noncomputable abbrev q_s5_5_delta_2_0_s4 (e : Real) : ∀ d : Real, 2 * d ≤ e 
 theorem q_s5_5_delta_2_0_0 (e : Real) : 0 < e → (∃ d : Real, 0 < d ∧ Q.GoodDelta e d) := fun (h : 0 < e) => Exists.intro (e / 2) (And.intro ((show 0 < e → 0 < e / 2 from fun h => half_pos h) h) (Q.deltaBound e (e / 2) ((show 2 * (e / 2) ≤ e from by linarith))))
 #print axioms q_s5_5_delta_2_0_0
 
--- q_s5_5_ivt_1_0
-noncomputable abbrev q_s5_5_ivt_1_0_s3 (a b : Real) (f : Real → Real) (ab : a ≤ b) (hf : ContinuousOn f (Set.Icc a b)) (h : f a ≤ 0 ∧ 0 ≤ f b) : a ≤ b → ContinuousOn f (Set.Icc a b) → f a ≤ 0 → 0 ≤ f b → (∃ c : Real, c ∈ Set.Icc a b ∧ f c = 0) := Q.hit a b f
-#print axioms q_s5_5_ivt_1_0_s3
-theorem q_s5_5_ivt_1_0_0 (a b : Real) (f : Real → Real) (ab : a ≤ b) (hf : ContinuousOn f (Set.Icc a b)) (h : f a ≤ 0 ∧ 0 ≤ f b) : ∃ c : Real, c ∈ Set.Icc a b ∧ f c = 0 := And.rec (Q.hit a b f ab hf) h
-#print axioms q_s5_5_ivt_1_0_0
+-- q_s5_5_ivt_common_0
+noncomputable abbrev q_s5_5_ivt_common_0_s3 (a b : Real) (f g : Real → Real) (ab : a ≤ b) (hf : ContinuousOn f (Set.Icc a b)) (h : f a ≤ 0 ∧ 0 ≤ f b) (agree : ∀ x : Real, x ∈ Set.Icc a b → f x = g x) : a ≤ b → ContinuousOn f (Set.Icc a b) → f a ≤ 0 → 0 ≤ f b → (∃ c : Real, c ∈ Set.Icc a b ∧ f c = 0) := Q.hit a b f
+#print axioms q_s5_5_ivt_common_0_s3
+theorem q_s5_5_ivt_common_0_0 (a b : Real) (f g : Real → Real) (ab : a ≤ b) (hf : ContinuousOn f (Set.Icc a b)) (h : f a ≤ 0 ∧ 0 ≤ f b) (agree : ∀ x : Real, x ∈ Set.Icc a b → f x = g x) : ∃ x : Real, x ∈ Set.Icc a b ∧ (f x = 0 ∧ g x = 0) := Exists.elim (And.rec (Q.hit a b f ab hf) h) (fun (x : Real) => fun (h₂ : x ∈ Set.Icc a b ∧ f x = 0) => Exists.intro x (And.intro (q_03_project_1_0_0 _ _ h₂) (And.intro (q_03_project_right_0_0 _ _ h₂) (Eq.rec (motive := fun w _ => w = 0) (q_03_project_right_0_0 _ _ h₂) (agree x (q_03_project_1_0_0 _ _ h₂))))))
+#print axioms q_s5_5_ivt_common_0_0
 
 -- q_s5_5_max_1_0
 noncomputable abbrev q_s5_5_max_1_0_s2 (S : Set Real) (f : Real → Real) (hf : ContinuousOn f S) (hs : S.Nonempty ∧ IsCompact S) : IsCompact S → S.Nonempty → ContinuousOn f S → (∃ x : Real, x ∈ S ∧ IsMaxOn f S x) := fun c n h => IsCompact.exists_isMaxOn c n h
@@ -5171,15 +5335,17 @@ theorem q_s5_8_radius_1_0_0  : ∃ x : Real, HasSum (Q.powers x) 2 := Exists.int
 theorem q_s5_8_radius_1_0_1  : Summable (Q.powers 1) → False := fun (h : Summable (Q.powers 1)) => (show Q.InUnit 1 → False from by norm_num [Q.InUnit]) (Q.geometricRadius 1 h)
 #print axioms q_s5_8_radius_1_0_1
 
--- q_s5_8_integrate_1_0
-noncomputable abbrev q_s5_8_integrate_1_0_s1 (x : Real) (hx : Q.InUnit x) : Q.integratedPower x = Q.logTerms x := Q.integratePower x
-#print axioms q_s5_8_integrate_1_0_s1
-noncomputable abbrev q_s5_8_integrate_1_0_s2 (x : Real) (hx : Q.InUnit x) : Q.InUnit x → HasSum (Q.logTerms x) (Q.negLog x) := Q.logExpansion x
-#print axioms q_s5_8_integrate_1_0_s2
-noncomputable abbrev q_s5_8_integrate_1_0_s3 (x : Real) (hx : Q.InUnit x) : Q.InUnit x → HasSum (Q.powers x) (Q.geomValue x) := Q.geometricSum x
-#print axioms q_s5_8_integrate_1_0_s3
-theorem q_s5_8_integrate_1_0_0 (x : Real) (hx : Q.InUnit x) : HasSum (Q.integratedPower x) (Q.negLog x) := Eq.rec (motive := fun w _ => HasSum w (Q.negLog x)) (Q.logExpansion x hx) (q_05_symm_1_0_0 _ _ _ (Q.integratePower x))
-#print axioms q_s5_8_integrate_1_0_0
+-- q_s5_8_integrate_sum_0
+noncomputable abbrev q_s5_8_integrate_sum_0_s1 (x s : Real) (hs : Summable (Q.powers x)) (value : HasSum (Q.integratedPower x) s) : Summable (Q.powers x) → Q.InUnit x := Q.geometricRadius x
+#print axioms q_s5_8_integrate_sum_0_s1
+noncomputable abbrev q_s5_8_integrate_sum_0_s2 (x s : Real) (hs : Summable (Q.powers x)) (value : HasSum (Q.integratedPower x) s) : Q.integratedPower x = Q.logTerms x := Q.integratePower x
+#print axioms q_s5_8_integrate_sum_0_s2
+noncomputable abbrev q_s5_8_integrate_sum_0_s3 (x s : Real) (hs : Summable (Q.powers x)) (value : HasSum (Q.integratedPower x) s) : Q.InUnit x → HasSum (Q.logTerms x) (Q.negLog x) := Q.logExpansion x
+#print axioms q_s5_8_integrate_sum_0_s3
+noncomputable abbrev q_s5_8_integrate_sum_0_s5 (x s : Real) (hs : Summable (Q.powers x)) (value : HasSum (Q.integratedPower x) s) : HasSum (Q.integratedPower x) s → HasSum (Q.integratedPower x) (Q.negLog x) → s = Q.negLog x := HasSum.unique
+#print axioms q_s5_8_integrate_sum_0_s5
+theorem q_s5_8_integrate_sum_0_0 (x s : Real) (hs : Summable (Q.powers x)) (value : HasSum (Q.integratedPower x) s) : s = Q.negLog x := HasSum.unique value (Eq.rec (motive := fun w _ => HasSum w (Q.negLog x)) (Q.logExpansion x (Q.geometricRadius x hs)) (q_05_symm_1_0_0 _ _ _ (Q.integratePower x)))
+#print axioms q_s5_8_integrate_sum_0_0
 
 -- q_s5_8_differentiate_1_0
 noncomputable abbrev q_s5_8_differentiate_1_0_s3 (g d : Nat → Real → Real) (a x : Real) (hd : Q.TermDerivs g d) (ha : Q.SumsAt g a) (hu : ∃ u : Nat → Real, Q.Majorant d u ∧ Summable u) : ∀ u : Nat → Real, Summable u → Q.TermDerivs g d → Q.Majorant d u → Q.SumsAt g a → HasDerivAt (Q.functionSum g) (Q.functionSum d x) x := fun u => Q.seriesDeriv g d u a x
@@ -5235,15 +5401,17 @@ noncomputable abbrev q_s6_1_axes_2_0_s3 (z : Complex) (h : Complex.re z = 0 ∧ 
 theorem q_s6_1_axes_2_0_0 (z : Complex) (h : Complex.re z = 0 ∧ Complex.im z = 1) : z = Complex.I := Complex.ext (q_05_trans_1_0_0 _ _ _ _ (q_03_project_1_0_0 _ _ h) (q_05_symm_1_0_0 _ _ _ Complex.I_re)) (q_05_trans_1_0_0 _ _ _ _ (q_03_project_right_0_0 _ _ h) (q_05_symm_1_0_0 _ _ _ Complex.I_im))
 #print axioms q_s6_1_axes_2_0_0
 
--- q_s6_1_norm_1_0
-noncomputable abbrev q_s6_1_norm_1_0_s0 (z : Complex) : z * Q.conjugate z = Q.liftReal (Complex.normSq z) := Complex.mul_conj z
-#print axioms q_s6_1_norm_1_0_s0
-noncomputable abbrev q_s6_1_norm_1_0_s1 (z : Complex) : Complex.normSq z = Q.modulus z ^ 2 := Complex.normSq_eq_norm_sq z
-#print axioms q_s6_1_norm_1_0_s1
-noncomputable abbrev q_s6_1_norm_1_0_s2 (z : Complex) : Q.conjugate (Q.conjugate z) = z := by simp [Q.conjugate]
-#print axioms q_s6_1_norm_1_0_s2
-theorem q_s6_1_norm_1_0_0 (z : Complex) : z * Q.conjugate z = Q.liftReal (Q.modulus z ^ 2) := Eq.rec (motive := fun w _ => z * Q.conjugate z = Q.liftReal w) (Complex.mul_conj z) (Complex.normSq_eq_norm_sq z)
-#print axioms q_s6_1_norm_1_0_0
+-- q_s6_1_norm_reflect_0
+noncomputable abbrev q_s6_1_norm_reflect_0_s1 (z w : Complex) (h : w = Q.conjugate z) : z * Q.conjugate z = Q.liftReal (Complex.normSq z) := Complex.mul_conj z
+#print axioms q_s6_1_norm_reflect_0_s1
+noncomputable abbrev q_s6_1_norm_reflect_0_s2 (z w : Complex) (h : w = Q.conjugate z) : Complex.normSq z = Q.modulus z ^ 2 := Complex.normSq_eq_norm_sq z
+#print axioms q_s6_1_norm_reflect_0_s2
+noncomputable abbrev q_s6_1_norm_reflect_0_s3 (z w : Complex) (h : w = Q.conjugate z) : Q.conjugate (Q.conjugate z) = z := by simp [Q.conjugate]
+#print axioms q_s6_1_norm_reflect_0_s3
+theorem q_s6_1_norm_reflect_0_0 (z w : Complex) (h : w = Q.conjugate z) : Q.conjugate w = z := Eq.rec (motive := fun w1 _ => Q.conjugate w1 = z) ((show Q.conjugate (Q.conjugate z) = z from by simp [Q.conjugate])) (q_05_symm_1_0_0 _ _ _ h)
+#print axioms q_s6_1_norm_reflect_0_0
+theorem q_s6_1_norm_reflect_0_1 (z w : Complex) (h : w = Q.conjugate z) : z * w = Q.liftReal (Q.modulus z ^ 2) := Eq.rec (motive := fun w1 _ => z * w = Q.liftReal w1) (Eq.rec (motive := fun w1 _ => z * w1 = Q.liftReal (Complex.normSq z)) (Complex.mul_conj z) (q_05_symm_1_0_0 _ _ _ h)) (Complex.normSq_eq_norm_sq z)
+#print axioms q_s6_1_norm_reflect_0_1
 
 -- q_s6_1_polar_1_0
 noncomputable abbrev q_s6_1_polar_1_0_s2 (u v : Complex) (hr : Q.modulus u = Q.modulus v) (ha : Complex.arg u = Complex.arg v) : ∀ w : Complex, Q.polar (Q.modulus w) (Complex.arg w) = w := Complex.norm_mul_exp_arg_mul_I
@@ -5677,19 +5845,27 @@ theorem q_s7_1_ortho_1_0_0 (k m : Int) (hne : m ≠ k) : Q.coefficient (Q.tone k
 theorem q_s7_1_ortho_1_0_1 (k m : Int) (hne : m ≠ k) : Q.coefficient (Q.tone k) m = 0 := q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (Q.overlapCoeff _ _)) (Q.crossTone m k hne)
 #print axioms q_s7_1_ortho_1_0_1
 
--- q_s7_2_filter_1_0
-noncomputable abbrev q_s7_2_filter_1_0_s0 (a b : Complex) : Q.coefficient (Q.mix a b) 1 = a * Q.coefficient (Q.tone 1) 1 + b * Q.coefficient (Q.tone 2) 1 := Q.mixCoeff a b 1
-#print axioms q_s7_2_filter_1_0_s0
-noncomputable abbrev q_s7_2_filter_1_0_s1 (a b : Complex) : Q.coefficient (Q.tone 1) 1 = 1 := q_s7_1_ortho_1_0_0 1 2 (by decide)
-#print axioms q_s7_2_filter_1_0_s1
-noncomputable abbrev q_s7_2_filter_1_0_s2 (a b : Complex) : Q.coefficient (Q.tone 2) 1 = 0 := q_s7_1_ortho_1_0_1 2 1 (by decide)
-#print axioms q_s7_2_filter_1_0_s2
-noncomputable abbrev q_s7_2_filter_1_0_s3 (a b : Complex) : Q.coefficient (Q.tone 2) 2 = 1 := q_s7_1_ortho_1_0_0 2 1 (by decide)
-#print axioms q_s7_2_filter_1_0_s3
-noncomputable abbrev q_s7_2_filter_1_0_s4 (a b : Complex) : a * 1 + b * 0 = a := by ring
-#print axioms q_s7_2_filter_1_0_s4
-theorem q_s7_2_filter_1_0_0 (a b : Complex) : Q.coefficient (Q.mix a b) 1 = a := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.coefficient (Q.mix a b) 1 = a * 1 + b * w) (Eq.rec (motive := fun w _ => Q.coefficient (Q.mix a b) 1 = a * w + b * Q.coefficient (Q.tone 2) 1) (Q.mixCoeff a b 1) (q_s7_1_ortho_1_0_0 1 2 (by decide))) (q_s7_1_ortho_1_0_1 2 1 (by decide))) ((show a * 1 + b * 0 = a from by ring))
-#print axioms q_s7_2_filter_1_0_0
+-- q_s7_2_filter_recover_0
+noncomputable abbrev q_s7_2_filter_recover_0_s0 (a b : Complex) : Q.coefficient (Q.mix a b) 1 = a * Q.coefficient (Q.tone 1) 1 + b * Q.coefficient (Q.tone 2) 1 := Q.mixCoeff a b 1
+#print axioms q_s7_2_filter_recover_0_s0
+noncomputable abbrev q_s7_2_filter_recover_0_s1 (a b : Complex) : Q.coefficient (Q.tone 1) 1 = 1 := q_s7_1_ortho_1_0_0 1 2 (by decide)
+#print axioms q_s7_2_filter_recover_0_s1
+noncomputable abbrev q_s7_2_filter_recover_0_s2 (a b : Complex) : Q.coefficient (Q.tone 2) 1 = 0 := q_s7_1_ortho_1_0_1 2 1 (by decide)
+#print axioms q_s7_2_filter_recover_0_s2
+noncomputable abbrev q_s7_2_filter_recover_0_s3 (a b : Complex) : Q.coefficient (Q.tone 2) 2 = 1 := q_s7_1_ortho_1_0_0 2 1 (by decide)
+#print axioms q_s7_2_filter_recover_0_s3
+noncomputable abbrev q_s7_2_filter_recover_0_s4 (a b : Complex) : a * 1 + b * 0 = a := by ring
+#print axioms q_s7_2_filter_recover_0_s4
+noncomputable abbrev q_s7_2_filter_recover_0_s5 (a b : Complex) : Q.coefficient (Q.mix a b) 2 = a * Q.coefficient (Q.tone 1) 2 + b * Q.coefficient (Q.tone 2) 2 := Q.mixCoeff a b 2
+#print axioms q_s7_2_filter_recover_0_s5
+noncomputable abbrev q_s7_2_filter_recover_0_s6 (a b : Complex) : Q.coefficient (Q.tone 1) 2 = 0 := q_s7_1_ortho_1_0_1 1 2 (by decide)
+#print axioms q_s7_2_filter_recover_0_s6
+noncomputable abbrev q_s7_2_filter_recover_0_s7 (a b : Complex) : a * 0 + b * 1 = b := by ring
+#print axioms q_s7_2_filter_recover_0_s7
+theorem q_s7_2_filter_recover_0_0 (a b : Complex) : Q.coefficient (Q.mix a b) 1 = a := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.coefficient (Q.mix a b) 1 = a * 1 + b * w) (Eq.rec (motive := fun w _ => Q.coefficient (Q.mix a b) 1 = a * w + b * Q.coefficient (Q.tone 2) 1) (Q.mixCoeff a b 1) (q_s7_1_ortho_1_0_0 1 2 (by decide))) (q_s7_1_ortho_1_0_1 2 1 (by decide))) ((show a * 1 + b * 0 = a from by ring))
+#print axioms q_s7_2_filter_recover_0_0
+theorem q_s7_2_filter_recover_0_1 (a b : Complex) : Q.coefficient (Q.mix a b) 2 = b := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.coefficient (Q.mix a b) 2 = a * w + b * 1) (Eq.rec (motive := fun w _ => Q.coefficient (Q.mix a b) 2 = a * Q.coefficient (Q.tone 1) 2 + b * w) (Q.mixCoeff a b 2) (q_s7_1_ortho_1_0_0 2 1 (by decide))) (q_s7_1_ortho_1_0_1 1 2 (by decide))) ((show a * 0 + b * 1 = b from by ring))
+#print axioms q_s7_2_filter_recover_0_1
 
 -- q_s7_2_synthesis_1_0
 noncomputable abbrev q_s7_2_synthesis_1_0_s2 (f g : Q.Wave) (t : Real) (he : Q.coefficient f = Q.coefficient g) (hs : Summable (Q.coefficient f)) : Summable (Q.coefficient f) → HasSum (Q.atSignal (Q.coefficient f) t) (Q.sample f t) := Q.pointwiseSeries f t
@@ -5947,17 +6123,23 @@ noncomputable abbrev q_s8_1_weight_1_0_s3  : Q.mangoldt 2 = Real.log 2 := Q.prim
 theorem q_s8_1_weight_1_0_0  : ∃ k : Nat, 8 = 2 ^ k ∧ Q.mangoldt 8 = Real.log 2 := Exists.intro 3 (And.intro (q_03_project_1_0_0 _ _ ((show 8 = 2 ^ 3 ∧ 3 ≠ 0 from by decide))) (q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.mangoldt w = Q.mangoldt 2) (Q.primePowerWeight 2 3 (q_03_project_right_0_0 _ _ ((show 8 = 2 ^ 3 ∧ 3 ≠ 0 from by decide)))) (q_05_symm_1_0_0 _ _ _ (q_03_project_1_0_0 _ _ ((show 8 = 2 ^ 3 ∧ 3 ≠ 0 from by decide))))) (Q.primeWeight 2 Nat.prime_two)))
 #print axioms q_s8_1_weight_1_0_0
 
--- q_s8_1_invert_1_0
-noncomputable abbrev q_s8_1_invert_1_0_s0  : ArithmeticFunction.vonMangoldt * Q.divisorOne = ArithmeticFunction.log := ArithmeticFunction.vonMangoldt_mul_zeta
-#print axioms q_s8_1_invert_1_0_s0
-noncomputable abbrev q_s8_1_invert_1_0_s1  : ArithmeticFunction.vonMangoldt * Q.divisorOne * Q.mobiusReal = ArithmeticFunction.vonMangoldt * (Q.divisorOne * Q.mobiusReal) := mul_assoc _ _ _
-#print axioms q_s8_1_invert_1_0_s1
-noncomputable abbrev q_s8_1_invert_1_0_s2  : Q.divisorOne * Q.mobiusReal = Q.deltaDiv := ArithmeticFunction.coe_zeta_mul_coe_moebius
-#print axioms q_s8_1_invert_1_0_s2
-noncomputable abbrev q_s8_1_invert_1_0_s3  : ArithmeticFunction.vonMangoldt * Q.deltaDiv = ArithmeticFunction.vonMangoldt := mul_one _
-#print axioms q_s8_1_invert_1_0_s3
-theorem q_s8_1_invert_1_0_0  : ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt * w) (Eq.rec (motive := fun w _ => w * Q.mobiusReal = ArithmeticFunction.vonMangoldt * (Q.divisorOne * Q.mobiusReal)) (mul_assoc _ _ _) ArithmeticFunction.vonMangoldt_mul_zeta) ArithmeticFunction.coe_zeta_mul_coe_moebius) (mul_one _)
-#print axioms q_s8_1_invert_1_0_0
+-- q_s8_1_invert_unique_0
+noncomputable abbrev q_s8_1_invert_unique_0_s0 (f : ArithmeticFunction Real) (hf : f * Q.divisorOne = ArithmeticFunction.log) : ArithmeticFunction.vonMangoldt * Q.divisorOne = ArithmeticFunction.log := ArithmeticFunction.vonMangoldt_mul_zeta
+#print axioms q_s8_1_invert_unique_0_s0
+noncomputable abbrev q_s8_1_invert_unique_0_s1 (f : ArithmeticFunction Real) (hf : f * Q.divisorOne = ArithmeticFunction.log) : ArithmeticFunction.vonMangoldt * Q.divisorOne * Q.mobiusReal = ArithmeticFunction.vonMangoldt * (Q.divisorOne * Q.mobiusReal) := mul_assoc _ _ _
+#print axioms q_s8_1_invert_unique_0_s1
+noncomputable abbrev q_s8_1_invert_unique_0_s2 (f : ArithmeticFunction Real) (hf : f * Q.divisorOne = ArithmeticFunction.log) : Q.divisorOne * Q.mobiusReal = Q.deltaDiv := ArithmeticFunction.coe_zeta_mul_coe_moebius
+#print axioms q_s8_1_invert_unique_0_s2
+noncomputable abbrev q_s8_1_invert_unique_0_s3 (f : ArithmeticFunction Real) (hf : f * Q.divisorOne = ArithmeticFunction.log) : ArithmeticFunction.vonMangoldt * Q.deltaDiv = ArithmeticFunction.vonMangoldt := mul_one _
+#print axioms q_s8_1_invert_unique_0_s3
+noncomputable abbrev q_s8_1_invert_unique_0_s5 (f : ArithmeticFunction Real) (hf : f * Q.divisorOne = ArithmeticFunction.log) : f * Q.divisorOne * Q.mobiusReal = f * (Q.divisorOne * Q.mobiusReal) := mul_assoc _ _ _
+#print axioms q_s8_1_invert_unique_0_s5
+noncomputable abbrev q_s8_1_invert_unique_0_s6 (f : ArithmeticFunction Real) (hf : f * Q.divisorOne = ArithmeticFunction.log) : f * Q.deltaDiv = f := mul_one _
+#print axioms q_s8_1_invert_unique_0_s6
+theorem q_s8_1_invert_unique_0_0 (f : ArithmeticFunction Real) (hf : f * Q.divisorOne = ArithmeticFunction.log) : ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt * w) (Eq.rec (motive := fun w _ => w * Q.mobiusReal = ArithmeticFunction.vonMangoldt * (Q.divisorOne * Q.mobiusReal)) (mul_assoc _ _ _) ArithmeticFunction.vonMangoldt_mul_zeta) ArithmeticFunction.coe_zeta_mul_coe_moebius) (mul_one _)
+#print axioms q_s8_1_invert_unique_0_0
+theorem q_s8_1_invert_unique_0_1 (f : ArithmeticFunction Real) (hf : f * Q.divisorOne = ArithmeticFunction.log) : f = ArithmeticFunction.vonMangoldt := q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => ArithmeticFunction.log * Q.mobiusReal = f * w) (Eq.rec (motive := fun w _ => w * Q.mobiusReal = f * (Q.divisorOne * Q.mobiusReal)) (mul_assoc _ _ _) hf) ArithmeticFunction.coe_zeta_mul_coe_moebius) (mul_one _))) (q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => ArithmeticFunction.log * Q.mobiusReal = ArithmeticFunction.vonMangoldt * w) (Eq.rec (motive := fun w _ => w * Q.mobiusReal = ArithmeticFunction.vonMangoldt * (Q.divisorOne * Q.mobiusReal)) (mul_assoc _ _ _) ArithmeticFunction.vonMangoldt_mul_zeta) ArithmeticFunction.coe_zeta_mul_coe_moebius) (mul_one _))
+#print axioms q_s8_1_invert_unique_0_1
 
 -- q_s8_2_term_1_0
 noncomputable abbrev q_s8_2_term_1_0_s0  : Nat := 0
@@ -6083,17 +6265,21 @@ noncomputable abbrev q_s8_4_pole_1_0_s2  : Q.poleLimit 0 → Q.poleLimit 1 → F
 theorem q_s8_4_pole_1_0_0  : ∀ a : Complex, Q.zetaLimit a → False := fun (x : Complex) => fun (h : Q.zetaLimit x) => Q.poleClash (Q.finitePole x h) riemannZeta_residue_one
 #print axioms q_s8_4_pole_1_0_0
 
--- q_s8_4_two_1_0
-noncomputable abbrev q_s8_4_two_1_0_s0  : 1 < Complex.re 2 → HasProd (Q.geometricFactors 2) (riemannZeta 2) := q_s8_3_euler_1_0_0 2
-#print axioms q_s8_4_two_1_0_s0
-noncomputable abbrev q_s8_4_two_1_0_s1  : 1 < Complex.re 2 := by norm_num
-#print axioms q_s8_4_two_1_0_s1
-noncomputable abbrev q_s8_4_two_1_0_s2  : HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6) := q_s7_2_basel_2_0_0
-#print axioms q_s8_4_two_1_0_s2
-noncomputable abbrev q_s8_4_two_1_0_s3  : HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6) → riemannZeta 2 = Q.piSquaredSix := Q.baselZeta
-#print axioms q_s8_4_two_1_0_s3
-theorem q_s8_4_two_1_0_0  : HasProd (Q.geometricFactors 2) Q.piSquaredSix := Eq.rec (motive := fun w _ => HasProd (Q.geometricFactors 2) w) (q_s8_3_euler_1_0_0 2 ((show 1 < Complex.re 2 from by norm_num))) (Q.baselZeta q_s7_2_basel_2_0_0)
-#print axioms q_s8_4_two_1_0_0
+-- q_s8_4_two_limit_0
+noncomputable abbrev q_s8_4_two_limit_0_s0 (z : Complex) (hz : HasProd (Q.geometricFactors 2) z) : 1 < Complex.re 2 → HasProd (Q.geometricFactors 2) (riemannZeta 2) := q_s8_3_euler_1_0_0 2
+#print axioms q_s8_4_two_limit_0_s0
+noncomputable abbrev q_s8_4_two_limit_0_s1 (z : Complex) (hz : HasProd (Q.geometricFactors 2) z) : 1 < Complex.re 2 := by norm_num
+#print axioms q_s8_4_two_limit_0_s1
+noncomputable abbrev q_s8_4_two_limit_0_s2 (z : Complex) (hz : HasProd (Q.geometricFactors 2) z) : HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6) := q_s7_2_basel_2_0_0
+#print axioms q_s8_4_two_limit_0_s2
+noncomputable abbrev q_s8_4_two_limit_0_s3 (z : Complex) (hz : HasProd (Q.geometricFactors 2) z) : HasSum Q.reciprocalSquares (Real.pi ^ 2 / 6) → riemannZeta 2 = Q.piSquaredSix := Q.baselZeta
+#print axioms q_s8_4_two_limit_0_s3
+noncomputable abbrev q_s8_4_two_limit_0_s5 (z : Complex) (hz : HasProd (Q.geometricFactors 2) z) : HasProd (Q.geometricFactors 2) z → HasProd (Q.geometricFactors 2) (riemannZeta 2) → z = riemannZeta 2 := HasProd.unique
+#print axioms q_s8_4_two_limit_0_s5
+theorem q_s8_4_two_limit_0_0 (z : Complex) (hz : HasProd (Q.geometricFactors 2) z) : HasProd (Q.geometricFactors 2) Q.piSquaredSix := Eq.rec (motive := fun w _ => HasProd (Q.geometricFactors 2) w) (q_s8_3_euler_1_0_0 2 ((show 1 < Complex.re 2 from by norm_num))) (Q.baselZeta q_s7_2_basel_2_0_0)
+#print axioms q_s8_4_two_limit_0_0
+theorem q_s8_4_two_limit_0_1 (z : Complex) (hz : HasProd (Q.geometricFactors 2) z) : z = Q.piSquaredSix := q_05_trans_1_0_0 _ _ _ _ (HasProd.unique hz (q_s8_3_euler_1_0_0 2 ((show 1 < Complex.re 2 from by norm_num)))) (Q.baselZeta q_s7_2_basel_2_0_0)
+#print axioms q_s8_4_two_limit_0_1
 
 -- q_s8_5_character_1_0
 noncomputable abbrev q_s8_5_character_1_0_s0 (c : DirichletCharacter Complex 4) : Nat := 2
@@ -6106,6 +6292,22 @@ theorem q_s8_5_character_1_0_trial_s1 (c : DirichletCharacter Complex 4) : 1 < 5
 #print axioms q_s8_5_character_1_0_trial_s1
 theorem q_s8_5_character_1_0_0 (c : DirichletCharacter Complex 4) : ∃ n : Nat, 1 < n ∧ Q.charSeq c n = 1 := Exists.intro 5 ((show 1 < 5 ∧ Q.charSeq c 5 = 1 from And.intro (by decide) (Q.charFive c)))
 #print axioms q_s8_5_character_1_0_0
+
+-- q_s8_5_character_even_0
+noncomputable abbrev q_s8_5_character_even_0_s0 (c : DirichletCharacter Complex 4) : Nat := 2
+#print axioms q_s8_5_character_even_0_s0
+theorem q_s8_5_character_even_0_trial_s0 (c : DirichletCharacter Complex 4) : Q.charSeq c 2 = 0 := Q.charTwo c
+#print axioms q_s8_5_character_even_0_trial_s0
+noncomputable abbrev q_s8_5_character_even_0_s1 (c : DirichletCharacter Complex 4) : Nat := 5
+#print axioms q_s8_5_character_even_0_s1
+theorem q_s8_5_character_even_0_trial_s1 (c : DirichletCharacter Complex 4) : 1 < 5 ∧ Q.charSeq c 5 = 1 := And.intro (by decide) (Q.charFive c)
+#print axioms q_s8_5_character_even_0_trial_s1
+noncomputable abbrev q_s8_5_character_even_0_s2 (c : DirichletCharacter Complex 4) : ∀ n : Nat, Q.charSeq c (2 * n) = Q.charSeq c 2 * Q.charSeq c n := by intro n; unfold Q.charSeq; rw [Nat.cast_mul, map_mul]
+#print axioms q_s8_5_character_even_0_s2
+noncomputable abbrev q_s8_5_character_even_0_s3 (c : DirichletCharacter Complex 4) : ∀ n : Nat, 0 * Q.charSeq c n = 0 := fun n => zero_mul (Q.charSeq c n)
+#print axioms q_s8_5_character_even_0_s3
+theorem q_s8_5_character_even_0_0 (c : DirichletCharacter Complex 4) : ∀ n : Nat, Q.charSeq c (2 * n) = 0 := fun (x : Nat) => q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.charSeq c (2 * x) = w * Q.charSeq c x) ((show ∀ n : Nat, Q.charSeq c (2 * n) = Q.charSeq c 2 * Q.charSeq c n from by intro n; unfold Q.charSeq; rw [Nat.cast_mul, map_mul]) x) ((show Q.charSeq c 2 = 0 from Q.charTwo c))) ((show ∀ n : Nat, 0 * Q.charSeq c n = 0 from fun n => zero_mul (Q.charSeq c n)) x)
+#print axioms q_s8_5_character_even_0_0
 
 -- q_s8_5_twist_1_0
 noncomputable abbrev q_s8_5_twist_1_0_s1 (q : Nat) [NeZero q] (c : DirichletCharacter Complex q) (s : Complex) (hs : 1 < Complex.re s) : 1 < Complex.re s → HasProd (Q.charFactor c s) (LSeries (Q.charSeq c) s) := DirichletCharacter.LSeries_eulerProduct_hasProd c
@@ -6161,6 +6363,10 @@ noncomputable abbrev q_s8_6_dual_1_0_s2  : Q.thetaEven = Q.thetaCos → Q.swapPa
 theorem q_s8_6_dual_1_0_0  : Q.swapPair Q.thetaPair = Q.thetaPair := Q.thetaSelfDual (q_05_trans_1_0_0 _ _ _ _ Q.evenIsTheta (q_05_symm_1_0_0 _ _ _ Q.cosIsTheta))
 #print axioms q_s8_6_dual_1_0_0
 
+-- q_s8_6_dual_reverse_0
+theorem q_s8_6_dual_reverse_0_0 (A : Type) (a : A) (f : A → A) (twice : ∀ x : A, f (f x) = x) (fixed : f a = a) : ∀ x : A, f x = a → x = a := fun (x : A) => fun (h : f x = a) => q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (twice x)) (q_05_trans_1_0_0 _ _ _ _ (q_05_congr_1_0_0 _ _ _ f _ h) fixed)
+#print axioms q_s8_6_dual_reverse_0_0
+
 -- q_s8_6_equation_1_0
 noncomputable abbrev q_s8_6_equation_1_0_s0  : Q.swapPair Q.thetaPair = Q.thetaPair := q_s8_6_dual_1_0_0
 #print axioms q_s8_6_equation_1_0_s0
@@ -6172,6 +6378,18 @@ noncomputable abbrev q_s8_6_equation_1_0_s3  : ∀ s : Complex, completedRiemann
 #print axioms q_s8_6_equation_1_0_s3
 theorem q_s8_6_equation_1_0_0  : ∀ s : Complex, completedRiemannZeta (1 - s) = completedRiemannZeta s := fun (x : Complex) => q_05_trans_1_0_0 _ _ _ _ ((show ∀ s : Complex, completedRiemannZeta (1 - s) = Q.thetaTransform Q.thetaPair (1 - s) from fun s => Q.thetaComplete (1-s)) x) (q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.thetaTransform Q.thetaPair (1 - x) = Q.thetaTransform w x) (Q.thetaReciprocity x) q_s8_6_dual_1_0_0) (q_05_symm_1_0_0 _ _ _ (Q.thetaComplete x)))
 #print axioms q_s8_6_equation_1_0_0
+
+-- q_s8_6_reflect_1_0
+noncomputable abbrev q_s8_6_reflect_1_0_s1 (s : Complex) (h : Q.NontrivRoot s) : Q.NontrivRoot s → completedRiemannZeta s = 0 := RiemannHypothesisProject.ComplexCompactExhaustion.completedRiemannZeta_eq_zero_of_isNontrivialZetaZero
+#print axioms q_s8_6_reflect_1_0_s1
+noncomputable abbrev q_s8_6_reflect_1_0_s2 (s : Complex) (h : Q.NontrivRoot s) : completedRiemannZeta (1 - s) = completedRiemannZeta s := q_s8_6_equation_1_0_0 s
+#print axioms q_s8_6_reflect_1_0_s2
+noncomputable abbrev q_s8_6_reflect_1_0_s3 (s : Complex) (h : Q.NontrivRoot s) : Q.NontrivRoot s → 1 - s ≠ 0 := Q.rootMirrorNotZero s
+#print axioms q_s8_6_reflect_1_0_s3
+noncomputable abbrev q_s8_6_reflect_1_0_s4 (s : Complex) (h : Q.NontrivRoot s) : 1 - s ≠ 0 → completedRiemannZeta (1 - s) = 0 → riemannZeta (1 - s) = 0 := Q.fromCompletedZero (1-s)
+#print axioms q_s8_6_reflect_1_0_s4
+theorem q_s8_6_reflect_1_0_0 (s : Complex) (h : Q.NontrivRoot s) : riemannZeta (1 - s) = 0 := Q.fromCompletedZero (1-s) (Q.rootMirrorNotZero s h) (q_05_trans_1_0_0 _ _ _ _ (q_s8_6_equation_1_0_0 s) (RiemannHypothesisProject.ComplexCompactExhaustion.completedRiemannZeta_eq_zero_of_isNontrivialZetaZero h))
+#print axioms q_s8_6_reflect_1_0_0
 
 -- q_s8_6_xi_1_0
 noncomputable abbrev q_s8_6_xi_1_0_s0 (s : Complex) : Q.entirePart (1 - s) = completedRiemannZeta (1 - s) + Q.poleTerms (1 - s) := Q.stripPoles (1-s)
@@ -6202,18 +6420,6 @@ noncomputable abbrev q_s8_6_xi_2_0_s4  : (1 : Complex) / 2 = 0 → False := by n
 #print axioms q_s8_6_xi_2_0_s4
 theorem q_s8_6_xi_2_0_0  : (∀ s : Complex, Q.xiFactor s = 0 → Complex.riemannXi s = 0) → False := fun (h : ∀ s : Complex, Q.xiFactor s = 0 → Complex.riemannXi s = 0) => (show (1 : Complex) / 2 = 0 → False from by norm_num) (q_05_trans_1_0_0 _ _ _ _ (q_05_symm_1_0_0 _ _ _ (q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Complex.riemannXi 1 = (w * Q.entirePart 1 + 1) / 2) (Q.xiFormula 1) ((show Q.xiFactor 1 = 0 from by simp [Q.xiFactor]))) ((show (0 * Q.entirePart 1 + 1) / 2 = (1 : Complex) / 2 from by ring)))) (h 1 ((show Q.xiFactor 1 = 0 from by simp [Q.xiFactor]))))
 #print axioms q_s8_6_xi_2_0_0
-
--- q_s8_6_reflect_1_0
-noncomputable abbrev q_s8_6_reflect_1_0_s1 (s : Complex) (h : Q.NontrivRoot s) : Q.NontrivRoot s → completedRiemannZeta s = 0 := RiemannHypothesisProject.ComplexCompactExhaustion.completedRiemannZeta_eq_zero_of_isNontrivialZetaZero
-#print axioms q_s8_6_reflect_1_0_s1
-noncomputable abbrev q_s8_6_reflect_1_0_s2 (s : Complex) (h : Q.NontrivRoot s) : completedRiemannZeta (1 - s) = completedRiemannZeta s := q_s8_6_equation_1_0_0 s
-#print axioms q_s8_6_reflect_1_0_s2
-noncomputable abbrev q_s8_6_reflect_1_0_s3 (s : Complex) (h : Q.NontrivRoot s) : Q.NontrivRoot s → 1 - s ≠ 0 := Q.rootMirrorNotZero s
-#print axioms q_s8_6_reflect_1_0_s3
-noncomputable abbrev q_s8_6_reflect_1_0_s4 (s : Complex) (h : Q.NontrivRoot s) : 1 - s ≠ 0 → completedRiemannZeta (1 - s) = 0 → riemannZeta (1 - s) = 0 := Q.fromCompletedZero (1-s)
-#print axioms q_s8_6_reflect_1_0_s4
-theorem q_s8_6_reflect_1_0_0 (s : Complex) (h : Q.NontrivRoot s) : riemannZeta (1 - s) = 0 := Q.fromCompletedZero (1-s) (Q.rootMirrorNotZero s h) (q_05_trans_1_0_0 _ _ _ _ (q_s8_6_equation_1_0_0 s) (RiemannHypothesisProject.ComplexCompactExhaustion.completedRiemannZeta_eq_zero_of_isNontrivialZetaZero h))
-#print axioms q_s8_6_reflect_1_0_0
 
 -- q_s8_7_count_1_0
 noncomputable abbrev q_s8_7_count_1_0_s0  : Nat := 4
@@ -6331,13 +6537,17 @@ noncomputable abbrev q_s8_8_explicit_2_0_s5 (x : Real) (y : Nat → Real) (hd : 
 theorem q_s8_8_explicit_2_0_0 (x : Real) (y : Nat → Real) (hd : Q.perronData x y) (hr : Q.residueBalance x y) : Q.seqLimit (Q.cutZeros x y) (Q.constantTerms x + Q.trivialValue x - Q.psiValue x) := Q.zeroLimits x y hr (Q.sumTrivial x ((show Q.perronData x y → 1 < x from fun h => h.1) hd)) ((show Q.perronData x y → Q.seqLimit (Q.contourCut x y) (Q.psiValue x) from fun d => q_s8_8_explicit_1_0_0 x y d.1 d.2.1 d.2.2.1 d.2.2.2.1 d.2.2.2.2) hd)
 #print axioms q_s8_8_explicit_2_0_0
 
--- q_s8_8_size_1_0
-noncomputable abbrev q_s8_8_size_1_0_s2 (x : Real) (s : Complex) (hx : 0 < x) (hs : Complex.re s = 1 / 2) : 0 < x → Q.normPower x s = Q.realPower x (Complex.re s) := Q.sizeOfPower x s
-#print axioms q_s8_8_size_1_0_s2
-noncomputable abbrev q_s8_8_size_1_0_s3 (x : Real) (s : Complex) (hx : 0 < x) (hs : Complex.re s = 1 / 2) : Q.realPower x (1 / 2) = Real.sqrt x := Q.onLineSize x
-#print axioms q_s8_8_size_1_0_s3
-theorem q_s8_8_size_1_0_0 (x : Real) (s : Complex) (hx : 0 < x) (hs : Complex.re s = 1 / 2) : Q.normPower x s = Real.sqrt x := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.normPower x s = Q.realPower x w) (Q.sizeOfPower x s hx) hs) (Q.onLineSize x)
-#print axioms q_s8_8_size_1_0_0
+-- q_s8_8_size_equal_0
+noncomputable abbrev q_s8_8_size_equal_0_s2 (x : Real) (s t : Complex) (hx : 0 < x) (hs : Complex.re s = 1 / 2) (he : Complex.re s = Complex.re t) : 0 < x → Q.normPower x s = Q.realPower x (Complex.re s) := Q.sizeOfPower x s
+#print axioms q_s8_8_size_equal_0_s2
+noncomputable abbrev q_s8_8_size_equal_0_s3 (x : Real) (s t : Complex) (hx : 0 < x) (hs : Complex.re s = 1 / 2) (he : Complex.re s = Complex.re t) : Q.realPower x (1 / 2) = Real.sqrt x := Q.onLineSize x
+#print axioms q_s8_8_size_equal_0_s3
+noncomputable abbrev q_s8_8_size_equal_0_s5 (x : Real) (s t : Complex) (hx : 0 < x) (hs : Complex.re s = 1 / 2) (he : Complex.re s = Complex.re t) : 0 < x → Q.normPower x t = Q.realPower x (Complex.re t) := Q.sizeOfPower x t
+#print axioms q_s8_8_size_equal_0_s5
+theorem q_s8_8_size_equal_0_0 (x : Real) (s t : Complex) (hx : 0 < x) (hs : Complex.re s = 1 / 2) (he : Complex.re s = Complex.re t) : Q.normPower x s = Q.normPower x t := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.normPower x s = Q.realPower x w) (Q.sizeOfPower x s hx) he) (q_05_symm_1_0_0 _ _ _ (Q.sizeOfPower x t hx))
+#print axioms q_s8_8_size_equal_0_0
+theorem q_s8_8_size_equal_0_1 (x : Real) (s t : Complex) (hx : 0 < x) (hs : Complex.re s = 1 / 2) (he : Complex.re s = Complex.re t) : Q.normPower x t = Real.sqrt x := q_05_trans_1_0_0 _ _ _ _ (Eq.rec (motive := fun w _ => Q.normPower x t = Q.realPower x w) (Eq.rec (motive := fun w _ => Q.normPower x t = Q.realPower x w) (Q.sizeOfPower x t hx) (q_05_symm_1_0_0 _ _ _ he)) hs) (Q.onLineSize x)
+#print axioms q_s8_8_size_equal_0_1
 
 -- q_s8_9_trivial_1_0
 noncomputable abbrev q_s8_9_trivial_1_0_s0 (s : Complex) : ∀ n : Nat, riemannZeta (Q.negEven n) = 0 := riemannZeta_neg_two_mul_nat_add_one

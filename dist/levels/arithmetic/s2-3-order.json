@@ -139,7 +139,7 @@
     }
   ],
   "requires": [
-    "s2-3-move"
+    "s2-1-unit"
   ],
   "teaches": []
 }

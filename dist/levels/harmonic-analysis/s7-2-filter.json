@@ -11,9 +11,9 @@
   },
   "title": "混在一起还能分开吗",
   "encyclopedia": {
-    "title": "Fourier 系数与线性性",
+    "title": "从混合信号读出两个分量",
     "formula": "Q.coefficient (Q.mix a b) 1 = a",
-    "definition": "上关得到两个结论，纯频率在自己的位置留下 1，在其他位置留下 0。把它们用在混合波上，看看未知的 b 能否完全消去。 不必先知道 b，内积就能筛出 a。这也是前面代数课里按基底读坐标的做法，只是现在向量是一整个函数。"
+    "definition": "读出不同频率时，被保留的那一项互换了。信号本身没有变，变化的是用来读取它的频率。同频读数保留相应的系数，异频读数消除另一项。对同一信号换两次读取频率，就能分别恢复两个分量。"
   },
   "tasks": [
     {
@@ -53,12 +53,36 @@
           "role": "constant",
           "label": "化简振幅",
           "id": "s4"
+        },
+        {
+          "id": "s5",
+          "term": "Q.mixCoeff a b 2",
+          "type": "Q.coefficient (Q.mix a b) 2 = a * Q.coefficient (Q.tone 1) 2 + b * Q.coefficient (Q.tone 2) 2",
+          "role": "constant",
+          "label": "读取第二个频率"
+        },
+        {
+          "id": "s6",
+          "term": "q_s7_1_ortho_1_0_1 1 2 (by decide)",
+          "type": "Q.coefficient (Q.tone 1) 2 = 0",
+          "role": "constant",
+          "label": "交叉项"
+        },
+        {
+          "id": "s7",
+          "term": "by ring",
+          "type": "a * 0 + b * 1 = b",
+          "role": "constant"
         }
       ],
       "outputs": [
         {
           "id": "t0",
           "type": "Q.coefficient (Q.mix a b) 1 = a"
+        },
+        {
+          "id": "t1",
+          "type": "Q.coefficient (Q.mix a b) 2 = b"
         }
       ],
       "additionalCases": [],
@@ -83,29 +107,49 @@
           },
           {
             "id": "p1",
-            "kind": "subst"
+            "kind": "trans"
           },
           {
             "id": "p2",
             "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          },
+          {
+            "id": "p4",
+            "kind": "subst"
+          },
+          {
+            "id": "p5",
+            "kind": "subst"
           }
         ],
         "links": {
-          "p1.0": "s2",
-          "p2.0": "s1",
-          "p2.1": "s0",
-          "p1.1": "p2",
-          "p0.0": "p1",
+          "p0.0": "p2",
           "p0.1": "s4",
-          "t0.0": "p0"
+          "p1.0": "p3",
+          "p1.1": "s7",
+          "p2.0": "s2",
+          "p2.1": "p4",
+          "p3.0": "s6",
+          "p3.1": "p5",
+          "p4.0": "s1",
+          "p4.1": "s0",
+          "p5.0": "s3",
+          "p5.1": "s5",
+          "t0.0": "p0",
+          "t1.0": "p1"
         },
-        "uid": 3,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "把两条波混成 a·e(1) + b·e(2)，只读出频率 1 的系数。",
+      "objective": "两种频率叠在一起，分别恢复原来的两个系数。",
       "hints": [
-        "被检测的频率始终是 1。",
-        "e(2) 在频率 2 上的系数用不到。把两个乘数分别变成 1 和 0。"
+        "每个目标各有一条读数公式。",
+        "把每条公式中的同频项换成 1，异频项换成 0。",
+        "注意两个交叉项虽都为零，使用的频率顺序却不同。"
       ],
       "presentation": {
         "mode": "proof",
@@ -118,22 +162,22 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "Fourier 系数与线性性",
-      "intro": "上关得到两个结论，纯频率在自己的位置留下 1，在其他位置留下 0。把它们用在混合波上，看看未知的 b 能否完全消去。",
+      "taskId": "recover",
+      "introHeading": "从混合信号读出两个分量",
+      "intro": "读出不同频率时，被保留的那一项互换了。信号本身没有变，变化的是用来读取它的频率。",
       "example": "Q.coefficient (Q.mix a b) 1 = a",
-      "outro": "不必先知道 b，内积就能筛出 a。这也是前面代数课里按基底读坐标的做法，只是现在向量是一整个函数。",
+      "outro": "同频读数保留相应的系数，异频读数消除另一项。对同一信号换两次读取频率，就能分别恢复两个分量。",
       "introFigure": {
         "items": [
           {
-            "icon": "trans",
-            "label": "⟨e(1), a·e(1)+b·e(2)⟩",
-            "description": "Fourier 系数与线性性"
+            "icon": "type",
+            "label": "从混合信号读出两个分量",
+            "description": "Fourier 级数"
           }
         ],
         "links": [],
-        "caption": "检查每个内积的两个频率是否相同。"
-      },
-      "taskId": "1"
+        "caption": "Q.coefficient (Q.mix a b) 1 = a"
+      }
     }
   ],
   "requires": [

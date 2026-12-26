@@ -181,8 +181,7 @@
     }
   ],
   "requires": [
-    "s2-2-pow"
+    "s2-1-unit"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

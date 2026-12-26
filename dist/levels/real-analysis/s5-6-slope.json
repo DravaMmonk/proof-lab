@@ -163,7 +163,7 @@
     }
   ],
   "requires": [
-    "s5-5-max"
+    "s3-1-witness"
   ],
   "teaches": []
 }

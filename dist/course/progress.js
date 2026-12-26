@@ -35,7 +35,9 @@ export function restoreLevelIds(state,lessons){
     ['07-bool','07-fare'],['07-select','07-fare'],['08-dne','08-conflict'],['08-dne','08-branch'],
     ['08-em','08-conflict'],['08-em','08-branch'],
     ['08-refute','08-em'],['01-02','01-letters'],['05-subst','05-refl'],
-    ['s2-6-strong','s2-6-list'],['s2-3-order','s2-3-move']
+    ['s2-6-strong','s2-6-list'],['s2-3-order','s2-3-move'],
+    // The instance checker used to be introduced on three independent paths.
+    ['s4-1-inverse','s3-1-witness'],['s5-1-completion','s3-1-witness']
   ])if(known.has(later)&&!done.has(earlier))waived.add(earlier)
   state.waived=[...waived]
   state.done=lessons.flatMap((l,i)=>done.has(l.id)?[i]:[])
@@ -75,19 +77,31 @@ export function resumeTasks(state,lessons){
     }
   }
   const retained=new Set(state.retained||[])
+  // A route waiver alone never earns a component. Keep an independent
+  // record of workshops completed before a follow-up was added.
+  const workshops=new Set(state.previousWorkshops||[])
   state.done=state.done.filter(i=>{
     const l=lessons[i]
-    if(l.tasks.every(t=>solved(state,l,t)))return true
+    const first=l.tasks.find(t=>!solved(state,l,t))
+    if(!first)return true
+    // Reopen a previously cleared level at its first new exercise. This
+    // only runs during migration, so later task selections still stick.
+    state.taskAt[l.id]=first.taskId
+    if(l.rewards.length&&l.tasks.filter(t=>t.config.creates).every(t=>solved(state,l,t)))workshops.add(l.id)
     retained.add(l.id)
     if(lessons[i+1])retained.add(lessons[i+1].id)
     return false
   })
   state.retained=[...retained]
+  state.previousWorkshops=[...workshops]
   // Earlier completions still satisfy prerequisites without credit for the new tasks.
   const previousPasses=[
     ['01-03'],['01-04','02-04'],['02-nested','02-fixed-id'],['02-05'],['07-option'],
-    ['08-em','08-refute'],['07-fare','07-bool']
+    ['08-em','08-refute'],['07-fare','07-bool'],
+    // Later tasks still cite the original proof, now followed by extra practice.
+    ['s2-2-add'],['s2-6-half'],['s8-6-dual']
   ]
+  for(const id of workshops)previousPasses.push([id])
   for(const [level,...rest] of previousPasses){
     if(!retained.has(level)||![level,...rest].every(key=>state.taskDone.includes(key)))continue
     state.waived??=[]
@@ -106,21 +120,30 @@ export function recordTask(state,level,index,task,board,personalName){
   if(!state.done.includes(index)&&level.tasks.every(t=>solved(state,level,t)))state.done.push(index)
 }
 export const hasGrant=(state,level)=>state.developer&&(state.open||state.grants.includes(level.id))
-export function canEnter(state,lessons,i){
+export function missingPrerequisite(state,lessons,i){
   const l=lessons[i]
-  if(!l)return false
-  if(hasGrant(state,l))return true
+  if(hasGrant(state,l))return
   // Only these optional detours originally preceded the second task of their prerequisite.
   const early=l.id==='06-embed'?'06-inj':l.id==='s2-2-mulEq'?'s2-2-product':null
-  return l.ancestors.every(j=>state.done.includes(j)||state.waived?.includes(lessons[j].id)||
-    lessons[j].id===early&&state.retained?.includes(early)&&state.taskDone.includes(early))
+  return l.ancestors.find(j=>!state.done.includes(j)&&!state.waived?.includes(lessons[j].id)&&
+    !(lessons[j].id===early&&state.retained?.includes(early)&&state.taskDone.includes(early)))
 }
-// Stars are optional for unlocking later levels, but still have a place in order.
+export function canEnter(state,lessons,i){
+  return !!lessons[i]&&missingPrerequisite(state,lessons,i)===undefined
+}
+export function nextTutorial(state,lessons,after=-1){
+  return lessons.findIndex((l,i)=>i>after&&!l.optional&&!state.done.includes(i)&&canEnter(state,lessons,i))
+}
+export function tutorialProgress(state,lessons){
+  const total=lessons.filter(l=>!l.optional).length
+  const done=state.done.filter(i=>lessons[i]&&!lessons[i].optional).length
+  return {done,total}
+}
+// Follow map order, including optional exercises, regardless of difficulty.
 export function nextUnfinished(state,lessons,after=-1){
-  const ready=(l,i)=>!state.done.includes(i)&&canEnter(state,lessons,i)
-  const next=lessons.findIndex((l,i)=>i>after&&ready(l,i))
-  // Do not loop back to a challenge the player has just skipped.
-  return next<0?lessons.findIndex((l,i)=>!l.optional&&ready(l,i)):next
+  const next=lessons.findIndex((l,i)=>i>after&&!state.done.includes(i)&&canEnter(state,lessons,i))
+  // Do not loop back to an exercise the player has just skipped.
+  return next<0?nextTutorial(state,lessons):next
 }
 export function taskStatus(state,level,index,available){
   if(solved(state,level,level.tasks[index]))return 'done'
@@ -189,7 +212,7 @@ export function selectPersonalSlot(group,task){
   delete group.returnIndex
 }
 export function resetProgress(state,lessons){
-  Object.assign(state,{done:[],taskDone:[],taskAt:{},notebook:{},retained:[],waived:[],grants:[],open:false})
+  Object.assign(state,{done:[],taskDone:[],taskAt:{},notebook:{},retained:[],previousWorkshops:[],waived:[],grants:[],open:false})
   for(const level of lessons)for(const task of level.tasks)
     selectPersonalSlot(state.sets[taskKey(level,task)],task)
 }

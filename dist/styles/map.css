@@ -65,7 +65,9 @@
 }
 @media(max-width:600px){
  .atlas>div>section{padding:12px}
- .atlas .dialog-actions{padding:9px 12px;justify-content:center}
+ .atlas .dialog-actions{padding:9px 12px;justify-content:center;gap:6px}
+ .atlas .dialog-actions .btn{padding-inline:6px;gap:4px;white-space:nowrap}
+ .atlas .dialog-actions:has(.dev-control:nth-child(2)) .btn svg{display:none}
  .hero{gap:12px;padding:10px}
  .hero .course-scene{width:36%}
  .hero>div{display:block}

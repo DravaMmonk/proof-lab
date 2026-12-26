@@ -330,8 +330,7 @@
     }
   ],
   "requires": [
-    "s7-2-parseval"
+    "s3-1-witness"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

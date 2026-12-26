@@ -14,7 +14,7 @@ export function usesPreview(ir,library){
 }
 
 export function withLibrary(task,state,library){
-  const current=playableTask(task,state.done)
+  const current=playableTask(task,state.done,library.parts)
   const blocked={},classical=[],programs={}
   const constructive=task.config.components.disabled?.includes('em')
   const forbidden='本关禁用排中律，不能间接引用。'
@@ -74,7 +74,9 @@ export function buildLibrary(lessons,state,limit=lessons.length-1){
       const reference=!!solution.reference||usesPreview(ir,library)
       const entry={...solution,index,level,task:base,reference,classical:!!choiceSource(ir)}
       library.results.set(keyOf({level:level.id,task:base.taskId}),entry)
-      if(!kind||!state.developer&&!state.done.includes(index))continue
+      if(!kind)continue
+      if(!state.done.includes(index)&&solution.slot&&state.previousWorkshops?.includes(level.id))entry.retained=true
+      if(!state.developer&&!state.done.includes(index)&&!entry.retained)continue
       if(base.taskKind!=='proof')entry.program=program(ir)
       library.parts.set(kind,entry)
     }

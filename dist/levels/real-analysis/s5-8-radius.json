@@ -189,7 +189,7 @@
     }
   ],
   "requires": [
-    "s5-7-improper"
+    "s3-1-witness"
   ],
   "teaches": []
 }

@@ -144,7 +144,7 @@
     }
   ],
   "requires": [
-    "s5-7-fundamental"
+    "s3-1-witness"
   ],
   "teaches": []
 }

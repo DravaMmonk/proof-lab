@@ -11,13 +11,13 @@
   },
   "title": "乘法表里的一排零",
   "encyclopedia": {
-    "title": "乘法特征标与 Dirichlet 特征标",
-    "formula": "c (a * b) = 0",
-    "definition": "先在可逆剩余类组成的群上取一个保乘法的复值函数，再在所有不可逆类上补零，就得到 Dirichlet 特征标。本题只需要复数的乘法和零元。 乘积中只要有一个不可逆因子，特征标值就是零。用特征标对整数加权时，非互素的项会自动消失。"
+    "title": "乘法表里的一排零",
+    "formula": "∀ b : ZMod n, c (a * b) = 0",
+    "definition": "想象把第一因子固定，每一列都换一个第二因子。哪些等式与列号无关，可以只证明一次？一份与第二因子无关的零值证明，配合乘法性，就能同时解释整行为什么为零。"
   },
   "tasks": [
     {
-      "context": "(n : Nat) [NeZero n] (a b : ZMod n) (c : DirichletCharacter Complex n)",
+      "context": "(n : Nat) [NeZero n] (a : ZMod n) (c : DirichletCharacter Complex n)",
       "inputs": [
         {
           "type": "IsUnit a → False",
@@ -34,30 +34,31 @@
           "id": "s1"
         },
         {
-          "type": "c (a * b) = c a * c b",
-          "term": "map_mul c a b",
+          "id": "s2",
+          "term": "fun b => map_mul c a b",
+          "type": "∀ b : ZMod n, c (a * b) = c a * c b",
           "role": "constant",
-          "label": "保持乘法",
-          "id": "s2"
+          "label": "保持乘法"
         },
         {
-          "type": "0 * c b = 0",
-          "term": "zero_mul _",
+          "id": "s3",
+          "term": "fun b => zero_mul (c b)",
+          "type": "∀ b : ZMod n, 0 * c b = 0",
           "role": "constant",
-          "label": "乘零",
-          "id": "s3"
+          "label": "零乘任意值"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "c (a * b) = 0"
+          "type": "∀ b : ZMod n, c (a * b) = 0"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "bind",
           "trans",
           "subst",
           "app"
@@ -73,33 +74,51 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "trans"
+            "kind": "bind"
           },
           {
             "id": "p1",
-            "kind": "subst"
+            "kind": "trans"
           },
           {
             "id": "p2",
+            "kind": "subst"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
             "kind": "app"
           }
         ],
         "links": {
-          "p2.0": "s1",
-          "p2.1": "s0",
-          "p1.0": "p2",
-          "p1.1": "s2",
           "p0.0": "p1",
-          "p0.1": "s3",
+          "p1.0": "p2",
+          "p1.1": "p3",
+          "p2.0": "p4",
+          "p2.1": "p5",
+          "p3.0": "s3",
+          "p3.1": "l0",
+          "p4.0": "s1",
+          "p4.1": "s0",
+          "p5.0": "s2",
+          "p5.1": "l0",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 6,
         "pos": {}
       },
-      "objective": "已知 a 不可逆，证明每个 Dirichlet 特征标 χ 在 a × b 处都取零。",
+      "objective": "a 不可逆。证明无论另一因子怎样选，特征标在乘积处都取零。",
       "hints": [
-        "先把 χ(ab) 拆成乘积。",
-        "把不可逆的证据转为 χ(a) = 0，再做代换。"
+        "任取第二因子，再使用乘法公式。",
+        "从固定因子不可逆得到它的特征标值为零。",
+        "把固定的零值代入乘法公式，再用适用于当前列的零乘法则。"
       ],
       "presentation": {
         "mode": "proof",
@@ -111,26 +130,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "乘法特征标与 Dirichlet 特征标",
-      "intro": "先在可逆剩余类组成的群上取一个保乘法的复值函数，再在所有不可逆类上补零，就得到 Dirichlet 特征标。本题只需要复数的乘法和零元。",
-      "example": "c (a * b) = 0",
-      "outro": "乘积中只要有一个不可逆因子，特征标值就是零。用特征标对整数加权时，非互素的项会自动消失。",
+      "taskId": "row",
+      "introHeading": "乘法表里的一排零",
+      "intro": "想象把第一因子固定，每一列都换一个第二因子。哪些等式与列号无关，可以只证明一次？",
+      "example": "∀ b : ZMod n, c (a * b) = 0",
+      "outro": "一份与第二因子无关的零值证明，配合乘法性，就能同时解释整行为什么为零。",
       "introFigure": {
         "items": [
           {
-            "icon": "trans",
-            "label": "χ(ab) = χ(a)χ(b)",
-            "description": "乘法特征标与 Dirichlet 特征标"
+            "icon": "type",
+            "label": "乘法表里的一排零",
+            "description": "特征标"
           }
         ],
         "links": [],
-        "caption": "从可逆群延伸到所有剩余类。"
-      },
-      "taskId": "1"
+        "caption": "∀ b : ZMod n, c (a * b) = 0"
+      }
     }
   ],
   "requires": [
-    "s4-6-eigen"
+    "s3-1-witness"
   ],
   "teaches": []
 }

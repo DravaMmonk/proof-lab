@@ -128,10 +128,197 @@
         "caption": "零向量恰好能通过第一条测试。"
       },
       "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "Q.origin",
+          "type": "Q.Vec",
+          "role": "constant",
+          "trial": {
+            "type": "Q.EigenAt Q.origin ∧ (Q.NonzeroVec Q.origin → False)",
+            "term": "Q.zeroVec",
+            "detail": "零向量满足伸缩等式，却没有方向。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "Q.ex",
+          "type": "Q.Vec",
+          "role": "constant",
+          "trial": {
+            "type": "Q.EigenAt Q.ex ∧ Q.NonzeroVec Q.ex",
+            "term": "Q.axisOne",
+            "detail": "第一坐标翻倍，第二坐标仍为零。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "Q.ey",
+          "type": "Q.Vec",
+          "role": "constant",
+          "trial": {
+            "type": "Q.NonzeroVec Q.ey ∧ (Q.EigenAt Q.ey → False)",
+            "term": "Q.axisTwo",
+            "detail": "纵轴方向伸长为三倍。"
+          },
+          "id": "s2"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ v : Q.Vec, Q.EigenAt v → Q.NonzeroVec v) → False"
+        },
+        {
+          "id": "t1",
+          "type": "(∀ v : Q.Vec, Q.NonzeroVec v → Q.EigenAt v) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "right",
+          "probe",
+          "left"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "right"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          },
+          {
+            "id": "p7",
+            "kind": "app"
+          },
+          {
+            "id": "p8",
+            "kind": "probe"
+          },
+          {
+            "id": "p9",
+            "kind": "probe"
+          },
+          {
+            "id": "p10",
+            "kind": "app"
+          },
+          {
+            "id": "p11",
+            "kind": "left"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "left"
+          }
+        ],
+        "links": {
+          "p0.0": "p2",
+          "p1.0": "p3",
+          "p2.0": "p4",
+          "p2.1": "p5",
+          "p3.0": "p6",
+          "p3.1": "p7",
+          "p4.0": "p8",
+          "p5.0": "p10",
+          "p5.1": "p11",
+          "p6.0": "p9",
+          "p7.0": "p12",
+          "p7.1": "p13",
+          "p8.0": "s0",
+          "p9.0": "s2",
+          "p10.0": "l0",
+          "p10.1": "s0",
+          "p11.0": "p8",
+          "p12.0": "l1",
+          "p12.1": "s2",
+          "p13.0": "p9",
+          "t0.0": "p0",
+          "t1.0": "p1"
+        },
+        "uid": 14,
+        "pos": {}
+      },
+      "objective": "分别用反例说明，满足特征方程与向量非零不能互相推出。",
+      "hints": [
+        "先找满足方程却不合格的向量，再找不为零却不满足方程的向量。",
+        "两个全称假设分别用在不同的反例上。",
+        "对每个反例，一份检验结果能提供所需前提，也能否定随之推出的结论。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true,
+        "symbols": {
+          "Q.Vec": "ℚ²",
+          "Q.origin": "(0,0)",
+          "Q.ex": "(1,0)",
+          "Q.ey": "(0,1)",
+          "Q.EigenAt": "T $1 = 2 • $1",
+          "Q.NonzeroVec": "非零($1)"
+        }
+      },
+      "taskKind": "proof",
+      "taskId": "independent",
+      "introHeading": "两个条件缺一不可",
+      "intro": "特征向量要同时满足方程和非零条件。若分别删掉一条，会多接受怎样的向量？",
+      "example": "(∀ v : Q.Vec, Q.EigenAt v → Q.NonzeroVec v) → False",
+      "outro": "零向量满足特征方程，却不能算作特征向量。非零的向量也未必属于指定特征值。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "两个条件缺一不可",
+            "description": "线性代数"
+          }
+        ],
+        "links": [],
+        "caption": "(∀ v : Q.Vec, Q.EigenAt v → Q.NonzeroVec v) → False"
+      }
     }
   ],
   "requires": [
-    "s4-6-det"
+    "s3-1-witness"
   ],
   "teaches": []
 }

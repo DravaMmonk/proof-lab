@@ -395,7 +395,7 @@
     }
   ],
   "requires": [
-    "s7-4-periodize"
+    "s3-1-witness"
   ],
   "teaches": []
 }

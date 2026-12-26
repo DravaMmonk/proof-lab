@@ -147,7 +147,7 @@
     }
   ],
   "requires": [
-    "s7-3-inverse"
+    "s3-1-witness"
   ],
   "teaches": []
 }

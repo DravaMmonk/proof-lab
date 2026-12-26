@@ -175,7 +175,7 @@
     }
   ],
   "requires": [
-    "s8-8-perron"
+    "s3-1-witness"
   ],
   "teaches": []
 }

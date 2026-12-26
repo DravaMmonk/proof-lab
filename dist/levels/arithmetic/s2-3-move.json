@@ -11,9 +11,9 @@
   },
   "title": "一起向右",
   "encyclopedia": {
-    "title": "加法单调性",
-    "formula": "d + a ≤ d + c",
-    "definition": "平移数轴会改变位置，却保留先后关系。 单调映射把原有的比较变成新的比较。严格单调映射还保留严格不等式。"
+    "title": "平移后的比较链",
+    "formula": "d + b = d + a",
+    "definition": "原来的两段比较和已知的返回路线不在同一个位置。怎样才能让三段比较连成一个回路？统一平移让各段首尾相接。同一对数能向两个方向比较，就能用反对称性得到相等。"
   },
   "tasks": [
     {
@@ -21,36 +21,50 @@
       "inputs": [
         {
           "id": "s0",
-          "term": "h",
+          "term": "ab",
           "type": "a ≤ b",
           "role": "given"
         },
         {
           "id": "s1",
-          "term": "k",
+          "term": "bc",
           "type": "b ≤ c",
           "role": "given"
         },
         {
           "id": "s2",
+          "term": "ca",
+          "type": "d + c ≤ d + a",
+          "role": "given"
+        },
+        {
+          "id": "s3",
           "term": "Q.move d",
-          "type": "a ≤ c → d + a ≤ d + c",
+          "type": "a ≤ b → d + a ≤ d + b",
           "role": "constant",
-          "label": "同加 d"
+          "label": "平移第一段"
+        },
+        {
+          "id": "s4",
+          "term": "Q.move d",
+          "type": "b ≤ c → d + b ≤ d + c",
+          "role": "constant",
+          "label": "平移第二段"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "d + a ≤ d + c"
+          "type": "d + b = d + a"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "app",
-          "leChain"
+          "leAnti",
+          "leChain",
+          "app"
         ]
       },
       "initialBoard": {
@@ -63,53 +77,66 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "app"
+            "kind": "leAnti"
           },
           {
             "id": "p1",
             "kind": "leChain"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
           }
         ],
         "links": {
-          "p0.0": "s2",
-          "p1.0": "s0",
-          "p1.1": "s1",
-          "p0.1": "p1",
+          "p0.0": "p1",
+          "p0.1": "p2",
+          "p1.0": "p3",
+          "p1.1": "s2",
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p3.0": "s4",
+          "p3.1": "s1",
           "t0.0": "p0"
         },
-        "uid": 2,
+        "uid": 4,
         "pos": {}
       },
-      "objective": "证明平移后的端点仍有序。",
+      "objective": "平移后的末项不大于首项，证明平移后的中间项等于首项。",
       "hints": [
-        "平移前能比较哪两个量？",
-        "中间量 b 可以从结论中消去。"
+        "想证明相等，可以分别寻找两个方向的不等式。",
+        "把两段比较都向右平移 d。",
+        "一条不等式直接得到，另一条从中间项经过末项回到首项。"
       ],
       "presentation": {
         "mode": "proof",
         "layout": "auto"
       },
       "taskKind": "proof",
-      "taskId": "1",
-      "introHeading": "加法单调性",
-      "intro": "平移数轴会改变位置，却保留先后关系。",
-      "example": "d + a ≤ d + c",
-      "outro": "单调映射把原有的比较变成新的比较。严格单调映射还保留严格不等式。",
+      "taskId": "closed",
+      "introHeading": "平移后的比较链",
+      "intro": "原来的两段比较和已知的返回路线不在同一个位置。怎样才能让三段比较连成一个回路？",
+      "example": "d + b = d + a",
+      "outro": "统一平移让各段首尾相接。同一对数能向两个方向比较，就能用反对称性得到相等。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "加法单调性",
+            "label": "平移后的比较链",
             "description": "序关系"
           }
         ],
         "links": [],
-        "caption": "d + a ≤ d + c"
+        "caption": "d + b = d + a"
       }
     }
   ],
   "requires": [
-    "s2-3-chain"
+    "s2-3-minimum"
   ],
   "teaches": []
 }

@@ -15,7 +15,7 @@ import {tools,controls} from './toolbar.js'
 import {arrange,switchCase,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
 import {matchingPorts} from '../board/port-state.js'
 import {fit,zoom,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
-import {locateNode,submit} from '../board/run.js'
+import {locateNode,submit,skipLevel} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
 import {showVerification} from './verification.js'
@@ -44,6 +44,7 @@ function action(act,el){
     case 'map':closeAll();showMap();break
     case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
+    case 'skip-level':skipLevel();break
     case 'cases':
       workspace.casesOpen=!workspace.casesOpen
       mission();controls()

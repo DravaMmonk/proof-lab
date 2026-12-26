@@ -137,7 +137,7 @@
     }
   ],
   "requires": [
-    "s2-1-all"
+    "s2-1-unit"
   ],
   "teaches": []
 }

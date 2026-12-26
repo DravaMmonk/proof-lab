@@ -7,7 +7,7 @@ import {trayIntent,recentFocus,placementGuide} from '../dist/board/tray-intent.j
 function trial(level,kind,focus={},setup=()=>{}){
   const lesson=lessons.find(l=>l.id===level),task=lesson.cases[0]
   const board=structuredClone(lesson.start)
-  setup(board)
+  setup(board,lesson.tasks[0])
   const {states,expected:{values}}=portState(board,task)
   const keys=[...Object.keys(values),...Object.keys(states),...task.goals.map((_,i)=>'t'+i+'.0')]
   const ports=keys.map((key,i)=>({key,visible:true,x:i*70,y:i*80,along:i*80}))
@@ -36,9 +36,14 @@ assert.deepEqual(keys(trial('04-01','app')),['s0','s2','t0.0'])
 assert.equal(trial('03-02','left').primary.key,'t1.0')
 assert.equal(trial('03-02','right').primary.key,'t0.0')
 assert.equal(trial('03-02','left',{port:'t0.0'}).primary.key,'t0.0')
-assert.deepEqual(keys(trial('08-refute','app',{},b=>{
-  b.nodes.push({id:'p6',kind:'app'})
-  Object.assign(b.links,{'p6.0':'s0','p6.1':'l3'})
+// 6-5 starts empty. Recreate the player's partial proof up to the last
+// application so the right branch actually has its local assumption.
+assert.deepEqual(keys(trial('08-refute','app',{},(b,lesson)=>{
+  assert.deepEqual(b.nodes,[])
+  const {nodes,links,uid}=structuredClone(lesson.config.referenceAnswer)
+  b.uid=uid
+  b.nodes=nodes.filter(n=>n.id!=='p5')
+  b.links=Object.fromEntries(Object.entries(links).filter(([pin,id])=>!pin.startsWith('p5.')&&id!=='p5'))
 })),['s1','p6','p4.0'])
 const local=trial('02-nested','bind')
 assert.deepEqual(keys(local),['l0','p0.0'])

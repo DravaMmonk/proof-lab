@@ -1,4 +1,5 @@
 import {assess,validate} from '../core/proof.js'
+import {replacedTasks} from './replaced-tasks.js'
 
 // These exercises have no equivalent board. Keep the port meanings with the
 // personal circuits so that an exported draft can still be read on its own.
@@ -10,16 +11,18 @@ const retired=[
     ['k : B → C','h : f y = f x','l : f y = f z'],'k (f x) = k (f z)'],
   ['s2-1-recur','计数器','(n : Nat)',['Nat.succ_eq_add_one n : Nat.succ n = n + 1',
     'Nat.add_one n : n + 1 = Nat.succ n','Nat.pred_succ n : Nat.pred (Nat.succ n) = n','Nat.pred : Nat → Nat'],
-    'Nat.pred (n + 1) = n']
+    'Nat.pred (n + 1) = n'],
+  ...replacedTasks
 ]
 export function retiredBoards(state){
-  return retired.flatMap(([level,title,context,inputs,goal])=>{
-    const saves=state.sets?.[level]?.saves?.filter(s=>!s.reference)||[]
-    const notebook=state.notebook?.[level]
+  return retired.flatMap(([key,title,context,inputs,goal])=>{
+    const [level,taskId='1']=key.split('@')
+    const saves=state.sets?.[key]?.saves?.filter(s=>!s.reference)||[]
+    const notebook=state.notebook?.[key]
     if(!saves.length&&!notebook)return []
     const sources=Object.fromEntries(inputs.map((text,i)=>['s'+i,text]))
     const targets=Object.fromEntries([].concat(goal).map((text,i)=>['t'+i+'.0',text]))
-    return [{level,taskId:'1',title,context,sources,targets,saves,notebook}]
+    return [{level,taskId,title,context,sources,targets,saves,notebook}]
   })
 }
 

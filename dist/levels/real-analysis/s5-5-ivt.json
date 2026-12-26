@@ -9,15 +9,15 @@
     "id": 5,
     "title": "连续性"
   },
-  "title": "保证穿过零点",
+  "title": "共同的零点",
   "encyclopedia": {
-    "title": "介值定理",
-    "formula": "∃ c : Real, c ∈ Set.Icc a b ∧ f c = 0",
-    "definition": "端点符号能判断穿过了 0，却不告诉你零点的坐标。这一次要把区间顺序、连续性和正确方向的两条界交给介值定理。 得到的见证同时附带区间成员资格和取零等式。它可以存在于端点，区间中也可能有多个零点。"
+    "title": "同一个零点",
+    "formula": "f(x) = g(x) = 0",
+    "definition": "第一个函数从非正走到非负。第二个函数只保证在区间内与它相同。找到一个零点之后，为什么还要保留它的位置？介值定理同时给出位置和函数值。位置证明让我们可以在同一点比较两个函数，得到公共零点。"
   },
   "tasks": [
     {
-      "context": "(a b : Real) (f : Real → Real)",
+      "context": "(a b : Real) (f g : Real → Real)",
       "inputs": [
         {
           "type": "a ≤ b",
@@ -46,20 +46,33 @@
           "role": "constant",
           "label": "介值定理的零点情形",
           "id": "s3"
+        },
+        {
+          "id": "s4",
+          "term": "agree",
+          "type": "∀ x : Real, x ∈ Set.Icc a b → f x = g x",
+          "role": "given"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "∃ c : Real, c ∈ Set.Icc a b ∧ f c = 0"
+          "type": "∃ x : Real, x ∈ Set.Icc a b ∧ (f x = 0 ∧ g x = 0)"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "unpack",
           "split",
-          "app"
+          "app",
+          "bind",
+          "witness",
+          "pair",
+          "left",
+          "right",
+          "subst"
         ]
       },
       "initialBoard": {
@@ -72,33 +85,97 @@
         "nodes": [
           {
             "id": "p0",
-            "kind": "split"
+            "kind": "unpack"
           },
           {
             "id": "p1",
-            "kind": "app"
+            "kind": "split"
           },
           {
             "id": "p2",
             "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "bind"
+          },
+          {
+            "id": "p5",
+            "kind": "bind"
+          },
+          {
+            "id": "p6",
+            "kind": "witness"
+          },
+          {
+            "id": "p7",
+            "kind": "pair"
+          },
+          {
+            "id": "p8",
+            "kind": "left"
+          },
+          {
+            "id": "p9",
+            "kind": "pair"
+          },
+          {
+            "id": "p10",
+            "kind": "right"
+          },
+          {
+            "id": "p11",
+            "kind": "subst"
+          },
+          {
+            "id": "p12",
+            "kind": "app"
+          },
+          {
+            "id": "p13",
+            "kind": "app"
           }
         ],
         "links": {
-          "p0.0": "s2",
-          "p2.0": "s3",
-          "p2.1": "s0",
-          "p1.0": "p2",
-          "p1.1": "s1",
-          "p0.1": "p1",
+          "p0.0": "p1",
+          "p0.1": "p4",
+          "p1.0": "s2",
+          "p1.1": "p2",
+          "p2.0": "p3",
+          "p2.1": "s1",
+          "p3.0": "s3",
+          "p3.1": "s0",
+          "p4.0": "p5",
+          "p5.0": "p6",
+          "p6.0": "l4",
+          "p6.1": "p7",
+          "p7.0": "p8",
+          "p7.1": "p9",
+          "p8.0": "l5",
+          "p9.0": "p10",
+          "p9.1": "p11",
+          "p10.0": "l5",
+          "p11.0": "p12",
+          "p11.1": "p10",
+          "p12.0": "p13",
+          "p12.1": "p8",
+          "p13.0": "s4",
+          "p13.1": "l4",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 14,
         "pos": {}
       },
-      "objective": "f 在 [a,b] 上连续，两端异号。证明区间中存在零点。",
+      "objective": "两个函数在闭区间内相同。利用第一个函数的连续性和端点条件，找出一个公共零点。",
       "hints": [
-        "先补上顺序和连续性。",
-        "余下规则按先左端、后右端接收界，可直接处理成对证据。"
+        "先把介值定理用于第一个函数。",
+        "在存在证明给出的局部范围内，保留零点和它属于区间的证据。",
+        "把两函数相等的条件用于这个点和它的位置证明。",
+        "为两个函数交出同一个点，用函数值的等式传递零点条件。"
       ],
       "presentation": {
         "mode": "proof",
@@ -123,26 +200,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "介值定理",
-      "intro": "端点符号能判断穿过了 0，却不告诉你零点的坐标。这一次要把区间顺序、连续性和正确方向的两条界交给介值定理。",
-      "example": "∃ c : Real, c ∈ Set.Icc a b ∧ f c = 0",
-      "outro": "得到的见证同时附带区间成员资格和取零等式。它可以存在于端点，区间中也可能有多个零点。",
+      "taskId": "common",
+      "introHeading": "同一个零点",
+      "intro": "第一个函数从非正走到非负。第二个函数只保证在区间内与它相同。找到一个零点之后，为什么还要保留它的位置？",
+      "example": "f(x) = g(x) = 0",
+      "outro": "介值定理同时给出位置和函数值。位置证明让我们可以在同一点比较两个函数，得到公共零点。",
       "introFigure": {
         "items": [
           {
-            "icon": "split",
-            "label": "f(a) ≤ 0 ≤ f(b)",
-            "description": "介值定理"
+            "icon": "type",
+            "label": "同一个零点",
+            "description": "连续性"
           }
         ],
         "links": [],
-        "caption": "移去连续性，跳过 0 就成为可能。"
-      },
-      "taskId": "1"
+        "caption": "f(x) = g(x) = 0"
+      }
     }
   ],
   "requires": [
-    "s5-5-delta"
+    "s3-1-witness"
   ],
   "teaches": []
 }

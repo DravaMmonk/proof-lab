@@ -166,6 +166,5 @@
   "requires": [
     "07-induct"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

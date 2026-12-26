@@ -264,7 +264,7 @@
     }
   ],
   "requires": [
-    "s5-1-root"
+    "s3-1-witness"
   ],
   "teaches": []
 }

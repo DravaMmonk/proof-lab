@@ -338,18 +338,41 @@ function solve(task,conflictsOnly){
     if(t.body)return dependsOn(t.dom,name,seen)||t.name!==name&&dependsOn(t.body,name,seen)
     return dependsOn(t.left,name,seen)||dependsOn(t.right,name,seen)
   }
-  // A step or base case can determine the family before the goal is wired.
+  // Read a unary family, or several families carried together. Only the
+  // index at the end of a successor chain varies. In particular, a zero
+  // inside a parameter of the predicate must stay fixed.
+  function indexedFamily(type,from,to){
+    function index(t){
+      t=deref(t)
+      if(t.text===from)return to
+      if(t.op!=='pred'||deref(t.left).text!=='Nat.succ')return
+      const inner=index(t.right)
+      if(inner)return application(t.left,inner)
+    }
+    const body=deref(type)
+    if(body.op==='∧'){
+      const left=indexedFamily(body.left,from,to),right=indexedFamily(body.right,from,to)
+      if(left&&right)return join('∧',left,right)
+    }
+    if(body.op!=='pred'||from!=='0'&&dependsOn(body.left,from))return
+    const arg=index(body.right)
+    if(arg)return application(body.left,arg)
+  }
+  // Infer the invariant from a step or a fully specified starting pair.
   function inductionGoal(kind,a,b){
     const step=deref(kind==='strong'?a.ty:b.ty)
     if(step.op==='∀'&&show(step.dom)==='Nat'){
-      const body=deref(step.body)
-      if(body.op==='→')return {...step,body:deref(kind==='strong'?body.right:body.left)}
+      const arrow=deref(step.body)
+      if(arrow.op==='→'){
+        const body=deref(kind==='strong'?arrow.right:arrow.left)
+        if(indexedFamily(body,step.name,parse(step.name)))return {...step,body}
+      }
     }
-    const base=deref(a.ty)
-    if(kind==='induction'&&base.op==='pred'&&show(base.right)==='0'){
-      const name=occurs(base.left,'n')?'m':'n'
-      return {op:'∀',name,dom:parse('Nat'),body:join('pred',base.left,parse(name))}
-    }
+    if(kind!=='induction')return
+    let name='n',serial=1
+    while(dependsOn(a.ty,name))name='n'+sub(++serial)
+    const body=indexedFamily(a.ty,'0',parse(name))
+    if(body)return {op:'∀',name,dom:parse('Nat'),body}
   }
   // Propagate evidence back through connected components before guessing an
   // arrow for an untyped abstraction or application.
@@ -367,7 +390,7 @@ function solve(task,conflictsOnly){
     if(deref(out).op!=='meta')return false
     if(kind==='induction'||kind==='strong'){
       const goal=inductionGoal(kind,a,b)
-      if(goal?.body.op!=='pred'||show(goal.body.right)!==goal.name)return false
+      if(!goal)return false
       constrain(out,goal,id)
     }else if(kind==='witness'){
       const proof=deref(b.ty)
@@ -401,7 +424,8 @@ function solve(task,conflictsOnly){
         if(f.op==='meta'&&!fallback)return false
         // An unresolved proof applied to an object may be universal.
         // Its body cannot be recovered by guessing a nondependent arrow.
-        if(f.op==='meta'&&!isProp(b.ty)&&isProp(out)&&(f.prop||locals[a.src]&&t.op!=='meta'))
+        const universal=['induction','strong'].includes(defs.get(a.src)?.kind)
+        if(f.op==='meta'&&(universal||!isProp(b.ty)&&isProp(out)&&(f.prop||locals[a.src]&&t.op!=='meta')))
           errors[id]=bad('还需要确定全称命题。',id,true)
         else{
           const bindings=new Map([[d.schema.inputs[1].type,b.ty],[d.schema.out,out]])
@@ -418,11 +442,11 @@ function solve(task,conflictsOnly){
       }
     }else if(kind==='strong'||kind==='induction'){
       if(t.op==='meta'&&!fallback)return false
-      if(t.op!=='∀'||show(t.dom)!=='Nat'||t.body.op!=='pred'||show(t.body.right)!==t.name)
+      if(t.op!=='∀'||show(t.dom)!=='Nat'||!indexedFamily(t.body,t.name,parse(t.name)))
         errors[id]=bad(kind==='strong'?'强归纳需要自然数上的全称目标。':'需要形如 ∀ n : Nat, P n 的目标。',id,t.op==='meta')
       else{
         const bindings=new Map([[d.schema.out.variable,parse(t.name)]])
-        const step=instantiate(d.schema,fresh,bindings,arg=>join('pred',t.body.left,arg))
+        const step=instantiate(d.schema,fresh,bindings,arg=>indexedFamily(t.body,t.name,arg))
         step.inputs.forEach((p,i)=>constrain(inputs[i].ty,p.ty,id))
       }
     }else if(kind==='witness'){

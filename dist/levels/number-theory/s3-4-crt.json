@@ -319,7 +319,7 @@
     }
   ],
   "requires": [
-    "s3-4-totient"
+    "s3-1-witness"
   ],
   "teaches": []
 }

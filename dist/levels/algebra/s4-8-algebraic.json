@@ -141,7 +141,7 @@
     }
   ],
   "requires": [
-    "s4-7-orthogonal"
+    "s3-1-witness"
   ],
   "teaches": []
 }

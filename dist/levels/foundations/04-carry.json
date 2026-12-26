@@ -151,8 +151,7 @@
     }
   ],
   "requires": [
-    "04-none"
+    "04-open"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

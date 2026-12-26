@@ -136,6 +136,107 @@
       },
       "introHeading": "关系能传递多远",
       "formerLevel": "04-05"
+    },
+    {
+      "context": "(A : Type) (a b c d : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "c = b",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "k",
+          "type": "d = c",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "l",
+          "type": "a = b",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a = d"
+        },
+        {
+          "id": "t1",
+          "type": "d = b"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "s2",
+          "p0.1": "p2",
+          "p1.0": "s1",
+          "p1.1": "s0",
+          "p2.0": "p1",
+          "t0.0": "p0",
+          "t1.0": "p1"
+        },
+        "uid": 3,
+        "pos": {}
+      },
+      "objective": "从三条方向不同的等式出发，证明两个目标。",
+      "hints": [
+        "先看较短的目标。",
+        "从 d 走到 c，再从 c 走到 b。",
+        "把整段 d = b 反向，接到 a = b 之后。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "bridge",
+      "introHeading": "共享的中间等式",
+      "intro": "有两条等式能直接首尾相接。把那段路径反过来，会给另一条证明提供什么？",
+      "example": "a = d",
+      "outro": "一条已经接好的等式可以整体反向。共享中间等式，比逐段调换方向更简单。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "共享的中间等式",
+            "description": "等式与代换"
+          }
+        ],
+        "links": [],
+        "caption": "a = d"
+      }
     }
   ],
   "requires": [

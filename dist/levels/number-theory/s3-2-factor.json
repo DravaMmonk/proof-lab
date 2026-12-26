@@ -153,10 +153,169 @@
         "pos": {}
       },
       "taskId": "1"
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "term": "1",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "1 ∣ 21 ∧ (Nat.Prime 1 → False)",
+            "term": "by decide",
+            "detail": "1 只有一个正因子。"
+          },
+          "id": "s0"
+        },
+        {
+          "term": "3",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Nat.Prime 3 ∧ 3 ∣ 21",
+            "term": "by decide",
+            "detail": "21 = 3 × 7，3 是素数。"
+          },
+          "id": "s1"
+        },
+        {
+          "term": "21",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "21 ∣ 21 ∧ (Nat.Prime 21 → False)",
+            "term": "by decide",
+            "detail": "21 还有真因子 3。"
+          },
+          "id": "s2"
+        },
+        {
+          "term": "7",
+          "type": "Nat",
+          "role": "constant",
+          "trial": {
+            "type": "Nat.Prime 7 ∧ 7 ∣ 21",
+            "term": "by decide",
+            "detail": "21 = 7 × 3，7 是素数。"
+          },
+          "id": "s3"
+        },
+        {
+          "id": "s4",
+          "term": "by decide",
+          "type": "3 = 7 → False",
+          "role": "constant",
+          "label": "不同的数"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "(∀ p : Nat, Nat.Prime p ∧ p ∣ 21 → ∀ q : Nat, Nat.Prime q ∧ q ∣ 21 → p = q) → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "probe"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "probe"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
+          },
+          {
+            "id": "p7",
+            "kind": "probe"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "s4",
+          "p1.1": "p2",
+          "p2.0": "p3",
+          "p2.1": "p4",
+          "p3.0": "p5",
+          "p3.1": "s3",
+          "p4.0": "s3",
+          "p5.0": "p6",
+          "p5.1": "p7",
+          "p6.0": "l0",
+          "p6.1": "s1",
+          "p7.0": "s1",
+          "t0.0": "p0"
+        },
+        "uid": 8,
+        "pos": {}
+      },
+      "objective": "证明 21 的素因子并不唯一。",
+      "hints": [
+        "先假设任意两个素因子相等。",
+        "找两个不同的素因子，给每一个都配上它自己的检验结果。",
+        "把假设依次用于 3 和 7，再用它们不相等的证据结束证明。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskKind": "proof",
+      "taskId": "distinct",
+      "introHeading": "从两种答案到反例",
+      "intro": "一个答案足够证明存在。有人进一步断言，任何两个合格答案必定相同。要怎样检验这个断言？",
+      "example": "3 × 7 = 21",
+      "outro": "两个不同的见证不仅给出了两种解法，也共同推翻了唯一性。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "从两种答案到反例",
+            "description": "素数"
+          }
+        ],
+        "links": [],
+        "caption": "3 × 7 = 21"
+      }
     }
   ],
   "requires": [
-    "s3-1-cancel"
+    "s3-1-witness"
   ],
   "teaches": []
 }

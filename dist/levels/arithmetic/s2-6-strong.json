@@ -108,12 +108,18 @@
       }
     },
     {
-      "context": "(P : Nat → Prop)",
+      "context": "(P R : Nat → Prop)",
       "inputs": [
         {
           "id": "s0",
-          "term": "step",
-          "type": "∀ n : Nat, (∀ m : Nat, m < n → P m) → P n",
+          "term": "collect",
+          "type": "∀ n : Nat, (∀ m : Nat, m < n → P m) → R n",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "finishStep",
+          "type": "∀ n : Nat, R n → P n",
           "role": "given"
         }
       ],
@@ -127,7 +133,9 @@
       "components": {
         "unlock": [],
         "recommended": [
-          "strong"
+          "strong",
+          "bind",
+          "app"
         ]
       },
       "initialBoard": {
@@ -141,41 +149,75 @@
           {
             "id": "p0",
             "kind": "strong"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "bind"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "app"
           }
         ],
         "links": {
-          "p0.0": "s0",
+          "p0.0": "p1",
+          "p1.0": "p2",
+          "p2.0": "p3",
+          "p3.0": "p4",
+          "p3.1": "p5",
+          "p4.0": "s1",
+          "p4.1": "l1",
+          "p5.0": "p6",
+          "p5.1": "l2",
+          "p6.0": "s0",
+          "p6.1": "l1",
           "t0.0": "p0"
         },
-        "uid": 1,
+        "uid": 7,
         "pos": {}
       },
-      "objective": "证明性质 P 对所有自然数成立。",
+      "objective": "由所有较小位置的结论先得 R，再证明每个位置都满足 P。",
       "hints": [
-        "归纳步骤能看到几项过去的证据？",
-        "这个步骤接收全部较小情形。"
+        "目标是所有位置的 P。强归纳步在位置 n 能使用怎样的假设？",
+        "先任取 n，再假设每个小于 n 的位置都满足 P。",
+        "把同一份历史整个交给第一条规则，得到 R 后再推进到 P。"
       ],
       "presentation": {
         "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
+        "layout": "auto"
       },
       "taskKind": "proof",
-      "taskId": "1",
-      "introHeading": "强归纳法",
-      "intro": "若对任意 n，只要知道所有更小位置都成立就能推出 P(n)，怎样覆盖全部自然数？想想 n = 0 时还剩几个更小位置。",
+      "taskId": "step",
+      "introHeading": "构造强归纳步",
+      "intro": "已知的两条规则分别负责整理过去的信息和完成当前位置的证明。哪一段信息需要在归纳过程中一直保存？",
       "example": "∀ n : Nat, P n",
-      "outro": "强归纳允许使用任意更小的情形。零没有更小的自然数，所以归纳步骤在零处也必须独立成立。",
+      "outro": "强归纳允许使用所有较小位置的证据。辅助命题只在当前一步中出现，无须一同归纳。",
       "introFigure": {
         "items": [
           {
             "icon": "type",
-            "label": "P 0, P 1, …, P (n − 1)",
-            "description": "强归纳法"
+            "label": "构造强归纳步",
+            "description": "高级归纳"
           }
         ],
         "links": [],
-        "caption": "当 n 大于零时，可以使用它之前的所有情形。"
+        "caption": "∀ n : Nat, P n"
       }
     }
   ],

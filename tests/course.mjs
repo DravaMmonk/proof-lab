@@ -51,7 +51,7 @@ for(const level of lessons)for(const lesson of level.tasks){
 const all=findEntries(lessons,' ')
 assert.equal(all.total,lessons.length)
 assert.deepEqual(all.groups.flatMap(s=>s.chapters.map(c=>c.number)),chapters.map((_,i)=>i+1))
-const frame=findEntries(lessons,'10-14').groups[0].chapters[0]
+const frame=findEntries(lessons,'10-15').groups[0].chapters[0]
 assert.equal(frame.number,10)
 assert.equal(frame.entries[0].id,'s2-2-frame')
 assert.equal(findEntries(lessons,'eQ. syMm').groups[0].chapters[0].entries[0].id,'04-04')
@@ -91,7 +91,11 @@ const functions=lessons.filter(l=>l.number.startsWith('2-'))
 for(const [i,level] of functions.entries()){
   const known=i<3?['app']:['app','bind']
   if(i>=4)known.push('identity','constant')
-  if(i>=8)known.push('compose')
+  if(i>=8){
+    const earned=playableTask(level,[lessons.indexOf(functions[7])])
+    assert(earned.tools.includes('compose'))
+    assert(!level.tools.includes('compose'))
+  }
   assert.deepEqual(level.known,known,level.number)
   const kinds=new Set(level.config.tasks[0].referenceAnswer.nodes.map(n=>n.kind))
   assert.deepEqual(kinds,new Set(i<3?['app']:i<5?['bind']:['app','bind']),level.number)
@@ -129,7 +133,7 @@ assert.deepEqual(chapters.map(c=>[c.series.id,c.series.title,c.id,c.title]),
 for(const [i,c] of chapters.entries()){
   assert.equal(c.number,i+1)
   const levels=lessons.slice(c.start,c.start+c.count)
-  assert(levels.some(l=>!l.optional))
+  assert(levels.every(l=>l.optional===!l.config.tutorial))
   assert(levels.every((l,j)=>l.number===(i+1)+'-'+(j+1)&&l.config.chapter.id===c.id))
   assert(sections[c.series.id][1].includes('<b>'+String(i+1).padStart(2,'0')+'</b><span>'+c.title))
 }
@@ -151,7 +155,8 @@ console.log('Curriculum: 9 series, 63 chapters, 19 milestones, 11 extensions and
 assert.deepEqual(sections.slice(14,18).map(([name])=>name),['语言与教学','元件来源','自动化路线','00　证明工坊'])
 assert.equal(sections[10][1].match(/<small>/g).length,19)
 assert.equal(sections[16][1].match(/查看系列/g).length,9)
-assert(sections[12][1].includes('跳过所有挑战'))
+assert(sections[12][1].includes('基础教学 · 必做')&&sections[12][1].includes('两类星标关都能跳过'))
+assert(sections[12][1].includes('★ 阶段挑战')&&sections[12][1].includes('★ 元件拓展'))
 assert(sections[1][1].includes('存在消去')&&sections[1][1].includes('归纳类型与数学归纳法')&&!sections[1][1].includes('定义与复用'))
 assert(sections[17][1].includes('不计入九个数学系列'))
 const links=sections.flatMap(([,html])=>Array.from(html.matchAll(/data-page="(.*?)"/g),m=>m[1]))

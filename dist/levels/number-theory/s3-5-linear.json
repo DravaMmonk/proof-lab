@@ -245,7 +245,7 @@
     }
   ],
   "requires": [
-    "s3-4-crt"
+    "s3-1-witness"
   ],
   "teaches": []
 }

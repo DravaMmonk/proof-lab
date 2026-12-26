@@ -199,6 +199,5 @@
   "requires": [
     "05-def"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

@@ -270,7 +270,7 @@
     }
   ],
   "requires": [
-    "s2-6-list"
+    "s2-1-unit"
   ],
   "teaches": []
 }

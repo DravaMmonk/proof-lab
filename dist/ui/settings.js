@@ -1,3 +1,4 @@
+import {starred} from '../course/advanced.js'
 import {applyTheme} from './theme.js'
 import {actions,targets,applyProgress,aboutGesture} from '../course/progress.js'
 import {retiredBoards} from '../course/merged-boards.js'
@@ -98,7 +99,7 @@ function manageProfiles(){
     const current=id===profileId
     const play=current?data:playerProgress(id)
     const wins=play.done.map(i=>lessons[i])
-    const stars=wins.filter(l=>l.optional).length
+    const stars=wins.filter(starred).length
     const last=lessons[locate(play.at)]||lessons[0]
     return '<article class="profile-row'+(current?' current':'')+'"><h3>'+esc(name)+(current?' <small>当前档案</small>':'')+'</h3>'+
       '<p>'+circle+' '+(wins.length-stars)+'　★ '+stars+'　·　'+last.number+' '+levelTitle(last)+'</p><div>'+

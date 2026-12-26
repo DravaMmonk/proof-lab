@@ -427,7 +427,7 @@
     }
   ],
   "requires": [
-    "s9-5-weight"
+    "s3-1-witness"
   ],
   "teaches": [],
   "proofWorkspace": "frontier"

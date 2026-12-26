@@ -120,11 +120,110 @@
         "links": [],
         "caption": "¬(P ∨ ¬P) → ¬P"
       }
+    },
+    {
+      "context": "(P Q R : Prop)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "deny",
+          "type": "(P ∨ Q) → False",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "rule",
+          "type": "R → Q",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "R → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "app",
+          "inr"
+        ],
+        "disabled": [
+          "em",
+          "dne"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "inr"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "s0",
+          "p1.1": "p2",
+          "p2.0": "p3",
+          "p3.0": "s1",
+          "p3.1": "l0",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "已知两种可能都被排除，证明能推出其中一支的条件也不成立。",
+      "hints": [
+        "暂时假设 R。",
+        "把从 R 得到的 Q 放入正确的析取分支。",
+        "已知的否定只接受完整的析取，最后才把它接上。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "block",
+      "introHeading": "把否定沿规则传回去",
+      "intro": "无法直接把 R 交给已有的否定。R 成立时，哪一种可能会随之成立？",
+      "example": "R → False",
+      "outro": "否定排除了整个析取，也就排除了任何足以推出其中一支的条件。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "把否定沿规则传回去",
+            "description": "经典逻辑"
+          }
+        ],
+        "links": [],
+        "caption": "R → False"
+      }
     }
   ],
   "requires": [
-    "08-refute"
+    "08-em"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

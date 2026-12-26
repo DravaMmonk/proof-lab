@@ -163,8 +163,7 @@
     }
   ],
   "requires": [
-    "06-inj"
+    "08-em"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

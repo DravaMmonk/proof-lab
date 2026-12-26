@@ -11,121 +11,120 @@
   },
   "title": "事实与规则",
   "encyclopedia": {
-    "title": "蕴含引入",
-    "formula": "fun (h : P) => t",
-    "definition": "若在假设 h : P 下可推出 t : Q，则解除该假设后可推出 P → Q。对应的证明项是函数抽象，原来的假设成为函数的绑定参数。"
+    "title": "事实与规则",
+    "formula": "P ∧ ((Q → R) ∧ (P → Q)) → P ∧ R",
+    "definition": "假设中只有一件已经成立的事实。另外两项都是要等到前提成立才能使用的规则。它们应该按什么顺序生效？规则在合取中的位置不决定使用顺序。前一条规则的结论要能作为后一条的前提。"
   },
   "tasks": [
     {
-      "taskKind": "proof",
-      "taskId": "1",
-      "intro": "P 表示一个命题，P → Q 也是一个命题。两者可以组成合取命题 P ∧ (P → Q)。",
-      "objective": "证明给定的前提和规则共同蕴含结论。",
-      "example": "事实和规则都可以用命题表示。",
-      "context": "(P Q : Prop)",
+      "context": "(P Q R : Prop)",
       "inputs": [],
       "outputs": [
         {
           "id": "t0",
-          "type": "P ∧ (P → Q) → Q"
+          "type": "P ∧ ((Q → R) ∧ (P → Q)) → P ∧ R"
         }
       ],
-      "additionalCases": [
-        {
-          "context": "(A B : Prop)",
-          "inputs": [],
-          "outputs": [
-            {
-              "id": "t0",
-              "type": "A ∧ (A → B) → B"
-            }
-          ]
-        }
-      ],
+      "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
+          "bind",
+          "pair",
           "left",
-          "right",
           "app",
-          "bind"
+          "right"
         ]
       },
       "initialBoard": {
         "nodes": [],
         "links": {},
-        "pos": {},
-        "uid": 0
+        "uid": 0,
+        "pos": {}
       },
       "referenceAnswer": {
         "nodes": [
           {
-            "kind": "right",
-            "id": "p0"
+            "id": "p0",
+            "kind": "bind"
           },
           {
-            "kind": "left",
-            "id": "p1"
+            "id": "p1",
+            "kind": "pair"
           },
           {
-            "kind": "app",
-            "id": "p2"
+            "id": "p2",
+            "kind": "left"
           },
           {
-            "kind": "bind",
-            "id": "p3"
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "left"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "right"
+          },
+          {
+            "id": "p7",
+            "kind": "right"
           }
         ],
         "links": {
-          "p0.0": "l3",
-          "p1.0": "l3",
-          "p2.0": "p0",
-          "p2.1": "p1",
-          "p3.0": "p2",
-          "t0.0": "p3"
+          "p0.0": "p1",
+          "p1.0": "p2",
+          "p1.1": "p3",
+          "p2.0": "l0",
+          "p3.0": "p4",
+          "p3.1": "p5",
+          "p4.0": "p6",
+          "p5.0": "p7",
+          "p5.1": "p2",
+          "p6.0": "l0",
+          "p7.0": "p6",
+          "t0.0": "p0"
         },
-        "uid": 4,
+        "uid": 8,
         "pos": {}
       },
+      "objective": "从同一份假设里取出事实和两条规则，证明首尾两个命题。",
+      "hints": [
+        "把整个合取当作一个假设。",
+        "先找到能直接作用于 P 的规则，不必按照两条规则的书写顺序。",
+        "从假设中取出的 P 既用于推理，也要留给最后的合取。"
+      ],
       "presentation": {
         "mode": "proof",
         "layout": "auto"
       },
-      "hints": [
-        "把抽象接到目标后，紫色卡片就是可以使用的合取证据。合取右侧的规则恰好需要左侧的证据。",
-        "将「取右」的输出接到函数口，「取左」的输出接到参数口，再抽象应用结果。"
-      ],
-      "outro": "括号决定逻辑符号的作用范围。P ∧ (Q → R) 断言两件事同时成立，(P ∧ Q) → R 则是一条带有复合条件的规则。",
+      "taskKind": "proof",
+      "taskId": "chain",
+      "introHeading": "事实与规则",
+      "intro": "假设中只有一件已经成立的事实。另外两项都是要等到前提成立才能使用的规则。它们应该按什么顺序生效？",
+      "example": "P ∧ ((Q → R) ∧ (P → Q)) → P ∧ R",
+      "outro": "规则在合取中的位置不决定使用顺序。前一条规则的结论要能作为后一条的前提。",
       "introFigure": {
         "items": [
           {
-            "icon": "prop",
-            "label": "P",
-            "description": "前提"
-          },
-          {
-            "icon": "prop",
-            "label": "∧",
-            "description": "合取"
-          },
-          {
-            "icon": "prop",
-            "label": "(P → Q)",
-            "description": "蕴含"
+            "icon": "type",
+            "label": "事实与规则",
+            "description": "命题逻辑"
           }
         ],
-        "links": [
-          "",
-          ""
-        ],
-        "caption": "事实和规则都可以用命题表示。"
-      },
-      "introHeading": "规则也能成为陈述的一部分"
+        "links": [],
+        "caption": "P ∧ ((Q → R) ∧ (P → Q)) → P ∧ R"
+      }
     }
   ],
   "requires": [
-    "03-02"
+    "03-04"
   ],
-  "teaches": [],
-  "optional": true
+  "teaches": []
 }

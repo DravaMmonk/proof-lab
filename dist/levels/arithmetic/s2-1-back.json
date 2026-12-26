@@ -9,91 +9,13 @@
     "id": 1,
     "title": "自然数"
   },
-  "title": "回到原处",
+  "title": "能回到原处吗",
   "encyclopedia": {
     "title": "前驱与后继",
     "formula": "Nat.pred n = Nat.pred n",
     "definition": "自然数轴有左端点。Nat.pred 取前驱，在零处停留。 前驱是后继的左逆。交换复合的顺序，在零处就会出错。"
   },
   "tasks": [
-    {
-      "context": "",
-      "inputs": [
-        {
-          "id": "s0",
-          "term": "n",
-          "type": "Nat",
-          "role": "given"
-        },
-        {
-          "id": "s1",
-          "term": "q_s2_1_pred_1_0_0_law2 n",
-          "type": "Nat.pred (Nat.succ n) = n",
-          "role": "constant",
-          "label": "前驱计算"
-        }
-      ],
-      "outputs": [
-        {
-          "id": "t0",
-          "type": "n = Nat.pred (Nat.succ n)"
-        }
-      ],
-      "additionalCases": [],
-      "components": {
-        "unlock": [],
-        "recommended": [
-          "symm"
-        ]
-      },
-      "initialBoard": {
-        "nodes": [],
-        "links": {},
-        "uid": 0,
-        "pos": {}
-      },
-      "referenceAnswer": {
-        "nodes": [
-          {
-            "id": "p0",
-            "kind": "symm"
-          }
-        ],
-        "links": {
-          "p0.0": "s1",
-          "t0.0": "p0"
-        },
-        "uid": 1,
-        "pos": {}
-      },
-      "objective": "证明来回一步保持原值。",
-      "hints": [
-        "比较等式方向。",
-        "交换计算规则的两端。"
-      ],
-      "presentation": {
-        "mode": "proof",
-        "layout": "auto",
-        "showTerms": true
-      },
-      "taskKind": "proof",
-      "taskId": "1",
-      "introHeading": "前驱与后继",
-      "intro": "前驱是你刚才定义的递归函数。这里把它在后继处的计算规则写成等式，看看能否反向使用。",
-      "example": "n = Nat.pred (Nat.succ n)",
-      "outro": "",
-      "introFigure": {
-        "items": [
-          {
-            "icon": "type",
-            "label": "Nat.pred 0 = 0",
-            "description": "前驱与后继"
-          }
-        ],
-        "links": [],
-        "caption": "在自然数中，向左走到零就停下。"
-      }
-    },
     {
       "context": "",
       "inputs": [
@@ -190,10 +112,123 @@
         "links": [],
         "caption": "Nat.pred m = n"
       }
+    },
+    {
+      "context": "",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "0",
+          "type": "Nat",
+          "role": "constant"
+        },
+        {
+          "id": "s1",
+          "term": "1",
+          "type": "Nat",
+          "role": "constant"
+        },
+        {
+          "id": "s2",
+          "term": "q_s2_1_pred_1_0_0_law1",
+          "type": "Nat.pred 0 = 0",
+          "role": "constant",
+          "label": "零的前驱"
+        },
+        {
+          "id": "s3",
+          "term": "Nat.succ_ne_zero 0",
+          "type": "Nat.succ 0 = 0 → False",
+          "role": "constant",
+          "label": "后继非零"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∃ n : Nat, Nat.succ (Nat.pred n) = n → False"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "witness",
+          "bind",
+          "app",
+          "subst"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "witness"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
+          }
+        ],
+        "links": {
+          "p0.0": "s0",
+          "p0.1": "p1",
+          "p1.0": "p2",
+          "p2.0": "s3",
+          "p2.1": "p3",
+          "p3.0": "s2",
+          "p3.1": "l1",
+          "t0.0": "p0"
+        },
+        "uid": 4,
+        "pos": {}
+      },
+      "objective": "找一个自然数，证明先退一格再前进一格，不能回到原处。",
+      "hints": [
+        "只需找到一个例外。哪一个数退一步时保持不动？",
+        "选择 0 作为见证，再假设退一步、进一步后回到了 0。",
+        "把前驱等式代入假设，所得结论会与后继非零冲突。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto",
+        "showTerms": true
+      },
+      "taskKind": "proof",
+      "taskId": "boundary",
+      "introHeading": "顺序反过来还成立吗",
+      "intro": "前驱能撤销一次前进。反过来，先向后退一步，再走一步，在哪个位置会出问题？",
+      "example": "∃ n : Nat, Nat.succ (Nat.pred n) = n → False",
+      "outro": "零处的后退会丢失信息。前驱能撤销后继，后继却不能在所有自然数上撤销前驱。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "顺序反过来还成立吗",
+            "description": "自然数"
+          }
+        ],
+        "links": [],
+        "caption": "∃ n : Nat, Nat.succ (Nat.pred n) = n → False"
+      }
     }
   ],
   "requires": [
-    "s2-1-stride"
+    "s2-1-pred"
   ],
   "teaches": []
 }

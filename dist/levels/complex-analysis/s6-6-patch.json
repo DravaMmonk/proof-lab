@@ -157,7 +157,7 @@
     }
   ],
   "requires": [
-    "s6-5-fta"
+    "s3-1-witness"
   ],
   "teaches": []
 }

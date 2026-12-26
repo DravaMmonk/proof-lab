@@ -328,7 +328,7 @@
     }
   ],
   "requires": [
-    "s6-6-mode"
+    "s3-1-witness"
   ],
   "teaches": []
 }

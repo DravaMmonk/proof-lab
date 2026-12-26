@@ -11,47 +11,58 @@
   },
   "title": "把虚部消掉",
   "encyclopedia": {
-    "title": "共轭、模与实数嵌入",
-    "formula": "z * Q.conjugate z = Q.liftReal (Q.modulus z ^ 2)",
-    "definition": "共轭把 a + bi 变成 a − bi。乘出的 a² + b² 是实数，而目标的乘法在复数里。实数等式能否用到复数表达式的内部？ 实数与复数是不同的类型。这里可以替换嵌入中的实数，同时保留整个乘积的复数类型。"
+    "title": "共轭与模的平方",
+    "formula": "Q.conjugate w = z",
+    "definition": "把复平面中的点沿实轴反射两次，点的位置怎样变化？原数和镜像的乘积又落在什么地方？取共轭两次恢复原数，乘上共轭则消去虚部。这两条性质都能用同一个镜像等式说明。"
   },
   "tasks": [
     {
-      "context": "(z : Complex)",
+      "context": "(z w : Complex)",
       "inputs": [
+        {
+          "id": "s0",
+          "term": "h",
+          "type": "w = Q.conjugate z",
+          "role": "given"
+        },
         {
           "type": "z * Q.conjugate z = Q.liftReal (Complex.normSq z)",
           "term": "Complex.mul_conj z",
           "role": "constant",
           "label": "共轭乘积",
-          "id": "s0"
+          "id": "s1"
         },
         {
           "type": "Complex.normSq z = Q.modulus z ^ 2",
           "term": "Complex.normSq_eq_norm_sq z",
           "role": "constant",
           "label": "模的平方",
-          "id": "s1"
+          "id": "s2"
         },
         {
           "type": "Q.conjugate (Q.conjugate z) = z",
           "term": "by simp [Q.conjugate]",
           "role": "constant",
           "label": "反射两次",
-          "id": "s2"
+          "id": "s3"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "z * Q.conjugate z = Q.liftReal (Q.modulus z ^ 2)"
+          "type": "Q.conjugate w = z"
+        },
+        {
+          "id": "t1",
+          "type": "z * w = Q.liftReal (Q.modulus z ^ 2)"
         }
       ],
       "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "subst"
+          "subst",
+          "symm"
         ]
       },
       "initialBoard": {
@@ -65,20 +76,39 @@
           {
             "id": "p0",
             "kind": "subst"
+          },
+          {
+            "id": "p1",
+            "kind": "subst"
+          },
+          {
+            "id": "p2",
+            "kind": "symm"
+          },
+          {
+            "id": "p3",
+            "kind": "subst"
           }
         ],
         "links": {
-          "p0.0": "s1",
-          "p0.1": "s0",
-          "t0.0": "p0"
+          "p0.0": "p2",
+          "p0.1": "s3",
+          "p1.0": "s2",
+          "p1.1": "p3",
+          "p2.0": "s0",
+          "p3.0": "p2",
+          "p3.1": "s1",
+          "t0.0": "p0",
+          "t1.0": "p1"
         },
-        "uid": 1,
+        "uid": 4,
         "pos": {}
       },
-      "objective": "证明 z 乘上它的共轭，恰好是实数 |z|² 在复平面中的像。",
+      "objective": "w 是 z 的共轭。证明再取共轭能回到 z，且两数之积等于模的平方。",
       "hints": [
-        "等式传递要求中间项类型一致。",
-        "在嵌入 ι 的内部改写 N(z)。"
+        "两条关于 z 的公式都出现了它的共轭，目标里却写的是 w。",
+        "把已知等式反向，两条线路可以共用它。",
+        "第二个目标还要把范数平方改写成模的平方，注意保留实数到复数的嵌入。"
       ],
       "presentation": {
         "mode": "proof",
@@ -92,26 +122,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "共轭、模与实数嵌入",
-      "intro": "共轭把 a + bi 变成 a − bi。乘出的 a² + b² 是实数，而目标的乘法在复数里。实数等式能否用到复数表达式的内部？",
-      "example": "z * Q.conjugate z = Q.liftReal (Q.modulus z ^ 2)",
-      "outro": "实数与复数是不同的类型。这里可以替换嵌入中的实数，同时保留整个乘积的复数类型。",
+      "taskId": "reflect",
+      "introHeading": "共轭与模的平方",
+      "intro": "把复平面中的点沿实轴反射两次，点的位置怎样变化？原数和镜像的乘积又落在什么地方？",
+      "example": "Q.conjugate w = z",
+      "outro": "取共轭两次恢复原数，乘上共轭则消去虚部。这两条性质都能用同一个镜像等式说明。",
       "introFigure": {
         "items": [
           {
-            "icon": "subst",
-            "label": "ι(a² + b²) = (a + bi)(a − bi)",
-            "description": "共轭、模与实数嵌入"
+            "icon": "type",
+            "label": "共轭与模的平方",
+            "description": "复数"
           }
         ],
         "links": [],
-        "caption": "N(z) = a² + b²。嵌入 ι 把实数放到实轴上。"
-      },
-      "taskId": "1"
+        "caption": "Q.conjugate w = z"
+      }
     }
   ],
   "requires": [
-    "s6-1-axes"
+    "s3-1-witness"
   ],
   "teaches": []
 }

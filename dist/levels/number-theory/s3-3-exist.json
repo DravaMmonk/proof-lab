@@ -11,46 +11,59 @@
   },
   "title": "从清单还原原数",
   "encyclopedia": {
-    "title": "分解存在性与空积",
-    "formula": "∃ l : List Nat, List.prod l = n ∧ Q.AllPrime l",
-    "definition": "对于 1，清单可以为空，因为空积为 1。若 n 是 0，也能给它一张由素数组成的有限清单吗？ 对 0，空清单的逐项素性仍然成立，乘积却是 1。对非零 n，这两份证据合起来才是一份素因子分解。"
+    "title": "乘积的素因子清单",
+    "formula": "∃ l : List Nat, List.prod l = a * b ∧ Q.AllPrime l",
+    "definition": "要用一份清单表示一个数，清单的每一项都得是素数，而且乘回去必须得到原来的数。后一条还需要什么条件？清单中的元素都是素数，并不能单独说明它表示哪个数。还原乘积的等式把两件事联系起来。"
   },
   "tasks": [
     {
-      "context": "(n : Nat)",
+      "context": "(a b : Nat)",
       "inputs": [
         {
-          "term": "Nat.primeFactorsList n",
+          "id": "s0",
+          "term": "Nat.primeFactorsList (a * b)",
           "type": "List Nat",
           "role": "constant",
-          "id": "s0"
+          "label": "乘积的清单"
         },
         {
-          "type": "n ≠ 0",
-          "term": "hn",
-          "role": "given",
-          "label": "排除零",
-          "id": "s1"
+          "id": "s1",
+          "term": "ha",
+          "type": "a ≠ 0",
+          "role": "given"
         },
         {
-          "type": "n ≠ 0 → List.prod (Nat.primeFactorsList n) = n",
+          "id": "s2",
+          "term": "hb",
+          "type": "b ≠ 0",
+          "role": "given"
+        },
+        {
+          "id": "s3",
+          "term": "Nat.mul_ne_zero",
+          "type": "a ≠ 0 → b ≠ 0 → a * b ≠ 0",
+          "role": "constant",
+          "label": "积非零"
+        },
+        {
+          "id": "s4",
           "term": "Nat.prod_primeFactorsList",
+          "type": "a * b ≠ 0 → List.prod (Nat.primeFactorsList (a * b)) = a * b",
           "role": "constant",
-          "label": "还原原数",
-          "id": "s2"
+          "label": "重新相乘"
         },
         {
-          "type": "Q.AllPrime (Nat.primeFactorsList n)",
-          "term": "Q.allPrime n",
+          "id": "s5",
+          "term": "Q.allPrime (a * b)",
+          "type": "Q.AllPrime (Nat.primeFactorsList (a * b))",
           "role": "constant",
-          "label": "逐项素性",
-          "id": "s3"
+          "label": "各项都是素数"
         }
       ],
       "outputs": [
         {
           "id": "t0",
-          "type": "∃ l : List Nat, List.prod l = n ∧ Q.AllPrime l"
+          "type": "∃ l : List Nat, List.prod l = a * b ∧ Q.AllPrime l"
         }
       ],
       "additionalCases": [],
@@ -81,24 +94,37 @@
           {
             "id": "p2",
             "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "app"
+          },
+          {
+            "id": "p4",
+            "kind": "app"
           }
         ],
         "links": {
           "p0.0": "s0",
-          "p2.0": "s2",
-          "p2.1": "s1",
-          "p1.0": "p2",
-          "p1.1": "s3",
           "p0.1": "p1",
+          "p1.0": "p2",
+          "p1.1": "s5",
+          "p2.0": "s4",
+          "p2.1": "p3",
+          "p3.0": "p4",
+          "p3.1": "s2",
+          "p4.0": "s3",
+          "p4.1": "s1",
           "t0.0": "p0"
         },
-        "uid": 3,
+        "uid": 5,
         "pos": {}
       },
-      "objective": "给非零自然数 n 交一张素因子清单，证明清单的积等于 n，且每项都是素数。",
+      "objective": "为两个非零自然数的积，给出一份全部由素数组成、乘起来恰好还原这个积的清单。",
       "hints": [
-        "把清单当作一个项，另外两项是关于它的证明。",
-        "排除零只在还原原数时使用，逐项素性对空清单也成立。"
+        "从目标倒推，分别确定清单和两份证明。",
+        "核对清单的乘积时需要整个积非零，不能直接使用某一个因子非零的证据。",
+        "把两个因子非零的条件先合用，再交给还原乘积的规则。"
       ],
       "presentation": {
         "mode": "proof",
@@ -111,26 +137,26 @@
         }
       },
       "taskKind": "proof",
-      "introHeading": "分解存在性与空积",
-      "intro": "对于 1，清单可以为空，因为空积为 1。若 n 是 0，也能给它一张由素数组成的有限清单吗？",
-      "example": "∃ l : List Nat, List.prod l = n ∧ Q.AllPrime l",
-      "outro": "对 0，空清单的逐项素性仍然成立，乘积却是 1。对非零 n，这两份证据合起来才是一份素因子分解。",
+      "taskId": "product",
+      "introHeading": "乘积的素因子清单",
+      "intro": "要用一份清单表示一个数，清单的每一项都得是素数，而且乘回去必须得到原来的数。后一条还需要什么条件？",
+      "example": "∃ l : List Nat, List.prod l = a * b ∧ Q.AllPrime l",
+      "outro": "清单中的元素都是素数，并不能单独说明它表示哪个数。还原乘积的等式把两件事联系起来。",
       "introFigure": {
         "items": [
           {
-            "icon": "witness",
-            "label": "1 = ∏ ∅",
-            "description": "分解存在性与空积"
+            "icon": "type",
+            "label": "乘积的素因子清单",
+            "description": "因子分解"
           }
         ],
         "links": [],
-        "caption": "不要把空积当成零。"
-      },
-      "taskId": "1"
+        "caption": "∃ l : List Nat, List.prod l = a * b ∧ Q.AllPrime l"
+      }
     }
   ],
   "requires": [
-    "s3-3-multiset"
+    "s3-1-witness"
   ],
   "teaches": []
 }

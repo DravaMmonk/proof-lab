@@ -354,8 +354,6 @@
       "behavior": "wrap"
     },
     {
-      "taskKind": "proof",
-      "taskId": "nonempty",
       "context": "(A : Type)",
       "inputs": [
         {
@@ -366,6 +364,18 @@
         },
         {
           "id": "s1",
+          "term": "u",
+          "type": "Option A",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "filled",
+          "type": "u = Option.some a",
+          "role": "given"
+        },
+        {
+          "id": "s3",
           "term": "Option.some_ne_none",
           "type": "∀ x : A, Option.some x = Option.none → False",
           "role": "constant"
@@ -374,13 +384,17 @@
       "outputs": [
         {
           "id": "t0",
-          "type": "Option.some a = Option.none → False"
+          "type": "u = Option.none → False"
         }
       ],
+      "additionalCases": [],
       "components": {
         "unlock": [],
         "recommended": [
-          "app"
+          "bind",
+          "app",
+          "trans",
+          "symm"
         ]
       },
       "initialBoard": {
@@ -393,46 +407,71 @@
         "nodes": [
           {
             "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
             "kind": "app"
+          },
+          {
+            "id": "p2",
+            "kind": "app"
+          },
+          {
+            "id": "p3",
+            "kind": "trans"
+          },
+          {
+            "id": "p4",
+            "kind": "symm"
           }
         ],
         "links": {
-          "p0.0": "s1",
-          "p0.1": "s0",
+          "p0.0": "p1",
+          "p1.0": "p2",
+          "p1.1": "p3",
+          "p2.0": "s3",
+          "p2.1": "s0",
+          "p3.0": "p4",
+          "p3.1": "l0",
+          "p4.0": "s2",
           "t0.0": "p0"
         },
-        "uid": 1,
+        "uid": 5,
         "pos": {}
       },
+      "objective": "盒子 u 里装着 a，证明它不可能同时是空盒。",
+      "hints": [
+        "假设 u 是空盒。",
+        "让两条关于 u 的等式在同一端相接。",
+        "把得到的等式交给适用于 a 的那一条规则。"
+      ],
       "presentation": {
         "mode": "proof",
         "layout": "auto",
         "showTerms": true
       },
-      "introHeading": "装好的盒子会是空的吗？",
-      "objective": "证明对于给定的 a，some a 不可能等于 none。",
-      "intro": "空盒和装着 0 的盒子都可能被误读成“什么都没有”。能否从构造方式说明它们有区别？",
-      "example": "some a = none → ⊥",
-      "hints": [
-        "目标里的 a 对应全称命题中的哪个变量？",
-        "把 Option.some_ne_none 和 a 接入「函数应用」，再把结果接到目标。"
-      ],
-      "outro": "some(a) 由带值的构造器产生，none 由空构造器产生。构造器互斥，即使装进去的是 0 或 false，这个盒子也不空。",
+      "taskKind": "proof",
+      "taskId": "filled",
+      "introHeading": "两种构造结果不能相同",
+      "intro": "关于有值和空盒的规则只适用于直接构造出的盒子。现在给的是一个有名字的盒子 u，该怎样使用这条规则？",
+      "example": "u = Option.none → False",
+      "outro": "先把关于 u 的两种描述合成一个等式，再利用两种构造结果互不相同这一事实。",
       "introFigure": {
         "items": [
           {
-            "icon": "app",
-            "label": "装好的盒子会是空的吗？",
-            "description": "有与无"
+            "icon": "type",
+            "label": "两种构造结果不能相同",
+            "description": "归纳类型与数学归纳法"
           }
         ],
         "links": [],
-        "caption": "some a = none → ⊥"
+        "caption": "u = Option.none → False"
       }
     }
   ],
   "requires": [
-    "09-final"
+    "08-em"
   ],
   "teaches": []
 }

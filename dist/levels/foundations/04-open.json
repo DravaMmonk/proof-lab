@@ -124,5 +124,6 @@
   "requires": [
     "04-03"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "在局部使用匿名见证"
 }

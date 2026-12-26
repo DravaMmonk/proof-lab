@@ -4,16 +4,29 @@
 
 ## 版本 2
 
-每关共用 version、id、series、chapter、title、encyclopedia、requires 和 teaches。其余字段放入 tasks 数组，每项代表一段任务。单任务关也使用一个元素的数组。任务按数组顺序解锁。03-04.json 展示了多段任务的写法。
+每关共用 version、id、series、chapter、title、encyclopedia、tutorial、requires 和 teaches。其余字段放入 tasks 数组，每项代表一段任务。单任务关也使用一个元素的数组。任务按数组顺序解锁。03-04.json 展示了多段任务的写法。
 
 每段任务的 taskId 在本关内唯一且稳定，请使用字母、数字、下划线或连字符。原有任务使用 "1" 以兼容旧存档。任务沿用关卡标题，可分别设置 intro、introPages、introFigure、objective、参考答案及结语。任务之间的方案独立保存。
 
+## 基础教学、练习与星标
+
+- 只有基础教学关必做。给这类关卡填写非空的 `tutorial`，说明第一次教给玩家的操作或基本概念，例如「任取对象与局部作用域」。可以先给好局部接线，让玩家专注于刚学的规则。
+- 未填写 `tutorial` 的关卡都能跳过。普通练习至少留出一个需要自己判断的问题，例如怎样选中间式，或怎样在两个目标间共享证据。若只剩一次直接套用，就把它合并到教学中、改写题目或减少预接线。
+- ★ 阶段挑战在一关内综合检验已学知识。例如 9-8 仅给出两个起点和跨两格的规则，玩家要自己构造归纳命题。10-15 则要协调等式方向和嵌套表达式中的替换位置。
+- ★ 元件拓展指出一个已学元件及其新用法。5-9 需要选择等式中不同的代换位置。54-1 从一次实例检验出发，用乘法性说明整类输入的性质。
+- 两类星标都属于选做关。在 `dist/course/advanced.js` 中按稳定关卡 id 登记，写清关键判断。章节位置、定理名气和元件数量都不能单独决定星标。普通练习不标星。
+
+检查难度时，分别尝试只用必学元件和带上已获奖励两种解法。可以保留简短的热身任务。例如在 3-12 中，做过 2-8 的玩家可以用一次函数复合完成第一题。第二题要求从同一假设分别推出两个结论，并识别它们不能同时成立。玩家仍能用自己做出的元件节省步骤，同时有机会练习新的推理。
+
 ## 依赖与能力
 
-An `optional` level may offer a shorter or different solution to a later puzzle. Keep every main route, starting board and reference answer usable without it. The additional part appears on the tray when a player has earned it and a verified `alternativeAnswer` uses it. A level grant alone supplies no implementation.
+`index.json` 决定教学顺序。点「下一关」按顺序经过可进入的星标关。遇到连续的选做关时，可以在跳过确认框中直达下一节基础教学。
 
+关卡编号随排序变化，存档和证明引用使用稳定 id。题意或端口含义变化时使用新的 `taskId`，将旧端口登记在 `dist/course/replaced-tasks.js` 供玩家导出。给已通关的关卡追加练习时，从第一道未完成的题继续。已核验的个人成果仍可使用，新增练习要单独完成。
 
-requires 是直接前置关卡的稳定 id 数组，首关使用空数组。普通进度要求所有直接和间接前置关通过。teaches 表示本关新开放的能力，沿 requires 传递。地图序号只用于展示。
+`requires` 只列直接前置关卡的稳定 id。首关使用空数组。省略时只依赖最近的基础教学。基础教学只能依赖基础教学。后续题需要已提交的证明或自制元件时，列出该成果的来源，省去能从其他依赖继承的关卡。避免把相邻顺序写成硬性要求。新开放的能力由 `teaches` 沿这些依赖传递。
+
+`optional` 由编译器根据 `tutorial` 计算。跳过保留当前方案和已完成任务，不授予通关、证明或元件。若某一元件只是另一种解法，基础答案和开局不依赖它，另写 `alternativeAnswer`。玩家亲手做出元件后，托盘才会为这条解法推荐它。单独解锁关卡不会生成元件。
 
 * Chapter 1 consists of four wire-only matching levels. The functions chapter introduces application and named slots before abstractions and local variables. A final challenge uses both.
 * The backward feature starts at the nested conjunction. Disjunction teaches shared metavariables. An inferred requirement never supplies evidence.
@@ -81,7 +94,7 @@ Set `presentation.showTerms` to `true` when the task distinguishes concrete obje
 
 ## 元件和连线
 
-unlock 列出本任务开始引入的语言规则、构造器与消去器。同一关后续任务引入的元件不会向前开放。可用范围仅包括本关及其前置依赖，独立于存档进度和开发者权限。recommended 只决定快捷托盘的内容和顺序。函数抽象统一使用 bind。接线确定输入类型后，画布显示对应的局部变量。
+unlock 列出本任务开始引入的语言规则、构造器与消去器。同一关后续任务引入的元件不会向前开放。本关及其前置依赖提供基础解法所需的元件。玩家在更早的选做关中取得的成果可用于其他解法，仍须遵守本关的元件限制。recommended 只决定快捷托盘的内容和顺序。函数抽象统一使用 bind。接线确定输入类型后，画布显示对应的局部变量。
 
 特殊关卡可选填 only（仅允许的元件数组）、disabled（禁用的元件数组）、canAdd 和 canDelete（默认均为 true）。限制会显示在任务和全部元件列表中。only 和 disabled 使用元件类别名，如 bind。普通关卡无需声明限制。
 

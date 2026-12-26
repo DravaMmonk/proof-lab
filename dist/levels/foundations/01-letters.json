@@ -291,5 +291,6 @@
   "requires": [
     "01-01"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "按类型区分对象"
 }

@@ -122,10 +122,131 @@
         "caption": "平移为 0，余弦权重就恒为 1。"
       },
       "taskId": "1"
+    },
+    {
+      "context": "(A : Type) (a : A)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "f",
+          "type": "A → A",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "twice",
+          "type": "∀ x : A, f (f x) = x",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "fixed",
+          "type": "f a = a",
+          "role": "given"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "∀ x : A, f x = a → x = a"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "bind",
+          "trans",
+          "symm",
+          "app",
+          "congr"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "bind"
+          },
+          {
+            "id": "p1",
+            "kind": "bind"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "symm"
+          },
+          {
+            "id": "p4",
+            "kind": "trans"
+          },
+          {
+            "id": "p5",
+            "kind": "app"
+          },
+          {
+            "id": "p6",
+            "kind": "congr"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p1.0": "p2",
+          "p2.0": "p3",
+          "p2.1": "p4",
+          "p3.0": "p5",
+          "p4.0": "p6",
+          "p4.1": "s2",
+          "p5.0": "s1",
+          "p5.1": "l0",
+          "p6.0": "s0",
+          "p6.1": "l1",
+          "t0.0": "p0"
+        },
+        "uid": 7,
+        "pos": {}
+      },
+      "objective": "一般地，若同一交换操作做两次会复原，证明只有不动点自己能被换到这个不动点。",
+      "hints": [
+        "任取 x，假设交换一次得到 a。",
+        "把两端同时再交换一次。",
+        "左边会回到 x，右边仍然是 a。把两个等式与刚才的结果接好。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "reverse",
+      "introHeading": "哪个对象能被换到不动点",
+      "intro": "上一个任务找到了交换后保持不变的对象。现在只保留两个条件，交换两次会复原，且 a 保持不变。还有别的对象能被换到 a 吗？",
+      "example": "∀ x : A, f x = a → x = a",
+      "outro": "交换两次会复原，因而交换不会把两个不同对象变成同一个对象。不动点的原像只能是它自己。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "哪个对象能被换到不动点",
+            "description": "函数方程"
+          }
+        ],
+        "links": [],
+        "caption": "∀ x : A, f x = a → x = a"
+      }
     }
   ],
   "requires": [
-    "s8-5-progression"
+    "s3-1-witness"
   ],
   "teaches": []
 }

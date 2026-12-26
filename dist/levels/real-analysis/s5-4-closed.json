@@ -155,7 +155,7 @@
     }
   ],
   "requires": [
-    "s5-4-open"
+    "s3-1-witness"
   ],
   "teaches": []
 }

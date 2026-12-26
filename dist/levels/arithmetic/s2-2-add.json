@@ -100,6 +100,133 @@
         "links": [],
         "caption": "0 + n = n + 0"
       }
+    },
+    {
+      "context": "(a b c : Nat)",
+      "inputs": [
+        {
+          "id": "s0",
+          "term": "ab",
+          "type": "0 + a = b + 0",
+          "role": "given"
+        },
+        {
+          "id": "s1",
+          "term": "bc",
+          "type": "0 + b = c + 0",
+          "role": "given"
+        },
+        {
+          "id": "s2",
+          "term": "q_s2_2_add_1_0_0 b",
+          "type": "0 + b = b + 0",
+          "role": "constant",
+          "label": "上一步的结论"
+        },
+        {
+          "id": "s3",
+          "term": "Nat.zero_add a",
+          "type": "0 + a = a",
+          "role": "constant"
+        },
+        {
+          "id": "s4",
+          "term": "q_s2_2_count_1_0_0_law2 c",
+          "type": "c + 0 = c",
+          "role": "constant",
+          "label": "加零的规则"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "t0",
+          "type": "a = c"
+        }
+      ],
+      "additionalCases": [],
+      "components": {
+        "unlock": [],
+        "recommended": [
+          "trans",
+          "symm"
+        ]
+      },
+      "initialBoard": {
+        "nodes": [],
+        "links": {},
+        "uid": 0,
+        "pos": {}
+      },
+      "referenceAnswer": {
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "trans"
+          },
+          {
+            "id": "p1",
+            "kind": "trans"
+          },
+          {
+            "id": "p2",
+            "kind": "trans"
+          },
+          {
+            "id": "p3",
+            "kind": "trans"
+          },
+          {
+            "id": "p4",
+            "kind": "symm"
+          },
+          {
+            "id": "p5",
+            "kind": "symm"
+          }
+        ],
+        "links": {
+          "p0.0": "p1",
+          "p0.1": "s4",
+          "p1.0": "p2",
+          "p1.1": "s1",
+          "p2.0": "p3",
+          "p2.1": "p4",
+          "p3.0": "p5",
+          "p3.1": "s0",
+          "p4.0": "s2",
+          "p5.0": "s3",
+          "t0.0": "p0"
+        },
+        "uid": 6,
+        "pos": {}
+      },
+      "objective": "消去等式两端的零，证明 a = c。",
+      "hints": [
+        "一边到达 b + 0，另一边从 0 + b 出发。",
+        "把上一步的结论反向，补上两条记录之间的空隙。",
+        "再处理两端的零。也可以先代换，再接传递性。"
+      ],
+      "presentation": {
+        "mode": "proof",
+        "layout": "auto"
+      },
+      "taskKind": "proof",
+      "taskId": "zeros",
+      "introHeading": "中间的零在哪一边",
+      "intro": "两条记录都出现了 b，但写法不同。选好中间这一步，才有办法把两条记录首尾相接。",
+      "example": "a = c",
+      "outro": "选择合适的中间表达式，能把局部化简变成一条完整的等式链。",
+      "introFigure": {
+        "items": [
+          {
+            "icon": "type",
+            "label": "中间的零在哪一边",
+            "description": "算术运算"
+          }
+        ],
+        "links": [],
+        "caption": "a = c"
+      }
     }
   ],
   "requires": [

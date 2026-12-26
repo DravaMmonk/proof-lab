@@ -148,7 +148,7 @@
     }
   ],
   "requires": [
-    "s2-2-product"
+    "s2-2-mul"
   ],
   "teaches": []
 }

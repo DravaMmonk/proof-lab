@@ -345,6 +345,7 @@
     }
   ],
   "requires": [
+    "07-or",
     "07-twice"
   ],
   "teaches": []

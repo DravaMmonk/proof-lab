@@ -315,5 +315,6 @@
   "requires": [
     "01-02"
   ],
-  "teaches": []
+  "teaches": [],
+  "tutorial": "把命题看作证明的类型"
 }
