@@ -115,7 +115,7 @@
 .library .book-chapter[open]>summary{border-radius:0;border-bottom:var(--thin)}
 .library .book-entry{margin-left:19px}
 .library .book-entry:last-child{border:0}
-.library .book-entry>summary span{font-family:var(--mono);color:var(--play-link)}
+.library .book-entry>summary span{font-family:var(--math);color:var(--play-link)}
 .library .book-entry>summary small{padding:2px 8px;border-radius:6px;background:var(--play-gold);color:var(--play-on-gold)}
 .library .book-entry[open]>summary strong{color:var(--play-link)}
 .library .book-entry>code{display:block;padding:10px 12px;background:var(--play-canvas);border-radius:9px;white-space:pre-wrap}

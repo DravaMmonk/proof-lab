@@ -1,12 +1,17 @@
 // Browser preferences are shared. Everything else belongs to one playthrough.
 export const archiveKey='qed.profiles.v1'
 const legacyKey='qed.terms.v2'
-export function splitState({theme='cartoon',mathFont='qed',wiresFront=true,developer=false,...play}={}){
-  return {preferences:{theme,mathFont,wiresFront,developer},play}
+export function splitState({theme='cartoon',wiresFront=true,developer=false,...play}={}){
+  delete play.mathFont // Retired preference in single-player saves.
+  return {preferences:{theme,wiresFront,developer},play}
 }
 export function readArchive(storage){
   const raw=storage.getItem(archiveKey)
-  if(raw)return JSON.parse(raw)
+  if(raw){
+    const archive=JSON.parse(raw)
+    delete archive.preferences.mathFont
+    return archive
+  }
   const {preferences,play}=splitState(JSON.parse(storage.getItem(legacyKey)||'{}'))
   if(!preferences.developer)play.open=false
   return {active:1,serial:1,preferences,profiles:[{id:1,name:'档案 1',play}]}

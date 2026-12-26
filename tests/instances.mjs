@@ -56,9 +56,9 @@ assert(!assess(switched,both.cases[0]).pass)
 
 import {notation} from '../dist/board/notation.js'
 const count=notation(targetCase('17-1'))
-assert.equal(count.full('Q.Count (12 * 18) 2 = 3'),'ν((12 * 18), 2) = 3')
+assert.equal(count.full('Q.Count (12 * 18) 2 = 3'),'v_{2}((12 * 18)) = 3')
 assert.equal(count.full('fQ.Count 1 2'),'fQ.Count 1 2')
-assert.equal(notation(targetCase('21-3')).full('Q.Residue p q ∧ Q.Residue q p'),'平方剩余(p, q) ∧ 平方剩余(q, p)')
+assert.equal(notation(targetCase('21-3')).full('Q.Residue p q ∧ Q.Residue q p'),'(∃t ∈ ℤ, t² ≡ p (mod q)) ∧ (∃t ∈ ℤ, t² ≡ q (mod p))')
 
 const triangle=targetCase('23-1')
 for(const [i,point] of triangle.given.entries()){
@@ -72,8 +72,8 @@ assert.equal(notation(plane).givenLabel(1,'ℚ²'),'(1,0) : ℚ²')
 
 const radius=notation(targetCase('37-1'))
 assert.equal(radius.full('Q.geomValue Q.halfReal = 2'),'1/(1−½) = 2')
-assert.equal(radius.full('HasSum (Q.powers Q.halfReal) (Q.geomValue Q.halfReal)'),'求和((½ⁿ)ₙ, 1/(1−½))')
-assert.equal(radius.full('HasSum (Q.powers §0§) (Q.geomValue §1§)'),'求和((§0§ⁿ)ₙ, 1/(1−§1§))')
+assert.equal(radius.full('HasSum (Q.powers Q.halfReal) (Q.geomValue Q.halfReal)'),'∑ (½ⁿ)ₙ = 1/(1−½)')
+assert.equal(radius.full('HasSum (Q.powers §0§) (Q.geomValue §1§)'),'∑ (§0§ⁿ)ₙ = 1/(1−§1§)')
 
 const character=notation(targetCase('54-1'))
 assert.equal(character.full('Q.charSeq c 5 = 1'),'χ(5) = 1')

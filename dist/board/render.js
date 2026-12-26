@@ -1,3 +1,4 @@
+import {notationKey} from './notation-key.js'
 import {replacementRows} from './replacements.js'
 import {mathText} from './math-text.js'
 import {portGlyph} from './port-pattern.js'
@@ -79,7 +80,7 @@ export function ruleFormula(kind){
 const chinese={Nat:'自然数',Int:'整数',String:'字符串',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
 function portFormula(value){
   value=compact(value)
-  if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+esc(value)+'</span>'
+  if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+slotFormula(value)+'</span>'
   return slotFormula(value)
 }
 let terms,faces,view
@@ -93,13 +94,19 @@ function paintTerms(){
     // Reuse the unfinished expression shown on the card, including its argument numbers.
     const face=faces[key]
     const pending=r.term.startsWith('?')&&pendingTerm(face,view.full(displayType(r.type),key))
-    const term=pending?slotFormula(pending):boardFormula(r.term)
-    const title=pending?slotFormula(face,true):boardFormula(r.full+' : '+r.type,true,key)
-    return '<button data-do="highlightTerm:'+i+'" class="term-line'+(r.local?' scoped':'')+'" title="'+title+'"><b>'+term+'</b><span>:</span><span>'+boardFormula(r.type,false,key)+'</span></button>'
+    // Generated proof numbers already refer to this board's sources.
+    // Renaming them again could confuse an h₂ with a local Lean binder.
+    const proof=view.proofs.get(key)===r.term
+    const term=pending?slotFormula(pending):proof?esc(r.term):boardFormula(r.term)
+    const title=pending?slotFormula(face,true):proof?r.term+' : '+boardFormula(r.type,true,key):boardFormula(r.full+' : '+r.type,true,key)
+    const wide=!pending&&!proof&&[...view.full(r.term)].length>6
+    return '<button data-do="highlightTerm:'+i+'" class="term-line'+(wide?' long-name':'')+(r.local?' scoped':'')+'" title="'+title+'"><b>'+term+'</b><span>:</span><span>'+boardFormula(r.type,false,key)+'</span></button>'
   }).join(''):''
-  pane.innerHTML=workspace.phone||!terms?rows:
+  const key=terms&&!pane.hidden?notationKey(session.task):[]
+  const reference=rows+(key.length?'<div class="notation-key">'+key.map(t=>'<code>'+slotFormula(t)+'</code>').join('')+'</div>':'')
+  pane.innerHTML=workspace.phone||!terms?reference:
     sidebarHeading('类型检查','terms')+
-    '<div id="term-list" class="term-list">'+rows+'</div>'
+    '<div id="term-list" class="term-list">'+reference+'</div>'
   const list=pane.querySelector('.term-list')||pane
   list.scrollTop=top
   highlightTerms()
@@ -123,7 +130,7 @@ function terminals(){
     const description=hint&&!intro?label+' '+desc:desc
     const face=intro?'<b>'+esc(term)+'</b>':hint+'<b>'+portFormula(desc)+'</b>'
     return tile(id,'<span class="io-badge">'+role+'</span>'+
-      (intro?termArt(term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
+      (intro?termArt(session.task.given[i].term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
       socket(id,role+' '+description+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(description))+'"','is-source'+(local?' local':''))
   }).join('')+session.task.goals.map((_,i)=>{
     const g=view.goalLabel(i)
@@ -131,7 +138,7 @@ function terminals(){
     const showResult=session.checked&&(r.pass||!workspace.wiring.invalid.size)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(mathText(g)):portFormula(g))+'</b>'+
       (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
-      socket(id+'.0',tag+' '+(terms?.names[id+'.0']&&!session.task.goalTerms[i]?view.full(terms.names[id+'.0'])+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
+      socket(id+'.0',tag+' '+(terms?.names[id+'.0']&&!session.task.goalTerms[i]?(view.proofs.get(session.board.links[id+'.0'])??view.full(terms.names[id+'.0']))+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
       'data-io="out" aria-label="'+tag+' '+esc(mathText(g))+'"','is-sink'+(showResult?(r.pass?' pass':' fail'):''))
   }).join('')
 }
@@ -185,7 +192,7 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
     const expanded=!draft&&kind==='app'&&j===0&&workspace.wiring.expected.values[id].rule==='导出矛盾'
     const short=draft?portSymbols(kind)[j+1]:expanded?view.full(negationArrow(workspace.wiring.expected.ports[key].type)):faces[key]
     const text=s+' · '+short
-    const branch=kind==='choose'?'<small>'+(j?'true':'false')+' 时</small>':''
+    const branch=kind==='choose'?'<small>'+(j?'𝟙':'𝟘')+' 时</small>':''
     return '<span class="premise">'+branch+'<b>'+choiceFormula(short,!draft&&workspace.wiring.expected.ports[key])+'</b>'+portAt(j,text)+'</span>'
   }
   let content=choiceFormula(preview,id&&!draft&&workspace.wiring.expected.values[id])
@@ -217,7 +224,7 @@ export function draftGate(kind,id){
   el.style.setProperty('--wire',wireColor(id))
   el.innerHTML=gateFace(kind,name,id,portSymbols(kind)[0],true)
   $('board').append(el)
-  if(!workspace.phone&&document.documentElement.dataset.mathFont==='qed')drawPortFormulas(el)
+  if(!workspace.phone)drawPortFormulas(el)
   return el
 }
 const localTag=l=>({parameter:'局部输入',assumption:'假设',arbitrary:'任取对象'})[l.role]
@@ -226,7 +233,7 @@ function renderBoard(priority){
   const {expected,invalid,links}=workspace.wiring
   view=notation(session.task,expected)
   cards.localEntries=visibleLocals(expected,session.board.links)
-  terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected,view.visible,cards.localEntries):null
+  terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected,view.visible,cards.localEntries,view):null
   faces=socketLabels(expected,view.full,view.visible,terms?.names)
   for(const [key,port] of Object.entries(expected.ports)){
     if(session.task.showTerms||port.itemIndex&&portGlyph(expected.ir,...key.split('.'))==='◎')
@@ -257,7 +264,7 @@ function renderBoard(priority){
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')
   mountPorts(expected,invalid)
-  if(!workspace.phone&&document.documentElement.dataset.mathFont==='qed')drawPortFormulas($('pieces'))
+  if(!workspace.phone)drawPortFormulas($('pieces'))
   for(const key of invalid)portEl(key)?.setAttribute('aria-invalid','true')
   markScopes()
   paintTerms()
@@ -287,7 +294,7 @@ function mountPorts(expected,invalid){
       const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:faceType(port)
       const src=isIn(key)?session.board.links[key]:key
       const value=invalid.has(key)?null:expected.values[src]
-      const {text,negation}=portDetail(value,type,expected.ports[key],text=>view.full(text,key),slots,faces[key],portGlyph(expected.ir,...key.split('.')))
+      const {text,negation}=portDetail(value,type,expected.ports[key],text=>text===value?.term&&view.proofs.has(src)?view.proofs.get(src):view.full(text,key),slots,faces[key],portGlyph(expected.ir,...key.split('.')))
       const status=stateLabels[state]||(port?.suggestions?'代换预览':'')
       const explanation=status?status+' · '+text:text
       const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')

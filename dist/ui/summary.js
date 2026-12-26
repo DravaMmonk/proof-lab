@@ -4,7 +4,7 @@ import {compareTerms,proofPath,formatLean,summaryKind} from './proof-summary.js'
 import {parts} from '../core/components.js'
 import {icon,partArt} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
-import {esc,btn,textBtn,code} from './dom.js'
+import {esc,formulaMarkup,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,taskLabel,hasNextTask,session,unlocked} from '../course/session.js'
 import {nextUnfinished} from '../course/progress.js'
 import {findResult} from '../course/library.js'
@@ -13,10 +13,10 @@ import {dialog,actionBar,primary} from './dialogs.js'
 
 function pathPanel(res,preview=false){
   const {given,steps}=proofPath(res)
-  const {full}=notation(res.ir,res)
+  const {full,proofs}=notation(res.ir,res)
   const goals=res.ir.goals.map(g=>code(full(displayType(g.statement)))).join('、')
   const facts=(title,items)=>items.length?'<div><b>'+title+'</b><div class="proof-givens">'+
-    items.map(g=>code(full((g.label||g.term)+' : '+displayType(g.type)))).join('')+'</div></div>':''
+    items.map(g=>code((proofs.get(g.id)??full(g.label||g.term))+' : '+full(displayType(g.type)))).join('')+'</div></div>':''
   const inputs=res.ir.symbols?
     facts('前提',given.filter(g=>!g.constant))+facts('已知',given.filter(g=>g.constant)):facts('已知',given)
   const rows=steps.map(({id,title,text,refs},i)=>{
@@ -103,7 +103,7 @@ function summary(){
   const result=scope?.result||{construction:'构造通过',definition:'定义通过',proof:'证明成立'}[kind]
   const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+' · '+result:scope?result:session.lesson.optional?'挑战通过':cleared?series.title+' · 主线通关':result
   dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+'　'+levelTitle(session.lesson)+'</h3>'+
-    (session.lesson.outro?'<p>'+esc(session.lesson.outro)+'</p>':'')+
+    (session.lesson.outro?'<p>'+formulaMarkup(notation(session.task).prose(session.lesson.outro))+'</p>':'')+
     (scope?'<p class="grading-note">'+scope.note+'</p>':'')+'</div>'+
     prize+resultCard(level,session.lesson)+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+textBtn('reference-check','参考核验','check','review-button')+'</div>'+pathPanel(session.report,kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
     actionBar(textBtn('close','留在本关'),summaryAdvance()),'success bottom-sheet')

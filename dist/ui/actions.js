@@ -86,12 +86,7 @@ function action(act,el){
     case 'changelog':showChangelog();break
     case 'restoreSound':restoreAudio();break
     case 'sound':toggleAudio();break
-    case 'math-font':
-      data.mathFont=k
-      document.documentElement.dataset.mathFont=k
-      all('.math-fonts button').forEach(b=>b.setAttribute('aria-pressed',b===el))
-      save();renderBoard();break
-    case 'theme':data.theme=k;applyTheme(k);save();all('.play-themes:not(.math-fonts) button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
+    case 'theme':data.theme=k;applyTheme(k);save();all('.play-themes button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
     case 'book':book();break
     case 'hint':
       dialog('查看提示？','<p>提示会透露这道题的解题思路。</p>'+

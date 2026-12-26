@@ -1,3 +1,4 @@
+import {notation} from '../board/notation.js'
 import {session} from '../course/session.js'
 import {displayType,choiceSource} from '../core/proof.js'
 import {parts} from '../core/components.js'
@@ -7,12 +8,12 @@ import {actionBar,dialog,primary} from './dialogs.js'
 export function showDependencies(){
   if(session.task.assessment!=='noChoice')return
   const {ir}=session.report,used=new Set(ir.used)
-  const via=choiceSource(ir)
+  const via=choiceSource(ir),{full}=notation(session.task,session.report)
   const cards=ir.given.map(g=>{
     const status=used.has(g.id)?'<small class="used">接入目标</small>':'<small>未使用</small>'
     const origin=g.constant?'公理依赖　'+(g.axioms.join('、')||'无'):'由题目给出'
     return '<div class="dependency"><b>'+esc(g.label||g.term)+'</b>'+status+
-      '<p>'+code(displayType(g.type))+'</p><p>'+esc(origin)+'</p></div>'
+      '<p>'+code(full(displayType(g.type)))+'</p><p>'+esc(origin)+'</p></div>'
   }).join('')
   const finding=via?'「'+(via.label||via.term||parts[via.op][0])+'」把选择公理带入了当前推导。':
     '沿当前目标回溯，未发现对选择公理的依赖。'

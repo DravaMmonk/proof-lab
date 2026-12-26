@@ -238,13 +238,20 @@ const legacyPlayer={...granted,mathFont:'mono',theme:'night',at:route.id,done:[r
 legacyPlayer.sets[route.id]={index:0,saves:[{name:'另一种解法',board:alternate}]}
 memory.set('qed.terms.v2',JSON.stringify(legacyPlayer))
 const beforeMigration=loadPlayer(readArchive(storage))
+assert(!('mathFont' in beforeMigration))
 assert.throws(()=>writePlayer({...storage,setItem(){throw Error('quota')}},1,beforeMigration))
 assert(memory.has('qed.terms.v2'))
 let profiles=writePlayer(storage,1,beforeMigration,['create',null,'第二轮'])
 assert(!memory.has('qed.terms.v2')&&memory.has(archiveKey))
 const newPlayer=loadPlayer(readArchive(storage))
 assert.equal(profiles.active,2)
-assert.equal(newPlayer.mathFont,'mono')
+assert(!('mathFont' in newPlayer))
+assert(!('mathFont' in profiles.preferences))
+for(const mathFont of ['mono','qed']){
+  memory.set(archiveKey,JSON.stringify({...profiles,preferences:{...profiles.preferences,mathFont}}))
+  assert.deepEqual(loadPlayer(readArchive(storage)),newPlayer)
+  assert.deepEqual(loadPlayer(readArchive(storage),1),beforeMigration)
+}
 assert(newPlayer.developer&&newPlayer.theme==='night'&&!newPlayer.open)
 assert.deepEqual(newPlayer.done,[])
 assert.deepEqual(newPlayer.sets,{})

@@ -6,7 +6,7 @@ import {stopDrag} from './board/interaction.js'
 import {validate} from './core/proof.js'
 import {$,toast} from './ui/dom.js'
 import {applyTheme} from './ui/theme.js'
-import {data,session,startSession,restorePreferences} from './course/session.js'
+import {session,startSession,restorePreferences} from './course/session.js'
 import {workspace} from './board/workspace.js'
 import {fitHeader} from './ui/map.js'
 import {alignTools} from './ui/mission.js'
@@ -32,10 +32,9 @@ export function start(configs){
   $('sidebar-art').innerHTML=missionScene('detach')
   syncDeveloper()
   bindSound()
-  document.documentElement.dataset.mathFont=data.mathFont||'qed'
   document.fonts.load('700 16px "QED Math"').then(()=>{
-    if(session.lesson&&!workspace.gesture&&!session.busy&&!$('screen-notice').open&&data.mathFont!=='mono')renderBoard()
-  }).catch(()=>{document.documentElement.dataset.mathFont='mono'})
+    if(session.lesson&&!workspace.gesture&&!session.busy&&!$('screen-notice').open)renderBoard()
+  }).catch(error=>console.warn('QED Math 加载失败，已使用系统字体。',error))
   // Do not enter a level, mark its preface as read, or measure a hidden board.
   onLayout(layout=>{
     if($('screen-notice').open){

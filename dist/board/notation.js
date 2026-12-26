@@ -1,3 +1,4 @@
+import {courseTemplate} from './course-symbols.js'
 import {signature} from '../core/signatures.js'
 import {calculations,formula,slotSymbol} from './port-pattern.js'
 import {displayType} from '../core/proof.js'
@@ -9,9 +10,26 @@ const binder=/([∀∃]) (\S+) : ([^,]+),/gu
 const alphabet='xyz',objects='abcdef'
 // Match arguments only in the course's prefix notation. This affects the
 // rendered formula, never substitution, grading or the exported statement.
-function notationRules(symbols,aliases){
+function notationRules(symbols,aliases,declarations){
+  // An arrow property is a proposition about a map with specific endpoints.
+  // A table of rows has sequences, not single booleans, as its values.
+  const maps=new Map()
+  for(const [,names,type] of declarations){
+    const [from,...to]=type.split(' → ')
+    if(!to.length)continue
+    const target=to.join(' → ')
+    for(const n of names.split(' '))maps.set(n,[from,target==='Nat → Bool'?'𝔹^ℕ':to.length>1?'('+target+')':target])
+  }
+  if(symbols?.['Q.decode'])maps.set(symbols['Q.decode'],['Real','𝔹^ℕ'])
+  function arrowType(fn,arrow){
+    const factors=fn.replace(/^\((.*)\)$/,'$1').split(' ∘ ')
+    const from=maps.get(factors.at(-1))?.[0],to=maps.get(factors[0])?.[1]
+    if(from&&to)return '('+fn+' : '+from+' '+arrow+' '+to+')'
+    return arrow==='↪'?'∀x,y, '+fn+'(x) = '+fn+'(y) ⇒ x = y':'∀y, ∃x, '+fn+'(x) = y'
+  }
   const rules=new Map()
-  for(const [name,value] of Object.entries(symbols||{})){
+  for(const [name,original] of Object.entries(symbols||{})){
+    const value=courseTemplate(name,original)
     const arity=Math.max(0,...Array.from(value.matchAll(/\$([1-9])/g),m=>+m[1]))
     if(!arity&&variable.test(name))aliases.set(name,value)
     else rules.set(name,{arity,value})
@@ -49,9 +67,21 @@ function notationRules(symbols,aliases){
       }
       if(args.length!==rule.arity)continue
       single=token.index===0&&end===text.length
-      const value=rule.value.replace(/\$([1-9])/g,(_,n)=>args[n-1])
-      const negated=text[token.index-1]==='¬'&&/[=<>≤≥∈∼]/.test(value)
-      result+=text.slice(start,token.index)+(negated?'('+value+')':value)
+      // A template can introduce its own bound index. Do not capture an
+      // argument of the same name (e.g. a limit taken at the point t).
+      let template=rule.value
+      for(const m of rule.value.matchAll(/(?:[∀∃]|lim_\{|∑_\{|∫_\{\|)([tmnza])(?=[, →∈<≥−])/gu)){
+        if(!args.some(arg=>arg===m[1]))continue
+        const index=available('uvwk',new Set(args))
+        template=template.replace(new RegExp('\\b'+m[1]+'\\b','g'),index)
+      }
+      const value=token[0]==='Function.Injective'?arrowType(args[0],'↪'):
+        token[0]==='Function.Surjective'?arrowType(args[0],'↠'):
+        template.replace(/\$([1-9])/g,(_,n)=>args[n-1])
+      const negated=text[token.index-1]==='¬'&&/[∀∃=<>≤≥≠∈∉∼∧∨∣∤≅⊆]/.test(value)
+      const scoped=/^[∀∃]| [∧∨] /.test(value)&&
+        (/^ (→|∧|∨)/.test(text.slice(end))||/ [∧∨] $/.test(text.slice(0,token.index)))
+      result+=text.slice(start,token.index)+(negated||scoped?'('+value+')':value)
       start=end
     }
     result+=text.slice(start)
@@ -97,7 +127,54 @@ export function notation(task,report){
   }
   for(const {term,label} of task.given)
     if(label&&/^q_\w+$/.test(term))aliases.set(term,label)
-  const format=notationRules(task.symbols,aliases)
+  // Number proofs by their source, not by the spelling of their Lean terms.
+  // Data, holes and unconnected ports keep their own notation.
+  const proofs=new Map()
+  const dataType=type=>objectType(type.split(' → ').at(-1))||
+    /^(?:Q\.(?:Vec|Sample|Wave|Expansion)|Nat\.Primes|Approx)$/.test(type)
+  for(const [key,symbol] of Object.entries(task.symbols||{}))
+    for(const h of courseTemplate(key,symbol).match(/h[₀-₉]+/gu)||[])used.add(h)
+  let number=0
+  function proofName(id,type){
+    if(dataType(type)||/[?…]/.test(type))return
+    let name
+    do name='h'+String(++number).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
+    while(used.has(name))
+    proofs.set(id,name)
+    used.add(name)
+    return name
+  }
+  task.given.forEach(({term,type},i)=>{
+    const name=proofName('s'+i,type)
+    if(name&&/^[a-z]\w*$/.test(term))aliases.set(term,name)
+  })
+  for(const [id,local] of Object.entries(report?.locals||{})){
+    if(local.role!=='assumption')continue
+    const name=proofName(id,local.type)
+    if(name)aliases.set(local.name,name)
+  }
+  for(const {id} of report?.ir.nodes||[]){
+    const value=report.values[id]
+    if(value.term&&!value.msg&&!value.empty)proofName(id,value.type)
+  }
+  const format=notationRules(task.symbols,aliases,declarations)
+  const vocabulary=[task.context,...task.given.map(g=>g.type),...task.goals.map(g=>g.statement||g)].join(' ')
+  const hasOrder=/Q\.(Falls|Least) P/.test(vocabulary)
+  const hasRoot=vocabulary.includes('Q.Root')
+  // Quotients inherit the carrier of the relation in this example.
+  const relations=new Map(),propositions=new Set()
+  for(const [,names,type] of declarations){
+    if(type==='Prop')for(const n of names.split(' '))propositions.add(n)
+    const pair=type.match(/^(\w+) → \1 → Prop$/)
+    if(pair)for(const n of names.split(' '))relations.set(n,pair[1])
+  }
+  const rational=vocabulary.includes('q.den')
+  if(rational)aliases.set('q','q')
+  const params=new Map()
+  if(task.sample)for(const g of task.given){
+    const key=g.label?.match(/ ([a-z])$/)?.[1]
+    if(key)params.set(key,g.term)
+  }
   const holes=new Map(),predicates=new Map(),nodes=report?.ir.nodes||[]
   const goals=report?report.ir.goals.map(g=>g.statement):task.goals
   for(const text of [task.context,...task.given.flatMap(g=>[g.label||g.term,g.type]),...goals]){
@@ -129,8 +206,28 @@ export function notation(task,report){
     const local=report.locals[nodes.find(n=>n.id===args[1])?.binds]
     if(local?.role==='arbitrary')aliases.set(body.text,apply(aliases.get(local.name)))
   }
+  function prose(text){
+    if(text.includes('Injective f')){
+      const map=declarations.find(([,name,type])=>(name==='f'||name==='fn')&&/^\w+ → \w+$/.test(type))
+      if(map)text=text.replace(/(?<![.\w])Injective f\b/g,'(f : '+map[2].replace('→','↪')+')')
+    }
+    if(task.symbols?.['Q.lifted'])text=text.replace(/\bL\(s\)/g,'L(s,χ₀)')
+    if(task.symbols?.['Q.divisorOne'])text=text.replace(/(Λ|log|u) [*×] (?=[uμδ])/g,'$1 ∗ ')
+    return text
+  }
   function full(text,key){
-    return format(rename(text,key))
+    let t=rename(prose(text),key)
+    // Keep the existential, its negation and the descent lemma in the
+    // same vocabulary, even on a partly connected circuit.
+    if(hasOrder||hasRoot){
+      const set=hasRoot?'D':'A'
+      t=t.replace(/¬\(∃ (\w+) : Nat, (?:P|Q\.Root) \1\)/g,set+' = ∅')
+        .replace(/∃ (\w+) : Nat, (?:P|Q\.Root) \1(?=$|\))/gu,set+' ≠ ∅')
+    }
+    if(task.symbols?.['Q.divisorOne'])t=t.replaceAll(' * ',' ∗ ')
+    t=t.replace(/\bQuot (\w+)/g,(all,r)=>relations.has(r)?relations.get(r)+'/∼_{'+r+'}':all)
+    if(propositions.size)t=t.replace(/\b([A-Z]) → /g,(all,n)=>propositions.has(n)?n+' ⇒ ':all)
+    return format(t)
   }
   function rename(text,key){
     let hole=holes.get(key)
@@ -145,7 +242,19 @@ export function notation(task,report){
     return text.replace(tokenPattern,(token,op,name,domain)=>{
       const {names,used}=scopes.at(-1)
       if(op){
-        const alias=hole??available(alphabet,used)
+        // Reserve x for the asymptotic variable inside ψ(x), O(…), R(d,x).
+        const roles=task.symbols&&(
+          domain.includes('→')?(vocabulary.includes('Q.Majorant')?'u':'fgh'):
+          domain.startsWith('Q.Draft')?'h':
+          domain==='Nat.Primes'?'dp':
+          domain==='Prop'?'PQR':
+          domain==='Real'&&name==='e'?'ε':
+          domain==='Real'&&/^(a|c)$/.test(name)&&/Q\.(bound|psiUpper)/.test(text)?'C':
+          domain==='Real'&&new RegExp('Q\\.(?:goodHeight|large|countZeta) '+name+'\\b').test(text)?'t':
+          domain==='Real'&&name==='t'?'t':
+          domain==='Nat'&&/^[kn]$/.test(name)?name:
+          domain==='Complex'&&name==='s'?'s':null)
+        const alias=hole??available(roles||(domain.includes('→')?'fgh':alphabet),used)
         hole=null
         used.add(alias)
         names.set(name,alias)
@@ -181,13 +290,15 @@ export function notation(task,report){
   function goalLabel(index){
     const type=full(displayType(task.goals[index]))
     const term=task.showTerms&&task.goalTerms?.[index]
-    return term?full(term)+' : '+type:type
+    return term?full(term.replace(identifier,n=>params.get(n)??n))+' : '+type:type
   }
   function givenLabel(index,type){
     const given=task.given[index]
     if(!visible.has('s'+index))return type
     return full(givenName(given,true))+' : '+type
   }
-  return {full,givenLabel,goalLabel,visible}
+  return {full,prose,givenLabel,goalLabel,visible,proofs}
 }
-export const compact=text=>text.replace(binder,'$1$2 →')
+// Only compact simple homogeneous binders. In particular, never split
+// a domain at a comma inside D(P,R) or hide the type of a function.
+export const compact=text=>text.replace(/([∀∃]) (\S+) : (?:A|Nat|□\d+|\?[A-Za-z]*[₀-₉]+), /gu,'$1$2 → ').replace(/([∀∃]) (\S+) : /gu,'$1$2 : ')

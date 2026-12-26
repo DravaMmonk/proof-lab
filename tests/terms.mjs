@@ -39,7 +39,7 @@ for(const [kind,def] of Object.entries(parts)){
   const symbols=portSymbols(kind)
   assert.equal(symbols.length,def[3].length+1,kind)
   for(const symbol of symbols){
-    assert(!/[?一-龥a-zA-Z]/u.test(symbol.replace(/Bool|false|true|(?:S|P|递归|迭代)\(/g,'')),symbol)
+    assert(!/[?一-龥a-zA-Z]/u.test(symbol.replace(/Bool|false|true|(?:S|max|递归|迭代)\(/g,'')),symbol)
   }
 }
 assert.deepEqual(portSymbols('bind'),['□1 → □2','□2'])
@@ -183,7 +183,7 @@ assert.equal(withGiven.full('(∀ y : A, P y) → (∃ z : A, Q z)'),'(∀ x : A
 assert.match(proof.code,/fun \(x : A\) => fun \(x₂ : A\) => h x₂ x$/)
 const detail=(v,type,port)=>portDetail(v,type,port,notationForOrder.full,slotIndex()).text
 assert.equal(detail(proof.values.l1,'A'),'b : A')
-assert.equal(detail(proof.values.s0,proof.values.s0.type),'h : ∀ x : A, ∀ y : A, R x y')
+assert.equal(detail(proof.values.s0,proof.values.s0.type),'h₁ : ∀ x : A, ∀ y : A, R x y')
 assert.equal(detail(null,'Nat'),'○ : Nat')
 assert.equal(portDetail(null,'Nat',{name:'?x₁'},w=>w,slotIndex(),'○1 : Nat').text,'○1 : Nat')
 const iteration=portSymbols('iterate')[0]
@@ -346,7 +346,7 @@ assert.equal(referenceLabels('04-01').p0,'P b')
     const [a,n]=c.given
     assert.deepEqual([a.label,n.label],['底数 a','指数 n'])
     assert.equal(c.sample.label,'底数 a = '+a.term+'，指数 n = '+n.term)
-    assert.equal(notation(c).goalLabel(0),'a ^ n + 1 : Nat')
+    assert.equal(notation(c).goalLabel(0),a.term+' ^ '+n.term+' + 1 : Nat')
   }
   const view=notation(prove.cases[0])
   assert.equal(view.givenLabel(1,'Nat'),'n : Nat')
@@ -369,11 +369,11 @@ for(const [id,step,i,expected] of [
 
 // The board renders the same canonical proof with mathematical notation.
 assert.equal(slotFormula('∀ x : Nat, P (Nat.succ x)'),'∀x ∈ ℕ, P(S(x))')
-assert.equal(slotFormula('Nat.pred (Nat.succ a) = f (g a)'),'P(S(a)) = f(g(a))')
+assert.equal(slotFormula('Nat.pred (Nat.succ a) = f (g a)'),'max(S(a)−1,0) = f(g(a))')
 assert.equal(slotFormula('q_07_rec_iterate_0_0 _ 1 (Function.comp Nat.succ Nat.succ) 3'),'iterate 1 (S ∘ S) 3')
-assert.equal(slotFormula('R x y → P x'),'R(x, y) → P(x)')
+assert.equal(slotFormula('R x y → P x'),'R(x, y) ⇒ P(x)')
 assert.equal(slotFormula('Int → Rat'),'ℤ → ℚ')
 
 // Desktop outlines must cover every character in a mixed formula.
 assert.match(portRun('∀∃∄∧∨¬→↔↦⇒⇔⊢⊨⊥⊤≡≠≤≥∈∉ℕℤℚℝℂ𝔹'),/<svg /)
-assert.match(slotFormula('Nat.pred ○1 = b / Nat.pred a = ○1',true),/^P\(待定项 1\) = b \/ P\(a\) = 待定项 1$/)
+assert.match(slotFormula('Nat.pred ○1 = b / Nat.pred a = ○1',true),/^max\(待定项 1−1,0\) = b \/ max\(a−1,0\) = 待定项 1$/)

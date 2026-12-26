@@ -261,7 +261,7 @@ const law=chain(['powNat','addComm'],{'p0.0':'s3','p1.0':'p0'})
 assert.deepEqual(law[1],['(a ^ ○2) + ○3 = ○3 + (a ^ ○2)',law[0][0],'○3 : Nat'])
 const twice=chain(['boolOr','flipTwice'],{'p1.0':'p0'})
 assert.deepEqual(twice[1],['!(!(○1 || ○2)) = ○1 || ○2',twice[0][0]])
-for(const [op,term] of [['succ','S(○1)'],['predNat','P(○1)'],['flip','!(○1)']]){
+for(const [op,term] of [['succ','S(○1)'],['predNat','max(○1−1,0)'],['flip','!(○1)']]){
   const type=op==='flip'?'Bool':'Nat'
   assert.deepEqual(chain([op],{})[0],[term+' : '+type,'○1 : '+type])
 }
@@ -270,7 +270,7 @@ for(const op of ['choose','iterate','recur']){
   assert(chain([op],{'p0.0':'s3'})[0][0].includes(op==='choose'?'false ↦ a, true ↦ ○2':'(a, ◎2)'))
 }
 const logic={context:'(P Q : Prop)',given:[{term:'h',type:'P → Q'},{term:'hp',type:'P'}],goals:['Q']}
-assert.deepEqual(chain(['app'],calculation,logic)[0],['Q','P → Q','P'])
+assert.deepEqual(chain(['app'],calculation,logic)[0],['Q','P ⇒ Q','P'])
 
 // Exactly the same application has type-only or named faces before and after wiring.
 const typeOnly={...anyItem,showTerms:false}

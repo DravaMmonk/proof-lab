@@ -30,7 +30,8 @@ export function visibleLocals(report,links){
     return from.op!=='meta'||to.op!=='meta'||from.text===to.text
   })
 }
-export function termIndex(task,board,res,visible=notation(task).visible,locals=visibleLocals(res,board.links)){
+export function termIndex(task,board,res,visible,locals=visibleLocals(res,board.links),view=notation(task,res)){
+  visible??=view.visible
   const rows=new Map(),names={},aliases=new Map()
   const add=(term,type,port,local=false,full=term)=>{
     type=displayType(type)
@@ -44,12 +45,12 @@ export function termIndex(task,board,res,visible=notation(task).visible,locals=v
     for(const n of vars.trim().split(/\s+/))add(n,type)
   task.given.forEach((g,i)=>{
     const id='s'+i
-    names[id]=givenName(g,visible.has(id))
-    add(names[id],g.type,id,g.local,g.term)
+    names[id]=view.proofs.get(id)??givenName(g,visible.has(id))
+    add(names[id],res.values[id].type,id,g.local,g.term)
   })
   for(const [id,l] of locals){
-    names[id]=l.name
-    add(l.name,l.type,id,true)
+    names[id]=view.proofs.get(id)??l.name
+    add(names[id],l.type,id,true)
   }
   let serial=0
   const hole=()=>'?'+sub(++serial)
@@ -57,11 +58,14 @@ export function termIndex(task,board,res,visible=notation(task).visible,locals=v
   for(const {id} of board.nodes){
     const v=res.values[id],term=v.term
     const key=term&&term!=='…'?term+' : '+v.type:id
-    if(!aliases.has(key)){
-      const compact=term?.replace(/^fun \(([^ ]+) : .+?\) => /,'λ $1. ')
-      aliases.set(key,!term?hole():compact.length<=12&&term!=='…'?compact:'t'+sub(++serial))
+    if(view.proofs.has(id))names[id]=view.proofs.get(id)
+    else{
+      if(!aliases.has(key)){
+        const compact=term?.replace(/^fun \(([^ ]+) : .+?\) => /,'λ $1. ')
+        aliases.set(key,!term?hole():compact.length<=12&&term!=='…'?compact:'t'+sub(++serial))
+      }
+      names[id]=aliases.get(key)
     }
-    names[id]=aliases.get(key)
     if(!v.msg||v.empty)add(names[id],v.type,id,v.scope.size>0,term||names[id])
   }
   for(const [id,p] of Object.entries(res.ports)){

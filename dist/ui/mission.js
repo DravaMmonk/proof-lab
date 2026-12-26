@@ -1,3 +1,4 @@
+import {notationKey} from '../board/notation-key.js'
 import {mathText} from '../board/math-text.js'
 import {casePicker} from './case-picker.js'
 import {taskMark} from './task-mark.js'
@@ -7,7 +8,7 @@ import {taskStatus,solved} from '../course/progress.js'
 import {parts} from '../core/components.js'
 import {findEntries,taskCaption} from '../course/lessons.js'
 import {icon,picture,partArt} from '../assets/art.js'
-import {$,esc,slotFormula,clamp,btn,textBtn,code} from './dom.js'
+import {$,esc,formulaMarkup,slotFormula,clamp,btn,textBtn,code} from './dom.js'
 import {lessons,sources,number,data,session,taskLabel} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {badge,levelTitle} from './map.js'
@@ -31,7 +32,7 @@ function taskSwitcher(){
 }
 function mission(){
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
-  const {full,givenLabel,goalLabel}=notation(session.task)
+  const {full,givenLabel,goalLabel,proofs}=notation(session.task)
   const goals=session.task.goals.map((_,i)=>goalLabel(i))
   const proof=session.lesson.presentation.mode==='proof'
   const prefix=proof?'⊢ ':''
@@ -39,7 +40,7 @@ function mission(){
   if(proof)for(const [i,{term,type,label}] of session.task.given.entries()){
     const value=full(displayType(type))
     const comma=i+1<session.task.given.length?',':''
-    formula.push(full(label||term)+' : '+value+comma)
+    formula.push((proofs.get('s'+i)??full(label||term))+' : '+value+comma)
     short.push(compact(givenLabel(i,value))+comma)
   }
   formula.push(prefix+goals.join('、'))
@@ -50,7 +51,7 @@ function mission(){
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     (workspace.casesOpen?casePicker(session.lesson,session.task,session.caseIndex):'<div id="case-panel" hidden></div>')+
     '<div class="brief-text">'+taskSwitcher()+
-    '<p class="objective">'+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+esc(mathText(full(session.lesson.task)))+restriction()+
+    '<p class="objective">'+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+formulaMarkup(full(session.lesson.task))+restriction()+
     missing.map(k=>{
       const o=sources.get(k)
       return textBtn('source:'+o.index+'/'+o.task,'补做「'+parts[k][0]+'」','flag','review-button')
@@ -88,14 +89,19 @@ function introduction(){
     ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
   ].map(([i,h,s])=>'<article>'+icon(i,23)+'<div><b>'+h+'</b><p>'+s+'</p></div></article>').join('')+'</div>','reading')
 }
+function keyMarkup(task){
+  const rows=notationKey(task)
+  return rows.length?'<div class="notation-key">'+rows.map(code).join('')+'</div>':''
+}
 function illustration(figure){
   if(!figure)return ''
+  const {prose,full}=notation(session.task)
   const tiles=figure.items.map(({icon:key,label,description},i)=>{
     const art=Object.hasOwn(parts,key)?partArt(parts[key]):picture(key)
     const link=i?'<em>'+esc(figure.links[i-1])+'</em>':''
-    return link+'<div>'+art+'<strong>'+slotFormula(label)+'</strong><small>'+esc(description)+'</small></div>'
+    return link+'<div>'+art+'<strong>'+slotFormula(prose(label))+'</strong><small>'+formulaMarkup(prose(description))+'</small></div>'
   })
-  return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+esc(mathText(displayType(figure.caption)))+'</figcaption></figure>'
+  return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+formulaMarkup(full(displayType(figure.caption)))+'</figcaption></figure>'
 }
 function gradingNote(lesson){
   if(lesson.config.assessment==='noChoice')return '点「查看依赖」追踪用到的卡片。本题的证明不能依赖选择公理 Classical.choice。'
@@ -105,7 +111,7 @@ function gradingNote(lesson){
     const preview='点底部「案例」可查看不同输入对应的预期输出。'
     const goal=lesson.cases[0].goals[0]
     if(goal==='Bool → Bool → Bool')return preview+'提交时会检查两个开关的全部四种输入组合。'
-    if(goal.startsWith('Bool →'))return preview+'提交时会分别传入 false 和 true，检查两次的返回值。'
+    if(goal.startsWith('Bool →'))return preview+'提交时会分别传入 𝟘 和 𝟙，检查两次的返回值。'
     if(goal.startsWith('Nat →'))return preview+'提交时会检查零和递归步骤这两种情况。'
     return preview+'提交时会用任意输入检查你的函数是否按要求返回结果。'
   }
@@ -114,6 +120,7 @@ function gradingNote(lesson){
   return '从题中的已知条件出发，给出完整的推导。'
 }
 function preface(){
+  const {prose}=notation(session.task)
   const pages=session.lesson.config.introPages||[]
   const d=dialog(number(session.at)+' '+esc(session.lesson.name)+(lessons[session.at].tasks.length>1?' · '+taskLabel():'')+' · '+taskCaption(session.lesson),'','reading preface bottom-sheet')
   const section=d.querySelector('section')
@@ -125,13 +132,13 @@ function preface(){
     const page=pages[index]
     if(page){
       const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
-      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+slotFormula(displayType(page.formula).replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+slotFormula(page.caption)+'</figcaption></figure><p>'+esc(mathText(page.body))+'</p>'
+      body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+slotFormula(displayType(page.formula).replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+slotFormula(prose(page.caption))+'</figcaption></figure><p>'+formulaMarkup(prose(page.body))+'</p>'
     }else{
       const {introHeading:heading,creates}=session.lesson.config
       const part=creates&&parts[creates]
       const reward=part?'<div class="build-part">'+partArt(part)+'<span>本题制作 <b>'+esc(part[0])+'</b>，完成本关后可在后续关卡使用。</span></div>':''
       body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
-        illustration(session.lesson.config.introFigure)+'<p>'+slotFormula(session.lesson.text).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p><p class="grading-note">'+gradingNote(session.lesson)+'</p>'+reward
+        illustration(session.lesson.config.introFigure)+'<p>'+slotFormula(prose(session.lesson.text)).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+keyMarkup(session.task)+'<p class="grading-note">'+gradingNote(session.lesson)+'</p>'+reward
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
@@ -161,8 +168,19 @@ function book(){
     '<div class="book-count" role="status"></div><div class="gloss" tabindex="0"></div>','reading library')
   const input=d.querySelector('input'),clear=d.querySelector('[data-do=clear-search]')
   const list=d.querySelector('.gloss'),status=d.querySelector('.book-count')
+  // Search both the original terms and the symbols visible in the book.
+  const entries=new Map(lessons.map(l=>{
+    const task=l.tasks.at(-1).cases[0],{full,prose}=notation(task)
+    const {formula,definition}=l.config.encyclopedia
+    return [l.id,{task,formula:full(displayType(formula)),definition:prose(definition)}]
+  }))
+  const index=lessons.map(l=>{
+    const {task,formula,definition}=entries.get(l.id)
+    const aliases=[mathText(formula),mathText(definition),...notationKey(task)].join(' ')
+    return {...l,name:l.name+' '+aliases}
+  })
   function renderGlossary(){
-    const {groups,total,searching}=findEntries(lessons,input.value)
+    const {groups,total,searching}=findEntries(index,input.value)
     clear.hidden=!input.value
     status.textContent=searching?'找到 '+total+' 个词条':''
     if(!total){
@@ -176,11 +194,12 @@ function book(){
         return '<details class="book-chapter" '+(here||searching?'open':'')+'><summary><span>第 '+esc(chapter.number)+' 章</span><strong>'+
           esc(chapter.title)+'</strong><small>'+chapter.entries.length+' 条</small>'+icon('down',17)+'</summary>'+
           chapter.entries.map(l=>{
-            const {title,formula,definition}=l.config.encyclopedia
+            const {title}=l.config.encyclopedia
+            const {task,formula,definition}=entries.get(l.id)
             const active=session.lesson.id===l.id
             return '<details class="book-entry" '+((searching?total<=4:active)?'open':'')+'><summary>'+
               '<span>'+esc(l.number)+'</span><strong>'+esc(title)+'</strong>'+(active?'<small>本关</small>':'')+icon('down',16)+
-              '</summary>'+code(notation(l.tasks.at(-1).cases[0]).full(displayType(formula)))+'<p>'+slotFormula(definition)+'</p></details>'
+              '</summary>'+code(formula)+'<p>'+slotFormula(definition)+'</p>'+keyMarkup(task)+'</details>'
           }).join('')+'</details>'
       }).join('')+'</details>').join('')+
       '<p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>'
@@ -193,7 +212,7 @@ function book(){
 }
 function hint(){
   const {full}=notation(session.task)
-  dialog('提示','<ol>'+session.lesson.hints.slice(0,session.tipCount).map(h=>'<li><div>'+esc(full(h))+'</div></li>').join('')+'</ol>'+
+  dialog('提示','<ol>'+session.lesson.hints.slice(0,session.tipCount).map(h=>'<li><div>'+slotFormula(full(h))+'</div></li>').join('')+'</ol>'+
     actionBar(textBtn('book','查看百科','book','btn aux'),session.tipCount<session.lesson.hints.length?primary('more','下一条提示'):primary('close','继续拼装')),'play-hints')
 }
 

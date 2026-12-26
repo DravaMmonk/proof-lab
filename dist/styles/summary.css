@@ -77,9 +77,9 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .preface-figure>div>div:nth-child(3){background:#eae3ff}
 .preface-figure>div>div:last-child{background:#cff2e7}
 .preface-figure :is(.picture,.part-art){width:40px;height:40px}
-.preface-figure strong{font:700 clamp(.8rem,3.6vw,1.05rem)/1.6 var(--mono)}
+.preface-figure strong{font:700 clamp(.8rem,3.6vw,1.05rem)/1.6 var(--math)}
 .preface-figure small{font-size:.8rem;font-weight:600}
-.preface-figure em{font:700 1.2rem var(--mono);color:var(--play-link)}
+.preface-figure em{font:700 1.2rem var(--math);color:var(--play-link)}
 .preface-figure figcaption{margin:10px 0 0;text-align:center;font-size:.9rem;color:var(--play-link);font-weight:650}
 @media(max-width:1132px){
  :root dialog.play-dialog.bottom-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,clamp(620px,85vw,720px));max-height:min(91dvh,100dvh - env(safe-area-inset-top) - 10px);border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}

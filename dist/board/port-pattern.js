@@ -35,7 +35,7 @@ export const operand=text=>text.includes(' ')?'('+text+')':text
 const infix=op=>(a,b)=>operand(a)+' '+op+' '+operand(b)
 export const calculations={
   one:()=>'1',
-  succ:a=>'S('+a+')',predNat:a=>'P('+a+')',
+  succ:a=>'S('+a+')',predNat:a=>'max('+operand(a)+'−1,0)',
   addNat:infix('+'),mulNat:infix('×'),powNat:infix('^'),
   flip:a=>'!('+a+')',boolAnd:infix('&&'),boolOr:infix('||'),
   choose:(a,b)=>'false ↦ '+a+', true ↦ '+b,

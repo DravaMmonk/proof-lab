@@ -14,9 +14,12 @@ base=share/'fonts/truetype/dejavu'
 out=Path('dist/assets/fonts')
 notice=(share/'doc/fonts-dejavu-core/copyright').read_text().split('Files: *\n')[1].split('Files: debian/')[0]
 notice='\n'.join(line.rstrip() for line in notice.splitlines())+'\n'
-(out/'LICENSE.txt').write_text('QED Math 1.1 — modified from DejaVu Sans and DejaVu Sans Mono.\n'+notice)
+(out/'LICENSE.txt').write_text('QED Math 1.3 — modified from DejaVu Sans and DejaVu Sans Mono.\n'+notice)
 chars=''.join(chr(i) for i in range(32,127))+''.join(chr(i) for i in range(913,970) if i!=930)
 chars+='𝔹∶∼⁻⁺₋₊₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹ⁿₙᵢ′″∀∃∄∧∨¬→↔←↦⇒⇔⊢⊨⊥⊤⟨⟩≔∣∤∥≡≠≤≥≈±×÷−∓∗∘·⋅∈∉⊂⊃⊆⊇∅∪∩ℕℤℚℝℂ∑∏∫∞∂∇√∛∝≃≅…⋯⊕⊗⌊⌋⌈⌉'
+# Include the same compact operators, script letters and indices on both
+# platforms. Combining marks have zero advance, including in SVG labels.
+chars+='¼½¾éóöĜˢˣ̄̂ᵇᵏᵖᵣᵧᶜ–“”•⁽⁾ₐₑₒₓₕₖₗₘₚₛₜℓℙℱℳ⅓⅔↑↓↟↠↪∖∮≢⊔⊲⋆①│□◇○◎⧺ⱼ𝒪𝒫𝒰𝒵𝔽𝟘𝟙≪≫↝⊣∐⇐∴∵∋↗↘𝒦𝒜𝒞𝒮ⁱᵃ̿⋃'
 # Coordinates on a 1000 unit grid. Logic and arithmetic share the 320 axis.
 paths={
 '→':(764,[(88,320),(673,320)],[(468,523),(673,320),(468,117)]),
@@ -42,6 +45,8 @@ def arc(x,y,rx,ry,start,end):
 # Match the rounded terminals, cap height and axis of the original operators.
 paths.update({
     '↦':(790,[(92,114),(92,526)],[(92,320),(697,320)],[(497,523),(697,320),(497,117)]),
+    '↪':(913,arc(147,440,110,120,90,-90),[(147,320),(825,320)],[(620,523),(825,320),(620,117)]),
+    '↠':(937,[(80,320),(855,320)],[(457,523),(662,320),(457,117)],[(650,523),(855,320),(650,117)]),
     '⇒':(834,[(86,411),(622,411)],[(86,229),(622,229)],[(507,559),(747,320),(507,81)]),
     '⇔':(980,[(189,411),(791,411)],[(189,229),(791,229)],[(315,545),(90,320),(315,95)],[(665,545),(890,320),(665,95)]),
     '⊨':(680,[(98,24),(98,616)],[(98,421),(585,421)],[(98,219),(585,219)]),
@@ -60,7 +65,29 @@ paths.update({
     'ℂ':(692,arc(382,364,285,330,42,318),arc(382,364,142,330,90,270)),
     '𝔹':(704,[(92,44),(92,686),(396,686)],[(236,44),(236,686)],arc(396,530,177,156,90,-90),[(92,374),(409,374)],arc(409,209,197,165,90,-90),[(409,44),(92,44)]),
 })
+# Two bars must remain distinct even without OpenType mark stacking.
+paths['̿']=(0,[(-405,676),(-48,676)],[(-405,834),(-48,834)])
 paths['∉']=(637,*paths['∈'][1:],[(178,-30),(470,670)])
+
+# Script capitals missing in DejaVu Sans. Keep the same 730-unit cap
+# height as the number systems and a slight slant to distinguish O from 0.
+paths.update({
+    '𝒜':(756,[(66,45),(172,79),(558,679),(535,56),(678,77)],[(151,253),(582,253)]),
+    '𝒞':(702,[(x+(y-360)*.18,y) for x,y in arc(350,360,246,318,47,321)],
+          arc(479,552,127,112,25,-155)),
+    '𝒮':(681,[(x+(y-360)*.20,y) for x,y in
+           arc(338,517,209,157,8,270)+arc(338,201,227,159,90,-176)],
+          [(561,543),(487,465)],[(83,178),(158,253)]),
+    '𝒦':(765,[(87,562),(154,658),(282,658),(117,51)],[(202,325),(643,675)],[(318,409),(530,58),(620,54),(690,139)]),
+    '𝒪':(721,[(x+(y-360)*.18,y) for x,y in arc(360,360,255,320,0,360)],
+          arc(460,542,130,118,210,430)),
+    '𝒫':(692,[(123,51),(286,660)],arc(348,484,265,191,158,-114),
+          [(71,54),(235,54)]),
+    '𝒰':(795,[(71,592),(143,670),(237,670),(146,225)],
+          arc(318,225,172,175,180,360),[(490,225),(635,669),(506,117),(556,52),(692,147)]),
+    '𝒵':(700,[(85,550),(164,655),(605,655),(90,54),(522,54),(615,152)],
+          [(218,346),(495,346)]),
+})
 
 def stroke(p,a,b,r):
     x,y=a;u,v=b
@@ -80,12 +107,12 @@ for bold in [False,True]:
         pen=TTGlyphPen(None)
         if c in paths:
             w,*lines=paths[c]
-            radius=(43 if bold else 34) if c in 'ℕℤℚℝℂ𝔹' else (49 if bold else 39)
+            radius=(43 if bold else 34) if c in 'ℕℤℚℝℂ𝔹̿' else (49 if bold else 39)
             for line in lines:
                 for a,b in zip(line,line[1:]):stroke(pen,a,b,radius)
         else:
             mapping,g=fonts[int(c in 'Il0')]
-            if c!='\0' and ord(c) not in mapping:continue
+            if c!='\0' and ord(c) not in mapping:raise ValueError('Missing glyph '+c)
             key=mapping.get(ord(c),'.notdef')
             rec=DecomposingRecordingPen(g);g[key].draw(rec)
             sx=.77 if bold else .84
@@ -107,9 +134,11 @@ for bold in [False,True]:
     fb.setupGlyphOrder(list(glyphs));fb.setupCharacterMap(cmap);fb.setupGlyf(glyphs);fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=940,descent=-250)
     style='Bold' if bold else 'Medium'
-    fb.setupNameTable(dict(familyName='QED Math',styleName=style,fullName='QED Math '+style,uniqueFontIdentifier='QED Math 1.1 '+style,psName='QEDMath-'+style,version='Version 1.1',copyright=sources[0]['name'].getDebugName(0),licenseDescription=notice))
+    fb.setupNameTable(dict(familyName='QED Math',styleName=style,fullName='QED Math '+style,uniqueFontIdentifier='QED Math 1.3 '+style,psName='QEDMath-'+style,version='Version 1.3',copyright=sources[0]['name'].getDebugName(0),licenseDescription=notice))
     fb.setupOS2(sTypoAscender=940,sTypoDescender=-250,usWinAscent=1100,usWinDescent=340,usWeightClass=700 if bold else 500,sxHeight=547,sCapHeight=729,fsSelection=32 if bold else 0)
     fb.setupPost();fb.setupMaxp();fb.font['head'].macStyle=int(bold)
+    fb.font.recalcTimestamp=False
+    fb.font['head'].created=fb.font['head'].modified=3800000000
     fb.font.flavor='woff2'
     dest=out/('QEDMath-'+style+'.woff2');fb.save(dest)
     print(style,len(cmap),dest.stat().st_size,'missing',set(chars)-set(map(chr,cmap)))

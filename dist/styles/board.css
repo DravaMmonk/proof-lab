@@ -32,7 +32,7 @@
 .node.local{--io:#7853a4}
 .io-badge{position:absolute;border-radius:7px;padding:3px 10px;line-height:1.28;font-size:.81rem;letter-spacing:.04em;top:-14px;left:12px;background:var(--io);color:white}
 .is-sink .io-badge{right:12px;left:auto}
-.terminal-text{font:600 1.1rem/1.4 var(--mono);text-align:center;overflow-wrap:anywhere;min-width:0}
+.terminal-text{font:600 1.1rem/1.4 var(--math);text-align:center;overflow-wrap:anywhere;min-width:0}
 .terminal-text b{font-weight:750}
 .fact-label,.trial-detail{display:block;font:600 .83rem/1.35 var(--play-font);color:var(--muted);letter-spacing:normal}
 .fact-label{margin-bottom:3px}
@@ -92,7 +92,7 @@
 .node.is-part .labels .port{top:calc(39px + (100% - 49px) * var(--slot,.5))}
 .labels:has(>span:nth-child(2))>span:first-child{--slot:.25}
 .labels:has(>span:nth-child(2))>span:nth-child(2){--slot:.75}
-.readout{font:700 .9rem/1.35 var(--mono);overflow-wrap:anywhere;text-align:center;margin-right:16px;padding:5px 4px;min-width:0;max-height:68px;overflow:hidden}
+.readout{font:700 .9rem/1.35 var(--math);overflow-wrap:anywhere;text-align:center;margin-right:16px;padding:5px 4px;min-width:0;max-height:68px;overflow:hidden}
 .board-zoom,.slots-toggle,.choice{display:flex;align-items:center;background:var(--play-panel);color:var(--play-ink);box-shadow:var(--float-shadow);border-radius:11px;position:absolute;top:14px;min-height:37px;z-index:4}
 .board-zoom{right:16px;padding:1px 3px}
 .board-zoom button{height:42px;width:42px;border-radius:8px}

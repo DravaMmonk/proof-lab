@@ -7,10 +7,9 @@
 }
 /* Keep the floating formula on its own layer above the scaled board. */
 .icon-tooltip.type-tip{
-  font:700 1rem/1.4 var(--mono);transform:translateZ(0);
+  font:700 1rem/1.4 var(--math);transform:translateZ(0);
   box-shadow:0 2px 6px #142a3d26
 }
-:root[data-math-font="qed"] .type-tip{font-family:"QED Math",var(--mono)}
 .kit-board .node [data-type-tip]{pointer-events:auto}
 .type-row{
   position:fixed;z-index:30;pointer-events:none;display:flex;gap:6px;
@@ -34,8 +33,6 @@
 }
 .game .kit-board .node.is-part .readout,
 .game .kit-board:not(.intro) .terminal-text{
-  word-spacing:-.23em;
-  letter-spacing:-.015em;
   text-wrap:balance;
   overflow-wrap:anywhere
 }
@@ -50,8 +47,8 @@
 
 /* A premise keeps its full type in the accessible port name and detail sheet. */
 .kit-board .premise:has(>small){flex-direction:column;justify-content:center}
-.kit-board .premise>small{font:600 .72rem/1.3 var(--mono)}
-.kit-board .premise b{color:var(--play-ink);font:650 .82rem/1.3 var(--mono);letter-spacing:-.02em;word-spacing:-.2em;overflow-wrap:anywhere}
+.kit-board .premise>small{font:600 .72rem/1.3 var(--math)}
+.kit-board .premise b{color:var(--play-ink);font:650 .82rem/1.3 var(--math);overflow-wrap:anywhere}
 .game .play-phone .kit-board .dynamic .labels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
 .game .play-phone .kit-board .dynamic .premise{justify-content:center;padding:0 3px;text-align:center;min-width:0}
 .play-phone .kit-board .dynamic .premise b{font-size:.76rem}
@@ -101,7 +98,7 @@ svg.slot-symbol.application{width:auto}
 .double-ring text{font-size:13px}
 .game .play-phone .kit-board .node.is-part{padding-top:15px;gap:1.5px}
 .game .play-desk .kit-board .node.is-part .readout:has(>svg.slot-symbol:nth-of-type(4)){
-  font-size:.8rem;word-spacing:-.15em
+  font-size:.8rem
 }
 .slot-symbol[data-slot="1"]{color:#174e81}
 .slot-symbol[data-slot="2"]{color:#83335d}
@@ -112,11 +109,9 @@ svg.slot-symbol.application{width:auto}
 [data-theme=night] .slot-symbol[data-slot="3"]{color:#8de2bf}
 [data-theme=night] .slot-symbol[data-slot="4"]{color:#ffd191}
 .slot-symbol text{
-  fill:currentColor;stroke:none;font:750 15.5px system-ui,sans-serif;
+  fill:currentColor;stroke:none;font:750 15.5px var(--math);
   letter-spacing:0;font-variant-numeric:tabular-nums
 }
-:root[data-math-font="qed"] .slot-symbol text{font-family:"QED Math",var(--mono)}
-:root[data-math-font="mono"] .slot-symbol text{font-family:var(--mono)}
 .icon-tooltip.type-tip .slot-symbol{color:inherit}
 svg.slot-symbol:has(polygon){
   width:calc(var(--slot-size) + 2px);height:auto;aspect-ratio:1;
@@ -130,17 +125,6 @@ svg.slot-symbol:has(polygon){
 /* Reserve the same single line for a slot and its resolved type. */
 .game .play-phone .kit-board .premise b{min-height:18px;align-content:center}
 .game .play-phone .kit-board .readout{min-height:22px;align-content:center}
-
-/* The face has its own narrow space. Keep the old mono tracking only in mono mode. */
-:root[data-math-font="qed"] :is(.kit-board .terminal-text,.kit-board .node.is-part .readout,.kit-board .premise b,.formula code,.proof-path code,.judgment b,.judgment em,.intro-example code,.replace-line,.replacement output,.rewrite-list,.book-entry>summary span,.preface-figure strong,.preface-figure em){
-  font-family:"QED Math",var(--mono);
-  word-spacing:normal;letter-spacing:normal
-}
-:root[data-math-font="qed"] .game .kit-board :is(.node.is-part .readout,.terminal-text,.premise b){word-spacing:normal;letter-spacing:normal}
-:root .play-themes.math-fonts{grid-template-columns:repeat(2,minmax(0,1fr))}
-.math-fonts button{flex-direction:column;gap:2px;font-size:.8rem;min-height:62px}
-.math-fonts b{font:700 1rem/1.4 var(--mono)}
-.math-fonts button:first-child b{font-family:"QED Math",var(--mono)}
 
 .play-mission .preface-link{
   padding:8px 13px;min-height:44px;justify-content:center;gap:6px;
@@ -195,9 +179,8 @@ svg.slot-symbol:has(polygon){
 #term-panel .term-line{
   width:100%;min-height:34px;display:grid;grid-template-columns:minmax(0,max-content) auto minmax(0,1fr);
   align-items:baseline;gap:.42em;padding:6px 10px;text-align:left;border-radius:8px;
-  font:550 .92rem/1.4 var(--mono);overflow-wrap:anywhere;white-space:normal;color:inherit
+  font:550 .92rem/1.4 var(--math);overflow-wrap:anywhere;white-space:normal;color:inherit
 }
-:root[data-math-font="qed"] #term-panel .term-line{font-family:"QED Math",var(--mono)}
 #term-panel b{color:var(--play-link)}
 #term-panel .scoped{padding-left:22px}
 #term-panel .scoped b{color:var(--dev-fg)}
@@ -233,6 +216,20 @@ svg.slot-symbol:has(polygon){
 .game .play-phone .kit-board .node.is-part:has(.formula-choice){max-width:min(92vw,var(--page-width,100vw))}
 .game .kit-board .node:has(.formula-choice) :is(.premise b,.readout){min-width:0;max-width:100%;line-height:1.55;text-wrap:wrap}
 .formula-choice{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:middle}
-.rewrite-list{text-align:center;font-family:var(--mono);margin-block:12px}
+.rewrite-list{text-align:center;font-family:var(--math);margin-block:12px}
 .rewrite-row{display:block;line-height:1.55}
 :is(.formula-choice,.rewrite-row,.replacement) u{color:inherit;text-decoration:none;border-bottom:2px solid currentColor}
+
+/* The same compact math face is used for formulas in short explanations.
+   Keep script boxes within the normal line height on narrow cards. */
+.notation-key,.intro-body p,.intro-body figcaption,.book-entry p,.play-hints li,.objective,.replace-line,.replacement output{
+  font-family:var(--math)
+}
+.notation-key{display:grid;gap:4px;padding:7px 10px;font-size:.94em;line-height:1.42;overflow-wrap:anywhere}
+.notation-key code{font:inherit;white-space:normal}
+:is(.game,dialog,.type-tip) :is(sub,sup){font-size:.76em;line-height:0}
+.play-phone .kit-board .node:has(sub,sup) :is(.terminal-text,.premise b,.readout){line-height:1.4}
+
+/* Give long names and their types separate rows on the narrow shelf. */
+.play-phone #term-panel .long-name{grid-template-columns:minmax(0,max-content) auto;row-gap:0}
+.play-phone #term-panel .long-name span:last-child{grid-column:1 / -1}
