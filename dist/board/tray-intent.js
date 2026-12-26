@@ -47,7 +47,7 @@ export function trayIntent(board,task,ports,{port,selected,recent=new Map(),stat
       if(loop(plan.links,src,owner(key)))continue
       const links={...plan.links,[key]:src}
       const trial={...board,links}
-      if(escapesScope(trial)||Object.keys(typeConflicts(trial,task)).length)continue
+      if(escapesScope(trial)||!task.independent&&Object.keys(typeConflicts(trial,task)).length)continue
       next.push({links,matches:reuse?plan.matches:[...plan.matches,p],score:plan.score+(reuse?1:p.weight)})
     }
     plans=next.sort((a,b)=>b.score-a.score).slice(0,4)

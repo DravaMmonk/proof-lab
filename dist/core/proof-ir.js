@@ -14,6 +14,8 @@ export function lower(board,task){
   return {
     format:'qed.proof',version:1,context:task.context||'',
     assessment:task.assessment||'proof',behavior:task.behavior||null,
+    ...(task.workshop?{workshop:task.workshop}:{}),
+    ...(task.independent?{independent:true}:{}),
     ...(task.sample?{sample:task.sample}:{}),
     ...(task.programs?{programs:programsUsed(nodes,task.programs)}:{}),
     ...(task.symbols?{symbols:task.symbols}:{}),

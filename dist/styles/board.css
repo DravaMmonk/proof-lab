@@ -14,6 +14,8 @@
 #pieces .node.moving{z-index:10;cursor:grabbing}
 #ports .port.moving{z-index:11}
 .kit-board .port-anchor{visibility:hidden;pointer-events:none}
+/* Read a card through a busy circuit. A selected wire rises above all cards. */
+#wires{z-index:0}
 .board-wires{z-index:8;width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .halo{stroke:var(--play-canvas);stroke-width:10}
 .lead{stroke:currentColor;stroke-width:4}

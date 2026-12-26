@@ -1,37 +1,44 @@
 # 《证明完毕》关卡配置
 
-每个编号文件都包含一关所需的数据。完整课程按前置依赖计算每关的可用元件与能力。增加关卡时，将相对于 levels/ 的路径（含系列目录）写在所有前置关卡之后。保存进度时使用关卡 id，改顺序不会把其他关的方案移过来。
+下载包中每个 JSON 文件包含一关。按 `levels/index.json` 的顺序读取它们，得到本版可玩路线。题库中已退役的关卡不会出现在下载包中。
+
+仓库中，`tools/course/route.mjs` 从 `dist/levels/` 选取已有证明练习，结合 `tools/course/foundations.mjs` 和 `tools/course/arithmetic.mjs` 编排前两个系列。后续系列继续用题库中的配置。运行 `node stamp.mjs` 生成完整的 `dist/generated/course.json`，再运行 `python3 -B tools/content/bundle.py` 重新打包。
 
 ## 版本 2
 
 每关共用 version、id、series、chapter、title、encyclopedia、tutorial、requires 和 teaches。其余字段放入 tasks 数组，每项代表一段任务。单任务关也使用一个元素的数组。任务按数组顺序解锁。03-04.json 展示了多段任务的写法。
 
-每段任务的 taskId 在本关内唯一且稳定，请使用字母、数字、下划线或连字符。原有任务使用 "1" 以兼容旧存档。任务沿用关卡标题，可分别设置 intro、introPages、introFigure、objective、参考答案及结语。任务之间的方案独立保存。
+每段任务的 taskId 在本关内唯一且稳定，请使用字母、数字、下划线或连字符。同一任务跨版本保留稳定编号。任务沿用关卡标题，可分别设置 intro、introPages、introFigure、objective、参考答案及结语。任务之间的方案独立保存。
 
-## 基础教学、练习与星标
+## 关卡角色与进度
 
-- 只有基础教学关必做。给这类关卡填写非空的 `tutorial`，说明第一次教给玩家的操作或基本概念，例如「任取对象与局部作用域」。可以先给好局部接线，让玩家专注于刚学的规则。
-- 未填写 `tutorial` 的关卡都能跳过。普通练习至少留出一个需要自己判断的问题，例如怎样选中间式，或怎样在两个目标间共享证据。若只剩一次直接套用，就把它合并到教学中、改写题目或减少预接线。
-- ★ 阶段挑战在一关内综合检验已学知识。例如 9-8 仅给出两个起点和跨两格的规则，玩家要自己构造归纳命题。10-15 则要协调等式方向和嵌套表达式中的替换位置。
-- ★ 元件拓展指出一个已学元件及其新用法。5-9 需要选择等式中不同的代换位置。54-1 从一次实例检验出发，用乘法性说明整类输入的性质。
-- 两类星标都属于选做关。在 `dist/course/advanced.js` 中按稳定关卡 id 登记，写清关键判断。章节位置、定理名气和元件数量都不能单独决定星标。普通练习不标星。
+基础和算术使用 `phase` 指明当前活动。每道题的解法只通过接线表达。
 
-检查难度时，分别尝试只用必学元件和带上已获奖励两种解法。可以保留简短的热身任务。例如在 3-12 中，做过 2-8 的玩家可以用一次函数复合完成第一题。第二题要求从同一假设分别推出两个结论，并识别它们不能同时成立。玩家仍能用自己做出的元件节省步骤，同时有机会练习新的推理。
+- `learn` 介绍概念或演示操作。预接线只用于首次上手，接下来的题应当移除辅助。
+- `explore` 让玩家用正例、边界和反例试探规律。例如改变全称和存在量词的次序，设计有一一对应钥匙但没有万能钥匙的一组锁。
+- `build` 制作能复用的值、函数或定理。每个新元件都需要后续用途。
+- `master` 是主线必过的独立挑战。开局没有预放元件或连线，也不预先筛选正确类型的另一端。玩家接好以后仍可读出类型冲突。提示关闭，百科和结论等到整关完成才显示。要求玩家面对新的条件、用途或表示方法。不要只换题目中的字母。
+- `practice` 是选做练习。跳过不授予成果。后续系列继续沿用阶段挑战和元件拓展两类星标。地图上的主线、选做标记决定能否跳过。
 
-## 依赖与能力
+`tutorial` 是编译器读取的主线说明。路线生成器为每个主线关卡添加前一主线关作为依赖，选做成果只给出其他解法。每一关按顺序完成全部任务后才能通关。解锁与授予个人成果分开处理。
 
-`index.json` 决定教学顺序。点「下一关」按顺序经过可进入的星标关。遇到连续的选做关时，可以在跳过确认框中直达下一节基础教学。
+## 验收条件
 
-关卡编号随排序变化，存档和证明引用使用稳定 id。题意或端口含义变化时使用新的 `taskId`，将旧端口登记在 `dist/course/replaced-tasks.js` 供玩家导出。给已通关的关卡追加练习时，从第一道未完成的题继续。已核验的个人成果仍可使用，新增练习要单独完成。
+`tools/course/author.mjs` 把作者写的表达式转换为普通接线。字符串指向输入，数组的首项表示元件，函数引入一个局部变量。复用同一个数组会从同一输出分线。参考线路和备选线路只用于回归测试、开发者演示和离线核验。托盘采用章节词表。不要从参考答案提取本题需要使用的元件。
 
-`requires` 只列直接前置关卡的稳定 id。首关使用空数组。省略时只依赖最近的基础教学。基础教学只能依赖基础教学。后续题需要已提交的证明或自制元件时，列出该成果的来源，省去能从其他依赖继承的关卡。避免把相邻顺序写成硬性要求。新开放的能力由 `teaches` 沿这些依赖传递。
+`workshop` 描述对提交线路的数学要求。一般证明题沿用局部变量、全称代入、等量代换等推理规则。`behavior` 继续支持原有的定义练习。
 
-`optional` 由编译器根据 `tutorial` 计算。跳过保留当前方案和已完成任务，不授予通关、证明或元件。若某一元件只是另一种解法，基础答案和开局不依赖它，另写 `alternativeAnswer`。玩家亲手做出元件后，托盘才会为这条解法推荐它。单独解锁关卡不会生成元件。
+- 对多目标任务，`$0` 和 `$1` 表示玩家交出的前两项。每条 `rules` 都要成立。可以要求两个输出不同、一个量满足多个不等式、两种构造有相同像等。允许所有满足条件且能被判题器验证的解。
+- 布尔值、命题真值及有限函数按真值表枚举。任意数值用精确的有理式、符号和大小关系验证。`models` 必须覆盖全体允许的输入。比如 `b = x + d` 且 `d > 0` 遍历所有有序开区间。三个自然数的排序题还要覆盖含相等在内的 13 种情况。符号比较未确定时拒绝通过。
+- `recurrence` 检查初值和任意一步。列表递归检查空表、任意表头和任意尾表结果。向前递归验证查询严格减小，并检查任意历史函数下的结果。观察表只展示有限次试运行。
+- `creates` 所得元件必须符合固定的类型和数学规格。定义见 `dist/core/workshop/operators.js` 和 `contracts.js`。题目本身不能降低可复用元件的验收要求。检查器处理的表达式范围有限。新增任务时必须同时提供参考线路、数学规格与 Lean 核验。
+- 通用定理的对象参数可以直接作为元件输入。留给玩家决定实例化的对象。其余条件需要再接证明。将以前的结论用作前提时，`term` 引用原声明。不要给出恰好等于目标的专用实例。
 
-* Chapter 1 consists of four wire-only matching levels. The functions chapter introduces application and named slots before abstractions and local variables. A final challenge uses both.
-* The backward feature starts at the nested conjunction. Disjunction teaches shared metavariables. An inferred requirement never supplies evidence.
-* Arbitrary objects are introduced with scope. A binder pN exposes lN only inside its body pN.0. In nested quantifiers a later binder must never capture an earlier argument.
-* For merged single-task levels, formerLevel preserves the previous save, notebook and completion key. Reordering a chapter or changing task position must not change these keys.
+## 依赖与存档
+
+`requires` 列出直接前置关的稳定 id，`teaches` 沿依赖传递能力。主线无需选做奖励。`components.unlock` 只用于基础规则。自制元件等整关完成才可使用，同关较早的提交可以作为后续任务的具名前提。
+
+本次重构使用独立档案 `qed.profiles.v2`。游戏不会迁移或擦除旧档案。玩家档案与开发者演示分开保存。载入时按依赖重放笔记本里的通过线路，草稿与完成标记都不能单独授予元件。重交一个改变后续结果的定义时，受影响的进度重新检验，保留原有线路。
 
 ## 画布上的数学语言
 
@@ -41,14 +48,14 @@
 
 ## Player-built parts
 
-Design a sequence of puzzles around one reusable result. First give the player a reason to build it. Then use it in a different context where the player can see the benefit of the abstraction. Keep an inspectable path back to the actual solution. For example, `07-select` produces negation, `07-twice` cites both of its equations to prove involution, and `07-toggle` reuses that theorem for an arbitrary pricing function.
+Design a sequence of puzzles around one reusable result. First give the player a reason to build it. Then use it in a different context where the player can see the benefit of the abstraction. Keep an inspectable path back to the actual solution. For example, `07-select` produces negation, `lab-switch-proof` cites both of its equations to prove involution, and `07-toggle` reuses that theorem for an arbitrary pricing function.
 
 * Reserve `components.unlock` for language rules, constructors, eliminators, explicitly named principles and the instance checker in `primitives`. A given assumption or external lemma belongs to its exercise.
 * Put `"creates": "mulNat"` on the exact task that establishes the part's interface. Each part has a single producer. Define its signature, contract, rendering, computation or inference and Lean interpretation together. The public contract must be established on abstract inputs or a closed value. Concrete tests alone cannot certify a general rule. Scope-limited tasks and open subgoals cannot create unrestricted parts.
 * Finish the producing level before placing a part in an eligible later level. Within one level, a later task can already cite a submitted result. A constant such as `q_s2_6_prefix_1_0_0 P` identifies a declaration by level, task, zero-based case and goal. Use only a preceding task in the same level or a prerequisite. The compiler records every citation, including a calculation law such as `q_07_select_1_0_0_law1`.
 * Leave unencapsulated solutions in the notebook. Reusing a sketch copies only the internal wires and binders. The player must connect new inputs and goals and reselect substitution positions.
-* Preserve the source task's stable ID and the distinction between a checked submission and a draft. If evidence is missing, keep old route access and point the player back to the source. Developer reference circuits are labeled previews and grant no personal part.
-* Run `node --test tests/library.mjs` to exercise both routes, the producing interfaces, dependency checks and recovery. Regenerate the Lean reports and downloadable archives as described in the README.
+* Preserve the source task's stable ID and the distinction between a checked submission and a draft. If evidence is missing, replay the journal and point the player back to the first unavailable source. Developer reference circuits are labeled previews and grant no personal part.
+* Run `node --test tests/library.mjs tests/workshop.mjs` to exercise both routes, the producing interfaces, dependency checks and recovery. Regenerate the Lean reports and downloadable archives as described in the README.
 
 ## 子目标练习
 
@@ -118,7 +125,7 @@ unlock 列出本任务开始引入的语言规则、构造器与消去器。同�
 
 introHeading 是可选的前言小标题。前言和配图讲解概念，可用独立例子。objective 只描述目标，覆盖所有案例。解题步骤放在 hints 中。
 
-Player grading uses assessTask. Constructions run the same circuit on at least two cases. Matching uses the declared types. Other constructions check the resulting values, including functions passed as arguments. Definitions apply the submitted function to fresh arguments, both Boolean branches or symbolic recurrence equations in each configured context. Proofs check the displayed proposition and its scope. Extra proof cases exercise the reference answer only. Every reference must pass all cases.
+Player grading uses assessTask. Legacy behavior constructions run the same circuit on at least two cases. Workshop constructions check every stated obligation. Matching uses the declared types. Other constructions check the resulting values, including functions passed as arguments. Definitions apply the submitted function to fresh arguments, both Boolean branches or symbolic recurrence equations in each configured context. Proofs check the displayed proposition and its scope. Extra proof cases exercise the reference answer only. Every reference must pass all cases.
 
 ## 数学基础后半程
 
@@ -129,9 +136,9 @@ Player grading uses assessTask. Constructions run the same circuit on at least t
 
 ## 系列二与 Lean 核验
 
-系列二使用 s2- 开头的稳定关卡编号。配置中的 chapter.id 在系列内计数，地图和关卡号按课程顺序跨系列连续编号。比如数学基础共 8 章，算术的第一个章节显示为第 9 章，第一关为 9-1。带 label 的输入在画布上显示简称，term 保留 Lean 声明。角色为 constant 的规则及前置结论在核验时必须能够从标准库、配套证明或更早声明构造。addNat 检查加法递归，bits 检查二进制位数递归。算术的两条路线在平方奇偶性一关汇合。
+数学基础占八章。算术从第九章开始，先用归纳和递归研究自然数，再建立序、整数和有理数运算，最后研究列表递归、强归纳、无穷递降与 √2 的无理性。地图编号随顺序改变，跨关引用使用稳定的关卡与任务 id。
 
-The success dialog links to the current reference and the developer settings provide the whole report. Download the replay kit for both pinned Lean workspaces. The project root supplies `References.lean`. Set `proofWorkspace` to `frontier` on a level that needs the other project. Its declarations are generated in `Frontier.lean`. Only refer to earlier declarations in the same workspace. Names encode the level, task, zero-based case and goal. The law suffix adds computation specifications.
+通关小结按项目、关卡、任务和案例定位 Lean 报告。`proofWorkspace` 为 `workshop` 的任务由 `Workshop.lean` 和 `workshop-check.json` 核验。一般题库和前沿证明分别使用 `References.lean` 与 `Frontier.lean`，报告保存在 `verification.json`。原题库还包含退役题的声明。声明名中的案例与目标从零开始，`_law` 后缀指向可供后续使用的规律。内置答案的 Lean 核验与玩家线路的本地判定分别进行。
 
 ## Teaching through the board
 

@@ -2,6 +2,7 @@ import {displayType,negationArrow} from '../core/proof.js'
 import {slotIndex} from './term-index.js'
 import {typeReader} from '../core/proof-ir.js'
 import {show} from '../core/type-text.js'
+import {wireTerms} from './port-pattern.js'
 import {signature} from '../core/signatures.js'
 import {calculations,formula,operand,portTypes,slotSymbol,portGlyph} from './port-pattern.js'
 export {portSymbols} from './port-pattern.js'
@@ -91,11 +92,13 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
   // Keep the catalog pattern until a wire constrains the component.
   const {nodes,goals}=report.ir
   const expressions=new Map()
+  const readTerm=report.ir.workshop&&wireTerms(report.ir)
   for(const id of visible){
     const v=report.values[id]
     if(!v?.term||v.msg)continue
-    const compact=id.startsWith('s')||v.term.length>24||/^\(?fun /.test(v.term)
-    expressions.set(id,rename(compact&&names[id]?names[id]:v.term))
+    const value=readTerm?readTerm(id):v.term
+    const compact=id.startsWith('s')||value.length>24||/^\(?fun /.test(value)
+    expressions.set(id,rename(compact&&names[id]?names[id]:value))
   }
   for(const [id,local] of Object.entries(report.locals))
     if(local.role==='parameter'&&expressions.has(id))labels[id]=expressions.get(id)+' : '+labels[id]

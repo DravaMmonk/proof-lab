@@ -8,7 +8,9 @@ Players start with basic language rules, constructors and eliminators. They buil
 
 Each profile stores submitted circuits separately from editable drafts. The library rechecks those circuits in dependency order. Players can inspect what a part uses, trace a premise back to an earlier task, or bring the internal wiring into a new puzzle. A finite example, a partial goal or a conditional result keeps its original scope. The course specifies which results have an interface suitable for independent reuse.
 
-Only introductory tutorials are required. A star marks a new use of a familiar component or a challenge that combines earlier ideas. Next follows the map in order, including stars. Skipping an exercise keeps drafts and completed tasks. If a later puzzle needs a result from that exercise, the map points back to its source. See the [level guide](docs/levels-guide.md) for the rules and examples.
+In Foundations and Arithmetic, each chapter ends with an independent challenge. Players build the missing predicate, witness, algorithm or proof on a blank board. The same wiring must satisfy the whole specification. The observation tool runs concrete examples. Submission checks finite truth tables, symbolic arithmetic or recursion equations and the scope of proof terms. The game never requires a typed expression or a multiple-choice answer.
+
+The map distinguishes required challenges from optional practice. The two introductory series use a separate save namespace. Earlier profiles stay untouched. On load, completed tasks are replayed from the player's own submissions. Replacing a reusable result also checks dependent solutions. An unfinished repair preserves the original boards. See the [level guide](docs/levels-guide.md).
 
 ## Preview and test
 
@@ -33,17 +35,17 @@ Run commands from the repository root with Node.js 22.12 or later.
 | `ui/` | Map, missions, tray, dialogs, settings, notebook and action dispatch |
 | `developer/` | On-demand curriculum and design review |
 | `styles/`, `assets/` | Ordered stylesheets, fonts, illustrations and audio |
-| `levels/` | Ordered course manifest and one JSON file per level, grouped by series |
+| `levels/` | Reference bank, including retired exercises needed to replay the original proofs |
 | `generated/` | Downloadable configuration archive, Lean source and verification report |
 
 Keep proof logic independent of player state. `course/session.js` owns the current task, board and undo history. `board/workspace.js` holds transient selections, gestures and camera state. Only the profile writer persists player data.
 
 ## Content and release
 
-The stamp script, tests and verifier read [the level manifest](dist/levels/index.json). Stamping combines the listed levels into `dist/generated/course.json` for one browser request. Preserve level and task IDs when moving files. See [the level guide](docs/levels-guide.md) and [the proof format](docs/proof-ir.md).
+The [course builder](tools/course/route.mjs) combines the [reference bank](dist/levels/index.json) with the new [Foundations](tools/course/foundations.mjs) and [Arithmetic](tools/course/arithmetic.mjs) exercises. Each reference circuit expands into ordinary board nodes and links. Stamping writes the active course to `dist/generated/course.json`. See the [level guide](docs/levels-guide.md) and [the proof format](docs/proof-ir.md).
 
-- The two downloads contain the authored levels and a standalone Lean replay kit. Run `python3 -B tools/content/bundle.py` after refreshing the verification reports.
-- Edit the individual JSON files directly. They are authoritative for every series. Keep the manifest in prerequisite order. Packaging never regenerates or overwrites authored levels.
+- Edit the two new series in `tools/course/`. Edit reusable bank exercises and subsequent series in the individual JSON files. Preserve level and task IDs when moving files.
+- Refresh the two downloads with `python3 -B tools/content/bundle.py` after stamping the playable course.
 - Run the offline checks below after changing a level or a proof dependency.
 - Run `node stamp.mjs`, review the pending changes in `dist/changelog.json`, then stamp again. Follow [AGENTS.md](AGENTS.md) for commit and push boundaries.
 
@@ -66,11 +68,14 @@ Run the following from the repository root after changing the levels or proof co
 ```sh
 node tools/verification/verify.mjs
 node tools/verification/replay.mjs
-python3 -B tools/content/bundle.py
+node tools/verification/workshop.mjs
 node stamp.mjs
+python3 -B tools/content/bundle.py
 npm test
 node test-versions.mjs
 ```
+
+For changes confined to `tools/course/` and the workshop verifier, start with `node tools/verification/workshop.mjs`. It only needs the root Lean toolchain and its standard library. If the shared JS translator changed, `node tools/verification/recheck-bank.mjs <verified-commit>` can reuse a past bank run only after checking all project inputs and verifying that regenerated graphs, Lean files and audit rows match the committed evidence. Any change in those proofs, levels or pinned dependencies requires a fresh bank run.
 
 The verifier checks each reference, alternative, constant, trial and computation law. It audits the axiom dependencies and checks conditional statements in their declared context. The replay script uses con-leche to check the final closed term and its dependencies independently. Reuse the existing replay report when the frontier source, pins and replay script have not changed. The browser evaluates player submissions locally.
 

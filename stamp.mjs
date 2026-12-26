@@ -1,3 +1,4 @@
+import {route} from './tools/course/route.mjs'
 import {checkRelease} from './tools/verification/verification-inputs.mjs'
 import {changelog} from './versions.mjs'
 import {createHash} from 'node:crypto'
@@ -17,8 +18,7 @@ export function buildRelease(){
     .replace(/data-version="[^"]*"/,'data-version="'+version+'"')
   if(!html.includes('data-release=""')||!html.includes('data-version='))throw Error('Missing release marker')
   const bundle='generated/course.json'
-  const configs=JSON.parse(read('levels/index.json')).map(file=>JSON.parse(read('levels/'+file)))
-  const course=JSON.stringify(configs)+'\n'
+  const course=JSON.stringify(route())+'\n'
   const digest=createHash('sha256')
   function scan(dir){
     for(const entry of readdirSync(new URL(dir,dist),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name,'en'))){

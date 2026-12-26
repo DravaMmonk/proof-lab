@@ -1,4 +1,4 @@
-"""Package the editable course and its two reproducible Lean workspaces."""
+"""Package the editable course and its reproducible Lean workspaces."""
 import json
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -11,7 +11,8 @@ generated = root / 'dist/generated'
 def archive(filename, entries):
     with ZipFile(generated / filename, 'w') as output:
         for name, path in entries:
-            output.writestr(ZipInfo(name), path.read_bytes(), ZIP_DEFLATED)
+            data = path.read_bytes() if isinstance(path, Path) else path
+            output.writestr(ZipInfo(name), data, ZIP_DEFLATED)
 
 
 def bundle():
@@ -21,15 +22,34 @@ def bundle():
     }:
         raise ValueError('The manifest must list every level exactly once')
     generated.mkdir(exist_ok=True)
+    # Archive the playable course, including the new exercises and restrictions.
+    # The source bank contains retired tasks and has its own verification order.
+    course = json.loads((generated / 'course.json').read_text())
+    original = {Path(name).stem: name for name in files[1:]}
+    def filename(level):
+        item = level['id']
+        if item in original:
+            return original[item]
+        folder = {1: 'foundations', 2: 'arithmetic'}[level['series']['id']]
+        return f'{folder}/{item}.json'
+
+    def encode(value):
+        return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode()
+
+    manifest = [filename(level) for level in course]
+    if len(set(manifest)) != len(course):
+        raise ValueError('Duplicate playable level')
     archive('proof-levels-v2.zip', [
-        *(('levels/' + name, levels / name) for name in files),
+        ('levels/index.json', encode(manifest)),
+        *(('levels/' + name, encode(level)) for name, level in zip(manifest, course)),
         ('README.md', root / 'docs/levels-guide.md'),
     ])
     pins = ['lean-toolchain', 'lakefile.toml', 'lake-manifest.json']
     archive('lean-check.zip', [
         ('README.md', root / 'docs/lean-replay.md'),
         *((name, root / name) for name in pins),
-        *((name, generated / name) for name in ('References.lean', 'verification.json', 'frontier-check.json')),
+        *((name, generated / name) for name in ('References.lean', 'verification.json', 'Workshop.lean',
+                                                               'workshop-check.json', 'frontier-check.json')),
         *(('frontier/' + name, root / 'lean/frontier' / name) for name in pins),
         ('frontier/Frontier.lean', generated / 'Frontier.lean'),
     ])

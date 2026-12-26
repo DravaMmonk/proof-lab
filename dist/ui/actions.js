@@ -1,3 +1,4 @@
+import {showExperiment} from './experiment.js'
 import {applyTheme} from './theme.js'
 import {insertSketch} from './notebook.js'
 import {proofPackage} from '../core/proof-package.js'
@@ -45,6 +46,7 @@ function action(act,el){
     case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
     case 'skip-level':skipLevel();break
+    case 'observe':showExperiment();break
     case 'cases':
       workspace.casesOpen=!workspace.casesOpen
       mission();controls()
@@ -188,7 +190,7 @@ function action(act,el){
     case 'ports':{
       const ports=all('.port',$('ports')).map(e=>e.dataset.port)
       const list=matchingPorts(session.board,session.task,workspace.port,ports)
-      if(!list.length){dialog('选择另一端','<p>当前没有类型匹配的可用端口。</p>');break}
+      if(!list.length){dialog('选择另一端','<p>当前没有可连接的端口。</p>');break}
       dialog('选择另一端','<div class="stack">'+list.map(key=>{
         const e=$('port-'+key)
         const name=e.getAttribute('aria-label')

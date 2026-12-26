@@ -1,3 +1,5 @@
+import {ops} from '../core/workshop/operators.js'
+import {wireTerms} from '../board/port-pattern.js'
 import {parts} from '../core/components.js'
 import {assess} from '../core/proof.js'
 
@@ -44,6 +46,10 @@ function line(words,...math){
 function reasoning(node,values,local,output){
   const result=values[node.id],goal=result.type
   const [a,b]=node.args.map(id=>values[id])
+  if(ops[node.op]?.theorem)return node.args.length?
+    line`把 ${node.args.map(id=>values[id].term).join('、')} 代入已证明的规律，得到 ${goal}。`:
+    line`取出之前证明的一般规律 ${goal}，还需选择代入的对象。`
+  if(ops[node.op])return line`${result.term} 的类型为 ${goal}。${ops[node.op].description}`
   switch(node.op){
     case 'probe':return line`检验 ${a.term} 得到 ${goal}。${result.detail}`
     case 'app':
@@ -104,6 +110,10 @@ function reasoning(node,values,local,output){
 export function proofPath({ir,values,locals,judgments,results}){
   const nodes=new Map(ir.nodes.map(n=>[n.id,n]))
   const outputs=new Map(ir.goals.map((g,i)=>[g.root,results[i].output]))
+  if(ir.workshop){
+    const term=wireTerms(ir)
+    values=Object.fromEntries(Object.entries(values).map(([id,v])=>[id,{...v,term:term(id)}]))
+  }
   const steps=[],numbers=new Map(),used=new Set()
   function add(id,title,text,dependencies=[]){
     const refs=[...new Set(dependencies.map(k=>numbers.get(k)).filter(Boolean))].sort((a,b)=>a-b)

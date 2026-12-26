@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {layoutFor} from '../dist/ui/viewport.js'
 import {findEntries,componentLabels,inventory,playableTask,compile} from '../dist/course/lessons.js'
 import {validate,infer,assess} from '../dist/core/proof.js'
+import {ops} from '../dist/core/workshop/operators.js'
 import {parts} from '../dist/core/components.js'
 import {partArt,picture} from '../dist/assets/art.js'
 import {pages as planPages,series as syllabus,directory,stages} from '../dist/developer/curriculum.js'
@@ -101,7 +102,7 @@ for(const [i,level] of functions.entries()){
   assert.deepEqual(kinds,new Set(i<3?['app']:i<5?['bind']:['app','bind']),level.number)
 }
 assert.deepEqual(knownAt(0,3),[])
-assert.equal(inventory(lessons,playableTask(lessons.at(-1),lessons.map((_,i)=>i))).length,Object.keys(parts).length)
+assert.equal(inventory(lessons,playableTask(lessons.at(-1),lessons.map((_,i)=>i))).length,Object.keys(parts).filter(k=>!ops[k]).length)
 for(const [i,l] of lessons.entries()){
   const available=knownAt(i,i).filter(e=>!e.reason).map(e=>e.kind)
   assert(l.tray.every(k=>available.includes(k)),l.id)
@@ -155,7 +156,8 @@ console.log('Curriculum: 9 series, 63 chapters, 19 milestones, 11 extensions and
 assert.deepEqual(sections.slice(14,18).map(([name])=>name),['语言与教学','元件来源','自动化路线','00　证明工坊'])
 assert.equal(sections[10][1].match(/<small>/g).length,19)
 assert.equal(sections[16][1].match(/查看系列/g).length,9)
-assert(sections[12][1].includes('基础教学 · 必做')&&sections[12][1].includes('两类星标关都能跳过'))
+assert(sections[12][1].includes('★ 独立挑战 · 必做')&&sections[12][1].includes('地图标明选做的关卡可以跳过'))
+assert(!sections[12][1].includes('两类星标关都能跳过'))
 assert(sections[12][1].includes('★ 阶段挑战')&&sections[12][1].includes('★ 元件拓展'))
 assert(sections[1][1].includes('存在消去')&&sections[1][1].includes('归纳类型与数学归纳法')&&!sections[1][1].includes('定义与复用'))
 assert(sections[17][1].includes('不计入九个数学系列'))

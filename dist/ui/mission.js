@@ -1,3 +1,4 @@
+import {phaseTitle,mastery} from '../course/advanced.js'
 import {notationKey} from '../board/notation-key.js'
 import {mathText} from '../board/math-text.js'
 import {casePicker} from './case-picker.js'
@@ -51,7 +52,7 @@ function mission(){
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     (workspace.casesOpen?casePicker(session.lesson,session.task,session.caseIndex):'<div id="case-panel" hidden></div>')+
     '<div class="brief-text">'+taskSwitcher()+
-    '<p class="objective">'+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+formulaMarkup(full(session.lesson.task))+restriction()+
+    '<p class="objective">'+(mastery(session.lesson)?'<b class="proof-scope">独立挑战</b>':'')+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+formulaMarkup(full(session.lesson.task))+restriction()+
     missing.map(k=>{
       const o=sources.get(k)
       return textBtn('source:'+o.index+'/'+o.task,'补做「'+parts[k][0]+'」','flag','review-button')
@@ -70,19 +71,19 @@ function alignTools(){
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
-    ['flag','三种题型','立方体表示构造。点底部「案例」，再用箭头切换输入和预期结果，接线保持不变。提交时会检查全部案例。齿轮表示定义。也可以点「案例」预览函数的输入和预期输出。系统会调用你的函数，检查返回值、各个分支或递归方程。盾牌表示证明。你需要从题面给出的条件推出结论，举例不能代替推导。'],
+    ['flag','三种题型','立方体表示构造，齿轮表示定义。用接线做出对象或函数。点「观察」可查看你接出的结果，把中间线接入观察元件就能比较各步。带「案例」的入门题可以切换示例。提交时会检验全部要求。盾牌表示证明。你需要从题面给出的条件推出结论，举例不能代替推导。'],
     ['book','亲手做出元件','基础规则随课程引入。构造、定义和证明都能产出元件，全关通过后可在后续关卡取用。在「全部元件」筛选「我的元件」，长按查看来源和内部接线。题面上的「前置成果」也能追溯原任务。'],
     ['wire','接线','先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
     ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
     ['wire','端口符号',slotFormula('输入端显示需要的类型，输出端显示得到的类型。电脑上将鼠标悬停在公式上可查看项和类型，手机上长按画布中的元件可同时查看所有输入和输出的项与类型。□1 表示类型，◇1 表示命题，○1 表示项，双圆框 ◎3 表示函数或谓词。相连的圆框 ◎3 ○1 表示把左边的函数作用于右边的项。如果这个函数是谓词，结果就是命题。∀○1 和 ∃○1 后面的同号圆框指量词引入的对象。同一元件里，形状和编号都相同的符号表示同一项或类型。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查中的编号覆盖整个画布。')],
-    ['tray','取用元件','托盘展示本关推荐元件。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。'],
+    ['tray','取用元件','托盘展示常用元件，解题时可能还要去「全部元件」取用其他工具。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。点击类型列表中的项可以找到相关端口。'+(workspace.phone?'在空白处上下滑动浏览画布。初始比例最小，用双指或加减按钮放大、缩回。点「适配画布」回到顶部并恢复初始比例。用底部按钮切换浮窗，再点一次收起。':'拖动空白处平移，用双指或滚轮缩放。左侧栏显示任务和已解锁的类型检查。拖动底部托盘的顶部把手可以移动托盘，双击把手归位。')],
     ['scroll','查看前言',(workspace.phone?'点任务旁的卷轴':'点右上角的「前言」')+'重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ...(session.lesson.known.includes('subst')?[['replace','等量代换','先给出等式和原证明。斜杠 / 隔开不同的候选式，除法用上下分数表示。两个输入端都有候选式时，按相同顺序一一对应。输出中的下划线标出换入的项。接上目标即可确定结果，也可以点“替换位置”指定一处或多处。']]:[]),
     ...(session.lesson.features.backward?[['wire','从目标出发','连接目标和元件的输出端，空端口会提示需要接入的内容。点选元件后，可在「详情」查看完整类型。']]:[]),
     ...(session.lesson.features.abstraction&&!session.lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。与抽象元件同色的卡片代表函数的输入。']]:[]),
     ...(session.lesson.features.scope?[['tray','局部作用域','抽象元件与它生成的局部变量使用同色实线框。依赖局部变量的元件用同色虚线框，同时依赖多个变量时，边框上的颜色交替出现。局部变量只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
-    ['taskNext','选择路线','只有基础教学必做。★ 标记元件拓展和阶段挑战。点「下一关」按顺序游玩。在前言或地图里跳过本关会保留接线，遇到连续的选做关还可直达下一节基础教学。'],
+    ['taskNext','选择路线','数学基础和算术中，★ 是主线的独立挑战，需要用学过的工具解决新问题。完成主线才能进入下一章。选做关可以跳过，已有接线会保留。后续系列的 ★ 也标记阶段挑战和元件拓展。'],
     ['flag','提交验证','点旗子提交当前接线。多任务关卡中，点说明左侧的题型图标切换任务，下划线标出当前任务。通过后，点步骤名称回到画布查看对应的项，点 ✓ 重看通关小结。完成全部任务才算通关。'],
     ...(session.lesson.known.includes('probe')?[['check','检验实例','把“可检验”的卡片直接接到检验实例元件。输出可以是等式、性质或否定证明。换一张卡片，证据会跟着改变。只有配套的见证和证明才能一起提交。']]:[]),
     ['book','我的解法','在方案菜单或「全部元件」中打开。可以搜索、收藏和展开已通过的解法。放入整个元件即可接线，也可以取出内部结构，重新连接当前题目的条件和目标。'],
@@ -105,6 +106,14 @@ function illustration(figure){
   return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+formulaMarkup(full(displayType(figure.caption)))+'</figcaption></figure>'
 }
 function gradingNote(lesson){
+  if(lesson.config.workshop){
+    const shape=lesson.config.workshop.recurrence?.shape
+    const method=shape==='list'?'交出列表递归函数。系统检验空表和任意一步的处理规则。':
+      shape==='decrease'?'交出向前递归函数。除了初值与一般步骤，所有查询还要严格递降。':
+      lesson.config.workshop.recurrence?'交出可执行的递归或迭代函数。系统逐一检验零步与一般递推步骤。':
+      '同一套接线要满足题目的全部条件。有限输入会逐一检查，任意数的规律会用符号运算检验。'
+    return '点「观察」查看线路在具体输入下的表现。'+method
+  }
   if(lesson.config.assessment==='noChoice')return '点「查看依赖」追踪用到的卡片。本题的证明不能依赖选择公理 Classical.choice。'
   if(lesson.scope)return lesson.scope.note
   if(lesson.taskKind==='construction')return '点底部「案例」可切换输入，接线保持不变。提交时，同一套接线要通过全部 '+lesson.cases.length+' 组输入。'
@@ -123,7 +132,8 @@ function gradingNote(lesson){
 function preface(){
   const {prose}=notation(session.task)
   const pages=session.lesson.config.introPages||[]
-  const d=dialog(number(session.at)+' '+esc(session.lesson.name)+(lessons[session.at].tasks.length>1?' · '+taskLabel():'')+' · '+taskCaption(session.lesson),'','reading preface bottom-sheet')
+  const phase=phaseTitle[session.lesson.config.phase]
+  const d=dialog(number(session.at)+' '+esc(session.lesson.name)+(phase?' · '+phase:'')+(lessons[session.at].tasks.length>1?' · '+taskLabel():'')+' · '+taskCaption(session.lesson),'','reading preface bottom-sheet')
   const section=d.querySelector('section')
   section.innerHTML='<div class="intro-body" tabindex="0" aria-live="polite"></div><footer class="intro-nav"></footer>'
   const body=section.firstChild,nav=section.lastChild
@@ -139,7 +149,8 @@ function preface(){
       const part=creates&&parts[creates]
       const reward=part?'<div class="build-part">'+partArt(part)+'<span>本题制作 <b>'+esc(part[0])+'</b>，完成本关后可在后续关卡使用。</span></div>':''
       body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
-        illustration(session.lesson.config.introFigure)+'<p>'+slotFormula(prose(session.lesson.text)).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+keyMarkup(session.task)+'<p class="grading-note">'+gradingNote(session.lesson)+'</p>'+reward
+        illustration(session.lesson.config.introFigure)+(session.lesson.config.proofWorkspace==='workshop'?
+          '<div class="lab-question">'+formulaMarkup(prose(session.lesson.task))+'</div>':'')+'<p>'+slotFormula(prose(session.lesson.text)).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+keyMarkup(session.task)+'<p class="grading-note">'+(mastery(session.lesson)?'独立挑战只标出接线方向。接好后可查看类型是否相符。':'')+gradingNote(session.lesson)+'</p>'+reward
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
@@ -171,9 +182,11 @@ function book(){
   const input=d.querySelector('input'),clear=d.querySelector('[data-do=clear-search]')
   const list=d.querySelector('.gloss'),status=d.querySelector('.book-count')
   // Search both the original terms and the symbols visible in the book.
-  const entries=new Map(lessons.map(l=>{
+  const entries=new Map(lessons.map((l,i)=>{
     const task=l.tasks.at(-1).cases[0],{full,prose}=notation(task)
     const {formula,definition}=l.config.encyclopedia
+    if(mastery(l)&&!data.done.includes(i)&&!data.developer)
+      return [l.id,{task,formula:'独立挑战',definition:'通关后这里会收录本关的数学结论。'}]
     return [l.id,{task,formula:full(displayType(formula)),definition:prose(definition)}]
   }))
   const index=lessons.map(l=>{

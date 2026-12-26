@@ -5,7 +5,7 @@ import {submission} from '../dist/board/submission.js'
 import {canEnter,missingPrerequisite,nextTutorial,nextUnfinished,tutorialProgress} from '../dist/course/progress.js'
 import {pages} from '../dist/developer/curriculum.js'
 
-// Every starred puzzle is skippable. Ordinary practice is skippable too.
+// The original formal bank keeps its original optional star challenges.
 const plan=pages(lessons)
 assert.equal(lessons.filter(starred).length,advancedLevels.size)
 const basics=[]
@@ -15,7 +15,7 @@ for(const level of lessons){
   const outline=plan[level.config.series.id][1]
   assert.equal(outline.includes('<li>'+title+' ★'),!!rank,title)
   assert.equal(tags.includes('选做'),level.optional,title)
-  assert.equal(tags.includes('基础教学'),!level.optional,title)
+  assert.equal(tags.includes('主线'),!level.optional,title)
   assert.equal(level.optional,!level.config.tutorial,title)
   assert(!Object.hasOwn(level.config,'optional'),title)
   const i=lessons.indexOf(level)

@@ -34,7 +34,16 @@ assert.match(checkInputs('trans','a = b','b = c').msg,/类型不匹配/)
 // and each individual input. A settled type slot must vanish from every face.
 // A result type like Nat does not supply the two operands of a calculation.
 const instantiations={
-  identity:['A → A'],constant:['A → B','B'],compose:['A → C','A → B','B → C'],
+  zeroLeft:['0 + h = h','Nat'],
+  succLeft:['Nat.succ h + k = Nat.succ (h + k)','Nat','Nat'],
+  assocN:['h + k + z = h + (k + z)','Nat','Nat','Nat'],
+  unitSides:['h * 1 = h ∧ 1 * h = h','Rat'],
+  undoQ:['h ≠ 0 → Rat.inv h * h = 1','Rat'],
+  uniqueQ:['k * h = 1 → h * z = 1 → k = z','Rat','Rat','Rat'],
+  squareEven:['h * h = 2 * (k * k) → h % 2 = 0','Nat','Nat'],
+  splitEven:['h % 2 = 0 → h = 2 * (h / 2)','Nat'],
+  scaleDown:['h = 2 * z → h * h = 2 * (k * k) → k * k = 2 * (z * z)','Nat','Nat','Nat'],
+  testWire:['A','A'],identity:['A → A'],constant:['A → B','B'],compose:['A → C','A → B','B → C'],
   flipTwice:['Bool.not (Bool.not h) = h','Bool'],addComm:['h + k = k + h','Nat','Nat'],
   iterate:['Nat → A','A','A → A'],
   addEq:['a + c = b + d','a = b','c = d'],mulEq:['a * c = b * d','a = b','c = d'],
@@ -59,7 +68,7 @@ for(const kind of Object.keys(parts)){
   if(new Set(all).size===all.length)continue
   const [goal,...inputs]=instantiations[kind]
   assert.equal(inputs.length+1,patterns.length)
-  const given=inputs.map((type,i)=>({type,term:i?'k':kind==='congr'?'f':['witness','refl'].includes(kind)?'a':'h'}))
+  const given=inputs.map((type,i)=>({type,term:i?'hkz'[i]:kind==='congr'?'f':['witness','refl'].includes(kind)?'a':'h'}))
   const task={context:'(A B : Type) (a b c d : Nat)',given,goals:[goal]}
   for(let mask=1;mask<2**patterns.length;mask++){
     const links={},resolved=new Set()

@@ -1,3 +1,4 @@
+import {experimentResult} from './experiment.js'
 import {advanced} from '../course/advanced.js'
 import {notation} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
@@ -36,6 +37,7 @@ function pathPanel(res,preview=false){
       '<pre tabindex="0">'+esc(formatLean(res.code))+'</pre>'+textBtn('copy','复制代码','copy')+'</details>':'')+'</div>'
 }
 function outcomePanel(lesson,report){
+  if(report.ir.workshop)return experimentResult(report)
   if(lesson.presentation.compareTerms){
     const pairs=compareTerms(lesson.config,session.task,report)
     const {full}=notation(session.task,report)
@@ -105,12 +107,13 @@ function summary(){
   const rank=advanced(level)
   const basics=tutorialProgress(data,lessons)
   const lastTutorial=!level.optional&&basics.done===basics.total&&session.at===lessons.findLastIndex(l=>!l.optional)
-  const finish=cleared?series.title+' · 全部通过':lastTutorial?'基础教学全部完成':rank?rank.label+'通过':result
+  const finish=cleared?series.title+' · 全部通过':lastTutorial?'主线全部完成':rank?rank.label+'通过':result
   const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+' · '+result:scope?result:finish
   dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+'　'+levelTitle(session.lesson)+'</h3>'+
     (session.lesson.outro?'<p>'+formulaMarkup(notation(session.task).prose(session.lesson.outro))+'</p>':'')+
     (scope?'<p class="grading-note">'+scope.note+'</p>':'')+'</div>'+
-    prize+resultCard(level,session.lesson)+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+textBtn('reference-check','参考核验','check','review-button')+'</div>'+pathPanel(session.report,kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
+    (session.reopened?.length?'<p class="grading-note">这份新解法改变了后续线路的结果。已保留原方案，请从 '+number(session.reopened[0])+' 重新检验。</p>':'')+
+    prize+resultCard(level,session.lesson)+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+textBtn('reference-check','参考核验','check','review-button')+'</div>'+pathPanel(session.report,!session.task.workshop&&kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
     actionBar(textBtn('close','留在本关'),summaryAdvance()),'success bottom-sheet')
 }
 

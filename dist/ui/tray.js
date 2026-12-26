@@ -22,7 +22,10 @@ function shelf(){
   }).join('')
   const more=textBtn('parts','全部元件','plus','catalog-slot','data-tray-slot')
   const handle=workspace.phone?'':'<button type="button" class="tray-handle" aria-label="移动元件托盘" title="拖动或用方向键移动，双击或按 Home 归位" data-silent></button>'
-  tray.innerHTML=handle+'<div id="palette" class="assembly-tray-scroll palette">'+items+(workspace.phone?more:'')+'</div>'+(workspace.phone?'':more)
+  const offset=tray.dataset.task===session.lesson.id+'@'+session.lesson.taskId?$('palette')?.scrollLeft||0:0
+  tray.dataset.task=session.lesson.id+'@'+session.lesson.taskId
+  tray.innerHTML=handle+'<div id="palette" class="assembly-tray-scroll palette">'+items+'</div>'+more
+  $('palette').scrollLeft=offset
 }
 function trayArea(){
   const work=$('board').getBoundingClientRect(),run=$('dock').getBoundingClientRect()
@@ -83,12 +86,14 @@ function drawCatalog(d,compact){
   toggle.setAttribute('aria-label',label)
   grid.classList.toggle('assembly-tray-scroll',compact)
   const query=d.querySelector('input').value.trim().toLowerCase(),filter=d.querySelector('select').value
+  const dataOnly=session.task.workshop||session.lesson.config.components.dataOnly
   grid.innerHTML=available().map(({kind,reason})=>{
+    if(dataOnly&&reason==='本关限制使用')return ''
     const def=component(kind,session.task),entry=session.library.parts.get(kind)
     const key=kind.replace(/^bind\d+$/,'bind')
     const category=primitives[key]?'basic':entry?.task.taskKind
     if(filter==='earned'?!entry||entry.reference:filter!=='all'&&filter!==category)return ''
-    if(![kind,def[0],def[5],entry?.level.name,entry?.level.number].join(' ').toLowerCase().includes(query))return ''
+    if(![kind,def[0],def[5],def[1],entry?.level.name,entry?.level.number].join(' ').toLowerCase().includes(query))return ''
     const content=compact?trayFace(def):gateFace(kind,def[0],null)
     const item=btn('browse:'+kind,def[0],null,compact?'tray-item':'node is-part',
       'data-choice="'+kind+'" data-assembly-part="'+(compact?'tray':'gate')+'"'+(reason?' aria-description="'+esc(reason)+'"':''),content)

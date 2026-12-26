@@ -47,10 +47,13 @@ function compileTask(config){
     fail('证明范围无效')
   const matching=presentation.mode==='match'
   if(matching&&taskKind!=='construction')fail('配对任务必须是构造题')
-  if(taskKind==='proof'||matching){
+  if(config.workshop){
+    if(taskKind==='proof'||config.behavior||config.additionalCases?.length||config.assessment||
+      !(config.workshop.rules?.length||config.workshop.recurrence))fail('无效的接线契约')
+  }else if(taskKind==='proof'||matching){
     if(config.behavior)fail('此任务不应设置计算规则')
   }else if(computationKind(config.behavior)!==taskKind)fail('缺少对应题型的计算规则')
-  if(taskKind==='construction'&&!config.additionalCases?.length)fail('构造题需要多个案例')
+  if(taskKind==='construction'&&!config.workshop&&!config.additionalCases?.length)fail('构造题需要多个案例')
   const assessment=config.assessment||'proof'
   if(!['proof','subgoals','noChoice'].includes(assessment))fail('未知的任务验收方式')
   if(assessment==='noChoice'&&taskKind!=='proof')fail('公理审查仅用于证明任务')
@@ -79,7 +82,7 @@ function compileTask(config){
         !Array.isArray(sample.expected)||sample.expected.length!==goals.length||!sample.expected.every(natural)||
         goals.some(g=>g!=='Nat'&&!(g==='Nat → Nat'&&natural(sample.argument))))fail('数值案例无效')
     }
-    return {given,goals,showTerms:showTerms||!!sample,goalTerms,assessment,sample,behavior:config.behavior,context:context||'',symbols:presentation.symbols}
+    return {given,goals,...(config.phase==='master'?{independent:true}:{}),...(config.workshop?{workshop:config.workshop}:{}),showTerms:showTerms||!!sample,goalTerms,assessment,sample,behavior:config.behavior,context:context||'',symbols:presentation.symbols}
   })
   const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
   const kinds=Object.keys(parts).concat(local)
@@ -93,7 +96,7 @@ function compileTask(config){
   const rules=[]
   const names=ids=>ids.map(k=>parts[k][0]).join('、')
   if(!canAdd||only?.length===0)rules.push('不可添加元件')
-  else if(only)rules.push('仅可使用'+names(only))
+  else if(only&&!config.workshop&&!components.dataOnly)rules.push('仅可使用'+names(only))
   if(disabled.length)rules.push('禁用'+names(disabled))
   if(!canDelete)rules.push('不可删除元件')
   const tools=kinds.filter(k=>(!only||only.includes(family(k)))&&!disabled.includes(family(k))&&
@@ -108,10 +111,10 @@ function compileTask(config){
 export function playableTask(task,done,parts){
   const earned=task.bonuses.filter(b=>done.includes(b.index)||parts?.get(b.kind)?.retained)
   const additional=earned.filter(b=>b.allowed).map(b=>b.kind)
-  const alternative=task.config.alternativeAnswer?.nodes
+  const alternative=!task.config.phase&&task.config.alternativeAnswer?.nodes
   return {...task,known:[...task.known,...earned.map(b=>b.kind)],
     tools:[...task.tools,...additional],
-    tray:[...task.tray,...additional.filter(k=>alternative?.some(n=>n.kind===k))]}
+    tray:[...task.tray,...additional.filter(k=>alternative&&alternative.some(n=>n.kind===k))]}
 }
 export function course(configs){
   const bonuses=[],sources=new Map(),declarations=new Map(),programs={}
@@ -145,7 +148,7 @@ export function course(configs){
       if(t.tray.some(k=>!t.tools.includes(k)))throw Error('推荐元件尚未引入 '+l.id)
       for(const c of t.cases){
         c.features=features
-        if(c.behavior)c.programs={...programs}
+        if(c.behavior||c.workshop)c.programs={...programs}
         for(const g of c.given){
           if(!g.constant)continue
           for(const [,name] of g.term.matchAll(/\b(q_\w+_\d+_\d+)(?:_law\d+)?\b/g)){

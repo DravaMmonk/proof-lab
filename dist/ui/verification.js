@@ -2,7 +2,7 @@ import {lessons,chapters,data,session} from '../course/session.js'
 import {dialog,actionBar} from './dialogs.js'
 import {icon} from '../assets/art.js'
 import {esc} from './dom.js'
-import {checkGroups,referenceDeclaration} from './reference-data.js'
+import {checkGroups,referenceDeclaration,verifiedCourse} from './reference-data.js'
 import {formatLean} from './proof-summary.js'
 
 const files='./generated/'
@@ -33,7 +33,8 @@ function casePanel(report,row,level,source){
     const label=title+' · 公理依赖　'+(dependencies.join('、')||'无')
     if(title==='其他核验')return detail('另行检查的声明（'+keys.length+'）',
       '<p>给定常量、候选实例和计算规则单独核验。未用于参考答案的卡片不计入该答案的公理依赖。</p>'+
-      keys.map(k=>'<p><code>'+esc(k)+'</code><br>'+esc(report.axioms[k].join('、')||'无公理依赖')+'</p>').join(''))
+      keys.map(k=>'<p><code>'+esc(k)+'</code><br>'+esc(report.axioms[k].join('、')||'无公理依赖')+'</p>'+
+        (source&&row.workspace==='workshop'?declaration(source,k):'')).join(''))
     const body=source?keys.map(k=>declaration(source,k)).join(''):'<pre>'+esc(keys.join('\n'))+'</pre>'
     return j===0?'<p class="grading-note">'+esc(label)+'</p>'+body:detail(label,body)
   }).join('')
@@ -64,9 +65,8 @@ export async function showVerification(overview=false){
   const d=dialog(overview?'Lean 离线核验':'参考核验','正在读取本版报告…','reading verification bottom-sheet')
   const section=d.querySelector('section')
   try{
-    const report=await load('verification.json')
-    const expected=lessons.flatMap(l=>l.tasks.flatMap(t=>t.cases.map((_,i)=>[l.id,t.taskId,i+1])))
-    if(report.rows.length!==expected.length||report.rows.some((r,i)=>[r.level,r.task,r.case].some((v,j)=>v!==expected[i][j])))throw Error()
+    const reports=await Promise.all([load('verification.json'),load('workshop-check.json')])
+    const report=verifiedCourse(lessons,...reports)
     const project=report.projects[task.config.proofWorkspace??'course']
     const [source,replay]=await Promise.all([
       overview?null:load(project.module+'.lean'),
@@ -78,13 +78,13 @@ export async function showVerification(overview=false){
     const other=overview?chapters.map(c=>detail(c.series.title+' · '+c.title+'　'+c.count+' 关',
       lessons.slice(c.start,c.start+c.count).map(entry).join(''))).join(''):''
     const status=overview?'<h3>'+report.levels+' 关 · '+report.tasks+' 个任务 · '+report.cases+' 个案例</h3><p>'+
-      Object.values(report.projects).map(p=>leanVersion(p)+' 检查 '+p.declarations+' 条声明').join('，')+'。</p>':
+      Object.values(report.projects).map(p=>p.module+' 用 '+leanVersion(p)+' 检查 '+p.declarations+' 条声明').join('，')+'。声明数包含完整题库和辅助引理。</p>':
       '<h3>'+esc(level.number+' '+level.name)+(level.tasks.length>1?' · 任务 '+(session.taskIndex+1):'')+'</h3><p>'+leanVersion(project)+' 已离线检查本题参考答案。</p>'
     section.innerHTML=status+'<p>你的接线由游戏在本地检查。这里的 Lean 记录只对应内置参考答案。</p>'+
       (overview?'<h3>本关参考答案</h3>':'')+entry(level)+(replay?provenance(report,replay):'')+
       (overview?'<h3>全部章节</h3>'+other:'')+
-      '<h3>自行复核</h3><p>复核包包含两个项目的源码、依赖版本和运行说明。首次运行需要联网下载数学库。</p>'+
-      actionBar(download('lean-check.zip','下载复核包'),download('verification.json','核验报告'))+
+      '<h3>自行复核</h3><p>复核包包含三份源码、依赖版本和运行说明。Workshop 只需 Lean 标准库，其余项目首次运行需要联网下载数学库。</p>'+
+      actionBar(download('lean-check.zip','下载复核包'),download('verification.json','题库报告'),download('workshop-check.json','新课程报告'))+
       (overview?Object.values(report.projects):[project]).map(p=>detail(p.module+'.lean · SHA-256',
         '<pre>'+esc(p.sourceSHA256)+'</pre>'+download(p.module+'.lean','下载源码'))).join('')
   }catch{section.textContent='未能获取与当前课程匹配的核验报告，请刷新后重试。'}

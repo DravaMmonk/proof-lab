@@ -1,3 +1,4 @@
+import {ops} from '../core/workshop/operators.js'
 // The first path identifies the operation, the second highlights its operand or direction.
 const fn='M2 20q3 1 4-4l2-9q1-5 5-4M3 10h8'
 const exists='M3 4h10v8H3M13 12v2M3 20h7'
@@ -57,6 +58,10 @@ const marks={
 }
 
 export function partArt([,tone,key]){
+  const s=ops[key]
+  if(s)return '<svg aria-hidden="true" class="part-art" data-tone="'+tone+'" viewBox="0 0 24 24">'+
+    '<path d="M4 21h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="part-accent"/>'+
+    '<text x="12" y="16" fill="currentColor" font-size="'+([...s.mark].length===1?17:13)+'" text-anchor="middle" font-family="serif" font-weight="bold">'+(s.mark==='<'?'&lt;':s.mark)+'</text></svg>'
   const [main,accent]=marks[key]
   return '<svg aria-hidden="true" class="part-art" data-tone="'+tone+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+
     '<path d="'+main+'"/>'+(accent?'<path class="part-accent" d="'+accent+'"/>':'')+'</svg>'

@@ -1,5 +1,6 @@
 import {readArchive,loadPlayer,writePlayer} from './profiles.js'
-import {nextUnfinished,canEnter,restoreLevelIds,resumeTasks,taskStatus} from './progress.js'
+import {nextUnfinished,canEnter,taskStatus} from './progress.js'
+import {resumeCourse} from './library.js'
 import {inventory} from './lessons.js'
 
 let lessons,chapters,number,archive,profileId,data,notify
@@ -22,8 +23,7 @@ function activatePlayer(){
 }
 export function playerProgress(id){
   const player=loadPlayer(archive,id)
-  restoreLevelIds(player,lessons)
-  resumeTasks(player,lessons)
+  resumeCourse(player,lessons)
   return player
 }
 const session={

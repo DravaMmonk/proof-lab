@@ -37,7 +37,8 @@ function panelButton(action,title,glyph,id,open){
 function controls(){
   const {state,label,icon}=submission(session)
   const taskOpen=!workspace.closed&&!workspace.casesOpen
-  const cases=session.lesson.taskKind==='proof'?'':panelButton('cases','案例','cases','case-panel',workspace.casesOpen)
+  const cases=session.task.workshop?textBtn('observe','观察','cases','mobile-key','aria-haspopup="dialog"'):
+    session.lesson.taskKind==='proof'?'':panelButton('cases','案例','cases','case-panel',workspace.casesOpen)
   const mobileKeys=workspace.phone?panelButton('fold',taskOpen?'收起任务':'展开任务','file','mission',taskOpen)+cases+
     (hasCatalog()?panelButton('tray','元件托盘','tray','shelf',workspace.trayOpen):'')+
     (session.lesson.features.named?panelButton('terms','类型速查','terms','term-panel',workspace.phoneTermsOpen):''):''

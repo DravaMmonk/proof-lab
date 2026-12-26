@@ -1,8 +1,8 @@
 import {slotIndex} from './term-index.js'
 import {notation} from './notation.js'
 import {submission} from './submission.js'
-import {buildLibrary,usesPreview} from '../course/library.js'
-import {recordTask,nextUnfinished,nextTutorial} from '../course/progress.js'
+import {buildLibrary,usesPreview,submitSolution} from '../course/library.js'
+import {nextUnfinished,nextTutorial} from '../course/progress.js'
 import {component} from '../core/components.js'
 import {cue} from '../assets/sound.js'
 import {$,all,clamp,toast,textBtn} from '../ui/dom.js'
@@ -55,7 +55,7 @@ function skipLevel(){
   const dest=next<0?'返回地图':'进入 '+lessons[next].number
   const gap=next>session.at+1&&lessons.slice(session.at+1,next).some(l=>l.ancestors.includes(session.at))
   const note=gap?'需要本关成果的题，等你回来完成后再做。':''
-  const shortcut=basic>next?textBtn('level:'+basic,'直达基础教学 '+lessons[basic].number):''
+  const shortcut=basic>next?textBtn('level:'+basic,'直达主线 '+lessons[basic].number):''
   dialog('跳过本关？','<p>跳过后将'+dest+'。当前方案和已完成的任务都会保留，跳过不计通关。'+note+'</p>'+
     actionBar(shortcut,textBtn('close','取消'),primary(next<0?'map':'level:'+next,'确认跳过')))
 }
@@ -100,7 +100,7 @@ function finish(){
     cue('miss')
   }else{
     const preview=slot().reference||usesPreview(session.report.ir,session.library)
-    recordTask(data,lessons[session.at],session.at,session.lesson,session.board,preview?null:slot().name)
+    session.reopened=submitSolution(data,lessons,session.at,session.lesson,session.board,preview?null:slot().name)
     if(session.lesson.config.creates||session.lesson.citedBy)session.library=buildLibrary(lessons,data,session.at)
     save();render(true);cue('win');summary()
   }

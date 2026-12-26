@@ -1,6 +1,7 @@
 import {portState} from '../dist/board/port-state.js'
 import {notation,compact} from '../dist/board/notation.js'
 import {lessons} from './helpers/course.mjs'
+import {ops} from '../dist/core/workshop/operators.js'
 import {parts} from '../dist/core/components.js'
 import {portSymbols,inputLabel,portDetail,socketLabels,pendingTerm} from '../dist/board/port-display.js'
 import assert from 'node:assert/strict'
@@ -39,7 +40,8 @@ for(const [kind,def] of Object.entries(parts)){
   const symbols=portSymbols(kind)
   assert.equal(symbols.length,def[3].length+1,kind)
   for(const symbol of symbols){
-    assert(!/[?一-龥a-zA-Z]/u.test(symbol.replace(/Bool|false|true|(?:S|max|递归|迭代)\(/g,'')),symbol)
+    if(ops[kind])assert(symbol&&!/\?|undefined|q_lab_|\$\d/.test(symbol),symbol)
+    else assert(!/[?一-龥a-zA-Z]/u.test(symbol.replace(/Bool|false|true|(?:S|max|递归|迭代)\(/g,'')),symbol)
   }
 }
 assert.deepEqual(portSymbols('bind'),['□1 → □2','□2'])

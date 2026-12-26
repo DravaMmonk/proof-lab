@@ -1,3 +1,4 @@
+import {ops} from '../core/workshop/operators.js'
 import {signature} from '../core/signatures.js'
 import {show} from '../core/type-text.js'
 
@@ -41,6 +42,45 @@ export const calculations={
   choose:(a,b)=>'false ↦ '+a+', true ↦ '+b,
   iterate:(a,f)=>'迭代('+a+', '+f+')',
   recur:(a,f)=>'递归('+a+', '+f+')'
+}
+for(const s of Object.values(ops))if(!s.theorem)calculations[s.key]=(...xs)=>s.inputs.length===2?
+  (['balance','ratio','setDiff','subsetB','distI','minN','maxN','betweenQ'].includes(s.key)?s.title+'('+xs.join(', ')+')':infix(s.mark)(...xs)):
+  xs.length?s.mark+'('+xs[0]+')':s.mark
+Object.assign(calculations,{
+  emptyL:()=>'[]',pushL:infix('∷'),foldL:(a,b)=>'列表递归〔空表 ↦ '+a+'，步骤 '+b+'〕',
+  earlier:(a,b)=>'向前递归〔0 ↦ '+a+'，正数步 '+b+'〕',lengthL:x=>'长度('+x+')',sumL:x=>'总和('+x+')',
+  testWire:x=>x,pFalse:()=>'⊥',zero:()=>'0',oneQ:()=>'1',
+  pIf:infix('⇒'),eqBit:infix('='),equalN:infix('='),subN:infix('∸'),
+  plusI:infix('+'),plusQ:infix('+'),timesI:infix('×'),timesQ:infix('×'),divQ:infix('÷'),
+  negI:x=>'−'+operand(x),negQ:x=>'−'+operand(x),absI:x=>'|'+x+'|',
+  invQ:x=>operand(x)+'⁻¹',credit:x=>'正部('+x+')',debt:x=>'负部('+x+')',
+  topQ:x=>'分子('+x+')',bottomQ:x=>'分母('+x+')',halfN:x=>'⌊'+x+'/2⌋',
+  eachBit:x=>'∀('+x+')',someBit:x=>'∃('+x+')',evenB:x=>'2 ∣ '+operand(x)
+})
+
+// Keep the diagram and the observation table in the same mathematical notation.
+// A display abbreviation has no effect on the circuit being checked.
+export function wireTerms(ir,limit=120){
+  const nodes=new Map(ir.nodes.map(node=>[node.id,node]))
+  const names=new Map()
+  function term(id){
+    if(!id||!ir.facts[id]?.valid)return '…'
+    if(names.has(id))return names.get(id)
+    const n=nodes.get(id)
+    if(!n)return ir.facts[id].name
+    const args=n.args.map(term),[a,b]=args
+    let value=calculations[n.op]?.(...args)
+    if(n.binds)value=ir.facts[n.binds].name+' ↦ '+a
+    if(n.op==='app')value=operand(a)+'('+b+')'
+    if(n.op==='recur'||n.op==='iterate')value=(n.op==='recur'?'递归':'迭代')+'〔初值 '+a+'，步骤 '+b+'〕'
+    if(n.op==='identity')value='id'
+    if(n.op==='constant')value='常值('+a+')'
+    if(n.op==='compose')value=operand(b)+' ∘ '+operand(a)
+    if(!value||value.length>limit)value='〔'+(ops[n.op]?.title||n.op)+'…〕'
+    names.set(id,value)
+    return value
+  }
+  return term
 }
 export function portSymbols(kind){
   const types=portTypes(kind),compute=calculations[kind]

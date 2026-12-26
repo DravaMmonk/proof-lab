@@ -1,3 +1,4 @@
+import {ops} from './workshop/operators.js'
 import {typeReader} from './proof-ir.js'
 import {show} from './type-text.js'
 // Teaching syntax only. The printer has no authority to accept a proof.
@@ -5,6 +6,7 @@ const paren=x=>x.includes(' ')?'('+x+')':x
 const constructors={succ:'Nat.succ',predNat:'Nat.pred',leChain:'le_trans',leAnti:'le_antisymm',congr:'congrArg',pair:'And.intro',left:'And.left',right:'And.right',inl:'Or.inl',inr:'Or.inr',refl:'Eq.refl',symm:'Eq.symm',trans:'Eq.trans',witness:'Exists.intro'}
 function printStep(node,args,local,params){
   const [a,b]=args,x=a&&paren(a),y=b&&paren(b)
+  if(ops[node.op])return ops[node.op].print(...args.map(paren))
   switch(node.op){
     case 'identity':return 'id'
     case 'constant':return 'fun _ => '+a

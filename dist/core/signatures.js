@@ -1,3 +1,5 @@
+import {parse} from './type-text.js'
+import {ops} from './workshop/operators.js'
 // Slots are scoped to one instance. Reusing a slot across ports shares its constraint.
 const slot=(sort,index,domain)=>({op:'slot',sort,index,domain})
 const A=slot('type',1),B=slot('type',2)
@@ -84,6 +86,30 @@ const rules={
   induction:deferred(allNat,input('基础情形',family(atom('0'))),
     input('归纳步骤',all(n,arrow(family(n),family(apply(atom('Nat.succ'),n))),true))),
   strong:deferred(allNat,input('递降步骤',all(n,arrow(all(m,arrow(binary('<')(m,n),family(m))),family(n)))))
+}
+const concrete=name=>name==='A'?A:parse(name)
+// Derive the socket schema from the certified universal statement. Every
+// occurrence of one parameter shares the same object, including in nested terms.
+function specialize(statement,inputs){
+  const params=new Map(),sockets=[]
+  let tree=parse(statement)
+  inputs.forEach((name,i)=>{
+    if(tree.op!=='∀'||tree.dom.text!==name)throw Error('定理参数不匹配 '+statement)
+    const arg=term(i+1,concrete(name))
+    params.set(tree.name,arg)
+    sockets.push(input('代入 '+tree.name,arg))
+    tree=tree.body
+  })
+  function replace(t){
+    if(t.body)throw Error('内层量词应保留在完整定理里。')
+    if(t.text)return params.get(t.text)??t
+    return binary(t.op)(replace(t.left),replace(t.right))
+  }
+  return rule(replace(tree),...sockets)
+}
+for(const {key,out,inputs,theorem} of Object.values(ops)){
+  if(theorem&&inputs.length)rules[key]=specialize(out,inputs)
+  else rules[key]=rule(theorem?atom(out):concrete(out),...inputs.map((s,i)=>input(inputs.length===1?'输入':i?'右项':'左项',concrete(s))))
 }
 export const signature=kind=>rules[kind.startsWith('bind')?'bind':kind]
 

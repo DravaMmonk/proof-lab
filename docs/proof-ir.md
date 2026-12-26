@@ -21,13 +21,21 @@ For computation, `programs` holds the circuits invoked by a graph, including nes
 - goals 的 statement 是原始目标，root 指向结果。事实表 facts 按引用编号保存类型、前提类型、自由局部变量和替换动机。types 的下标从 0 起。量词使用 name、dom、body，二元构造使用 left、right，原子和未决变量保留 text。rules 仅统计从目标可达的规则。
 - verification.local 反映所有目标的本地检查，含函数行为要求。展开子目标可以让 exercisePassed 为真，同时 local 仍为假。verification.lean 固定为 unchecked。
 
+## 新课程的接线与验证
+
+`workshop` 保存课程定义的数学条件。`rules` 里的 `$0`、`$1` 等指向实际目标端口收到的值。`models` 覆盖所有输入，`recurrence` 则指定零步或空表，以及对任意先前结果都要成立的一般步骤。`independent` 关闭挑战中的类型预选与代换建议。所有这些字段都从本地课程读取。玩家提交的文件只能提供画布。
+
+`programs` 按需要收集已经验证的个人定义。自由构造的内分点必须实际执行。具有唯一值的标准运算可以用已经建立的规律化简。浏览器只对支持的片段作出判定，无法证明的符号比较不能算作成功。检查循环和局部变量时遍历每个输入，包括带三个对象参数的定理。
+
+`workshop-check.json` 绑定课程作者文件、共用判题器、工具链和 `Workshop.lean`。离线核验覆盖内置方案及其数学条件。玩家画布仍由浏览器独立检查。
+
 ## 后续适配
 
 先固定 Lean 工具链和导入集，把课程声明与原子解析成受限语法，按绑定编号生成无捕获的变量。只遍历目标可达部分，拒绝缺口、未解类型和未知规则。对函数构造任务另建计算规格。检查声明与预期题意一致，再核验公理、定理来源和禁用规则。不要执行玩家提供的代码字符串。将核验结果绑定到课程、工具链和提交内容的摘要，并保留案例、目标与节点的诊断映射。
 
 ## Offline verification
 
-Prepare both pinned projects as described in the repository README. Run `node tools/verification/verify.mjs`, `node tools/verification/replay.mjs`, `python3 -B tools/content/bundle.py`, `node stamp.mjs` and `npm test` in that order. Never pass user submissions to these scripts.
+Prepare both pinned projects as described in the repository README. Run `node tools/verification/verify.mjs`, `node tools/verification/replay.mjs`, `node tools/verification/workshop.mjs`, `node stamp.mjs`, `python3 -B tools/content/bundle.py` and `npm test` in that order. Never pass user submissions to these scripts.
 
 A probe reads the trial attached to a single source ID in the trusted task. Lowering preserves the type, proof, and explanation. Disconnecting the trial input leaves an open goal. Moving the wire to another instance replaces the evidence even if both terms have the same type. Nothing in a player save can add a certificate.
 

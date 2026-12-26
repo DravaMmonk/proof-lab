@@ -1,3 +1,4 @@
+import {ops} from './workshop/operators.js'
 import {signature} from './signatures.js'
 // Only primitives may enter through unlock. Every other part needs a producing task.
 export const primitives={
@@ -51,6 +52,11 @@ const catalog = {
   symm: ['对称性','sky','symm','把 x = y 的证明反转为 y = x 的证明。','Eq.symm h'],
   trans: ['传递性','mint','trans','第一式的右端要与第二式的左端一致。由 x = y 和 y = z 得到 x = z。','Eq.trans h₁ h₂'],
   witness: ['给出见证','gold','witness','给出具体的 x : A 和 P x 的证明，得到 ∃ x : A, P x 的证明。','Exists.intro x hx']
+}
+for(const spec of Object.values(ops)){
+  const {key,title,tone,description,expression,primitive}=spec
+  catalog[key]=[title,tone,key,description,expression]
+  if(primitive)primitives[key]=primitive
 }
 export const derived=Object.keys(catalog).filter(k=>!Object.hasOwn(primitives,k))
 export const parts=Object.fromEntries(Object.entries(catalog).map(([kind,[label,tone,art,...info]])=>

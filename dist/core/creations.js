@@ -1,3 +1,5 @@
+import {ops} from './workshop/operators.js'
+import {checkOperator} from './workshop/contracts.js'
 import {computationKind} from './computation.js'
 
 // A part has a fixed interface. A save supplies its implementation, never its type.
@@ -17,8 +19,25 @@ const contracts={
   leChain:['a ≤ c','a ≤ b','b ≤ c'],leAnti:['a = b','a ≤ b','b ≤ a'],
   strong:['∀ n : Nat, P n','∀ n : Nat, Q.Before P n → P n']
 }
+// A general theorem can be specialized by a fixed arity card. The producers
+// must close every object and every premise, with only certified laws in scope.
+const closed={
+  addComm:['','∀ a : Nat, ∀ b : Nat, a + b = b + a'],
+  leAnti:['(A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A]','∀ a : A, ∀ b : A, a ≤ b → b ≤ a → a = b'],
+  leChain:['(A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A]','∀ a : A, ∀ b : A, ∀ c : A, a ≤ b → b ≤ c → a ≤ c']
+}
 export function checkCreation(task){
   const {creates:kind,behavior,assessment,scope}=task.config
+  if(ops[kind]?.theorem||closed[kind]&&task.config.proofWorkspace==='workshop'){
+    const c=task.cases[0],[context,type]=closed[kind]??['',ops[kind].out]
+    if(c.context!==context||task.scope||task.taskKind!=='proof'||c.assessment!=='proof'||c.given.some(g=>!g.constant)||
+      c.goals.length!==1||c.goals[0]!==type)throw Error('封装的定理必须是无额外假设的完整证明 '+kind)
+    return 0
+  }
+  if(task.config.workshop){
+    if(!checkOperator(task))throw Error('元件与产出任务不匹配 '+task.id+' / '+kind)
+    return 0
+  }
   const expected=computationKind(kind)||'proof'
   // Only the displayed proposition is submitted. Data exercises also check
   // every other case, which may include the fully polymorphic signature.

@@ -14,6 +14,6 @@ export function submission({lesson,board,busy,checked,report}){
   if(busy)return {state:'busy',label:'快进',icon:'fast'}
   if(checked&&report.pass)return {state:'pass',label:'通关小结',icon:'check'}
   if(lesson.optional&&sameCircuit(board,lesson.start))return {state:'skip',label:'跳过本关',icon:'taskNext'}
-  const label={construction:'运行案例',definition:'检查函数',proof:'验证证明'}[lesson.taskKind]
+  const label=lesson.config?.workshop?'检验线路':{construction:'运行案例',definition:'检查函数',proof:'验证证明'}[lesson.taskKind]
   return {state:checked?'fail':'ready',label,icon:'flag'}
 }

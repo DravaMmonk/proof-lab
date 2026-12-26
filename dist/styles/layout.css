@@ -193,11 +193,11 @@
 :root .game .play-desk .play-dock.wb-rail { background: none; border: 0; }
 .task-controls{display:flex;align-items:stretch;flex:none}
 .play-desk .task-controls{gap:9px}
-.play-desk .task-controls [data-do=cases]{
+.play-desk .task-controls :is([data-do=cases],[data-do=observe]){
   padding:0 14px 3px;border:var(--edge);border-radius:var(--play-curve);background:var(--play-panel);
   font-weight:750;box-shadow:var(--play-shadow),inset 0 -4px var(--play-hair)
 }
-.play-desk .task-controls [data-do=cases][aria-pressed=true]{background:var(--play-gold);color:var(--play-on-gold)}
+.play-desk .task-controls :is([data-do=cases],[data-do=observe])[aria-pressed=true]{background:var(--play-gold);color:var(--play-on-gold)}
 .play-desk .play-dock .run-go{
   min-width:clamp(132px,10vw,164px);min-height:clamp(46px,6dvh,56px);
   padding:0 16px 3px;font-size:clamp(.95rem,1.1vw,1.08rem)
@@ -246,7 +246,9 @@
  .play-phone #message:not(:empty){bottom:var(--action-bottom,74px);z-index:9}
  .play-phone .play-shelf .palette{overflow-x:auto;overscroll-behavior-x:contain}
  .play-phone .preface-link{min-height:40px}
- .play-phone .play-shelf .palette{min-width:0}
+ .play-phone .play-shelf .palette{min-width:0;margin-right:7px}
+ .play-phone .play-shelf .palette:empty{display:none}
+ .play-phone .play-shelf:has(.palette:empty){width:auto}
  .game .play-phone .play-shelf .catalog-slot{
    flex:none;flex-direction:column;gap:3px;margin:0;width:clamp(76px,19vw,100px);
    font-size:clamp(.875rem,2.4vw,1rem);font-weight:700
@@ -266,7 +268,7 @@
    padding:4px 4px 7px;white-space:nowrap;font:800 clamp(.875rem,2.4vw,1rem)/1.15 var(--play-font)
  }
  :root .game .play-phone .wb-rail .run-go{width:clamp(90px,24vw,124px)}
- .play-phone .wb-rail:has(> [data-do=cases]) .mobile-key{flex:0 1 108px;min-width:44px}
+ .play-phone .wb-rail:has(> :is([data-do=cases],[data-do=observe])) .mobile-key{flex:0 1 108px;min-width:44px}
  .play-phone .mobile-key{
    border:var(--edge);border-radius:var(--play-curve);background:var(--play-panel);
    box-shadow:var(--play-shadow),inset 0 -4px var(--play-hair);touch-action:manipulation
@@ -277,7 +279,7 @@
  }
  .play-phone .wb-rail button svg{width:clamp(21px,3dvh,27px);height:clamp(21px,3dvh,27px)}
  @media(max-width:460px){
-   :root .game .play-phone .wb-rail:has(> [data-do=cases]) .mobile-key{font-size:.8rem;padding-inline:1px}
+   :root .game .play-phone .wb-rail:has(> :is([data-do=cases],[data-do=observe])) .mobile-key{font-size:.8rem;padding-inline:1px}
  }
  .play-phone .mobile-key:active{transform:translateY(2px);box-shadow:inset 0 2px #0002}
  .game .play-phone .kit-board .node[data-io]{padding:12px 6px;gap:2px;min-height:62px;min-width:82px;width:max-content;max-width:min(calc((100vw - 20px) / var(--num) - 12px),200px);flex-direction:column;border-radius:11px}

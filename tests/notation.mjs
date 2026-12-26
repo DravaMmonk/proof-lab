@@ -14,6 +14,9 @@ for(const slash of ['/','⁄','∕']){
   assert(glyphs[slash])
   assert.deepEqual(fractionParts(formulaMarkup('π² '+slash+' 6')),['π²','6'])
 }
+assert.deepEqual(fractionParts(formulaMarkup('分子(x) / 分母(x)')),['分子(x)','分母(x)'])
+assert.deepEqual(fractionParts(formulaMarkup('d/2 > 0、d/4 > 0')),['d','2','d','4'])
+assert.deepEqual(fractionParts(formulaMarkup('假 / 真，真 假 / 假 假')),[])
 assert.deepEqual(fractionParts(formulaMarkup('½ + 1/(n+1)²')),['1','2','1','(n+1)²'])
 assert.deepEqual(fractionParts(formulaMarkup('(f(b) − f(a)) / (b − a)')),['f(b) − f(a)','b − a'])
 assert.deepEqual(fractionParts(formulaMarkup('|s−1|/|s|')),['|s−1|','|s|'])

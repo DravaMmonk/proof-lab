@@ -22,7 +22,7 @@ try{
   assert.equal(icon.status,200)
   const desktop=await read('desk/course/profiles.js')
   const mobile=await read('mobile/course/profiles.js')
-  assert.match(desktop,/'qed\.profiles\.v1'/)
+  assert.match(desktop,/'qed\.profiles\.v2'/)
   assert.equal(mobile,desktop.replaceAll("'qed.","'preview.phone.qed."))
   const html=await read('desk/')
   const {release,version}=JSON.parse(await read('desk/release.json'))

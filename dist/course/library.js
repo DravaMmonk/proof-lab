@@ -2,7 +2,7 @@ import {assessTask,validate,choiceSource} from '../core/proof.js'
 import {program} from '../core/creations.js'
 import {parts,derived} from '../core/components.js'
 import {playableTask} from './lessons.js'
-import {taskKey,solved} from './progress.js'
+import {recordTask,taskKey,solved} from './progress.js'
 
 // Rebuild from submitted boards in course order. A completion flag or an
 // unlocked chapter cannot stand in for an implementation.
@@ -36,7 +36,7 @@ export function withLibrary(task,state,library){
       if(classical&&constructive)return {...g,blocked:forbidden}
       return {...g,classical,reference:dependencies.some(e=>e.reference)}
     })
-    return {...c,given,blocked,classical,...(c.behavior?{programs}:{})}
+    return {...c,given,blocked,classical,...(c.behavior||c.workshop?{programs}:{})}
   })
   return {...current,cases,blocked}
 }
@@ -54,14 +54,64 @@ export function personalSolution(state,level,task){
   if(check.pass)return {slot,check}
 }
 
-export function buildLibrary(lessons,state,limit=lessons.length-1){
+// One replay on profile load. A completed chapter or a saved cursor cannot
+// waive an exercise. A missing producer reopens its task and dependent route.
+// Drafts and submitted circuits stay intact so a repaired chain can be replayed.
+export function resumeCourse(state,lessons){
+  state.taskAt??={}
+  state.notebook??={}
+  state.taskDone??=[]
+  if(state.developer){
+    const passed=new Set(state.done)
+    state.done=lessons.flatMap((l,i)=>passed.has(l.id)?[i]:[])
+    return
+  }
+  replayJournal(state,lessons)
+}
+
+function replayJournal(state,lessons){
+  state.taskAt??={}
+  state.waived=[]
+  state.retained=[]
+  state.previousWorkshops=[]
+  state.open=false
+  state.grants=[]
+  const journal=new Set([...state.taskDone,...Object.keys(state.notebook)])
+  state.taskDone=[]
+  state.done=[]
+  buildLibrary(lessons,state,lessons.length-1,journal)
+}
+
+// Changing a valid choice (e.g. which interior point to return) can
+// invalidate a later solution that used a stronger, incidental property.
+// Replay on replacement or repair, without touching any saved circuits.
+export function submitSolution(state,lessons,index,task,board,name){
+  const level=lessons[index]
+  const replacing=state.notebook?.[taskKey(level,task)]
+  const repair=replacing&&!solved(state,level,task)
+  recordTask(state,level,index,task,board,name)
+  if(state.developer||!replacing||!repair&&!task.config.creates&&!task.citedBy)return []
+  const before=state.done
+  replayJournal(state,lessons)
+  return before.filter(i=>!state.done.includes(i))
+}
+
+export function buildLibrary(lessons,state,limit=lessons.length-1,journal){
   const library={parts:new Map(),results:new Map()}
   for(let index=0;index<=limit;index++){
     const level=lessons[index]
+    if(journal&&level.requires.some(i=>!state.done.includes(i)))continue
     for(const base of level.tasks){
       const kind=base.config.creates
-      if(!kind&&!base.citedBy)continue
-      if(!state.developer&&!solved(state,level,base))continue
+      if(journal){
+        const key=taskKey(level,base)
+        if(!journal.has(key))break
+        state.taskDone.push(key)
+        if(base.config.assessment==='subgoals')continue
+      }else{
+        if(!kind&&!base.citedBy)continue
+        if(!state.developer&&!solved(state,level,base))continue
+      }
       const task=withLibrary(base,state,library)
       let solution=personalSolution(state,level,task)
       if(!solution&&state.developer){
@@ -69,16 +119,25 @@ export function buildLibrary(lessons,state,limit=lessons.length-1){
         const check=assessTask(board,task,task.cases[task.creationCase??0])
         if(check.pass)solution={check,reference:true}
       }
-      if(!solution)continue
+      if(journal&&!solution){
+        state.taskDone.pop()
+        state.taskAt[level.id]=base.taskId
+        break
+      }
+      if(!solution||!kind&&!base.citedBy)continue
       const {ir}=solution.check
       const reference=!!solution.reference||usesPreview(ir,library)
       const entry={...solution,index,level,task:base,reference,classical:!!choiceSource(ir)}
       library.results.set(keyOf({level:level.id,task:base.taskId}),entry)
       if(!kind)continue
       if(!state.done.includes(index)&&solution.slot&&state.previousWorkshops?.includes(level.id))entry.retained=true
-      if(!state.developer&&!state.done.includes(index)&&!entry.retained)continue
+      if(!journal&&!state.developer&&!state.done.includes(index)&&!entry.retained)continue
       if(base.taskKind!=='proof')entry.program=program(ir)
       library.parts.set(kind,entry)
+    }
+    if(journal){
+      if(level.tasks.every(t=>solved(state,level,t)))state.done.push(index)
+      else for(const kind of level.rewards)library.parts.delete(kind)
     }
   }
   return library

@@ -48,13 +48,16 @@ export function portState(board,task,report=assess(board,task)){
 
 export function matchingPorts(board,task,selected,candidates){
   const fromInput=selected.includes('.')
-  const existing=diagnose(board,task,typeConflicts(board,task)).invalid
+  // Independent challenges highlight directions, not a preselected proof.
+  // A wired expression still receives the normal type diagnosis.
+  const existing=task.independent?null:diagnose(board,task,typeConflicts(board,task)).invalid
   return candidates.filter(key=>{
     if(key.includes('.')===fromInput)return false
     const [input,src]=fromInput?[selected,key]:[key,selected]
     if(board.links[input]===src||loop(board.links,src,input.split('.')[0]))return false
     const next={...board,links:{...board.links,[input]:src}}
     if(escapesScope(next))return false
+    if(task.independent)return true
     const conflicts=typeConflicts(next,task)
     if(!Object.keys(conflicts).length)return true
     if(!existing.size)return false

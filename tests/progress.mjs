@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import {applyProgress,actions,targets,restoreLevelIds,taskKey,aboutGesture,resumeTasks,taskStatus,recordTask,resetProgress,canEnter,nextUnfinished} from '../dist/course/progress.js'
 import {course,compile,playableTask,inventory} from '../dist/course/lessons.js'
 import {assess,infer,validate} from '../dist/core/proof.js'
-import {derived} from '../dist/core/components.js'
+import {derived as allDerived} from '../dist/core/components.js'
+import {ops} from '../dist/core/workshop/operators.js'
+const derived=allDerived.filter(k=>!ops[k])
 import {loadPlayer,readArchive,writePlayer,archiveKey} from '../dist/course/profiles.js'
 import {entries as personalEntries,insertSketch} from '../dist/ui/notebook.js'
 
@@ -246,12 +248,16 @@ const storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),rem
 const legacyPlayer={...granted,mathFont:'mono',theme:'night',at:route.id,done:[reward.id],taskDone:[reward.id],taskAt:{[route.id]:'1'},proofs:{[reward.id]:reward.tasks[0].config.referenceAnswer}}
 legacyPlayer.sets[route.id]={index:0,saves:[{name:'另一种解法',board:alternate}]}
 memory.set('qed.terms.v2',JSON.stringify(legacyPlayer))
+memory.set('qed.profiles.v1',JSON.stringify({active:1,profiles:[{id:1,play:legacyPlayer}]}))
 const beforeMigration=loadPlayer(readArchive(storage))
+assert.deepEqual(beforeMigration.done,[])
+assert.deepEqual(beforeMigration.sets,{})
+Object.assign(beforeMigration,{theme:'night',at:route.id,sets:structuredClone(legacyPlayer.sets)})
 assert(!('mathFont' in beforeMigration))
 assert.throws(()=>writePlayer({...storage,setItem(){throw Error('quota')}},1,beforeMigration))
 assert(memory.has('qed.terms.v2'))
 let profiles=writePlayer(storage,1,beforeMigration,['create',null,'第二轮'])
-assert(!memory.has('qed.terms.v2')&&memory.has(archiveKey))
+assert(memory.has('qed.terms.v2')&&memory.has('qed.profiles.v1')&&memory.has(archiveKey))
 const newPlayer=loadPlayer(readArchive(storage))
 assert.equal(profiles.active,2)
 assert(!('mathFont' in newPlayer))
@@ -261,7 +267,7 @@ for(const mathFont of ['mono','qed']){
   assert.deepEqual(loadPlayer(readArchive(storage)),newPlayer)
   assert.deepEqual(loadPlayer(readArchive(storage),1),beforeMigration)
 }
-assert(newPlayer.developer&&newPlayer.theme==='night'&&!newPlayer.open)
+assert(!newPlayer.developer&&newPlayer.theme==='night'&&!newPlayer.open)
 assert.deepEqual(newPlayer.done,[])
 assert.deepEqual(newPlayer.sets,{})
 assert(!newPlayer.proofs&&!newPlayer.taskAt&&!newPlayer.taskDone)
@@ -276,7 +282,13 @@ assert.deepEqual(loadPlayer(profiles,2),newPlayer)
 profiles=writePlayer(storage,1,beforeMigration,['delete',2])
 assert.throws(()=>writePlayer(storage,2,newPlayer))
 assert.deepEqual(loadPlayer(readArchive(storage)),beforeMigration)
-console.log('Profile migration, failed saves, independent boards, preferences, switching, rename and deletion passed.')
+const sandbox=loadPlayer(writePlayer(storage,1,beforeMigration,['developer',true]))
+assert(sandbox.developer)
+assert.deepEqual(sandbox.sets,{})
+sandbox.open=true
+sandbox.done=[reward.id]
+assert.deepEqual(loadPlayer(writePlayer(storage,1,sandbox,['developer',false])),beforeMigration)
+console.log('Profile isolation, failed saves, independent boards, preferences, switching, rename and deletion passed.')
 
 {
  const journal={...player(),developer:false,taskDone:[],sets:{}}

@@ -1,24 +1,14 @@
+import {ops} from './workshop/operators.js'
+import {checkWorkshop} from './workshop/experiment.js'
 import {compute} from './computation.js'
 import {signature,instantiate} from './signatures.js'
 import {lower,annotate,localId} from './proof-ir.js'
-import {show} from './type-text.js'
+import {parse,show} from './type-text.js'
 import {preview} from './lean-preview.js'
 export {localId}
 import {component} from './components.js'
 
 // Closed teaching fragment. Only the given terms and typed constructors below can produce a proof.
-const strip=s=>{
-  while(s.startsWith('(')&&s.endsWith(')')){
-    let depth=0,outer=true
-    for(let i=0;i<s.length-1;i++){
-      depth+=+(s[i]==='(')-+(s[i]===')')
-      if(!depth){outer=false;break}
-    }
-    if(!outer) break
-    s=s.slice(1,-1)
-  }
-  return s
-}
 // Keep the checker and Lean source in canonical notation.
 const logicText=(t,precedence=0)=>show(t,precedence,{left:1600,logic:true})
 export function displayType(text){
@@ -30,44 +20,6 @@ export function negationArrow(text){
   if(!text?.endsWith('→ False'))return ''
   const t=parse(text)
   return t.op==='→'&&t.right.text==='False'?logicText(t.left,2)+' → ⊥':''
-}
-function parse(s){
-  s=strip(s)
-  if(/^id [a-z]\w*$/.test(s))return parse(s.slice(3))
-  if(/^[∀∃]/.test(s)){
-    const [,op,name,dom,body]=s.match(/^([∀∃]) (\S+) : (.*?), (.+)$/)
-    return {op,name,dom:parse(dom),body:parse(body)}
-  }
-  for(const op of ['→','∨','∧','=','≤','<','∣','∈','⊆','≠']){
-    let depth=0
-    for(let i=0;i<s.length;i++){
-      depth+=+(s[i]==='(')-+(s[i]===')')
-      if(!depth&&s[i]===op)return {op,left:parse(s.slice(0,i).trim()),right:parse(s.slice(i+1).trim())}
-    }
-  }
-  // Split sums and products at the last top-level operator (left associative).
-  // Only spaced binary notation is used by the course. A leading minus is unary.
-  for(const ops of ['+-','*/%','^']){
-    let depth=0,cut=-1
-    for(let i=0;i<s.length;i++){
-      depth+=+(s[i]==='(')-+(s[i]===')')
-      if(!depth&&ops.includes(s[i])&&s[i-1]===' '&&s[i+1]===' '){
-        cut=i
-        if(ops==='^')break
-      }
-    }
-    if(cut>=0)return join(s[cut],parse(s.slice(0,cut).trim()),parse(s.slice(cut+1).trim()))
-  }
-  // The course also uses unary predicates P x. Keep the argument structural
-  // so a known P n can constrain the missing argument of a universal proof.
-  if(/^[A-Za-z][.\w']* /.test(s)&&!/^\w+ : /.test(s)){
-    let depth=0
-    for(let i=s.length-1;i>0;i--){
-      depth+=+(s[i]===')')-+(s[i]==='(')
-      if(!depth&&s[i]===' ')return join('pred',parse(s.slice(0,i)),parse(s.slice(i+1)))
-    }
-  }
-  return {op:'atom',text:s}
 }
 // Metavariables belong to a single inference pass. Share each one across fan-out.
 function unify(a,b,isProp){
@@ -130,14 +82,39 @@ function substitute(t,x,value,reserved){
     }
     return {...t,name,dom,body:substitute(body,x,value,reserved)}
   }
-  return {...t,left:substitute(t.left,x,value,reserved),right:substitute(t.right,x,value,reserved)}
+  const left=substitute(t.left,x,value,reserved),right=substitute(t.right,x,value,reserved)
+  // Only a typed, wired predicate can introduce this temporary abstraction.
+  // Reduce each use at its own argument, avoiding capture under quantifiers.
+  if(t.op==='pred'&&left.op==='λ')return substitute(left.body,left.name,right,reserved)
+  return {...t,left,right}
 }
 
 const join=(op,left,right)=>({op,left,right})
 
 const application=(fn,arg)=>join('pred',fn,arg)
-const dataFunctions={succ:'Nat.succ',predNat:'Nat.pred',flip:'Bool.not',boolAnd:'Bool.and',boolOr:'Bool.or',identity:'id'}
-const operations={addNat:'+',mulNat:'*',powNat:'^'}
+const dataFunctions={
+  minN:'min',maxN:'max',absI:'Int.natAbs',topQ:'Rat.num',bottomQ:'Q.den',
+  ratio:'Q.frac',invQ:'Rat.inv',succ:'Nat.succ',predNat:'Nat.pred',
+  flip:'Bool.not',boolAnd:'Bool.and',boolOr:'Bool.or',identity:'id'
+}
+const operations={
+  eqBit:'=',equalN:'=',lessN:'<',atMost:'≤',pAnd:'∧',pOr:'∨',pIf:'→',
+  plusI:'+',timesI:'*',plusQ:'+',timesQ:'*',divQ:'/',subN:'-',addNat:'+',mulNat:'*',powNat:'^'
+}
+const literals={pFalse:'False',zero:'0',one:'1',oneQ:'1',low:'false',high:'true'}
+function objectTerm(kind,id,args){
+  const [x,y]=args
+  if(literals[kind])return parse(literals[kind])
+  if(operations[kind])return join(operations[kind],x,y)
+  if(dataFunctions[kind])return args.reduce(application,parse(dataFunctions[kind]))
+  if(kind==='pNot')return join('→',x,parse('False'))
+  if(kind==='twice')return x.text==='1'?parse('2'):join('+',x,x)
+  if(kind==='halfN')return join('/',x,parse('2'))
+  if(kind==='testWire')return x
+  if(kind==='app')return application(x,y)
+  // Keep opaque values distinct when there is no first-order notation.
+  return {op:'atom',text:'⟨'+id+'⟩'}
+}
 
 export function starter(lesson){
   return structuredClone(lesson.start)
@@ -161,13 +138,29 @@ export function validate(board,lesson){
   }
   if(Object.entries(links).some(([k,v])=>!ins.has(k)||!outs.has(v)))return false
   if(Object.values(pos).some(layout=>!layout||Object.entries(layout).some(([id,xy])=>!outs.has(id)&&!ins.has(id+'.0')||!Array.isArray(xy)||xy.length!==2||!xy.every(n=>Number.isFinite(n)&&Math.abs(n)<=5000))))return false
-  return nodes.every(n=>!loop(links,n.id,n.id,true))&&!escapesScope(board)
+  const dependencies=upstream(links)
+  return nodes.every(n=>!loop(links,n.id,n.id,true,dependencies))&&!escapesScope(board,dependencies)
 }
-export function loop(links,src,to,ignoreFirst=false,seen=new Set()){
-  if(!ignoreFirst&&src===to)return true
-  if(!src||seen.has(src))return false
-  seen.add(src)
-  return [0,1].some(i=>loop(links,links[src+'.'+i],to,false,seen))
+// Theorems can take more than two object parameters. Cycle and scope
+// checks must follow every socket, including gaps on unfinished cards.
+function upstream(links){
+  const graph=new Map()
+  for(const [key,source] of Object.entries(links)){
+    const owner=key.slice(0,key.indexOf('.'))
+    if(!graph.has(owner))graph.set(owner,[])
+    graph.get(owner).push(source)
+  }
+  return graph
+}
+export function loop(links,src,to,ignoreFirst=false,graph=upstream(links)){
+  const seen=new Set()
+  function visit(id,check=true){
+    if(check&&id===to)return true
+    if(!id||seen.has(id))return false
+    seen.add(id)
+    return graph.get(id)?.some(other=>visit(other))??false
+  }
+  return visit(src,!ignoreFirst)
 }
 // Every wire joins a conclusion to a premise. Constraints travel both ways,
 // but only a wired, checked term can discharge a premise.
@@ -176,7 +169,7 @@ const deref=t=>t.link?deref(t.link):t
 
 // Compute free variables through the connected proof DAG; a binder discharges
 // only its own variable. Unfinished, unattached fragments are allowed.
-export function escapesScope({links,nodes}){
+export function escapesScope({links,nodes},graph=upstream(links)){
   const memo=new Map(),binders=new Set(nodes.filter(n=>n.kind==='bind').map(n=>n.id))
   function free(id){
     if(!id||id[0]==='s')return []
@@ -184,7 +177,7 @@ export function escapesScope({links,nodes}){
     if(memo.has(id))return memo.get(id)
     const vars=new Set()
     memo.set(id,vars)
-    for(const i of [0,1])for(const key of free(links[id+'.'+i]))vars.add(key)
+    for(const src of graph.get(id)||[])for(const key of free(src))vars.add(key)
     if(binders.has(id))vars.delete(localId(id))
     return vars
   }
@@ -257,7 +250,7 @@ function solve(task,conflictsOnly){
       continue
     }
     const instance=instantiate(d.schema,fresh)
-    d.out=instance.out
+    d.out=ops[d.kind]?.theorem&&!d.inputs.length?parse(ops[d.kind].out):instance.out
     // A trial is attached to this exact source. Equal types alone never
     // authorize the use of a pre-checked fact about a different instance.
     if(d.kind==='probe'&&d.inputs[0].src){
@@ -281,10 +274,12 @@ function solve(task,conflictsOnly){
     const {kind,inputs}=defs.get(id)
     const args=inputs.map(p=>object(p.src))
     if(!args.every(Boolean))return
-    const [x,y]=args
-    const term=kind==='one'?parse('1'):operations[kind]?join(operations[kind],x,y):
-      dataFunctions[kind]?args.reduce(application,parse(dataFunctions[kind])):
-      kind==='app'?application(x,y):{op:'atom',text:'⟨'+id+'⟩'}
+    const term=objectTerm(kind,id,args)
+    // Do not expand a shared output into an exponentially large predicate.
+    if(show(term).includes('…')){
+      errors[id]=bad('表达式太长，请减少重复嵌套。',id)
+      return
+    }
     objects.set(id,term)
     return term
   }
@@ -350,6 +345,10 @@ function solve(task,conflictsOnly){
       if(inner)return application(t.left,inner)
     }
     const body=deref(type)
+    // A wired universal goal fixes *all* occurrences of its index. Inferring
+    // a motive backwards from a zero case would incorrectly bind every zero.
+    if(from!=='0'&&['=','→'].includes(body.op)&&dependsOn(body,from))
+      return substitute(body,from,to,env)
     if(body.op==='∧'){
       const left=indexedFamily(body.left,from,to),right=indexedFamily(body.right,from,to)
       if(left&&right)return join('∧',left,right)
@@ -419,7 +418,13 @@ function solve(task,conflictsOnly){
       if(f.op==='∀'){
         constrain(f.dom,b.ty,id)
         b.item=object(b.src)||item()
-        constrain(out,substitute(f.body,f.name,b.item,env),id)
+        const node=defs.get(b.src)
+        let value=b.item
+        if(f.dom.op==='→'&&f.dom.right.text==='Prop'&&node?.kind==='bind'){
+          const body=object(node.inputs[0].src)
+          if(body)value={op:'λ',name:values[node.local].term,dom:f.dom.left,body}
+        }
+        constrain(out,substitute(f.body,f.name,value,env),id)
       }else{
         if(f.op==='meta'&&!fallback)return false
         // An unresolved proof applied to an object may be universal.
@@ -769,6 +774,11 @@ function solve(task,conflictsOnly){
     if(computation.msg)return {goal,...a,...bad(computation.msg,id)}
     return {goal,...a,...computation,pass:true}
   })
+  let certificate
+  if(task.workshop&&results.every(r=>r.pass)){
+    certificate=checkWorkshop(task)
+    if(certificate.msg)Object.assign(results[0],bad(certificate.msg,'t0'),{pass:false})
+  }
   const ir=annotate(task,values,defs,goals,results)
   const {terms,code}=preview(ir)
   for(const [id,term] of Object.entries(terms))values[id].term=term
@@ -792,7 +802,7 @@ function solve(task,conflictsOnly){
   }
   // A formula can admit several motives. Preview distinct arguments on independent
   // copies so neither alternative constrains the actual proof graph.
-  for(const {id,inputs:[eq,proof],out,positions} of substitutions){
+  if(!task.independent)for(const {id,inputs:[eq,proof],out,positions} of substitutions){
     if(eq.src||positions||!ports[eq.key].type.includes('?'))continue
     const reverse=!values[id].type.includes('?')
     const source=reverse?out:proof.ty,other=reverse?proof.ty:out
@@ -833,7 +843,7 @@ function solve(task,conflictsOnly){
       ports[proof.src+'.0'].suggestions=Array.from(options.values(),option=>option.item)
     }
   }
-  return {ir,values,ports,locals,results,conflicts,code,pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}
+  return {ir,values,ports,locals,results,conflicts,code,...(certificate?{certificate}:{}),pass:results.every(r=>r.pass),first:results.find(r=>r.msg&&!r.empty)||results.find(r=>r.msg)}
 }
 
 // Axiom constraints are checked on the slice reachable from the goals.
@@ -877,7 +887,7 @@ export function assess(board,task){
 // extra hypotheses on a player's proof of the displayed proposition.
 export function assessTask(board,lesson,visible=lesson.cases[0]){
   const report=assess(board,visible)
-  if(!report.pass||lesson.taskKind==='proof')return report
+  if(!report.pass||visible.workshop||lesson.taskKind==='proof')return report
   report.examples=[]
   for(const [i,c] of lesson.cases.entries()){
     const next=c===visible?report:assess(board,c)

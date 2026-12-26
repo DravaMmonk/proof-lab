@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
+import {route} from '../tools/course/route.mjs'
 import {stagePages} from '../tools/pages.mjs'
 
 const site=mkdtempSync(join(tmpdir(),'proof-pages-'))
@@ -31,8 +32,7 @@ try{
   }
   checkModule(join(build,'game.js'))
   assert(seen.has(join(build,'course/session.js')))
-  const levels=JSON.parse(read('dist/levels/index.json'))
-  assert.deepEqual(JSON.parse(read(join(build,'generated/course.json'))),
-    levels.map(file=>JSON.parse(read('dist/levels/'+file))))
+  const levels=route()
+  assert.equal(read(join(build,'generated/course.json')),JSON.stringify(levels)+'\n')
   console.log(seen.size+' modules and '+levels.length+' levels staged under '+prefix)
 }finally{rmSync(site,{recursive:true,force:true})}

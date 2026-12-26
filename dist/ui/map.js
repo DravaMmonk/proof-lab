@@ -1,4 +1,4 @@
-import {starred,levelTags} from '../course/advanced.js'
+import {starred,levelTags,mastery} from '../course/advanced.js'
 import {parts} from '../core/components.js'
 import {taskMark,taskSymbol} from './task-mark.js'
 import {taskLabels,taskCaption} from '../course/lessons.js'
@@ -128,7 +128,9 @@ function mapRows({number:ordinal,start,count,title}){
 }
 function showMap(){
   const {done,total}=tutorialProgress(data,lessons)
-  const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>基础教学 '+done+' / '+total+' 关</p>'+primary('continue','继续游玩','flag')+'</div></div>'
+  const checks=lessons.filter(mastery).length,won=data.done.filter(i=>mastery(lessons[i])).length
+  const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>主线 '+done+' / '+total+' 关</p>'+
+    '<p>独立挑战 '+won+' / '+checks+' 关</p>'+primary('continue','继续游玩','flag')+'</div></div>'
   const titles=new Map(chapters.map(c=>[c.series.id,c.series.title]))
   const series=[...titles].map(([id,title])=>{
     const cs=chapters.filter(c=>c.series.id===id),start=cs[0].start,n=cs.reduce((acc,c)=>acc+c.count,0)
@@ -138,7 +140,7 @@ function showMap(){
   }).join('')
   const kinds='<div class="route-key task-key">'+Object.entries(taskLabels).map(([kind,label])=>
     '<span class="ready">'+taskSymbol(kind)+label+'</span>').join('')+'</div>'
-  const key='<div class="route-key"><span>'+circle+'普通关</span><span>'+star+'阶段挑战或元件拓展</span><span>只有基础教学必做</span><span>✓ 已通关</span></div>'
+  const key='<div class="route-key"><span>'+circle+'普通关</span><span>'+star+'挑战或元件拓展</span><span>主线必做，选做可跳过</span><span>✓ 已通关</span></div>'
   const d=dialog('地图',hero+kinds+key+series,'atlas',
     actionBar(session.lesson.optional&&!data.done.includes(session.at)?textBtn('skip-level','跳过本关','taskNext'):'',
       data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
@@ -166,7 +168,7 @@ function locked(i){
   const pending=missingResults(lessons[i])
   const needs=pending.length?'本关需要 '+pending.map(number).join('、')+' 的成果。':''
   const name=number(previous)+'「'+esc(source.name)+'」'
-  const reason=source.optional?'可以从 '+name+' 开始，也可以先做其他题。':'请先完成基础教学 '+name+'。'
+  const reason=source.optional?'可以从 '+name+' 开始，也可以先做其他题。':'请先完成主线 '+name+'。'
   dialog(esc(lessons[i].name)+' · 尚未解锁','<p>'+needs+reason+'</p>'+
     actionBar(textBtn('close','返回'),primary('level:'+previous,'前往 '+number(previous))))
 }

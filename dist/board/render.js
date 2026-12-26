@@ -5,6 +5,7 @@ import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
+import {observe} from '../core/workshop/experiment.js'
 import {portSymbols,inputLabel,portDetail,joinChoices,socketLabels,pendingTerm} from './port-display.js'
 import {portState,matchingPorts,stateLabels} from './port-state.js'
 import {visibleLocals,termIndex,slotIndex} from './term-index.js'
@@ -12,7 +13,7 @@ import {component,parts} from '../core/components.js'
 import {componentLabels} from '../course/lessons.js'
 import {displayType,negationArrow} from '../core/proof.js'
 import {icon,termArt,partArt} from '../assets/art.js'
-import {$,all,esc,rewriteMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
+import {$,all,esc,formulaMarkup,rewriteMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {showTooltip,hideTooltip,setFormulaTip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
@@ -84,7 +85,7 @@ function portFormula(value){
   if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+slotFormula(value)+'</span>'
   return slotFormula(value)
 }
-let terms,faces,choices,view
+let terms,faces,choices,view,readings
 function paintTerms(){
   const pane=$('term-panel')
   pane.hidden=!terms||(workspace.phone&&!workspace.phoneTermsOpen)
@@ -195,6 +196,7 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
     return '<span class="premise">'+branch+'<b>'+choiceFormula(!draft&&key,short,portFormula)+'</b>'+portAt(j,text)+'</span>'
   }
   let content=choiceFormula(!draft&&id,preview,portFormula)
+  if(id&&!draft&&kind==='testWire'&&readings?.has(id))content+='<span class="trial-detail">'+formulaMarkup(readings.get(id))+'</span>'
   if(id&&!draft&&kind==='probe'){
     const detail=workspace.wiring.expected.values[id].detail
     if(detail)content+='<span class="trial-detail">'+esc(detail)+'</span>'
@@ -235,6 +237,20 @@ function renderBoard(priority){
   workspace.wiring=portState(session.board,session.task,session.report)
   const {expected,invalid,links}=workspace.wiring
   view=notation(session.task,expected)
+  readings=new Map()
+  if(session.task.workshop){
+    const watch=expected.ir.nodes.filter(n=>n.op==='testWire').map(n=>n.id)
+    if(watch.length){
+      const rows=observe(expected.ir,watch,3)
+      watch.forEach((id,i)=>{
+        const values=rows.map(r=>r[i+1])
+        if(values.some(v=>v!=='—')){
+          const text=values.join(' · ')
+          readings.set(id,text.length>25?'打开观察表查看':text)
+        }
+      })
+    }
+  }
   cards.localEntries=visibleLocals(expected,session.board.links)
   terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected,view.visible,cards.localEntries,view):null
   choices={}
@@ -364,7 +380,7 @@ function maskedWire(index,[x,y],[u,v],bounds,content,snapped=true){
 }
 function draw(ghost=null,hover=''){
   const centers=positionPorts()
-  const svg=[]
+  const svg=[],focus=[]
   const lit=new Set()
   const pairs=Object.entries(session.board.links)
   for(const [input,output] of pairs){
@@ -372,16 +388,18 @@ function draw(ghost=null,hover=''){
     if(active){lit.add(input);lit.add(output)}
     const start=centers.get(output),end=centers.get(input),{d,bounds}=curve(start,end)
     const c=wireColor(output)
-    svg.push(maskedWire(svg.length,start,end,bounds,
-      `<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`))
+    const line=`<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`
+    svg.push(maskedWire(svg.length,start,end,bounds,line))
+    if(active)focus.push(maskedWire('focus-'+focus.length,start,end,bounds,line))
   }
   if(ghost&&workspace.port){
     const start=centers.get(workspace.port)
     const {d,bounds}=isIn(workspace.port)?curve(ghost,start):curve(start,ghost)
-    svg.push(maskedWire(svg.length,start,ghost,bounds,`<path class="ghost" d="${d}"/>`,!!hover))
+    focus.push(maskedWire('ghost',start,ghost,bounds,`<path class="ghost" d="${d}"/>`,!!hover))
   }
   $('wires').classList.toggle('focus-wires',lit.size>0)
   $('wires').innerHTML=svg.join('')
+  $('wire-focus').innerHTML=focus.join('')
   for(const el of all('.port',$('ports'))){
     const k=el.dataset.port,src=isIn(k)?session.board.links[k]:k
     el.style.setProperty('--wire',src?wireColor(src):'var(--w0)')

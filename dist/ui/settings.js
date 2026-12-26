@@ -13,7 +13,7 @@ import {gameVersion} from './release.js'
 
 function developerLinks(){
   if(!data.developer)return ''
-  return '<h3>开发者功能</h3><div class="settings-links">'+
+  return '<h3>开发者功能</h3><p class="sub">当前是独立的试验档案。退出开发者模式后将回到个人进度。</p><div class="settings-links">'+
     textBtn('curriculum','开发纲要','book','btn dev-control')+
     textBtn('lean-report','Lean 核验','check','btn dev-control')+
     textBtn('config','导出本关配置','code','btn dev-control')+'</div>'
@@ -43,11 +43,12 @@ function syncDeveloper(){
 }
 function setDeveloper(enabled){
   if(data.developer===enabled)return
-  data.developer=enabled
+  persist(['developer',enabled])
+  activatePlayer()
   syncDeveloper()
-  save()
-  if(unlocked(session.at))go(session.at,true)
-  else go(nextOpen())
+  session.sourceTrail=[]
+  const i=locate(data.at)
+  go(unlocked(i)?i:nextOpen())
 }
 function logButton(){
   return btn('changelog','更新日志 · 测试版 '+gameVersion,null,'log-link','aria-haspopup="dialog"',

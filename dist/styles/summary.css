@@ -147,3 +147,25 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .notebook .proof-list{margin-top:14px}
 .notebook .dialog-actions{flex-wrap:wrap}
 .notebook input{width:100%;min-width:0}
+
+/* Read an actual run of a data circuit. Long rows pan inside the dialog. */
+.lab-question,.checked-law{padding:.65rem .8rem;border-radius:12px;background:var(--play-mint);color:var(--play-link);font-weight:650;overflow-wrap:anywhere}
+.lab-question{margin:10px 0}
+.wire-readout{display:grid;gap:.25rem;margin:14px 0 10px}
+.wire-readout>div{display:flex;flex-wrap:wrap;gap:.25rem .75rem;align-items:baseline}
+.wire-readout b{color:var(--play-link);font-size:.9rem}
+.wire-readout code{overflow-wrap:anywhere}
+.wire-table{border:var(--thin);border-radius:12px;margin:.7rem 0;overflow:auto;max-height:45dvh;overscroll-behavior-x:contain}
+.wire-table table{border-spacing:0;width:100%;font-variant-numeric:tabular-nums;line-height:1.45;font-size:.95rem}
+.wire-table th,.wire-table td{text-align:center;padding:7px 12px;white-space:nowrap}
+.wire-table thead th{position:sticky;top:0;background:var(--play-mint);color:var(--play-link)}
+.wire-table tr+tr>*{border-top:var(--thin)}
+.wire-table th:first-child{text-align:left}
+.wire-table tbody th{font-weight:500}
+.wire-table tr:nth-child(even){background:var(--play-canvas)}
+.wire-table td.yes{font-weight:750;color:var(--play-link)}
+.wire-table td.empty{opacity:.58}
+@media(max-width:600px){
+  .wire-table th,.wire-table td{padding:6px 8px;font-size:.88rem}
+  .wire-table tbody th{min-width:6rem;max-width:10rem;white-space:normal}
+}

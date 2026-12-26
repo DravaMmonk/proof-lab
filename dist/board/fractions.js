@@ -3,7 +3,7 @@
 const fractions={'¼':'14','½':'12','¾':'34','⅓':'13','⅔':'23'}
 const pairs={'(':')','[':']','⌊':'⌋','⌈':'⌉','<sup>':'</sup>','<sub>':'</sub>','<u>':'</u>'}
 const operand=/[A-Za-zα-ωΑ-Ω0-9ℕℤℚℝℂℙ′″₀-₉ₐ-ₜᵢⱼᵣ₊₋⁰¹²³⁴-⁹⁻⁺ⁿˢˣⁱᵏᵃᵇ̄̂̿!○◎□◇√]+/u
-const tokens=new RegExp(String.raw`</?(?:sup|sub|u)>|&(?:amp|lt|gt|quot);|${operand.source}| +|.`,'gsu')
+const tokens=new RegExp(String.raw`</?(?:sup|sub|u)>|&(?:amp|lt|gt|quot);|分[子母](?=\()|${operand.source}| +|.`,'gsu')
 // A font-relative rule can round down to zero on a zoomed-out board.
 function fraction(a,b){
   return '<math class="qed-frac"><mfrac linethickness="1.5px"><mtext><span>'+a+'</span></mtext>'+
@@ -21,7 +21,7 @@ export function stackFractions(markup){
     const row=[]
     while(pos<parts.length&&parts[pos]!==end){
       const token=parts[pos++]
-      let html=token,atom=operand.test(token[0]),inside
+      let html=token,atom=operand.test(token[0])||token==='分子'||token==='分母',inside
       const close=token==='|'&&parts.includes('|',pos)?'|':Object.hasOwn(pairs,token)&&pairs[token]
       if(close&&depth<48){
         const body=group(close,depth+1)
