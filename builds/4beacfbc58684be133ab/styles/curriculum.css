@@ -1,0 +1,64 @@
+/* The outline and the current article scroll independently, preserving reading position. */
+:root dialog.play-dialog.plan{width:min(1050px,94vw);overflow:hidden}
+.plan>div{display:grid;grid-template-rows:auto minmax(0,1fr);height:min(850px,90dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.play-dialog.plan>div>section{padding:0;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.plan-bar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:var(--thin)}
+.plan-bar input,.plan-bar select{min-width:0;flex:1;width:100%;padding:8px 12px;border:var(--thin);border-radius:10px;background:var(--play-paper);color:inherit;font:inherit;min-height:42px}
+.plan-bar select{display:none}
+.plan :is(button,select):hover,.plan button[aria-pressed=true]{background:var(--play-mint);color:var(--play-link)}
+.plan button{color:var(--play-link);font-weight:650;padding:7px 10px;text-align:left;border-radius:9px;min-height:38px}
+.plan-layout{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:0}
+.plan nav,.plan main{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.plan nav{padding:0 10px 18px;border-right:var(--thin)}
+.plan nav strong{display:block;margin:18px 10px 6px;color:var(--muted);font-size:.88rem}
+.plan nav button{width:100%;justify-content:flex-start;font-weight:500;color:inherit}
+.plan nav button[aria-pressed=true]{font-weight:750}
+.plan main{padding:0 clamp(16px,3vw,36px) 32px;outline-offset:-3px}
+.plan main>article{padding:19px 0}
+.plan main>article+article{border-top:var(--thin)}
+.plan main>article:has(>details){padding:0}
+.plan details{border:0}
+.plan details[open]{padding-bottom:12px}
+.plan summary{padding:16px 0;justify-content:flex-start}
+.plan summary::after{content:'›';transform:rotate(90deg);font-size:1.3rem;margin-left:auto}
+.plan details[open]>summary::after{transform:rotate(-90deg)}
+.plan :is(summary> b,.plan-step>b,.plan-label,.gd-heading small,.plan-lead>b){color:var(--play-link)}
+.plan .live{font-style:normal;font-size:.85rem;color:var(--play-link);margin-left:auto;flex-shrink:0}
+.plan summary:has(.live)::after{margin-left:0}
+.plan small{display:block;font-size:.88rem;color:var(--muted);font-weight:500}
+.plan :is(ul,ol){margin:8px 0;padding-left:1.4em}
+.plan li+li{margin-top:5px}
+.plan .plan-levels{list-style:none;padding:10px 16px;background:var(--play-mint);border-radius:10px;margin:0 0 14px}
+.plan :is(.plan-row,.gd-field){padding:9px 0}
+.plan-row strong,.gd b{margin-right:.65em}
+.plan-step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:14px}
+.plan-step button{border:var(--thin);padding:4px 8px}
+.plan-step p{margin-top:6px}
+.plan-lead p{margin:8px 0}
+.plan-result,.plan [role=status],.gd-heading h3{margin-top:14px}
+.plan .gd-heading h3{font-size:1.4em}
+.gd-note,.gd-formula,.gd-figure{margin-top:12px;background:var(--play-mint);border-radius:10px;padding:12px 16px}
+.gd :is(.gd-formula,.gd-equation){font-family:var(--math);color:var(--play-link);font-weight:600;text-align:center;margin-bottom:12px}
+.gd-priority h3 span{color:var(--play-link);margin-right:10px}
+.gd-figure [role=group],.gd-footer{display:flex;justify-content:space-between;gap:12px}
+.gd-figure [role=group]{justify-content:center}
+.plan .gd-figure button[aria-pressed=true]{background:var(--play-panel);box-shadow:inset 0 0 0 2px var(--play-link)}
+.gd-preview svg{width:min(380px,100%);margin:12px auto}
+.gd-preview path{stroke:var(--play-link);stroke-width:2;fill:none}
+.gd-preview rect{fill:var(--play-panel);stroke:var(--play-link);stroke-width:2}
+.gd-preview text{fill:var(--play-ink);font-size:13px;text-anchor:middle}
+.gd-free rect{stroke:var(--muted);stroke-dasharray:5 3}
+.gd-checks label{display:flex;align-items:flex-start;gap:10px;padding:8px 0}
+.gd-checks input{width:18px;height:18px;flex:none;accent-color:var(--play-key)}
+@media(max-width:800px){
+  .plan-layout{grid-template-columns:minmax(0,1fr)}
+  .plan nav{display:none}
+  .plan-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 14px;gap:7px}
+  .plan .plan-bar select{display:block}
+  .plan .plan-bar input{grid-row:2;grid-column:1/-1}
+  .plan main{padding:0 15px 24px}
+  .plan-step{gap:8px}
+  .plan summary{gap:7px}
+  .plan .live{font-size:.78rem}
+  .plan summary small{font-size:.82rem}
+}
