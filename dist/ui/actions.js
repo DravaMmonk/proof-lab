@@ -14,7 +14,7 @@ import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {arrange,switchCase,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
 import {matchingPorts} from '../board/port-state.js'
-import {fit,zoom,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
+import {alternatives,fit,zoom,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
 import {locateNode,submit,skipLevel} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
@@ -192,7 +192,9 @@ function action(act,el){
       dialog('选择另一端','<div class="stack">'+list.map(key=>{
         const e=$('port-'+key)
         const name=e.getAttribute('aria-label')
-        return btn('join:'+e.dataset.port,name,'wire','btn','','<span>'+slotFormula(e.dataset.label)+'</span>')
+        const items=e.dataset.label.split(' 或 ')
+        const label=items.length>1?alternatives(items.map(text=>slotFormula(text))):slotFormula(items[0])
+        return btn('join:'+e.dataset.port,name,'wire','btn','','<span>'+label+'</span>')
       }).join('')+'</div>');break}
     case 'join':close();pick(k);break
     case 'slots':slots(el);break

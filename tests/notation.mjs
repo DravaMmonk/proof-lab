@@ -7,7 +7,20 @@ import {notationKey} from '../dist/board/notation-key.js'
 import {termIndex} from '../dist/board/term-index.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {glyphs} from '../dist/assets/fonts/port-glyphs.js'
-import {formulaMarkup,slotFormula} from '../dist/ui/dom.js'
+import {formulaMarkup,slotFormula,rewriteMarkup} from '../dist/ui/dom.js'
+
+const fractionParts=html=>Array.from(html.matchAll(/<mtext><span>(.*?)<\/span><\/mtext>/gs),m=>m[1])
+for(const slash of ['/','⁄','∕']){
+  assert(glyphs[slash])
+  assert.deepEqual(fractionParts(formulaMarkup('π² '+slash+' 6')),['π²','6'])
+}
+assert.deepEqual(fractionParts(formulaMarkup('½ + 1/(n+1)²')),['1','2','1','(n+1)²'])
+assert.deepEqual(fractionParts(formulaMarkup('(f(b) − f(a)) / (b − a)')),['f(b) − f(a)','b − a'])
+assert.deepEqual(fractionParts(formulaMarkup('|s−1|/|s|')),['|s−1|','|s|'])
+assert.deepEqual(fractionParts(rewriteMarkup([{text:'a',changed:true},{text:' / b'}])),['<u>a</u>','b'])
+assert.match(fractionParts(slotFormula('○1 / 2'))[0],/<svg .*aria-label="项 1"/)
+assert.equal(formulaMarkup('G/ker(f)　ℤ/nℤ　Gal(E/K)　Gal(E/Fix(H))'),'G/ker(f)　ℤ/nℤ　Gal(E/K)　Gal(E/Fix(H))')
+assert.equal(formulaMarkup('a/(b/c)').match(/<mfrac/g).length,2)
 
 const goal=(number,index)=>mathText(compact(notation(targetCase(number,index)).goalLabel(0)))
 const descent=targetCase('11-6')

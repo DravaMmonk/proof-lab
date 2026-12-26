@@ -73,8 +73,8 @@ export function portDetail(value,type,port,rename,slots,face,hole='○'){
 
 // Keep punctuation with its formula when wrapping. Division belongs to the
 // formula itself, so the renderer must never recover choices by splitting text.
-export function joinChoices(items,wrap=text=>text){
-  return items.map((item,i)=>wrap(i+1<items.length?item+';':item)).join(' ')
+export function joinChoices(items,wrap=text=>text,separator=' /'){
+  return items.map((item,i)=>wrap(i+1<items.length?item+separator:item)).join(' ')
 }
 export function faceType(value,format=text=>text,choices,key){
   if(!value.suggestions)return format(value.type)

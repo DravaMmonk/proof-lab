@@ -21,8 +21,16 @@ function choosePositions(){
   const sites=raw&&replacementSites(raw,full)
   const chosen=new Set(sites?.selected?.filter(i=>i<sites.count)||[])
   const tokens=sites?.tokens||[]
+  // Compose the fraction before turning each marked occurrence into a button.
+  let occurrence=1
+  const line=rewriteMarkup(tokens.map((v,i)=>i%2?{text:sites.from,changed:true}:{text:v}))
+    .replace(/<u>(.*?)<\/u>/gs,(_,html)=>{
+      const v=tokens[occurrence]
+      occurrence+=2
+      return '<button class="btn" data-occurrence="'+v+'" aria-label="第 '+(+v+1)+' 处 '+esc(sites.from)+'">'+html+'</button>'
+    })
   const d=dialog('替换位置',sites?'<p>点选要把 '+code(sites.from)+' 换成 '+code(sites.to)+' 的位置，可多选。</p>'+
-    '<div class="replace-line">'+tokens.map((v,i)=>i%2?'<button class="btn" data-occurrence="'+v+'" aria-label="第 '+(+v+1)+' 处 '+esc(sites.from)+'">'+esc(sites.from)+'</button>':esc(v)).join('')+'</div>'+
+    '<div class="replace-line">'+line+'</div>'+
     '<p class="replacement">代换后 <output aria-live="polite"></output></p>':'<p>请先接好等式和原证明，或恢复自动推断。</p>','bottom-sheet')
   const body=d.querySelector('section')
   body.insertAdjacentHTML('beforeend','<div class="dialog-actions"><button class="btn" data-auto>自动推断</button><button class="btn is-primary" data-accept>应用</button></div>')

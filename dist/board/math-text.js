@@ -49,6 +49,7 @@ function elementary(text){
     .replace(/(?:递归|迭代)\(([^,]+), ([^)]+)\)/g,(m,a,f)=>m.startsWith('迭代')?'(n ↦ '+f+'^{∘n}('+a+'))':'(u₀ = '+a+', uₙ₊₁ = '+f+'(n,uₙ))')
     .replace(/\b(?:Function\.)?Injective (\w+)\b/g,'($1 : A ↪ B)')
     .replace(/(?:共轭|\bconj)\((\w+)\)/g,'κ($1)')
+    .replaceAll('其中 / 表示整除','其中分数取整数商')
     .replace(/这里的 [*×] 表示 Dirichlet 卷积/g,'这里的 ∗ 表示 Dirichlet 卷积')
     .replace(/(?:Q\.)?(Falls|Least)(?:\((P|Root)\)| (P|(?:Q\.)?Root)\b)/g,(all,name,a,b,pos,s)=>{
       const set=(a||b)==='P'?'A':'D'
@@ -98,7 +99,7 @@ function types(text){
 // An implication has a proposition on the left. Preserve arrows in
 // function domains, maps, sequence limits and unknown type slots.
 function arrow(op,at,text){
-  const left=text.slice(0,at).split(/ [→⇒] |[，。;]/u).at(-1)
+  const left=text.slice(0,at).split(/ [→⇒或] |[，。;]/u).at(-1)
   if(/\/∼_/.test(left))return op
   if(/^(?:[+−]?∞|0)(?=[ )，。;]|$)(?! [=≠≤≥<>∣∤∈∉])/.test(text.slice(at+3)))return op
   if(/[↪↠]/.test(left))return ' ⇒ '

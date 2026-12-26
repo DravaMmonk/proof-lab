@@ -175,8 +175,8 @@ function unit(node){
   return tile(id,gateFace(kind,name,id,faces[id]),
     'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long')
 }
-function alternatives(items){
-  return joinChoices(items,item=>'<span class="formula-choice">'+item+'</span>')
+export function alternatives(items){
+  return joinChoices(items,item=>'<span class="formula-choice">'+item+'</span>','<span class="choice-slash">/</span>')
 }
 export function choiceFormula(key,text=faces[key],format=slotFormula){
   return key&&choices[key]?alternatives(choices[key].map(item=>format(item))):format(text)
@@ -190,7 +190,7 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
     const key=id+'.'+j
     const expanded=!draft&&kind==='app'&&j===0&&workspace.wiring.expected.values[id].rule==='导出矛盾'
     const short=draft?portSymbols(kind)[j+1]:expanded?view.full(negationArrow(workspace.wiring.expected.ports[key].type)):faces[key]
-    const text=s+' · '+short
+    const text=s+' · '+(!draft&&choices[key]?choices[key].join(' 或 '):short)
     const branch=kind==='choose'?'<small>'+(j?'𝟙':'𝟘')+' 时</small>':''
     return '<span class="premise">'+branch+'<b>'+choiceFormula(!draft&&key,short,portFormula)+'</b>'+portAt(j,text)+'</span>'
   }
@@ -199,16 +199,20 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
     const detail=workspace.wiring.expected.values[id].detail
     if(detail)content+='<span class="trial-detail">'+esc(detail)+'</span>'
   }
+  let rewrite=''
   if(id&&!draft&&kind==='subst'){
     const {expected,links}=workspace.wiring,connected=Object.values(links).includes(id)
     const value=expected.values[id]
     const rows=replacementRows(expected,id,connected,view.full)
-    if(rows.length)content=alternatives(rows.map(rewriteMarkup))
+    if(rows.length){
+      content=alternatives(rows.map(rewriteMarkup))
+      rewrite=rows.map(row=>row.map(t=>t.text).join('')).join(' 或 ')
+    }
     else if((!connected||value.sites?.pending)&&value.sites?.count>3)content='点「替换位置」查看全部结果'
     else if(value.empty&&value.id!==id&&expected.values[value.id]?.sites?.pending)
       content+='<span class="trial-detail">待上一步确定替换位置</span>'
   }
-  const output='<span class="readout">'+content+'</span>'+portAt(0)
+  const output='<span class="readout"'+(rewrite?' data-rewrite="'+esc(rewrite)+'"':'')+'>'+content+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
     (id?'<span class="gate-output">'+output+'</span>':output)
@@ -299,7 +303,7 @@ function mountPorts(expected,invalid){
       const explanation=prefix+text
       const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
       const rewrite=label.querySelector('u')
-      const tip=rewrite?label.textContent:explanation
+      const tip=rewrite?label.dataset.rewrite:choices[key]?prefix+choices[key].join(' 或 '):explanation
       setFormulaTip(label,tip,rewrite?label.innerHTML:choices[key]?esc(prefix)+choiceFormula(key):null)
       if(negation){
         button.dataset.negation='true'

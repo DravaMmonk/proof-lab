@@ -24,9 +24,12 @@ footer{margin:24px 0}
 <nav><label>字号<input id="size" type="range" min="12" max="26" value="16"><output id="px">16 px</output></label><button id="weight" aria-pressed="true">粗体</button></nav>
 <main></main>
 <footer><a href="LICENSE.txt">字形来源与许可</a></footer>
-<script>
+<script type="module">
+import {stackFractions} from '../../board/fractions.js'
 const main=document.querySelector('main'),control=document.querySelector('#size'),button=document.querySelector('#weight')
-for(const example of ['Σ*　f : A ↪ B　t : ℕ ↠ 𝔹<sup>ℕ</sup>','𝒞　𝒦<sub>c</sub>　𝒮(E)　z　z̄　z̿　κ(z)　h₁ h₂ h₃','𝒜 𝒦 𝒪 𝒫 𝒰 𝒵　½ ⅓ ¾　↗ ↘　𝟘 𝟙','(∀x ∈ A, ∃y ∈ A, y &lt; x) ⇒ A = ∅','vₚ(n)　f′(a)　∫₀¹ f(t) dt　Λ ∗ μ　f̂　s̄','⊤　⊥　¬P　¬¬P　¬(P ∧ Q)　⊥ → P','P ∧ (P → Q) → Q','∀x ∈ ℕ, P(x) → Q(S(x))','∃y ∈ ℤ, y ≤ x ∧ y ≠ 0','ℕ ℤ ℚ ℝ ℂ 𝔹　⊢ ⊨ ∀ ∃ ∄ ∈ ∉ ↦ ⇒ ⇔','<i>?A₂</i> → <i>?B₁</i>　　<i>?P₁</i> ∨ Q','(a + b) × (c + d) = (x + b) × (c + y)','¬P ∨ Q ↔ (P → Q)','x ≠ 0 → x × x⁻¹ = 1','I l 1　 O 0　 x ×　 v ∨　 λ α β　 ℕ ℤ ℚ']){
+for(const example of [
+ stackFractions('a/2 = b/2')+' <span class="choice-slash">/</span> '+stackFractions('1/(n+1)² = (f(b)−f(a))/(b−a)'),
+ 'Σ*　f : A ↪ B　t : ℕ ↠ 𝔹<sup>ℕ</sup>','𝒞　𝒦<sub>c</sub>　𝒮(E)　z　z̄　z̿　κ(z)　h₁ h₂ h₃','𝒜 𝒦 𝒪 𝒫 𝒰 𝒵　½ ⅓ ¾　↗ ↘　𝟘 𝟙','(∀x ∈ A, ∃y ∈ A, y &lt; x) ⇒ A = ∅','vₚ(n)　f′(a)　∫₀¹ f(t) dt　Λ ∗ μ　f̂　s̄','⊤　⊥　¬P　¬¬P　¬(P ∧ Q)　⊥ → P','P ∧ (P → Q) → Q','∀x ∈ ℕ, P(x) → Q(S(x))','∃y ∈ ℤ, y ≤ x ∧ y ≠ 0','ℕ ℤ ℚ ℝ ℂ 𝔹　⊢ ⊨ ∀ ∃ ∄ ∈ ∉ ↦ ⇒ ⇔','<i>?A₂</i> → <i>?B₁</i>　　<i>?P₁</i> ∨ Q','(a + b) × (c + d) = (x + b) × (c + y)','¬P ∨ Q ↔ (P → Q)','x ≠ 0 → x × x⁻¹ = 1','I l 1　 O 0　 x ×　 v ∨　 λ α β　 ℕ ℤ ℚ']){
  const row=document.createElement('section')
  row.innerHTML='<p>'+example+'</p>'
  main.append(row)

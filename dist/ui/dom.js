@@ -1,3 +1,4 @@
+import {stackFractions} from '../board/fractions.js'
 import {mathText} from '../board/math-text.js'
 import {icon} from '../assets/art.js'
 
@@ -49,10 +50,10 @@ function scripts(value){
     return '<'+tag+'>'+scripts(group??expr??atom)+'</'+tag+'>'
   })
 }
-export const formulaMarkup=value=>scripts(esc(mathText(value)))
+export const formulaMarkup=value=>stackFractions(scripts(esc(mathText(value))))
 
 export function rewriteMarkup(row){
-  return row.map(({text,changed})=>changed?'<u>'+scripts(esc(text))+'</u>':scripts(esc(text))).join('')
+  return stackFractions(row.map(({text,changed})=>changed?'<u>'+scripts(esc(text))+'</u>':scripts(esc(text))).join(''))
 }
 export function slotFormula(value,plain=false){
   const markup=plain?esc(mathText(value)):formulaMarkup(value)

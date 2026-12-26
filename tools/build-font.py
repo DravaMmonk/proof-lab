@@ -4,6 +4,7 @@ from os import environ
 from port_glyphs import export_glyphs
 from math import hypot, sin, cos, pi
 from fontTools.fontBuilder import FontBuilder
+from fontTools.otlLib.builder import buildMathTable
 from fontTools.ttLib import TTFont
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -14,12 +15,12 @@ base=share/'fonts/truetype/dejavu'
 out=Path('dist/assets/fonts')
 notice=(share/'doc/fonts-dejavu-core/copyright').read_text().split('Files: *\n')[1].split('Files: debian/')[0]
 notice='\n'.join(line.rstrip() for line in notice.splitlines())+'\n'
-(out/'LICENSE.txt').write_text('QED Math 1.3 — modified from DejaVu Sans and DejaVu Sans Mono.\n'+notice)
+(out/'LICENSE.txt').write_text('QED Math 1.4 — modified from DejaVu Sans and DejaVu Sans Mono.\n'+notice)
 chars=''.join(chr(i) for i in range(32,127))+''.join(chr(i) for i in range(913,970) if i!=930)
 chars+='𝔹∶∼⁻⁺₋₊₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹ⁿₙᵢ′″∀∃∄∧∨¬→↔←↦⇒⇔⊢⊨⊥⊤⟨⟩≔∣∤∥≡≠≤≥≈±×÷−∓∗∘·⋅∈∉⊂⊃⊆⊇∅∪∩ℕℤℚℝℂ∑∏∫∞∂∇√∛∝≃≅…⋯⊕⊗⌊⌋⌈⌉'
 # Include the same compact operators, script letters and indices on both
 # platforms. Combining marks have zero advance, including in SVG labels.
-chars+='¼½¾éóöĜˢˣ̄̂ᵇᵏᵖᵣᵧᶜ–“”•⁽⁾ₐₑₒₓₕₖₗₘₚₛₜℓℙℱℳ⅓⅔↑↓↟↠↪∖∮≢⊔⊲⋆①│□◇○◎⧺ⱼ𝒪𝒫𝒰𝒵𝔽𝟘𝟙≪≫↝⊣∐⇐∴∵∋↗↘𝒦𝒜𝒞𝒮ⁱᵃ̿⋃'
+chars+='⁄∕¼½¾éóöĜˢˣ̄̂ᵇᵏᵖᵣᵧᶜ–“”•⁽⁾ₐₑₒₓₕₖₗₘₚₛₜℓℙℱℳ⅓⅔↑↓↟↠↪∖∮≢⊔⊲⋆①│□◇○◎⧺ⱼ𝒪𝒫𝒰𝒵𝔽𝟘𝟙≪≫↝⊣∐⇐∴∵∋↗↘𝒦𝒜𝒞𝒮ⁱᵃ̿⋃'
 # Coordinates on a 1000 unit grid. Logic and arithmetic share the 320 axis.
 paths={
 '→':(764,[(88,320),(673,320)],[(468,523),(673,320),(468,117)]),
@@ -134,9 +135,19 @@ for bold in [False,True]:
     fb.setupGlyphOrder(list(glyphs));fb.setupCharacterMap(cmap);fb.setupGlyf(glyphs);fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=940,descent=-250)
     style='Bold' if bold else 'Medium'
-    fb.setupNameTable(dict(familyName='QED Math',styleName=style,fullName='QED Math '+style,uniqueFontIdentifier='QED Math 1.3 '+style,psName='QEDMath-'+style,version='Version 1.3',copyright=sources[0]['name'].getDebugName(0),licenseDescription=notice))
+    fb.setupNameTable(dict(familyName='QED Math',styleName=style,fullName='QED Math '+style,uniqueFontIdentifier='QED Math 1.4 '+style,psName='QEDMath-'+style,version='Version 1.4',copyright=sources[0]['name'].getDebugName(0),licenseDescription=notice))
     fb.setupOS2(sTypoAscender=940,sTypoDescender=-250,usWinAscent=1100,usWinDescent=340,usWeightClass=700 if bold else 500,sxHeight=547,sCapHeight=729,fsSelection=32 if bold else 0)
     fb.setupPost();fb.setupMaxp();fb.font['head'].macStyle=int(bold)
+    # MathML fractions use QED's 320-unit axis and the weight of the minus
+    # stroke. Keep scripts legible on the phone even inside a second fraction.
+    buildMathTable(fb.font, constants=dict(
+        ScriptPercentScaleDown=92, ScriptScriptPercentScaleDown=84,
+        AxisHeight=320, FractionRuleThickness=88 if bold else 72,
+        FractionNumeratorShiftUp=640, FractionDenominatorShiftDown=615,
+        FractionNumeratorDisplayStyleShiftUp=690, FractionDenominatorDisplayStyleShiftDown=665,
+        FractionNumeratorGapMin=104, FractionDenominatorGapMin=104,
+        FractionNumDisplayStyleGapMin=128, FractionDenomDisplayStyleGapMin=128))
+    fb.font['head'].fontRevision=1.4
     fb.font.recalcTimestamp=False
     fb.font['head'].created=fb.font['head'].modified=3800000000
     fb.font.flavor='woff2'

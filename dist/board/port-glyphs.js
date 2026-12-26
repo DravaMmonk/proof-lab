@@ -23,7 +23,7 @@ export function drawPortFormulas(board){
     const walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT)
     while(walker.nextNode()){
       const node=walker.currentNode
-      if(!node.data.trim()||node.parentElement.closest('svg,small'))continue
+      if(!node.data.trim()||node.parentElement.closest('svg,small,math'))continue
       range.selectNodeContents(node)
       const inline=range.getClientRects().length===1
       const markup=node.data.replace(inline?/\S(?:.*\S)?/gu:/\S+/gu,portRun)
