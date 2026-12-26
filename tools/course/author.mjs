@@ -66,6 +66,10 @@ export const make=(key,objective,answer,options={})=>{
     {[title]:rec?inputs.at(-1)+' → '+out:out},[answer],contract(key),{...options,creates:key})
 }
 export const prove=(objective,given,goal,answer,options)=>task(objective,given,{_:goal},[answer],null,options)
+// Adapt a bank lesson's narrative to this route. Keys are stable task IDs,
+// which need not follow display order (e.g. 01-letters starts with task 2).
+export const withText=(id,tasks,encyclopedia={})=>({fromBank:id,tasks,encyclopedia})
+
 export function lesson(id,title,phase,formula,idea,...tasks){
   const master=phase==='master'
   return {

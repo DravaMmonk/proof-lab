@@ -60,6 +60,37 @@ test('active course has independent, sequential, unavoidable chapter challenges'
   assert(!assessTask({...ref(t),links:{...ref(t).links,'t0.0':'s2'}},t).pass)
 })
 
+test('a supplier return changes warehouse stock, and two successful checks still open the door',()=>{
+  const ledger=task('lab-ledger')
+  const receipt=(change,increased)=>assessTask({...ledger.start,links:{
+    't0.0':'s1','t1.0':change,'t2.0':increased
+  }},ledger)
+  assert.match(ledger.task,/退给供应商/)
+  assert(receipt('s3','s5').pass) // The warehouse sends two items out.
+  assert(!receipt('s2','s5').pass)
+  assert(!receipt('s3','s4').pass)
+
+  const door=task('lab-claims',1)
+  const either=['pOr','a','b']
+  const exclusive=['pAnd',either,['pIf',['pAnd','a','b'],['pFalse']]]
+  assert(tryBoard(door,['pAnd','c',either]).pass)
+  const wrong=tryBoard(door,['pAnd','c',exclusive])
+  assert(!wrong.pass)
+  assert.match(wrong.first.msg,/a = 真，b = 真，c = 真/)
+})
+
+test('examples, diagrams and encyclopedia formulas keep the premises of the given rules',()=>{
+  const carry=task('04-carry').config,induct=task('07-invariant').config
+  const exists=[...carry.inputs.map(i=>'('+i.type+')'),carry.outputs[0].type].join(' → ').replaceAll(' : A','')
+  const step=induct.inputs.find(i=>i.term==='step').type.replace('∀ n : Nat, ','').replace('Nat.succ n','n+1')
+  for(const [id,expected] of [['04-carry',exists],['07-invariant',step]]){
+    const t=task(id).config
+    assert.equal(t.example,expected)
+    assert.equal(t.introFigure.caption,expected)
+    assert.equal(level(id).config.encyclopedia.formula,expected)
+  }
+})
+
 test('no earlier reference board can be submitted unchanged in a new exercise',()=>{
   const previous=[]
   for(const l of first)for(const t of l.tasks){
@@ -167,8 +198,15 @@ test('a type-correct circuit still needs the mathematics, including negative and
   assert.match(assessTask(ref(task('lab-refine')),task('lab-refine')).certificate.work,/d\/4 > 0、d\/4 > 0/)
   // Another solution not present in the published alternatives.
   const one=['oneQ'],two=['plusQ',one,one],three=['plusQ',two,one]
-  assert(tryBoard(inside,['divQ',['plusQ','a',['timesQ',two,'b']],three]).pass)
-  assert(!tryBoard(task('lab-refine',1),['betweenQ','a','b']).pass)
+  const twoThirds=['divQ',['plusQ','a',['timesQ',two,'b']],three]
+  assert(tryBoard(inside,twoThirds).pass)
+  const ratio=task('lab-refine',1)
+  assert(tryBoard(ratio,twoThirds).pass)
+  assert(!tryBoard(ratio,['betweenQ','a','b']).pass)
+  // 2b − a also has the requested distance ratio, but lies beyond b.
+  const outside=tryBoard(ratio,['plusQ',['timesQ',two,'b'],['negQ','a']])
+  assert(!outside.pass)
+  assert.match(outside.first.msg,/右端点/)
   assert(!tryBoard(task('lab-inventory',1),['pushL',['one'],'xs']).pass)
 })
 

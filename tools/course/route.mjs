@@ -44,6 +44,26 @@ export function shelf(ch,t,known){
   if(!canAdd)return []
   return [...new Set([...unlock,...keys])].filter(k=>known.has(k)&&(!only||only.includes(k))&&!disabled.includes(k))
 }
+function replaceText(target,changes,fields){
+  for(const [key,value] of Object.entries(changes)){
+    if(!fields.includes(key)||typeof value!=='string')throw Error('Invalid course text field '+key)
+    target[key]=value
+  }
+}
+function readLesson(step,byId){
+  const id=typeof step==='string'?step:step.fromBank
+  const level=structuredClone(id?byId.get(id):step)
+  if(!level)throw Error('Missing '+id)
+  if(!step.fromBank)return level
+  replaceText(level.encyclopedia,step.encyclopedia,['formula','definition'])
+  for(const [taskId,changes] of Object.entries(step.tasks)){
+    const task=level.tasks.find(t=>t.taskId===taskId)
+    if(!task)throw Error('Missing '+id+'/'+taskId)
+    if(changes.example&&task.introFigure&&task.introFigure.caption===task.example)task.introFigure.caption=changes.example
+    replaceText(task,changes,['intro','objective','example','outro'])
+  }
+  return level
+}
 export function route(raw=bank()){
   const byId=new Map(raw.map(l=>[l.id,l]))
   const result=[],known=new Set()
@@ -53,19 +73,12 @@ export function route(raw=bank()){
       const ch=Number(index)+(s===2?8:0)
       const {series,chapter}=raw.find(l=>l.series.id===s&&l.chapter.id==index)
       for(const step of steps){
-        const l=structuredClone(typeof step==='string'?byId.get(step):step)
-        if(!l)throw Error('Missing '+step)
+        const l=readLesson(step,byId)
         // Keep the producers. Their old follow-ups handed out every instance
         // of a truth table or a fully specialized congruence proof.
         if(['07-and','s2-2-mulEq'].includes(l.id))l.tasks=l.tasks.slice(0,1)
-        if(l.id==='03-neg'){
-          l.tasks=l.tasks.slice(-1)
-          l.tasks[0].intro='刚才构造的否定在证明里就是通向矛盾的函数。现在从同一个条件里找出互相冲突的信息。'
-        }
-        if(l.id==='05-refl'){
-          l.tasks=l.tasks.slice(1)
-          l.tasks[0].intro='自反性可以证明任意项与自身相等。手里只有命题 P，还不知道它是真是假。要证明 P = P，需要先证明 P 吗？'
-        }
+        if(l.id==='03-neg')l.tasks=l.tasks.slice(-1)
+        if(l.id==='05-refl')l.tasks=l.tasks.slice(1)
         if(!l.chapter)Object.assign(l,{chapter,series})
         if(l.chapter.id!=index||l.series.id!==s)throw Error(l.id)
         if(mandatory.has(l.id))l.tutorial??=l.encyclopedia.title
