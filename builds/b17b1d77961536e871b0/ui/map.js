@@ -1,0 +1,160 @@
+import {parts} from '../core/components.js'
+import {taskMark,taskSymbol} from './task-mark.js'
+import {taskLabels,taskCaption} from '../course/lessons.js'
+import {taskStatus} from '../course/progress.js'
+import {icon} from '../assets/art.js'
+import {emblem,scenery} from '../assets/scenery.js'
+import {soundSettings,audible} from '../assets/sound.js'
+import {$,all,esc,btn,textBtn} from './dom.js'
+import {lessons,chapters,number,data,session,unlocked} from '../course/session.js'
+import {workspace} from '../board/workspace.js'
+import {dialog,actionBar,primary} from './dialogs.js'
+import {hideTooltip} from './tooltip.js'
+
+const star='<span class="level-star" aria-hidden="true">★</span>'
+const circle='<i class="route-circle" aria-hidden="true"></i>'
+function badge(i,done=false){
+  const style=(lessons[i].optional?' challenge':'')+(done?' done':'')
+  return '<span class="brief-id'+style+'">'+(done?icon('check',15):'')+number(i)+'</span>'
+}
+const levelTitle=lesson=>esc(lesson.name)+(lesson.optional?'&#8239;'+star:'')
+// The outer button keeps the same hit area and keyboard order for both shapes.
+const challengeShape='<svg class="stop-star" aria-hidden="true" viewBox="0 0 44 44">'+
+  '<path d="M20 4.6Q22 .6 24 4.6L29.2 14L39.7 16Q43 16.6 40.6 19.2L33.1 27L34.5 37.4Q35 40.8 31.8 39.3L22 34.8L12.2 39.3Q9 40.8 9.5 37.4L10.9 27L3.4 19.2Q1 16.6 4.3 16L14.8 14Z"/></svg>'
+const art=emblem('detach')
+const logo='<span class="course-seal">'+art+'</span>'
+const levelName=i=>(lessons[i].optional?'可选挑战 · ':'')+number(i)+' '+lessons[i].name+' · '+[...new Set(lessons[i].tasks.map(taskCaption))].join('、')+(data.done.includes(i)?' · 已通关':'')
+const navBtn=(i,style,content)=>btn('level:'+i,levelName(i),null,style+(lessons[i].optional?' challenge':''),
+  (i===session.at?'aria-current="step" ':'')+(unlocked(i)?'':'aria-disabled="true" data-blocked'),content)
+// Current position and saved completion are independent, including across chapters.
+function levelStop(i,chapter){
+  const done=data.done.includes(i),n=i-chapter.start+1
+  const state=[i===session.at?'here':'',done?'done':''].filter(Boolean).join(' ')
+  const label=done?icon('check'):lessons[i].optional?'<span class="stop-index'+(n>9?' double':'')+'">'+n+'</span>':n
+  return navBtn(i,state,(lessons[i].optional?challengeShape:'')+label)
+}
+function adjacentStops(offset){
+  const chapter=chapters[session.lesson.chapterIndex+offset]
+  if(!chapter)return ''
+  const count=Math.min(2,chapter.count)
+  const start=chapter.start+(offset<0?chapter.count-count:0)
+  const side=offset<0?'previous':'next'
+  return '<span class="adjacent '+side+'" role="group" aria-label="'+(offset<0?'上一章':'下一章')+' · '+esc(chapter.title)+'">'+
+    Array.from({length:count},(_,j)=>levelStop(start+j,chapter)).join('')+'</span>'
+}
+function header(){
+  hideTooltip()
+  const audio=audible(soundSettings.read())
+  const chapter=chapters[session.lesson.chapterIndex]
+  const title=workspace.phone?session.lesson.name:'证明完毕'
+  $('header').innerHTML=btn('map',workspace.phone?'地图 · '+levelName(session.at):'证明完毕 · 地图',null,'course-switch'+(title.length>7?' long-title':''),'aria-haspopup="dialog"',
+    logo+(workspace.phone?badge(session.at,data.done.includes(session.at)):'')+'<strong>'+(workspace.phone?levelTitle(session.lesson):esc(title))+'</strong>'+icon('down',16))+
+    (workspace.phone?'':'<nav class="play-stops" aria-label="关卡导航">'+adjacentStops(-1)+
+      '<span class="chapter-stops">'+Array.from({length:chapter.count},(_,j)=>levelStop(chapter.start+j,chapter)).join('')+'</span>'+
+      adjacentStops(1)+'</nav>')+
+    '<div class="head-tools">'+headerActions(audio)+'</div>'
+  fitHeader()
+}
+function headerActions(audio){
+  const sound=audio?'静音':'开启音效',glyph=audio?'sound':'mute'
+  const reference=textBtn('book','百科','book','headbtn')+textBtn('guide','操作指南','guide','headbtn')
+  const bulb=icon('hint',21,'var(--play-gold)')
+  if(workspace.phone)return (session.lesson.hints.length?btn('hint','提示',null,'headbtn','',bulb):'')+
+    reference+btn('sound',sound,glyph,'headbtn','data-silent')+btn('settings','设置','gear','headbtn')
+  return (session.lesson.text?textBtn('preface','前言','scroll','headbtn'):'')+
+    (session.lesson.hints.length?btn('hint','提示',null,'headbtn brief-tip','',bulb+'<span>提示</span>'):'')+
+    reference+textBtn('sound',sound,glyph,'headbtn','data-silent')+textBtn('settings','设置','gear','headbtn')
+}
+function fitHeader(){
+  const bar=$('header'),title=bar.querySelector('.course-switch'),tools=bar.querySelector('.head-tools')
+  if(!tools||!bar.clientWidth)return
+  if(!workspace.phone){
+    // Keep both chapter shortcuts ahead of tool labels when space is tight.
+    const route=bar.querySelector('.play-stops'),brand=title.querySelector('strong')
+    brand.hidden=false
+    route.classList.remove('chapter-only','compact','nearest')
+    const labels=all('button span',tools)
+    for(const label of labels)label.hidden=false
+    const right=bar.getBoundingClientRect().right-parseFloat(getComputedStyle(bar).paddingRight)
+    const crowded=()=>tools.getBoundingClientRect().right>right+.5
+    while(labels.length&&crowded())labels.pop().hidden=true
+    if(crowded())route.classList.add('compact')
+    if(crowded())route.classList.add('nearest')
+    if(crowded())brand.hidden=true
+    if(crowded())route.classList.add('chapter-only')
+    return
+  }
+  const extras=all('button:not([data-do=settings])',tools)
+  for(const b of extras)b.hidden=false
+  tools.classList.remove('icons-only')
+  const boundary=title.getBoundingClientRect().right+10
+  if(tools.getBoundingClientRect().left<boundary)tools.classList.add('icons-only')
+  while(extras.length&&tools.getBoundingClientRect().left<boundary)extras.pop().hidden=true
+}
+function progress(start=0,n=lessons.length){
+  const slice=lessons.slice(start,start+n)
+  const required=slice.filter(l=>!l.optional).length,extra=n-required
+  const won=data.done.filter(i=>i>=start&&i<start+n)
+  const stars=won.filter(i=>lessons[i].optional).length,main=won.length-stars
+  return '<span class="route-count"><span aria-label="普通关 '+main+'/'+required+'">'+circle+main+'/'+required+'</span>'+
+    (extra?'<span aria-label="挑战关 '+stars+'/'+extra+'">'+star+stars+'/'+extra+'</span>':'')+'</span>'
+}
+function taskMarks(l,i){
+  const labels={locked:'未解锁',ready:'已解锁',done:'已通过'}
+  return '<span class="task-marks">'+l.tasks.map((t,j)=>{
+    const status=taskStatus(data,l,j,unlocked(i))
+    return taskMark(t,status,' data-mark="任务'+(j+1)+' · '+taskCaption(t)+' · '+labels[status]+'"')
+  }).join('')+'</span>'
+}
+function mapRows({number:ordinal,start,count,title}){
+  return '<details class="chapter" open><summary><span class="ordinal">'+ordinal+'</span><strong>'+esc(title)+'</strong>'+progress(start,count)+icon('down',17)+'</summary><div class="maplist">'+
+    lessons.slice(start,start+count).map((l,k)=>{
+      const i=start+k
+      const scope=l.tasks.find(t=>t.scope)?.scope
+      const tag=scope?'<b class="proof-scope">'+scope.label+'</b>':''
+      const uses=new Set(l.tasks.flatMap(t=>(t.citedBy||[]).map(d=>d.index)).filter(j=>j!==i))
+      const output=l.rewards.length?l.rewards.map(k=>parts[k][0]).join(' · '):
+        uses.size?'成果用于 '+Array.from(uses,number).slice(0,2).join('、')+(uses.size>2?' 等关卡':''):''
+      const reward=output?'<small class="map-parts">'+esc(output)+'</small>':''
+      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+tag+reward+'</span>'+taskMarks(l,i))
+    }).join('')+'</div></details>'
+}
+function showMap(){
+  const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>构造对象，定义函数，证明命题</p>'+primary('continue','继续游玩','flag')+'</div></div>'
+  const titles=new Map(chapters.map(c=>[c.series.id,c.series.title]))
+  const series=[...titles].map(([id,title])=>{
+    const cs=chapters.filter(c=>c.series.id===id),start=cs[0].start,n=cs.reduce((acc,c)=>acc+c.count,0)
+    const required=lessons.slice(start,start+n).filter(l=>!l.optional).length
+    const passed=data.done.filter(i=>i>=start&&i<start+n&&!lessons[i].optional).length
+    return '<div class="series" data-series="'+id+'"><b>'+String(id).padStart(2,'0')+' '+esc(title)+'</b>'+progress(start,n)+'</div><progress max="'+required+'" value="'+passed+'"></progress>'+
+      '<div class="chapters">'+cs.map(mapRows).join('')+'</div>'
+  }).join('')
+  const kinds='<div class="route-key task-key">'+Object.entries(taskLabels).map(([kind,label])=>
+    '<span class="ready">'+taskSymbol(kind)+label+'</span>').join('')+'</div>'
+  const key='<div class="route-key"><span>'+circle+'普通关</span><span>'+star+'挑战关可跳过</span><span>✓ 已通关</span></div>'
+  const d=dialog('地图',hero+kinds+key+series,'atlas',
+    actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
+  const options=[...titles].map(([i,title])=>'<option value="'+i+'">'+i+' · '+esc(title)+'</option>').join('')
+  d.querySelector('h2').insertAdjacentHTML('afterend',
+    '<select class="series-jump" aria-label="跳到系列"><option value="">跳到系列</option>'+options+'</select>'+
+    textBtn('locate','定位 '+number(session.at),'flag','locate'))
+  d.querySelector('.series-jump').addEventListener('change',({target})=>{
+    if(!target.value)return
+    d.querySelector('[data-series="'+target.value+'"]').scrollIntoView({block:'start'})
+    target.value=''
+  })
+  locateLevel(d)
+}
+function locateLevel(d){
+  const current=d.querySelector('[aria-current]')
+  current.closest('details').open=true
+  current.scrollIntoView({block:'center'})
+  current.focus({preventScroll:true})
+}
+function locked(i){
+  const previous=lessons[i].ancestors.find(j=>!data.done.includes(j)&&!data.waived.includes(lessons[j].id))??i-1
+  dialog('关卡尚未解锁','<p>进入「'+esc(lessons[i].name)+'」之前，先通过 '+number(previous)+'「'+esc(lessons[previous].name)+'」。</p>'+
+    actionBar(textBtn('close','返回'),primary('continue','继续挑战')))
+}
+
+export {levelTitle,circle,badge,art,header,fitHeader,showMap,locateLevel,locked}
