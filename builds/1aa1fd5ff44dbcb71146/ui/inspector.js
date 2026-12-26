@@ -1,6 +1,5 @@
 import {replacementSites,replacementLine,replacementPage} from '../board/replacements.js'
 import {stateLabels} from '../board/port-state.js'
-import {faceType} from '../board/port-display.js'
 import {notation} from '../board/notation.js'
 import {pathPanel} from './summary.js'
 import {circuitDiagram} from './circuit.js'
@@ -11,7 +10,7 @@ import {partArt,icon} from '../assets/art.js'
 import {esc,code,rewriteMarkup} from './dom.js'
 import {lessons,data,session,canPlace,save} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
-import {labels,boardFormula,ruleFormula} from '../board/render.js'
+import {labels,boardFormula,choiceFormula,ruleFormula} from '../board/render.js'
 import {edit} from '../board/board.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 import {origin} from './origins.js'
@@ -22,8 +21,16 @@ function choosePositions(){
   const sites=raw&&replacementSites(raw,full)
   const chosen=new Set(sites?.selected?.filter(i=>i<sites.count)||[])
   const tokens=sites?.tokens||[]
+  // Compose the fraction before turning each marked occurrence into a button.
+  let occurrence=1
+  const line=rewriteMarkup(tokens.map((v,i)=>i%2?{text:sites.from,changed:true}:{text:v}))
+    .replace(/<u>(.*?)<\/u>/gs,(_,html)=>{
+      const v=tokens[occurrence]
+      occurrence+=2
+      return '<button class="btn" data-occurrence="'+v+'" aria-label="第 '+(+v+1)+' 处 '+esc(sites.from)+'">'+html+'</button>'
+    })
   const d=dialog('替换位置',sites?'<p>点选要把 '+code(sites.from)+' 换成 '+code(sites.to)+' 的位置，可多选。</p>'+
-    '<div class="replace-line">'+tokens.map((v,i)=>i%2?'<button class="btn" data-occurrence="'+v+'" aria-label="第 '+(+v+1)+' 处 '+esc(sites.from)+'">'+esc(sites.from)+'</button>':esc(v)).join('')+'</div>'+
+    '<div class="replace-line">'+line+'</div>'+
     '<p class="replacement">代换后 <output aria-live="polite"></output></p>':'<p>请先接好等式和原证明，或恢复自动推断。</p>','bottom-sheet')
   const body=d.querySelector('section')
   body.insertAdjacentHTML('beforeend','<div class="dialog-actions"><button class="btn" data-auto>自动推断</button><button class="btn is-primary" data-accept>应用</button></div>')
@@ -73,7 +80,9 @@ function detail(k){
     v.rule==='代入特例'?'把一个具体对象代入已知的全称命题，得到关于它的结论。':d[4]
   const premises=session.lesson.features.named?d[3].map((role,i)=>{
     const key=workspace.sel+'.'+i,p=workspace.wiring.expected.ports[key]
-    return '<p>'+esc(role)+' · '+stateLabels[workspace.wiring.states[key]]+' <code>'+boardFormula((session.lesson.features.backward&&!p.suggestions?p.name+' : ':'')+faceType(p,displayType),false,key)+'</code></p>'
+    const formula=p.suggestions?choiceFormula(key):
+      boardFormula((session.lesson.features.backward?p.name+' : ':'')+displayType(p.type),false,key)
+    return '<p>'+esc(role)+' · '+stateLabels[workspace.wiring.states[key]]+' <code>'+formula+'</code></p>'
   }).join(''):''
   dialog(esc(labels.get(workspace.sel)),'<div class="form-part">'+partArt(d)+ruleFormula(k)+'</div><p>'+boardFormula(reading)+'</p>'+
     origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(displayType(v.type),false,workspace.sel)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))

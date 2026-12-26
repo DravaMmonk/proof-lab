@@ -84,6 +84,13 @@ export function flowLayout(cards,links,phone,width,top,span,height=520){
   return positions
 }
 
+// Only the fixed terminals determine the width budget. A local assumption
+// appears in free space and must not shrink the givens when it is revealed.
+export function terminalColumns({given,goals}){
+  const columns=n=>n?Math.ceil(n/Math.ceil(n/3)):1
+  return {inputs:columns(given.length),outputs:columns(goals.length)}
+}
+
 // A phone page wraps at its visible width. More rows extend the page
 // vertically instead of reducing every card to fit a single screen.
 export const phoneMinZoom=.85

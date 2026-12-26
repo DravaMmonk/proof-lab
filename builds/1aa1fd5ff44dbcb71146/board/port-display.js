@@ -61,7 +61,7 @@ export function pendingTerm(face,type){
   if(suffix===type||type.includes('?')&&suffix.includes('□'))return face.slice(0,split)
 }
 export function portDetail(value,type,port,rename,slots,face,hole='○'){
-  if(port?.suggestions||/^[○◎]\d+ : /u.test(face)||pendingTerm(face,rename(displayType(type))))return {text:face,negation:false}
+  if((port??value)?.suggestions||/^[○◎]\d+ : /u.test(face)||pendingTerm(face,rename(displayType(type))))return {text:face,negation:false}
   const inferred=port&&!port.connected&&!port.name.startsWith('?')&&port.name
   const item=face?.match(/^([○◎]\d+)(?: : |$)/u)?.[1]
   const term=value&&!value.msg&&value.term||inferred||item||hole+(port?.itemIndex??'')
@@ -71,9 +71,19 @@ export function portDetail(value,type,port,rename,slots,face,hole='○'){
   return {text:slots(text),negation:!!arrow}
 }
 
-export const faceType=(value,format=text=>text)=>(value.suggestions??[value.type]).map(format).join(' / ')
+// Keep punctuation with its formula when wrapping. Division belongs to the
+// formula itself, so the renderer must never recover choices by splitting text.
+export function joinChoices(items,wrap=text=>text,separator=' /'){
+  return items.map((item,i)=>wrap(i+1<items.length?item+separator:item)).join(' ')
+}
+export function faceType(value,format=text=>text,choices,key){
+  if(!value.suggestions)return format(value.type)
+  const items=value.suggestions.map(format)
+  if(choices&&items.length>1)choices[key]=items
+  return joinChoices(items)
+}
 
-export function socketLabels(report,rename=text=>text,visible=new Set(),names={}){
+export function socketLabels(report,rename=text=>text,visible=new Set(),names={},choices){
   const expected=report.ports,read=typeReader(report.ir.types)
   const labels={}
   report.ir.given.forEach((_,i)=>labels['s'+i]=rename(displayType(report.values['s'+i].type)))
@@ -95,7 +105,11 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
     const {slots,terms}=componentSlots(report.ir,id,schema)
     const unresolvedItem=op==='refl'&&!report.values[id].suggestions&&expected[id+'.0'].name.startsWith('?')
     const fresh=unresolvedItem||(!sources.has(id)&&!args.some(Boolean))
-    labels[id]=fresh?output:faceType(report.values[id],text=>requirement(rename(displayType(text),id),output,slots))
+    function face(key,value,symbol){
+      if(fresh)return symbol
+      return faceType(value,text=>requirement(rename(displayType(text),key),symbol,slots),choices,key)
+    }
+    labels[id]=face(id,report.values[id],output)
     args.forEach((_,i)=>{
       const key=id+'.'+i
       let symbol=inputs[i]
@@ -104,7 +118,7 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
         const result=labels[id]
         symbol=symbol.replace(output,/^[∀∃]/.test(result)?'('+result+')':result)
       }
-      labels[key]=fresh?symbol:faceType(expected[key],text=>requirement(rename(displayType(text),key),symbol,slots))
+      labels[key]=face(key,expected[key],symbol)
     })
     // A known argument can specialize a family before its predicate is known.
     function specialize(t,key){

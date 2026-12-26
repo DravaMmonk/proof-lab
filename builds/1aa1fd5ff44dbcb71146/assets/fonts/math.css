@@ -1,0 +1,13 @@
+@font-face{font-family:"QED Math";src:url(QEDMath-Medium.woff2) format("woff2");font-weight:400 599;font-display:swap}
+@font-face{font-family:"QED Math";src:url(QEDMath-Bold.woff2) format("woff2");font-weight:600 900;font-display:swap}
+
+/* Use the same OpenType MATH axis and stroke weights on both boards. */
+math.qed-frac{font-family:"QED Math",sans-serif;font-size:inherit;font-weight:inherit;vertical-align:baseline;margin-inline:.08em}
+.qed-frac mtext{font-size:.9em;padding-inline:.09em}
+.qed-frac mtext>span{font-family:"QED Math",sans-serif;font-style:normal;white-space:nowrap}
+.choice-slash{font-size:1.18em;opacity:.7;margin-inline-start:.28em;vertical-align:middle}
+@supports not (display:math){
+  math.qed-frac{display:inline-block;vertical-align:middle}
+  .qed-frac mfrac{display:inline-grid;text-align:center;line-height:1.2}
+  .qed-frac mtext+mtext{border-top:.08em solid currentColor}
+}

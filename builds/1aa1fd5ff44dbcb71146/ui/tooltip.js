@@ -7,6 +7,14 @@ tooltip.className='icon-tooltip'
 tooltip.setAttribute('role','tooltip')
 const rows=[]
 let tipTarget,tipTimer
+// Keep each candidate together on narrow screens, including underlined
+// replacements. The plain text remains available for the port description.
+const formulaTips=new WeakMap()
+export function setFormulaTip(label,text,markup){
+  label.dataset.typeTip=text
+  if(markup)formulaTips.set(label,markup)
+}
+const tipFormula=el=>formulaTips.get(el)??slotFormula(el.dataset.typeTip)
 function tooltipTarget(target){
   const formula=target.closest?.('[data-type-tip]')
   if(formula)return formula
@@ -34,7 +42,7 @@ function showCardTypes(card){
     for(const label of labels){
       const tip=document.createElement('span')
       tip.className='icon-tooltip type-tip'
-      tip.innerHTML=slotFormula(label.dataset.typeTip)
+      tip.innerHTML=tipFormula(label)
       row.append(tip)
     }
     document.body.append(row)
@@ -62,7 +70,7 @@ function showTooltip(el){
   button.removeAttribute('title')
   tipTarget=el
   const detail=el.dataset.mark||button.dataset.objective
-  if(el.dataset.typeTip)tooltip.innerHTML=slotFormula(el.dataset.typeTip)
+  if(el.dataset.typeTip)tooltip.innerHTML=tipFormula(el)
   else tooltip.textContent=detail?name+' · '+detail:name
   tooltip.classList.toggle('type-tip',!!el.dataset.typeTip)
   const rect=el.getBoundingClientRect()

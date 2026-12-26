@@ -5,7 +5,7 @@ import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
-import {portSymbols,inputLabel,portDetail,faceType,socketLabels,pendingTerm} from './port-display.js'
+import {portSymbols,inputLabel,portDetail,joinChoices,socketLabels,pendingTerm} from './port-display.js'
 import {portState,matchingPorts,stateLabels} from './port-state.js'
 import {visibleLocals,termIndex,slotIndex} from './term-index.js'
 import {component,parts} from '../core/components.js'
@@ -14,8 +14,9 @@ import {displayType,negationArrow} from '../core/proof.js'
 import {icon,termArt,partArt} from '../assets/art.js'
 import {$,all,esc,rewriteMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session} from '../course/session.js'
-import {showTooltip,hideTooltip} from '../ui/tooltip.js'
+import {showTooltip,hideTooltip,setFormulaTip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
+import {terminalColumns} from './flow.js'
 import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,position,applyView,deskSpace,maxZoom} from './layout.js'
 
 function fit(reset=false){
@@ -83,7 +84,7 @@ function portFormula(value){
   if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+slotFormula(value)+'</span>'
   return slotFormula(value)
 }
-let terms,faces,view
+let terms,faces,choices,view
 function paintTerms(){
   const pane=$('term-panel')
   pane.hidden=!terms||(workspace.phone&&!workspace.phoneTermsOpen)
@@ -174,13 +175,11 @@ function unit(node){
   return tile(id,gateFace(kind,name,id,faces[id]),
     'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long')
 }
-function alternatives(items){
-  return items.map((item,i)=>'<span class="formula-choice">'+item+(i+1<items.length?' /':'')+'</span>').join(' ')
+export function alternatives(items){
+  return joinChoices(items,item=>'<span class="formula-choice">'+item+'</span>','<span class="choice-slash">/</span>')
 }
-function choiceFormula(text,port){
-  if(!(port?.suggestions?.length>1))return portFormula(text)
-  const items=text.split(' / ')
-  return items.length===port.suggestions.length?alternatives(items.map(portFormula)):portFormula(text)
+export function choiceFormula(key,text=faces[key],format=slotFormula){
+  return key&&choices[key]?alternatives(choices[key].map(item=>format(item))):format(text)
 }
 function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
   const d=component(kind,session.task)
@@ -191,25 +190,29 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
     const key=id+'.'+j
     const expanded=!draft&&kind==='app'&&j===0&&workspace.wiring.expected.values[id].rule==='导出矛盾'
     const short=draft?portSymbols(kind)[j+1]:expanded?view.full(negationArrow(workspace.wiring.expected.ports[key].type)):faces[key]
-    const text=s+' · '+short
+    const text=s+' · '+(!draft&&choices[key]?choices[key].join(' 或 '):short)
     const branch=kind==='choose'?'<small>'+(j?'𝟙':'𝟘')+' 时</small>':''
-    return '<span class="premise">'+branch+'<b>'+choiceFormula(short,!draft&&workspace.wiring.expected.ports[key])+'</b>'+portAt(j,text)+'</span>'
+    return '<span class="premise">'+branch+'<b>'+choiceFormula(!draft&&key,short,portFormula)+'</b>'+portAt(j,text)+'</span>'
   }
-  let content=choiceFormula(preview,id&&!draft&&workspace.wiring.expected.values[id])
+  let content=choiceFormula(!draft&&id,preview,portFormula)
   if(id&&!draft&&kind==='probe'){
     const detail=workspace.wiring.expected.values[id].detail
     if(detail)content+='<span class="trial-detail">'+esc(detail)+'</span>'
   }
+  let rewrite=''
   if(id&&!draft&&kind==='subst'){
     const {expected,links}=workspace.wiring,connected=Object.values(links).includes(id)
     const value=expected.values[id]
     const rows=replacementRows(expected,id,connected,view.full)
-    if(rows.length)content=alternatives(rows.map(rewriteMarkup))
+    if(rows.length){
+      content=alternatives(rows.map(rewriteMarkup))
+      rewrite=rows.map(row=>row.map(t=>t.text).join('')).join(' 或 ')
+    }
     else if((!connected||value.sites?.pending)&&value.sites?.count>3)content='点「替换位置」查看全部结果'
     else if(value.empty&&value.id!==id&&expected.values[value.id]?.sites?.pending)
       content+='<span class="trial-detail">待上一步确定替换位置</span>'
   }
-  const output='<span class="readout">'+content+'</span>'+portAt(0)
+  const output='<span class="readout"'+(rewrite?' data-rewrite="'+esc(rewrite)+'"':'')+'>'+content+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
     (id?'<span class="gate-output">'+output+'</span>':output)
@@ -234,7 +237,8 @@ function renderBoard(priority){
   view=notation(session.task,expected)
   cards.localEntries=visibleLocals(expected,session.board.links)
   terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected,view.visible,cards.localEntries,view):null
-  faces=socketLabels(expected,view.full,view.visible,terms?.names)
+  choices={}
+  faces=socketLabels(expected,view.full,view.visible,terms?.names,choices)
   for(const [key,port] of Object.entries(expected.ports)){
     if(session.task.showTerms||port.itemIndex&&portGlyph(expected.ir,...key.split('.'))==='◎')
       faces[key]=inputLabel(expected,key,faces[key],view.full)
@@ -253,10 +257,9 @@ function renderBoard(priority){
   for(const [name,ids] of grouped)ids.forEach((id,i)=>labels.set(id,ids.length>1?name+' '+(i+1):name))
   measure()
   $('board').className='kit-board'+(session.lesson.presentation.mode==='match'?' intro':'')
-  const inputs=session.task.given.length+cards.localEntries.length
-  const columns=n=>n?Math.ceil(n/Math.ceil(n/3)):1
-  $('board').style.setProperty('--inputs',columns(inputs))
-  $('board').style.setProperty('--outputs',columns(session.task.goals.length))
+  const {inputs,outputs}=terminalColumns(expected.ir)
+  $('board').style.setProperty('--inputs',inputs)
+  $('board').style.setProperty('--outputs',outputs)
   const localCards=cards.localEntries.map(([id,l])=>{
     const desc=slotIndex()(view.full(l.name+' : '+displayType(l.type))),tag=localTag(l)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='parameter'?faces[id]:desc)+'</div>'+
@@ -291,15 +294,17 @@ function mountPorts(expected,invalid){
     if(state==='awaiting')button.classList.add('awaiting')
     if(session.lesson.presentation.mode!=='match'||!key.startsWith('s')){
       const port=isIn(key)?expected.ports[key]:expected.values[key]
-      const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:faceType(port)
+      const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:port.type
       const src=isIn(key)?session.board.links[key]:key
       const value=invalid.has(key)?null:expected.values[src]
       const {text,negation}=portDetail(value,type,expected.ports[key],text=>text===value?.term&&view.proofs.has(src)?view.proofs.get(src):view.full(text,key),slots,faces[key],portGlyph(expected.ir,...key.split('.')))
       const status=stateLabels[state]||(port?.suggestions?'代换预览':'')
-      const explanation=status?status+' · '+text:text
+      const prefix=status?status+' · ':''
+      const explanation=prefix+text
       const label=button.parentElement.querySelector('.terminal-text,.readout,.premise > b')
-      const tip=label.querySelector('u')?label.textContent:explanation
-      label.dataset.typeTip=tip
+      const rewrite=label.querySelector('u')
+      const tip=rewrite?label.dataset.rewrite:choices[key]?prefix+choices[key].join(' 或 '):explanation
+      setFormulaTip(label,tip,rewrite?label.innerHTML:choices[key]?esc(prefix)+choiceFormula(key):null)
       if(negation){
         button.dataset.negation='true'
         button.dataset.typeTip=explanation
