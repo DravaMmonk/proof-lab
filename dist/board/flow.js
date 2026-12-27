@@ -1,3 +1,5 @@
+import {portrait,landscape} from '../ui/viewport.js'
+
 // Only inspect wires the player has already drawn. Each layer is a set of
 // independent cards, ordered by the input slots of the layer that uses them.
 function flowOrder(cards,links){
@@ -38,7 +40,7 @@ function wrapLayer(layer,across,along,space,gap){
   return best[layer.length].rows
 }
 
-export function flowLayout(cards,links,phone,width,top,span,height=520){
+export function flowLayout(cards,links,phone,width,top,span,height=520,maxSpan=Infinity){
   const {levels,order}=flowOrder(cards,links)
   const first=1+Math.max(0,...cards.filter(c=>c.id.startsWith('p')).map(c=>levels.get(c.id)))
   const layers=Array.from({length:first+1},()=>[])
@@ -57,7 +59,7 @@ export function flowLayout(cards,links,phone,width,top,span,height=520){
   // Leave room for two tray parts on an empty desktop. Longer proofs
   // grow by their measured columns, not by the width of the monitor.
   const scale=phone?1:Math.max(1,...rows.map(r=>r.span/space))
-  const preferred=phone?span:Math.min(span*scale,Math.max(800,length+first*112))
+  const preferred=phone?span:Math.min(span*scale,maxSpan,Math.max(800,length+first*112))
   const extra=Math.max(0,Math.min(9000,preferred)-length)
   const step=extra/first
   let cursor=phone?top+8:-(length+extra)/2
@@ -96,6 +98,27 @@ export function terminalColumns({given,goals}){
 export const phoneMinZoom=.85
 export function portraitLayout(cards,links,width,top,span,z=phoneMinZoom){
   return flowLayout(cards,links,true,(width-32)/z+32,top,span/phoneMinZoom-8)
+}
+// At the minimum viewport the sidebar uses its 300px lower bound.
+// Keep the same 42px margins on both sides of the working area.
+export const deskMargin=42
+export const openingWidth=landscape.width-300-2*deskMargin
+
+// Minimum portrait chrome: header, toolbar with its two margins, socket
+// clearance, dock (including bottom padding), and optionally the open tray.
+export function openingHeight(mission,tray){
+  return portrait.height-54-(10+10+44)-(24+20)-65-(tray?80+8:0)-Math.min(mission,portrait.height/4)-1
+}
+export function openingPortrait(cards,links,width,top,space,z,limit){
+  const span=Math.min(space,limit)
+  const pos=portraitLayout(cards,links,width,top,span,z)
+  if(!pos||space<=span)return pos
+  // Wrapped rows can already exceed the reference height. Never push
+  // their first row down when the page needs to scroll.
+  const bottom=Math.max(top,...cards.map(c=>pos[c.id][1]+c.h/2))
+  const offset=Math.max(0,Math.floor(Math.min((space-span)/phoneMinZoom,space/z-(bottom-top))/2))
+  for(const xy of Object.values(pos))xy[1]+=offset
+  return pos
 }
 export function phoneEdge(width,cardWidth,z){
   return Math.max(0,Math.floor((width/2-8)/z-cardWidth/2))

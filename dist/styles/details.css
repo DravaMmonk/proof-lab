@@ -151,7 +151,7 @@ svg.slot-symbol:has(polygon){
   position:absolute;z-index:5;left:var(--action-inset,12px);bottom:var(--action-bottom,12px);
   width:max-content;min-width:130px;max-width:min(320px,100% - 2 * var(--action-inset,12px) - 4 * var(--action-key) - 22px);
   /* Leave room to read the card selected in the list, even on long tasks. */
-  max-height:clamp(84px,100% - var(--task-height,0px) - var(--action-bottom,12px) - 252px,min(34%,350px));
+  max-height:clamp(110px,100% - var(--task-height,0px) - var(--action-bottom,12px) - 146px,min(36%,350px));
   overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
   border:var(--edge);border-radius:14px;background:var(--play-panel);color:var(--play-ink);
   padding:6px;box-shadow:var(--float-shadow);user-select:none;-webkit-user-select:none;
@@ -230,6 +230,10 @@ svg.slot-symbol:has(polygon){
 :is(.game,dialog,.type-tip) :is(sub,sup){font-size:.76em;line-height:0}
 .play-phone .kit-board .node:has(sub,sup) :is(.terminal-text,.premise b,.readout){line-height:1.4}
 
-/* Give long names and their types separate rows on the narrow shelf. */
-.play-phone #term-panel .long-name{grid-template-columns:minmax(0,max-content) auto;row-gap:0}
-.play-phone #term-panel .long-name span:last-child{grid-column:1 / -1}
+/* Keep each expression and its type together. Long entries scroll horizontally. */
+.play-phone #term-panel{touch-action:pan-x pan-y}
+.play-phone #term-panel .term-line{
+  width:max-content;min-width:100%;grid-template-columns:max-content auto max-content;
+  white-space:nowrap;overflow-wrap:normal;justify-content:start
+}
+.play-phone #term-panel .notation-key code{white-space:nowrap}

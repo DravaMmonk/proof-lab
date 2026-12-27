@@ -136,7 +136,7 @@ Player grading uses assessTask. Legacy behavior constructions run the same circu
 
 ## 系列二与 Lean 核验
 
-数学基础占八章。算术从第九章开始，先用归纳和递归研究自然数，再建立序、整数和有理数运算，最后研究列表递归、强归纳、无穷递降与 √2 的无理性。地图编号随顺序改变，跨关引用使用稳定的关卡与任务 id。
+数学基础占九章。第三章先区分构造命题与提供证明，用函数应用和抽象学习蕴含与假设。第四章从合取和析取的真值条件过渡到组合证明与分类讨论。算术从第十章开始，先用归纳和递归研究自然数，再建立序、整数和有理数运算，最后研究列表递归、强归纳、无穷递降与 √2 的无理性。地图编号随顺序改变，跨关引用使用稳定的关卡与任务 id。
 
 通关小结按项目、关卡、任务和案例定位 Lean 报告。`proofWorkspace` 为 `workshop` 的任务由 `Workshop.lean` 和 `workshop-check.json` 核验。一般题库和前沿证明分别使用 `References.lean` 与 `Frontier.lean`，报告保存在 `verification.json`。原题库还包含退役题的声明。声明名中的案例与目标从零开始，`_law` 后缀指向可供后续使用的规律。内置答案的 Lean 核验与玩家线路的本地判定分别进行。
 

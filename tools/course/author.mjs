@@ -54,7 +54,7 @@ export function task(objective,given,goals,answers,workshop,options={}){
     objective,taskKind,context,inputs,outputs,additionalCases:[],...(creates?{creates}:{}),...(workshop?{workshop}:{}),
     components:{unlock,recommended:[],...(only?{only}:{}),...(disabled?{disabled}:{})},
     presentation:{mode:workshop?'build':'proof',layout:'auto',showTerms:!hideTerms,symbols:symbols||{}},
-    intro,hints,outro,initialBoard:start?wire(keys,start):blank(),referenceAnswer:wire(keys,answers),
+    intro,...(options.introPages?{introPages:options.introPages}:{}),hints,outro,initialBoard:start?wire(keys,start):blank(),referenceAnswer:wire(keys,answers),
     ...(alternate?{alternativeAnswer:wire(keys,alternate)}:{}),...(lean?{lean}:{})
   }
 }

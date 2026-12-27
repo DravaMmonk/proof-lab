@@ -16,7 +16,7 @@ const dataTools=['app','bind','constant','identity','compose','flip','boolAnd','
   'succ','predNat','one','addNat','mulNat','powNat',...Object.keys(ops).filter(k=>!ops[k].theorem)]
 // The quick shelf is a chapter vocabulary, never a list derived from a solution.
 const shelves={
-  1:[],2:['app','bind','compose','testWire','low','high','identity','constant'],
+  1:[],2:['app','bind','compose','low','high','identity','constant'],
   3:['app','bind','pair','left','right','either','inl','inr','absurd'],
   4:['app','bind','witness','unpack','refl','pair','left','right'],
   5:['app','bind','refl','symm','trans','congr','subst','pair'],
@@ -30,15 +30,14 @@ const shelves={
   13:['ratio','topQ','bottomQ','oneQ','plusQ','timesQ','negQ','invQ','divQ','app','bind'],
   14:['app','bind','induction','strong','witness','unpack','pair','left','right','subst']
 }
-const logic=['testWire','app','bind','pAnd','pOr','pIf','pFalse','pNot','pIff','eachBit','someBit','eqBit','low','high']
-const natural=['testWire','zero','one','succ','predNat','addNat','mulNat','powNat','subN','twice','minN','maxN','evenB']
+const logic=['app','bind','pAnd','pOr','pIf','pFalse','pNot','pIff','eachBit','someBit','eqBit','low','high']
+const natural=['zero','one','succ','predNat','addNat','mulNat','powNat','subN','twice','minN','maxN','evenB']
 export function shelf(ch,t,known){
   let keys=shelves[ch]
   if(t.workshop){
     if(ch>=3&&ch<=7)keys=logic
-    else if(ch===14)keys=['testWire','app','bind','recur','choose','emptyL','pushL','foldL','lengthL','sumL','earlier','halfN',...natural]
+    else if(ch===14)keys=['app','bind','recur','choose','emptyL','pushL','foldL','lengthL','sumL','earlier','halfN',...natural]
     else if(ch>=9&&ch<=11)keys=natural
-    else keys=['testWire',...keys]
   }
   const {only,disabled=[],canAdd=true,unlock}=t.components
   if(!canAdd)return []
@@ -70,8 +69,13 @@ export function route(raw=bank()){
   let last
   for(const [s,chapters] of [[1,foundations],[2,arithmetic]]){
     for(const [index,steps] of Object.entries(chapters)){
-      const ch=Number(index)+(s===2?8:0)
-      const {series,chapter}=raw.find(l=>l.series.id===s&&l.chapter.id==index)
+      // The proof bank and shelf vocabulary share the original chapter keys.
+      // The two logic chapters draw on the same bank but have distinct map IDs.
+      const id=Number(index),bankId=s===1&&id>=4?id-1:id
+      const ch=bankId+(s===2?8:0)
+      const {series,chapter:source}=raw.find(l=>l.series.id===s&&l.chapter.id===bankId)
+      const title=s===1&&id===3?'命题、蕴含与假设':s===1&&id===4?'合取、析取与复合推理':source.title
+      const chapter={...source,id,title}
       for(const step of steps){
         const l=readLesson(step,byId)
         // Keep the producers. Their old follow-ups handed out every instance
@@ -79,8 +83,8 @@ export function route(raw=bank()){
         if(['07-and','s2-2-mulEq'].includes(l.id))l.tasks=l.tasks.slice(0,1)
         if(l.id==='03-neg')l.tasks=l.tasks.slice(-1)
         if(l.id==='05-refl')l.tasks=l.tasks.slice(1)
-        if(!l.chapter)Object.assign(l,{chapter,series})
-        if(l.chapter.id!=index||l.series.id!==s)throw Error(l.id)
+        if(l.chapter&&(l.chapter.id!==bankId||l.series.id!==s))throw Error(l.id)
+        Object.assign(l,{chapter,series})
         if(mandatory.has(l.id))l.tutorial??=l.encyclopedia.title
         l.phase??=l.tutorial?(l.tasks.some(t=>t.creates)?'build':'learn'):'practice'
         const required=new Set(last?[last]:[])

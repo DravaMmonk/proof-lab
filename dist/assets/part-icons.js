@@ -54,12 +54,13 @@ const marks={
   choose:['M12 3v6l-7 6m7-6 7 6','M2 19l2 2 4-5M16 17l5 5m-5 0 5-5'],
   recur:['M20 10a8 8 0 1 0-2 8M20 4v6h-6','M10 11l2-2v7'],
   induction:[steps,'M3 12l9-9H6m6 0v6'],
+  pIff:['M3 10h18M8 5l-5 5 5 5M16 5l5 5-5 5','M4 21h16'],
   strong:[steps,'M2 12l5-4 5 4M2 6l5-4 5 4']
 }
 
 export function partArt([,tone,key]){
   const s=ops[key]
-  if(s)return '<svg aria-hidden="true" class="part-art" data-tone="'+tone+'" viewBox="0 0 24 24">'+
+  if(s&&!marks[key])return '<svg aria-hidden="true" class="part-art" data-tone="'+tone+'" viewBox="0 0 24 24">'+
     '<path d="M4 21h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="part-accent"/>'+
     '<text x="12" y="16" fill="currentColor" font-size="'+([...s.mark].length===1?17:13)+'" text-anchor="middle" font-family="serif" font-weight="bold">'+(s.mark==='<'?'&lt;':s.mark)+'</text></svg>'
   const [main,accent]=marks[key]

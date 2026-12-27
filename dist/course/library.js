@@ -54,6 +54,46 @@ export function personalSolution(state,level,task){
   if(check.pass)return {slot,check}
 }
 
+// Old observation cards just returned their input. Splice it into every
+// consumer, including fan-out and chains, without changing player card IDs.
+function removeProbes(board){
+  if(!Array.isArray(board?.nodes)||!board.links)return
+  const probes=new Set(board.nodes.filter(n=>n?.kind==='testWire').map(n=>n.id))
+  if(!probes.size)return
+  const {links}=board
+  for(const [socket,source] of Object.entries(links)){
+    if(!probes.has(source))continue
+    let id=source
+    for(let i=0;probes.has(id)&&i<probes.size;i++)id=links[id+'.0']
+    if(id&&!probes.has(id))links[socket]=id
+    else delete links[socket]
+  }
+  for(const id of probes){
+    delete links[id+'.0']
+    for(const layout of Object.values(board.pos||{}))if(layout)delete layout[id]
+  }
+  board.nodes=board.nodes.filter(n=>!probes.has(n?.id))
+}
+function upgradeLogicBoards(state){
+  for(const slot of Object.values(state.notebook))removeProbes(slot?.board)
+  for(const set of Object.values(state.sets||{})){
+    if(Array.isArray(set?.saves))for(const slot of set.saves)removeProbes(slot?.board)
+  }
+  // The original second promise exercise is now the first door exercise.
+  const oldDoor='lab-claims@2',door='lab-access'
+  for(const slots of [state.sets,state.notebook]){
+    if(slots?.[oldDoor]&&!slots[door]){
+      slots[door]=slots[oldDoor]
+      delete slots[oldDoor]
+    }
+  }
+  if(state.taskAt['lab-claims']==='2'){
+    if(state.at==='lab-claims')state.at=door
+    state.taskAt['lab-claims']='1'
+    state.taskAt[door]??='1'
+  }
+}
+
 // One replay on profile load. A completed chapter or a saved cursor cannot
 // waive an exercise. A missing producer reopens its task and dependent route.
 // Drafts and submitted circuits stay intact so a repaired chain can be replayed.
@@ -61,6 +101,7 @@ export function resumeCourse(state,lessons){
   state.taskAt??={}
   state.notebook??={}
   state.taskDone??=[]
+  if(lessons.some(l=>l.id==='lab-access'))upgradeLogicBoards(state)
   if(state.developer){
     const passed=new Set(state.done)
     state.done=lessons.flatMap((l,i)=>passed.has(l.id)?[i]:[])
@@ -90,7 +131,13 @@ export function submitSolution(state,lessons,index,task,board,name){
   const replacing=state.notebook?.[taskKey(level,task)]
   const repair=replacing&&!solved(state,level,task)
   recordTask(state,level,index,task,board,name)
-  if(state.developer||!replacing||!repair&&!task.config.creates&&!task.citedBy)return []
+  if(state.developer)return []
+  // A new prerequisite can sit before a whole sequence of existing submissions.
+  // Once it is complete, check those boards again before choosing the next task.
+  if(!replacing){
+    if(!state.done.includes(index)||!lessons.some((l,i)=>l.requires.includes(index)&&
+      !state.done.includes(i)&&state.notebook?.[taskKey(l,l.tasks[0])]))return []
+  }else if(!repair&&!task.config.creates&&!task.citedBy)return []
   const before=state.done
   replayJournal(state,lessons)
   return before.filter(i=>!state.done.includes(i))

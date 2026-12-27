@@ -2,7 +2,7 @@ import {visibleLocals} from '../dist/board/term-index.js'
 import {portState,matchingPorts} from '../dist/board/port-state.js'
 import {lessons,puzzle,targetCase} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
-import {flowLayout,portraitLayout,terminalColumns,phoneMinZoom,phoneEdge,phoneScroll,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,trayLocation} from '../dist/board/flow.js'
+import {flowLayout,openingPortrait,openingHeight,openingWidth,portraitLayout,terminalColumns,phoneMinZoom,phoneEdge,phoneScroll,freePosition,desktopTrayLayout,trayLayout,pushCards,separateCards,resizeAnchors,trayLocation} from '../dist/board/flow.js'
 import {socketLabels} from '../dist/board/port-display.js'
 import {parts} from '../dist/core/components.js'
 import {assess} from '../dist/core/proof.js'
@@ -513,6 +513,28 @@ for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
     assert.equal(phoneScroll(-10000,20,310,height,z),20-(height*z-310))
     assert.equal(phoneScroll(-1000,20,310,100,z),20)
   }
+}
+
+// Opening lanes use the minimum viewport, with surplus on both sides.
+{
+  const cards=['s0','t0'].map(id=>({id,w:82,h:62}))
+  const limit=openingHeight(68,true)
+  assert.equal(limit,256)
+  const layout=(w,h)=>openingPortrait(cards,{},w,0,h,phoneMinZoom,limit)
+  const start=layout(390,limit)
+  assert.deepEqual(start,portraitLayout(cards,{},390,0,limit))
+  for(const [w,h] of [[390,448],[430,531],[768,631]]){
+    const pos=layout(w,h)
+    assert.equal(pos.t0[1]-pos.s0[1],start.t0[1]-start.s0[1])
+    assert(Math.abs((pos.s0[1]-start.s0[1])*phoneMinZoom-(h-limit)/2)<1)
+  }
+  const long=Array.from({length:16},(_,i)=>({id:'s'+i,w:140,h:70}))
+  assert.deepEqual(openingPortrait(long,{},390,0,448,phoneMinZoom,limit),
+    portraitLayout(long,{},390,0,448))
+  const desk=w=>flowLayout(cards.map(c=>({...c,w:138})),{},false,w,0,w-84,540,openingWidth)
+  assert.equal(openingWidth,749)
+  assert.equal(desk(833).t0[0]-desk(833).s0[0],611)
+  for(const w of [1094,2192])assert.deepEqual(desk(w),desk(833))
 }
 
 // The fare exercise should leave space for two parts without forcing

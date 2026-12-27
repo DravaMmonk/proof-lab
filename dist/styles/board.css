@@ -100,7 +100,6 @@
 .board-zoom button{height:42px;width:42px;border-radius:8px}
 :is(.board-zoom,.choice) button[aria-pressed=true]{background:var(--play-gold);color:var(--play-on-gold)}
 :is(.board-zoom,.choice) svg{width:19px;height:19px}
-.board-zoom output{width:48px;text-align:center;font-weight:650;font-size:.85rem}
 .slots-toggle{left:16px;min-height:44px;font-size:.91rem;gap:8px;padding:0 11px;font-weight:650}
 .slots-toggle span{max-width:130px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .board-corner { position: relative; }
@@ -153,3 +152,8 @@
 #selection:not(:empty)+#message:not(:empty){bottom:calc(var(--action-bottom,12px) + 60px)}
 .good{color:var(--play-link)}
 .run-go svg{stroke-width:2.2}
+.card-reading{display:block;width:fit-content;max-width:100%;margin:4px auto 0;padding:2px 9px;border-radius:6px;font:750 .95rem/1.35 var(--math);background:var(--play-paper);color:var(--play-ink);box-shadow:inset 0 0 0 1px var(--work-tint);overflow-wrap:anywhere}
+.card-reading[data-value="真"]{background:var(--play-link);color:var(--play-paper)}
+.card-reading[data-value="假"]{background:var(--play-panel);color:var(--muted)}
+.node .readout:has(.card-reading){max-height:none}
+.game,dialog{font-variant-emoji:text}

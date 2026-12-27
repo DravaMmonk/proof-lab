@@ -11,7 +11,9 @@ import {matchingPorts} from '../dist/board/port-state.js'
 import {proofPath} from '../dist/ui/proof-summary.js'
 import {wireTerms} from '../dist/board/port-pattern.js'
 import {mastery} from '../dist/course/advanced.js'
-import {buildLibrary,resumeCourse} from '../dist/course/library.js'
+import {measurements} from '../dist/ui/experiment.js'
+import {caseCount,casePicker,verifiedCases} from '../dist/ui/case-picker.js'
+import {buildLibrary,resumeCourse,submitSolution} from '../dist/course/library.js'
 import {taskKey} from '../dist/course/progress.js'
 import {archiveKey,readArchive,writePlayer,loadPlayer} from '../dist/course/profiles.js'
 import {referenceDeclaration,verifiedCourse} from '../dist/ui/reference-data.js'
@@ -60,6 +62,83 @@ test('active course has independent, sequential, unavoidable chapter challenges'
   assert(!assessTask({...ref(t),links:{...ref(t).links,'t0.0':'s2'}},t).pass)
 })
 
+test('the route teaches implication and assumptions before either compound connective',()=>{
+  assert.deepEqual(chapters.slice(2,5).map(c=>c.title),['命题、蕴含与假设','合取、析取与复合推理','谓词与量词'])
+  assert.equal(chapters.find(c=>c.series.id===2).number,10)
+  assert.deepEqual(lessons.filter(l=>l.chapter.number===3).map(l=>l.id),[
+    'lab-claims','lab-apply-evidence','lab-assume','lab-fixed-truth','lab-denial','lab-deny-proof','lab-broken-promise'
+  ])
+  for(const [part,firstUse] of [['pIf','lab-claims'],['pFalse','lab-fixed-truth'],['pAnd','lab-both'],['pOr','lab-either']])
+    assert.equal(lessons.find(l=>l.tasks.some(t=>t.tools.includes(part))).id,firstUse)
+  assert(level('03-01').ancestors.includes(lessons.indexOf(level('lab-both'))))
+  assert(level('03-04').ancestors.includes(lessons.indexOf(level('lab-either'))))
+  assert.equal(task('lab-denial').config.creates,'pNot')
+  assert.deepEqual(task('lab-fault',2).tools.toSorted(),['pFalse','pIf'])
+  for(const id of ['lab-claims','lab-apply-evidence','lab-assume','lab-fixed-truth','lab-denial','lab-both','lab-either'])
+    assert(task(id).config.introPages.length)
+  const truth=id=>observe(assessTask(ref(task(id)),task(id)).ir).map(row=>row.slice(1).join(''))
+  assert.deepEqual(truth('lab-claims'),['真','真','假','真'])
+  assert.deepEqual(truth('lab-fixed-truth'),['真假','真假'])
+  assert.deepEqual(truth('lab-denial'),['真','假'])
+  assert.deepEqual(truth('lab-either'),['假假','真假','真假','真真'])
+  assert(!assessTask(ref(task('lab-access')),task('lab-access',1)).pass)
+})
+
+test('old door and observation circuits survive a chapter split without skipping new work',()=>{
+  const state=blank(),door=lessons.indexOf(level('lab-access'))
+  for(const [i,l] of lessons.entries()){
+    if(i===door)break
+    if(l.id==='lab-both'||l.optional)continue
+    for(const t of l.tasks)state.notebook[taskKey(l,t)]={name:l.id,board:structuredClone(ref(t))}
+  }
+  const watch=state.notebook['lab-watch'].board
+  const first=watch.links['p0.1']
+  watch.nodes.push({kind:'testWire',id:'p2'},{kind:'testWire',id:'p3'})
+  watch.uid=4
+  Object.assign(watch.links,{'p2.0':first,'p3.0':'p2','p0.1':'p3'})
+  state.sets['lab-watch']={saves:[{board:structuredClone(watch)}]}
+  state.at='lab-claims'
+  state.taskAt[state.at]='2'
+  state.notebook['lab-claims@2']={name:'旧门禁',board:structuredClone(ref(task('lab-access')))}
+  state.sets['lab-claims@2']={saves:[structuredClone(state.notebook['lab-claims@2'])]}
+  resumeCourse(state,lessons)
+  assert.equal(state.at,'lab-access')
+  assert.equal(state.sets['lab-access'].saves[0].name,'旧门禁')
+  assert.equal(state.sets['lab-watch'].saves[0].board.links['p0.1'],first)
+  assert(state.taskDone.includes('lab-watch'))
+  assert(!state.taskDone.includes('03-01'))
+  submitSolution(state,lessons,lessons.indexOf(level('lab-both')),task('lab-both'),ref(task('lab-both')),'补课')
+  assert(state.taskDone.includes('03-01'))
+  assert(state.taskDone.includes('lab-access'))
+  assert(!state.done.includes(door))
+  assert(!state.taskDone.includes('lab-access@2'))
+})
+
+test('observations follow the live gates and current case without a probe part',()=>{
+  assert(!lessons.some(l=>l.tasks.some(t=>t.tools.includes('testWire'))))
+  const t=task('lab-watch')
+  const report=assessTask(ref(t),t)
+  const rows=measurements(report.ir)
+  assert.equal(rows.length,8)
+  const flip=rows.find(row=>row.label==='x = 假，f = 10')
+  const root=report.ir.goals[0].root
+  assert.deepEqual(['s0',ref(t).links[root+'.1'],root,'t0'].map(id=>flip.current.get(id)),['假','真','假','假'])
+  const partial=measurements(assessTask(t.start,t).ir)
+  assert.equal(partial[0].current.get('t0'),'—')
+  for(const l of first)for(const base of l.tasks){
+    if(base.taskKind==='proof')continue
+    const report=assessTask(ref(base),base)
+    const c=base.cases[0]
+    const count=caseCount(base,c,report)
+    assert(count>0,l.id)
+    const preview=casePicker(base,c,0,report,false)
+    assert.equal(preview.split('aria-label="查看案例 ').length-1,count,l.id)
+    const checked=verifiedCases(base,c,report)
+    assert(!checked.includes('undefined'),l.id)
+    assert.match(checked,/class="result-row"/)
+  }
+})
+
 test('a supplier return changes warehouse stock, and two successful checks still open the door',()=>{
   const ledger=task('lab-ledger')
   const receipt=(change,increased)=>assessTask({...ledger.start,links:{
@@ -70,7 +149,7 @@ test('a supplier return changes warehouse stock, and two successful checks still
   assert(!receipt('s2','s5').pass)
   assert(!receipt('s3','s4').pass)
 
-  const door=task('lab-claims',1)
+  const door=task('lab-access')
   const either=['pOr','a','b']
   const exclusive=['pAnd',either,['pIf',['pAnd','a','b'],['pFalse']]]
   assert(tryBoard(door,['pAnd','c',either]).pass)
@@ -174,7 +253,7 @@ test('a type-correct circuit still needs the mathematics, including negative and
   assert(!wrong.pass&&/a = 假，b = 真/.test(wrong.first.msg))
   const twice=task('lab-watch')
   const r=assessTask(ref(twice),twice)
-  const watch=r.ir.nodes.find(n=>n.op==='testWire')
+  const watch=r.ir.nodes.find(n=>n.op==='app'&&n.id!==r.ir.goals[0].root)
   const rows=observe(r.ir,[watch.id])
   assert.equal(rows.length,8)
   assert(rows.some(([,a,b])=>a!==b))

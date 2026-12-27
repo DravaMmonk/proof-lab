@@ -3,16 +3,16 @@
     "workshop": {
       "version": "Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
       "module": "Workshop",
-      "declarations": 368,
-      "sourceSHA256": "8a6b19199f60552310da93d52e76ab8cdb76d4dae5fbcd72302c3880d8c2cb46"
+      "declarations": 392,
+      "sourceSHA256": "30497be93fa341a650358e65eb315b39d835dfef2a0cee2643b856df3bda2a09"
     }
   },
-  "inputsSHA256": "51e30746187a1f03e7493841d83706028b803d50fec707cb683bbd0df1b485bf",
-  "referencesSHA256": "ccdee7199bef73cb77a54f3051347c0cc69f7cd1300fd03600f71757c8e9e8b1",
-  "levels": 82,
-  "tasks": 115,
-  "cases": 115,
-  "declarations": 368,
+  "inputsSHA256": "433caace26ae30c211c27475b59390361054fd18b961abf79a9c7780cea91446",
+  "referencesSHA256": "8bf0741a5fad1c9bbb9a676b95f27299e7b614445f0b9730952dae6d95ecf089",
+  "levels": 90,
+  "tasks": 125,
+  "cases": 125,
+  "declarations": 392,
   "rows": [
     {
       "level": "lab-ledger",
@@ -100,16 +100,53 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-claims",
-      "task": "2",
+      "level": "lab-apply-evidence",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_apply_evidence_1_0_0",
+        "q_lab_apply_evidence_1_0_1"
+      ],
+      "checks": [
+        "q_lab_apply_evidence_1_0_0",
+        "q_lab_apply_evidence_1_0_1"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-assume",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_assume_1_0_0"
+      ],
+      "checks": [
+        "q_lab_assume_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-fixed-truth",
+      "task": "1",
       "case": 1,
       "kind": "construction",
       "targets": [
-        "q_lab_claims_2_0_0"
+        "q_lab_fixed_truth_1_0_0",
+        "q_lab_fixed_truth_1_0_1"
+      ],
+      "alternatives": [
+        "q_lab_fixed_truth_1_0_alt_0",
+        "q_lab_fixed_truth_1_0_alt_1"
       ],
       "checks": [
-        "q_lab_claims_2_0_0",
-        "q_lab_claims_2_0_0_contract"
+        "q_lab_fixed_truth_1_0_0",
+        "q_lab_fixed_truth_1_0_1",
+        "q_lab_fixed_truth_1_0_0_contract",
+        "q_lab_fixed_truth_1_0_alt_0",
+        "q_lab_fixed_truth_1_0_alt_1",
+        "q_lab_fixed_truth_1_0_alt_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -124,6 +161,104 @@
       "checks": [
         "q_lab_denial_1_0_0",
         "q_lab_denial_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-deny-proof",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_deny_proof_1_0_0"
+      ],
+      "checks": [
+        "q_lab_deny_proof_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-broken-promise",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_broken_promise_1_0_0"
+      ],
+      "checks": [
+        "q_lab_broken_promise_1_0_0",
+        "q_lab_broken_promise_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-broken-promise",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_broken_promise_2_0_0"
+      ],
+      "checks": [
+        "q_lab_broken_promise_2_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-both",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_both_1_0_0"
+      ],
+      "checks": [
+        "q_lab_both_1_0_0",
+        "q_lab_both_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-either",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_either_1_0_0",
+        "q_lab_either_1_0_1"
+      ],
+      "checks": [
+        "q_lab_either_1_0_0",
+        "q_lab_either_1_0_1",
+        "q_lab_either_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-access",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_access_1_0_0"
+      ],
+      "checks": [
+        "q_lab_access_1_0_0",
+        "q_lab_access_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-access",
+      "task": "2",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_access_2_0_0"
+      ],
+      "checks": [
+        "q_lab_access_2_0_0",
+        "q_lab_access_2_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -172,6 +307,25 @@
       ],
       "checks": [
         "q_lab_fault_2_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-fault",
+      "task": "3",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_fault_3_0_0"
+      ],
+      "alternatives": [
+        "q_lab_fault_3_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_fault_3_0_0",
+        "q_lab_fault_3_0_0_contract",
+        "q_lab_fault_3_0_alt_0",
+        "q_lab_fault_3_0_alt_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1893,12 +2047,46 @@
     "q_lab_claims_1_0_0_contract": [
       "propext"
     ],
-    "q_lab_claims_2_0_0": [],
-    "q_lab_claims_2_0_0_contract": [
+    "q_lab_apply_evidence_1_0_0": [],
+    "q_lab_apply_evidence_1_0_1": [],
+    "q_lab_assume_1_0_0": [],
+    "q_lab_fixed_truth_1_0_0": [],
+    "q_lab_fixed_truth_1_0_1": [],
+    "q_lab_fixed_truth_1_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_fixed_truth_1_0_alt_0": [],
+    "q_lab_fixed_truth_1_0_alt_1": [],
+    "q_lab_fixed_truth_1_0_alt_0_contract": [
       "propext"
     ],
     "q_lab_denial_1_0_0": [],
     "q_lab_denial_1_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_deny_proof_1_0_0": [],
+    "q_lab_broken_promise_1_0_0": [],
+    "q_lab_broken_promise_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_broken_promise_2_0_0": [],
+    "q_lab_both_1_0_0": [],
+    "q_lab_both_1_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_either_1_0_0": [],
+    "q_lab_either_1_0_1": [],
+    "q_lab_either_1_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_access_1_0_0": [],
+    "q_lab_access_1_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_access_2_0_0": [],
+    "q_lab_access_2_0_0_contract": [
       "propext"
     ],
     "q_lab_equiv_1_0_0": [],
@@ -1917,6 +2105,18 @@
     "q_lab_fault_1_0_1": [],
     "q_lab_fault_1_0_0_contract": [],
     "q_lab_fault_2_0_0": [],
+    "q_lab_fault_3_0_0": [],
+    "q_lab_fault_3_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_fault_3_0_alt_0": [],
+    "q_lab_fault_3_0_alt_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_lab_ranges_1_0_0": [],
     "q_lab_ranges_1_0_0_contract": [
       "propext",
