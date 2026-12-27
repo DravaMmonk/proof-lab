@@ -1,4 +1,5 @@
-import {flowLayout,portraitLayout,phoneMinZoom,phoneEdge,phoneScroll,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
+import {portrait} from '../ui/viewport.js'
+import {flowLayout,portraitLayout,openingPortrait,openingHeight,openingWidth,deskMargin,phoneMinZoom,phoneEdge,phoneScroll,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {openSlot,phoneSlot,deskSlot} from './open-slot.js'
@@ -35,11 +36,30 @@ export function boardCards(){
 function phoneSpace(){
   return visibleArea().bottom-$('board').getBoundingClientRect().top-overlayHeight()
 }
-export function arrangedPositions(boxes=boardCards(),z=phoneMinZoom){
+// Measure the same question at minimum phone width even on a tablet.
+// The actual task panel keeps its full width for reading.
+function referenceMissionHeight(){
+  if(workspace.closed&&!workspace.casesOpen)return 0
+  const panel=$('mission')
+  if(workspace.size.w<=portrait.width)return panel.offsetHeight
+  const previous=panel.style.maxWidth
+  panel.classList.add('measure-phone')
+  panel.style.maxWidth=(portrait.width-20)+'px'
+  const height=panel.offsetHeight
+  panel.style.maxWidth=previous
+  panel.classList.remove('measure-phone')
+  return height
+}
+export function arrangedPositions(boxes=boardCards(),z=phoneMinZoom,opening=false){
   const {phone,size}=workspace
-  if(phone)return portraitLayout(boxes,session.board.links,size.w,mobileTop,Math.floor(phoneSpace())-1,z)
+  if(phone){
+    const space=Math.floor(phoneSpace())-1
+    if(!opening)return portraitLayout(boxes,session.board.links,size.w,mobileTop,space,z)
+    const limit=openingHeight(referenceMissionHeight(),$('shelf').offsetHeight>0)
+    return openingPortrait(boxes,session.board.links,size.w,mobileTop,space,z,limit)
+  }
   const {width,top,bottom}=deskSpace()
-  return flowLayout(boxes,session.board.links,false,size.w,0,width,bottom-top)
+  return flowLayout(boxes,session.board.links,false,size.w,0,width,bottom-top,opening?openingWidth:Infinity)
 }
 export function visibleArea(){
   const board=$('board').getBoundingClientRect()
@@ -113,7 +133,7 @@ function settleBoard(priority){
   }
   const missing=cards.filter(c=>!saved[c.id])
   if(missing.length&&!priority?.insert){
-    const positions=arrangedPositions(cards,workspace.camera.z)
+    const positions=arrangedPositions(cards,workspace.camera.z,true)
     if(!positions)return false
     for(const c of missing)[c.x,c.y]=positions[c.id]
     // A newly visible assumption must yield to the player's existing layout.
@@ -225,9 +245,6 @@ function applyView(){
   $('world').style.transform='translate('+(workspace.size.cx+x)+'px,'+(workspace.size.cy+y)+'px) scale('+z+')'
   $('board').style.backgroundSize=23*z+'px '+23*z+'px'
   $('board').style.backgroundPosition=x+'px '+y+'px'
-  $('tools').querySelector('[data-do="minus"]').disabled=z<=minZoom()
-  $('tools').querySelector('[data-do="plus"]').disabled=z>=maxZoom()
-  if($('zoom'))$('zoom').textContent=Math.round(z*100)+'%'
 }
 function termsTop(){
   if(!workspace.phoneTermsOpen)return workspace.size.h
@@ -254,7 +271,7 @@ export function focusCard(el,force){
 // Fit the board between the upper toolbar and the bottom controls.
 function deskSpace(){
   const work=$('board').getBoundingClientRect()
-  return {width:workspace.size.w-84,top:$('tools').getBoundingClientRect().bottom-work.top+22,
+  return {width:workspace.size.w-2*deskMargin,top:$('tools').getBoundingClientRect().bottom-work.top+22,
     bottom:lowerPanelsTop()-work.top-18}
 }
 // The workspace stays full-size. Measure only the overlays that sit below

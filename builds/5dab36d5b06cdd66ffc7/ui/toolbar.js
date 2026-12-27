@@ -13,9 +13,8 @@ function tools(){
     '<div class="board-zoom">'+textBtn('confirm-restart','恢复开局','reset','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',session.undo.length?'':'disabled')+
     textBtn('redo','重做','redo','',session.redo.length?'':'disabled')+
     (session.board.nodes.length>1?'<i class="sep"></i>'+btn('arrange','整理画布','arrange','arrange'):'')+
-    '<i class="sep"></i>'+btn('minus','缩小','minus')+
-    (workspace.phone?'':'<output id="zoom">'+Math.round(workspace.camera.z*100)+'%</output>')+btn('plus','放大','plus')+
-    textBtn('fit','适配画布','fit','')+'</div>'
+    (session.task.workshop?'<i class="sep"></i>'+textBtn('observe','观察','eye','watch-toggle',
+      'aria-controls="case-panel" aria-pressed="'+workspace.casesOpen+'"'):'')+'</div>'
   alignTools()
 }
 function alignSelection(){
@@ -37,8 +36,7 @@ function panelButton(action,title,glyph,id,open){
 function controls(){
   const {state,label,icon}=submission(session)
   const taskOpen=!workspace.closed&&!workspace.casesOpen
-  const cases=session.task.workshop?textBtn('observe','观察','cases','mobile-key','aria-haspopup="dialog"'):
-    session.lesson.taskKind==='proof'?'':panelButton('cases','案例','cases','case-panel',workspace.casesOpen)
+  const cases=session.task.workshop||session.lesson.taskKind==='proof'?'':panelButton('cases','案例','cases','case-panel',workspace.casesOpen)
   const mobileKeys=workspace.phone?panelButton('fold',taskOpen?'收起任务':'展开任务','file','mission',taskOpen)+cases+
     (hasCatalog()?panelButton('tray','元件托盘','tray','shelf',workspace.trayOpen):'')+
     (session.lesson.features.named?panelButton('terms','类型速查','terms','term-panel',workspace.phoneTermsOpen):''):''

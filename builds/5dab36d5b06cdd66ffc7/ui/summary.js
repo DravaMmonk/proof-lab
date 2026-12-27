@@ -1,4 +1,4 @@
-import {experimentResult} from './experiment.js'
+import {verifiedCases} from './case-picker.js'
 import {advanced} from '../course/advanced.js'
 import {notation} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
@@ -37,7 +37,11 @@ function pathPanel(res,preview=false){
       '<pre tabindex="0">'+esc(formatLean(res.code))+'</pre>'+textBtn('copy','复制代码','copy')+'</details>':'')+'</div>'
 }
 function outcomePanel(lesson,report){
-  if(report.ir.workshop)return experimentResult(report)
+  if(report.ir.workshop){
+    const {scope,work}=report.certificate
+    return '<div class="outcomes"><h3>'+esc(scope)+'</h3>'+
+      (work?'<p class="checked-law">'+formulaMarkup(work)+'。</p>':'')+verifiedCases(lesson,session.task,report)+'</div>'
+  }
   if(lesson.presentation.compareTerms){
     const pairs=compareTerms(lesson.config,session.task,report)
     const {full}=notation(session.task,report)
@@ -45,26 +49,12 @@ function outcomePanel(lesson,report){
     return '<div class="outcomes"><h3>同一个目标，不同的项</h3><div class="proof-statement">'+
       line('你的答案','term')+line('另一种答案','other')+'</div></div>'
   }
-  const row=(input,output)=>'<li>'+code(input)+'<span aria-label="得到">→</span>'+code(output)+icon('check',16)+'</li>'
   if(lesson.taskKind==='proof')return ''
   const definition=lesson.taskKind==='definition'
   const title=definition?'函数计算':'全部 '+report.examples.length+' 组输入通过'
-  const {checks,calls}=report.results[0]
-  const context=definition&&calls[0].context?'<p>'+esc(calls[0].context)+'</p>':''
+  const {checks}=report.results[0]
   const equations=definition&&lesson.config.behavior!=='flip'?checks.map(c=>code(c.input+' → '+c.output)).join('，'):''
-  const rows=definition?calls.map(c=>row(c.input,c.output)):
-    report.examples.map((results,i)=>{
-      const c=lesson.cases[i]
-      if(c.sample){
-        const output=results.map((r,j)=>c.goals[j]==='Nat → Nat'?'中间函数输入 '+c.sample.argument+' 得 '+r.output:r.output).join('，')
-        return row(c.sample.label,output)
-      }
-      if(results[0].output)return row(c.given[0].term,results[0].output)
-      const inputs=c.given.map(v=>v.term).join('，')
-      const outputs=results.map(r=>r.term+' : '+r.goal).join('，')
-      return row(inputs,outputs)
-    })
-  return '<div class="outcomes"><h3>'+title+'</h3>'+context+'<ul>'+rows.join('')+'</ul>'+
+  return '<div class="outcomes"><h3>'+title+'</h3>'+verifiedCases(lesson,session.task,report)+
     (equations?'<p>一般规则　'+equations+'</p>':'')+'</div>'
 }
 function summaryAdvance(){

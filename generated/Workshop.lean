@@ -120,7 +120,7 @@ theorem q_lab_ledger_1_0_0_contract : ((q_lab_ledger_1_0_0) = 2) ∧ ((q_lab_led
   decide +kernel
 
 -- lab-watch / 1
-noncomputable def q_lab_watch_1_0_0 (x : Bool) (f : Bool → Bool) : Bool := f ((f x))
+noncomputable def q_lab_watch_1_0_0 (x : Bool) (f : Bool → Bool) : Bool := f (f x)
 theorem q_lab_watch_1_0_0_contract (x : Bool) (f : Bool → Bool) : ((q_lab_watch_1_0_0 x f) = (f (f x))) := by
   unfold q_lab_watch_1_0_0
   cases x <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
@@ -147,16 +147,66 @@ theorem q_lab_claims_1_0_0_contract (a : Prop) (b : Prop) : ((q_lab_claims_1_0_0
   unfold q_lab_claims_1_0_0
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
--- lab-claims / 2
-noncomputable def q_lab_claims_2_0_0 (a : Prop) (b : Prop) (c : Prop) : Prop := (((a ∨ b)) ∧ c)
-theorem q_lab_claims_2_0_0_contract (a : Prop) (b : Prop) (c : Prop) : ((q_lab_claims_2_0_0 a b c) ↔ ((a ∨ b) ∧ c)) := by
-  unfold q_lab_claims_2_0_0
+-- lab-apply-evidence / 1
+theorem q_lab_apply_evidence_1_0_0 (P Q R : Prop) (h : P) (f : P → Q) (g : Q → R) : Q := f h
+theorem q_lab_apply_evidence_1_0_1 (P Q R : Prop) (h : P) (f : P → Q) (g : Q → R) : R := g (f h)
+
+-- lab-assume / 1
+theorem q_lab_assume_1_0_0 (P Q R : Prop) (h : P) (f : Q → P → R) : Q → R := fun (h₂ : Q) => f h₂ h
+
+-- lab-fixed-truth / 1
+noncomputable def q_lab_fixed_truth_1_0_0 (b : Prop) : Prop := (b → b)
+noncomputable def q_lab_fixed_truth_1_0_1 (b : Prop) : Prop := False
+theorem q_lab_fixed_truth_1_0_0_contract (b : Prop) : ((q_lab_fixed_truth_1_0_0 b) ↔ (b → b)) ∧ (¬ (q_lab_fixed_truth_1_0_1 b)) := by
+  unfold q_lab_fixed_truth_1_0_0 q_lab_fixed_truth_1_0_1
+  (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+noncomputable def q_lab_fixed_truth_1_0_alt_0 (b : Prop) : Prop := (False → b)
+noncomputable def q_lab_fixed_truth_1_0_alt_1 (b : Prop) : Prop := False
+theorem q_lab_fixed_truth_1_0_alt_0_contract (b : Prop) : ((q_lab_fixed_truth_1_0_alt_0 b) ↔ (b → b)) ∧ (¬ (q_lab_fixed_truth_1_0_alt_1 b)) := by
+  unfold q_lab_fixed_truth_1_0_alt_0 q_lab_fixed_truth_1_0_alt_1
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-denial / 1
 noncomputable def q_lab_denial_1_0_0 (a : Prop) : Prop := (a → False)
 theorem q_lab_denial_1_0_0_contract (a : Prop) : ((q_lab_denial_1_0_0 a) ↔ (¬ a)) := by
   unfold q_lab_denial_1_0_0
+  (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+
+-- lab-deny-proof / 1
+theorem q_lab_deny_proof_1_0_0 (P Q : Prop) (nq : Q → False) (f : P → Q) : P → False := fun (h : P) => nq (f h)
+
+-- lab-broken-promise / 1
+noncomputable def q_lab_broken_promise_1_0_0 (a : Prop) (b : Prop) : Prop := (¬ ((a → b)))
+theorem q_lab_broken_promise_1_0_0_contract (a : Prop) (b : Prop) : ((q_lab_broken_promise_1_0_0 a b) ↔ (¬ (a → b))) := by
+  unfold q_lab_broken_promise_1_0_0
+  (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+
+-- lab-broken-promise / 2
+theorem q_lab_broken_promise_2_0_0 (P Q : Prop) (bad : (P → Q) → False) : Q → False := fun (h : Q) => bad (fun (h₂ : P) => h)
+
+-- lab-both / 1
+noncomputable def q_lab_both_1_0_0 (a : Prop) (b : Prop) : Prop := (a ∧ b)
+theorem q_lab_both_1_0_0_contract (a : Prop) (b : Prop) : ((q_lab_both_1_0_0 a b) ↔ (a ∧ b)) := by
+  unfold q_lab_both_1_0_0
+  (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+
+-- lab-either / 1
+noncomputable def q_lab_either_1_0_0 (a : Prop) (b : Prop) : Prop := (a ∨ b)
+noncomputable def q_lab_either_1_0_1 (a : Prop) (b : Prop) : Prop := (a ∧ b)
+theorem q_lab_either_1_0_0_contract (a : Prop) (b : Prop) : ((q_lab_either_1_0_0 a b) ↔ (a ∨ b)) ∧ ((q_lab_either_1_0_1 a b) ↔ (a ∧ b)) := by
+  unfold q_lab_either_1_0_0 q_lab_either_1_0_1
+  (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+
+-- lab-access / 1
+noncomputable def q_lab_access_1_0_0 (a : Prop) (b : Prop) (c : Prop) : Prop := (((a ∨ b)) ∧ c)
+theorem q_lab_access_1_0_0_contract (a : Prop) (b : Prop) (c : Prop) : ((q_lab_access_1_0_0 a b c) ↔ ((a ∨ b) ∧ c)) := by
+  unfold q_lab_access_1_0_0
+  (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+
+-- lab-access / 2
+noncomputable def q_lab_access_2_0_0 (a : Prop) (b : Prop) (c : Prop) : Prop := (a ∨ ((b ∧ c)))
+theorem q_lab_access_2_0_0_contract (a : Prop) (b : Prop) (c : Prop) : ((q_lab_access_2_0_0 a b c) ↔ (a ∨ (b ∧ c))) := by
+  unfold q_lab_access_2_0_0
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-equiv / 1
@@ -178,6 +228,16 @@ theorem q_lab_fault_1_0_0_contract : ((q_lab_fault_1_0_0) → (q_lab_fault_1_0_1
 
 -- lab-fault / 2
 theorem q_lab_fault_2_0_0 (P Q R : Prop) (h : P ∨ Q) (u : P → R → False) (v : Q → R → False) : R → False := (fun z₀ => Or.elim z₀ u v) h
+
+-- lab-fault / 3
+noncomputable def q_lab_fault_3_0_0 (a : Prop) (b : Prop) : Prop := (((a → False)) → b)
+theorem q_lab_fault_3_0_0_contract (a : Prop) (b : Prop) : ((q_lab_fault_3_0_0 a b) ↔ (a ∨ b)) := by
+  unfold q_lab_fault_3_0_0
+  (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+noncomputable def q_lab_fault_3_0_alt_0 (a : Prop) (b : Prop) : Prop := (((a → b)) → b)
+theorem q_lab_fault_3_0_alt_0_contract (a : Prop) (b : Prop) : ((q_lab_fault_3_0_alt_0 a b) ↔ (a ∨ b)) := by
+  unfold q_lab_fault_3_0_alt_0
+  (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-ranges / 1
 noncomputable def q_lab_ranges_1_0_0 (s : Bool → Prop) : Prop := (((∃ b₀ : Bool, (s) b₀)) ∧ ((¬ ((∀ b₀ : Bool, (s) b₀)))))
@@ -971,10 +1031,30 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_callbacks_2_0_0_contract
 #print axioms q_lab_claims_1_0_0
 #print axioms q_lab_claims_1_0_0_contract
-#print axioms q_lab_claims_2_0_0
-#print axioms q_lab_claims_2_0_0_contract
+#print axioms q_lab_apply_evidence_1_0_0
+#print axioms q_lab_apply_evidence_1_0_1
+#print axioms q_lab_assume_1_0_0
+#print axioms q_lab_fixed_truth_1_0_0
+#print axioms q_lab_fixed_truth_1_0_1
+#print axioms q_lab_fixed_truth_1_0_0_contract
+#print axioms q_lab_fixed_truth_1_0_alt_0
+#print axioms q_lab_fixed_truth_1_0_alt_1
+#print axioms q_lab_fixed_truth_1_0_alt_0_contract
 #print axioms q_lab_denial_1_0_0
 #print axioms q_lab_denial_1_0_0_contract
+#print axioms q_lab_deny_proof_1_0_0
+#print axioms q_lab_broken_promise_1_0_0
+#print axioms q_lab_broken_promise_1_0_0_contract
+#print axioms q_lab_broken_promise_2_0_0
+#print axioms q_lab_both_1_0_0
+#print axioms q_lab_both_1_0_0_contract
+#print axioms q_lab_either_1_0_0
+#print axioms q_lab_either_1_0_1
+#print axioms q_lab_either_1_0_0_contract
+#print axioms q_lab_access_1_0_0
+#print axioms q_lab_access_1_0_0_contract
+#print axioms q_lab_access_2_0_0
+#print axioms q_lab_access_2_0_0_contract
 #print axioms q_lab_equiv_1_0_0
 #print axioms q_lab_equiv_1_0_0_contract
 #print axioms q_lab_equiv_1_0_alt_0
@@ -983,6 +1063,10 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_fault_1_0_1
 #print axioms q_lab_fault_1_0_0_contract
 #print axioms q_lab_fault_2_0_0
+#print axioms q_lab_fault_3_0_0
+#print axioms q_lab_fault_3_0_0_contract
+#print axioms q_lab_fault_3_0_alt_0
+#print axioms q_lab_fault_3_0_alt_0_contract
 #print axioms q_lab_ranges_1_0_0
 #print axioms q_lab_ranges_1_0_0_contract
 #print axioms q_lab_depend_1_0_0

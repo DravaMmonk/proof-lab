@@ -1,4 +1,3 @@
-import {showExperiment} from './experiment.js'
 import {applyTheme} from './theme.js'
 import {insertSketch} from './notebook.js'
 import {proofPackage} from '../core/proof-package.js'
@@ -15,7 +14,7 @@ import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {arrange,switchCase,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
 import {matchingPorts} from '../board/port-state.js'
-import {alternatives,fit,zoom,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
+import {alternatives,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
 import {locateNode,submit,skipLevel} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
@@ -46,17 +45,18 @@ function action(act,el){
     case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
     case 'skip-level':skipLevel();break
-    case 'observe':showExperiment();break
+    case 'observe':
     case 'cases':
       workspace.casesOpen=!workspace.casesOpen
       mission();controls()
-      if(workspace.phone)applyView()
-      if(!workspace.phone)$('mission').scrollTop=0
-      $('dock').querySelector('[data-do="cases"]').focus({preventScroll:true})
+      if(session.task.workshop){tools();renderBoard()}
+      else if(workspace.phone)applyView()
+      $('mission').scrollTop=0
+      $(cmd==='observe'?'tools':'dock').querySelector('[data-do="'+cmd+'"]').focus({preventScroll:true})
       break
-    case 'case':{
+    case 'sample':case 'case':{
       const focused=document.activeElement===el
-      switchCase(i)
+      switchCase(i,cmd==='sample')
       if(focused)$('mission').querySelector('[data-do="'+act+'"]').focus({preventScroll:true})
       break
     }
@@ -122,7 +122,8 @@ function action(act,el){
       workspace.closed=workspace.casesOpen?false:!workspace.closed
       workspace.casesOpen=false
       mission();controls()
-      if(workspace.phone)applyView()
+      if(session.task.workshop){tools();renderBoard()}
+      else if(workspace.phone)applyView()
       break
     case 'copy':copyText();break
     case 'find-input':case 'proof-step':{
@@ -146,8 +147,6 @@ function action(act,el){
     case 'undo':history(true);break
     case 'redo':history(false);break
     case 'arrange':arrange();break
-    case 'fit':fit(true);break
-    case 'minus':case 'plus':zoom(cmd==='minus'?.85:1/.85);break
     case 'add':add(k);break
     case 'notebook':notebook();break
     case 'source':showSource(k);break

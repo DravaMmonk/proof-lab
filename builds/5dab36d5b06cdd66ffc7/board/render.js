@@ -5,7 +5,7 @@ import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
-import {observe} from '../core/workshop/experiment.js'
+import {measurements} from '../ui/experiment.js'
 import {portSymbols,inputLabel,portDetail,joinChoices,socketLabels,pendingTerm} from './port-display.js'
 import {portState,matchingPorts,stateLabels} from './port-state.js'
 import {visibleLocals,termIndex,slotIndex} from './term-index.js'
@@ -44,7 +44,7 @@ function fit(reset=false){
   applyView()
   draw()
 }
-// Buttons, wheel and pinch all use the same bounds and reflow the same rows.
+// Wheel and pinch all use the same bounds and reflow the same rows.
 export function zoom(factor,dx=0,dy=0,base=workspace.camera,startX=dx,startY=dy){
   const z=clamp(base.z*factor,minZoom(),maxZoom())
   const previous=workspace.camera
@@ -101,7 +101,7 @@ function paintTerms(){
     const proof=view.proofs.get(key)===r.term
     const term=pending?slotFormula(pending):proof?esc(r.term):boardFormula(r.term)
     const title=pending?slotFormula(face,true):proof?r.term+' : '+boardFormula(r.type,true,key):boardFormula(r.full+' : '+r.type,true,key)
-    const wide=!pending&&!proof&&[...view.full(r.term)].length>6
+    const wide=!pending&&!proof&&[...view.full(r.term)].length>12
     return '<button data-do="highlightTerm:'+i+'" class="term-line'+(wide?' long-name':'')+(r.local?' scoped':'')+'" title="'+title+'"><b>'+term+'</b><span>:</span><span>'+boardFormula(r.type,false,key)+'</span></button>'
   }).join(''):''
   const key=terms&&!pane.hidden?notationKey(session.task):[]
@@ -122,6 +122,11 @@ function highlightTerms(){
     if(active)for(const k of row.ports)portEl(k)?.classList.add('term-lit')
   })
 }
+function reading(id){
+  if(!readings?.has(id))return ''
+  const v=readings.get(id)
+  return '<span class="card-reading" data-value="'+esc(v)+'">'+formulaMarkup(v)+'</span>'
+}
 function terminals(){
   const intro=session.lesson.presentation.mode==='match'
   return session.task.given.map(({term,type,local,label,trial,constant,origins,blocked,reference},i)=>{
@@ -132,14 +137,14 @@ function terminals(){
     const description=hint&&!intro?label+' '+desc:desc
     const face=intro?'<b>'+esc(term)+'</b>':hint+'<b>'+portFormula(desc)+'</b>'
     return tile(id,'<span class="io-badge">'+role+'</span>'+
-      (intro?termArt(session.task.given[i].term,type,session.task.given):'')+'<div class="terminal-text">'+face+'</div>'+
+      (intro?termArt(session.task.given[i].term,type,session.task.given):'')+'<div class="terminal-text">'+face+reading(id)+'</div>'+
       socket(id,role+' '+description+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(description))+'"','is-source'+(local?' local':''))
   }).join('')+session.task.goals.map((_,i)=>{
     const g=view.goalLabel(i)
     const id='t'+i,tag=intro?'类型':'目标',r=session.report.results[i]
     const showResult=session.checked&&(r.pass||!workspace.wiring.invalid.size)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(mathText(g)):portFormula(g))+'</b>'+
-      (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
+      (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+reading(id)+'</div>'+
       socket(id+'.0',tag+' '+(terms?.names[id+'.0']&&!session.task.goalTerms[i]?(view.proofs.get(session.board.links[id+'.0'])??view.full(terms.names[id+'.0']))+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
       'data-io="out" aria-label="'+tag+' '+esc(mathText(g))+'"','is-sink'+(showResult?(r.pass?' pass':' fail'):''))
   }).join('')
@@ -196,7 +201,6 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
     return '<span class="premise">'+branch+'<b>'+choiceFormula(!draft&&key,short,portFormula)+'</b>'+portAt(j,text)+'</span>'
   }
   let content=choiceFormula(!draft&&id,preview,portFormula)
-  if(id&&!draft&&kind==='testWire'&&readings?.has(id))content+='<span class="trial-detail">'+formulaMarkup(readings.get(id))+'</span>'
   if(id&&!draft&&kind==='probe'){
     const detail=workspace.wiring.expected.values[id].detail
     if(detail)content+='<span class="trial-detail">'+esc(detail)+'</span>'
@@ -214,7 +218,7 @@ function gateFace(kind,name,id,preview=portSymbols(kind)[0],draft=false){
     else if(value.empty&&value.id!==id&&expected.values[value.id]?.sites?.pending)
       content+='<span class="trial-detail">待上一步确定替换位置</span>'
   }
-  const output='<span class="readout"'+(rewrite?' data-rewrite="'+esc(rewrite)+'"':'')+'>'+content+'</span>'+portAt(0)
+  const output='<span class="readout"'+(rewrite?' data-rewrite="'+esc(rewrite)+'"':'')+'>'+content+(id&&!draft?reading(id):'')+'</span>'+portAt(0)
   return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
     '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
     (id?'<span class="gate-output">'+output+'</span>':output)
@@ -237,20 +241,8 @@ function renderBoard(priority){
   workspace.wiring=portState(session.board,session.task,session.report)
   const {expected,invalid,links}=workspace.wiring
   view=notation(session.task,expected)
-  readings=new Map()
-  if(session.task.workshop){
-    const watch=expected.ir.nodes.filter(n=>n.op==='testWire').map(n=>n.id)
-    if(watch.length){
-      const rows=observe(expected.ir,watch,3)
-      watch.forEach((id,i)=>{
-        const values=rows.map(r=>r[i+1])
-        if(values.some(v=>v!=='—')){
-          const text=values.join(' · ')
-          readings.set(id,text.length>25?'打开观察表查看':text)
-        }
-      })
-    }
-  }
+  readings=session.task.workshop&&workspace.casesOpen?
+    measurements(session.report.ir)[workspace.observationIndex]?.current:null
   cards.localEntries=visibleLocals(expected,session.board.links)
   terms=session.lesson.features.named?termIndex(session.task,{...session.board,links},expected,view.visible,cards.localEntries,view):null
   choices={}
@@ -278,7 +270,7 @@ function renderBoard(priority){
   $('board').style.setProperty('--outputs',outputs)
   const localCards=cards.localEntries.map(([id,l])=>{
     const desc=slotIndex()(view.full(l.name+' : '+displayType(l.type))),tag=localTag(l)
-    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='parameter'?faces[id]:desc)+'</div>'+
+    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='parameter'?faces[id]:desc)+reading(id)+'</div>'+
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(desc))+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals()+localCards+session.board.nodes.map(unit).join('')

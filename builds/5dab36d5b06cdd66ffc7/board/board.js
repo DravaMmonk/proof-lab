@@ -1,5 +1,5 @@
 import {sameCircuit} from './submission.js'
-import {definitionExamples} from '../core/computation.js'
+import {caseCount} from '../ui/case-picker.js'
 import {trayIntent,recentFocus} from './tray-intent.js'
 import {restoreBoard,taskKey,taskStatus,solved,selectPersonalSlot} from '../course/progress.js'
 import {buildLibrary,savedSubmission,withLibrary} from '../course/library.js'
@@ -31,7 +31,8 @@ function render(full=false,reset=false,priority){
   hideTooltip()
   session.report=assessTask(session.board,session.lesson,session.task)
   $('level').className='level '+(workspace.phone?'play-phone cl-phone':'play-desk cl-level')
-  if(full){header();mission()}
+  if(full)header()
+  if(full||workspace.casesOpen)mission()
   shelf();tools();controls();fitTray()
   if(reset&&workspace.phone)workspace.camera.z=minZoom()
   if(!renderBoard(priority))return false
@@ -39,20 +40,29 @@ function render(full=false,reset=false,priority){
   if(priority?.insert)revealCard(priority.insert)
   return true
 }
-export function switchCase(offset){
-  const {lesson}=session
+export function switchCase(n,absolute=false){
   if(!workspace.casesOpen)return
-  const definition=lesson.taskKind==='definition'
-  const count=definition?definitionExamples(session.task.behavior).length:lesson.cases.length
-  const index=session.caseIndex=(session.caseIndex+offset+count)%count
+  const {lesson,task,report}=session
+  const count=caseCount(lesson,task,report)
+  if(!count)return
+  const previous=task.workshop?workspace.observationIndex:session.caseIndex
+  const index=absolute?n:(previous+n+count)%count
+  if(index<0||index>=count)return
   toast('')
-  if(definition)mission()
-  else{
-    session.task=lesson.cases[index]
-    workspace.termFocus=''
-    render(true)
+  if(task.workshop){
+    workspace.observationIndex=index
+    mission();renderBoard()
+  }else{
+    session.caseIndex=index
+    if(lesson.taskKind==='definition')mission()
+    else{
+      session.task=lesson.cases[index]
+      workspace.termFocus=''
+      render(true)
+    }
   }
-  $('announcement').textContent='案例 '+(index+1)+'，共 '+count+' 组。'+$('mission').querySelector('.case-values').innerText
+  const cells=all('td.current',$('case-panel'))
+  $('announcement').textContent='案例 '+(index+1)+'，共 '+count+' 组。'+cells.map(el=>el.innerText).join('，')
 }
 function resetPanels(){
   workspace.closed=false
@@ -79,7 +89,7 @@ function go(i,keep=false,requested){
   session.at=i
   session.library=buildLibrary(lessons,data,i)
   session.lesson={...level,...withLibrary(level.tasks[session.taskIndex],data,session.library)}
-  session.caseIndex=0
+  session.caseIndex=workspace.observationIndex=0
   workspace.casesOpen=false
   session.task=session.lesson.cases[0]
   data.taskAt[level.id]=session.lesson.taskId
