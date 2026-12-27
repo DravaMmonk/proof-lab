@@ -126,17 +126,17 @@ theorem q_lab_watch_1_0_0_contract (x : Bool) (f : Bool → Bool) : ((q_lab_watc
   cases x <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-callbacks / 1
-noncomputable def q_lab_callbacks_1_0_0 (f : Bool → Bool) (g : Bool → Bool) : Bool → Bool := fun (x : Bool) => f (g (f x))
+noncomputable def q_lab_callbacks_1_0_0 (f : Bool → Bool) (g : Bool → Bool) : Bool → Bool := Function.comp f (Function.comp g f)
 theorem q_lab_callbacks_1_0_0_contract (f : Bool → Bool) (g : Bool → Bool) (x : Bool) : (((q_lab_callbacks_1_0_0 f g) x) = (f (g (f x)))) := by
   unfold q_lab_callbacks_1_0_0
   cases x <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
-noncomputable def q_lab_callbacks_1_0_alt_0 (f : Bool → Bool) (g : Bool → Bool) : Bool → Bool := Function.comp f (Function.comp g f)
+noncomputable def q_lab_callbacks_1_0_alt_0 (f : Bool → Bool) (g : Bool → Bool) : Bool → Bool := fun (x : Bool) => f (g (f x))
 theorem q_lab_callbacks_1_0_alt_0_contract (f : Bool → Bool) (g : Bool → Bool) (x : Bool) : (((q_lab_callbacks_1_0_alt_0 f g) x) = (f (g (f x)))) := by
   unfold q_lab_callbacks_1_0_alt_0
   cases x <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-callbacks / 2
-noncomputable def q_lab_callbacks_2_0_0 : (Bool → Bool) → Bool → Bool := fun (x : Bool → Bool) => fun (x₂ : Bool) => x true
+noncomputable def q_lab_callbacks_2_0_0 : (Bool → Bool) → Bool → Bool := fun (x : Bool → Bool) => fun _ => x true
 theorem q_lab_callbacks_2_0_0_contract (h : Bool → Bool) (x : Bool) : (((q_lab_callbacks_2_0_0) h x) = (h true)) := by
   unfold q_lab_callbacks_2_0_0
   cases x <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
@@ -166,6 +166,12 @@ theorem q_lab_fixed_truth_1_0_alt_0_contract (b : Prop) : ((q_lab_fixed_truth_1_
   unfold q_lab_fixed_truth_1_0_alt_0 q_lab_fixed_truth_1_0_alt_1
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
+-- lab-fixed-truth / 2
+noncomputable def q_lab_fixed_truth_2_0_0 : Prop := (False → False)
+theorem q_lab_fixed_truth_2_0_0_contract : ((q_lab_fixed_truth_2_0_0) ↔ true) := by
+  unfold q_lab_fixed_truth_2_0_0
+  decide +kernel
+
 -- lab-denial / 1
 noncomputable def q_lab_denial_1_0_0 (a : Prop) : Prop := (a → False)
 theorem q_lab_denial_1_0_0_contract (a : Prop) : ((q_lab_denial_1_0_0 a) ↔ (¬ a)) := by
@@ -173,7 +179,11 @@ theorem q_lab_denial_1_0_0_contract (a : Prop) : ((q_lab_denial_1_0_0 a) ↔ (¬
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-deny-proof / 1
-theorem q_lab_deny_proof_1_0_0 (P Q : Prop) (nq : Q → False) (f : P → Q) : P → False := fun (h : P) => nq (f h)
+theorem q_lab_deny_proof_1_0_0 (P Q : Prop) (nq : Q → False) (f : P → Q) : P → False := Function.comp nq f
+theorem q_lab_deny_proof_1_0_alt_0 (P Q : Prop) (nq : Q → False) (f : P → Q) : P → False := fun (h : P) => nq (f h)
+
+-- lab-deny-proof / 2
+theorem q_lab_deny_proof_2_0_0 (P Q : Prop) : (P → Q) → (Q → False) → P → False := fun (h : P → Q) => fun (h₂ : Q → False) => Function.comp h₂ h
 
 -- lab-broken-promise / 1
 noncomputable def q_lab_broken_promise_1_0_0 (a : Prop) (b : Prop) : Prop := (¬ ((a → b)))
@@ -182,7 +192,7 @@ theorem q_lab_broken_promise_1_0_0_contract (a : Prop) (b : Prop) : ((q_lab_brok
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-broken-promise / 2
-theorem q_lab_broken_promise_2_0_0 (P Q : Prop) (bad : (P → Q) → False) : Q → False := fun (h : Q) => bad (fun (h₂ : P) => h)
+theorem q_lab_broken_promise_2_0_0 (P Q : Prop) (bad : (P → Q) → False) : Q → False := fun (h : Q) => bad (fun _ => h)
 
 -- lab-both / 1
 noncomputable def q_lab_both_1_0_0 (a : Prop) (b : Prop) : Prop := (a ∧ b)
@@ -209,6 +219,21 @@ theorem q_lab_access_2_0_0_contract (a : Prop) (b : Prop) (c : Prop) : ((q_lab_a
   unfold q_lab_access_2_0_0
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
+-- lab-negative-chain / 1
+theorem q_lab_negative_chain_1_0_0 (P Q R : Prop) (f : P → Q) (g : Q → R) (nr : R → False) : P → False := q_lab_deny_proof_2_0_0 _ _ (Function.comp g f) (nr)
+theorem q_lab_negative_chain_1_0_alt_0 (P Q R : Prop) (f : P → Q) (g : Q → R) (nr : R → False) : P → False := q_lab_deny_proof_2_0_0 _ _ (f) (q_lab_deny_proof_2_0_0 _ _ (g) (nr))
+
+-- lab-negative-chain / 2
+theorem q_lab_negative_chain_2_0_0 (P Q R : Prop) (f : P → Q) (g : P → R) (h : R ∧ Q → False) : P → False := q_lab_deny_proof_2_0_0 _ _ (fun (h₂ : P) => And.intro (g h₂) (f h₂)) (h)
+theorem q_lab_negative_chain_2_0_alt_0 (P Q R : Prop) (f : P → Q) (g : P → R) (h : R ∧ Q → False) : P → False := fun (h₂ : P) => h (And.intro (g h₂) (f h₂))
+
+-- lab-iff-directions / 1
+theorem q_lab_iff_directions_1_0_0 (P Q : Prop) (h : (P → Q) ∧ (Q → P)) (q : Q) : P := And.right h q
+
+-- lab-iff-directions / 2
+theorem q_lab_iff_directions_2_0_0 (P Q R : Prop) (h : (P → Q) ∧ (Q → P)) (k : (Q → R) ∧ (R → Q)) : (P → R) ∧ (R → P) := And.intro (Function.comp (And.left k) (And.left h)) (Function.comp (And.right h) (And.right k))
+theorem q_lab_iff_directions_2_0_alt_0 (P Q R : Prop) (h : (P → Q) ∧ (Q → P)) (k : (Q → R) ∧ (R → Q)) : (P → R) ∧ (R → P) := And.intro (fun (h₂ : P) => And.left k (And.left h h₂)) (fun (h₃ : R) => And.right h (And.right k h₃))
+
 -- lab-equiv / 1
 noncomputable def q_lab_equiv_1_0_0 (a : Prop) (b : Prop) : Prop := (((a → b)) ∧ ((b → a)))
 theorem q_lab_equiv_1_0_0_contract (a : Prop) (b : Prop) : ((q_lab_equiv_1_0_0 a b) ↔ (a ↔ b)) := by
@@ -221,9 +246,14 @@ theorem q_lab_equiv_1_0_alt_0_contract (a : Prop) (b : Prop) : ((q_lab_equiv_1_0
 
 -- lab-fault / 1
 noncomputable def q_lab_fault_1_0_0 : Prop := False
-noncomputable def q_lab_fault_1_0_1 : Prop := (¬ False)
+noncomputable def q_lab_fault_1_0_1 : Prop := True
 theorem q_lab_fault_1_0_0_contract : ((q_lab_fault_1_0_0) → (q_lab_fault_1_0_1)) ∧ (¬ ((q_lab_fault_1_0_1) → (q_lab_fault_1_0_0))) := by
   unfold q_lab_fault_1_0_0 q_lab_fault_1_0_1
+  decide +kernel
+noncomputable def q_lab_fault_1_0_alt_0 : Prop := False
+noncomputable def q_lab_fault_1_0_alt_1 : Prop := (¬ False)
+theorem q_lab_fault_1_0_alt_0_contract : ((q_lab_fault_1_0_alt_0) → (q_lab_fault_1_0_alt_1)) ∧ (¬ ((q_lab_fault_1_0_alt_1) → (q_lab_fault_1_0_alt_0))) := by
+  unfold q_lab_fault_1_0_alt_0 q_lab_fault_1_0_alt_1
   decide +kernel
 
 -- lab-fault / 2
@@ -238,6 +268,9 @@ noncomputable def q_lab_fault_3_0_alt_0 (a : Prop) (b : Prop) : Prop := (((a →
 theorem q_lab_fault_3_0_alt_0_contract (a : Prop) (b : Prop) : ((q_lab_fault_3_0_alt_0 a b) ↔ (a ∨ b)) := by
   unfold q_lab_fault_3_0_alt_0
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+
+-- lab-fault / 4
+theorem q_lab_fault_4_0_0 (P Q R : Prop) (h : (P → Q) ∧ (Q → P)) (k : (R → Q) ∧ (Q → R)) : (P → R) ∧ (R → P) := q_lab_iff_directions_2_0_0 _ _ _ h (And.intro (And.right k) (And.left k))
 
 -- lab-ranges / 1
 noncomputable def q_lab_ranges_1_0_0 (s : Bool → Prop) : Prop := (((∃ b₀ : Bool, (s) b₀)) ∧ ((¬ ((∀ b₀ : Bool, (s) b₀)))))
@@ -255,7 +288,7 @@ theorem q_lab_depend_1_0_0_contract : (((q_lab_depend_1_0_0) false false) ∨ ((
 theorem q_lab_depend_2_0_0 (A B : Type) (R : A → B → Prop) (h : ∃ y : B, ∀ x : A, R x y) : ∀ x : A, ∃ y : B, R x y := fun (x : A) => Exists.elim h (fun (x₂ : B) => fun (h₂ : ∀ x : A, R x x₂) => Exists.intro x₂ (h₂ x))
 
 -- lab-collapse / 1
-noncomputable def q_lab_collapse_1_0_0 : Bool → Bool := fun (x : Bool) => false
+noncomputable def q_lab_collapse_1_0_0 : Bool → Bool := fun _ => false
 noncomputable def q_lab_collapse_1_0_1 : Bool := false
 noncomputable def q_lab_collapse_1_0_2 : Bool := true
 theorem q_lab_collapse_1_0_0_contract : ((q_lab_collapse_1_0_1) ≠ (q_lab_collapse_1_0_2)) ∧ (((q_lab_collapse_1_0_0) (q_lab_collapse_1_0_2)) = ((q_lab_collapse_1_0_0) (q_lab_collapse_1_0_1))) := by
@@ -270,8 +303,8 @@ theorem q_lab_retract_2_0_0 (A : Type) (f : A → A) (g : A → A) (ff : ∀ x :
 theorem q_lab_retract_2_0_alt_0 (A : Type) (f : A → A) (g : A → A) (ff : ∀ x : A, f (f x) = x) (gg : ∀ x : A, g (g x) = x) (swap : ∀ x : A, f (g x) = g (f x)) : ∀ y : A, f (g (f (g y))) = y := fun (x : A) => Eq.trans (congrArg f (congrArg g (swap x))) (Eq.trans (congrArg f (gg (f x))) (ff x))
 
 -- lab-logic-boundary / 1
-noncomputable def q_lab_logic_boundary_1_0_0 (a : Prop) (b : Prop) : Prop := (a ↔ b)
-noncomputable def q_lab_logic_boundary_1_0_1 (a : Prop) (b : Prop) : Prop := (¬ ((a ↔ b)))
+noncomputable def q_lab_logic_boundary_1_0_0 (a : Prop) (b : Prop) : Prop := ((a → b) ∧ (b → a))
+noncomputable def q_lab_logic_boundary_1_0_1 (a : Prop) (b : Prop) : Prop := (¬ (((a → b) ∧ (b → a))))
 theorem q_lab_logic_boundary_1_0_0_contract (a : Prop) (b : Prop) : (¬ ((q_lab_logic_boundary_1_0_0 a b) ∧ (q_lab_logic_boundary_1_0_1 a b))) ∧ ((q_lab_logic_boundary_1_0_0 a b) ∨ (q_lab_logic_boundary_1_0_1 a b)) ∧ (a → ((q_lab_logic_boundary_1_0_0 a b) ↔ b)) ∧ ((¬ a) → ((q_lab_logic_boundary_1_0_1 a b) ↔ b)) := by
   unfold q_lab_logic_boundary_1_0_0 q_lab_logic_boundary_1_0_1
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
@@ -286,17 +319,17 @@ theorem q_lab_outside_1_0_0_contract (a : Bool → Prop) (b : Bool → Prop) (x 
   cases x <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-included / 1
-noncomputable def q_lab_included_1_0_0 (a : Bool → Prop) (b : Bool → Prop) : Prop := (∀ b₀ : Bool, ((fun (x : Bool) => ((a x) → (b x)))) b₀)
+noncomputable def q_lab_included_1_0_0 (a : Bool → Prop) (b : Bool → Prop) : Prop := (¬ ((∃ b₀ : Bool, (((fun b₀ => (a) b₀ ∧ ¬ (b) b₀))) b₀)))
 theorem q_lab_included_1_0_0_contract (a : Bool → Prop) (b : Bool → Prop) : ((q_lab_included_1_0_0 a b) ↔ (((a false) → (b false)) ∧ ((a true) → (b true)))) := by
   unfold q_lab_included_1_0_0
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
-noncomputable def q_lab_included_1_0_alt_0 (a : Bool → Prop) (b : Bool → Prop) : Prop := (¬ ((∃ b₀ : Bool, (((fun b₀ => (a) b₀ ∧ ¬ (b) b₀))) b₀)))
+noncomputable def q_lab_included_1_0_alt_0 (a : Bool → Prop) (b : Bool → Prop) : Prop := (∀ b₀ : Bool, ((fun (x : Bool) => ((a x) → (b x)))) b₀)
 theorem q_lab_included_1_0_alt_0_contract (a : Bool → Prop) (b : Bool → Prop) : ((q_lab_included_1_0_alt_0 a b) ↔ (((a false) → (b false)) ∧ ((a true) → (b true)))) := by
   unfold q_lab_included_1_0_alt_0
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-image / 1
-noncomputable def q_lab_image_1_0_0 (a : Bool → Prop) (b : Bool → Prop) (f : Bool → Bool) : Prop := (∀ b₀ : Bool, (a) b₀ → ((fun (x : Bool) => b (f x))) b₀)
+noncomputable def q_lab_image_1_0_0 (a : Bool → Prop) (b : Bool → Prop) (f : Bool → Bool) : Prop := (∀ b₀ : Bool, (a) b₀ → ((Function.comp b f)) b₀)
 theorem q_lab_image_1_0_0_contract (a : Bool → Prop) (b : Bool → Prop) (f : Bool → Bool) : ((q_lab_image_1_0_0 a b f) ↔ (((a false) → (b (f false))) ∧ ((a true) → (b (f true))))) := by
   unfold q_lab_image_1_0_0
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
@@ -308,19 +341,23 @@ theorem q_lab_image_2_0_0_contract (s : Bool → Prop) (f : Bool → Bool) (y : 
   cases y <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-fibres / 1
-noncomputable def q_lab_fibres_1_0_0 (f : Bool → Bool) (s : Bool → Prop) (t : Bool → Prop) : Bool → Prop := fun (x : Bool) => (((fun b₀ => (s) b₀ ∧ ¬ (t) b₀) (f x)) ∨ ((fun b₀ => (t) b₀ ∧ ¬ (s) b₀) (f x)))
+noncomputable def q_lab_fibres_1_0_0 (f : Bool → Bool) (s : Bool → Prop) (t : Bool → Prop) : Bool → Prop := Function.comp (fun (x : Bool) => (¬ ((((s x) → (t x)) ∧ ((t x) → (s x)))))) f
 theorem q_lab_fibres_1_0_0_contract (f : Bool → Bool) (s : Bool → Prop) (t : Bool → Prop) (x : Bool) : (((q_lab_fibres_1_0_0 f s t) x) ↔ (¬ ((s (f x)) ↔ (t (f x))))) := by
   unfold q_lab_fibres_1_0_0
   cases x <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+noncomputable def q_lab_fibres_1_0_alt_0 (f : Bool → Bool) (s : Bool → Prop) (t : Bool → Prop) : Bool → Prop := fun (x : Bool) => (((fun b₀ => (s) b₀ ∧ ¬ (t) b₀) (f x)) ∨ ((fun b₀ => (t) b₀ ∧ ¬ (s) b₀) (f x)))
+theorem q_lab_fibres_1_0_alt_0_contract (f : Bool → Bool) (s : Bool → Prop) (t : Bool → Prop) (x : Bool) : (((q_lab_fibres_1_0_alt_0 f s t) x) ↔ (¬ ((s (f x)) ↔ (t (f x))))) := by
+  unfold q_lab_fibres_1_0_alt_0
+  cases x <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-fibres / 2
-noncomputable def q_lab_fibres_2_0_0 (f : Bool → Bool) (s : Bool → Prop) : Prop := (∀ b₀ : Bool, ((fun (x : Bool) => (∀ b₀ : Bool, ((fun (x₂ : Bool) => ((((f x) = (f x₂))) → (((s x) ↔ (s x₂)))))) b₀))) b₀)
+noncomputable def q_lab_fibres_2_0_0 (f : Bool → Bool) (s : Bool → Prop) : Prop := (∀ b₀ : Bool, ((fun (x : Bool) => (∀ b₀ : Bool, ((fun (x₂ : Bool) => ((((f x) = (f x₂))) → ((((s x) → (s x₂)) ∧ ((s x₂) → (s x))))))) b₀))) b₀)
 theorem q_lab_fibres_2_0_0_contract (f : Bool → Bool) (s : Bool → Prop) : ((q_lab_fibres_2_0_0 f s) ↔ (((f false) = (f true)) → ((s false) ↔ (s true)))) := by
   unfold q_lab_fibres_2_0_0
   (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-fibres / 3
-noncomputable def q_lab_fibres_3_0_0 (f : Bool → Bool) (s : Bool → Prop) : Bool → Prop := fun (x : Bool) => (∀ b₀ : Bool, ((fun (x₂ : Bool) => ((((f x₂) = x)) → (s x₂)))) b₀)
+noncomputable def q_lab_fibres_3_0_0 (f : Bool → Bool) (s : Bool → Prop) : Bool → Prop := fun (x : Bool) => (∀ b₀ : Bool, ((fun (x₂ : Bool) => ((f x₂) = x))) b₀ → (s) b₀)
 theorem q_lab_fibres_3_0_0_contract (f : Bool → Bool) (s : Bool → Prop) (y : Bool) : (((q_lab_fibres_3_0_0 f s) y) ↔ ((((f false) = y) → (s false)) ∧ (((f true) = y) → (s true)))) := by
   unfold q_lab_fibres_3_0_0
   cases y <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
@@ -336,10 +373,8 @@ theorem q_lab_switch_proof_1_0_0_contract (a : Bool) (b : Bool) : (((q_lab_switc
   cases a <;> cases b <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
 -- lab-switch-proof / 2
-noncomputable abbrev q_lab_switch_proof_2_0_s0 : ∀ P : Bool → Prop, P false → P true → ∀ b : Bool, P b := Q.byBool
-noncomputable abbrev q_lab_switch_proof_2_0_s1 : Bool.not false = true := q_07_select_1_0_0_law2
-noncomputable abbrev q_lab_switch_proof_2_0_s2 : Bool.not true = false := q_07_select_1_0_0_law1
-theorem q_lab_switch_proof_2_0_0 : ∀ b : Bool, Bool.not (Bool.not b) = b := Q.byBool (fun (x : Bool) => ((Bool.not (Bool.not x)) = x)) (Eq.rec (motive := fun w _ => Bool.not w = false) ((show Bool.not true = false from q_07_select_1_0_0_law1)) (Eq.symm ((show Bool.not false = true from q_07_select_1_0_0_law2)))) (Eq.rec (motive := fun w _ => Bool.not w = true) ((show Bool.not false = true from q_07_select_1_0_0_law2)) (Eq.symm ((show Bool.not true = false from q_07_select_1_0_0_law1))))
+noncomputable abbrev q_lab_switch_proof_2_0_law_lab_switch_proof_2_s0 : ∀ P : Bool → Prop, P false → P true → ∀ b : Bool, P b := Q.byBool
+theorem q_lab_switch_proof_2_0_0 : ∀ b : Bool, Bool.not (Bool.not b) = b := (show ∀ P : Bool → Prop, P false → P true → ∀ b : Bool, P b from Q.byBool) (fun (x : Bool) => ((Bool.not (Bool.not x)) = x)) (Eq.rec (motive := fun w _ => Bool.not w = false) q_07_select_1_0_0_law1 (Eq.symm q_07_select_1_0_0_law2)) (Eq.rec (motive := fun w _ => Bool.not w = true) q_07_select_1_0_0_law2 (Eq.symm q_07_select_1_0_0_law1))
 
 -- lab-different / 1
 noncomputable def q_lab_different_1_0_0 (a : Bool) (b : Bool) : Bool := Bool.and (Bool.or a b) (Bool.not (Bool.and a b))
@@ -400,13 +435,12 @@ theorem q_lab_edge_2_0_0_contract : ((Nat.succ ((q_lab_edge_2_0_0) - 1)) ≠ (q_
 
 -- lab-successor / 1
 noncomputable abbrev q_lab_successor_1_0_s0 : Nat → Nat := Nat.pred
-noncomputable abbrev q_lab_successor_1_0_s1 : ∀ n : Nat, Nat.pred (Nat.succ n) = n := q_s2_1_pred_1_0_0_law2
-theorem q_lab_successor_1_0_0 : ∀ m : Nat, ∀ n : Nat, Nat.succ m = Nat.succ n → m = n := fun (x : Nat) => fun (x₂ : Nat) => fun (h : Nat.succ x = Nat.succ x₂) => Eq.trans (Eq.trans (Eq.symm ((show ∀ n : Nat, Nat.pred (Nat.succ n) = n from q_s2_1_pred_1_0_0_law2) x)) (congrArg Nat.pred h)) ((show ∀ n : Nat, Nat.pred (Nat.succ n) = n from q_s2_1_pred_1_0_0_law2) x₂)
+theorem q_lab_successor_1_0_0 : ∀ m : Nat, ∀ n : Nat, Nat.succ m = Nat.succ n → m = n := fun (x : Nat) => fun (x₂ : Nat) => fun (h : Nat.succ x = Nat.succ x₂) => Eq.trans (Eq.trans (Eq.symm (q_s2_1_pred_1_0_0_law2 x)) (congrArg Nat.pred h)) (q_s2_1_pred_1_0_0_law2 x₂)
 
 -- lab-successor / 2
-noncomputable abbrev q_lab_successor_2_0_s0 : ∀ m : Nat, ∀ n : Nat, Nat.succ m = Nat.succ n → m = n := q_lab_successor_1_0_0
-noncomputable abbrev q_lab_successor_2_0_s1 : ∀ n : Nat, Nat.succ n = 0 → False := Nat.succ_ne_zero
-theorem q_lab_successor_2_0_0 : ∀ n : Nat, Nat.succ 0 = Nat.succ (Nat.succ n) → False := fun (x : Nat) => fun (h : Nat.succ 0 = Nat.succ (Nat.succ x)) => Nat.succ_ne_zero x (Eq.symm (q_lab_successor_1_0_0 ((0 : Nat)) (Nat.succ x) h))
+noncomputable abbrev q_lab_successor_2_0_law_lab_successor_2_s0 : ∀ m : Nat, ∀ n : Nat, Nat.succ m = Nat.succ n → m = n := q_lab_successor_1_0_0
+noncomputable abbrev q_lab_successor_2_0_law_lab_successor_2_s1 : ∀ n : Nat, Nat.succ n = 0 → False := Nat.succ_ne_zero
+theorem q_lab_successor_2_0_0 : ∀ n : Nat, Nat.succ 0 = Nat.succ (Nat.succ n) → False := fun (x : Nat) => fun (h : Nat.succ 0 = Nat.succ (Nat.succ x)) => (show ∀ n : Nat, Nat.succ n = 0 → False from Nat.succ_ne_zero) x (Eq.symm ((show ∀ m : Nat, ∀ n : Nat, Nat.succ m = Nat.succ n → m = n from q_lab_successor_1_0_0) ((0 : Nat)) (Nat.succ x) h))
 
 -- lab-staircase / 1
 noncomputable def q_lab_staircase_1_0_0 : Nat → Nat := q_07_rec_iterate_0_0 _ 1 (fun (x : Nat) => Nat.succ (Nat.succ x))
@@ -432,32 +466,23 @@ theorem q_lab_join_1_0_0_contract (a : Nat) : ((q_lab_join_1_0_0 a) = (a + a)) :
   grind
 
 -- lab-left-zero / 1
-noncomputable abbrev q_lab_left_zero_1_0_s0 : ∀ n : Nat, n + 0 = n := q_s2_2_count_1_0_0_law2
-noncomputable abbrev q_lab_left_zero_1_0_s1 : ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) := q_s2_2_count_1_0_0_law3
-noncomputable abbrev q_lab_left_zero_1_0_s2 : Nat → Nat := Nat.succ
-theorem q_lab_left_zero_1_0_0 : ∀ n : Nat, 0 + n = n := Nat.rec (motive := (fun n : Nat => 0 + n = n)) ((show ∀ n : Nat, n + 0 = n from q_s2_2_count_1_0_0_law2) ((0 : Nat))) (fun (x : Nat) => fun (h : 0 + x = x) => Eq.trans ((show ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) from q_s2_2_count_1_0_0_law3) ((0 : Nat)) x) (congrArg Nat.succ h))
+noncomputable abbrev q_lab_left_zero_1_0_s0 : Nat → Nat := Nat.succ
+theorem q_lab_left_zero_1_0_0 : ∀ n : Nat, 0 + n = n := Nat.rec (motive := (fun n : Nat => 0 + n = n)) (q_s2_2_count_1_0_0_law2 ((0 : Nat))) (fun (x : Nat) => fun (h : 0 + x = x) => Eq.trans (q_s2_2_count_1_0_0_law3 ((0 : Nat)) x) (congrArg Nat.succ h))
 
 -- lab-shift / 1
-noncomputable abbrev q_lab_shift_1_0_s0 : ∀ n : Nat, n + 0 = n := q_s2_2_count_1_0_0_law2
-noncomputable abbrev q_lab_shift_1_0_s1 : ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) := q_s2_2_count_1_0_0_law3
-noncomputable abbrev q_lab_shift_1_0_s2 : Nat → Nat := Nat.succ
-theorem q_lab_shift_1_0_0 : ∀ m : Nat, ∀ n : Nat, Nat.succ m + n = Nat.succ (m + n) := fun (x : Nat) => Nat.rec (motive := (fun n : Nat => Nat.succ x + n = Nat.succ (x + n))) (Eq.trans ((show ∀ n : Nat, n + 0 = n from q_s2_2_count_1_0_0_law2) (Nat.succ x)) (Eq.symm (congrArg Nat.succ ((show ∀ n : Nat, n + 0 = n from q_s2_2_count_1_0_0_law2) x)))) (fun (x₂ : Nat) => fun (h : Nat.succ x + x₂ = Nat.succ (x + x₂)) => Eq.trans (Eq.trans ((show ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) from q_s2_2_count_1_0_0_law3) (Nat.succ x) x₂) (congrArg Nat.succ h)) (Eq.symm (congrArg Nat.succ ((show ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) from q_s2_2_count_1_0_0_law3) x x₂))))
+noncomputable abbrev q_lab_shift_1_0_s0 : Nat → Nat := Nat.succ
+theorem q_lab_shift_1_0_0 : ∀ m : Nat, ∀ n : Nat, Nat.succ m + n = Nat.succ (m + n) := fun (x : Nat) => Nat.rec (motive := (fun n : Nat => Nat.succ x + n = Nat.succ (x + n))) (Eq.trans (q_s2_2_count_1_0_0_law2 (Nat.succ x)) (Eq.symm (congrArg Nat.succ (q_s2_2_count_1_0_0_law2 x)))) (fun (x₂ : Nat) => fun (h : Nat.succ x + x₂ = Nat.succ (x + x₂)) => Eq.trans (Eq.trans (q_s2_2_count_1_0_0_law3 (Nat.succ x) x₂) (congrArg Nat.succ h)) (Eq.symm (congrArg Nat.succ (q_s2_2_count_1_0_0_law3 x x₂))))
 
 -- lab-swap / 1
-noncomputable abbrev q_lab_swap_1_0_s0 : ∀ n : Nat, n + 0 = n := q_s2_2_count_1_0_0_law2
-noncomputable abbrev q_lab_swap_1_0_s1 : ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) := q_s2_2_count_1_0_0_law3
-noncomputable abbrev q_lab_swap_1_0_s2 : Nat → Nat := Nat.succ
-theorem q_lab_swap_1_0_0 : ∀ a : Nat, ∀ b : Nat, a + b = b + a := fun (x : Nat) => Nat.rec (motive := (fun b : Nat => x + b = b + x)) (Eq.trans ((show ∀ n : Nat, n + 0 = n from q_s2_2_count_1_0_0_law2) x) (Eq.symm (q_lab_left_zero_1_0_0 x))) (fun (x₂ : Nat) => fun (h : x + x₂ = x₂ + x) => Eq.trans (Eq.trans ((show ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) from q_s2_2_count_1_0_0_law3) x x₂) (congrArg Nat.succ h)) (Eq.symm (q_lab_shift_1_0_0 x₂ x)))
+noncomputable abbrev q_lab_swap_1_0_s0 : Nat → Nat := Nat.succ
+theorem q_lab_swap_1_0_0 : ∀ a : Nat, ∀ b : Nat, a + b = b + a := fun (x : Nat) => Nat.rec (motive := (fun b : Nat => x + b = b + x)) (Eq.trans (q_s2_2_count_1_0_0_law2 x) (Eq.symm (q_lab_left_zero_1_0_0 x))) (fun (x₂ : Nat) => fun (h : x + x₂ = x₂ + x) => Eq.trans (Eq.trans (q_s2_2_count_1_0_0_law3 x x₂) (congrArg Nat.succ h)) (Eq.symm (q_lab_shift_1_0_0 x₂ x)))
 
 -- lab-cancel / 1
-noncomputable abbrev q_lab_cancel_1_0_s0 : ∀ m : Nat, ∀ n : Nat, Nat.succ m = Nat.succ n → m = n := q_lab_successor_1_0_0
 theorem q_lab_cancel_1_0_0 : ∀ b : Nat, ∀ c : Nat, ∀ a : Nat, a + b = a + c → b = c := fun (x : Nat) => fun (x₂ : Nat) => Nat.rec (motive := (fun a : Nat => a + x = a + x₂ → x = x₂)) (fun (h : 0 + x = 0 + x₂) => Eq.trans (Eq.trans (Eq.symm (q_lab_left_zero_1_0_0 x)) h) (q_lab_left_zero_1_0_0 x₂)) (fun (x₄ : Nat) => fun (h₂ : x₄ + x = x₄ + x₂ → x = x₂) => fun (h₃ : Nat.succ x₄ + x = Nat.succ x₄ + x₂) => h₂ (q_lab_successor_1_0_0 ((x₄ + x)) ((x₄ + x₂)) (Eq.trans (Eq.trans (Eq.symm (q_lab_shift_1_0_0 x₄ x)) h₃) (q_lab_shift_1_0_0 x₄ x₂))))
 
 -- lab-nest / 1
-noncomputable abbrev q_lab_nest_1_0_s0 : ∀ n : Nat, n + 0 = n := q_s2_2_count_1_0_0_law2
-noncomputable abbrev q_lab_nest_1_0_s1 : ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) := q_s2_2_count_1_0_0_law3
-noncomputable abbrev q_lab_nest_1_0_s2 : Nat → Nat := Nat.succ
-theorem q_lab_nest_1_0_0 : ∀ a : Nat, ∀ b : Nat, ∀ c : Nat, a + b + c = a + (b + c) := fun (x : Nat) => fun (x₂ : Nat) => Nat.rec (motive := (fun c : Nat => x + x₂ + c = x + (x₂ + c))) (Eq.trans ((show ∀ n : Nat, n + 0 = n from q_s2_2_count_1_0_0_law2) ((x + x₂))) (Eq.symm (q_s2_2_addEq_1_0_0 _ _ _ _ _ (Eq.refl x) ((show ∀ n : Nat, n + 0 = n from q_s2_2_count_1_0_0_law2) x₂)))) (fun (x₃ : Nat) => fun (h : x + x₂ + x₃ = x + (x₂ + x₃)) => Eq.trans (Eq.trans (Eq.trans ((show ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) from q_s2_2_count_1_0_0_law3) ((x + x₂)) x₃) (congrArg Nat.succ h)) (Eq.symm ((show ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) from q_s2_2_count_1_0_0_law3) x ((x₂ + x₃))))) (Eq.symm (q_s2_2_addEq_1_0_0 _ _ _ _ _ (Eq.refl x) ((show ∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n) from q_s2_2_count_1_0_0_law3) x₂ x₃))))
+noncomputable abbrev q_lab_nest_1_0_s0 : Nat → Nat := Nat.succ
+theorem q_lab_nest_1_0_0 : ∀ a : Nat, ∀ b : Nat, ∀ c : Nat, a + b + c = a + (b + c) := fun (x : Nat) => fun (x₂ : Nat) => Nat.rec (motive := (fun c : Nat => x + x₂ + c = x + (x₂ + c))) (Eq.trans (q_s2_2_count_1_0_0_law2 ((x + x₂))) (Eq.symm (q_s2_2_addEq_1_0_0 _ _ _ _ _ (Eq.refl x) (q_s2_2_count_1_0_0_law2 x₂)))) (fun (x₃ : Nat) => fun (h : x + x₂ + x₃ = x + (x₂ + x₃)) => Eq.trans (Eq.trans (Eq.trans (q_s2_2_count_1_0_0_law3 ((x + x₂)) x₃) (congrArg Nat.succ h)) (Eq.symm (q_s2_2_count_1_0_0_law3 x ((x₂ + x₃))))) (Eq.symm (q_s2_2_addEq_1_0_0 _ _ _ _ _ (Eq.refl x) (q_s2_2_count_1_0_0_law3 x₂ x₃))))
 
 -- lab-rewire / 1
 theorem q_lab_rewire_1_0_0 (a : Nat) (b : Nat) (c : Nat) : a + b + c = a + c + b := Eq.trans (Eq.trans (q_lab_nest_1_0_0 a b c) (q_s2_2_addEq_1_0_0 _ _ _ _ _ (Eq.refl a) (q_lab_swap_1_0_0 (b) (c)))) (Eq.symm (q_lab_nest_1_0_0 a c b))
@@ -483,8 +508,8 @@ theorem q_lab_cut_1_0_alt_0_contract (a : Nat) (n : Nat) : q_lab_cut_1_0_alt_0 a
     omega
 
 -- lab-power-tiles / 1
-noncomputable def q_lab_power_tiles_1_0_0 (n : Nat) : Nat := ((Nat.succ (Nat.succ 1)) * ((n ^ (Nat.succ 1))))
-noncomputable def q_lab_power_tiles_1_0_1 (n : Nat) : Nat := ((Nat.succ (Nat.succ 1)) * n)
+noncomputable def q_lab_power_tiles_1_0_0 (n : Nat) : Nat := ((Nat.succ ((1 + 1))) * ((n ^ ((1 + 1)))))
+noncomputable def q_lab_power_tiles_1_0_1 (n : Nat) : Nat := ((Nat.succ ((1 + 1))) * n)
 noncomputable def q_lab_power_tiles_1_0_2 (n : Nat) : Nat := 1
 theorem q_lab_power_tiles_1_0_0_contract (n : Nat) : ((q_lab_power_tiles_1_0_0 n) = (3 * (n * n))) ∧ ((q_lab_power_tiles_1_0_1 n) = (3 * n)) ∧ ((q_lab_power_tiles_1_0_2 n) = 1) ∧ (((n ^ 3) + ((q_lab_power_tiles_1_0_0 n) + ((q_lab_power_tiles_1_0_1 n) + (q_lab_power_tiles_1_0_2 n)))) = ((Nat.succ n) ^ 3)) := by
   unfold q_lab_power_tiles_1_0_0 q_lab_power_tiles_1_0_1 q_lab_power_tiles_1_0_2
@@ -497,12 +522,11 @@ theorem q_lab_border_1_0_0_contract (n : Nat) : (((n * n) + (q_lab_border_1_0_0 
   grind
 
 -- lab-repairs / 1
-noncomputable abbrev q_lab_repairs_1_0_s7 (a : Nat) (b : Nat) (c : Nat) (u : Nat) (v : Nat) (h : a + u = b + u) (k : b + v = c + v) : ∀ b : Nat, ∀ c : Nat, ∀ a : Nat, a + b = a + c → b = c := q_lab_cancel_1_0_0
 theorem q_lab_repairs_1_0_0 (a : Nat) (b : Nat) (c : Nat) (u : Nat) (v : Nat) (h : a + u = b + u) (k : b + v = c + v) : a = c := Eq.trans (q_lab_cancel_1_0_0 a b u (Eq.trans (Eq.trans (q_lab_swap_1_0_0 (u) (a)) h) (q_lab_swap_1_0_0 (b) (u)))) (q_lab_cancel_1_0_0 b c v (Eq.trans (Eq.trans (q_lab_swap_1_0_0 (v) (b)) k) (q_lab_swap_1_0_0 (c) (v))))
 
 -- lab-repairs / 2
 noncomputable def q_lab_repairs_2_0_0 : Nat := 1
-noncomputable def q_lab_repairs_2_0_1 : Nat := Nat.succ 1
+noncomputable def q_lab_repairs_2_0_1 : Nat := (1 + 1)
 noncomputable def q_lab_repairs_2_0_2 : Nat := (0 : Nat)
 theorem q_lab_repairs_2_0_0_contract : ((q_lab_repairs_2_0_0) ≠ (q_lab_repairs_2_0_1)) ∧ (((q_lab_repairs_2_0_0) * (q_lab_repairs_2_0_2)) = ((q_lab_repairs_2_0_1) * (q_lab_repairs_2_0_2))) := by
   unfold q_lab_repairs_2_0_0 q_lab_repairs_2_0_1 q_lab_repairs_2_0_2
@@ -510,7 +534,7 @@ theorem q_lab_repairs_2_0_0_contract : ((q_lab_repairs_2_0_0) ≠ (q_lab_repairs
 
 -- lab-repairs / 3
 noncomputable def q_lab_repairs_3_0_0 : Nat := 1
-noncomputable def q_lab_repairs_3_0_1 : Nat := Nat.succ 1
+noncomputable def q_lab_repairs_3_0_1 : Nat := (1 + 1)
 theorem q_lab_repairs_3_0_0_contract : ((((q_lab_repairs_3_0_0) - (q_lab_repairs_3_0_1)) + (q_lab_repairs_3_0_1)) ≠ (q_lab_repairs_3_0_0)) := by
   unfold q_lab_repairs_3_0_0 q_lab_repairs_3_0_1
   decide +kernel
@@ -532,11 +556,11 @@ theorem q_lab_pay_1_0_0_contract (a : Nat) (b : Nat) : ((a + (q_lab_pay_1_0_0 a 
   first | omega | grind
 
 -- lab-order / 1
-noncomputable def q_lab_order_1_0_0 (a : Nat) (b : Nat) : Prop := (((a < b)) ∨ ((a = b)))
+noncomputable def q_lab_order_1_0_0 (a : Nat) (b : Nat) : Prop := (((a - b)) = ((0 : Nat)))
 theorem q_lab_order_1_0_0_contract (a : Nat) (b : Nat) : ((q_lab_order_1_0_0 a b) ↔ (a ≤ b)) := by
   unfold q_lab_order_1_0_0
   first | omega | grind
-noncomputable def q_lab_order_1_0_alt_0 (a : Nat) (b : Nat) : Prop := (((a - b)) = ((0 : Nat)))
+noncomputable def q_lab_order_1_0_alt_0 (a : Nat) (b : Nat) : Prop := (((a < b)) ∨ ((a = b)))
 theorem q_lab_order_1_0_alt_0_contract (a : Nat) (b : Nat) : ((q_lab_order_1_0_alt_0 a b) ↔ (a ≤ b)) := by
   unfold q_lab_order_1_0_alt_0
   first | omega | grind
@@ -552,11 +576,11 @@ theorem q_lab_lower_1_0_alt_0_contract (a : Nat) (b : Nat) : ((q_lab_lower_1_0_a
   first | omega | grind
 
 -- lab-upper / 1
-noncomputable def q_lab_upper_1_0_0 (a : Nat) (b : Nat) : Nat := (a + ((b - a)))
+noncomputable def q_lab_upper_1_0_0 (a : Nat) (b : Nat) : Nat := (((a + b)) - ((min a b)))
 theorem q_lab_upper_1_0_0_contract (a : Nat) (b : Nat) : ((q_lab_upper_1_0_0 a b) = (max a b)) := by
   unfold q_lab_upper_1_0_0
   first | omega | grind
-noncomputable def q_lab_upper_1_0_alt_0 (a : Nat) (b : Nat) : Nat := (((a + b)) - ((min a b)))
+noncomputable def q_lab_upper_1_0_alt_0 (a : Nat) (b : Nat) : Nat := (a + ((b - a)))
 theorem q_lab_upper_1_0_alt_0_contract (a : Nat) (b : Nat) : ((q_lab_upper_1_0_alt_0 a b) = (max a b)) := by
   unfold q_lab_upper_1_0_alt_0
   first | omega | grind
@@ -572,15 +596,15 @@ theorem q_lab_meet_order_1_0_alt_0_contract (a : Nat) (b : Nat) : ((q_lab_meet_o
   grind
 
 -- lab-meet-order / 2
-noncomputable abbrev q_lab_meet_order_2_0_s0 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ u : A, ∀ v : A, u ≤ v → min u v = u := Q.toMin A
-noncomputable abbrev q_lab_meet_order_2_0_s1 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ u : A, ∀ v : A, min u v = min v u := Q.minComm A
-theorem q_lab_meet_order_2_0_0 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ a : A, ∀ b : A, a ≤ b → b ≤ a → a = b := fun (x : A) => fun (x₂ : A) => fun (h : x ≤ x₂) => fun (h₂ : x₂ ≤ x) => Eq.trans (Eq.trans (Eq.symm (Q.toMin A x x₂ h)) (Q.minComm A x x₂)) (Q.toMin A x₂ x h₂)
+noncomputable abbrev q_lab_meet_order_2_0_law_lab_meet_order_2_s0 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ u : A, ∀ v : A, u ≤ v → min u v = u := Q.toMin A
+noncomputable abbrev q_lab_meet_order_2_0_law_lab_meet_order_2_s1 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ u : A, ∀ v : A, min u v = min v u := Q.minComm A
+theorem q_lab_meet_order_2_0_0 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ a : A, ∀ b : A, a ≤ b → b ≤ a → a = b := fun (x : A) => fun (x₂ : A) => fun (h : x ≤ x₂) => fun (h₂ : x₂ ≤ x) => Eq.trans (Eq.trans (Eq.symm ((show ∀ u : A, ∀ v : A, u ≤ v → min u v = u from Q.toMin A) x x₂ h)) ((show ∀ u : A, ∀ v : A, min u v = min v u from Q.minComm A) x x₂)) ((show ∀ u : A, ∀ v : A, u ≤ v → min u v = u from Q.toMin A) x₂ x h₂)
 
 -- lab-meet-order / 3
-noncomputable abbrev q_lab_meet_order_3_0_s0 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ u : A, ∀ v : A, u ≤ v → min u v = u := Q.toMin A
-noncomputable abbrev q_lab_meet_order_3_0_s1 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ u : A, ∀ v : A, min u v = u → u ≤ v := Q.fromMin A
-noncomputable abbrev q_lab_meet_order_3_0_s2 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ u : A, ∀ v : A, ∀ w : A, min (min u v) w = min u (min v w) := Q.minAssoc A
-theorem q_lab_meet_order_3_0_0 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ a : A, ∀ b : A, ∀ c : A, a ≤ b → b ≤ c → a ≤ c := fun (x : A) => fun (x₂ : A) => fun (x₃ : A) => fun (h : x ≤ x₂) => fun (h₂ : x₂ ≤ x₃) => Q.fromMin A x x₃ (Eq.trans (Eq.rec (motive := fun w _ => min x x₃ = min x w) (Eq.rec (motive := fun w _ => min w x₃ = min x (min x₂ x₃)) (Q.minAssoc A x x₂ x₃) (Q.toMin A x x₂ h)) (Q.toMin A x₂ x₃ h₂)) (Q.toMin A x x₂ h))
+noncomputable abbrev q_lab_meet_order_3_0_law_lab_meet_order_3_s0 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ u : A, ∀ v : A, u ≤ v → min u v = u := Q.toMin A
+noncomputable abbrev q_lab_meet_order_3_0_law_lab_meet_order_3_s1 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ u : A, ∀ v : A, min u v = u → u ≤ v := Q.fromMin A
+noncomputable abbrev q_lab_meet_order_3_0_law_lab_meet_order_3_s2 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ u : A, ∀ v : A, ∀ w : A, min (min u v) w = min u (min v w) := Q.minAssoc A
+theorem q_lab_meet_order_3_0_0 (A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A] : ∀ a : A, ∀ b : A, ∀ c : A, a ≤ b → b ≤ c → a ≤ c := fun (x : A) => fun (x₂ : A) => fun (x₃ : A) => fun (h : x ≤ x₂) => fun (h₂ : x₂ ≤ x₃) => (show ∀ u : A, ∀ v : A, min u v = u → u ≤ v from Q.fromMin A) x x₃ (Eq.trans (Eq.rec (motive := fun w _ => min x x₃ = min x w) (Eq.rec (motive := fun w _ => min w x₃ = min x (min x₂ x₃)) ((show ∀ u : A, ∀ v : A, ∀ w : A, min (min u v) w = min u (min v w) from Q.minAssoc A) x x₂ x₃) ((show ∀ u : A, ∀ v : A, u ≤ v → min u v = u from Q.toMin A) x x₂ h)) ((show ∀ u : A, ∀ v : A, u ≤ v → min u v = u from Q.toMin A) x₂ x₃ h₂)) ((show ∀ u : A, ∀ v : A, u ≤ v → min u v = u from Q.toMin A) x x₂ h))
 
 -- lab-strict / 1
 noncomputable def q_lab_strict_1_0_0 (a : Nat) (b : Nat) : Prop := (((a ≤ b)) ∧ ((¬ ((a = b)))))
@@ -626,9 +650,9 @@ theorem q_lab_clamp_3_0_alt_0_contract (a : Nat) (b : Nat) (x : Nat) : ((q_lab_c
 
 -- lab-overdraft / 1
 noncomputable def q_lab_overdraft_1_0_0 : Nat := (0 : Nat)
-noncomputable def q_lab_overdraft_1_0_1 : Nat := Nat.succ 1
+noncomputable def q_lab_overdraft_1_0_1 : Nat := (1 + 1)
 noncomputable def q_lab_overdraft_1_0_2 : Nat := 1
-noncomputable def q_lab_overdraft_1_0_3 : Nat := Nat.succ (Nat.succ 1)
+noncomputable def q_lab_overdraft_1_0_3 : Nat := Nat.succ ((1 + 1))
 theorem q_lab_overdraft_1_0_0_contract : (((Int.ofNat (q_lab_overdraft_1_0_0)) - (Int.ofNat (q_lab_overdraft_1_0_1))) = -2) ∧ (((Int.ofNat (q_lab_overdraft_1_0_2)) - (Int.ofNat (q_lab_overdraft_1_0_3))) = -2) ∧ ((q_lab_overdraft_1_0_0) ≠ (q_lab_overdraft_1_0_2)) := by
   unfold q_lab_overdraft_1_0_0 q_lab_overdraft_1_0_1 q_lab_overdraft_1_0_2 q_lab_overdraft_1_0_3
   decide +kernel
@@ -701,15 +725,15 @@ theorem q_lab_symmetry_2_0_0_contract : ((q_lab_symmetry_2_0_0) ≠ (q_lab_symme
   decide +kernel
 
 -- lab-fraction / 1
-noncomputable def q_lab_fraction_1_0_0 : Int := ((↑(Nat.succ 1) : Int) - ↑((0 : Nat)))
-noncomputable def q_lab_fraction_1_0_1 : Int := ((↑(((Nat.succ 1) + (Nat.succ 1))) : Int) - ↑((0 : Nat)))
-noncomputable def q_lab_fraction_1_0_2 : Int := ((↑(Nat.succ 1) : Int) - ↑((0 : Nat)))
+noncomputable def q_lab_fraction_1_0_0 : Int := ((↑((1 + 1)) : Int) - ↑((0 : Nat)))
+noncomputable def q_lab_fraction_1_0_1 : Int := ((↑((((1 + 1)) + ((1 + 1)))) : Int) - ↑((0 : Nat)))
+noncomputable def q_lab_fraction_1_0_2 : Int := ((↑((1 + 1)) : Int) - ↑((0 : Nat)))
 theorem q_lab_fraction_1_0_0_contract : (1 < (q_lab_fraction_1_0_0)) ∧ (0 < (q_lab_fraction_1_0_1)) ∧ ((q_lab_fraction_1_0_0) ≠ (q_lab_fraction_1_0_1)) ∧ (((1 : Rat) / (↑(q_lab_fraction_1_0_0) : Rat)) = (((↑(q_lab_fraction_1_0_2) : Rat) : Rat) / (↑(q_lab_fraction_1_0_1) : Rat))) := by
   unfold q_lab_fraction_1_0_0 q_lab_fraction_1_0_1 q_lab_fraction_1_0_2
   decide +kernel
 
 -- lab-fraction / 2
-noncomputable def q_lab_fraction_2_0_0 : Rat := ((↑(((↑1 : Int) - ↑((0 : Nat)))) : Rat) / ↑(((↑(Nat.succ 1) : Int) - ↑((0 : Nat)))))
+noncomputable def q_lab_fraction_2_0_0 : Rat := ((↑(((↑1 : Int) - ↑((0 : Nat)))) : Rat) / ↑(((↑((1 + 1)) : Int) - ↑((0 : Nat)))))
 theorem q_lab_fraction_2_0_0_contract : (0 < (q_lab_fraction_2_0_0)) ∧ ((q_lab_fraction_2_0_0) < 1) := by
   unfold q_lab_fraction_2_0_0
   decide +kernel
@@ -762,9 +786,7 @@ theorem q_lab_opposite_1_0_0_contract (a : Rat) : ((q_lab_opposite_1_0_0 a) = (-
   rw [← Rat.divInt_eq_div, ← Rat.neg_divInt, Rat.num_divInt_den]
 
 -- lab-unit-sides / 1
-noncomputable abbrev q_lab_unit_sides_1_0_s0 : ∀ x : Rat, x * 1 = x := q_lab_unit_1_0_0_law1
-noncomputable abbrev q_lab_unit_sides_1_0_s1 : ∀ x : Rat, ∀ y : Rat, x * y = y * x := q_lab_product_1_0_0_law1
-theorem q_lab_unit_sides_1_0_0 : ∀ x : Rat, x * 1 = x ∧ 1 * x = x := fun (x : Rat) => And.intro ((show ∀ x : Rat, x * 1 = x from q_lab_unit_1_0_0_law1) x) (Eq.trans ((show ∀ x : Rat, ∀ y : Rat, x * y = y * x from q_lab_product_1_0_0_law1) ((1 : Rat)) x) ((show ∀ x : Rat, x * 1 = x from q_lab_unit_1_0_0_law1) x))
+theorem q_lab_unit_sides_1_0_0 : ∀ x : Rat, x * 1 = x ∧ 1 * x = x := fun (x : Rat) => And.intro (q_lab_unit_1_0_0_law1 x) (Eq.trans (q_lab_product_1_0_0_law1 ((1 : Rat)) x) (q_lab_unit_1_0_0_law1 x))
 
 -- lab-hole / 1
 noncomputable def q_lab_hole_1_0_0 : Rat := (((1 : Rat)) + ((-((1 : Rat)))))
@@ -774,23 +796,18 @@ theorem q_lab_hole_1_0_0_contract : ((q_lab_hole_1_0_1) ≠ 1) ∧ ((q_lab_hole_
   decide +kernel
 
 -- lab-cancel-fraction / 1
-noncomputable abbrev q_lab_cancel_fraction_1_0_s0 : ∀ a : Int, ∀ b : Int, ∀ c : Int, ∀ d : Int, Q.frac a b * Q.frac c d = Q.frac (a * c) (b * d) := q_lab_product_1_0_0_law3
-noncomputable abbrev q_lab_cancel_fraction_1_0_s1 : ∀ a : Int, ∀ b : Int, a = b → b ≠ 0 → Q.frac a b = 1 := Q.toOne
-noncomputable abbrev q_lab_cancel_fraction_1_0_s2 : ∀ a : Int, ∀ b : Int, a * b = b * a := q_lab_cross_1_0_0_law1
-noncomputable abbrev q_lab_cancel_fraction_1_0_s3 : ∀ a : Int, ∀ b : Int, a ≠ 0 → b ≠ 0 → a * b ≠ 0 := @Int.mul_ne_zero
-theorem q_lab_cancel_fraction_1_0_0 : ∀ p : Int, ∀ d : Int, p ≠ 0 → d ≠ 0 → Q.frac d p * Q.frac p d = 1 := fun (x : Int) => fun (x₂ : Int) => fun (h : x ≠ 0) => fun (h₂ : x₂ ≠ 0) => Eq.trans ((show ∀ a : Int, ∀ b : Int, ∀ c : Int, ∀ d : Int, Q.frac a b * Q.frac c d = Q.frac (a * c) (b * d) from q_lab_product_1_0_0_law3) x₂ x x x₂) (Q.toOne ((x₂ * x)) ((x * x₂)) ((show ∀ a : Int, ∀ b : Int, a * b = b * a from q_lab_cross_1_0_0_law1) x₂ x) (@Int.mul_ne_zero x x₂ h h₂))
+noncomputable abbrev q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s1 : ∀ a : Int, ∀ b : Int, a = b → b ≠ 0 → Q.frac a b = 1 := Q.toOne
+noncomputable abbrev q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s3 : ∀ a : Int, ∀ b : Int, a ≠ 0 → b ≠ 0 → a * b ≠ 0 := @Int.mul_ne_zero
+theorem q_lab_cancel_fraction_1_0_0 : ∀ p : Int, ∀ d : Int, p ≠ 0 → d ≠ 0 → Q.frac d p * Q.frac p d = 1 := fun (x : Int) => fun (x₂ : Int) => fun (h : x ≠ 0) => fun (h₂ : x₂ ≠ 0) => Eq.trans (q_lab_product_1_0_0_law3 x₂ x x x₂) ((show ∀ a : Int, ∀ b : Int, a = b → b ≠ 0 → Q.frac a b = 1 from Q.toOne) ((x₂ * x)) ((x * x₂)) (q_lab_cross_1_0_0_law1 x₂ x) ((show ∀ a : Int, ∀ b : Int, a ≠ 0 → b ≠ 0 → a * b ≠ 0 from @Int.mul_ne_zero) x x₂ h h₂))
 
 -- lab-left-inverse / 1
-noncomputable abbrev q_lab_left_inverse_1_0_s0 : ∀ x : Rat, x = Q.frac (Rat.num x) (Q.den x) := Q.expand
-noncomputable abbrev q_lab_left_inverse_1_0_s1 : ∀ x : Rat, Rat.inv x = Q.frac (Q.den x) (Rat.num x) := q_lab_reciprocal_1_0_0_law1
-noncomputable abbrev q_lab_left_inverse_1_0_s2 : ∀ x : Rat, x ≠ 0 → Rat.num x ≠ 0 := Q.numNz
-noncomputable abbrev q_lab_left_inverse_1_0_s3 : ∀ x : Rat, Q.den x ≠ 0 := Q.denNz
-noncomputable abbrev q_lab_left_inverse_1_0_s4 : ∀ p : Int, ∀ d : Int, p ≠ 0 → d ≠ 0 → Q.frac d p * Q.frac p d = 1 := q_lab_cancel_fraction_1_0_0
-theorem q_lab_left_inverse_1_0_0 : ∀ x : Rat, x ≠ 0 → Rat.inv x * x = 1 := fun (x : Rat) => fun (h : x ≠ 0) => Eq.trans (q_s2_2_mulEq_1_0_0 _ _ _ _ _ ((show ∀ x : Rat, Rat.inv x = Q.frac (Q.den x) (Rat.num x) from q_lab_reciprocal_1_0_0_law1) x) (Q.expand x)) (q_lab_cancel_fraction_1_0_0 ((Rat.num x)) ((↑(Rat.den x) : Int)) (Q.numNz x h) (Q.denNz x))
+noncomputable abbrev q_lab_left_inverse_1_0_law_lab_left_inverse_1_s0 : ∀ x : Rat, x = Q.frac (Rat.num x) (Q.den x) := Q.expand
+noncomputable abbrev q_lab_left_inverse_1_0_law_lab_left_inverse_1_s2 : ∀ x : Rat, x ≠ 0 → Rat.num x ≠ 0 := Q.numNz
+noncomputable abbrev q_lab_left_inverse_1_0_law_lab_left_inverse_1_s3 : ∀ x : Rat, Q.den x ≠ 0 := Q.denNz
+theorem q_lab_left_inverse_1_0_0 : ∀ x : Rat, x ≠ 0 → Rat.inv x * x = 1 := fun (x : Rat) => fun (h : x ≠ 0) => Eq.trans (q_s2_2_mulEq_1_0_0 _ _ _ _ _ (q_lab_reciprocal_1_0_0_law1 x) ((show ∀ x : Rat, x = Q.frac (Rat.num x) (Q.den x) from Q.expand) x)) (q_lab_cancel_fraction_1_0_0 ((Rat.num x)) ((↑(Rat.den x) : Int)) ((show ∀ x : Rat, x ≠ 0 → Rat.num x ≠ 0 from Q.numNz) x h) ((show ∀ x : Rat, Q.den x ≠ 0 from Q.denNz) x))
 
 -- lab-unique / 1
-noncomputable abbrev q_lab_unique_1_0_s0 : ∀ x : Rat, ∀ y : Rat, ∀ z : Rat, x * y * z = x * (y * z) := q_lab_product_1_0_0_law2
-theorem q_lab_unique_1_0_0 : ∀ a : Rat, ∀ b : Rat, ∀ c : Rat, b * a = 1 → a * c = 1 → b = c := fun (x : Rat) => fun (x₂ : Rat) => fun (x₃ : Rat) => fun (h : x₂ * x = 1) => fun (h₂ : x * x₃ = 1) => Eq.trans (Eq.trans (Eq.trans (Eq.trans (Eq.symm (And.left (q_lab_unit_sides_1_0_0 x₂))) (q_s2_2_mulEq_1_0_0 _ _ _ _ _ (Eq.refl x₂) (Eq.symm h₂))) (Eq.symm ((show ∀ x : Rat, ∀ y : Rat, ∀ z : Rat, x * y * z = x * (y * z) from q_lab_product_1_0_0_law2) x₂ x x₃))) (q_s2_2_mulEq_1_0_0 _ _ _ _ _ h (Eq.refl x₃))) (And.right (q_lab_unit_sides_1_0_0 x₃))
+theorem q_lab_unique_1_0_0 : ∀ a : Rat, ∀ b : Rat, ∀ c : Rat, b * a = 1 → a * c = 1 → b = c := fun (x : Rat) => fun (x₂ : Rat) => fun (x₃ : Rat) => fun (h : x₂ * x = 1) => fun (h₂ : x * x₃ = 1) => Eq.trans (Eq.trans (Eq.trans (Eq.trans (Eq.symm (And.left (q_lab_unit_sides_1_0_0 x₂))) (q_s2_2_mulEq_1_0_0 _ _ _ _ _ (Eq.refl x₂) (Eq.symm h₂))) (Eq.symm (q_lab_product_1_0_0_law2 x₂ x x₃))) (q_s2_2_mulEq_1_0_0 _ _ _ _ _ h (Eq.refl x₃))) (And.right (q_lab_unit_sides_1_0_0 x₃))
 
 -- lab-affine / 1
 noncomputable def q_lab_affine_1_0_0 (a : Rat) (b : Rat) (y : Rat) : Rat := (((y + (-b))) / a)
@@ -842,17 +859,17 @@ theorem q_lab_refine_3_0_0_contract (a : Rat) (b : Rat) (y : Rat) (required : a 
 theorem q_lab_refine_4_0_0 (a : Rat) (c : Rat) (h : a ≠ 0) (k : a * c = 1) : c = Rat.inv a := Eq.symm (q_lab_unique_1_0_0 a (a)⁻¹ c (q_lab_left_inverse_1_0_0 a h) k)
 
 -- lab-lists / 1
-noncomputable def q_lab_lists_1_0_0 : List Nat := ((Nat.succ 1) :: (((Nat.succ (Nat.succ 1)) :: (([] : List Nat)))))
+noncomputable def q_lab_lists_1_0_0 : List Nat := (((1 + 1)) :: (((Nat.succ ((1 + 1))) :: (([] : List Nat)))))
 theorem q_lab_lists_1_0_0_contract : ((List.length (q_lab_lists_1_0_0)) = 2) ∧ ((List.sum (q_lab_lists_1_0_0)) = 5) := by
   unfold q_lab_lists_1_0_0
   decide +kernel
-noncomputable def q_lab_lists_1_0_alt_0 : List Nat := (1 :: (((((Nat.succ 1) + (Nat.succ 1))) :: (([] : List Nat)))))
+noncomputable def q_lab_lists_1_0_alt_0 : List Nat := (1 :: ((((((1 + 1)) + ((1 + 1)))) :: (([] : List Nat)))))
 theorem q_lab_lists_1_0_alt_0_contract : ((List.length (q_lab_lists_1_0_alt_0)) = 2) ∧ ((List.sum (q_lab_lists_1_0_alt_0)) = 5) := by
   unfold q_lab_lists_1_0_alt_0
   decide +kernel
 
 -- lab-lists / 2
-noncomputable def q_lab_lists_2_0_0 : List Nat → Nat := (List.foldr (fun (x : Nat) => fun (x₂ : Nat) => Nat.succ x₂) ((0 : Nat)))
+noncomputable def q_lab_lists_2_0_0 : List Nat → Nat := (List.foldr (fun _ => fun (x : Nat) => Nat.succ x) ((0 : Nat)))
 theorem q_lab_lists_2_0_0_start : q_lab_lists_2_0_0 [] = 0 := rfl
 theorem q_lab_lists_2_0_0_step (n : Nat) (xs : List Nat) : q_lab_lists_2_0_0 (n :: xs) = (Nat.succ (q_lab_lists_2_0_0 xs)) := by first | rfl | apply Nat.add_comm
 theorem q_lab_lists_2_0_0_contract (xs : List Nat) : q_lab_lists_2_0_0 xs = xs.length := by
@@ -932,18 +949,17 @@ theorem q_lab_digits_1_0_0_contract (n : Nat) : q_lab_digits_1_0_0 n = if n = 0 
       split <;> split <;> omega
 
 -- lab-overflow / 1
-noncomputable def q_lab_overflow_1_0_0 : Nat := Nat.pred (((Nat.succ 1) ^ (Nat.succ (((Nat.succ 1) + (Nat.succ 1))))))
-noncomputable def q_lab_overflow_1_0_1 : Nat := ((Nat.succ 1) ^ (Nat.succ (((Nat.succ 1) + (Nat.succ 1)))))
-noncomputable def q_lab_overflow_1_0_2 : Nat := (q_lab_digits_1_0_0 (Nat.pred (((Nat.succ 1) ^ (Nat.succ (((Nat.succ 1) + (Nat.succ 1))))))))
-noncomputable def q_lab_overflow_1_0_3 : Nat := (q_lab_digits_1_0_0 (((Nat.succ 1) ^ (Nat.succ (((Nat.succ 1) + (Nat.succ 1)))))))
+noncomputable def q_lab_overflow_1_0_0 : Nat := Nat.pred ((((1 + 1)) ^ (Nat.succ ((((1 + 1)) + ((1 + 1)))))))
+noncomputable def q_lab_overflow_1_0_1 : Nat := (((1 + 1)) ^ (Nat.succ ((((1 + 1)) + ((1 + 1))))))
+noncomputable def q_lab_overflow_1_0_2 : Nat := (q_lab_digits_1_0_0 (Nat.pred ((((1 + 1)) ^ (Nat.succ ((((1 + 1)) + ((1 + 1)))))))))
+noncomputable def q_lab_overflow_1_0_3 : Nat := (q_lab_digits_1_0_0 ((((1 + 1)) ^ (Nat.succ ((((1 + 1)) + ((1 + 1))))))))
 theorem q_lab_overflow_1_0_0_contract : ((q_lab_overflow_1_0_1) = (Nat.succ (q_lab_overflow_1_0_0))) ∧ ((q_lab_digits_1_0_0 (q_lab_overflow_1_0_0)) = 5) ∧ ((q_lab_digits_1_0_0 (q_lab_overflow_1_0_1)) = 6) ∧ ((q_lab_overflow_1_0_2) = (q_lab_digits_1_0_0 (q_lab_overflow_1_0_0))) ∧ ((q_lab_overflow_1_0_3) = (q_lab_digits_1_0_0 (q_lab_overflow_1_0_1))) := by
   unfold q_lab_overflow_1_0_0 q_lab_overflow_1_0_1 q_lab_overflow_1_0_2 q_lab_overflow_1_0_3
   simp [q_lab_digits_1_0_0, Q.earlier, Nat.pow_succ]
 
 -- lab-bit-depth / 1
-noncomputable abbrev q_lab_bit_depth_1_0_s0 (P : Nat → Prop) (base : P 0) (step : ∀ n : Nat, 0 < n → P (n / 2) → P n) : ∀ n : Nat, 0 < n → n / 2 < n := q_lab_reduce_1_0_0_law1
-noncomputable abbrev q_lab_bit_depth_1_0_s2 (P : Nat → Prop) (base : P 0) (step : ∀ n : Nat, 0 < n → P (n / 2) → P n) : ∀ n : Nat, n = 0 ∨ 0 < n := Nat.eq_zero_or_pos
-theorem q_lab_bit_depth_1_0_0 (P : Nat → Prop) (base : P 0) (step : ∀ n : Nat, 0 < n → P (n / 2) → P n) : ∀ n : Nat, P n := (fun n₀ => Nat.strongRecOn n₀ (fun (x : Nat) => fun (h : ∀ m : Nat, m < x → P m) => (fun z₀ => Or.elim z₀ (fun (h₂ : x = 0) => Eq.rec (motive := fun w _ => P w) base (Eq.symm h₂)) (fun (h₃ : 0 < x) => step x h₃ (h ((x / 2)) ((show ∀ n : Nat, 0 < n → n / 2 < n from q_lab_reduce_1_0_0_law1) x h₃)))) (Nat.eq_zero_or_pos x)))
+noncomputable abbrev q_lab_bit_depth_1_0_law_lab_bit_depth_1_s2 (P : Nat → Prop) (base : P 0) (step : ∀ n : Nat, 0 < n → P (n / 2) → P n) : ∀ n : Nat, n = 0 ∨ 0 < n := Nat.eq_zero_or_pos
+theorem q_lab_bit_depth_1_0_0 (P : Nat → Prop) (base : P 0) (step : ∀ n : Nat, 0 < n → P (n / 2) → P n) : ∀ n : Nat, P n := (fun n₀ => Nat.strongRecOn n₀ (fun (x : Nat) => fun (h : ∀ m : Nat, m < x → P m) => (fun z₀ => Or.elim z₀ (fun (h₂ : x = 0) => Eq.rec (motive := fun w _ => P w) base (Eq.symm h₂)) (fun (h₃ : 0 < x) => step x h₃ (h ((x / 2)) (q_lab_reduce_1_0_0_law1 x h₃)))) ((show ∀ n : Nat, n = 0 ∨ 0 < n from Nat.eq_zero_or_pos) x)))
 
 -- lab-descent / 1
 theorem q_lab_descent_1_0_0 : ∀ P : Nat → Prop, (∀ n : Nat, P n → (∃ m : Nat, m < n ∧ P m)) → ∀ n : Nat, P n → False := fun (x : Nat → Prop) => fun (h : ∀ n : Nat, x n → (∃ m : Nat, m < n ∧ x m)) => (fun n₀ => Nat.strongRecOn n₀ (fun (x₃ : Nat) => fun (h₂ : ∀ m : Nat, m < x₃ → x m → False) => fun (h₃ : x x₃) => Exists.elim (h x₃ h₃) (fun (x₆ : Nat) => fun (h₄ : x₆ < x₃ ∧ x x₆) => h₂ x₆ (And.left h₄) (And.right h₄))))
@@ -967,48 +983,43 @@ theorem q_lab_square_sign_2_0_0_law1 (n : Nat) : Q.mod2 (n * n) = n % 2 := Q.squ
 
 -- lab-square-even / 1
 noncomputable abbrev q_lab_square_even_1_0_s0 : Nat → Nat := Q.mod2
-noncomputable abbrev q_lab_square_even_1_0_s1 : ∀ x : Nat, Q.mod2 (x * x) = x % 2 := q_lab_square_sign_2_0_0_law1
-noncomputable abbrev q_lab_square_even_1_0_s2 : ∀ x : Nat, Q.mod2 (2 * x) = 0 := Q.doubleRem
-theorem q_lab_square_even_1_0_0 : ∀ a : Nat, ∀ b : Nat, a * a = 2 * (b * b) → a % 2 = 0 := fun (x : Nat) => fun (x₂ : Nat) => fun (h : x * x = 2 * (x₂ * x₂)) => Eq.trans (Eq.trans (Eq.symm ((show ∀ x : Nat, Q.mod2 (x * x) = x % 2 from q_lab_square_sign_2_0_0_law1) x)) (congrArg Q.mod2 h)) (Q.doubleRem ((x₂ * x₂)))
+noncomputable abbrev q_lab_square_even_1_0_law_lab_square_even_1_s2 : ∀ x : Nat, Q.mod2 (2 * x) = 0 := Q.doubleRem
+theorem q_lab_square_even_1_0_0 : ∀ a : Nat, ∀ b : Nat, a * a = 2 * (b * b) → a % 2 = 0 := fun (x : Nat) => fun (x₂ : Nat) => fun (h : x * x = 2 * (x₂ * x₂)) => Eq.trans (Eq.trans (Eq.symm (q_lab_square_sign_2_0_0_law1 x)) (congrArg Q.mod2 h)) ((show ∀ x : Nat, Q.mod2 (2 * x) = 0 from Q.doubleRem) ((x₂ * x₂)))
 
 -- lab-split-even / 1
-noncomputable abbrev q_lab_split_even_1_0_s0 : ∀ n : Nat, 2 * (n / 2) + n % 2 = n := q_lab_reduce_1_0_0_law2
-noncomputable abbrev q_lab_split_even_1_0_s1 : ∀ n : Nat, n + 0 = n := q_s2_2_count_1_0_0_law2
-theorem q_lab_split_even_1_0_0 : ∀ n : Nat, n % 2 = 0 → n = 2 * (n / 2) := fun (x : Nat) => fun (h : x % 2 = 0) => Eq.trans (Eq.symm (Eq.rec (motive := fun w _ => 2 * (x / 2) + w = x) ((show ∀ n : Nat, 2 * (n / 2) + n % 2 = n from q_lab_reduce_1_0_0_law2) x) h)) ((show ∀ n : Nat, n + 0 = n from q_s2_2_count_1_0_0_law2) ((((1 + 1)) * ((x / 2)))))
+theorem q_lab_split_even_1_0_0 : ∀ n : Nat, n % 2 = 0 → n = 2 * (n / 2) := fun (x : Nat) => fun (h : x % 2 = 0) => Eq.trans (Eq.symm (Eq.rec (motive := fun w _ => 2 * (x / 2) + w = x) (q_lab_reduce_1_0_0_law2 x) h)) (q_s2_2_count_1_0_0_law2 ((((1 + 1)) * ((x / 2)))))
 
 -- lab-scale-down / 1
-noncomputable abbrev q_lab_scale_down_1_0_s0 : ∀ x : Nat, 2 * x * (2 * x) = 2 * (2 * (x * x)) := Q.scale
-noncomputable abbrev q_lab_scale_down_1_0_s1 : ∀ x : Nat, ∀ y : Nat, 2 * x = 2 * y → x = y := Q.cancel
-theorem q_lab_scale_down_1_0_0 : ∀ a : Nat, ∀ b : Nat, ∀ k : Nat, a = 2 * k → a * a = 2 * (b * b) → b * b = 2 * (k * k) := fun (x : Nat) => fun (x₂ : Nat) => fun (x₃ : Nat) => fun (h : x = 2 * x₃) => fun (h₂ : x * x = 2 * (x₂ * x₂)) => Q.cancel ((x₂ * x₂)) ((((1 + 1)) * ((x₃ * x₃)))) (Eq.trans (Eq.trans (Eq.symm h₂) (q_s2_2_mulEq_1_0_0 _ _ _ _ _ h h)) (Q.scale x₃))
+noncomputable abbrev q_lab_scale_down_1_0_law_lab_scale_down_1_s0 : ∀ x : Nat, 2 * x * (2 * x) = 2 * (2 * (x * x)) := Q.scale
+noncomputable abbrev q_lab_scale_down_1_0_law_lab_scale_down_1_s1 : ∀ x : Nat, ∀ y : Nat, 2 * x = 2 * y → x = y := Q.cancel
+theorem q_lab_scale_down_1_0_0 : ∀ a : Nat, ∀ b : Nat, ∀ k : Nat, a = 2 * k → a * a = 2 * (b * b) → b * b = 2 * (k * k) := fun (x : Nat) => fun (x₂ : Nat) => fun (x₃ : Nat) => fun (h : x = 2 * x₃) => fun (h₂ : x * x = 2 * (x₂ * x₂)) => (show ∀ x : Nat, ∀ y : Nat, 2 * x = 2 * y → x = y from Q.cancel) ((x₂ * x₂)) ((((1 + 1)) * ((x₃ * x₃)))) (Eq.trans (Eq.trans (Eq.symm h₂) (q_s2_2_mulEq_1_0_0 _ _ _ _ _ h h)) ((show ∀ x : Nat, 2 * x * (2 * x) = 2 * (2 * (x * x)) from Q.scale) x₃))
 
 -- lab-smaller / 1
-noncomputable abbrev q_lab_smaller_1_0_s0 : ∀ u : Nat, 0 < u → 0 < u * u := Q.squarePos
-noncomputable abbrev q_lab_smaller_1_0_s1 : ∀ u : Nat, 0 < 2 * u → 0 < u := Q.factorPos
-noncomputable abbrev q_lab_smaller_1_0_s2 : ∀ u : Nat, 0 < u * u → 0 < u := Q.rootPos
-noncomputable abbrev q_lab_smaller_1_0_s3 : ∀ u : Nat, 0 < u → u < 2 * u := Q.ltDouble
-noncomputable abbrev q_lab_smaller_1_0_s4 : ∀ u : Nat, ∀ v : Nat, u * u < v * v → u < v := Q.squareLt
-theorem q_lab_smaller_1_0_0 : ∀ x : Nat, ∀ y : Nat, 0 < x → x * x = 2 * (y * y) → 0 < y ∧ y < x := fun (x : Nat) => fun (x₂ : Nat) => fun (h : 0 < x) => fun (h₂ : x * x = 2 * (x₂ * x₂)) => And.intro (Q.rootPos x₂ (Q.factorPos ((x₂ * x₂)) (Eq.rec (motive := fun w _ => 0 < w) (Q.squarePos x h) h₂))) (Q.squareLt x₂ x (Eq.rec (motive := fun w _ => x₂ * x₂ < w) (Q.ltDouble ((x₂ * x₂)) (Q.factorPos ((x₂ * x₂)) (Eq.rec (motive := fun w _ => 0 < w) (Q.squarePos x h) h₂))) (Eq.symm h₂)))
+noncomputable abbrev q_lab_smaller_1_0_law_lab_smaller_1_s0 : ∀ u : Nat, 0 < u → 0 < u * u := Q.squarePos
+noncomputable abbrev q_lab_smaller_1_0_law_lab_smaller_1_s1 : ∀ u : Nat, 0 < 2 * u → 0 < u := Q.factorPos
+noncomputable abbrev q_lab_smaller_1_0_law_lab_smaller_1_s2 : ∀ u : Nat, 0 < u * u → 0 < u := Q.rootPos
+noncomputable abbrev q_lab_smaller_1_0_law_lab_smaller_1_s3 : ∀ u : Nat, 0 < u → u < 2 * u := Q.ltDouble
+noncomputable abbrev q_lab_smaller_1_0_law_lab_smaller_1_s4 : ∀ u : Nat, ∀ v : Nat, u * u < v * v → u < v := Q.squareLt
+theorem q_lab_smaller_1_0_0 : ∀ x : Nat, ∀ y : Nat, 0 < x → x * x = 2 * (y * y) → 0 < y ∧ y < x := fun (x : Nat) => fun (x₂ : Nat) => fun (h : 0 < x) => fun (h₂ : x * x = 2 * (x₂ * x₂)) => And.intro ((show ∀ u : Nat, 0 < u * u → 0 < u from Q.rootPos) x₂ ((show ∀ u : Nat, 0 < 2 * u → 0 < u from Q.factorPos) ((x₂ * x₂)) (Eq.rec (motive := fun w _ => 0 < w) ((show ∀ u : Nat, 0 < u → 0 < u * u from Q.squarePos) x h) h₂))) ((show ∀ u : Nat, ∀ v : Nat, u * u < v * v → u < v from Q.squareLt) x₂ x (Eq.rec (motive := fun w _ => x₂ * x₂ < w) ((show ∀ u : Nat, 0 < u → u < 2 * u from Q.ltDouble) ((x₂ * x₂)) ((show ∀ u : Nat, 0 < 2 * u → 0 < u from Q.factorPos) ((x₂ * x₂)) (Eq.rec (motive := fun w _ => 0 < w) ((show ∀ u : Nat, 0 < u → 0 < u * u from Q.squarePos) x h) h₂))) (Eq.symm h₂)))
 
 -- lab-drop / 1
-noncomputable abbrev q_lab_drop_1_0_s0 : ∀ n : Nat, Q.Root n → (∃ a : Nat, 0 < n ∧ a * a = 2 * (n * n)) := Q.openRoot
-noncomputable abbrev q_lab_drop_1_0_s1 : ∀ n : Nat, ∀ a : Nat, 0 < n → a * a = 2 * (n * n) → Q.Root n := Q.packRoot
-noncomputable abbrev q_lab_drop_1_0_s2 : ∀ x : Nat, ∀ y : Nat, 0 < x → x * x = 2 * (y * y) → 0 < y ∧ y < x := q_lab_smaller_1_0_0
-theorem q_lab_drop_1_0_0 : ∀ n : Nat, Q.Root n → (∃ m : Nat, m < n ∧ Q.Root m) := fun (x : Nat) => fun (h : Q.Root x) => Exists.elim (Q.openRoot x h) (fun (x₃ : Nat) => fun (h₂ : 0 < x ∧ x₃ * x₃ = 2 * (x * x)) => Exists.intro ((x₃ / 2)) (And.intro (And.right (q_lab_smaller_1_0_0 x ((x₃ / 2)) (And.left h₂) (q_lab_scale_down_1_0_0 x₃ x ((x₃ / 2)) (q_lab_split_even_1_0_0 x₃ (q_lab_square_even_1_0_0 x₃ x (And.right h₂))) (And.right h₂)))) (Q.packRoot ((x₃ / 2)) x (And.left (q_lab_smaller_1_0_0 x ((x₃ / 2)) (And.left h₂) (q_lab_scale_down_1_0_0 x₃ x ((x₃ / 2)) (q_lab_split_even_1_0_0 x₃ (q_lab_square_even_1_0_0 x₃ x (And.right h₂))) (And.right h₂)))) (q_lab_scale_down_1_0_0 x₃ x ((x₃ / 2)) (q_lab_split_even_1_0_0 x₃ (q_lab_square_even_1_0_0 x₃ x (And.right h₂))) (And.right h₂)))))
+noncomputable abbrev q_lab_drop_1_0_law_lab_drop_1_s0 : ∀ n : Nat, Q.Root n → (∃ a : Nat, 0 < n ∧ a * a = 2 * (n * n)) := Q.openRoot
+noncomputable abbrev q_lab_drop_1_0_law_lab_drop_1_s1 : ∀ n : Nat, ∀ a : Nat, 0 < n → a * a = 2 * (n * n) → Q.Root n := Q.packRoot
+theorem q_lab_drop_1_0_0 : ∀ n : Nat, Q.Root n → (∃ m : Nat, m < n ∧ Q.Root m) := fun (x : Nat) => fun (h : Q.Root x) => Exists.elim ((show ∀ n : Nat, Q.Root n → (∃ a : Nat, 0 < n ∧ a * a = 2 * (n * n)) from Q.openRoot) x h) (fun (x₃ : Nat) => fun (h₂ : 0 < x ∧ x₃ * x₃ = 2 * (x * x)) => Exists.intro ((x₃ / 2)) (And.intro (And.right (q_lab_smaller_1_0_0 x ((x₃ / 2)) (And.left h₂) (q_lab_scale_down_1_0_0 x₃ x ((x₃ / 2)) (q_lab_split_even_1_0_0 x₃ (q_lab_square_even_1_0_0 x₃ x (And.right h₂))) (And.right h₂)))) ((show ∀ n : Nat, ∀ a : Nat, 0 < n → a * a = 2 * (n * n) → Q.Root n from Q.packRoot) ((x₃ / 2)) x (And.left (q_lab_smaller_1_0_0 x ((x₃ / 2)) (And.left h₂) (q_lab_scale_down_1_0_0 x₃ x ((x₃ / 2)) (q_lab_split_even_1_0_0 x₃ (q_lab_square_even_1_0_0 x₃ x (And.right h₂))) (And.right h₂)))) (q_lab_scale_down_1_0_0 x₃ x ((x₃ / 2)) (q_lab_split_even_1_0_0 x₃ (q_lab_square_even_1_0_0 x₃ x (And.right h₂))) (And.right h₂)))))
 
 -- s2-6-sqrt / 1
 noncomputable abbrev q_s2_6_sqrt_1_0_s0 : Nat → Prop := Q.Root
-noncomputable abbrev q_s2_6_sqrt_1_0_s1 : ∀ n : Nat, Q.Root n → (∃ m : Nat, m < n ∧ Q.Root m) := q_lab_drop_1_0_0
 theorem q_s2_6_sqrt_1_0_0 : ∀ n : Nat, Q.Root n → False := q_lab_descent_1_0_0 Q.Root q_lab_drop_1_0_0
 
 -- s2-6-sqrt / 2
 noncomputable abbrev q_s2_6_sqrt_2_0_s1 (q : Rat) : Rat → Nat := Rat.den
 noncomputable abbrev q_s2_6_sqrt_2_0_s2 (q : Rat) : Rat → Int := Rat.num
-noncomputable abbrev q_s2_6_sqrt_2_0_s3 (q : Rat) : ∀ x : Rat, 0 < Rat.den x := Rat.den_pos
-noncomputable abbrev q_s2_6_sqrt_2_0_s4 (q : Rat) : ∀ x : Rat, ∀ y : Rat, ∀ k : Nat, x * y = Q.cast k → Int.natAbs (Rat.num x) * Int.natAbs (Rat.num y) = k * (Rat.den x * Rat.den y) := Q.clear
-noncomputable abbrev q_s2_6_sqrt_2_0_s5 (q : Rat) : 2 = Q.cast 2 := Q.two
-noncomputable abbrev q_s2_6_sqrt_2_0_s6 (q : Rat) : ∀ n : Nat, ∀ a : Nat, 0 < n → a * a = 2 * (n * n) → Q.Root n := Q.packRoot
-noncomputable abbrev q_s2_6_sqrt_2_0_s7 (q : Rat) : ∀ n : Nat, Q.Root n → False := q_s2_6_sqrt_1_0_0
-theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2) => q_s2_6_sqrt_1_0_0 (Rat.den q) (Q.packRoot (Rat.den q) ((Int.natAbs (Rat.num q))) (Rat.den_pos q) (Q.clear q q ((1 + 1)) (Eq.trans h Q.two)))
+noncomputable abbrev q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s3 (q : Rat) : ∀ x : Rat, 0 < Rat.den x := Rat.den_pos
+noncomputable abbrev q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s4 (q : Rat) : ∀ x : Rat, ∀ y : Rat, ∀ k : Nat, x * y = Q.cast k → Int.natAbs (Rat.num x) * Int.natAbs (Rat.num y) = k * (Rat.den x * Rat.den y) := Q.clear
+noncomputable abbrev q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s5 (q : Rat) : 2 = Q.cast 2 := Q.two
+noncomputable abbrev q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s6 (q : Rat) : ∀ n : Nat, ∀ a : Nat, 0 < n → a * a = 2 * (n * n) → Q.Root n := Q.packRoot
+noncomputable abbrev q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s7 (q : Rat) : ∀ n : Nat, Q.Root n → False := q_s2_6_sqrt_1_0_0
+theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2) => (show ∀ n : Nat, Q.Root n → False from q_s2_6_sqrt_1_0_0) (Rat.den q) ((show ∀ n : Nat, ∀ a : Nat, 0 < n → a * a = 2 * (n * n) → Q.Root n from Q.packRoot) (Rat.den q) ((Int.natAbs (Rat.num q))) ((show ∀ x : Rat, 0 < Rat.den x from Rat.den_pos) q) ((show ∀ x : Rat, ∀ y : Rat, ∀ k : Nat, x * y = Q.cast k → Int.natAbs (Rat.num x) * Int.natAbs (Rat.num y) = k * (Rat.den x * Rat.den y) from Q.clear) q q ((1 + 1)) (Eq.trans h ((show 2 = Q.cast 2 from Q.two)))))
 
 -- Check transitive axiom dependencies for every declaration.
 #print axioms q_lab_ledger_1_0_s0
@@ -1040,9 +1051,13 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_fixed_truth_1_0_alt_0
 #print axioms q_lab_fixed_truth_1_0_alt_1
 #print axioms q_lab_fixed_truth_1_0_alt_0_contract
+#print axioms q_lab_fixed_truth_2_0_0
+#print axioms q_lab_fixed_truth_2_0_0_contract
 #print axioms q_lab_denial_1_0_0
 #print axioms q_lab_denial_1_0_0_contract
 #print axioms q_lab_deny_proof_1_0_0
+#print axioms q_lab_deny_proof_1_0_alt_0
+#print axioms q_lab_deny_proof_2_0_0
 #print axioms q_lab_broken_promise_1_0_0
 #print axioms q_lab_broken_promise_1_0_0_contract
 #print axioms q_lab_broken_promise_2_0_0
@@ -1055,6 +1070,13 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_access_1_0_0_contract
 #print axioms q_lab_access_2_0_0
 #print axioms q_lab_access_2_0_0_contract
+#print axioms q_lab_negative_chain_1_0_0
+#print axioms q_lab_negative_chain_1_0_alt_0
+#print axioms q_lab_negative_chain_2_0_0
+#print axioms q_lab_negative_chain_2_0_alt_0
+#print axioms q_lab_iff_directions_1_0_0
+#print axioms q_lab_iff_directions_2_0_0
+#print axioms q_lab_iff_directions_2_0_alt_0
 #print axioms q_lab_equiv_1_0_0
 #print axioms q_lab_equiv_1_0_0_contract
 #print axioms q_lab_equiv_1_0_alt_0
@@ -1062,11 +1084,15 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_fault_1_0_0
 #print axioms q_lab_fault_1_0_1
 #print axioms q_lab_fault_1_0_0_contract
+#print axioms q_lab_fault_1_0_alt_0
+#print axioms q_lab_fault_1_0_alt_1
+#print axioms q_lab_fault_1_0_alt_0_contract
 #print axioms q_lab_fault_2_0_0
 #print axioms q_lab_fault_3_0_0
 #print axioms q_lab_fault_3_0_0_contract
 #print axioms q_lab_fault_3_0_alt_0
 #print axioms q_lab_fault_3_0_alt_0_contract
+#print axioms q_lab_fault_4_0_0
 #print axioms q_lab_ranges_1_0_0
 #print axioms q_lab_ranges_1_0_0_contract
 #print axioms q_lab_depend_1_0_0
@@ -1095,6 +1121,8 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_image_2_0_0_contract
 #print axioms q_lab_fibres_1_0_0
 #print axioms q_lab_fibres_1_0_0_contract
+#print axioms q_lab_fibres_1_0_alt_0
+#print axioms q_lab_fibres_1_0_alt_0_contract
 #print axioms q_lab_fibres_2_0_0
 #print axioms q_lab_fibres_2_0_0_contract
 #print axioms q_lab_fibres_3_0_0
@@ -1103,9 +1131,7 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_fibres_3_0_alt_0_contract
 #print axioms q_lab_switch_proof_1_0_0
 #print axioms q_lab_switch_proof_1_0_0_contract
-#print axioms q_lab_switch_proof_2_0_s0
-#print axioms q_lab_switch_proof_2_0_s1
-#print axioms q_lab_switch_proof_2_0_s2
+#print axioms q_lab_switch_proof_2_0_law_lab_switch_proof_2_s0
 #print axioms q_lab_switch_proof_2_0_0
 #print axioms q_lab_different_1_0_0
 #print axioms q_lab_different_1_0_0_contract
@@ -1131,10 +1157,9 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_edge_2_0_0
 #print axioms q_lab_edge_2_0_0_contract
 #print axioms q_lab_successor_1_0_s0
-#print axioms q_lab_successor_1_0_s1
 #print axioms q_lab_successor_1_0_0
-#print axioms q_lab_successor_2_0_s0
-#print axioms q_lab_successor_2_0_s1
+#print axioms q_lab_successor_2_0_law_lab_successor_2_s0
+#print axioms q_lab_successor_2_0_law_lab_successor_2_s1
 #print axioms q_lab_successor_2_0_0
 #print axioms q_lab_staircase_1_0_0
 #print axioms q_lab_staircase_1_0_0_start
@@ -1145,22 +1170,13 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_join_1_0_0
 #print axioms q_lab_join_1_0_0_contract
 #print axioms q_lab_left_zero_1_0_s0
-#print axioms q_lab_left_zero_1_0_s1
-#print axioms q_lab_left_zero_1_0_s2
 #print axioms q_lab_left_zero_1_0_0
 #print axioms q_lab_shift_1_0_s0
-#print axioms q_lab_shift_1_0_s1
-#print axioms q_lab_shift_1_0_s2
 #print axioms q_lab_shift_1_0_0
 #print axioms q_lab_swap_1_0_s0
-#print axioms q_lab_swap_1_0_s1
-#print axioms q_lab_swap_1_0_s2
 #print axioms q_lab_swap_1_0_0
-#print axioms q_lab_cancel_1_0_s0
 #print axioms q_lab_cancel_1_0_0
 #print axioms q_lab_nest_1_0_s0
-#print axioms q_lab_nest_1_0_s1
-#print axioms q_lab_nest_1_0_s2
 #print axioms q_lab_nest_1_0_0
 #print axioms q_lab_rewire_1_0_0
 #print axioms q_lab_cut_1_0_0
@@ -1177,7 +1193,6 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_power_tiles_1_0_0_contract
 #print axioms q_lab_border_1_0_0
 #print axioms q_lab_border_1_0_0_contract
-#print axioms q_lab_repairs_1_0_s7
 #print axioms q_lab_repairs_1_0_0
 #print axioms q_lab_repairs_2_0_0
 #print axioms q_lab_repairs_2_0_1
@@ -1208,12 +1223,12 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_meet_order_1_0_0_contract
 #print axioms q_lab_meet_order_1_0_alt_0
 #print axioms q_lab_meet_order_1_0_alt_0_contract
-#print axioms q_lab_meet_order_2_0_s0
-#print axioms q_lab_meet_order_2_0_s1
+#print axioms q_lab_meet_order_2_0_law_lab_meet_order_2_s0
+#print axioms q_lab_meet_order_2_0_law_lab_meet_order_2_s1
 #print axioms q_lab_meet_order_2_0_0
-#print axioms q_lab_meet_order_3_0_s0
-#print axioms q_lab_meet_order_3_0_s1
-#print axioms q_lab_meet_order_3_0_s2
+#print axioms q_lab_meet_order_3_0_law_lab_meet_order_3_s0
+#print axioms q_lab_meet_order_3_0_law_lab_meet_order_3_s1
+#print axioms q_lab_meet_order_3_0_law_lab_meet_order_3_s2
 #print axioms q_lab_meet_order_3_0_0
 #print axioms q_lab_strict_1_0_0
 #print axioms q_lab_strict_1_0_0_contract
@@ -1284,24 +1299,17 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_common_1_0_0_contract
 #print axioms q_lab_opposite_1_0_0
 #print axioms q_lab_opposite_1_0_0_contract
-#print axioms q_lab_unit_sides_1_0_s0
-#print axioms q_lab_unit_sides_1_0_s1
 #print axioms q_lab_unit_sides_1_0_0
 #print axioms q_lab_hole_1_0_0
 #print axioms q_lab_hole_1_0_1
 #print axioms q_lab_hole_1_0_0_contract
-#print axioms q_lab_cancel_fraction_1_0_s0
-#print axioms q_lab_cancel_fraction_1_0_s1
-#print axioms q_lab_cancel_fraction_1_0_s2
-#print axioms q_lab_cancel_fraction_1_0_s3
+#print axioms q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s1
+#print axioms q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s3
 #print axioms q_lab_cancel_fraction_1_0_0
-#print axioms q_lab_left_inverse_1_0_s0
-#print axioms q_lab_left_inverse_1_0_s1
-#print axioms q_lab_left_inverse_1_0_s2
-#print axioms q_lab_left_inverse_1_0_s3
-#print axioms q_lab_left_inverse_1_0_s4
+#print axioms q_lab_left_inverse_1_0_law_lab_left_inverse_1_s0
+#print axioms q_lab_left_inverse_1_0_law_lab_left_inverse_1_s2
+#print axioms q_lab_left_inverse_1_0_law_lab_left_inverse_1_s3
 #print axioms q_lab_left_inverse_1_0_0
-#print axioms q_lab_unique_1_0_s0
 #print axioms q_lab_unique_1_0_0
 #print axioms q_lab_affine_1_0_0
 #print axioms q_lab_affine_1_0_0_contract
@@ -1361,8 +1369,7 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_overflow_1_0_2
 #print axioms q_lab_overflow_1_0_3
 #print axioms q_lab_overflow_1_0_0_contract
-#print axioms q_lab_bit_depth_1_0_s0
-#print axioms q_lab_bit_depth_1_0_s2
+#print axioms q_lab_bit_depth_1_0_law_lab_bit_depth_1_s2
 #print axioms q_lab_bit_depth_1_0_0
 #print axioms q_lab_descent_1_0_0
 #print axioms q_lab_least_1_0_0
@@ -1373,33 +1380,28 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_square_sign_2_0_0_contract
 #print axioms q_lab_square_sign_2_0_0_law1
 #print axioms q_lab_square_even_1_0_s0
-#print axioms q_lab_square_even_1_0_s1
-#print axioms q_lab_square_even_1_0_s2
+#print axioms q_lab_square_even_1_0_law_lab_square_even_1_s2
 #print axioms q_lab_square_even_1_0_0
-#print axioms q_lab_split_even_1_0_s0
-#print axioms q_lab_split_even_1_0_s1
 #print axioms q_lab_split_even_1_0_0
-#print axioms q_lab_scale_down_1_0_s0
-#print axioms q_lab_scale_down_1_0_s1
+#print axioms q_lab_scale_down_1_0_law_lab_scale_down_1_s0
+#print axioms q_lab_scale_down_1_0_law_lab_scale_down_1_s1
 #print axioms q_lab_scale_down_1_0_0
-#print axioms q_lab_smaller_1_0_s0
-#print axioms q_lab_smaller_1_0_s1
-#print axioms q_lab_smaller_1_0_s2
-#print axioms q_lab_smaller_1_0_s3
-#print axioms q_lab_smaller_1_0_s4
+#print axioms q_lab_smaller_1_0_law_lab_smaller_1_s0
+#print axioms q_lab_smaller_1_0_law_lab_smaller_1_s1
+#print axioms q_lab_smaller_1_0_law_lab_smaller_1_s2
+#print axioms q_lab_smaller_1_0_law_lab_smaller_1_s3
+#print axioms q_lab_smaller_1_0_law_lab_smaller_1_s4
 #print axioms q_lab_smaller_1_0_0
-#print axioms q_lab_drop_1_0_s0
-#print axioms q_lab_drop_1_0_s1
-#print axioms q_lab_drop_1_0_s2
+#print axioms q_lab_drop_1_0_law_lab_drop_1_s0
+#print axioms q_lab_drop_1_0_law_lab_drop_1_s1
 #print axioms q_lab_drop_1_0_0
 #print axioms q_s2_6_sqrt_1_0_s0
-#print axioms q_s2_6_sqrt_1_0_s1
 #print axioms q_s2_6_sqrt_1_0_0
 #print axioms q_s2_6_sqrt_2_0_s1
 #print axioms q_s2_6_sqrt_2_0_s2
-#print axioms q_s2_6_sqrt_2_0_s3
-#print axioms q_s2_6_sqrt_2_0_s4
-#print axioms q_s2_6_sqrt_2_0_s5
-#print axioms q_s2_6_sqrt_2_0_s6
-#print axioms q_s2_6_sqrt_2_0_s7
+#print axioms q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s3
+#print axioms q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s4
+#print axioms q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s5
+#print axioms q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s6
+#print axioms q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s7
 #print axioms q_s2_6_sqrt_2_0_0
