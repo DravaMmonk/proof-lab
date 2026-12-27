@@ -20,7 +20,7 @@ export const over=(vars,...rules)=>({models:[model(vars)],rules})
 export const all=(models,...rules)=>({models,rules})
 export const constant=(type,term,label)=>({type,term,role:'constant',...(label?{label}:{})})
 export const blank=()=>({nodes:[],uid:0,links:{},pos:{}})
-function wire(given,roots){
+export function wire(given,roots){
   const board=blank(),used=new Map()
   function visit(expr){
     if(expr===null)return

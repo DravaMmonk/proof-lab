@@ -102,12 +102,7 @@ dialog.play-dialog.success[open] > div { animation: none; }
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 
 .case-picker{min-width:0;margin-bottom:10px;border-bottom:var(--thin);padding-bottom:10px}
-.case-nav{display:flex;align-items:center;min-height:34px;gap:5px;color:var(--play-link);font-size:.85rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
-.case-nav b{margin-right:auto}
-.case-nav span{min-width:42px;white-space:nowrap}
-.case-nav button{width:38px;height:34px;border-radius:9px;background:var(--play-mint)}
-.case-nav button:first-of-type svg{transform:rotate(180deg)}
-.case-nav button:hover,.case-grid button:hover{background:var(--play-gold);color:var(--play-on-gold)}
+.case-grid button:hover{background:var(--play-gold);color:var(--play-on-gold)}
 .case-grid{overflow:auto;max-width:100%;overscroll-behavior-x:contain;scrollbar-width:thin;touch-action:pan-x pan-y}
 .case-grid td[data-do]{cursor:pointer}
 .play-desk .case-grid :is(th,td){padding-inline:2px}
@@ -131,11 +126,10 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .play-phone .case-picker{margin:0;padding:0;border:0}
 .play-phone .play-mission:has(.case-picker){max-height:min(32dvh,220px)}
 .play-phone .mission-copy:has(.case-picker){padding:5px 10px 7px}
-.play-phone .case-nav{position:sticky;top:-5px;z-index:2;background:var(--play-paper)}
 .outcomes .case-grid{margin-top:10px}
 .outcomes .case-grid th:first-child{background:var(--play-panel)}
 .map-parts{display:block;margin-top:2px;font-size:.78rem;color:var(--play-link);font-weight:600}
-.earned,.part-filter,.source-rule,.build-part{display:flex;align-items:center;gap:10px}
+.earned,.source-rule,.build-part{display:flex;align-items:center;gap:10px}
 .build-part{margin-top:14px;line-height:1.6;font-size:.92rem}
 .build-part b{color:var(--play-link)}
 .earned{justify-content:center;flex-wrap:wrap}
@@ -155,9 +149,6 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .trace-diagram .trace-part rect{fill:var(--play-mint)}
 .trace-diagram .trace-output rect{fill:var(--play-link);stroke:var(--play-link)}
 .trace-diagram .trace-output text{fill:var(--play-panel)}
-.part-filter{padding:10px 14px 0}
-.picker .part-filter :is(input,select){min-width:0;border:var(--thin);background:var(--play-canvas);color:var(--play-ink);border-radius:9px;padding:7px 10px;font-size:1rem}
-.picker .part-filter input{flex:1}
 .part-copy .origin{margin-top:10px}
 .notebook .origin{padding:10px 0;border-top:var(--thin);overflow-wrap:anywhere}
 .notebook summary{cursor:pointer;font-weight:650;line-height:1.65}

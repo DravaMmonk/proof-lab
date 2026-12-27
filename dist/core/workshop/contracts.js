@@ -20,6 +20,7 @@ export const orderedI=[
 export const interval=[model({x:Q,d:'Rat+'},{a:'x',b:['+','x','d']})]
 const fractions=[model({a:'fraction',b:'fraction'})]
 const protectedParts={
+  pTrue:{rules:[claim(['iff','$0',true],'这句话必须永远成立。')]},
   pNot:defined(['not','a'],'否定的真假应当与原命题相反。'),
   pIff:defined(['iff','a','b'],'请同时检查两个方向。'),
   setDiff:{models:[model({a:'Bool → Prop',b:'Bool → Prop',x:B})],

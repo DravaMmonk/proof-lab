@@ -34,7 +34,7 @@ export function inputsHash(previousCode){
 export const replayHash=()=>digest(JSON.stringify(hashes([...projects.frontier.pins,'dist/generated/Frontier.lean','tools/verification/replay.mjs'])))
 export function workshopHash(){
   const files=[
-    ...['author','foundations','arithmetic','route'].map(f=>'tools/course/'+f+'.mjs'),
+    ...['author','foundations','arithmetic','route','rules'].map(f=>'tools/course/'+f+'.mjs'),
     'tools/verification/WorkshopPrelude.lean','tools/verification/workshop-source.mjs','tools/verification/workshop.mjs'
   ]
   return digest(JSON.stringify([inputsHash(),...hashes(files)]))

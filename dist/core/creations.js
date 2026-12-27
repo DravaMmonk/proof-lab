@@ -22,12 +22,36 @@ const contracts={
 // A general theorem can be specialized by a fixed arity card. The producers
 // must close every object and every premise, with only certified laws in scope.
 const closed={
+  contra:['(P Q : Prop)','(P → Q) → (Q → False) → P → False'],
   addComm:['','∀ a : Nat, ∀ b : Nat, a + b = b + a'],
   leAnti:['(A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A]','∀ a : A, ∀ b : A, a ≤ b → b ≤ a → a = b'],
   leChain:['(A : Type) [LE A] [Min A] [Std.IsLinearOrder A] [Std.LawfulOrderMin A]','∀ a : A, ∀ b : A, ∀ c : A, a ≤ b → b ≤ c → a ≤ c']
 }
+// Equations certified together with a definition share its submission.
+// They cannot be reassigned to another producer, or installed by a flag.
+export function products(config){
+  const keys=config.creates?[config.creates]:[]
+  for(const key of config.consequences||[]){
+    const law=ops[key]?.law
+    if(!law?.lawNumber||config.id!==law.level||config.taskId!==law.task||
+      (config.creates??null)!==law.parent||config.scope||config.assessment||
+      !law.parent&&(!config.workshop||config.proofWorkspace!=='workshop'))
+      throw Error('定律与来源任务不匹配 '+key)
+    keys.push(key)
+  }
+  return keys
+}
 export function checkCreation(task){
   const {creates:kind,behavior,assessment,scope}=task.config
+  const law=ops[kind]?.law
+  if(law&&(law.lawNumber||law.level!==task.id||law.task!==task.taskId))throw Error('定理来源不匹配 '+kind)
+  if(kind==='iffChain'){
+    const c=task.cases[0],spec=ops[kind]
+    if(c.context!=='(P Q R : Prop)'||task.scope||task.taskKind!=='proof'||c.assessment!=='proof'||
+        c.given.some(g=>g.local||g.constant)||JSON.stringify(c.given.map(g=>g.type))!==JSON.stringify(spec.inputs)||
+        c.goals.length!==1||c.goals[0]!==spec.out)throw Error('等价传递需要两个方向的完整证明')
+    return 0
+  }
   if(ops[kind]?.theorem||closed[kind]&&task.config.proofWorkspace==='workshop'){
     const c=task.cases[0],[context,type]=closed[kind]??['',ops[kind].out]
     if(c.context!==context||task.scope||task.taskKind!=='proof'||c.assessment!=='proof'||c.given.some(g=>!g.constant)||

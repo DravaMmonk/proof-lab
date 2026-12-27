@@ -34,6 +34,23 @@ assert.match(checkInputs('trans','a = b','b = c').msg,/类型不匹配/)
 // and each individual input. A settled type slot must vanish from every face.
 // A result type like Nat does not supply the two operands of a calculation.
 const instantiations={
+  iffChain:['(P → R) ∧ (R → P)','(P → Q) ∧ (Q → P)','(Q → R) ∧ (R → Q)'],
+  predSucc:['Nat.pred (Nat.succ h) = h','Nat'],
+  succInjective:['h = k','Nat','Nat','Nat.succ h = Nat.succ k'],
+  zeroRight:['h + 0 = h','Nat'],
+  succRight:['h + Nat.succ k = Nat.succ (h + k)','Nat','Nat'],
+  cancelNat:['h = k','Nat','Nat','Nat','z + h = z + k'],
+  timesCommI:['h * k = k * h','Int','Int'],
+  timesCommQ:['h * k = k * h','Rat','Rat'],
+  timesAssocQ:['h * k * z = h * (k * z)','Rat','Rat','Rat'],
+  productQ:['Q.frac h k * Q.frac z w = Q.frac (h * z) (k * w)','Int','Int','Int','Int'],
+  unitRightQ:['h * 1 = h','Rat'],
+  invFormQ:['Rat.inv h = Q.frac (Q.den h) (Rat.num h)','Rat'],
+  cancelFrac:['Q.frac k h * Q.frac h k = 1','Int','Int','h ≠ 0','k ≠ 0'],
+  halfLess:['h / 2 < h','Nat','0 < h'],
+  halfRem:['2 * (h / 2) + h % 2 = h','Nat'],
+  squareRem:['Q.mod2 (h * h) = h % 2','Nat'],
+  squareBound:['0 < k ∧ k < h','Nat','Nat','0 < h','h * h = 2 * (k * k)'],
   zeroLeft:['0 + h = h','Nat'],
   succLeft:['Nat.succ h + k = Nat.succ (h + k)','Nat','Nat'],
   assocN:['h + k + z = h + (k + z)','Nat','Nat','Nat'],
@@ -68,7 +85,7 @@ for(const kind of Object.keys(parts)){
   if(new Set(all).size===all.length)continue
   const [goal,...inputs]=instantiations[kind]
   assert.equal(inputs.length+1,patterns.length)
-  const given=inputs.map((type,i)=>({type,term:i?'hkz'[i]:kind==='congr'?'f':['witness','refl'].includes(kind)?'a':'h'}))
+  const given=inputs.map((type,i)=>({type,term:i?'hkzw'[i]:kind==='congr'?'f':['witness','refl'].includes(kind)?'a':'h'}))
   const task={context:'(A B : Type) (a b c d : Nat)',given,goals:[goal]}
   for(let mask=1;mask<2**patterns.length;mask++){
     const links={},resolved=new Set()

@@ -10,6 +10,8 @@ const fork='M5 8v3h14V8M12 11v3'
 const branches=dot(5,5)+dot(19,5)
 const steps='M3 20h6v-6h6V8h6'
 const marks={
+  localLaw:['M4 3h12l4 4v14H4zM15 3v5h5','M8 12h8M8 16h6'],
+  earnedLaw:['M4 3h12l4 4v14H4zM15 3v5h5','M8 14l3 3 5-6'],
   identity:['M3 12h18l-5-5m5 5-5 5',dot(5,12,2)],
   constant:['M3 5l8 7-8 7M11 12h7',dot(19,12,3)],
   compose:[fn,dot(16,12,4)+'M19 15l3 3'],
@@ -54,6 +56,11 @@ const marks={
   choose:['M12 3v6l-7 6m7-6 7 6','M2 19l2 2 4-5M16 17l5 5m-5 0 5-5'],
   recur:['M20 10a8 8 0 1 0-2 8M20 4v6h-6','M10 11l2-2v7'],
   induction:[steps,'M3 12l9-9H6m6 0v6'],
+  truthIntro:['M3 5h15M10 5v14','M14 15l3 3 5-6'],
+  timesCommI:['M8 7h8l-8 10h8','M3 3h18l-3-2M21 21H3l3 2'],
+  timesCommQ:['M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M14 14l4 4','M3 3h18l-3-2M21 21H3l3 2'],
+  unitRightQ:['M3 7l8 8M3 15l8-8M15 8l3-3v11m-3 0h6','M3 21h18'],
+  iffChain:['M3 7h18M7 3L3 7l4 4M17 3l4 4-4 4','M3 17h18M7 13l-4 4 4 4M17 13l4 4-4 4'],
   pIff:['M3 10h18M8 5l-5 5 5 5M16 5l5 5-5 5','M4 21h16'],
   strong:[steps,'M2 12l5-4 5 4M2 6l5-4 5 4']
 }
@@ -62,7 +69,7 @@ export function partArt([,tone,key]){
   const s=ops[key]
   if(s&&!marks[key])return '<svg aria-hidden="true" class="part-art" data-tone="'+tone+'" viewBox="0 0 24 24">'+
     '<path d="M4 21h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="part-accent"/>'+
-    '<text x="12" y="16" fill="currentColor" font-size="'+([...s.mark].length===1?17:13)+'" text-anchor="middle" font-family="serif" font-weight="bold">'+(s.mark==='<'?'&lt;':s.mark)+'</text></svg>'
+    '<text x="12" y="16" fill="currentColor" font-size="'+([...s.mark].length===1?17:[...s.mark].length===2?13:10)+'" text-anchor="middle" font-family="serif" font-weight="bold">'+s.mark.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</text></svg>'
   const [main,accent]=marks[key]
   return '<svg aria-hidden="true" class="part-art" data-tone="'+tone+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+
     '<path d="'+main+'"/>'+(accent?'<path class="part-accent" d="'+accent+'"/>':'')+'</svg>'

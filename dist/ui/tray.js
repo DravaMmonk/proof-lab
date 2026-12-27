@@ -1,11 +1,12 @@
 import {trayLocation} from '../board/flow.js'
 import {origin} from './origins.js'
-import {component,primitives} from '../core/components.js'
+import {component} from '../core/components.js'
 import {icon,partArt} from '../assets/art.js'
-import {$,all,esc,slotFormula,btn,textBtn} from './dom.js'
-import {session,available,canPlace,hasCatalog} from '../course/session.js'
+import {$,all,esc,slotFormula,btn,clamp} from './dom.js'
+import {session,lessons,available,canPlace,hasCatalog} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {restriction} from './mission.js'
+import {catalogEntries,catalogGroups,topics,fitsPort} from './part-catalog.js'
 import {gateFace,ruleFormula} from '../board/render.js'
 
 function trayFace(def){
@@ -20,11 +21,12 @@ function shelf(){
     const d=component(k,session.task)
     return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"',trayFace(d))
   }).join('')
-  const more=textBtn('parts','全部元件','plus','catalog-slot','data-tray-slot')
+  const more=btn('parts','全部元件',null,'tray-item','data-assembly-part="tray" aria-haspopup="dialog"',
+    '<span class="assembly-icon">'+icon('plus',22)+'</span><span class="assembly-label">全部元件</span>')
   const handle=workspace.phone?'':'<button type="button" class="tray-handle" aria-label="移动元件托盘" title="拖动或用方向键移动，双击或按 Home 归位" data-silent></button>'
   const offset=tray.dataset.task===session.lesson.id+'@'+session.lesson.taskId?$('palette')?.scrollLeft||0:0
   tray.dataset.task=session.lesson.id+'@'+session.lesson.taskId
-  tray.innerHTML=handle+'<div id="palette" class="assembly-tray-scroll palette">'+items+'</div>'+more
+  tray.innerHTML=handle+'<div id="palette" class="assembly-tray-scroll palette">'+items+more+'</div>'
   $('palette').scrollLeft=offset
 }
 function trayArea(){
@@ -53,7 +55,8 @@ function partPicker(tray=false){
   const d=document.createElement('dialog')
   d.className='play-dialog picker'+(tray?' tray-browser':'')
   d.setAttribute('aria-label',tray?'元件托盘详情':'全部元件')
-  d.innerHTML='<div class="picker-main wb-toolbar"></div><div class="part-sheet" hidden aria-live="polite"></div>'
+  d.innerHTML=(tray?'':'<div class="picker-main wb-toolbar"></div>')+
+    '<div class="part-sheet" hidden aria-live="polite"></div>'
   d.addEventListener('click',e=>{
     if(e.target===d&&performance.now()>=workspace.ignoreClick)d.close()
   })
@@ -61,21 +64,71 @@ function partPicker(tray=false){
   $('level').append(d)
   return d
 }
-function catalog(compact=false){
+function catalog(compact=true){
   const d=partPicker()
+  const dataOnly=session.task.workshop||session.lesson.config.components.dataOnly
+  const items=available().filter(item=>!dataOnly||item.reason!=='本关限制使用')
+  d.entries=catalogEntries(items,session.task,session.library,lessons)
+  const selected=!session.task.independent&&workspace.port
   d.querySelector('.picker-main').innerHTML='<header><h2>全部元件</h2>'+
     btn('notebook','我的解法','book','proof-open')+btn('view-mode','切换显示方式',null,'view-mode')+btn('close','关闭','close','dialog-back')+'</header>'+
-    '<div class="part-filter"><input type="search" aria-label="搜索元件" placeholder="搜索元件">'+
-    '<select aria-label="筛选来源"><option value="all">全部来源</option><option value="earned">我的元件</option>'+
+    '<div class="part-filter"><input type="search" aria-label="搜索元件" placeholder="名称、公式或关键词" autocomplete="off">'+
+    '<label><input type="checkbox">仅看可用</label>'+
+    '<select class="part-topic" aria-label="筛选专题"></select>'+
+    '<select class="part-source" aria-label="筛选来源"><option value="all">全部来源</option><option value="earned">我的元件</option>'+
+    (session.task.laws?'<option value="local">本题限定</option>':'')+
     '<option value="construction">构造</option><option value="definition">定义</option><option value="proof">定理</option>'+
-    '<option value="basic">基础规则</option></select></div><p class="picker-tip"></p><div class="part-grid"></div>'
-  d.querySelector('.part-filter').addEventListener('input',()=>{
+    '<option value="basic">基础规则</option></select></div>'+
+    '<div class="catalog-body"><nav aria-label="元件专题"></nav><div class="catalog-results">'+
+    '<div class="catalog-status"><span role="status"></span>'+
+    (selected?'<button type="button" class="port-filter" aria-pressed="false">可接选中端口</button>':'')+
+    '<button type="button" class="clear-filter">重置筛选</button></div>'+
+    '<div class="part-grid"></div></div></div>'
+  const filters=d.querySelector('.part-filter'),topic=filters.querySelector('.part-topic')
+  function filter(){
     d.currentKind=null
     d.querySelector('.part-sheet').hidden=true
     drawCatalog(d,d.classList.contains('compact'))
+    d.querySelector('.part-grid').scrollTop=0
+  }
+  filters.addEventListener('input',filter)
+  const port=d.querySelector('.port-filter'),search=filters.querySelector('[type=search]')
+  port?.addEventListener('click',()=>{
+    port.setAttribute('aria-pressed',String(port.getAttribute('aria-pressed')!=='true'))
+    d.compatible??=d.entries.filter(e=>fitsPort(session.board,session.task,selected,e))
+    filter()
+  })
+  search.addEventListener('keydown',event=>{
+    if(event.key!=='Enter'||event.isComposing||!search.value.trim())return
+    const found=d.querySelectorAll('[data-choice]')
+    if(found.length===1)found[0].click()
+    else found[0]?.focus()
+  })
+  d.querySelector('nav').addEventListener('click',e=>{
+    const el=e.target.closest('[data-topic]')
+    if(!el)return
+    topic.value=el.dataset.topic
+    filter()
+    d.querySelector('nav [aria-pressed=true]').focus({preventScroll:true})
+  })
+  d.querySelector('.clear-filter').addEventListener('click',()=>{
+    port?.setAttribute('aria-pressed','false')
+    filters.querySelector('input').value=''
+    filters.querySelector('[type=checkbox]').checked=false
+    filters.querySelector('.part-source').value='all'
+    topic.value=''
+    filter()
   })
   drawCatalog(d,compact)
   d.showModal()
+  if(!workspace.phone)search.focus()
+}
+function sample({kind,def,note,reason,statement},compact){
+  const content=compact?trayFace(def):gateFace(kind,def[0],null)
+  const item=btn('browse:'+kind,def[0],null,compact?'tray-item':'node is-part',
+    'data-choice="'+kind+'" data-assembly-part="'+(compact?'tray':'gate')+'"'+(reason?' aria-description="'+esc(reason)+'"':''),content)
+  const detail=statement&&compact?'<span class="part-statement">'+slotFormula(statement)+'</span>':''
+  return '<div class="sample">'+item+detail+(note?'<small>'+esc(note)+'</small>':'')+'</div>'
 }
 function drawCatalog(d,compact){
   const grid=d.querySelector('.part-grid'),toggle=d.querySelector('.view-mode')
@@ -84,23 +137,27 @@ function drawCatalog(d,compact){
   toggle.innerHTML=icon(compact?'grid':'tray',18)+label
   toggle.title=label
   toggle.setAttribute('aria-label',label)
-  grid.classList.toggle('assembly-tray-scroll',compact)
-  const query=d.querySelector('input').value.trim().toLowerCase(),filter=d.querySelector('select').value
-  const dataOnly=session.task.workshop||session.lesson.config.components.dataOnly
-  grid.innerHTML=available().map(({kind,reason})=>{
-    if(dataOnly&&reason==='本关限制使用')return ''
-    const def=component(kind,session.task),entry=session.library.parts.get(kind)
-    const key=kind.replace(/^bind\d+$/,'bind')
-    const category=primitives[key]?'basic':entry?.task.taskKind
-    if(filter==='earned'?!entry||entry.reference:filter!=='all'&&filter!==category)return ''
-    if(![kind,def[0],def[5],def[1],entry?.level.name,entry?.level.number].join(' ').toLowerCase().includes(query))return ''
-    const content=compact?trayFace(def):gateFace(kind,def[0],null)
-    const item=btn('browse:'+kind,def[0],null,compact?'tray-item':'node is-part',
-      'data-choice="'+kind+'" data-assembly-part="'+(compact?'tray':'gate')+'"'+(reason?' aria-description="'+esc(reason)+'"':''),content)
-    const note=reason||(entry?.reference?'开发者参考':entry?'我的'+({proof:'定理',construction:'构造',definition:'定义'}[category]):'')
-    return '<div class="sample">'+item+(note?'<small>'+esc(note)+'</small>':'')+'</div>'
-  }).join('')||'<p class="sub">没有符合条件的元件。</p>'
-  d.querySelector('.picker-tip').innerHTML='点击放置，长按查看详情。'+restriction()
+  const query=d.querySelector('[type=search]').value,source=d.querySelector('.part-source').value
+  const usable=d.querySelector('[type=checkbox]').checked,select=d.querySelector('.part-topic')
+  const topic=select.value
+  const port=d.querySelector('.port-filter'),matching=port?.getAttribute('aria-pressed')==='true'
+  const groups=catalogGroups(matching?d.compatible:d.entries,{query,source,usable})
+  const counts=new Map(groups.map(([name,items])=>[name,items.length]))
+  const names=new Set(d.entries.map(e=>e.topic))
+  const options=[['','全部专题',groups.reduce((sum,[,items])=>sum+items.length,0)],
+    ...Object.keys(topics).filter(t=>names.has(t)).map(t=>[t,t,counts.get(t)||0])]
+  select.innerHTML=options.map(([id,name,n])=>'<option value="'+id+'">'+name+' ('+n+')</option>').join('')
+  select.value=topic
+  d.querySelector('nav').innerHTML=options.map(([id,name,n])=>
+    '<button type="button" data-topic="'+id+'" aria-pressed="'+(id===topic)+'">'+name+'<span>'+n+'</span></button>').join('')
+  const shown=groups.filter(([name])=>!topic||name===topic)
+  const count=topic?counts.get(topic)||0:options[0][2]
+  d.querySelector('[role=status]').textContent=count+' 个元件'+(count&&!port?' · 点击放置，长按查看详情':'')
+  d.querySelector('.clear-filter').hidden=!(matching||query||usable||topic||source!=='all')
+  const sections=shown.map(([name,items])=>'<section class="part-group"><h3>'+name+'<small>'+items.length+'</small></h3>'+
+    '<div class="part-items'+(compact?' assembly-tray-scroll':'')+(items.some(e=>e.statement||e.def[0].length>5)?' wide-parts':'')+'">'+items.map(item=>sample(item,compact)).join('')+'</div></section>').join('')||
+    '<p class="sub">没有符合条件的元件，试试其他关键词或重置筛选。</p>'
+  grid.innerHTML=restriction()+sections
   if(d.currentKind)inspectPart(d,d.currentKind)
 }
 const partDescription=def=>def[4].replace('紫色卡片','与抽象元件同色的卡片')
@@ -109,38 +166,55 @@ function inspectPart(d,k){
   d.currentKind=k
   const panel=d.querySelector('.part-sheet')
   panel.hidden=false
-  panel.innerHTML='<header>'+partArt(def)+'<h2>'+esc(def[0])+'</h2>'+btn('close','关闭详情','close','dialog-back')+
+  panel.innerHTML='<header>'+partArt(def)+'<h2>'+esc(def[0])+'</h2>'+
+    (reason?'':btn('place-part:'+k,'放置'+def[0],null,'view-mode','','放置'))+
+    btn('hide-part','关闭详情','close','dialog-back')+
     '</header><div class="part-copy">'+ruleFormula(k)+'<p>'+slotFormula(partDescription(def))+'</p>'+
     origin(k)+(reason?'<p class="part-reason">'+esc(reason)+'</p>':'')+'</div>'
   panel.scrollTop=0
-  const tip=d.querySelector('.picker-tip')
-  if(tip)tip.innerHTML='点击其他元件切换详情。'+restriction()
+  if(d.classList.contains('tray-browser')){
+    for(const el of all('[data-piece]',$('shelf')))el.setAttribute('aria-pressed',String(el.dataset.piece===k))
+    return
+  }
+  d.querySelector('[role=status]').textContent='点击其他元件切换详情'
   for(const el of all('[data-choice]',d))el.setAttribute('aria-pressed',String(el.dataset.choice===k))
   if(d.open)revealPart(d)
 }
 function revealPart(d){
   const item=d.querySelector('[aria-pressed=true][data-choice]')
   if(!item)return
-  const view=d.querySelector('.part-grid,.palette'),box=view.getBoundingClientRect(),rect=item.getBoundingClientRect()
+  const view=d.querySelector('.part-grid'),box=view.getBoundingClientRect(),rect=item.getBoundingClientRect()
   if(rect.top<box.top+14)view.scrollTop+=rect.top-box.top-16
   else if(rect.bottom>box.bottom-14)view.scrollTop+=rect.bottom-box.bottom+16
   if(rect.left<box.left+4)view.scrollLeft+=rect.left-box.left-6
   else if(rect.right>box.right-4)view.scrollLeft+=rect.right-box.right+6
 }
+// Keep the actual tray interactive. A modal would make it inert and require
+// a second row with different geometry and scroll position.
 function inspectTray(k){
-  const d=partPicker(true)
-  const source=$('shelf').querySelector('.palette'),row=source.cloneNode(true)
-  row.removeAttribute('id')
-  for(const el of all('[data-piece]',row)){
-    el.dataset.choice=el.dataset.piece
-    el.dataset.do='browse:'+el.dataset.piece
-    delete el.dataset.piece
+  const open=$('level').querySelector('dialog.tray-browser[open]')
+  if(open)return inspectPart(open,k)
+  const d=partPicker(true),tray=$('shelf')
+  function anchor(){
+    const rect=tray.getBoundingClientRect()
+    if(!rect.height){d.close();return}
+    const width=Math.min(420,window.innerWidth-24)
+    d.style.width=width+'px'
+    d.style.left=clamp(rect.left+(rect.width-width)/2,12,window.innerWidth-width-12)+'px'
+    d.style.bottom=window.innerHeight-rect.top+10+'px'
+    d.style.maxHeight=Math.max(0,rect.top-22)+'px'
   }
-  d.querySelector('.picker-main').append(row)
   inspectPart(d,k)
-  d.showModal()
-  row.scrollLeft=source.scrollLeft
-  revealPart(d)
+  anchor()
+  d.show()
+  const observer=new ResizeObserver(anchor)
+  observer.observe(tray)
+  window.addEventListener('resize',anchor)
+  d.addEventListener('close',()=>{
+    observer.disconnect()
+    window.removeEventListener('resize',anchor)
+    for(const el of all('[data-piece]',tray))el.removeAttribute('aria-pressed')
+  },{once:true})
 }
 
 export {shelf,positionTray,fitTray,catalog,drawCatalog,inspectPart,inspectTray}

@@ -1,4 +1,5 @@
 import {ops} from '../core/workshop/operators.js'
+import {signature} from '../core/signatures.js'
 import {wireTerms} from '../board/port-pattern.js'
 import {parts} from '../core/components.js'
 import {assess} from '../core/proof.js'
@@ -43,9 +44,22 @@ function line(words,...math){
   return words.flatMap((word,i)=>i<math.length?[word,{math:math[i]}]:[word])
 }
 
-function reasoning(node,values,local,output){
+function reasoning(node,values,local,output,ir){
   const result=values[node.id],goal=result.type
   const [a,b]=node.args.map(id=>values[id])
+  if(node.op==='truthIntro')return line`真命题 ${goal} 总是成立，可以直接给出它的证明。`
+  if(node.op==='iffChain')return line`将 ${a.type} 和 ${b.type} 的正向蕴含依次复合，再按相反顺序复合两个反向蕴含，得到 ${goal}。`
+  const statement=ir.laws?.[node.op]?.type||ops[node.op]?.law?.type
+  if(statement){
+    if(!node.args.length)return line`直接引用已验证的结论 ${goal}。`
+    const count=signature(node.op,ir).inputs.filter(p=>p.item).length
+    if(!count)return line`用已经证明的条件和规则 ${statement}，推出 ${goal}。`
+    const objects=node.args.slice(0,count).map(id=>values[id].term)
+    if(objects.some(s=>!s||s.length>24))return line`将所选对象代入 ${statement}，得到 ${goal}。`
+    return count<node.args.length?
+      line`将 ${objects.join('、')} 代入 ${statement}，再用已证明的条件，得到 ${goal}。`:
+      line`将 ${objects.join('、')} 代入 ${statement}，得到 ${goal}。`
+  }
   if(ops[node.op]?.theorem)return node.args.length?
     line`把 ${node.args.map(id=>values[id].term).join('、')} 代入已证明的规律，得到 ${goal}。`:
     line`取出之前证明的一般规律 ${goal}，还需选择代入的对象。`
@@ -133,7 +147,8 @@ export function proofPath({ir,values,locals,judgments,results}){
     }
     node.args.forEach(visit)
     const title=key?({assumption:'引入蕴含',arbitrary:'全称引入'})[local.role]:values[id].rule
-    add(id,title||parts[node.op][0],reasoning(node,values,local,outputs.get(id)),[key,...node.args])
+    const law=ir.laws?.[node.op]
+    add(id,title||law?.label||parts[node.op][0],reasoning(node,values,local,outputs.get(id),ir),[key,...node.args])
   }
   ir.goals.forEach(({root,statement},i)=>{
     if(judgments){

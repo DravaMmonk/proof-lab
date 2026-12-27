@@ -74,7 +74,7 @@ const definitions=[
   [/RiemannHypothesis/,'RH　黎曼猜想']
 ]
 export function notationKey(task){
-  const text=[task.context,...task.goals,...task.given.flatMap(g=>[g.term,g.type])].join(' ')
+  const text=[task.context,...task.goals,...Object.values(task.laws||{}).map(g=>g.type),...task.given.flatMap(g=>[g.term,g.type])].join(' ')
   const rows=definitions.flatMap(([pattern,...rows])=>pattern.test(text)?rows:[])
   const relation=text.match(/\bQuot (\w+)/)?.[1]
   if(relation)rows.push('∼_{'+relation+'}　由 '+relation+' 生成的等价关系','f̄([x]) = f(x)')

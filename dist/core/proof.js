@@ -3,7 +3,7 @@ import {checkWorkshop} from './workshop/experiment.js'
 import {compute} from './computation.js'
 import {signature,instantiate} from './signatures.js'
 import {lower,annotate,localId} from './proof-ir.js'
-import {parse,show} from './type-text.js'
+import {parse,show,equivalence} from './type-text.js'
 import {preview} from './lean-preview.js'
 export {localId}
 import {component} from './components.js'
@@ -12,7 +12,10 @@ import {component} from './components.js'
 // Keep the checker and Lean source in canonical notation.
 const logicText=(t,precedence=0)=>show(t,precedence,{left:1600,logic:true})
 export function displayType(text){
-  if(!/\b(?:True|False)\b(?!\.)/.test(text))return text
+  // Encyclopedia examples may use prose, untyped quantifiers, or explicitly
+  // show both sides of the abbreviation. Only parse canonical type strings.
+  if(text.includes('≡')||/[∀∃](?! [^\s,]+ : )/.test(text))return text
+  if(!/\b(?:True|False)\b(?!\.)/.test(text)&&!(text.includes('→')&&/\)\s*∧\s*\(/.test(text)))return text
   return logicText(parse(text))
 }
 // Unfold only the outer negation, preserving nested negations and grouping.
@@ -20,6 +23,13 @@ export function negationArrow(text){
   if(!text?.endsWith('→ False'))return ''
   const t=parse(text)
   return t.op==='→'&&t.right.text==='False'?logicText(t.left,2)+' → ⊥':''
+}
+export function equivalenceArrows(text){
+  if(!text?.includes('∧')||!text.includes('→')||text.includes('≡')||/[∀∃](?! [^\s,]+ : )/.test(text))return ''
+  const pair=equivalence(parse(text))
+  if(!pair)return ''
+  const [a,b]=pair.map(side=>logicText(side,4))
+  return '('+a+' → '+b+') ∧ ('+b+' → '+a+')'
 }
 // Metavariables belong to a single inference pass. Share each one across fan-out.
 function unify(a,b,isProp){
@@ -101,12 +111,13 @@ const operations={
   eqBit:'=',equalN:'=',lessN:'<',atMost:'≤',pAnd:'∧',pOr:'∨',pIf:'→',
   plusI:'+',timesI:'*',plusQ:'+',timesQ:'*',divQ:'/',subN:'-',addNat:'+',mulNat:'*',powNat:'^'
 }
-const literals={pFalse:'False',zero:'0',one:'1',oneQ:'1',low:'false',high:'true'}
+const literals={pTrue:'True',pFalse:'False',zero:'0',one:'1',oneQ:'1',low:'false',high:'true'}
 function objectTerm(kind,id,args){
   const [x,y]=args
   if(literals[kind])return parse(literals[kind])
   if(operations[kind])return join(operations[kind],x,y)
   if(dataFunctions[kind])return args.reduce(application,parse(dataFunctions[kind]))
+  if(kind==='pIff')return join('∧',join('→',x,y),join('→',y,x))
   if(kind==='pNot')return join('→',x,parse('False'))
   if(kind==='twice')return x.text==='1'?parse('2'):join('+',x,x)
   if(kind==='halfN')return join('/',x,parse('2'))
@@ -244,7 +255,7 @@ function solve(task,conflictsOnly){
   }
   function output(id){return values[id]?.ty||defs.get(id)?.out}
   for(const d of defs.values()){
-    d.schema=signature(d.kind)
+    d.schema=signature(d.kind,task)
     if(d.schema.deferred){
       pending.push(d)
       continue
@@ -851,7 +862,7 @@ function solve(task,conflictsOnly){
 export function choiceSource(ir){
   const used=new Set(ir.used)
   return ir.given.find(g=>used.has(g.id)&&(g.classical||g.axioms?.includes('Classical.choice')))||
-    ir.nodes.find(n=>used.has(n.id)&&(n.classical||['em','dne'].includes(n.op)))
+    ir.nodes.find(n=>used.has(n.id)&&(n.classical||ir.laws?.[n.op]?.axioms?.includes('Classical.choice')||['em','dne'].includes(n.op)))
 }
 
 // An exercise may ask for a proof state only. Keep infer().pass strict even then.

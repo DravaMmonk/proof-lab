@@ -12,12 +12,14 @@ export function portGlyph({facts,types,goals},id,index){
 export const slotSymbol=t=>(t.sort==='term'?termGlyph(t.domain):glyphs[t.sort])+t.index
 function pattern(t,bindings){
   if(bindings?.has(t))return {op:'atom',text:bindings.get(t)}
+  if(t.dom)return t
   if(t.op==='slot')return {op:'atom',text:slotSymbol(t)}
   if(t.op==='atom')return t.text==='Nat'?{op:'atom',text:'ℕ'}:t
   if(t.implicit)return pattern(t.body,bindings)
   if(t.body)return {op:t.op,text:t.op+slotSymbol(t.variable)+' → '+formula(t.body,bindings)}
   if(t.op==='pred'&&t.left.text==='Bool.not')return {op:'atom',text:'!('+formula(t.right,bindings)+')'}
   if(t.op==='pred'&&t.left.text==='Nat.succ')return {op:'atom',text:'S('+formula(t.right,bindings)+')'}
+  if(t.op==='pred'&&t.left.text==='Nat.pred')return {op:'atom',text:'pred('+formula(t.right,bindings)+')'}
   return {op:t.op==='family'?'pred':t.op,left:pattern(t.left,bindings),right:pattern(t.right,bindings)}
 }
 export const formula=(t,bindings)=>show(pattern(t,bindings),0,{left:1600,logic:true}).replaceAll(' * ',' × ')
@@ -25,8 +27,8 @@ function inputPattern({type,item,tag}){
   if(item)return slotSymbol(item)+(type.sort==='type'?'':' : '+formula(type))
   return (tag?tag+':':'')+formula(type)
 }
-export function portTypes(kind){
-  const {out,inputs}=signature(kind)
+export function portTypes(kind,task){
+  const {out,inputs}=signature(kind,task)
   return [formula(out),...inputs.map(inputPattern)]
 }
 
@@ -49,7 +51,7 @@ for(const s of Object.values(ops))if(!s.theorem)calculations[s.key]=(...xs)=>s.i
 Object.assign(calculations,{
   emptyL:()=>'[]',pushL:infix('∷'),foldL:(a,b)=>'列表递归〔空表 ↦ '+a+'，步骤 '+b+'〕',
   earlier:(a,b)=>'向前递归〔0 ↦ '+a+'，正数步 '+b+'〕',lengthL:x=>'长度('+x+')',sumL:x=>'总和('+x+')',
-  testWire:x=>x,pFalse:()=>'⊥',zero:()=>'0',oneQ:()=>'1',
+  testWire:x=>x,pTrue:()=>'⊤',pFalse:()=>'⊥',zero:()=>'0',oneQ:()=>'1',
   pIf:infix('⇒'),eqBit:infix('='),equalN:infix('='),subN:infix('∸'),
   plusI:infix('+'),plusQ:infix('+'),timesI:infix('×'),timesQ:infix('×'),divQ:infix('÷'),
   negI:x=>'−'+operand(x),negQ:x=>'−'+operand(x),absI:x=>'|'+x+'|',
@@ -82,10 +84,10 @@ export function wireTerms(ir,limit=120){
   }
   return term
 }
-export function portSymbols(kind){
-  const types=portTypes(kind),compute=calculations[kind]
+export function portSymbols(kind,task){
+  const types=portTypes(kind,task),compute=calculations[kind]
   if(!compute)return types
-  const {inputs}=signature(kind)
+  const {inputs}=signature(kind,task)
   const args=inputs.map(({type},i)=>termGlyph(type)+(i+1))
   return [compute(...args)+' : '+types[0],...args.map((arg,i)=>arg+' : '+formula(inputs[i].type))]
 }

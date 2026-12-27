@@ -39,7 +39,9 @@ function casePanel(report,row,level,source){
     return j===0?'<p class="grading-note">'+esc(label)+'</p>'+body:detail(label,body)
   }).join('')
   const heading='任务 '+(i+1)+(task.cases.length>1?' · 案例 '+row.case:'')
-  const body=(note?'<p>'+esc(note)+'</p>':'')+(premises?'<p>给定前提</p><pre>'+esc(premises)+'</pre>':'')+groups
+  const unpacked=task.config.bankForm==='expanded'||row.workspace!=='workshop'&&task.lawKeys.length
+  const body=(note?'<p>'+esc(note)+'</p>':'')+(premises?'<p>给定前提</p><pre>'+esc(premises)+'</pre>':'')+
+    (source&&unpacked?'<p class="sub">这里展示元件展开后的 Lean 写法。同一条规则在接线图里可以只占一张卡。</p>':'')+groups
   if(source&&task.cases.length===1)return body
   return detail((source?'':level.number+' '+level.name+' · ')+heading+' · '+leanVersion(project),body,!!source&&row.case===session.caseIndex+1)
 }

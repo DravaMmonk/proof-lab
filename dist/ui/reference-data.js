@@ -45,7 +45,13 @@ export function verifiedCourse(lessons,...reports){
         if(!Array.isArray(report.axioms[k])||Object.hasOwn(axioms,k))throw Error('缺少或重复的公理检查 '+k)
         axioms[k]=report.axioms[k]
       }
-      rows.push(row)
+      // The archived proof bank retains its original order. The playable
+      // route can feature a different, already checked solution first.
+      if(t.config.bankForm==='alternative'){
+        if(!row.alternatives?.length||row.alternatives.some(k=>!row.checks.includes(k)))
+          throw Error('缺少对应的备选证明 '+t.id)
+        rows.push({...row,targets:row.alternatives,alternatives:row.targets})
+      }else rows.push(row)
     }
   }
   return {rows,projects,axioms,levels:lessons.length,tasks,cases:rows.length}

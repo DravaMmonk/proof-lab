@@ -71,7 +71,7 @@ function summaryAdvance(){
 }
 function resultCard(level,task){
   const next=task.citedBy?.[0]
-  if(!next||task.config.creates)return ''
+  if(!next||task.products.length)return ''
   const entry=findResult(session.library,{level:level.id,task:task.taskId})
   const to=lessons[next.index]
   const destination=to===level?'本关任务 '+(to.tasks.findIndex(t=>t.taskId===next.task)+1):to.number+' '+to.name
@@ -83,11 +83,11 @@ function summary(){
   const series=session.lesson.config.series
   const cleared=lessons.every((l,i)=>l.config.series.id!==series.id||data.done.includes(i))
   const level=lessons[session.at],complete=data.done.includes(session.at)
-  const earned=level.tasks.filter(t=>t.config.creates&&(complete||t.taskId===session.lesson.taskId))
-  const prize=earned.length?'<div class="earned">'+earned.map(t=>{
-    const k=t.config.creates,part=parts[k],entry=session.library.parts.get(k)
+  const earned=level.tasks.flatMap(t=>complete||t.taskId===session.lesson.taskId?t.products.map(k=>({t,k})):[])
+  const prize=earned.length?'<div class="earned">'+earned.map(({t,k})=>{
+    const part=parts[k],entry=session.library.parts.get(k)
     const note=!complete&&!entry?.retained?'完成本关后可用':entry?.reference?'开发者参考线路':entry?'已收录 · 后续关卡可用':'请亲自完成并提交'
-    return btn('source:'+session.at+'/'+t.taskId,'查看来源 · '+part[0],null,'earned-part','',
+    return btn('source:'+session.at+'/'+t.taskId+'/'+k,'查看来源 · '+part[0],null,'earned-part','',
       partArt(part)+'<span><b>'+esc(part[0])+'</b><small>'+note+'</small></span>'+icon('book',18))
   }).join('')+'</div>':''
   const kind=summaryKind(session.lesson,session.report)

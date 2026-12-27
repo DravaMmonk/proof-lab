@@ -12,8 +12,7 @@ export function proofPackage(lessons,task,board){
   for(const level of lessons){
     if(level.id===task.id)break
     for(const source of level.tasks){
-      const op=source.config.creates
-      if(used.has(op))origins[op]={level:level.id,task:source.taskId}
+      for(const op of source.products)if(used.has(op))origins[op]={level:level.id,task:source.taskId}
     }
   }
   return {format:'qed.task',version:1,level:task.id,task:task.taskId,

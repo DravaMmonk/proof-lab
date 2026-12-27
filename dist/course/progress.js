@@ -87,7 +87,7 @@ export function resumeTasks(state,lessons){
     // Reopen a previously cleared level at its first new exercise. This
     // only runs during migration, so later task selections still stick.
     state.taskAt[l.id]=first.taskId
-    if(l.rewards.length&&l.tasks.filter(t=>t.config.creates).every(t=>solved(state,l,t)))workshops.add(l.id)
+    if(l.rewards.length&&l.tasks.filter(t=>t.products.length).every(t=>solved(state,l,t)))workshops.add(l.id)
     retained.add(l.id)
     if(lessons[i+1])retained.add(lessons[i+1].id)
     return false

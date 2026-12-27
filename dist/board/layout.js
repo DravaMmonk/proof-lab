@@ -125,10 +125,19 @@ function settleBoard(priority){
   const cards=boardCards()
   const mode=workspace.phone?'phone':'desk'
   const saved=session.board.pos[mode]??{}
-  // Font changes can resize a card without creating a new board edit.
-  const same=measured?.board===session.board&&measured.task===session.task&&measured.mode===mode&&
+  const sameBoard=measured?.board===session.board&&measured.mode===mode&&
     (!workspace.phone||measured.zoom===workspace.camera.z)
-  if(priority?.resize||(!priority&&same)){
+  // A new example changes the text on the same sockets. Preserve their
+  // layout even on an opening board with no saved positions.
+  if(!priority&&sameBoard&&measured.width===workspace.size.w&&measured.height===workspace.size.h&&
+      cards.length===settled.size&&cards.every(c=>settled.has(c.id))){
+    if(measured.task!==session.task||!resizeAnchors(cards,measured.sizes)){
+      mountCards(cards,mode)
+      return true
+    }
+  }
+  // Font changes can resize a card without creating a new board edit.
+  if(priority?.resize||(!priority&&sameBoard&&measured.task===session.task)){
     priority=resizeAnchors(cards,measured.sizes)
   }
   const missing=cards.filter(c=>!saved[c.id])
@@ -151,8 +160,13 @@ function settleBoard(priority){
     result=separateCards(cards,priority,session.board.links)
   }else result=insertCard(cards,priority)
   if(!result)return false
-  measured={board:session.board,task:session.task,mode,zoom:workspace.camera.z,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
   settled=result
+  mountCards(cards,mode,priority)
+  return true
+}
+function mountCards(cards,mode,priority){
+  measured={board:session.board,task:session.task,mode,width:workspace.size.w,height:workspace.size.h,
+    zoom:workspace.camera.z,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
   for(const {id,el,x,y} of cards){
     const [u,v]=settled.get(id)
     el.style.left=u+'px'
@@ -162,7 +176,6 @@ function settleBoard(priority){
       positions[id]=[u,v]
     }
   }
-  return true
 }
 // Move just enough to keep a new or expanded card clear of the panels.
 export function revealCard(id){
@@ -229,7 +242,7 @@ function setPosition(id,x,y,board=session.board){
   const pos=board.pos[workspace.phone?'phone':'desk']??={}
   pos[id]=[Math.round(clamp(x,-4800,4800)),Math.round(clamp(y,-4800,4800))]
 }
-function applyView(){
+function applyView(origin){
   if(workspace.phone){
     const {camera,size}=workspace
     camera.x=0
@@ -239,7 +252,7 @@ function applyView(){
     for(const [id,[,y]] of settled){
       height=Math.max(height,y+$('node-'+id).offsetHeight/2-mobileTop)
     }
-    camera.y=phoneScroll(camera.y,top,space,height,camera.z)
+    camera.y=phoneScroll(camera.y,top,space,height,camera.z,origin)
   }
   const {x,y,z}=workspace.camera
   $('world').style.transform='translate('+(workspace.size.cx+x)+'px,'+(workspace.size.cy+y)+'px) scale('+z+')'

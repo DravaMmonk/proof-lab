@@ -181,7 +181,7 @@ document.addEventListener('pointermove',e=>{
   if(g.type==='pan'){
     if(!workspace.phone)workspace.camera.x=g.camera.x+dx
     workspace.camera.y=g.camera.y+dy
-    applyView()
+    applyView(g.camera.y)
   }else if(g.type==='move'){
     const n=$('node-'+g.id)
     const u=boundX(g.loc[0]+dx/workspace.camera.z,n.offsetWidth),v=boundY(g.loc[1]+dy/workspace.camera.z,n.offsetHeight)
@@ -235,8 +235,14 @@ $('shelf').addEventListener('dblclick',e=>{
 document.addEventListener('click',e=>{
   if($('screen-notice').open||performance.now()<workspace.ignoreClick&&e.detail)return
   const t=e.target,el=t.closest('[data-do]'),jack=t.closest('.port'),card=t.closest('.node')
+  const dialog=topDialog()
+  if(dialog?.classList.contains('tray-browser')&&!dialog.contains(t)){
+    if(el?.dataset.piece){inspectPart(dialog,el.dataset.piece);return}
+    dialog.close()
+    if(el?.dataset.do!=='parts')return
+  }
   if(el){action(el.dataset.do,el);return}
-  if(topDialog())return
+  if(dialog)return
   if(jack){
     pick(jack.dataset.port)
     if(e.detail&&workspace.port&&isIn(jack.dataset.port))previewWire(e)
@@ -256,7 +262,12 @@ document.addEventListener('click',e=>{
 $('board').addEventListener('wheel',e=>{
   e.preventDefault()
   const r=$('board').getBoundingClientRect()
-  if(workspace.phone&&!e.ctrlKey){workspace.camera.y-=e.deltaY;applyView();return}
+  if(workspace.phone&&!e.ctrlKey){
+    const origin=workspace.camera.y
+    workspace.camera.y-=e.deltaY
+    applyView(origin)
+    return
+  }
   zoom(Math.exp(-clamp(e.deltaY,-180,180)*.0016),e.clientX-r.left-workspace.size.cx,e.clientY-r.top-workspace.size.cy)
 },{passive:false})
 $('board').addEventListener('pointerover',e=>{if(!workspace.gesture&&e.target.classList.contains('port')&&!previewWire(e))draw(null,e.target.dataset.port)})
@@ -281,6 +292,7 @@ document.addEventListener('change',async e=>{
 })
 document.addEventListener('keydown',e=>{
   if(topDialog()){
+    if(e.key==='Escape'&&topDialog().classList.contains('tray-browser'))topDialog().close()
     if(e.target.id==='name'&&e.key==='Enter')topDialog().querySelector('.is-primary').click()
     return
   }

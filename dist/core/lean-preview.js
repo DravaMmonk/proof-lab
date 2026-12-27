@@ -57,7 +57,9 @@ export function preview(ir,referenceStep){
     if(!n)return terms[id]=/^(?:(?:by|fun) |q_\w+_law\d+\b)/.test(f.name)?'(show '+show(type(f.type))+' from '+f.name+')':f.name
     const args=n.args.map(render),l=facts[n.binds],out=type(f.type)
     if(args.some(x=>!x))return
-    const text=referenceStep?.(n.op,args,ir)??printStep(n,args,l&&{name:l.name,type:show(type(l.type))},{
+    const law=ir.laws?.[n.op]
+    const text=law?['(show '+law.type+' from '+law.term+')',...args.map(paren)].join(' '):
+      referenceStep?.(n.op,args,ir)??printStep(n,args,l&&{name:l.name,type:show(type(l.type))},{
       trial:n.op==='probe'&&ir.given.find(g=>g.id===n.args[0]).trial,
       base:(n.op==='choose'||n.op==='recur')&&show(type(f.inputs[0])),
       motive:f.motive&&'fun '+f.motive.name+' _ => '+show(type(f.motive.body)),

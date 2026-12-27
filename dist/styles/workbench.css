@@ -1034,17 +1034,6 @@
   padding: 6px 4px 9px;
   gap: 8px;
 }
-.game :is(.play-dock, .wb-toolbar) [data-tray-slot].catalog-slot {
-  background: var(--play-panel);
-  color: var(--play-ink);
-  border: 1.5px dashed var(--play-outline);
-  border-radius: var(--play-curve);
-  box-shadow: none;
-  margin-inline: 3px;
-}
-.game .play-console .play-dock [data-tray-slot].catalog-slot {
-  min-height: 54px;
-}
 @media (prefers-reduced-motion: no-preference) {
   .game .assembly-tray-scroll [data-assembly-part] { transition: transform .14s ease, box-shadow .14s ease; }
   .game .assembly-tray-scroll [data-assembly-part]:active { transform: translateY(2px); box-shadow: inset 0 2px 0 var(--play-hair); }

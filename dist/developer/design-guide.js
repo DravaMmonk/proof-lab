@@ -152,7 +152,7 @@ function studies(lessons){
     entry(name('02-01')+' · 任务 2'+'　→　'+name('02-nested'),formula('b ∶ B　⊢　A → B<br>⊢　P → (Q → P)'),
       paragraph('常值函数里，b 一开始就在画布上。两层假设里，所需的 P 要先在外层出现。内层依然可以使用外层的证据。两题共享“可以忽略输入”，第二题多了一次作用域判断。'),
       note('值得保留的空白','开局只接好外层抽象。让玩家自己发现，函数体的类型仍有一个箭头。若提前铺满两层，题目就只剩选端口。'))+
-    entry(name('07-select')+'　→　'+name('07-twice')+'　→　'+name('07-toggle'),
+    entry(name('07-select')+'　→　'+name('lab-switch-proof')+'　→　'+name('07-toggle'),
       formula('!false = true　　!true = false<br>∀ b, !(!b) = b　　→　　f(!(!b)) = f(b)'),
       paragraph('先让开关取反，再让两条计算规则回到画布。分别证明两支后，玩家可以把“两次取反”接到函数保等上，说明任何收费规则都不会改变原价。'),
       note('试玩观察','能否从最后一条等式追溯到自己最早做的开关？换一种布尔或的接法，报价是否依然正确？'))+

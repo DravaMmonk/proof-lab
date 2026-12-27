@@ -11,8 +11,8 @@ import {workspace} from './workspace.js'
 import {mission} from '../ui/mission.js'
 import {shelf} from '../ui/tray.js'
 import {focusCard} from './layout.js'
-import {paintTerms,labels,refresh,renderBoard} from './render.js'
-import {tools,controls} from '../ui/toolbar.js'
+import {paintTerms,labels,refresh} from './render.js'
+import {controls} from '../ui/toolbar.js'
 import {render,stopRun} from './board.js'
 import {dialog,actionBar,primary} from '../ui/dialogs.js'
 import {summary} from '../ui/summary.js'
@@ -69,8 +69,7 @@ function submit(){
   workspace.port=workspace.sel=workspace.moveTarget=null
   mission()
   if(workspace.phone)shelf()
-  if(session.task.workshop){tools();renderBoard()}
-  else{paintTerms();refresh()}
+  paintTerms();refresh()
   const blocked=unavailable(session.board)
   if(blocked){controls();return toast('「'+labels.get(blocked.id)+'」尚未解锁，请先移除或解锁。')}
   if(session.busy){finish();return}
@@ -102,7 +101,7 @@ function finish(){
   }else{
     const preview=slot().reference||usesPreview(session.report.ir,session.library)
     session.reopened=submitSolution(data,lessons,session.at,session.lesson,session.board,preview?null:slot().name)
-    if(session.lesson.config.creates||session.lesson.citedBy)session.library=buildLibrary(lessons,data,session.at)
+    if(session.lesson.products.length||session.lesson.citedBy||lessons[session.at].rewards.length)session.library=buildLibrary(lessons,data,session.at)
     save();render(true);cue('win');summary()
   }
 }

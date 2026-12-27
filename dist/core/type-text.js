@@ -1,11 +1,31 @@
 const arithmetic={'+':5,'-':5,'*':6,'/':6,'%':6,'^':7}
 const prec={'λ':0,pred:8,meta:9,'→':1,'∨':2,'∧':3,'=':4,'≤':4,'<':4,'∣':4,'∈':4,'⊆':4,'≠':4,atom:9,'∀':0,'∃':0}
+// Only contract a genuine converse pair. This is a display convention:
+// the solver and Lean still see two proofs in a conjunction, in this order.
+export function equivalence(t){
+  if(t.op!=='∧'||t.left.op!=='→'||t.right.op!=='→')return
+  const {left:a,right:b}=t.left
+  let budget=1600
+  function same(x,y){
+    if(x===y)return true
+    if(--budget<0||x.op!==y.op)return false
+    if(x.text!=null)return x.text===y.text
+    if(x.body)return x.name===y.name&&same(x.dom,y.dom)&&same(x.body,y.body)
+    return same(x.left,y.left)&&same(x.right,y.right)
+  }
+  if(same(a,t.right.right)&&same(b,t.right.left))return [a,b]
+}
 export function show(t,p=0,limit={left:1600}){
   if(--limit.left<0)return '…'
   if(t.link)return show(t.link,p,limit)
   if(limit.logic){
     if(t.text==='True')return '⊤'
     if(t.text==='False')return '⊥'
+    const pair=equivalence(t)
+    if(pair){
+      const text=pair.map(side=>show(side,4,limit)).join(' ↔ ')
+      return p>0?'('+text+')':text
+    }
     let target=t.right
     while(target?.link)target=target.link
     if(t.op==='→'&&target.text==='False'){

@@ -1,6 +1,6 @@
 import {computationKind} from '../core/computation.js'
 import {displayType} from '../core/proof.js'
-import {checkCreation,program} from '../core/creations.js'
+import {checkCreation,program,products} from '../core/creations.js'
 import {lower} from '../core/proof-ir.js'
 import {parts,primitives,derived,component} from '../core/components.js'
 export const taskLabels={construction:'构造',definition:'定义',proof:'证明'}
@@ -82,10 +82,15 @@ function compileTask(config){
         !Array.isArray(sample.expected)||sample.expected.length!==goals.length||!sample.expected.every(natural)||
         goals.some(g=>g!=='Nat'&&!(g==='Nat → Nat'&&natural(sample.argument))))fail('数值案例无效')
     }
-    return {given,goals,...(config.phase==='master'?{independent:true}:{}),...(config.workshop?{workshop:config.workshop}:{}),showTerms:showTerms||!!sample,goalTerms,assessment,sample,behavior:config.behavior,context:context||'',symbols:presentation.symbols}
+    const laws=components.laws
+    if(laws&&(taskKind!=='proof'||!Object.entries(laws).every(([key,g])=>
+      /^law_[a-zA-Z0-9_]+$/.test(key)&&g.term&&g.label&&g.type&&Number.isInteger(g.arity)&&g.arity>=0&&g.arity<=4&&
+      (assessment!=='noChoice'||Array.isArray(g.axioms)))))fail('无效的本题规则')
+    return {given,goals,...(laws?{laws:structuredClone(laws)}:{}),...(config.phase==='master'?{independent:true}:{}),...(config.workshop?{workshop:config.workshop}:{}),showTerms:showTerms||!!sample,goalTerms,assessment,sample,behavior:config.behavior,context:context||'',symbols:presentation.symbols}
   })
   const local=cases[0].given.flatMap((_,i)=>cases.every(t=>t.given[i]?.local)?['bind'+i]:[])
-  const kinds=Object.keys(parts).concat(local)
+  const lawKeys=Object.keys(components.laws||{})
+  const kinds=Object.keys(parts).concat(local,lawKeys)
   // Older configurations described the quick tray as a delta.
   const legacy=[...new Set([...(components.base||[]),...(components.add||[])])].filter(k=>!components.remove?.includes(k))
   const recommended=components.recommended??legacy
@@ -102,7 +107,10 @@ function compileTask(config){
   const tools=kinds.filter(k=>(!only||only.includes(family(k)))&&!disabled.includes(family(k))&&
     (k!=='probe'||cases.every(c=>c.given.some(g=>g.trial))))
   const restriction=rules.length?'本关'+rules.join('，')+'。':''
-  return {config,id,chapter,optional:!config.tutorial,presentation,taskKind,kindLabel:taskLabels[taskKind],scope:proofScopes[config.scope],cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
+  // The active view merges level defaults with a selected task. Clear
+  // provenance left by the first task when switching to a different one.
+  return {config,id,chapter,products:products(config),lawKeys,citedBy:undefined,creationCase:undefined,
+    optional:!config.tutorial,presentation,taskKind,kindLabel:taskLabels[taskKind],scope:proofScopes[config.scope],cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
     tray:canAdd?recommended.filter(k=>tools.includes(k)):[],deletable:canDelete,
     name:config.title,task:config.objective,text:config.intro||'',formula:config.example||'',
     hints:config.hints||[],outro:config.outro?.trim()||''}
@@ -134,7 +142,7 @@ export function course(configs){
     l.ancestors=[...new Set(deps.flatMap(d=>[...d.ancestors,byId.get(d.id)]))]
     const inherited=[...new Set(deps.flatMap(d=>[...d.known,...d.rewards]))]
     if(l.tasks.some(t=>t.config.proves)||l.unlock.some(k=>!Object.hasOwn(primitives,k)))throw Error('仅基础元件可直接引入 '+l.id)
-    l.rewards=l.tasks.flatMap(t=>t.config.creates?[t.config.creates]:[])
+    l.rewards=l.tasks.flatMap(t=>t.products)
     const known=[...new Set([...inherited,...l.unlock])]
     const features=Object.assign({},...deps.map(d=>d.features))
     for(const name of l.config.teaches||[])features[name]=true
@@ -142,14 +150,14 @@ export function course(configs){
     for(const t of l.tasks){
       for(const k of t.unlock)introduced.add(k)
       t.features=features
-      t.known=[...introduced]
+      t.known=[...introduced,...t.lawKeys]
       t.bonuses=bonuses.filter(b=>!introduced.has(b.kind)).map(b=>({...b,allowed:t.tools.includes(b.kind)}))
-      t.tools=t.tools.filter(k=>introduced.has(family(k))&&(k!=='bind'||features.abstraction))
+      t.tools=t.tools.filter(k=>t.lawKeys.includes(k)||introduced.has(family(k))&&(k!=='bind'||features.abstraction))
       if(t.tray.some(k=>!t.tools.includes(k)))throw Error('推荐元件尚未引入 '+l.id)
       for(const c of t.cases){
         c.features=features
         if(c.behavior||c.workshop)c.programs={...programs}
-        for(const g of c.given){
+        for(const g of [...c.given,...Object.values(c.laws||{})]){
           if(!g.constant)continue
           for(const [,name] of g.term.matchAll(/\b(q_\w+_\d+_\d+)(?:_law\d+)?\b/g)){
             const source=declarations.get(name)
@@ -171,12 +179,13 @@ export function course(configs){
         const name='q_'+l.id.replaceAll('-','_')+'_'+t.taskId+'_'+j+'_'+goal
         declarations.set(name,{...origin,goal,case:j})
       }))
-      const kind=t.config.creates
-      if(kind){
+      for(const kind of t.products){
         if(!derived.includes(kind)||sources.has(kind))throw Error('元件来源无效 '+l.id+' / '+kind)
-        t.creationCase=checkCreation(t)
-        sources.set(kind,{...origin,case:t.creationCase})
-        if(t.taskKind!=='proof')programs[kind]=program(lower(t.config.referenceAnswer,t.cases[t.creationCase]))
+        if(kind===t.config.creates){
+          t.creationCase=checkCreation(t)
+          if(t.taskKind!=='proof')programs[kind]=program(lower(t.config.referenceAnswer,t.cases[t.creationCase]))
+        }
+        sources.set(kind,{...origin,case:t.creationCase??0})
       }
     }
     if(l.optional)for(const kind of l.rewards)bonuses.push({kind,index:i})

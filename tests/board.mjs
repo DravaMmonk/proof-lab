@@ -515,6 +515,20 @@ for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
   }
 }
 
+// Opening or closing a floating panel can put the current view outside the
+// new limits. The first drag must only move by the requested distance.
+{
+  const pan=(start,dy)=>phoneScroll(start+dy,20,310,510,1,start)
+  assert.equal(pan(95,0),95)
+  assert.equal(pan(95,-1),94)
+  assert.equal(pan(95,10),95)
+  assert.equal(pan(-240,0),-240)
+  assert.equal(pan(-240,1),-239)
+  assert.equal(pan(-240,-10),-240)
+  assert.equal(pan(95,-600),-180)
+  assert.equal(pan(-240,600),20)
+}
+
 // Opening lanes use the minimum viewport, with surplus on both sides.
 {
   const cards=['s0','t0'].map(id=>({id,w:82,h:62}))

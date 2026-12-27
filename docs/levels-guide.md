@@ -24,7 +24,7 @@
 
 ## 验收条件
 
-`tools/course/author.mjs` 把作者写的表达式转换为普通接线。字符串指向输入，数组的首项表示元件，函数引入一个局部变量。复用同一个数组会从同一输出分线。参考线路和备选线路只用于回归测试、开发者演示和离线核验。托盘采用章节词表。不要从参考答案提取本题需要使用的元件。
+`tools/course/author.mjs` 把作者写的表达式转换为普通接线。字符串指向输入，数组的首项表示元件，函数引入一个局部变量。复用同一个数组会从同一输出分线。快捷托盘从当前任务的参考线路提取元件种类，去重后按元件目录排序。取左与取右成对展示，补充左支与补充右支也成对展示。备选解法不改变快捷托盘。全部元件仍由解锁和题目限制决定。新增元件时，在 `dist/ui/part-catalog.js` 中指定唯一的展示专题，其他用途通过检索别名补充。
 
 `workshop` 描述对提交线路的数学要求。一般证明题沿用局部变量、全称代入、等量代换等推理规则。`behavior` 继续支持原有的定义练习。
 
@@ -42,9 +42,18 @@
 
 ## 画布上的数学语言
 
+题目把 `P → False` 简写成 `¬P`，把 `(P → Q) ∧ (Q → P)` 简写成 `P ↔ Q`。配置和证明内核保留展开式。两个蕴含必须恰好互为逆向，`(P → Q) ∧ (Q → R)` 仍是普通合取。点按端口可查看简写的含义。引入等价的关卡 `lab-iff-directions` 先要求玩家根据手中的证据选用一个方向，再把两组等价的正向和反向证明分别接起来，得到「等价传递」。`pIff` 接收两个命题并写出等价命题，证明该命题仍需要两个方向的证据。
+
 抽象与应用各用一个元件。接线确定类型后，bind 在函数、蕴含和全称目标下分别显示函数抽象、假设和任取。app 在使用条件句或已知的全称命题时分别显示应用条件和代入特例。显示名称不改变元件标识、接线或验证要求。
 
 等量代换元件 subst 支持可选的 positions 字段。省略时按接线推断。指定时，使用从 0 起算的非空位置数组，按原证明中匹配子项的阅读顺序编号。例如 x = x 沿 x = y 代换，[0] 得到 y = x，[1] 得到 x = y。所有案例使用同一组位置，结果仍须符合下游端口。暂不在量词内部做代换。
+
+### 可复用的规则
+
+- 在 `creates` 中记录主成果。在 `consequences` 中列出由同一份证明或定义得到的其他规则。每条规则须能追溯到产生它的任务，只有该任务的验收条件已经覆盖的结论才能随之获得。
+- 玩家在没有额外前提时也能使用自己做出的 `pTrue` 写出永真命题。它输出的是命题。需要提交该命题成立的证据时，使用「恒真证明」`truthIntro`。
+- 编排关卡时，`tools/course/rules.mjs` 将题库中固定的定理整理为本题可调用的规则。题设中的变量、临时假设、待检验的候选和作为数据的对象保留在画布上。只在当前题成立的规则放入 `components.laws`，不写入永久元件库。处理端口和签名时传入当前任务，避免把本题规则带到另一道题。
+- 参考解优先复用前面已经验收的成果，再用基础元件补齐推理。快捷托盘按参考线路选取元件，再按目录顺序排列，取左与取右、补充左支与补充右支各自成对。玩家仍可从「全部元件」中选用本题允许的其他解法。
 
 ## Player-built parts
 
@@ -72,6 +81,7 @@ Set presentation.compareTerms to true for independent matching goals or a single
 | version、id、chapter | 配置版本、唯一标识和章节。文件名使用 id 加 .json |
 | behavior | Required for definitions and non-matching constructions. Declare the computation in dist/core/computation.js and the corresponding Lean equation in tools/verification/lean-source.mjs. |
 | creates | Optional part ID produced by this task. Its interface is checked in dist/core/creations.js. |
+| consequences | 由同一份提交同时证明的其他规则，由路线编译器关联到各自的声明。 |
 | taskKind | Required per task. Use construction for values and type matching, definition for functions with specified behavior, and proof for propositions. Classify by the final goal, including when a function is an intermediate argument. |
 | title、intro、objective | 关卡题名、可选的任务前言和一句话任务目标 |
 | series | 百科所属系列，包含 id 和 title。系列下按 chapter 分章 |
@@ -136,7 +146,7 @@ Player grading uses assessTask. Legacy behavior constructions run the same circu
 
 ## 系列二与 Lean 核验
 
-数学基础占九章。第三章先区分构造命题与提供证明，用函数应用和抽象学习蕴含与假设。第四章从合取和析取的真值条件过渡到组合证明与分类讨论。算术从第十章开始，先用归纳和递归研究自然数，再建立序、整数和有理数运算，最后研究列表递归、强归纳、无穷递降与 √2 的无理性。地图编号随顺序改变，跨关引用使用稳定的关卡与任务 id。
+数学基础占九章。第三章先区分构造命题与提供证明，用函数应用和抽象学习蕴含与假设。第四章从合取和析取的真值条件过渡到组合证明与分类讨论，再用两个方向的蕴含解释等价。算术从第十章开始，先用归纳和递归研究自然数，再建立序、整数和有理数运算，最后研究列表递归、强归纳、无穷递降与 √2 的无理性。地图编号随顺序改变，跨关引用使用稳定的关卡与任务 id。
 
 通关小结按项目、关卡、任务和案例定位 Lean 报告。`proofWorkspace` 为 `workshop` 的任务由 `Workshop.lean` 和 `workshop-check.json` 核验。一般题库和前沿证明分别使用 `References.lean` 与 `Frontier.lean`，报告保存在 `verification.json`。原题库还包含退役题的声明。声明名中的案例与目标从零开始，`_law` 后缀指向可供后续使用的规律。内置答案的 Lean 核验与玩家线路的本地判定分别进行。
 

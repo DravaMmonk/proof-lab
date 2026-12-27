@@ -34,6 +34,25 @@ function tryBoard(t,...answers){
   return assessTask(boardFor(t,...answers),t)
 }
 
+test('the quick tray uses only reference parts and their paired choices across every series',()=>{
+  const complete=lessons.map((_,i)=>i)
+  const partner={left:'right',right:'left',inl:'inr',inr:'inl'}
+  for(const l of lessons)for(const t of l.tasks){
+    const expected=new Set()
+    if(t.canAdd)for(const {kind} of ref(t).nodes){
+      expected.add(kind)
+      if(partner[kind])expected.add(partner[kind])
+    }
+    for(const tray of [t.tray,playableTask(t,complete).tray]){
+      assert.deepEqual(tray.toSorted(),[...expected].sort(),l.number+'@'+t.taskId)
+    }
+  }
+  assert.deepEqual(task('lab-watch').tray,['app'])
+  assert(task('lab-watch').tools.includes('low'))
+  assert.deepEqual(task('03-project').tray,['constant','split','bind'])
+  assert.deepEqual(task('03-project',1).tray,['identity','constant','split'])
+})
+
 test('active course has independent, sequential, unavoidable chapter challenges',()=>{
   const seen=new Set()
   for(const chapter of chapters.filter(c=>c.series.id<=2)){
@@ -132,6 +151,8 @@ test('observations follow the live gates and current case without a probe part',
     const count=caseCount(base,c,report)
     assert(count>0,l.id)
     const preview=casePicker(base,c,0,report,false)
+    assert.doesNotMatch(preview,/case-nav|data-do="case:/,l.id)
+    assert.match(preview,/^<section [^>]+><div class="case-grid"/,l.id)
     assert.equal(preview.split('aria-label="查看案例 ').length-1,count,l.id)
     const checked=verifiedCases(base,c,report)
     assert(!checked.includes('undefined'),l.id)
@@ -328,7 +349,7 @@ test('reusable contracts cannot be weakened in a level or by an unrelated proof'
   assert.throws(change('lab-total',t=>t.workshop.recurrence.step=0),/产出任务/)
   assert.throws(change('lab-left-inverse',t=>t.outputs[0].type='1 = 1'),/完整证明/)
   assert.throws(change('lab-claims',t=>t.components.unlock.push('pNot')),/基础元件/)
-  assert.throws(change('lab-left-inverse',t=>t.inputs[0].term='q_lab_unique_1_0_0'),/未完成/)
+  assert.throws(change('lab-left-inverse',t=>Object.values(t.components.laws)[0].term='q_lab_unique_1_0_0'),/未完成/)
 })
 
 test('published problems, current Lean source, case lookup and exact checksums agree',()=>{
@@ -348,6 +369,12 @@ test('published problems, current Lean source, case lookup and exact checksums a
   const report=verifiedCourse(lessons,bank,lab)
   assert.equal(report.rows.length,lessons.flatMap(l=>l.tasks.flatMap(t=>t.cases)).length)
   assert(report.rows.filter(r=>r.level==='s2-6-sqrt').every(r=>r.workspace==='workshop'))
+  for(const t of lessons.flatMap(l=>l.tasks).filter(t=>t.config.bankForm==='alternative')){
+    const match=r=>r.level===t.id&&r.task===t.taskId
+    const original=bank.rows.filter(match),shown=report.rows.filter(match)
+    assert.deepEqual(shown.map(r=>r.targets),original.map(r=>r.alternatives))
+    assert.deepEqual(shown.map(r=>r.alternatives),original.map(r=>r.targets))
+  }
   assert.throws(()=>verifiedCourse(lessons,bank))
   assert.throws(()=>verifiedCourse(lessons,bank,lab,lab))
 })

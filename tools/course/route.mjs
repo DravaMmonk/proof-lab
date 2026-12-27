@@ -1,6 +1,8 @@
 import {readFileSync} from 'node:fs'
 import {foundations} from './foundations.mjs'
 import {arithmetic} from './arithmetic.mjs'
+import {parts} from '../../dist/core/components.js'
+import {installRules} from './rules.mjs'
 import {ops} from '../../dist/core/workshop/operators.js'
 
 // Lean-checked proof bank and executable design problems share one route.
@@ -9,39 +11,20 @@ export function bank(){
   const read=file=>JSON.parse(readFileSync(new URL('../../dist/levels/'+file,import.meta.url)))
   return read('index.json').map(read)
 }
-const mandatory=new Set(('02-03 03-contra 03-morgan 04-06 05-places 08-dne 09-member 09-meet 06-inj 09-relation 09-quot 07-option 07-and 07-or 07-twice 07-invariant '+
+const mandatory=new Set(('02-03 03-03 03-morgan 04-06 05-places 08-dne 09-member 09-meet 06-inj 09-relation 09-quot 07-option 07-and 07-or 07-twice 07-invariant '+
   's2-1-pred s2-1-zero s2-1-gap s2-2-count s2-2-mul s2-2-power s2-2-comm s2-2-add s2-2-addEq s2-2-mulEq s2-3-minimum s2-3-min s2-6-list s2-6-prefix s2-6-strong s2-6-half s2-6-fix s2-6-parity s2-6-shrink s2-6-min s2-6-sqrt').split(' '))
 const replacements={'s2-6-list':'lab-inventory','s2-3-minimum':'lab-meet-order','s2-1-zero':'lab-successor','07-twice':'lab-switch-proof','s2-2-comm':'lab-swap'}
 const dataTools=['app','bind','constant','identity','compose','flip','boolAnd','boolOr','choose','recur','iterate',
   'succ','predNat','one','addNat','mulNat','powNat',...Object.keys(ops).filter(k=>!ops[k].theorem)]
-// The quick shelf is a chapter vocabulary, never a list derived from a solution.
-const shelves={
-  1:[],2:['app','bind','compose','low','high','identity','constant'],
-  3:['app','bind','pair','left','right','either','inl','inr','absurd'],
-  4:['app','bind','witness','unpack','refl','pair','left','right'],
-  5:['app','bind','refl','symm','trans','congr','subst','pair'],
-  6:['app','bind','pair','left','right','either','em','absurd','dne'],
-  7:['app','bind','pair','left','right','witness','unpack','subst'],
-  8:['app','bind','choose','flip','boolAnd','boolOr','recur','iterate','induction','pair'],
-  9:['app','bind','succ','one','predNat','recur','iterate','induction','refl','subst'],
-  10:['app','bind','recur','iterate','succ','one','addNat','mulNat','powNat','induction'],
-  11:['app','bind','pair','leChain','leAnti','subst','trans','induction','unpack'],
-  12:['balance','credit','debt','negI','plusI','timesI','absI','distI','zero','one'],
-  13:['ratio','topQ','bottomQ','oneQ','plusQ','timesQ','negQ','invQ','divQ','app','bind'],
-  14:['app','bind','induction','strong','witness','unpack','pair','left','right','subst']
-}
-const logic=['app','bind','pAnd','pOr','pIf','pFalse','pNot','pIff','eachBit','someBit','eqBit','low','high']
-const natural=['zero','one','succ','predNat','addNat','mulNat','powNat','subN','twice','minN','maxN','evenB']
-export function shelf(ch,t,known){
-  let keys=shelves[ch]
-  if(t.workshop){
-    if(ch>=3&&ch<=7)keys=logic
-    else if(ch===14)keys=['app','bind','recur','choose','emptyL','pushL','foldL','lengthL','sumL','earlier','halfN',...natural]
-    else if(ch>=9&&ch<=11)keys=natural
+// Use catalog order so the tray doesn't give away the order of the wires.
+const catalog=Object.keys(parts)
+function shelf(task){
+  if(task.components.canAdd===false)return []
+  const used=new Set(task.referenceAnswer.nodes.map(n=>n.kind))
+  for(const [a,b] of [['left','right'],['inl','inr']]){
+    if(used.has(a)||used.has(b))used.add(a).add(b)
   }
-  const {only,disabled=[],canAdd=true,unlock}=t.components
-  if(!canAdd)return []
-  return [...new Set([...unlock,...keys])].filter(k=>known.has(k)&&(!only||only.includes(k))&&!disabled.includes(k))
+  return [...catalog,...Object.keys(task.components.laws||{})].filter(k=>used.has(k))
 }
 function replaceText(target,changes,fields){
   for(const [key,value] of Object.entries(changes)){
@@ -59,7 +42,12 @@ function readLesson(step,byId){
     const task=level.tasks.find(t=>t.taskId===taskId)
     if(!task)throw Error('Missing '+id+'/'+taskId)
     if(changes.example&&task.introFigure&&task.introFigure.caption===task.example)task.introFigure.caption=changes.example
-    replaceText(task,changes,['intro','objective','example','outro'])
+    const {hints,...text}=changes
+    if(hints){
+      if(!Array.isArray(hints)||!hints.every(h=>typeof h==='string'&&h.trim()))throw Error('Invalid hints '+id)
+      task.hints=hints
+    }
+    replaceText(task,text,['intro','objective','example','outro'])
   }
   return level
 }
@@ -69,10 +57,8 @@ export function route(raw=bank()){
   let last
   for(const [s,chapters] of [[1,foundations],[2,arithmetic]]){
     for(const [index,steps] of Object.entries(chapters)){
-      // The proof bank and shelf vocabulary share the original chapter keys.
       // The two logic chapters draw on the same bank but have distinct map IDs.
       const id=Number(index),bankId=s===1&&id>=4?id-1:id
-      const ch=bankId+(s===2?8:0)
       const {series,chapter:source}=raw.find(l=>l.series.id===s&&l.chapter.id===bankId)
       const title=s===1&&id===3?'命题、蕴含与假设':s===1&&id===4?'合取、析取与复合推理':source.title
       const chapter={...source,id,title}
@@ -94,13 +80,13 @@ export function route(raw=bank()){
         for(const t of l.tasks){
           const c=t.components
           c.unlock??=c.recommended
+          if(l.id==='s2-1-unit')c.unlock.push('zero')
           for(const k of c.unlock)toolkit.add(k)
           if(t.workshop)c.only??=dataTools.filter(k=>toolkit.has(k))
           else if(t.behavior&&!c.only){
             c.dataOnly=true
-            c.only=[...toolkit].filter(k=>!Object.hasOwn(ops,k))
+            c.only=[...toolkit].filter(k=>!Object.hasOwn(ops,k)||['low','high','zero'].includes(k))
           }
-          c.recommended=shelf(ch,t,toolkit)
           if(l.phase==='master')t.hints=[]
         }
         if(l.tutorial){
@@ -122,8 +108,17 @@ export function route(raw=bank()){
   }
   for(const l of raw.filter(l=>l.series.id>=3)){
     const copy=structuredClone(l)
+    // The archive still has theorem inputs. The playable route presents
+    // these rules in the tray and keeps problem data on the board.
+    if(l.id==='s5-7-split')copy.tasks[0].hints[0]='两段积分各有一个数值。关于可积性的已知条件里包含哪两份证据？'
+    if(l.id==='s8-5-twist')copy.tasks[0].hints[0]='两条结论都含有 L 函数。哪条规则把 L 函数和级数联系起来？'
+    if(l.id==='s9-4-audit')copy.tasks[1].intro='两份草稿现在都能当作推理元件使用。画布上的接线能得到结论，却依赖选择公理。打开「查看依赖」检查两份草稿，再从托盘中选取合适的元件替换。'
     copy.requires=[...new Set([last,...(l.requires||[]).map(id=>replacements[id]||id).filter(id=>byId.get(id)?.series.id>=3||!result.find(x=>x.id===id)?.tutorial)])]
     result.push(copy)
+  }
+  for(const level of result){
+    installRules(level)
+    for(const task of level.tasks)task.components.recommended=shelf(task)
   }
   return result
 }

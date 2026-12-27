@@ -97,6 +97,9 @@ export function compute(task,index){
         if(id.startsWith('s'))return params[Number(id.slice(1))]
         const node=byId.get(id),input=i=>run(node.args[i],env)
         switch(node.op){
+          case 'low':return false
+          case 'high':return true
+          case 'zero':return 0
           case 'bind':return x=>run(node.args[0],{...env,[node.binds]:x})
           case 'app':return input(0)(input(1))
           case 'succ':{

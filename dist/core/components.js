@@ -62,6 +62,13 @@ export const derived=Object.keys(catalog).filter(k=>!Object.hasOwn(primitives,k)
 export const parts=Object.fromEntries(Object.entries(catalog).map(([kind,[label,tone,art,...info]])=>
   [kind,[label,tone,art,signature(kind).inputs.map(p=>p.label),...info]]))
 export function component(kind,task) {
+  const law=task?.laws?.[kind]
+  if(law){
+    const inputs=signature(kind,task).inputs.map(p=>p.label)
+    const prior=!!law.origins
+    const use=inputs.length?'按端口接入所需的对象或证明。':'这是完整的结论，可以直接接到需要它的端口。'
+    return [law.label,prior?'mint':'sky',prior?'earnedLaw':'localLaw',inputs,use,law.type]
+  }
   if(kind==='bind'&&task.features?.abstraction&&!task.features.scope)return ['函数抽象','sky','bind',parts.bind[3],'紫色卡片表示函数的输入。证明条件句时，它表示暂时接受的假设。','fun x => …']
   if(kind==='bind'&&task.features?.scope)return ['函数抽象','sky','bind',parts.bind[3],'函数需要一个输入，蕴含需要一条临时假设，全称证明需要任取一个对象。三种情形共用同一个抽象元件。','fun x => …']
   if(kind==='bind'||!kind.startsWith('bind'))return parts[kind]

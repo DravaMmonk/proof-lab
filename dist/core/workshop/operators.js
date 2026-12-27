@@ -12,12 +12,18 @@ const syntax='命题构造器',data='构造器',elim='消去规则'
 op('testWire','观察','◉',['A'],'A','$0','接入项，查看它在不同输入下的值。输出原样传递。观察不产生证明。','观察工具')
 op('low','布尔假','𝟘',[],B,'false','布尔类型的第一个构造子。',data)
 op('high','布尔真','𝟙',[],B,'true','布尔类型的第二个构造子。',data)
+op('pTrue','永真命题','⊤',[],P,'True','写出在任何情况下都成立的命题 ⊤。输出是命题本身，证明 ⊤ 用「恒真证明」。')
+op('truthIntro','恒真证明','⊤',[],'True','True.intro','给出 ⊤ 的标准证明。它能用作合取的一份证据，不能替其他命题提供证明。',data)
+ops.truthIntro.theorem=true
 op('pFalse','假命题','⊥',[],P,'False','构造一个无解的命题。它本身不是矛盾的证明。',syntax)
 op('pAnd','写合取','∧',[P,P],P,'($0 ∧ $1)','两个命题都成立时为真。与合并两份证明分开。',syntax)
 op('pOr','写析取','∨',[P,P],P,'($0 ∨ $1)','至少一个命题成立时为真。',syntax)
 op('pIf','写蕴含','⇒',[P,P],P,'($0 → $1)','左边为真、右边为假时不成立。',syntax)
 op('pNot','否定','¬',[P],P,'(¬ $0)','把命题变成它的否定。')
-op('pIff','等价','↔',[P,P],P,'($0 ↔ $1)','两个命题同真同假。')
+op('pIff','等价','↔',[P,P],P,'(($0 → $1) ∧ ($1 → $0))','A ↔ B 是 (A → B) ∧ (B → A) 的简写。两个命题同真同假。')
+op('iffChain','等价传递','↔',['(P → Q) ∧ (Q → P)','(Q → R) ∧ (R → Q)'],'(P → R) ∧ (R → P)',
+  'q_lab_iff_directions_2_0_0 _ _ _ $0 $1','用 P ↔ Q 和 Q ↔ R 得到 P ↔ R。两条等价式相接的命题须一致。')
+ops.iffChain.theorem=true
 op('eqBit','布尔相等','≟',[B,B],P,'($0 = $1)','构造关于两个布尔值的相等命题。',syntax)
 op('eachBit','全称量化','∀',[S],P,'(∀ b₀ : Bool, ($0) b₀)','接入一个布尔值上的性质，要求每个布尔值都满足它。',syntax)
 op('someBit','存在量化','∃',[S],P,'(∃ b₀ : Bool, ($0) b₀)','接入一个布尔值上的性质，要求至少一个值满足它。',syntax)
@@ -88,3 +94,32 @@ theorem('squareEven','平方与偶数','²∣','square_even','∀ a : Nat, ∀ b
 theorem('splitEven','偶数拆半','2k','split_even','∀ n : Nat, n % 2 = 0 → n = 2 * (n / 2)')
 theorem('scaleDown','约去公因子','÷²','scale_down','∀ a : Nat, ∀ b : Nat, ∀ k : Nat, a = 2 * k → a * a = 2 * (b * b) → b * b = 2 * (k * k)')
 theorem('falling','无穷递降','↘','descent','∀ P : Nat → Prop, (∀ n : Nat, P n → (∃ m : Nat, m < n ∧ P m)) → ∀ n : Nat, P n → False')
+
+// Export a theorem only after the named proof, or its defining computation,
+// has been checked. The suffix chooses a verified equation of that computation.
+function law(key,title,mark,level,type,arity,lawNumber=0,parent=null,task='1'){
+  const term='q_'+level.replaceAll('-','_')+'_'+task+'_0_0'+(lawNumber?'_law'+lawNumber:'')
+  const call=term+Array.from({length:arity},(_,i)=>' $'+i).join('')
+  op(key,title,mark,[],type,call,'')
+  Object.assign(ops[key],{tone:'mint',theorem:true,law:{type,term,arity,level,task,parent,lawNumber},
+    description:(arity?'按顺序接入对象与所需的证据。':'可直接引用已验证的结论。')+type})
+}
+law('notFalse','假取反为真','¬𝟘','07-select','Bool.not false = true',0,2,'flip')
+law('notTrue','真取反为假','¬𝟙','07-select','Bool.not true = false',0,1,'flip')
+law('predSucc','前驱消去后继','PS','s2-1-pred','∀ n : Nat, Nat.pred (Nat.succ n) = n',1,2,'predNat')
+law('succInjective','后继单射','S=','lab-successor','∀ m : Nat, ∀ n : Nat, Nat.succ m = Nat.succ n → m = n',3)
+law('zeroRight','右加零','+0','s2-2-count','∀ n : Nat, n + 0 = n',1,2,'addNat')
+law('succRight','加法递推','+S','s2-2-count','∀ a : Nat, ∀ n : Nat, a + Nat.succ n = Nat.succ (a + n)',2,3,'addNat')
+law('cancelNat','加法左消去','+−','lab-cancel','∀ b : Nat, ∀ c : Nat, ∀ a : Nat, a + b = a + c → b = c',4)
+law('timesCommI','整数乘法交换律','×ℤ','lab-cross','∀ a : Int, ∀ b : Int, a * b = b * a',2,1,'timesI')
+law('timesCommQ','分数乘法交换律','×ℚ','lab-product','∀ x : Rat, ∀ y : Rat, x * y = y * x',2,1,'timesQ')
+law('timesAssocQ','分数乘法结合律','×()','lab-product','∀ x : Rat, ∀ y : Rat, ∀ z : Rat, x * y * z = x * (y * z)',3,2,'timesQ')
+law('productQ','分数相乘','×/','lab-product','∀ a : Int, ∀ b : Int, ∀ c : Int, ∀ d : Int, Q.frac a b * Q.frac c d = Q.frac (a * c) (b * d)',4,3,'timesQ')
+law('unitRightQ','分数右乘一','×1','lab-unit','∀ x : Rat, x * 1 = x',1,1,'oneQ')
+law('invFormQ','倒数的展开','1/','lab-reciprocal','∀ x : Rat, Rat.inv x = Q.frac (Q.den x) (Rat.num x)',1,1,'invQ')
+law('cancelFrac','互倒分数相乘','/×','lab-cancel-fraction','∀ p : Int, ∀ d : Int, p ≠ 0 → d ≠ 0 → Q.frac d p * Q.frac p d = 1',4)
+law('halfLess','折半递降','½<','lab-reduce','∀ n : Nat, 0 < n → n / 2 < n',2,1)
+law('halfRem','除二商余式','%2','lab-reduce','∀ n : Nat, 2 * (n / 2) + n % 2 = n',1,2)
+law('squareRem','平方的余数','²%','lab-square-sign','∀ x : Nat, Q.mod2 (x * x) = x % 2',1,1,null,'2')
+law('squareBound','平方大小关系','²<','lab-smaller','∀ x : Nat, ∀ y : Nat, 0 < x → x * x = 2 * (y * y) → 0 < y ∧ y < x',4)
+law('rootDescent','根式递降步骤','√↓','lab-drop','∀ n : Nat, Q.Root n → (∃ m : Nat, m < n ∧ Q.Root m)',0)

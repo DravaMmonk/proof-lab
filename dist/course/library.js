@@ -9,7 +9,7 @@ import {recordTask,taskKey,solved} from './progress.js'
 const keyOf=({level,task})=>level+'@'+task
 export const findResult=(library,origin)=>library.results.get(keyOf(origin))
 export function usesPreview(ir,library){
-  return ir.rules.some(k=>library.parts.get(k)?.reference)||
+  return ir.rules.some(k=>library.parts.get(k)?.reference||ir.laws?.[k]?.reference)||
     ir.given.some(g=>ir.used.includes(g.id)&&g.origins?.some(o=>findResult(library,o)?.reference))
 }
 
@@ -28,15 +28,22 @@ export function withLibrary(task,state,library){
     else if(entry.classical)classical.push(kind)
   }
   const cases=current.cases.map(c=>{
-    const given=c.given.map(g=>{
+    function resolve(g){
       if(!g.origins)return g
       const dependencies=g.origins.map(o=>findResult(library,o))
       if(dependencies.some(e=>!e))return {...g,blocked:'请先完成「'+(g.label||'前置成果')+'」的来源任务。'}
       const classical=dependencies.some(e=>e.classical)
       if(classical&&constructive)return {...g,blocked:forbidden}
       return {...g,classical,reference:dependencies.some(e=>e.reference)}
-    })
-    return {...c,given,blocked,classical,...(c.behavior||c.workshop?{programs}:{})}
+    }
+    const given=c.given.map(resolve)
+    const laws=c.laws&&Object.fromEntries(Object.entries(c.laws).map(([k,g])=>{
+      const law=resolve(g)
+      if(law.blocked)blocked[k]=law.blocked
+      if(law.classical||law.axioms?.includes('Classical.choice'))classical.push(k)
+      return [k,law]
+    }))
+    return {...c,given,...(laws?{laws}:{}),blocked,classical,...(c.behavior||c.workshop?{programs}:{})}
   })
   return {...current,cases,blocked}
 }
@@ -137,7 +144,7 @@ export function submitSolution(state,lessons,index,task,board,name){
   if(!replacing){
     if(!state.done.includes(index)||!lessons.some((l,i)=>l.requires.includes(index)&&
       !state.done.includes(i)&&state.notebook?.[taskKey(l,l.tasks[0])]))return []
-  }else if(!repair&&!task.config.creates&&!task.citedBy)return []
+  }else if(!repair&&!task.products.length&&!task.citedBy)return []
   const before=state.done
   replayJournal(state,lessons)
   return before.filter(i=>!state.done.includes(i))
@@ -149,14 +156,14 @@ export function buildLibrary(lessons,state,limit=lessons.length-1,journal){
     const level=lessons[index]
     if(journal&&level.requires.some(i=>!state.done.includes(i)))continue
     for(const base of level.tasks){
-      const kind=base.config.creates
+      const {products}=base
       if(journal){
         const key=taskKey(level,base)
         if(!journal.has(key))break
         state.taskDone.push(key)
         if(base.config.assessment==='subgoals')continue
       }else{
-        if(!kind&&!base.citedBy)continue
+        if(!products.length&&!base.citedBy)continue
         if(!state.developer&&!solved(state,level,base))continue
       }
       const task=withLibrary(base,state,library)
@@ -171,16 +178,22 @@ export function buildLibrary(lessons,state,limit=lessons.length-1,journal){
         state.taskAt[level.id]=base.taskId
         break
       }
-      if(!solution||!kind&&!base.citedBy)continue
+      if(!solution||!products.length&&!base.citedBy)continue
       const {ir}=solution.check
       const reference=!!solution.reference||usesPreview(ir,library)
       const entry={...solution,index,level,task:base,reference,classical:!!choiceSource(ir)}
       library.results.set(keyOf({level:level.id,task:base.taskId}),entry)
-      if(!kind)continue
+      if(!products.length)continue
       if(!state.done.includes(index)&&solution.slot&&state.previousWorkshops?.includes(level.id))entry.retained=true
       if(!journal&&!state.developer&&!state.done.includes(index)&&!entry.retained)continue
-      if(base.taskKind!=='proof')entry.program=program(ir)
-      library.parts.set(kind,entry)
+      if(base.config.creates&&base.taskKind!=='proof')entry.program=program(ir)
+      for(const kind of products){
+        if(kind===base.config.creates)library.parts.set(kind,entry)
+        else{
+          const {program:unused,...proof}=entry
+          library.parts.set(kind,{...proof,consequence:true})
+        }
+      }
     }
     if(journal){
       if(level.tasks.every(t=>solved(state,level,t)))state.done.push(index)

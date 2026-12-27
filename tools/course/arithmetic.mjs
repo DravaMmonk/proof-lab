@@ -2,8 +2,9 @@ import {A,at,B,N,I,P,Q,task,lesson,withText,prove,make,same,rule,claim,all,model
 import {orderedN,orderedI,interval} from '../../dist/core/workshop/contracts.js'
 import {ops} from '../../dist/core/workshop/operators.js'
 
-const z=['zero'],u=['one'],one=['oneQ'],succ=a=>['succ',a],two=succ(u)
+const z=['zero'],u=['one'],one=['oneQ'],succ=a=>['succ',a]
 const plus=(a,b)=>['addNat',a,b],times=(a,b)=>['mulNat',a,b],double=x=>['twice',x],cut=(a,b)=>['subN',a,b]
+const two=double(u)
 const bal=(a,b)=>['balance',a,b],credit=x=>['credit',x],debt=x=>['debt',x]
 const timesI=(a,b)=>['timesI',a,b],negI=a=>['negI',a],plusI=(a,b)=>['plusI',a,b]
 const top=a=>['topQ',a],bottom=a=>['bottomQ',a],div=(a,b)=>['ratio',a,b]
@@ -36,14 +37,18 @@ for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++){
 const natProbe='打开观察，比较零、一和更大的输入。单个例子可以推翻猜想，普遍结论还需要检查所有输入。'
 export const arithmetic={
   1:[
-    's2-1-step','s2-1-unit','s2-1-pred',
+    's2-1-step',
+    withText('s2-1-unit',{1:{objective:'无论输入的自然数怎样变化，都要构造出自然数 1。',
+      intro:'托盘里的「自然数零」总是给出 0。画布上的数会随案例变化。要做出固定的 1，哪种起点更可靠？',
+      hints:['先切换案例，比较输入值。','零的后继是多少？']}}),
+    withText('s2-1-pred',{1:{hints:['递归步骤收到位置 n 和前一次的返回值。求 n 的后继的前驱时，哪一个有用？','想想怎样把一个数交给常值函数，让它忽略下一份输入。']}}),
     lesson('edge','找不到前一格','explore','S(pred n)　与　pred(S n)',
       '退到零时会停下。让同一个数走两条线路，观察走动的顺序怎样影响结果。',
       task('两次都从自然数 n 出发，每步走一格，在零处后退仍停在零。分别交出先退后进、先进后退的终点。',{n:N},{退进:N,进退:N},
         [succ(['predNat','n']),['predNat',succ('n')]],
         all([model({},{n:0}),model({k:N},{n:['+',1,'k']})],
           same(['max',1,'n'],'先退时要留意起点。'),same('n','再检查前进一步的结果。','$1')),
-        {unlock:['zero'],hints:['把输入接出两条支路，观察最左端。'],outro:'先退再进只有从零出发时回不到原位。先进再退总能回到原位。'}),
+        {hints:['把输入接出两条支路，观察最左端。'],outro:'先退再进只有从零出发时回不到原位。先进再退总能回到原位。'}),
       task('自己构造一个起点，反驳“先退再进总回到原位”。',{}, {反例:N},[z],
         rule(claim(['≠',['succ',['cut','$0',1]],'$0'],'从这个起点又回到了原位。')),
         {intro:'同一个操作顺序，只要有一个起点失败，就不再能说总成立。'})),
@@ -59,7 +64,7 @@ export const arithmetic={
         recover:constant('∀ n : Nat, Nat.pred (Nat.succ n) = n','q_s2_1_pred_1_0_0_law2','前驱递推')},
         '∀ m : Nat, ∀ n : Nat, Nat.succ m = Nat.succ n → m = n',
         m=>n=>h=>chain(rev(A('recover',m)),appl('pred',h),A('recover',n)),
-        {hints:['把同一个函数作用在两个后继上。','输入端的递推规律只说了任意 n 的情形。你需要自己选出两个代入。']}),
+        {hints:['把同一个函数作用在两个后继上。','「前驱消去后继」对任意 n 成立。试着选两个不同的代入对象。']}),
       prove('从零前进一步，另从任意自然数 n 前进两步。证明两个终点不会重合。',{
         inj:constant('∀ m : Nat, ∀ n : Nat, Nat.succ m = Nat.succ n → m = n','q_lab_successor_1_0_0','后继单射'),
         nz:constant('∀ n : Nat, Nat.succ n = 0 → False','Nat.succ_ne_zero','后继不为零')},
@@ -86,7 +91,7 @@ export const arithmetic={
         {intro:'偶数包括零。结果必须对任意自然数成立。'}))
   ],
   2:[
-    's2-2-count',
+    withText('s2-2-count',{1:{hints:['增加一步时，上一次的结果应该怎样变化？','试试「迭代」。选一个初值，再交出每一步都要用的同一个函数。']}}),
     lesson('join','两段一样长','build','2n',
       '同一个输出端可以同时供给两个输入。把刚刚定义的加法用于两段相同的路程。',
       make('twice','定义两倍函数。输入每段的长度 a，交出两段的总长。',plus('a','a'),{outro:'以后可以直接使用两倍元件。'})),
@@ -134,10 +139,11 @@ export const arithmetic={
       make('subN','定义自然数减法。给定起点 a，接出一个函数，输入步数 n，返回后退 n 步的终点。退到零就停住。',iterate('a',x=>['predNat',x]),
         {alternate:[rec('a',n=>x=>['predNat',x])],outro:'丢掉了低于零的信息，有些加法等式便不能倒过来使用。'})),
     withText('s2-2-mul',{
-      1:{objective:'每盒装 a 件。定义一个从盒数算出总件数的乘法函数。零盒有 0 件，每多一盒就在原总数右边加 a。'}
+      1:{objective:'每盒装 a 件。定义一个从盒数算出总件数的乘法函数。零盒有 0 件，每多一盒就在原总数右边加 a。',
+        hints:['每多一盒，改变总数的办法会随盒数变化吗？','用「迭代」时，更新函数只需要接收当前总数。']}
     }),
     withText('s2-2-mulEq',{1:{objective:'已知 a = b 且 c = d。证明 a × c = b × d。'}}),
-    's2-2-power','s2-2-machine',
+    withText('s2-2-power',{1:{hints:['比较乘方与乘法。每次更新时，运算从加法变成了什么？','试着用「迭代」。从能反映零次幂的初值出发，重复同一个更新步骤。']}}),'s2-2-machine',
     lesson('power-tiles','每层有多少小格','explore','从平面到立体',
       '原立方体固定在左前下角，加上单位小方块后，边长变成 n + 1。小方块有一整面露在指定的外表面上，才算贴着这个面。n 为零时原立方体为空。',
       task('边长 n 的立方体向右、向后、向上各扩一层。只看这三个方向的新外表面，分别数出恰好贴着 1、2、3 个面的新增方块。',{n:N},
@@ -178,16 +184,16 @@ export const arithmetic={
         {unlock:['lessN','equalN'],hints:['还没用完时，已用的量加上剩余额度应该等于多少？']})),
     lesson('order','把顺序写成命题','build','a ≤ b',
       '严格小于不包括相等。可以从严格比较和相等出发，也可以用自然数减法。注意减法的两个输入有先后之分。',
-      make('atMost','接出命题，判断自然数 a 是否不超过 b。相等时也应成立。',or(['lessN','a','b'],['equalN','a','b']),
-        {alternate:[['equalN',cut('a','b'),z]],outro:'自然数减到零就停，所以 a ≤ b 等价于 a − b = 0。上一题算剩余额度时，减法的方向正好相反。'})),
+      make('atMost','接出命题，判断自然数 a 是否不超过 b。相等时也应成立。',['equalN',cut('a','b'),z],
+        {alternate:[or(['lessN','a','b'],['equalN','a','b'])],outro:'自然数减到零就停，所以 a ≤ b 等价于 a − b = 0。上一题算剩余额度时，减法的方向正好相反。'})),
     lesson('lower','共同下界','build','min(a,b)',
       '两人各自的领取上限是 a 份和 b 份。如果两人必须领一样多，每人最多能领几份？',
       make('minN','接出较小值函数。允许相等和零。',cut('a',cut('a','b')),
         {hints:['先从 a 中找出多于 b 的那部分。'],alternate:[cut('b',cut('b','a'))]})),
     lesson('upper','共同上界','build','max(a,b)',
       '两条生产线原来的容量分别为 a 和 b。要把两条线调到相同容量，且都不能降低，最小能调到多少？',
-      make('maxN','定义较大值函数。你的线路应当自动适应两种顺序。',plus('a',cut('b','a')),
-        {alternate:[cut(plus('a','b'),['minN','a','b'])]})),
+      make('maxN','定义较大值函数。你的线路应当自动适应两种顺序。',cut(plus('a','b'),['minN','a','b']),
+        {alternate:[plus('a',cut('b','a'))]})),
     lesson('meet-order','从运算得到次序','build','a ≤ b　当且仅当　min(a,b) = a',
       '若从两个数中拿出较小的一个，得到的正好是第一个数，就能读出这两个数的先后。先把这个想法接成一个判断，再研究它为什么遵守次序的规律。',
       task('接出恰好在 a 不大于 b 时成立的命题。可用的运算有取较小值、取较大值和判断相等。',{a:N,b:N},{次序:P},
@@ -408,7 +414,7 @@ export const arithmetic={
         [['pushL',two,['pushL',succ(two),['emptyL']]]],
         rule(same(2,'清单的长度不对。',['length','$0']),same(5,'两项的和不对。',['sumList','$0'])),
         {unlock:['emptyL','pushL','foldL'],alternate:[['pushL',u,['pushL',double(two),['emptyL']]]]}),
-      make('lengthL','用列表递归定义长度。每一项都要数，哪怕这一项本身是零。',['foldL',z,n=>r=>succ(r)],
+      make('lengthL','用列表递归定义长度。每一项都要数，哪怕这一项本身是零。',['foldL',z,['constant',r=>succ(r)]],
         {hints:['表头是一个数。要数有多少项，是否需要用到这个数的大小？']})),
     lesson('total','同样的结构，不同的计算','build','总和(xs)',
       '刚才数的是项数。这次要保留每项的值。空表、全零清单和只有一个大数的清单各自应该得到什么？',

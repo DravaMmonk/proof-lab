@@ -47,7 +47,8 @@ function mission(){
   formula.push(prefix+goals.join('、'))
   short.push(prefix+goals.map(compact).join('、'))
   const detail=short.join(' ')!==formula.join(' ')?' data-type-tip="'+esc(formula.join(' '))+'" tabindex="0"':''
-  const missing=session.lesson.tray.filter(k=>session.lesson.blocked[k]&&!session.library.parts.has(k))
+  const missing=session.lesson.tray.filter(k=>sources.has(k)&&session.lesson.blocked[k]&&!session.library.parts.has(k))
+  const cited=[...session.task.given,...Object.values(session.task.laws||{})].filter(g=>g.origins)
   if(workspace.casesOpen&&session.task.workshop){
     const count=caseCount(session.lesson,session.task,session.report)
     workspace.observationIndex=clamp(workspace.observationIndex,0,Math.max(0,count-1))
@@ -57,12 +58,12 @@ function mission(){
     (workspace.casesOpen?casePicker(session.lesson,session.task,
       session.task.workshop?workspace.observationIndex:session.caseIndex,session.report,session.checked&&session.report.pass):'<div id="case-panel" hidden></div>')+
     '<div class="brief-text">'+taskSwitcher()+
-    '<p class="objective">'+(mastery(session.lesson)?'<b class="proof-scope">独立挑战</b>':'')+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+formulaMarkup(full(session.lesson.task))+restriction()+
+    '<p class="objective">'+(mastery(session.lesson)?'<b class="proof-scope">独立挑战</b>':'')+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+formulaMarkup(full(session.lesson.task).replace(/ ↔ /g,'\u00a0↔\u00a0'))+restriction()+
     missing.map(k=>{
       const o=sources.get(k)
-      return textBtn('source:'+o.index+'/'+o.task,'补做「'+parts[k][0]+'」','flag','review-button')
+      return textBtn('source:'+o.index+'/'+o.task+'/'+k,'补做「'+parts[k][0]+'」','flag','review-button')
     }).join('')+
-    (session.task.given.some(g=>g.origins)?textBtn('sources',session.task.given.some(g=>g.blocked)?'补做前置成果':'前置成果','book','review-button'):'')+
+    (cited.length?textBtn('sources',cited.some(g=>g.blocked)?'补做前置成果':'前置成果','book','review-button'):'')+
     (session.sourceTrail.length?textBtn('return-source','返回原题','undo','review-button'):'')+
     (session.task.assessment==='noChoice'?textBtn('dependencies','查看依赖','code','review-button'):'')+'</p>'+
     (workspace.phone&&session.lesson.text?textBtn('preface','前言','scroll','preface-link'):'')+'</div>'+
@@ -74,21 +75,17 @@ function mission(){
 }
 function alignTools(){
   if(!workspace.phone)return
-  const style=$('level').style
-  const previous=parseFloat(style.getPropertyValue('--task-height'))
   const height=workspace.closed&&!workspace.casesOpen?0:$('mission').offsetHeight+10
-  // Keep the same part of the circuit below the toolbar as the table opens.
-  if(Number.isFinite(previous))workspace.camera.y+=height-previous
-  style.setProperty('--task-height',height+'px')
+  $('level').style.setProperty('--task-height',height+'px')
 }
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
-    ['flag','三种题型','立方体表示构造，齿轮表示定义。用接线做出对象或函数。点右上角的眼睛打开「观察」，切换案例，比较每张卡的输入和输出。带「案例」的入门题可以切换示例。提交时会检验全部要求。盾牌表示证明。你需要从题面给出的条件推出结论，举例不能代替推导。'],
+    ['flag','三种题型','立方体表示构造，齿轮表示定义。用接线做出对象或函数。点底部的「观察」，切换案例，比较每张卡的输入和输出。带「案例」的入门题可以切换示例。提交时会检验全部要求。盾牌表示证明。你需要从题面给出的条件推出结论，举例不能代替推导。'],
     ['book','亲手做出元件','基础规则随课程引入。构造、定义和证明都能产出元件，全关通过后可在后续关卡取用。在「全部元件」筛选「我的元件」，长按查看来源和内部接线。题面上的「前置成果」也能追溯原任务。'],
     ['wire','接线','先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
-    ['arrange','整理画布','画布上有两个或更多元件时，点工具栏的分层图标，按现有接线整理元件。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
+    ['arrange','整理画布','放入第一个元件后，就可以点工具栏的分层图标，按现有接线整理画布。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
     ['wire','端口符号',slotFormula('输入端显示需要的类型，输出端显示得到的类型。电脑上将鼠标悬停在公式上可查看项和类型，手机上长按画布中的元件可同时查看所有输入和输出的项与类型。□1 表示类型，◇1 表示命题，○1 表示项，双圆框 ◎3 表示函数或谓词。相连的圆框 ◎3 ○1 表示把左边的函数作用于右边的项。如果这个函数是谓词，结果就是命题。∀○1 和 ∃○1 后面的同号圆框指量词引入的对象。同一元件里，形状和编号都相同的符号表示同一项或类型。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查中的编号覆盖整个画布。')],
-    ['tray','取用元件','托盘展示常用元件，解题时可能还要去「全部元件」取用其他工具。点「＋」查看本关和前置关卡已引入的元件。特殊限制会写在任务里。长按托盘或全部元件中的元件可查看详情，点其他元件切换，点灰色背景退出。'],
+    ['tray','取用元件','托盘列出本题参考解法使用的元件，每种只显示一次。「取左」和「取右」成对出现，「补充左支」和「补充右支」也一样。滑到托盘末尾，点「全部元件」按专题查找。可以搜名称、符号或关键词，勾选「仅看可用」排除本关受限的元件。长按元件可查看详情，点其他元件切换，点「放置」直接使用。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。点击类型列表中的项可以找到相关端口。'+(workspace.phone?'在空白处上下滑动浏览画布。初始比例最小，用双指捏合或张开放缩画布。用底部按钮切换浮窗，再点一次收起。':'拖动空白处平移，用双指或滚轮缩放。左侧栏显示任务和已解锁的类型检查。拖动底部托盘的顶部把手可以移动托盘，双击把手归位。')],
     ['scroll','查看前言',(workspace.phone?'点任务旁的卷轴':'点右上角的「前言」')+'重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ...(session.lesson.known.includes('subst')?[['replace','等量代换','先给出等式和原证明。斜杠 / 隔开不同的候选式，除法用上下分数表示。两个输入端都有候选式时，按相同顺序一一对应。输出中的下划线标出换入的项。接上目标即可确定结果，也可以点“替换位置”指定一处或多处。']]:[]),
@@ -124,7 +121,7 @@ function gradingNote(lesson){
       shape==='decrease'?'交出向前递归函数。除了初值与一般步骤，所有查询还要严格递降。':
       lesson.config.workshop.recurrence?'交出可执行的递归或迭代函数。系统逐一检验零步与一般递推步骤。':
       '同一套接线要满足题目的全部条件。有限输入会逐一检查，任意数的规律会用符号运算检验。'
-    return '点右上角的眼睛打开「观察」，切换案例查看各元件的值。'+method
+    return '点底部的「观察」，切换案例查看各元件的值。'+method
   }
   if(lesson.config.assessment==='noChoice')return '点「查看依赖」追踪用到的卡片。本题的证明不能依赖选择公理 Classical.choice。'
   if(lesson.scope)return lesson.scope.note
@@ -139,6 +136,8 @@ function gradingNote(lesson){
   }
   if(lesson.config.assessment==='subgoals')return '只需展开子目标，保留待证明的部分。'
   if(lesson.cases[0].given.some(g=>g.trial))return '把“可检验”的卡片接入检验实例。你能把检验结果用在证明的哪一步？'
+  if(lesson.lawKeys.length)return '从托盘取用规则。长按可查看完整命题和所需条件，「全部元件」中也能按名称或公式搜索。'
+  if(!lesson.cases[0].given.length)return '从目标出发，接出完整的证明。'
   return '从题中的已知条件出发，给出完整的推导。'
 }
 function preface(){
@@ -157,9 +156,9 @@ function preface(){
       const image=Object.hasOwn(parts,page.icon)?partArt(parts[page.icon]):picture(page.icon)
       body.innerHTML='<h3>'+esc(page.title)+'</h3><figure class="intro-example"><div>'+image+'<code>'+slotFormula(displayType(page.formula).replace(/([∀∃]) /g,'$1\u00a0'))+'</code></div><figcaption>'+slotFormula(prose(page.caption))+'</figcaption></figure><p>'+formulaMarkup(prose(page.body))+'</p>'
     }else{
-      const {introHeading:heading,creates}=session.lesson.config
-      const part=creates&&parts[creates]
-      const reward=part?'<div class="build-part">'+partArt(part)+'<span>本题制作 <b>'+esc(part[0])+'</b>，完成本关后可在后续关卡使用。</span></div>':''
+      const {introHeading:heading}=session.lesson.config
+      const rewards=session.lesson.products.map(k=>parts[k])
+      const reward=rewards.length?'<div class="build-part">'+partArt(rewards[0])+'<span>本题制作 <b>'+rewards.map(p=>esc(p[0])).join('、')+'</b>，完成本关后可在后续关卡使用。</span></div>':''
       body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
         illustration(session.lesson.config.introFigure)+(session.lesson.config.proofWorkspace==='workshop'?
           '<div class="lab-question">'+formulaMarkup(prose(session.lesson.task))+'</div>':'')+'<p>'+slotFormula(prose(session.lesson.text)).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+keyMarkup(session.task)+'<p class="grading-note">'+(mastery(session.lesson)?'独立挑战只标出接线方向。接好后可查看类型是否相符。':'')+gradingNote(session.lesson)+'</p>'+reward

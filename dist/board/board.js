@@ -13,7 +13,7 @@ import {mission,preface} from '../ui/mission.js'
 import {shelf,fitTray} from '../ui/tray.js'
 import {tools,controls} from '../ui/toolbar.js'
 import {minZoom,arrangedPositions,settled,visibleArea,cards,revealAssumption,revealCard,setPosition} from './layout.js'
-import {fit,isIn,nodeOf,portName,scopePalette,renderBoard,refresh} from './render.js'
+import {fit,isIn,nodeOf,portName,scopePalette,renderBoard,paintReadings,refresh} from './render.js'
 import {closeAll} from '../ui/dialogs.js'
 import {hideTooltip} from '../ui/tooltip.js'
 
@@ -40,18 +40,15 @@ function render(full=false,reset=false,priority){
   if(priority?.insert)revealCard(priority.insert)
   return true
 }
-export function switchCase(n,absolute=false){
+export function switchCase(index){
   if(!workspace.casesOpen)return
   const {lesson,task,report}=session
   const count=caseCount(lesson,task,report)
-  if(!count)return
-  const previous=task.workshop?workspace.observationIndex:session.caseIndex
-  const index=absolute?n:(previous+n+count)%count
-  if(index<0||index>=count)return
+  if(!Number.isInteger(index)||index<0||index>=count)return
   toast('')
   if(task.workshop){
     workspace.observationIndex=index
-    mission();renderBoard()
+    mission();paintReadings()
   }else{
     session.caseIndex=index
     if(lesson.taskKind==='definition')mission()

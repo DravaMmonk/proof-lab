@@ -113,3 +113,103 @@ export function courseTemplate(key,original){
   if(key==='Q.reciprocalSquares'&&original==='S')return original
   return Object.hasOwn(templates,key)?templates[key]:original
 }
+
+export const variable=/^[a-z][₀-₉]*$/u
+export const identifier=/[?a-zA-Z0-9₀-₉_'.]+/gu
+// Match arguments only in the course's prefix notation. This affects the
+// rendered formula, never substitution, grading or the exported statement.
+export function notationRules(symbols,aliases,declarations){
+  // An arrow property is a proposition about a map with specific endpoints.
+  // A table of rows has sequences, not single booleans, as its values.
+  const maps=new Map()
+  for(const [,names,type] of declarations){
+    const [from,...to]=type.split(' → ')
+    if(!to.length)continue
+    const target=to.join(' → ')
+    for(const n of names.split(' '))maps.set(n,[from,target==='Nat → Bool'?'𝔹^ℕ':to.length>1?'('+target+')':target])
+  }
+  if(symbols?.['Q.decode'])maps.set(symbols['Q.decode'],['Real','𝔹^ℕ'])
+  function arrowType(fn,arrow){
+    const factors=fn.replace(/^\((.*)\)$/,'$1').split(' ∘ ')
+    const from=maps.get(factors.at(-1))?.[0],to=maps.get(factors[0])?.[1]
+    if(from&&to)return '('+fn+' : '+from+' '+arrow+' '+to+')'
+    return arrow==='↪'?'∀x,y, '+fn+'(x) = '+fn+'(y) ⇒ x = y':'∀y, ∃x, '+fn+'(x) = y'
+  }
+  const rules=new Map()
+  for(const [name,original] of Object.entries(symbols||{})){
+    const value=courseTemplate(name,original)
+    const arity=Math.max(0,...Array.from(value.matchAll(/\$([1-9])/g),m=>+m[1]))
+    if(!arity&&variable.test(name))aliases.set(name,value)
+    else rules.set(name,{arity,value})
+  }
+  if(!rules.size)return text=>text
+  // Read parenthesized arguments before rendering aliases such as ½ or (1,0).
+  // A nested application can be displayed without a second pair of brackets.
+  // A numbered socket is a single argument, just like a filled-in variable.
+  const atom=/[?\p{L}\p{N}_.']+|§\d+§|[□◇○◎]\d+/uy
+  return function render(text,group=false){
+    let result='',start=0,single=false
+    for(const token of text.matchAll(identifier)){
+      const rule=rules.get(token[0])
+      if(!rule||token.index<start)continue
+      let end=token.index+token[0].length
+      const args=[]
+      while(args.length<rule.arity&&text[end]===' '){
+        const pos=end+1
+        if(text[pos]==='('){
+          let depth=1
+          end=pos+1
+          while(depth&&end<text.length){
+            depth+=+(text[end]==='(')-+(text[end]===')')
+            end++
+          }
+          if(depth)break
+          args.push(render(text.slice(pos+1,end-1),true))
+        }else{
+          atom.lastIndex=pos
+          const [arg]=atom.exec(text)||[]
+          if(!arg)break
+          const sub=rules.get(arg)
+          args.push(sub?.arity===0?sub.value:arg)
+          end=atom.lastIndex
+        }
+      }
+      if(args.length!==rule.arity)continue
+      single=token.index===0&&end===text.length
+      // A template can introduce its own bound index. Do not capture an
+      // argument of the same name (e.g. a limit taken at the point t).
+      let template=rule.value
+      for(const m of rule.value.matchAll(/(?:[∀∃]|lim_\{|∑_\{|∫_\{\|)([tmnza])(?=[, →∈<≥−])/gu)){
+        if(!args.some(arg=>arg===m[1]))continue
+        const index=available('uvwk',new Set(args))
+        template=template.replace(new RegExp('\\b'+m[1]+'\\b','g'),index)
+      }
+      const value=token[0]==='Function.Injective'?arrowType(args[0],'↪'):
+        token[0]==='Function.Surjective'?arrowType(args[0],'↠'):
+        template.replace(/\$([1-9])/g,(_,n)=>args[n-1])
+      const negated=text[token.index-1]==='¬'&&/[∀∃=<>≤≥≠∈∉∼∧∨∣∤≅⊆]/.test(value)
+      const scoped=/^[∀∃]| [∧∨] /.test(value)&&
+        (/^ (→|∧|∨)/.test(text.slice(end))||/ [∧∨] $/.test(text.slice(0,token.index)))
+      result+=text.slice(start,token.index)+(negated||scoped?'('+value+')':value)
+      start=end
+    }
+    result+=text.slice(start)
+    return group&&!single?'('+result+')':result
+  }
+}
+export function available(letters,used){
+  for(let i=0;;i++){
+    const name=letters[i%letters.length]+(i<letters.length?'':String(Math.floor(i/letters.length)+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]))
+    if(!used.has(name))return name
+  }
+}
+
+// Reusable arithmetic theorems can appear outside the lesson that gave
+// their constants a local name, including in the catalog and source sheets.
+const arithmetic=notationRules({
+  'Rat.inv':'($1)⁻¹','Rat.num':'分子($1)','Rat.den':'分母($1)','Q.den':'分母($1)',
+  'Q.frac':'($1 / $2)',min:'min($1, $2)'
+},new Map(),[])
+export function arithmeticNotation(text){
+  return /\b(?:Rat\.(?:inv|num|den)|Q\.(?:frac|den)|min) /.test(text)?arithmetic(text):text
+}

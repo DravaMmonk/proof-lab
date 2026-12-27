@@ -20,7 +20,7 @@ export function circuitDiagram(report){
   for(const n of ir.nodes)if(used.has(n.id)){
     const local=locals[n.binds]
     const label=local?({assumption:'假设',arbitrary:'任取',parameter:'抽象'}[local.role]+' '+local.name):
-      values[n.id].rule||parts[n.op][0]
+      values[n.id].rule||ir.laws?.[n.op]?.label||parts[n.op][0]
     card(n.id,n.binds?'binder':'part',label,n.args)
   }
   for(const [i,g] of ir.goals.entries())card(g.id,'output','输出'+(ir.goals.length>1?' '+(i+1):''),[g.root])

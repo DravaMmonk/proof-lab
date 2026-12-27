@@ -89,14 +89,14 @@ function detail(k){
 }
 function notebook(){
   const list=entries(data,lessons,session.at,session.library).map(e=>{
-    const {level:l,t,shape,check}=e,kind=t.config.creates
+    const {level:l,t,shape,check}=e
     const name=l.number+'　'+l.name+(l.tasks.length>1?' · 任务 '+(e.i+1):'')
-    const rules=[...new Set(shape.nodes.map(n=>parts[n.kind]?.[0]||'函数抽象'))]
+    const rules=[...new Set(shape.nodes.map(n=>check.ir.laws?.[n.kind]?.label||parts[n.kind]?.[0]||'函数抽象'))]
     const {full}=notation(check.ir,check)
     const goals=check.ir.goals.map(g=>full(displayType(g.statement)))
-    const part=parts[kind]?.[0]||''
+    const part=t.products.map(k=>parts[k][0]).join('、')
     const search=[name,t.kindLabel+'题',e.name,part,...rules,...goals,...t.cases[0].goals].join(' ').toLowerCase()
-    return {...e,kind,part,title:name,rules,goals,search}
+    return {...e,part,title:name,rules,goals,search}
   })
   const d=dialog('我的解法','<p class="sub">在后续关卡可以放入整个元件，也可以取出内部接线，重新连接输入和目标。收藏的解法会排在前面。</p>'+
     '<input type="search" aria-label="搜索我的解法" placeholder="搜题型、关卡、方案名或元件"><div class="proof-list"></div>','reading notebook')
@@ -121,7 +121,7 @@ function notebook(){
     const item=event.target
     if(!item.open||!item.hasAttribute('data-entry')||item.childElementCount>1)return
     const i=item.dataset.entry,e=list[i],slot=data.notebook[e.key]
-    const part=e.kind&&canPlace(e.kind)?primary('use-part:'+e.kind,'放入「'+e.part+'」','tray'):''
+    const part=e.t.products.filter(canPlace).map(k=>primary('use-part:'+k,'放入「'+parts[k][0]+'」','tray')).join('')
     const {reason}=insertSketch(session.board,session.lesson,e,session.at)
     item.insertAdjacentHTML('beforeend','<p>'+esc(e.name)+' · '+e.shape.nodes.length+' 个元件　<button class="review-button" type="button"></button></p>'+
       (e.rules.length?'<p>'+esc(e.rules.join(' · '))+'</p>':'')+

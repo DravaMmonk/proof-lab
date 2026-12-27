@@ -73,7 +73,7 @@ function fitHeader(){
     // Keep both chapter shortcuts ahead of tool labels when space is tight.
     const route=bar.querySelector('.play-stops'),brand=title.querySelector('strong')
     brand.hidden=false
-    route.classList.remove('chapter-only','compact','nearest')
+    route.classList.remove('chapter-only','compact','nearest','tight')
     const labels=all('button span',tools)
     for(const label of labels)label.hidden=false
     const right=bar.getBoundingClientRect().right-parseFloat(getComputedStyle(bar).paddingRight)
@@ -83,6 +83,7 @@ function fitHeader(){
     if(crowded())route.classList.add('nearest')
     if(crowded())brand.hidden=true
     if(crowded())route.classList.add('chapter-only')
+    if(crowded())route.classList.add('tight')
     return
   }
   const extras=all('button:not([data-do=settings])',tools)

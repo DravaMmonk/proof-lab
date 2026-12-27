@@ -1,3 +1,4 @@
+import {arithmeticNotation} from './course-symbols.js'
 // Last, context-independent pass. Only presentation strings go through here.
 const symbols={
   'Nat.succ':'S','Nat.pred':'pred',Nat:'ℕ',Int:'ℤ',Rat:'ℚ',Bool:'𝔹',Real:'ℝ',Complex:'ℂ',
@@ -107,7 +108,7 @@ function arrow(op,at,text){
   return /(?:^|[ (,.])(?:[PQR]|RH|(?:Sol|[A-Z])\([^)]*\)|◇\d+)\)*$|[∧∨⊥⊤¬=≠≤≥<>∣∤∈∉⊆≡≢∼≅≈↗↘]/u.test(left)?' ⇒ ':op
 }
 export function mathText(value){
-  const text=elementary(String(value))
+  const text=elementary(arithmeticNotation(String(value)))
     .replace(/\bq_07_rec_iterate_0_0 _ /g,'iterate ')
     .replace(/\bFunction\.comp ([\w.]+) ([\w.]+)/g,'$1 ∘ $2')
     .replace(/fun \((\w+) : [^()]*\) => /g,'$1 ↦ ')
@@ -131,7 +132,7 @@ export function mathText(value){
     .replace(/\bu([₀-₉ₖₙ]+) \(/gu,'u$1(')
     .replace(/\bIrreducible\(([^()]+)\)/g,'$1 ∈ Irr')
     .replace(/\b([fgh])(?= = [oO]\()/g,'$1(x)')
-    .replace(/\bpred\((S\(\w+\)|[\w₀-₉]+|○\d+)\)/gu,'max($1−1,0)')
+    .replace(/\bpred\((S\((?:[\w₀-₉]+|○\d+)\)|[\w₀-₉]+|○\d+)\)/gu,'max($1−1,0)')
     .replace(/κ\(([a-zA-Z0-9])\)/g,'$1̄')
     .replace(/κ\(([a-zA-Z0-9])̄\)/g,'$1̿')
     // A slot number labels a pending operand, not the numerator of a fraction.

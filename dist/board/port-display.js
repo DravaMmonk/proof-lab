@@ -1,4 +1,4 @@
-import {displayType,negationArrow} from '../core/proof.js'
+import {displayType,negationArrow,equivalenceArrows} from '../core/proof.js'
 import {slotIndex} from './term-index.js'
 import {typeReader} from '../core/proof-ir.js'
 import {show} from '../core/type-text.js'
@@ -41,7 +41,7 @@ export function inputLabel(report,key,text,rename=name=>name){
   const port=report.ports[key]
   const node=report.ir.nodes.find(n=>n.id===id)
   if(!node||port.suggestions)return text
-  const spec=signature(node.op).inputs[index]
+  const spec=signature(node.op,report.ir).inputs[index]
   if(text.endsWith(' : '+rename(displayType(port.type))))return text
   // An arbitrary object can be wired before its consumer is specialized.
   const local=report.locals[node.args[index]]
@@ -66,7 +66,7 @@ export function portDetail(value,type,port,rename,slots,face,hole='○'){
   const inferred=port&&!port.connected&&!port.name.startsWith('?')&&port.name
   const item=face?.match(/^([○◎]\d+)(?: : |$)/u)?.[1]
   const term=value&&!value.msg&&value.term||inferred||item||hole+(port?.itemIndex??'')
-  const arrow=negationArrow(type)
+  const arrow=negationArrow(type)||equivalenceArrows(type)
   const fullType=type.includes('?')&&!item&&/[□◇○◎]/.test(face)?face:rename(displayType(type))
   const text=rename(term)+' : '+fullType+(arrow?' ≡ '+rename(arrow):'')
   return {text:slots(text),negation:!!arrow}
@@ -104,12 +104,12 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
     if(local.role==='parameter'&&expressions.has(id))labels[id]=expressions.get(id)+' : '+labels[id]
   const sources=new Set([...goals.map(g=>g.root),...nodes.flatMap(n=>n.args)])
   for(const {id,op,args} of nodes){
-    const schema=signature(op),[output,...inputs]=portTypes(op)
+    const schema=signature(op,report.ir),[output,...inputs]=portTypes(op,report.ir)
     const {slots,terms}=componentSlots(report.ir,id,schema)
     const unresolvedItem=op==='refl'&&!report.values[id].suggestions&&expected[id+'.0'].name.startsWith('?')
     const fresh=unresolvedItem||(!sources.has(id)&&!args.some(Boolean))
     function face(key,value,symbol){
-      if(fresh)return symbol
+      if(fresh)return report.ir.laws?.[op]?rename(symbol,key):symbol
       return faceType(value,text=>requirement(rename(displayType(text),key),symbol,slots),choices,key)
     }
     labels[id]=face(id,report.values[id],output)
@@ -197,7 +197,7 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
       const port=expected[id+'.'+i]
       return (!src||expressions.has(src))&&(port.filled||port.name.startsWith('?'))
     }))continue
-    const schema=signature(op),bindings=new Map()
+    const schema=signature(op,report.ir),bindings=new Map()
     args.forEach((src,i)=>{
       const key=id+'.'+i,value=src?expressions.get(src):'○'+(++next)
       bindings.set(schema.inputs[i].item,op==='addComm'?operand(value):value)

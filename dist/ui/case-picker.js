@@ -86,12 +86,9 @@ function matrix(rows,index,checked){
 
 export function casePicker(lesson,task,index,report,checked){
   const rows=task.workshop?sampleRows(task,report):exampleRows(lesson,task,report,checked)
-  const count=rows[0]?.values.length
   const label=task.workshop?'观察':'案例'
   return '<section class="case-picker" id="case-panel" aria-label="'+label+'">'+
-    '<div class="case-nav">'+icon(task.workshop?'eye':'cases',18)+'<b>'+label+'</b>'+
-    (count>1?btn('case:-1','上一个案例','taskNext')+'<span>'+(index+1)+' / '+count+'</span>'+btn('case:1','下一个案例','taskNext'):'')+
-    '</div>'+matrix(rows,index,checked)+legend(task,rows)+'</section>'
+    matrix(rows,index,checked)+legend(task,rows)+'</section>'
 }
 
 export function revealCase(panel){

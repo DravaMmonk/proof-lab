@@ -1,7 +1,8 @@
 import {lessons,chapters} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
 import {layoutFor} from '../dist/ui/viewport.js'
-import {findEntries,componentLabels,inventory,playableTask,compile} from '../dist/course/lessons.js'
+import {route} from '../tools/course/route.mjs'
+import {course,findEntries,componentLabels,inventory,playableTask,compile} from '../dist/course/lessons.js'
 import {validate,infer,assess} from '../dist/core/proof.js'
 import {ops} from '../dist/core/workshop/operators.js'
 import {parts} from '../dist/core/components.js'
@@ -126,14 +127,16 @@ assert(limited.restriction.includes('仅可使用')&&limited.restriction.include
 assert(inventory(lessons,limited,()=>true).find(e=>e.kind==='left').reason)
 assert(!validate({nodes:[{kind:'left',id:'p0'}],links:{},uid:1,pos:{}},limited))
 console.log('Catalog progression, earlier levels, local bindings, restrictions and cross-level placement passed.')
-const sections=planPages(lessons)
-assert.deepEqual(syllabus.map(s=>s.chapters.length),[8,6,7,8,8,7,5,9,5])
+// The syllabus follows the playable course, including the chapter split.
+const live=course(route())
+const sections=planPages(live.lessons)
+assert.deepEqual(syllabus.map(s=>s.chapters.length),[9,6,7,8,8,7,5,9,5])
 assert(syllabus.every(s=>s.chapters.every(c=>c.en&&c.title&&c.topics.length>=3)))
-assert.deepEqual(chapters.map(c=>[c.series.id,c.series.title,c.id,c.title]),
+assert.deepEqual(live.chapters.map(c=>[c.series.id,c.series.title,c.id,c.title]),
   syllabus.flatMap(s=>s.chapters.map((c,i)=>[s.id,s.title,i+1,c.title])))
-for(const [i,c] of chapters.entries()){
+for(const [i,c] of live.chapters.entries()){
   assert.equal(c.number,i+1)
-  const levels=lessons.slice(c.start,c.start+c.count)
+  const levels=live.lessons.slice(c.start,c.start+c.count)
   assert(levels.every(l=>l.optional===!l.config.tutorial))
   assert(levels.every((l,j)=>l.number===(i+1)+'-'+(j+1)&&l.config.chapter.id===c.id))
   assert(sections[c.series.id][1].includes('<b>'+String(i+1).padStart(2,'0')+'</b><span>'+c.title))
@@ -141,17 +144,17 @@ for(const [i,c] of chapters.entries()){
 assert.equal(sections.length,27)
 assert.equal(sections[10][1].match(/class="plan-step"/g).length,19)
 assert.equal(sections[13][1].match(/<small>/g).length,11)
-assert.equal(sections[1][1].match(/class="live"/g).length,8)
-assert(sections[0][1].includes('63 个章节'))
+assert.equal(sections[1][1].match(/class="live"/g).length,9)
+assert(sections[0][1].includes('64 个章节'))
 assert(sections[9][1].includes('单侧估计')&&!sections[9][1].includes('开放研究目标'))
-const milestones=stages.map(([id])=>lessons.findIndex(l=>l.id===id))
+const milestones=stages.map(([id])=>live.lessons.findIndex(l=>l.id===id))
 assert(milestones.every((index,i)=>index>=0&&(!i||milestones[i-1]<index)))
 for(const i of milestones){
-  const l=lessons[i]
+  const l=live.lessons[i]
   assert(sections[10][1].includes('data-page="'+l.config.series.id+'" data-chapter="'+l.chapter.id+'">'+l.number))
 }
-assert(lessons.every(l=>sections[l.config.series.id][1].includes(l.number+' '+l.name)))
-console.log('Curriculum: 9 series, 63 chapters, 19 milestones, 11 extensions and live lesson counts passed.')
+assert(live.lessons.every(l=>sections[l.config.series.id][1].includes(l.number+' '+l.name)))
+console.log('Curriculum: 9 series, 64 chapters, 19 milestones, 11 extensions and live lesson counts passed.')
 
 assert.deepEqual(sections.slice(14,18).map(([name])=>name),['语言与教学','元件来源','自动化路线','00　证明工坊'])
 assert.equal(sections[10][1].match(/<small>/g).length,19)
@@ -177,7 +180,7 @@ for(const body of guides)for(const [,key] of body.matchAll(/data-guide="(.*?)"/g
 assert(!guides.join('').includes('历史关卡'))
 const studies=guides[guideKeys.indexOf('studies')]
 for(const id of ['s3-2-factor','s4-8-radicals','s5-2-uniform','s6-5-identity','s7-1-alias','s8-9-rvm','s9-5-line']){
-  const lesson=lessons.find(l=>l.id===id)
+  const lesson=live.lessons.find(l=>l.id===id)
   assert(studies.includes(lesson.number+'　'+lesson.name))
 }
 for(let rank=0;rank<4;rank++)assert(guides[1].includes('P'+rank))

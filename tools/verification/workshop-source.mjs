@@ -162,6 +162,7 @@ function statements(task,ir,names,add){
   rw [← Rat.divInt_eq_div]`)
 }
 function referenceStep(op,terms){
+  if(op==='contra')return 'q_lab_deny_proof_2_0_0 _ _ '+terms.map(arg).join(' ')
   const name={leChain:'Nat.le_trans',leAnti:'Nat.le_antisymm',addComm:'q_lab_swap_1_0_0',betweenQ:'q_lab_inside_1_0_0'}[op]
   if(name)return name+' '+terms.map(arg).join(' ')
 }
@@ -182,6 +183,8 @@ export function workshopSource(){
     lines.push('\n-- '+level.id+' / '+task.taskId)
     for(const [i,g] of first.given.entries())if(g.constant)
       add(key+'_s'+i,ctx+' : '+g.type+' := '+g.term,'noncomputable abbrev')
+    for(const [id,law] of Object.entries(first.laws||{}))
+      add(key+'_'+id,ctx+' : '+law.type+' := '+law.term,'noncomputable abbrev')
     function solution(board,stem){
       const report=assessTask(board,task)
       if(task.cases.length!==1||!validate(board,task)||!report.pass)throw Error('Invalid graph '+stem)

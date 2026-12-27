@@ -14,7 +14,7 @@ import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {arrange,switchCase,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
 import {matchingPorts} from '../board/port-state.js'
-import {alternatives,terms,paintTerms,highlightTerms,renderBoard,refresh} from '../board/render.js'
+import {alternatives,terms,paintTerms,highlightTerms,paintReadings,renderBoard,refresh} from '../board/render.js'
 import {locateNode,submit,skipLevel} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
@@ -26,7 +26,6 @@ import {exportConfig,showCurriculum,showChangelog,showAbout,manageProfiles,editP
 import {catalog,drawCatalog,inspectPart} from './tray.js'
 import {choosePositions,detail,notebook} from './inspector.js'
 import {closeSlots,slots,naming,downloadJSON,transfer,addSlot,copyText} from './slots.js'
-import {applyView} from '../board/layout.js'
 
 function browsePart(el,k){
   const d=el.closest('.picker')
@@ -49,14 +48,13 @@ function action(act,el){
     case 'cases':
       workspace.casesOpen=!workspace.casesOpen
       mission();controls()
-      if(session.task.workshop){tools();renderBoard()}
-      else if(workspace.phone)applyView()
+      if(session.task.workshop)paintReadings()
       $('mission').scrollTop=0
-      $(cmd==='observe'?'tools':'dock').querySelector('[data-do="'+cmd+'"]').focus({preventScroll:true})
+      $('dock').querySelector('[data-do="'+cmd+'"]').focus({preventScroll:true})
       break
-    case 'sample':case 'case':{
+    case 'sample':{
       const focused=document.activeElement===el
-      switchCase(i,cmd==='sample')
+      switchCase(i)
       if(focused)$('mission').querySelector('[data-do="'+act+'"]').focus({preventScroll:true})
       break
     }
@@ -101,7 +99,6 @@ function action(act,el){
       workspace.phoneTermsOpen=!workspace.phoneTermsOpen
       workspace.termFocus=''
       paintTerms()
-      if(workspace.phone)applyView()
       el.setAttribute('aria-pressed',workspace.phoneTermsOpen)
       el.setAttribute('aria-expanded',workspace.phoneTermsOpen)
       break
@@ -116,14 +113,12 @@ function action(act,el){
     case 'tray':
       workspace.trayOpen=!workspace.trayOpen
       $('shelf').classList.toggle('open',workspace.trayOpen);controls()
-      if(workspace.phone)applyView()
       break
     case 'fold':
       workspace.closed=workspace.casesOpen?false:!workspace.closed
       workspace.casesOpen=false
       mission();controls()
-      if(session.task.workshop){tools();renderBoard()}
-      else if(workspace.phone)applyView()
+      if(session.task.workshop)paintReadings()
       break
     case 'copy':copyText();break
     case 'find-input':case 'proof-step':{
@@ -176,6 +171,17 @@ function action(act,el){
     }
     case 'parts':if(el.closest('.picker'))close();catalog();break
     case 'view-mode':{const d=el.closest('.picker');drawCatalog(d,!d.classList.contains('compact'));break}
+    case 'hide-part':{
+      const d=el.closest('.picker')
+      if(d.classList.contains('tray-browser'))d.close()
+      else{
+        d.querySelector('.part-sheet').hidden=true
+        d.currentKind=null
+        drawCatalog(d,d.classList.contains('compact'))
+      }
+      break
+    }
+    case 'place-part':if(canPlace(k)){el.closest('.picker').close();add(k)}break
     case 'browse':browsePart(el,k);break
     case 'inspect':workspace.moveTarget=null;refresh();detail(session.board.nodes.find(n=>n.id===workspace.sel).kind);break
     case 'positions':choosePositions();break
@@ -211,7 +217,7 @@ function action(act,el){
       else{
         const submitted=savedSubmission(data,lessons[session.at],session.lesson)
         if(submitted?.name===slot().name&&sameCircuit(submitted.board,session.board))submitted.name=name
-        slot().name=name;save();closeAll();tools();applyView()
+        slot().name=name;save();closeAll();tools()
       }
       break}
     case 'export':case 'import':transfer(cmd==='export');break

@@ -8,6 +8,7 @@ const term=(index,domain=A)=>slot('term',index,domain)
 const atom=text=>({op:'atom',text})
 const binary=op=>(left,right)=>({op,left,right})
 const arrow=binary('→'),and=binary('∧'),or=binary('∨'),eq=binary('='),le=binary('≤'),apply=binary('pred')
+const iff=(p,q)=>and(arrow(p,q),arrow(q,p))
 const not=p=>arrow(p,atom('False')),nat=atom('Nat')
 const fn=arrow(A,B),f=term(3,fn),x=term(1),y=term(2),z=term(3),w=term(4)
 const n=term(1,nat),m=term(2,nat)
@@ -108,10 +109,43 @@ function specialize(statement,inputs){
   return rule(replace(tree),...sockets)
 }
 for(const {key,out,inputs,theorem} of Object.values(ops)){
-  if(theorem&&inputs.length)rules[key]=specialize(out,inputs)
+  if(ops[key].law)rules[key]=lawSignature(ops[key].law)
+  else if(key==='iffChain')rules[key]=rule(iff(P,R),input('前段等价',iff(P,Q)),input('后段等价',iff(Q,R)))
+  else if(theorem&&inputs.length)rules[key]=specialize(out,inputs)
   else rules[key]=rule(theorem?atom(out):concrete(out),...inputs.map((s,i)=>input(inputs.length===1?'输入':i?'右项':'左项',concrete(s))))
 }
-export const signature=kind=>rules[kind.startsWith('bind')?'bind':kind]
+// A packaged rule is a prefix of ordinary applications of a checked constant.
+// Never consume only part of a dependent telescope. In that case retain the
+// universal statement so ordinary function application can still specialize it.
+function lawSignature({type,arity}){
+  const params=new Map(),inputs=[]
+  let t=parse(type)
+  function replace(node){
+    if(!params.size)return node
+    if(node.body)throw Error('不能捕获量词中的局部对象 '+type)
+    if(node.text)return params.get(node.text)??node
+    return binary(node.op)(replace(node.left),replace(node.right))
+  }
+  for(let i=0;i<arity;i++){
+    if(t.op==='∀'){
+      const arg=term(i+1,t.dom)
+      params.set(t.name,arg)
+      inputs.push(input('代入 '+t.name,arg))
+      t=t.body
+    }else if(t.op==='→'){
+      inputs.push(input('条件 '+(i+1),replace(t.left)))
+      t=t.right
+    }else throw Error('规则端口超过声明 '+type)
+  }
+  return rule(replace(t),...inputs)
+}
+const localSchemas=new WeakMap()
+export function signature(kind,task){
+  const law=task?.laws?.[kind]
+  if(!law)return rules[kind.startsWith('bind')?'bind':kind]
+  if(!localSchemas.has(law))localSchemas.set(law,lawSignature(law))
+  return localSchemas.get(law)
+}
 
 // Materialize the same trees used by the socket renderer. Bound variables and
 // predicate families can be supplied by a goal once its quantifier is known.
@@ -126,7 +160,7 @@ export function instantiate(schema,fresh,bindings=new Map(),specialize){
       if(t.domain)domains.push([value,build(t.domain)])
       return value
     }
-    if(t.op==='atom')return t
+    if(t.op==='atom'||t.dom)return t
     if(t.op==='family')return specialize?specialize(build(t.right)):fresh('P',true)
     if(t.body){
       if(!bindings.has(t.variable)){

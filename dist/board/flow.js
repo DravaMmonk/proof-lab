@@ -123,9 +123,11 @@ export function openingPortrait(cards,links,width,top,space,z,limit){
 export function phoneEdge(width,cardWidth,z){
   return Math.max(0,Math.floor((width/2-8)/z-cardWidth/2))
 }
-export function phoneScroll(y,top,space,height,z){
+// A panel may have closed since the last gesture. Allow a pan to start
+// there and move back into range without snapping on the first pixel.
+export function phoneScroll(y,top,space,height,z,origin=top){
   const overflow=Math.max(0,height*z-space)
-  return Math.max(top-overflow,Math.min(top,y))
+  return Math.max(Math.min(top-overflow,origin),Math.min(Math.max(top,origin),y))
 }
 
 // Swap axes so both layouts search from the input side toward the goals.

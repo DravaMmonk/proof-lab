@@ -19,6 +19,7 @@ export function lower(board,task){
     ...(task.sample?{sample:task.sample}:{}),
     ...(task.programs?{programs:programsUsed(nodes,task.programs)}:{}),
     ...(task.symbols?{symbols:task.symbols}:{}),
+    ...(task.laws?{laws:task.laws}:{}),
     given:task.given.map((g,i)=>({id:'s'+i,...g,local:!!g.local,constant:!!g.constant})),
     nodes,goals:task.goals.map((statement,i)=>({id:'t'+i,statement,root:board.links['t'+i+'.0']??null}))
   }

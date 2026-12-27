@@ -152,8 +152,11 @@
 #selection:not(:empty)+#message:not(:empty){bottom:calc(var(--action-bottom,12px) + 60px)}
 .good{color:var(--play-link)}
 .run-go svg{stroke-width:2.2}
-.card-reading{display:block;width:fit-content;max-width:100%;margin:4px auto 0;padding:2px 9px;border-radius:6px;font:750 .95rem/1.35 var(--math);background:var(--play-paper);color:var(--play-ink);box-shadow:inset 0 0 0 1px var(--work-tint);overflow-wrap:anywhere}
+.reading-space{display:grid;grid-template-columns:minmax(0,1fr);padding-top:4px}
+.reading-space>span{grid-area:1/1;visibility:hidden;place-self:center;width:fit-content;max-width:100%;padding:2px 9px;border-radius:6px;font:750 .95rem/1.35 var(--math);background:var(--play-paper);color:var(--play-ink);box-shadow:inset 0 0 0 1px var(--work-tint);overflow-wrap:anywhere}
+.reading-space>.card-reading{visibility:visible}
+:is(.terminal-text,.readout):has(>.reading-space):not(:has(.card-reading)){translate:0 var(--reading-shift)}
 .card-reading[data-value="真"]{background:var(--play-link);color:var(--play-paper)}
 .card-reading[data-value="假"]{background:var(--play-panel);color:var(--muted)}
-.node .readout:has(.card-reading){max-height:none}
+.node .readout:has(.reading-space){max-height:none}
 .game,dialog{font-variant-emoji:text}
