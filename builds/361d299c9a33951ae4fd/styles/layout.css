@@ -174,7 +174,6 @@
   .play-desk .play-shelf .palette { gap: 6px; }
   .game .play-desk .play-shelf .palette button[data-assembly-part=tray] { padding-inline: 7px; }
 }
-.game .play-desk .play-shelf.drop { background: color-mix(in srgb, var(--fail) 23%, var(--play-panel)); }
 
 .game .play-desk > .play-console {
   position: absolute;

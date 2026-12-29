@@ -1,5 +1,6 @@
 import {observationRows} from './experiment.js'
-import {phaseTitle,mastery} from '../course/advanced.js'
+import {illustration} from './intro-figure.js'
+import {mastery} from '../course/advanced.js'
 import {notationKey} from '../board/notation-key.js'
 import {mathText} from '../board/math-text.js'
 import {casePicker,caseCount,revealCase} from './case-picker.js'
@@ -11,7 +12,7 @@ import {parts} from '../core/components.js'
 import {findEntries,taskCaption} from '../course/lessons.js'
 import {icon,picture,partArt} from '../assets/art.js'
 import {$,esc,formulaMarkup,slotFormula,clamp,btn,textBtn,code} from './dom.js'
-import {lessons,sources,number,data,hardMode,session,taskLabel} from '../course/session.js'
+import {lessons,sources,data,hardMode,session} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {badge,levelTitle} from './map.js'
 import {dialog,actionBar,primary,fitActions} from './dialogs.js'
@@ -112,16 +113,6 @@ function keyMarkup(task){
   const rows=notationKey(task)
   return rows.length?'<div class="notation-key">'+rows.map(code).join('')+'</div>':''
 }
-function illustration(figure){
-  if(!figure)return ''
-  const {prose,full}=notation(session.task)
-  const tiles=figure.items.map(({icon:key,label,description},i)=>{
-    const art=Object.hasOwn(parts,key)?partArt(parts[key]):picture(key)
-    const link=i?'<em>'+esc(figure.links[i-1])+'</em>':''
-    return link+'<div>'+art+'<strong>'+slotFormula(prose(label))+'</strong><small>'+formulaMarkup(prose(description))+'</small></div>'
-  })
-  return '<figure class="preface-figure"><div>'+tiles.join('')+'</div><figcaption>'+formulaMarkup(full(displayType(figure.caption)))+'</figcaption></figure>'
-}
 function gradingNote(lesson){
   if(lesson.config.workshop){
     const shape=lesson.config.workshop.recurrence?.shape
@@ -149,8 +140,7 @@ function gradingNote(lesson){
 function preface(){
   const {prose}=notation(session.task)
   const pages=session.lesson.config.introPages||[]
-  const phase=phaseTitle[session.lesson.config.phase]
-  const d=dialog(number(session.at)+' '+esc(session.lesson.name)+(phase?' · '+phase:'')+(lessons[session.at].tasks.length>1?' · '+taskLabel():'')+' · '+taskCaption(session.lesson),'','reading preface bottom-sheet')
+  const d=dialog(session.lesson.number+' '+esc(session.lesson.name),'','reading preface bottom-sheet')
   const section=d.querySelector('section')
   section.innerHTML='<div class="intro-body" tabindex="0" aria-live="polite"></div><footer class="intro-nav"></footer>'
   const body=section.firstChild,nav=section.lastChild
@@ -167,8 +157,8 @@ function preface(){
       const note=condition?'<p class="grading-note">'+esc(gradingNote(session.lesson))+'</p>':''
       const rewards=session.lesson.products.map(k=>parts[k])
       const reward=rewards.length?'<div class="build-part">'+partArt(rewards[0])+'<span>本题制作 <b>'+rewards.map(p=>esc(p[0])).join('、')+'</b>，完成本关后可在后续关卡使用。</span></div>':''
-      body.innerHTML=(heading&&!mastery(session.lesson)?'<h3>'+esc(heading)+'</h3>':'')+
-        illustration(session.lesson.config.introFigure)+(session.lesson.config.proofWorkspace==='workshop'?
+      body.innerHTML=(heading&&heading!==session.lesson.name&&!mastery(session.lesson)?'<h3>'+esc(heading)+'</h3>':'')+
+        illustration(session.lesson,session.task)+(session.lesson.config.proofWorkspace==='workshop'?
           '<div class="lab-question">'+formulaMarkup(prose(session.lesson.task))+'</div>':'')+'<p>'+slotFormula(prose(session.lesson.text)).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+keyMarkup(session.task)+note+reward
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
