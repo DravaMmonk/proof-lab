@@ -1,5 +1,10 @@
 import {portrait,landscape} from '../ui/viewport.js'
 
+// Both rendering and speculative placement use the same cubic handles.
+export function wireBend(x,y,u,v,phone){
+  return phone?[0,Math.abs(y-v)*.51]:[Math.abs(x-u)*.51,0]
+}
+
 // Only inspect wires the player has already drawn. Each layer is a set of
 // independent cards, ordered by the input slots of the layer that uses them.
 function flowOrder(cards,links){

@@ -2,13 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {route} from '../tools/course/route.mjs'
 import {course} from '../dist/course/lessons.js'
+import {buildLibrary,withLibrary} from '../dist/course/library.js'
 import {assessTask} from '../dist/core/proof.js'
-import {casePicker,caseCount} from '../dist/ui/case-picker.js'
-import {readings} from '../dist/ui/experiment.js'
+import {icon} from '../dist/assets/art.js'
+import {casePicker,caseCount,verifiedCases} from '../dist/ui/case-picker.js'
+import {toggleWatch} from '../dist/board/workspace.js'
+import {readings,observationRows} from '../dist/ui/experiment.js'
 import {matchingPorts,portState} from '../dist/board/port-state.js'
 import {readArchive,writePlayer,loadPlayer} from '../dist/course/profiles.js'
 
-const tasks=course(route()).lessons.flatMap(level=>level.tasks)
+const {lessons}=course(route())
+const tasks=lessons.flatMap(level=>level.tasks)
 const task=(id,behavior)=>tasks.find(t=>t.id===id&&(!behavior||t.config.behavior===behavior))
 
 test('all case columns have live readings on every card, independent of answer visibility',()=>{
@@ -30,7 +34,10 @@ test('all case columns have live readings on every card, independent of answer v
         assert.doesNotMatch(html,/case-note|undefined|NaN/)
         assert.equal(html.split('aria-label="查看案例 ').length-1,count,t.id)
       }
-      assert.match(normal,/result-row/)
+      const goals=normal.split('class="result-row"').length-1
+      assert(goals>0)
+      assert.equal(normal.split(icon('flag',16)).length-1,goals,t.id)
+      if(report.pass)assert(verifiedCases(t,c,report).includes(icon('check',16)),t.id)
       assert.doesNotMatch(hard,/result-row|预期/)
       for(const [i,{current}] of samples.entries()){
         for(const id of [...Object.keys(report.ir.facts),...c.goals.map((_,j)=>'t'+j)]){
@@ -46,7 +53,8 @@ test('all case columns have live readings on every card, independent of answer v
 test('local inputs and intermediate gates follow each call, even in unfinished functions',()=>{
   const t=task('02-03','compose')
   const open=readings(t,assessTask(t.start,t))
-  assert.deepEqual(open.map(s=>s.current.get('l0')),['0','2','5'])
+  assert.equal(open.length,20)
+  assert.deepEqual(open.slice(0,3).map(s=>s.current.get('l0')),['0','2','5'])
   assert(open.every(s=>s.current.get('t0')==='—'))
   const report=assessTask(t.config.referenceAnswer,t)
   const {current}=readings(t,report)[1]
@@ -93,4 +101,137 @@ test('difficulty defaults to normal and stays with each save profile',()=>{
   const archive=readArchive(storage)
   assert.equal(loadPlayer(archive,1).difficulty,'hard')
   assert.equal(loadPlayer(archive).difficulty,'normal')
+})
+
+test('the grid shows varying arguments without a number row or shared caption',()=>{
+  const t=task('s2-2-count'),c=t.cases[0]
+  const report=assessTask(t.config.referenceAnswer,t)
+  const calls=report.results[0].calls
+  assert.equal(calls.length,20)
+  assert(new Set(calls.map(call=>call.fields.a)).size>3)
+  assert(new Set(calls.map(call=>call.fields.n)).size>3)
+  const samples=readings(t,report)
+  for(const [i,{fields:{a,n},output}] of calls.entries()){
+    assert.equal(samples[i].current.get('s0'),String(a))
+    assert.equal(samples[i].current.get('t0'),String(a+n))
+    assert.equal(output,String(a+n))
+  }
+  for(const checked of [false,true]){
+    const html=casePicker(t,c,12,report,checked,false,350)
+    assert.doesNotMatch(html,/<thead|<caption|>#</)
+    assert.match(html,/<th scope="row">a<\/th>/)
+    assert.match(html,/<th scope="row">n<\/th>/)
+    assert.equal(html.match(/<tbody>/g).length,2)
+    assert.equal(html.match(/aria-pressed="true"/g).length,1)
+    assert.equal(html.match(/<td class="current"/g).length,3)
+  }
+})
+
+test('recursion uses the requested call even when the step has other local parameters',()=>{
+  for(const t of tasks.filter(t=>t.cases[0].workshop?.recurrence)){
+    const load=board=>readings(t,assessTask(board,t))
+    const labels=load(t.start).map(row=>row.label)
+    assert.equal(new Set(labels).size,20,t.id)
+    for(const board of [t.config.referenceAnswer,t.config.alternativeAnswer].filter(Boolean)){
+      const rows=load(board)
+      assert.deepEqual(rows.map(row=>row.label),labels)
+      for(const {current,outputs} of rows){
+        assert.doesNotMatch(outputs[0],/、|—|函数/)
+        assert.equal(current.get('t0'),outputs[0])
+        assert.equal(current.get(board.links['t0.0']),outputs[0])
+      }
+    }
+  }
+  const t=task('lab-cut'),c=t.cases[0],report=assessTask(t.config.referenceAnswer,t)
+  const pairs=readings(t,report).map(({label,outputs})=>{
+    const [,a,n]=label.match(/^a = (\d+)，n = (\d+)$/).map(Number)
+    assert.equal(outputs[0],String(Math.max(0,a-n)))
+    return Math.sign(a-n)
+  })
+  assert.deepEqual(new Set(pairs),new Set([-1,0,1]))
+  assert.match(casePicker(t,c,0,report,true),/max\(a−n,0\)/)
+  assert.doesNotMatch(casePicker(t,c,0,report,true,true),/max\(|截断减法|result-row/)
+})
+
+test('finite inputs include every combination even beyond the previous column limit',()=>{
+  const t=tasks.find(t=>t.cases[0].goalTerms[0]==='集合'&&t.cases[0].workshop)
+  const samples=readings(t,assessTask(t.config.referenceAnswer,t))
+  assert.equal(samples.length,4*4*4*2)
+  assert.equal(new Set(samples.map(s=>s.label)).size,samples.length)
+})
+
+test('numeric practice columns are checked on the live circuit and preserve the proof bank',()=>{
+  const state={done:lessons.map((_,i)=>i),taskDone:[],developer:true}
+  const library=buildLibrary(lessons,state)
+  for(const t of tasks.filter(t=>t.taskKind==='construction'&&!t.cases[0].workshop)){
+    const count=t.cases.length
+    const active=withLibrary(t,state,library)
+    assert.equal(t.cases.length,count)
+    const c=active.cases.at(-1)
+    const variable=c.behavior==='pack'||c.sample&&c.given.some(g=>/^\d+$/.test(g.term))&&
+      !c.given.some(g=>g.type==='Bool')
+    assert.equal(active.cases.length,variable?20:count,t.id)
+    if(!variable)continue
+    const report=assessTask(t.config.referenceAnswer,active,c)
+    assert(report.pass,t.id)
+    assert.equal(report.examples.length,20)
+    const html=casePicker(active,c,19,report,true)
+    assert.doesNotMatch(html,/undefined|NaN/)
+    assert.match(html,/data-do="sample:19"[^>]+aria-pressed="true"/)
+  }
+})
+
+test('watch letters survive removing a neighbour and cover a full board',()=>{
+  const watched=new Map()
+  for(let i=0;i<48;i++)toggleWatch('p'+i,watched)
+  assert.equal(new Set(watched.values()).size,48)
+  assert.equal(watched.get('p26'),'AA')
+  assert.equal(toggleWatch('p0',watched),null)
+  assert.equal(watched.get('p1'),'B')
+  assert.equal(toggleWatch('p50',watched),'A')
+  for(let i=0;i<5;i++)toggleWatch('s'+i,watched)
+  assert.equal(watched.get('s4'),'BA')
+  assert.equal(toggleWatch('t0',watched),'BB')
+})
+
+test('watched values follow every case even on an incorrect or unfinished board',()=>{
+  const watched=new Map([['p0','A'],['p1','B']])
+  const compose=task('02-03','compose')
+  const board=compose.config.referenceAnswer
+  const report=assessTask(board,compose)
+  const rows=observationRows(compose,board,compose.cases[0],report,watched)
+  assert.deepEqual(rows.map(r=>[r.name,r.values.length,r.values[1]]),[['A',20,'3'],['B',20,'6']])
+  const html=casePicker(compose,compose.cases[0],1,report,false,true,350,rows)
+  assert.match(html,/data-do="unwatch:p0" class="watch-label" aria-label="取消观察 A">A</)
+  assert.doesNotMatch(html,/result-row|预期/)
+  const fare=task('07-fare','fare'),c=fare.cases[1]
+  const wrong=structuredClone(fare.config.referenceAnswer)
+  const id=wrong.nodes.find(n=>n.kind==='choose').id
+  wrong.links[id+'.1']=wrong.links[id+'.0']
+  const get=()=>observationRows(fare,wrong,c,assessTask(wrong,fare,c),new Map([[id,'A']]))[0]
+  assert.deepEqual(get().values,fare.cases.map(example=>readings(fare,assessTask(wrong,fare,example))[0].current.get(id)))
+  assert.equal(get().values[1],'2')
+  delete wrong.links[id+'.0']
+  assert(get().values.every(v=>v==='—'))
+  const cut=task('lab-cut'),answer=cut.config.referenceAnswer
+  const result=assessTask(answer,cut)
+  const [root]=observationRows(cut,answer,cut.cases[0],result,new Map([[answer.links['t0.0'],'C']]))
+  assert.deepEqual(root.values,readings(cut,result).map(s=>s.outputs[0]))
+})
+
+test('input and output watches show actual values while the flags keep their targets',()=>{
+  const t=task('lab-cut'),c=t.cases[0]
+  const expected=assessTask(t.config.referenceAnswer,t)
+  const open=assessTask(t.start,t)
+  const samples=readings(t,expected)
+  const watched=new Map([['s0','A'],['t0','B']])
+  const [a,b]=observationRows(t,t.start,c,open,watched)
+  assert.deepEqual(a.values,samples.map(row=>row.current.get('s0')))
+  assert(b.values.every(v=>v==='—'))
+  const rows=observationRows(t,t.config.referenceAnswer,c,expected,watched)
+  assert.deepEqual(rows[1].values,samples.map(row=>row.outputs[0]))
+  assert.equal(casePicker(t,c,0,open,false),casePicker(t,c,0,expected,true))
+  const multi=task('lab-ledger')
+  const html=casePicker(multi,multi.cases[0],0,assessTask(multi.start,multi),false)
+  for(const i of [1,2,3])assert(html.includes(icon('flag',16)+i+'</span>'))
 })

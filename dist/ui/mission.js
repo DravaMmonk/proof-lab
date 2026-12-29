@@ -1,3 +1,4 @@
+import {observationRows} from './experiment.js'
 import {phaseTitle,mastery} from '../course/advanced.js'
 import {notationKey} from '../board/notation-key.js'
 import {mathText} from '../board/math-text.js'
@@ -13,7 +14,7 @@ import {$,esc,formulaMarkup,slotFormula,clamp,btn,textBtn,code} from './dom.js'
 import {lessons,sources,number,data,hardMode,session,taskLabel} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {badge,levelTitle} from './map.js'
-import {dialog,actionBar,primary} from './dialogs.js'
+import {dialog,actionBar,primary,fitActions} from './dialogs.js'
 
 const restriction=()=>session.lesson.restriction?'<span class="restriction">'+esc(session.lesson.restriction)+'</span>':''
 function taskSwitcher(){
@@ -32,7 +33,8 @@ function taskSwitcher(){
   }).join('')+'</div>'
 }
 function mission(){
-  const scrollLeft=$('mission').querySelector('.case-grid')?.scrollLeft
+  const grid=$('mission').querySelector('.case-grid')
+  const scroll=grid&&{scrollLeft:grid.scrollLeft,scrollTop:grid.scrollTop}
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
   const {full,givenLabel,goalLabel,proofs}=notation(session.task)
   const goals=session.task.goals.map((_,i)=>goalLabel(i))
@@ -57,9 +59,10 @@ function mission(){
   $('mission').classList.toggle('shut',workspace.phone&&workspace.closed&&!workspace.casesOpen)
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     (workspace.casesOpen?casePicker(session.lesson,session.task,
-      session.caseIndex,session.report,session.checked&&session.report.pass,hardMode()):'<div id="case-panel" hidden></div>')+
+      session.caseIndex,session.report,session.checked&&session.report.pass,hardMode(),$('mission').clientWidth-(workspace.phone?14:36),
+      observationRows(session.lesson,session.board,session.task,session.report,workspace.watched)):'<div id="case-panel" hidden></div>')+
     '<div class="brief-text">'+taskSwitcher()+
-    '<p class="objective">'+(mastery(session.lesson)?'<b class="proof-scope">独立挑战</b>':'')+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+formulaMarkup(full(session.lesson.task).replace(/ ↔ /g,'\u00a0↔\u00a0'))+restriction()+
+    '<p class="objective">'+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+formulaMarkup(full(session.lesson.task).replace(/ ↔ /g,'\u00a0↔\u00a0'))+restriction()+
     missing.map(k=>{
       const o=sources.get(k)
       return textBtn('source:'+o.index+'/'+o.task+'/'+k,'补做「'+parts[k][0]+'」','flag','review-button')
@@ -71,7 +74,7 @@ function mission(){
     (diagram?'<div class="judgment"><span><b>'+esc(mathText(diagram.term))+'</b><small>项</small></span><em>:</em><span><b>'+esc(mathText(displayType(diagram.type)))+'</b><small>类型</small></span></div>':
     '<div class="formula'+(short.join(' ').length>48?' long':'')+'"'+detail+'>'+short.map(code).join(' ')+'</div>')+
     '</div>'
-  if(workspace.casesOpen)revealCase($('case-panel'),scrollLeft)
+  if(workspace.casesOpen)revealCase($('case-panel'),scroll)
   alignTools()
 }
 function alignTools(){
@@ -82,14 +85,14 @@ function alignTools(){
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['flag','三种题型','立方体表示构造，齿轮表示定义。用接线做出对象或函数。提交时会检验全部要求。盾牌表示证明。你需要从题面给出的条件推出结论，举例不能代替推导。'],
-    ['cases','案例','点底部的「案例」，再点列号或格子，所有卡片的观察窗会一起切换。改动接线后，数值随之更新。旗子表示预期，眼睛表示当前线路的结果。横线表示暂时没有可显示的值。'],
-    ['eye','读数','布尔函数的两位数字或斜线两侧依次对应假、真，0 表示假，1 表示真。双输入函数先按第一项分组，再按第二项读。数列从第 0 项读到第 4 项，列表依次代入 []、[2]、[2, 3]、[0, 1, 2]。一次案例调用同一元件多次时，单个读数显示最后一次结果。'],
+    ['cases','案例','点底部的「案例」，每列是一组输入。点任意格子，所有卡片的观察窗会一起切换。选中输入卡、输出卡或元件后点「观察」，可按字母对照各案例的实际读数。收起案例会隐藏编号，重新打开后恢复。再点「观察」、卡片的观察边框或任一处字母即可取消。改动接线后，数值随之更新。旗子表示预期结果，对勾表示已通过验证。横线表示暂时没有可显示的值。'],
+    ['eye','读数','布尔函数的两位数字或斜线两侧依次对应假、真，0 表示假，1 表示真。双输入函数先按第一项分组，再按第二项读。函数按当前列的参数计算，显示这次调用的结果。一次案例调用同一元件多次时，单个读数显示最后一次结果。'],
     ['lock','难度','在设置中切换普通和困难，接线与进度保留。困难模式只显示自己的计算结果，接线时不筛选匹配的类型，提交时只报告整体验证结果。'],
     ['book','亲手做出元件','基础规则随课程引入。构造、定义和证明都能产出元件，全关通过后可在后续关卡取用。在「全部元件」筛选「我的元件」，长按查看来源和内部接线。题面上的「前置成果」也能追溯原任务。'],
-    ['wire','接线','先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
-    ['arrange','整理画布','放入第一个元件后，就可以点工具栏的分层图标，按现有接线整理画布。手机从上往下读，桌面从左往右读。整理可以撤销。选中元件时，与它相接的线会加亮。'],
+    ['wire','接线','点卡面可选中卡片、查看详情或移动。接线时先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
+    ['arrange','整理接线','随时点工具栏的分层图标，按现有接线排列卡片。只有输入卡或输出卡时也可以整理。手机从上往下排，桌面从左往右排。整理不会改变接线，可以撤销。'],
     ['wire','端口符号',slotFormula('输入端显示需要的类型，输出端显示得到的类型。电脑上将鼠标悬停在公式上可查看项和类型，手机上长按画布中的元件可同时查看所有输入和输出的项与类型。□1 表示类型，◇1 表示命题，○1 表示项，双圆框 ◎3 表示函数或谓词。相连的圆框 ◎3 ○1 表示把左边的函数作用于右边的项。如果这个函数是谓词，结果就是命题。∀○1 和 ∃○1 后面的同号圆框指量词引入的对象。同一元件里，形状和编号都相同的符号表示同一项或类型。例如 □1 → □2 接受 □1，返回 □2。不同编号也可以是同一类型。类型检查中的编号覆盖整个画布。')],
-    ['tray','取用元件','托盘列出本题参考解法使用的元件，每种只显示一次。「取左」和「取右」成对出现，「补充左支」和「补充右支」也一样。滑到托盘末尾，点「全部元件」按专题查找。可以搜名称、符号或关键词，勾选「仅看可用」排除本关受限的元件。长按元件可查看详情，点其他元件切换，点「放置」直接使用。'],
+    ['tray','取用元件','选中画布元件后，点托盘里的其他元件可原位替换，所有接线都会保留。要新增元件，可先点空白处取消选中，或直接从托盘拖出。限定元件的任务会在托盘中列出所有可用元件。其他任务的托盘列出参考解法使用的元件，每种只显示一次。「取左」和「取右」成对出现，「补充左支」和「补充右支」也一样。如需查找更多元件，可在未限定元件的任务中点「全部元件」。可以搜名称、符号或关键词，勾选「仅看可用」排除本关受限的元件。长按元件可查看详情，点其他元件切换，点「放置」或「替换」直接使用。'],
     ['fit','移动画布','可以直接拖动元件，也可以选中元件，点「移动」再点空白处放置。未开启移动时，点空白处取消选中。点击类型列表中的项可以找到相关端口。'+(workspace.phone?'在空白处上下滑动浏览画布。初始比例最小，用双指捏合或张开放缩画布。用底部按钮切换浮窗，再点一次收起。':'拖动空白处平移，用双指或滚轮缩放。左侧栏显示任务和已解锁的类型检查。拖动底部托盘的顶部把手可以移动托盘，双击把手归位。')],
     ['scroll','查看前言',(workspace.phone?'点任务旁的卷轴':'点右上角的「前言」')+'重读概念和例子。需要解题线索时，点灯泡查看提示。在设置中打开百科，可以按系列和章节浏览，也可以搜索词条或公式。'],
     ...(session.lesson.known.includes('subst')?[['replace','等量代换','先给出等式和原证明。斜杠 / 隔开不同的候选式，除法用上下分数表示。两个输入端都有候选式时，按相同顺序一一对应。输出中的下划线标出换入的项。接上目标即可确定结果，也可以点“替换位置”指定一处或多处。']]:[]),
@@ -97,7 +100,6 @@ function introduction(){
     ...(session.lesson.features.abstraction&&!session.lesson.features.scope?[['tray','函数抽象','把函数抽象接到需要函数的端口。与抽象元件同色的卡片代表函数的输入。']]:[]),
     ...(session.lesson.features.scope?[['tray','局部作用域','抽象元件与它生成的局部变量使用同色实线框。依赖局部变量的元件用同色虚线框，同时依赖多个变量时，边框上的颜色交替出现。局部变量只能用于对应抽象的函数体。删除抽象时，与局部变量有关的接线也会移除。']]:[]),
     ['taskNext','选择路线','实线圈是主线，虚线圈和星标是支线。通关后可继续主线，或选本章的支线。地图顶部可筛选路线，数字按任务统计。跳过支线会保留接线和已完成的任务，依赖它的其他支线等通关后再解锁。'],
-    ['flag','独立挑战','星标关可以跳过。独立挑战从空白画布开始，选中端口后只标出可接线的方向。'],
     ['check','本题检验',esc(gradingNote(session.lesson))],
     ['flag','提交验证','点旗子提交当前接线。多任务关卡中，点说明左侧的题型图标切换任务，下划线标出当前任务。通过后，点步骤名称回到画布查看对应的项，点 ✓ 重看通关小结。完成全部任务才算通关。'],
     ...(session.lesson.known.includes('probe')?[['check','检验实例','把“可检验”的卡片直接接到检验实例元件。输出可以是等式、性质或否定证明。换一张卡片，证据会跟着改变。只有配套的见证和证明才能一起提交。']]:[]),
@@ -165,15 +167,16 @@ function preface(){
       const note=condition?'<p class="grading-note">'+esc(gradingNote(session.lesson))+'</p>':''
       const rewards=session.lesson.products.map(k=>parts[k])
       const reward=rewards.length?'<div class="build-part">'+partArt(rewards[0])+'<span>本题制作 <b>'+rewards.map(p=>esc(p[0])).join('、')+'</b>，完成本关后可在后续关卡使用。</span></div>':''
-      body.innerHTML=(heading?'<h3>'+esc(heading)+'</h3>':'')+
+      body.innerHTML=(heading&&!mastery(session.lesson)?'<h3>'+esc(heading)+'</h3>':'')+
         illustration(session.lesson.config.introFigure)+(session.lesson.config.proofWorkspace==='workshop'?
           '<div class="lab-question">'+formulaMarkup(prose(session.lesson.task))+'</div>':'')+'<p>'+slotFormula(prose(session.lesson.text)).replace(/`([^`]+)`/g,'<b>$1</b>')+'</p>'+keyMarkup(session.task)+note+reward
     }
     nav.innerHTML=textBtn('book','百科','book','btn aux')+
       (pages.length?'<span class="page-count" aria-label="第 '+(index+1)+' 页，共 '+(pages.length+1)+' 页">'+(index+1)+' / '+(pages.length+1)+'</span>':'')+
-      (!index&&session.lesson.optional&&!data.done.includes(session.at)?textBtn('skip-level','跳过本关'):'')+
-      (index?textBtn('intro-back','上一页'):'')+
-      (page?primary('intro-next','下一页'):primary('close',session.lesson.presentation.mode==='match'?'开始连线':'开始拼装'))
+      (!index&&session.lesson.optional&&!data.done.includes(session.at)?textBtn('skip-level','跳过本关','skip'):'')+
+      (index?textBtn('intro-back','上一页','back'):'')+
+      (page?primary('intro-next','下一页','taskNext'):primary('close',session.lesson.presentation.mode==='match'?'开始连线':'开始拼装','start'))
+    fitActions(nav)
     body.scrollTop=0
     if(focus)body.focus({preventScroll:true})
   }
@@ -203,7 +206,7 @@ function book(){
     const task=l.tasks.at(-1).cases[0],{full,prose}=notation(task)
     const {formula,definition}=l.config.encyclopedia
     if(mastery(l)&&!data.done.includes(i)&&!data.developer)
-      return [l.id,{task,formula:'独立挑战',definition:'通关后这里会收录本关的数学结论。'}]
+      return [l.id,{task,formula:'',definition:'通关后这里会收录本关的数学结论。'}]
     return [l.id,{task,formula:full(displayType(formula)),definition:prose(definition)}]
   }))
   const index=lessons.map(l=>{
@@ -231,7 +234,7 @@ function book(){
             const active=session.lesson.id===l.id
             return '<details class="book-entry" '+((searching?total<=4:active)?'open':'')+'><summary>'+
               '<span>'+esc(l.number)+'</span><strong>'+esc(title)+'</strong>'+(active?'<small>本关</small>':'')+icon('down',16)+
-              '</summary>'+code(formula)+'<p>'+slotFormula(definition)+'</p>'+keyMarkup(task)+'</details>'
+              '</summary>'+(formula?code(formula):'')+'<p>'+slotFormula(definition)+'</p>'+keyMarkup(task)+'</details>'
           }).join('')+'</details>'
       }).join('')+'</details>').join('')+
       '<p class="sub">延伸阅读　<a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></p>'
@@ -245,7 +248,7 @@ function book(){
 function hint(){
   const {full}=notation(session.task)
   dialog('提示','<ol>'+session.lesson.hints.slice(0,session.tipCount).map(h=>'<li><div>'+slotFormula(full(h))+'</div></li>').join('')+'</ol>'+
-    actionBar(textBtn('book','查看百科','book','btn aux'),session.tipCount<session.lesson.hints.length?primary('more','下一条提示'):primary('close','继续拼装')),'play-hints')
+    actionBar(textBtn('book','查看百科','book','btn aux'),session.tipCount<session.lesson.hints.length?primary('more','下一条提示','hint'):primary('close','继续拼装','start')),'play-hints')
 }
 
 export {restriction,mission,alignTools,introduction,preface,book,hint}

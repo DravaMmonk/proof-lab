@@ -31,7 +31,7 @@ document.addEventListener('focusin',e=>{
   if(!e.target.closest('.board-corner'))closeSlots()
 })
 function naming(dup){
-  const d=dialog(dup?'另存为':'重命名','<label>方案名称<input id="name" maxlength="20" value="'+esc(dup?'方案 '+(session.group.saves.length+1):slot().name)+'"></label><p class="form-error"></p>'+actionBar(textBtn('close','取消'),primary(dup?'savecopy':'savename','保存')))
+  const d=dialog(dup?'另存为':'重命名','<label>方案名称<input id="name" maxlength="20" value="'+esc(dup?'方案 '+(session.group.saves.length+1):slot().name)+'"></label><p class="form-error"></p>'+actionBar(textBtn('close','取消','close'),primary(dup?'savecopy':'savename','保存','save')))
   d.querySelector('input').select()
 }
 function downloadJSON(contents,filename){
@@ -44,7 +44,7 @@ function transfer(out){
   dialog(out?'导出电路':'导入电路','<p>'+(out?'可复制接线文本，或下载为 JSON 文件。':'粘贴或选取当前任务的接线文件。导入后将新建方案。')+'</p>'+
     (out?'':'<input type="file" id="upload" accept=".json,application/json">')+
     '<textarea id="transfer" spellcheck="false" aria-label="电路文本" '+(out?'readonly':'')+'>'+(out?esc(JSON.stringify({version:1,level:session.lesson.id,taskId:session.lesson.taskId,board:session.board})): '')+'</textarea><p class="form-error"></p>'+
-    actionBar(...(out?[textBtn('copy','复制','copy'),primary('download','下载文件')]:[textBtn('close','取消'),primary('load','导入')])))
+    actionBar(...(out?[textBtn('copy','复制','copy'),primary('download','下载文件','download')]:[textBtn('close','取消','close'),primary('load','导入','upload')])))
 }
 function addSlot(name,b){
   delete session.group.returnIndex

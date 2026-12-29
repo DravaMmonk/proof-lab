@@ -10,7 +10,7 @@ import {observe} from '../dist/core/workshop/experiment.js'
 import {matchingPorts} from '../dist/board/port-state.js'
 import {proofPath} from '../dist/ui/proof-summary.js'
 import {wireTerms} from '../dist/board/port-pattern.js'
-import {mastery} from '../dist/course/advanced.js'
+import {mastery,levelTags,starred} from '../dist/course/advanced.js'
 import {measurements} from '../dist/ui/experiment.js'
 import {caseCount,casePicker,verifiedCases} from '../dist/ui/case-picker.js'
 import {buildLibrary,resumeCourse,submitSolution} from '../dist/course/library.js'
@@ -34,10 +34,11 @@ function tryBoard(t,...answers){
   return assessTask(boardFor(t,...answers),t)
 }
 
-test('the quick tray uses only reference parts and their paired choices across every series',()=>{
+test('unrestricted trays use reference parts and paired choices across every series',()=>{
   const complete=lessons.map((_,i)=>i)
   const partner={left:'right',right:'left',inl:'inr',inr:'inl'}
   for(const l of lessons)for(const t of l.tasks){
+    if(t.fixedTray)continue
     const expected=new Set()
     if(t.canAdd)for(const {kind} of ref(t).nodes){
       expected.add(kind)
@@ -53,6 +54,28 @@ test('the quick tray uses only reference parts and their paired choices across e
   assert.deepEqual(task('03-project',1).tray,['identity','constant','split'])
 })
 
+test('prescribed trays show the full allowed list in order, including earned alternatives',()=>{
+  const complete=lessons.map((_,i)=>i)
+  const order=task('lab-meet-order')
+  assert.deepEqual(order.tray,['minN','maxN','equalN'])
+  assert.equal(order.fixedTray,true)
+  assert.equal(task('lab-meet-order',1).fixedTray,false)
+  assert.equal(task('lab-watch').fixedTray,false)
+  assert(assessTask(order.config.alternativeAnswer,order).pass)
+  assert(!task('lab-strict').tray.includes('pIff'))
+  assert(playableTask(task('lab-strict'),complete).tray.includes('pIff'))
+  for(const l of lessons)for(const t of l.tasks.filter(t=>t.fixedTray)){
+    const {only,recommended}=t.config.components
+    assert.deepEqual(recommended,only)
+    assert.match(t.task,/用给定的元件/)
+    assert.doesNotMatch(t.task,/「|可用的运算/)
+    for(const active of [t,playableTask(t,complete)]){
+      assert.deepEqual(active.tray,only.filter(k=>active.tools.includes(k)))
+      assert.deepEqual(active.tray.toSorted(),active.tools.toSorted())
+    }
+  }
+})
+
 test('each introductory chapter keeps an independent challenge off the main path',()=>{
   const seen=new Set()
   for(const chapter of chapters.filter(c=>c.series.id<=2)){
@@ -61,6 +84,8 @@ test('each introductory chapter keeps an independent challenge off the main path
     for(const l of group){
       if(!mastery(l))continue
       assert(l.optional)
+      assert(!starred(l))
+      assert.match(levelTags(l),/^(支线|选做)$/)
       seen.add(lessons.indexOf(l))
       for(const t of l.tasks){
         assert(t.cases.every(c=>c.independent))
@@ -324,7 +349,9 @@ test('only sound symbolic reductions count, even if a guess passes every display
   const unit=['one'],four=['twice',['twice',unit]]
   const firstFive=tryBoard(half,['recur',['zero'],n=>r=>['addNat',
     ['app',['choose',['succ',r],r],['evenB',n]],['subN',n,four]]])
-  assert.deepEqual(observe(firstFive.ir),observe(assessTask(ref(half),half).ir))
+  const correct=assessTask(ref(half),half).ir
+  assert.deepEqual(observe(firstFive.ir,[],5),observe(correct,[],5))
+  assert.notDeepEqual(observe(firstFive.ir),observe(correct))
   assert(!firstFive.pass)
   const t=task('lab-digits')
   for(const next of [n=>n,n=>['succ',n]]){

@@ -23,10 +23,38 @@ export function recentFocus(board,undo,mode){
   return focus
 }
 
-// Try only immediate neighbours of the new card. Keep a few alternatives
-// because individually valid inputs may impose incompatible types together.
-export function trayIntent(board,task,ports,{port,selected,recent=new Map(),states,values}){
-  const {kind,id}=board.nodes.at(-1)
+// Keep socket assignments through the search. Limit successful alternatives,
+// not the number of ports examined before checking their types.
+function planCard(board,task,{kind,id},sources,sinks,checkTypes){
+  let plans=[{links:board.links,matches:[],routes:[],score:0}]
+  function extend(candidates,socket){
+    const next=[...plans]
+    for(const plan of plans){
+      let accepted=0
+      const reverse=p=>!socket&&plan.matches.some(q=>q.along>=p.along&&q.node.startsWith('p'))
+      const weight=p=>p.weight-(reverse(p)?5:0)
+      const ordered=socket?candidates:[...candidates].sort((a,b)=>weight(b)-weight(a))
+      for(const p of ordered){
+        const reuse=plan.matches.includes(p)
+        const src=socket?p.key:id,key=socket??p.key
+        if(loop(plan.links,src,owner(key)))continue
+        const links={...plan.links,[key]:src}
+        const trial={...board,links}
+        if(escapesScope(trial)||checkTypes&&Object.keys(typeConflicts(trial,task)).length)continue
+        next.push({links,matches:reuse?plan.matches:[...plan.matches,p],
+          routes:[...plan.routes,{port:p,socket:socket??id}],score:plan.score+(reuse?1:weight(p))})
+        if(++accepted===4)break
+      }
+    }
+    plans=next.sort((a,b)=>b.score-a.score).slice(0,4)
+  }
+  component(kind,task)[3].forEach((_,i)=>extend(sources,id+'.'+i))
+  extend(sinks,null)
+  return plans[0]
+}
+
+export function trayIntent(board,task,ports,{port,selected,recent=new Map(),states,values,links=board.links,hard=false}){
+  const added=board.nodes.at(-1)
   const used=new Set(Object.values(board.links))
   const ranked=ports.filter(p=>!board.links[p.key]).map(p=>{
     const key=p.key,node=owner(key),input=key.includes('.')
@@ -36,35 +64,50 @@ export function trayIntent(board,task,ports,{port,selected,recent=new Map(),stat
     const weight=focus+(known?6:1)+(p.visible?4:0)+(used.has(key)?-5:0)
     return {...p,node,input,weight,focus,known}
   }).sort((a,b)=>b.weight-a.weight||a.along-b.along)
-  const sources=ranked.filter(p=>!p.input).slice(0,6)
-  const sinks=ranked.filter(p=>p.input).slice(0,6)
-  let plans=[{links:board.links,matches:[],score:0}]
-  function extend(candidates,socket){
-    const next=[...plans]
-    for(const plan of plans)for(const p of candidates){
-      const reuse=plan.matches.includes(p)
-      const src=socket?p.key:id,key=socket??p.key
-      if(loop(plan.links,src,owner(key)))continue
-      const links={...plan.links,[key]:src}
-      const trial={...board,links}
-      if(escapesScope(trial)||!task.independent&&Object.keys(typeConflicts(trial,task)).length)continue
-      next.push({links,matches:reuse?plan.matches:[...plan.matches,p],score:plan.score+(reuse?1:p.weight)})
+  const sources=ranked.filter(p=>!p.input)
+  const sinks=ranked.filter(p=>p.input)
+  // Use the same conflict-free projection as the port labels. Keep the real
+  // occupied sockets, drawn wires and saved board untouched.
+  const trial={...board,links}
+  const checkTypes=!hard&&!task.independent
+  let plan=planCard(trial,task,added,sources,sinks,checkTypes)
+  const previous=board.nodes.at(-2)
+  const output=previous&&sources.find(p=>p.node===previous.id)
+  // Reconstruct one unfinished neighbour without committing any links.
+  // Try its missing branch, a parallel goal, or a continuation of its output.
+  let inferred=links
+  if(checkTypes&&!port&&!selected&&output?.focus&&!used.has(output.key)&&
+      (!output.known||previous.kind===added.kind&&task.goals.length>1)&&
+      !Object.keys(board.links).some(k=>owner(k)===output.node)){
+    const inputs=component(previous.kind,task)[3]
+    const goals=sinks.filter(p=>p.node.startsWith('t'))
+    const others=sources.filter(p=>p!==output)
+    const prior=planCard(trial,task,previous,others.filter(p=>p.known),goals,true)
+    const projected={...trial,links:prior.links}
+    const goal=prior.matches.find(p=>p.input)
+    if(goal){
+      const available=sinks.filter(p=>!prior.links[p.key])
+      const branch=planCard(projected,task,added,others,available,true)
+      if(branch.matches.some(p=>p.input&&(p.node===output.node||p.node.startsWith('t')))){
+        plan=branch
+        inferred=prior.links
+      }
+    }else if(inputs.length&&prior.routes.length===inputs.length){
+      const result={...output,known:true,weight:output.weight+5}
+      const chain=planCard(projected,task,added,[result,...others],sinks.filter(p=>p.node!==output.node),true)
+      if(chain.matches.includes(result)&&chain.score>plan.score)plan=chain
     }
-    plans=next.sort((a,b)=>b.score-a.score).slice(0,4)
   }
-  component(kind,task)[3].forEach((_,i)=>extend(sources,id+'.'+i))
-  extend(sinks,null)
-  const matches=plans[0].matches
-  const explicit=ranked.find(p=>p.key===port)
+  const {matches,routes}=plan
+  const explicit=matches.find(p=>p.key===port)
   const sink=matches.find(p=>p.input)
-  // Follow intermediate results forward, or work back from a specific branch.
   const result=matches.find(p=>!p.input&&p.node.startsWith('p')&&p.known)
   const branch=sink&&(states[sink.key]==='awaiting'||task.goals.length>1)
   const continuation=result&&(!sink||sink.node.startsWith('t'))?result:null
   const primary=explicit??matches.find(p=>p.node===selected)
     ??matches.filter(p=>p.focus>0).sort((a,b)=>b.focus-a.focus)[0]
     ??continuation??(branch&&!result?sink:matches[0])
-    ??ranked.find(p=>!used.has(p.key))
+    ??ranked.find(p=>p.key!==port&&!used.has(p.key))
   if(!primary)return null
   const byKey=new Map(ports.map(p=>[p.key,p]))
   const leads=[]
@@ -72,9 +115,9 @@ export function trayIntent(board,task,ports,{port,selected,recent=new Map(),stat
     const a=byKey.get(source),b=byKey.get(input)
     if(a&&b)leads.push([a,b])
   }
-  const parallel=primary.input&&ports.some(p=>p.key!==primary.key&&p.key.includes('.')&&
-    (owner(p.key)===primary.node||primary.node.startsWith('t')&&p.key.startsWith('t')))
-  return {primary,matches,leads,parallel,explicit:!!explicit}
+  const parallel=primary.input&&sinks.some(p=>p!==primary&&
+    (p.node===primary.node||primary.node.startsWith('t')&&p.node.startsWith('t')))
+  return {primary,matches,routes,leads,parallel,inferred,explicit:!!explicit}
 }
 
 // Approximate crossings with endpoint segments. The rendered wire samples
@@ -86,20 +129,28 @@ function crosses(x,y,p,a,b){
   return (dx*(y-a.y)-dy*(x-a.x))*(dx*(p.y-a.y)-dy*(p.x-a.x))<0
 }
 
-export function placementGuide({primary,matches,leads,parallel,explicit},phone,part,preferred){
+export function placementGuide(intent,phone,part,preferred,sockets=new Map()){
+  const {primary,routes,leads,parallel,explicit}=intent
   const depth=phone?part.h:part.w
-  const nearby=matches.filter(p=>p.visible||p===primary)
-  const cross=p=>phone?p.x:p.y
-  const mean=nearby.reduce((sum,p)=>sum+cross(p),0)/Math.max(1,nearby.length)
+  const cross=phone?'x':'y'
+  const nearby=routes.filter(r=>r.port.visible||r.port===primary).map(({port,socket})=>{
+    const offset=sockets.get(socket)??{x:0,y:0}
+    return {port,offset,center:port[cross]-offset[cross]}
+  })
   const aim=[...preferred]
-  if(!explicit&&nearby.length>1)aim[phone?0:1]=(cross(primary)+mean)/2
+  const main=nearby.find(r=>r.port===primary)
+  if(main){
+    const mean=nearby.reduce((sum,r)=>sum+r.center,0)/nearby.length
+    const i=phone?0:1
+    aim[i]=explicit?aim[i]-main.offset[cross]:(main.center+mean)/2
+  }
   function cost(x,y){
     let total=0
-    for(const p of nearby){
-      const forward=((phone?y:x)-p.along)*(p.input?-1:1)
-      const backtrack=Math.max(0,depth/2-forward)
-      const crossing=leads.some(([a,b])=>crosses(x,y,p,a,b))
-      total+=Math.hypot(x-p.x,y-p.y)+backtrack+(crossing?depth/2:0)
+    for(const {port:p,offset} of nearby){
+      const u=x+offset.x,v=y+offset.y
+      const forward=((phone?v:u)-p.along)*(p.input?-1:1)
+      const crossing=leads.some(([a,b])=>crosses(u,v,p,a,b))
+      total+=Math.hypot(u-p.x,v-p.y)+3*Math.max(0,-forward)+(crossing?depth*2:0)
     }
     const distance=Math.hypot(x-aim[0],y-aim[1])
     return distance*(explicit?3:1)+total/Math.max(1,nearby.length)*.45

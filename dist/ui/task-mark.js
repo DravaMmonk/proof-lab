@@ -7,7 +7,7 @@ const taskSymbols={
 }
 export function taskSymbol(kind){
   return '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+
-    '<circle cx="13" cy="13" r="12" pathLength="100" stroke-width="1.5"/><path stroke-width="1.9" d="'+taskSymbols[kind]+'"/></svg>'
+    '<circle cx="13" cy="13" r="11.75" pathLength="80" stroke-width="1.6"/><path stroke-width="1.9" d="'+taskSymbols[kind]+'"/></svg>'
 }
 
 export function taskMark(task,status,attrs=''){

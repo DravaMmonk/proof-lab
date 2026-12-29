@@ -13,6 +13,49 @@ export function usesPreview(ir,library){
     ir.given.some(g=>ir.used.includes(g.id)&&g.origins?.some(o=>findResult(library,o)?.reference))
 }
 
+// Add numeric practice cases to the player's circuit without renumbering
+// the archived Lean declarations, or changing the source of a saved part.
+function practiceCases({id,taskId,taskKind,cases}){
+  if(taskKind!=='construction')return cases
+  const {behavior}=cases[0],pack=behavior==='pack',power=id==='s2-2-machine'
+  const single={apply:[1,1],chain:[0,2],passConst:[1,0],passBoth:[0,5]}[behavior]
+  if(!single&&!pack&&!power&&behavior!=='partial'&&behavior!=='one'&&id!=='s2-1-stride')return cases
+  const template=pack?cases.find(c=>c.given[0].type==='Nat'):cases.find(c=>c.sample)
+  if(!template)return cases
+  const key=c=>c.given.map(g=>g.term).join(',')
+  const seen=new Set(cases.map(key)),result=cases.slice()
+  for(let i=0;result.length<20&&i<25;i++){
+    const given=template.given.map(g=>({...g}))
+    const c={...template,given}
+    if(pack){
+      given[0].term=String(i)
+      c.goalTerms=['Option.some '+i]
+    }else if(single){
+      const [index,increment]=single
+      given[index].term=String(i)
+      c.sample={label:'x = '+i,expected:[i+increment]}
+    }else if(behavior==='partial'){
+      const a=i%5,n=Math.floor(i/5)
+      given[1].term=String(n)
+      given[2].term=String(a)
+      c.sample={label:'a = '+a+'，n = '+n,argument:2,expected:[Math.max(0,a-n),Math.max(0,a-2)]}
+    }else if(power){
+      const a=i%5,n=Math.floor(i/5)
+      given[0].term=String(a)
+      given[1].term=String(n)
+      c.sample={label:'a = '+a+'，n = '+n,expected:[a**n+1]}
+    }else{
+      given.at(-1).term=String(i)
+      const value=behavior==='one'?1:taskId==='back'?Math.max(0,i-1):2*i+1
+      c.sample={label:'n = '+i,expected:[value]}
+    }
+    if(seen.has(key(c)))continue
+    seen.add(key(c))
+    result.push(c)
+  }
+  return result
+}
+
 export function withLibrary(task,state,library){
   const current=playableTask(task,state.done,library.parts)
   const blocked={},classical=[],programs={}
@@ -27,7 +70,7 @@ export function withLibrary(task,state,library){
     else if(entry.classical&&constructive)blocked[kind]=forbidden
     else if(entry.classical)classical.push(kind)
   }
-  const cases=current.cases.map(c=>{
+  const cases=practiceCases(current).map(c=>{
     function resolve(g){
       if(!g.origins)return g
       const dependencies=g.origins.map(o=>findResult(library,o))

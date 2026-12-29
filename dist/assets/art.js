@@ -1,5 +1,11 @@
 // Line icons and the illustrated term pieces.
 const paths={
+ start:'M6 4v16l13-8z',
+ skip:'M4 5v14l11-7zM19 5v14',
+ back:'M15 5l-7 7 7 7',
+ branch:'M6 21V4m-3 3 3-3 3 3M6 17q0-6 6-6h6m-3-3 3 3-3 3',
+ download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+ upload:'M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4',
  cases:'M3 4h5v5H3zM16 15h5v5h-5zM11 6.5h7.5V12M3 17.5h10m-3-3 3 3-3 3',
  terms:"M3 5h4m-4 7h4m-4 7h4M13 5h8m-8 7h6m-6 7h8M10 4v.1m0 1.9v.1m0 4.9v.1m0 1.9v.1m0 4.9v.1m0 1.9v.1",
  arrange:'M4 3h5v5H4zM15 3h5v5h-5zM6.5 8v4h11V8M12 12v4M9 16h6v5H9z',

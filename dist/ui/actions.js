@@ -9,11 +9,11 @@ import {starter,validate} from '../core/proof.js'
 import {restoreAudio,toggleAudio,cue} from '../assets/sound.js'
 import {$,all,esc,btn,textBtn,toast,slotFormula} from './dom.js'
 import {lessons,number,archive,profileId,data,hardMode,session,canAdvance,slot,save,canPlace,unavailable,unlocked} from '../course/session.js'
-import {workspace} from '../board/workspace.js'
+import {workspace,toggleWatch} from '../board/workspace.js'
 import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
-import {render,arrange,switchCase,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
-import {overlayHeight,revealFirstRow,applyView} from '../board/layout.js'
+import {render,arrange,switchCase,go,edit,history,pick,pickPart,add,remove,stopRun} from '../board/board.js'
+import {overlayHeight,revealFirstRow,revealCard,applyView} from '../board/layout.js'
 import {matchingPorts} from '../board/port-state.js'
 import {alternatives,terms,paintTerms,highlightTerms,paintReadings,renderBoard,refresh} from '../board/render.js'
 import {locateNode,submit,skipLevel} from '../board/run.js'
@@ -31,7 +31,7 @@ import {closeSlots,slots,naming,downloadJSON,transfer,addSlot,copyText} from './
 function browsePart(el,k){
   const d=el.closest('.picker')
   if(d.currentKind||!canPlace(k))inspectPart(d,k)
-  else{d.close();add(k)}
+  else{d.close();pickPart(k)}
 }
 function action(act,el){
   const [cmd,k]=act.split(':'),i=+k
@@ -45,20 +45,35 @@ function action(act,el){
     case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
     case 'skip-level':skipLevel();break
+    case 'unwatch':{
+      if(!workspace.watched.delete(k))break
+      if(workspace.casesOpen){
+        mission()
+        if(workspace.phone)applyView()
+      }
+      refresh()
+      break}
+    case 'observe':
     case 'cases':{
       const previousTop=workspace.phone&&overlayHeight()
-      workspace.casesOpen=!workspace.casesOpen
+      const observe=cmd==='observe'
+      const focus=el.matches(':focus-visible')
+      if(observe){
+        toggleWatch(workspace.sel)
+        workspace.moveTarget=null
+        workspace.casesOpen=true
+      }else workspace.casesOpen=!workspace.casesOpen
       if(workspace.phone&&workspace.casesOpen){
-        workspace.trayOpen=workspace.phoneTermsOpen=false
-        $('shelf').classList.remove('open')
+        workspace.phoneTermsOpen=false
         paintTerms()
       }
-      mission();controls()
+      mission();controls();refresh()
       if(workspace.casesOpen)revealFirstRow(previousTop)
       else if(workspace.phone)applyView()
+      if(observe)revealCard(workspace.sel)
       paintReadings()
       $('mission').scrollTop=0
-      $('dock').querySelector('[data-do="'+cmd+'"]').focus({preventScroll:true})
+      if(!observe||focus)$(observe?'selection':'dock').querySelector('[data-do="'+cmd+'"]').focus({preventScroll:true})
       break}
     case 'sample':{
       const focused=document.activeElement===el
@@ -83,7 +98,7 @@ function action(act,el){
     case 'deleteProfile':{
       const entry=archive.profiles.find(p=>p.id===i)
       if(entry&&i!==profileId)dialog('删除档案？','<p>「'+esc(entry.name)+'」的进度和全部拼装方案将永久删除，无法恢复。</p><p class="form-error" role="alert"></p>'+
-        actionBar(textBtn('close','取消'),textBtn('removeProfile:'+i,'确认删除','','btn danger')),'bottom-sheet')
+        actionBar(textBtn('close','取消','close'),textBtn('removeProfile:'+i,'确认删除','delete','btn danger')),'bottom-sheet')
       break}
     case 'removeProfile':updateProfile('delete',i);break
     case 'settings':settings();break
@@ -106,7 +121,7 @@ function action(act,el){
     case 'book':book();break
     case 'hint':
       dialog('查看提示？','<p>提示会透露这道题的解题思路。</p>'+
-        actionBar(textBtn('close','取消'),primary('show-hint','查看提示')))
+        actionBar(textBtn('close','取消','close'),primary('show-hint','查看提示','hint')))
       break
     case 'show-hint':close();hint();break
     case 'more':close();session.tipCount++;hint();break
@@ -133,7 +148,7 @@ function action(act,el){
       workspace.closed=workspace.casesOpen?false:!workspace.closed
       workspace.casesOpen=false
       mission();controls();applyView()
-      paintReadings()
+      paintReadings();refresh()
       break
     case 'copy':copyText();break
     case 'find-input':case 'proof-step':{
@@ -151,13 +166,13 @@ function action(act,el){
     case 'submit':submit();break
     case 'confirm-restart':
       dialog('恢复开局？','<p>当前方案的元件、位置和连线将恢复到本关的初始状态。恢复后可以撤销。</p>'+
-        actionBar(textBtn('close','取消'),primary('restart','恢复开局')))
+        actionBar(textBtn('close','取消','close'),primary('restart','恢复开局','reset')))
       break
-    case 'restart':close();edit(starter(session.lesson),true);break
+    case 'restart':close();workspace.watched.clear();edit(starter(session.lesson),true);break
     case 'undo':history(true);break
     case 'redo':history(false);break
     case 'arrange':arrange();break
-    case 'add':add(k);break
+    case 'add':pickPart(k);break
     case 'notebook':notebook();break
     case 'source':showSource(k);break
     case 'sources':showInputs();break
@@ -196,9 +211,9 @@ function action(act,el){
       }
       break
     }
-    case 'place-part':if(canPlace(k)){el.closest('.picker').close();add(k)}break
+    case 'place-part':if(canPlace(k)){el.closest('.picker').close();pickPart(k)}break
     case 'browse':browsePart(el,k);break
-    case 'inspect':workspace.moveTarget=null;refresh();detail(session.board.nodes.find(n=>n.id===workspace.sel).kind);break
+    case 'inspect':workspace.moveTarget=null;refresh();detail();break
     case 'positions':choosePositions();break
     case 'move':
       workspace.moveTarget=workspace.moveTarget?null:workspace.sel

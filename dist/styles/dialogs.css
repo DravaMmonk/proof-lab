@@ -42,3 +42,9 @@ details{border-bottom:var(--thin)}
 textarea,input:not([type=range]){width:100%;border:1px solid var(--play-outline);background:var(--play-canvas);padding:10px;border-radius:10px;display:block;margin:10px 0;font-size:1rem}
 textarea{height:144px;font-family:var(--mono)}
 :root .play-themes.difficulty{grid-template-columns:repeat(2,1fr)}
+
+.play-dialog :is(.dialog-actions,.intro-nav) .btn{white-space:nowrap;min-height:44px}
+.play-dialog :is(.dialog-actions,.intro-nav) .btn svg{width:19px;height:19px;flex:none}
+:root .play-dialog :is(.dialog-actions,.intro-nav).sizing-actions .btn{flex:none;max-width:none}
+.play-dialog :is(.dialog-actions,.intro-nav) .btn.icon-only{flex:none;width:44px;min-width:44px;padding-inline:0}
+.play-dialog :is(.dialog-actions,.intro-nav) .btn.icon-only span{display:none}

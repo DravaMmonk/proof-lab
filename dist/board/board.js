@@ -1,3 +1,4 @@
+import {swapPart} from './swap.js'
 import {sameCircuit} from './submission.js'
 import {caseCount} from '../ui/case-picker.js'
 import {trayIntent,recentFocus} from './tray-intent.js'
@@ -24,12 +25,17 @@ function arrange(){
   next.pos[workspace.phone?'phone':'desk']=pos
   const wasChecked=session.checked
   edit(next,true)
+  if(session.board!==next)return
   if(wasChecked){session.checked=true;renderBoard();controls()}
   toast('已按接线整理，可撤销。')
 }
 function render(full=false,reset=false,priority){
   hideTooltip()
   session.report=assessTask(session.board,session.lesson,session.task)
+  const {facts,goals}=session.report.ir
+  for(const id of workspace.watched.keys()){
+    if(!(id.startsWith('t')?goals[id.slice(1)]:facts[id]))workspace.watched.delete(id)
+  }
   $('level').className='level '+(workspace.phone?'play-phone cl-phone':'play-desk cl-level')
   if(full)header()
   if(full||workspace.casesOpen)mission()
@@ -37,7 +43,7 @@ function render(full=false,reset=false,priority){
   if(reset&&workspace.phone)workspace.camera.z=minZoom()
   if(!renderBoard(priority))return false
   if(reset)fit(true)
-  if(priority?.insert)revealCard(priority.insert)
+  if(priority?.insert)revealCard(priority.insert,priority.anchor)
   return true
 }
 export function switchCase(index){
@@ -85,6 +91,7 @@ function go(i,keep=false,requested){
   session.lesson={...level,...withLibrary(level.tasks[session.taskIndex],data,session.library)}
   session.caseIndex=0
   workspace.casesOpen=false
+  workspace.watched.clear()
   session.task=session.lesson.cases[0]
   data.taskAt[level.id]=session.lesson.taskId
   session.group=data.sets[taskKey(level,session.lesson)]??={index:0,saves:[newSlot()]}
@@ -181,14 +188,31 @@ function insertionAnchor(next){
     return {key,x,y,along:phone?y:x,visible}
   })
   const recent=recentFocus(session.board,session.undo,phone?'phone':'desk')
-  const intent=trayIntent(next,session.task,ports,{port,selected,recent,states:wiring.states,values:wiring.expected.values})
+  const intent=trayIntent(next,session.task,ports,{port,selected,recent,states:wiring.states,
+    values:wiring.expected.values,links:wiring.links,hard:hardMode()})
   if(!intent)return null
   const {primary}=intent,key=primary.key
   const id=nodeOf(key),cross=phone?primary.x:primary.y
   const inputs=Object.keys(wiring.states).filter(k=>nodeOf(k)===id)
   const side=isIn(key)&&inputs.length===2?(key.endsWith('.0')?-1:1):0
-  const peer=side&&session.board.links[id+(side<0?'.1':'.0')]
+  const peer=side&&intent.inferred[id+(side<0?'.1':'.0')]
   return {id,cross,before:isIn(key),side,peer,intent}
+}
+// Tray clicks replace a selection. Dragging from the tray and inserting
+// parts from the notebook still create independent gates.
+export function pickPart(kind){
+  const id=workspace.selectedPart
+  if(!id)return add(kind)
+  if(!canPlace(kind)||session.board.nodes.some(n=>n.id===id&&n.kind===kind))return
+  const next=positionedBoard()
+  const reason=swapPart(next,session.lesson,session.task,id,kind)
+  if(reason){cue('blocked');return toast(reason)}
+  workspace.moveTarget=null
+  edit(next,false,id)
+  if(session.board===next){
+    revealCard(id)
+    cue('place')
+  }
 }
 function add(kind,xy,layout){
   if(!canPlace(kind))return
@@ -205,6 +229,7 @@ function add(kind,xy,layout){
   cue('place')
 }
 function remove(id){
+  if(!id?.startsWith('p'))return
   if(!session.lesson.deletable){
     if($('node-'+id)?.classList.contains('moving'))renderBoard()
     return toast('本关元件不可删除。')

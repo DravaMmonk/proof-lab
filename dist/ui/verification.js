@@ -6,7 +6,7 @@ import {checkGroups,referenceDeclaration,verifiedCourse} from './reference-data.
 import {formatLean} from './proof-summary.js'
 
 const files='./generated/'
-const download=(file,label)=>'<a class="btn" href="'+files+file+'" download>'+label+'</a>'
+const download=(file,label)=>'<a class="btn" href="'+files+file+'" aria-label="'+esc(label)+'" download>'+icon('download')+'<span>'+esc(label)+'</span></a>'
 const leanVersion=p=>esc(p.version.split(',')[0].replace(' (version',''))
 const detail=(title,content,open=false)=>'<details class="origin"'+(open?' open':'')+'><summary>'+esc(title)+icon('down',17)+'</summary>'+content+'</details>'
 const external=(url,text)=>'<a href="'+url+'" target="_blank" rel="noopener">'+text+'</a>'

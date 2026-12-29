@@ -36,7 +36,7 @@
 }
 @media(max-width:679px){
  .preface-link,.choice button,.btn.aux{min-width:42px;min-height:42px;padding-inline:6px}
- .preface-link span,.choice button span,.btn.aux span{display:none}
+ .preface-link span,.choice button span{display:none}
  .preface-link svg,.choice button svg,.btn.aux svg{width:20px;height:20px}
  .play-phone .choice button{width:var(--action-key);min-width:40px;padding:0}
  .game .play-phone .assembly-tray-scroll{gap:8px}
@@ -75,14 +75,16 @@
 .intro-example :is(.picture,.part-art){width:54px;height:54px}
 .intro-example code{min-width:0;font-weight:750;font-size:clamp(1rem,3.9vw,1.25rem);text-wrap:balance}
 .intro-example figcaption{color:var(--play-link);font-weight:700;font-size:1rem;text-wrap:balance}
-.intro-nav{display:flex;align-items:center;justify-content:space-between;flex:none;gap:10px;padding:12px 20px 17px;border-top:var(--thin);background:var(--play-paper)}
+.intro-nav{display:flex;align-items:center;justify-content:flex-end;flex:none;gap:10px;padding:12px 20px 17px;border-top:var(--thin);background:var(--play-paper)}
 .intro-nav .page-count{margin-right:auto;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.94rem;white-space:nowrap}
-.intro-nav .btn.is-primary{min-width:102px}
+.intro-nav .btn.aux:not(:has(+.page-count)){margin-right:auto}
+.intro-nav .btn{min-height:44px}
+.intro-nav .btn.is-primary{padding-inline:18px}
 @media(max-width:679px),(max-height:680px){
  .preface .intro-body{padding:15px 16px}
  .intro-nav{gap:7px;padding:10px 15px 14px}
  .intro-nav .btn{padding-inline:11px}
- .intro-nav .btn.aux{padding-inline:6px}
+ .intro-nav .btn.aux{padding-inline:9px}
  .preface-figure>div{padding:11px 9px 15px}
  .preface-figure>div>div{min-height:88px}
  .preface-figure{margin-bottom:10px}
@@ -338,3 +340,20 @@
 .progress-options input{accent-color:var(--dev-edge)}
 .all-configs{display:inline-flex;align-items:center;text-decoration:none;margin-top:12px}
 .developer-tools [data-do=config]{grid-column:1/-1}
+
+/* Keep prescribed choices together, including the longer comparison labels. */
+.play-phone .fixed-tray .palette{justify-content:safe center}
+@media(max-width:740px){
+  .play-phone .fixed-tray .palette:has(>:nth-child(5)){
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px
+  }
+  .game .play-phone .fixed-tray .palette:has(>:nth-child(5)) button[data-assembly-part=tray]{
+    min-width:0;min-height:50px;padding:2px 2px 5px;gap:1px
+  }
+  .game .play-phone .fixed-tray .palette:has(>:nth-child(5)) .assembly-label{font-size:clamp(12px,3.05vw,14px)}
+}
+@media(min-width:741px){
+  .game .play-phone .fixed-tray .palette button[data-assembly-part=tray]{min-width:64px}
+}
+.play-desk .play-shelf.fixed-tray.compact-parts .palette{gap:5px}
+.game .play-desk .play-shelf.fixed-tray.compact-parts .palette button[data-assembly-part=tray]{padding-inline:4px}

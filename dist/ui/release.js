@@ -1,3 +1,4 @@
+import {icon} from '../assets/art.js'
 import {$} from './dom.js'
 import {workspace} from '../board/workspace.js'
 import {session,storeFailed} from '../course/session.js'
@@ -11,7 +12,7 @@ function watchRelease(){
   banner.className='play-dialog update-notice bottom-sheet'
   banner.setAttribute('aria-labelledby','update-title')
   banner.setAttribute('closedby','none')
-  banner.innerHTML='<div><header><h2 id="update-title">有新版本</h2></header><section><p>刷新后即可使用最新版本。</p><div class="dialog-actions"><button type="button" class="btn">忽略</button><button type="button" class="btn is-primary">刷新</button></div></section></div>'
+  banner.innerHTML='<div><header><h2 id="update-title">有新版本</h2></header><section><p>刷新后即可使用最新版本。</p><div class="dialog-actions"><button type="button" class="btn">'+icon('close')+'<span>忽略</span></button><button type="button" class="btn is-primary">'+icon('reset')+'<span>刷新</span></button></div></section></div>'
   banner.addEventListener('cancel',e=>e.preventDefault())
   banner.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}})
   const [later,reload]=banner.querySelectorAll('button')

@@ -13,11 +13,15 @@ import {dialog,actionBar,primary} from './dialogs.js'
 import {hideTooltip} from './tooltip.js'
 
 const star='<span class="level-star" aria-hidden="true">★</span>'
-const circle='<i class="route-circle" aria-hidden="true"></i>'
-const branch='<i class="route-circle branch" aria-hidden="true"></i>'
+// Normalize each perimeter to whole dash cycles, including at small sizes.
+const routeRing=side=>'<svg class="route-circle'+(side?' branch':'')+'" aria-hidden="true" viewBox="0 0 16 16">'+
+  '<circle cx="8" cy="8" r="6.5" pathLength="60"/></svg>'
+const circle=routeRing(false),branch=routeRing(true)
+const badgeOutline='<svg class="badge-outline" aria-hidden="true"><rect width="100%" height="100%" rx="7" pathLength="160"/></svg>'
+const stopRing='<svg class="stop-ring" aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.75" pathLength="100"/></svg>'
 function badge(i,done=false){
   const style=(lessons[i].optional?' branch':'')+(starred(lessons[i])?' challenge':'')+(done?' done':'')
-  return '<span class="brief-id'+style+'">'+(done?icon('check',15):'')+number(i)+'</span>'
+  return '<span class="brief-id'+style+'">'+(lessons[i].optional?badgeOutline:'')+(done?icon('check',15):'')+number(i)+'</span>'
 }
 const levelTitle=lesson=>esc(lesson.name)+(starred(lesson)?'&#8239;'+star:'')
 // The outer button keeps the same hit area and keyboard order for both shapes.
@@ -33,7 +37,8 @@ function levelStop(i,chapter){
   const done=data.done.includes(i),n=i-chapter.start+1
   const state=[i===session.at?'here':'',done?'done':''].filter(Boolean).join(' ')
   const label=done?icon('check'):starred(lessons[i])?'<span class="stop-index'+(n>9?' double':'')+'">'+n+'</span>':n
-  return navBtn(i,state,(starred(lessons[i])?challengeShape:'')+label)
+  const outline=starred(lessons[i])?challengeShape:lessons[i].optional?stopRing:''
+  return navBtn(i,state,outline+label)
 }
 function adjacentStops(offset){
   const chapter=chapters[session.lesson.chapterIndex+offset]
@@ -177,7 +182,7 @@ function showMap(){
     '<span class="ready">'+taskSymbol(kind)+label+'</span>').join('')+'</div>'
   const key='<div class="route-key"><span>'+star+'挑战或元件拓展</span><span>✓ 已通关</span></div>'
   const d=dialog('地图',hero+kinds+key+series,'atlas',
-    actionBar(session.lesson.optional&&!data.done.includes(session.at)?textBtn('skip-level','跳过本关','taskNext'):'',
+    actionBar(session.lesson.optional&&!data.done.includes(session.at)?textBtn('skip-level','跳过本关','skip'):'',
       data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
   const header=d.querySelector('header')
   header.insertAdjacentHTML('afterend',pathFilter(routeProgress(data,lessons)))
@@ -215,7 +220,7 @@ function locked(i){
   const name=number(previous)+'「'+esc(source.name)+'」'
   const reason=source.optional?'可以从 '+name+' 开始，也可以先做其他题。':'请先完成主线 '+name+'。'
   dialog(esc(lessons[i].name)+' · 尚未解锁','<p>'+needs+reason+'</p>'+
-    actionBar(textBtn('close','返回'),primary('level:'+previous,'前往 '+number(previous))))
+    actionBar(textBtn('close','返回','back'),primary('level:'+previous,'前往 '+number(previous),'flag')))
 }
 
 export {levelTitle,routeCounts,badge,art,header,fitHeader,showMap,locateLevel,locked}

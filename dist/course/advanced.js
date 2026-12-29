@@ -1,4 +1,3 @@
-// The first two series reserve stars for independent mastery checks.
 // Use stable level IDs. Record the decision left to the player, not the
 // length of a reference circuit or the importance of a named theorem.
 import {parts} from '../core/components.js'
@@ -63,15 +62,13 @@ export const advancedLevels=new Map(Object.entries({
   's9-5-line':stage('在反射点使用已有右界，再把两侧估计合成任意非平凡零点的位置等式。')
 }))
 
-export const phaseTitle={learn:'学习',explore:'探索',build:'制作',master:'独立挑战',practice:'练习'}
+export const phaseTitle={learn:'学习',explore:'探索',build:'制作',practice:'练习'}
 export const mastery=level=>level.config?.phase==='master'
-export const advanced=level=>level.config?.phase
-  ?mastery(level)?{kind:'master',label:phaseTitle.master,focus:level.config.encyclopedia.definition}:undefined
-  :advancedLevels.get(level.id)
+export const advanced=level=>level.config?.phase?undefined:advancedLevels.get(level.id)
 export const starred=level=>!!advanced(level)
 export function levelTags(level){
   const path=level.optional?(level.config?.applies?'支线':'选做'):'主线'
-  if(level.config?.phase)return phaseTitle[level.config.phase]+' · '+path
+  if(level.config?.phase)return [phaseTitle[level.config.phase],path].filter(Boolean).join(' · ')
   const rank=advanced(level)
   return [rank?.label,rank?.part&&parts[rank.part][0],path].filter(Boolean).join(' · ')
 }

@@ -11,9 +11,10 @@ const proofScopes={
 export const taskCaption=t=>t.scope?.label||t.kindLabel+'题'
 const family=k=>/^bind\d+$/.test(k)?'bind':k
 
+const expandBindings=(kinds,local)=>kinds.flatMap(k=>k==='bind'&&local.length?local:[k])
 export function inventory(lessons,lesson){
   const known=lesson.known||lesson.unlock
-  return known.flatMap(k=>k==='bind'&&lesson.local.length?lesson.local:[k]).map(kind=>{
+  return expandBindings(known,lesson.local).map(kind=>{
     const reason=!lesson.canAdd?'本关不可添加元件':
       kind==='bind'&&!lesson.features?.abstraction?'需要先学习函数抽象':
       !lesson.tools.includes(kind)?'本关限制使用':lesson.blocked?.[kind]||''
@@ -98,11 +99,13 @@ function compileTask(config){
   const {only,disabled=[],canAdd=true,canDelete=true}=components
   for(const k of [...unlock,...(only||[]),...disabled])if(!Object.hasOwn(parts,k))fail('未知元件 '+k)
   for(const k of recommended)if(!kinds.includes(k))fail('无效的推荐元件 '+k)
+  const fixedTray=!!only&&!components.dataOnly
+  const tray=fixedTray?expandBindings(only,local):recommended
   const rules=[]
   const names=ids=>ids.map(k=>parts[k][0]).join('、')
   if(!canAdd||only?.length===0)rules.push('不可添加元件')
-  else if(only&&!config.workshop&&!components.dataOnly)rules.push('仅可使用'+names(only))
-  if(disabled.length)rules.push('禁用'+names(disabled))
+  else if(fixedTray&&!config.workshop)rules.push('仅可使用给定的元件')
+  if(!fixedTray&&disabled.length)rules.push('禁用'+names(disabled))
   if(!canDelete)rules.push('不可删除元件')
   const tools=kinds.filter(k=>(!only||only.includes(family(k)))&&!disabled.includes(family(k))&&
     (k!=='probe'||cases.every(c=>c.given.some(g=>g.trial))))
@@ -111,18 +114,23 @@ function compileTask(config){
   // provenance left by the first task when switching to a different one.
   return {config,id,chapter,products:products(config),lawKeys,citedBy:undefined,creationCase:undefined,
     optional:!config.tutorial,presentation,taskKind,kindLabel:taskLabels[taskKind],scope:proofScopes[config.scope],cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
-    tray:canAdd?recommended.filter(k=>tools.includes(k)):[],deletable:canDelete,
+    fixedTray,tray:canAdd?tray.filter(k=>tools.includes(k)):[],deletable:canDelete,
     name:config.title,task:config.objective,text:config.intro||'',formula:config.example||'',
     hints:config.hints||[],outro:config.outro?.trim()||''}
+}
+// Preserve the authored order even when an optional part is earned later.
+function allowedTray(task,tools){
+  if(!task.canAdd)return []
+  return expandBindings(task.config.components.only,task.local).filter(k=>tools.includes(k))
 }
 // Reference answers and recommended trays use only the guaranteed toolkit.
 export function playableTask(task,done,parts){
   const earned=task.bonuses.filter(b=>done.includes(b.index)||parts?.get(b.kind)?.retained)
   const additional=earned.filter(b=>b.allowed).map(b=>b.kind)
+  const tools=[...task.tools,...additional]
   const alternative=!task.config.phase&&task.config.alternativeAnswer?.nodes
   return {...task,known:[...task.known,...earned.map(b=>b.kind)],
-    tools:[...task.tools,...additional],
-    tray:[...task.tray,...additional.filter(k=>alternative&&alternative.some(n=>n.kind===k))]}
+    tools,tray:task.fixedTray?allowedTray(task,tools):[...task.tray,...additional.filter(k=>alternative&&alternative.some(n=>n.kind===k))]}
 }
 export const resultName=(level,task,example,goal)=>'q_'+level.replaceAll('-','_')+'_'+task+'_'+example+'_'+goal
 export function* citedResults(term){
@@ -157,6 +165,7 @@ export function course(configs){
       t.known=[...introduced,...t.lawKeys]
       t.bonuses=bonuses.filter(b=>!introduced.has(b.kind)).map(b=>({...b,allowed:t.tools.includes(b.kind)}))
       t.tools=t.tools.filter(k=>t.lawKeys.includes(k)||introduced.has(family(k))&&(k!=='bind'||features.abstraction))
+      if(t.fixedTray)t.tray=t.tray.filter(k=>t.tools.includes(k))
       if(t.tray.some(k=>!t.tools.includes(k)))throw Error('推荐元件尚未引入 '+l.id)
       for(const c of t.cases){
         c.features=features

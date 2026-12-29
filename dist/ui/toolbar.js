@@ -1,6 +1,6 @@
 import {icon} from '../assets/art.js'
 import {$,esc,btn,textBtn} from './dom.js'
-import {session,hardMode,slot,hasCatalog} from '../course/session.js'
+import {session,hardMode,slot,hasTray} from '../course/session.js'
 import {submission} from '../board/submission.js'
 import {workspace} from '../board/workspace.js'
 import {alignTools} from './mission.js'
@@ -12,7 +12,7 @@ function tools(){
     '<div id="slot-menu" role="group" aria-label="我的方案" hidden></div></div>'+
     '<div class="board-zoom">'+textBtn('confirm-restart','恢复开局','reset','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',session.undo.length?'':'disabled')+
     textBtn('redo','重做','redo','',session.redo.length?'':'disabled')+
-    (session.board.nodes.length?'<i class="sep"></i>'+btn('arrange','整理画布','arrange','arrange'):'')+'</div>'
+    '<i class="sep"></i>'+btn('arrange','整理接线','arrange','arrange')+'</div>'
   alignTools()
 }
 function alignSelection(){
@@ -36,7 +36,7 @@ function controls(){
   const taskOpen=!workspace.closed&&!workspace.casesOpen
   const cases=session.lesson.taskKind==='proof'&&!session.task.workshop?'':panelButton('cases','案例','cases','case-panel',workspace.casesOpen)
   const mobileKeys=workspace.phone?panelButton('fold',taskOpen?'收起任务':'展开任务','file','mission',taskOpen)+cases+
-    (hasCatalog()?panelButton('tray','元件托盘','tray','shelf',workspace.trayOpen):'')+
+    (hasTray()?panelButton('tray','元件托盘','tray','shelf',workspace.trayOpen):'')+
     (session.lesson.features.named?panelButton('terms','类型速查','terms','term-panel',workspace.phoneTermsOpen):''):''
   $('dock').innerHTML=mobileKeys+'<div class="task-controls">'+(workspace.phone?'':cases)+
     textBtn(state==='pass'?'summary':'submit',label,hardMode()&&state==='fail'?'close':icon,'play-action run-go is-'+state,

@@ -1,3 +1,4 @@
+import {assess} from '../core/proof.js'
 import {circuitReadings} from '../core/computation.js'
 import {observe} from '../core/workshop/experiment.js'
 
@@ -8,7 +9,7 @@ export function measurements(ir){
   if(!ir.workshop)return []
   if(cache.has(ir))return cache.get(ir)
   const ids=Object.keys(ir.facts)
-  const rows=observe(ir,ids,32)
+  const rows=observe(ir,ids)
   const samples=rows.map(([label,...values])=>{
     const current=new Map(ids.map((id,i)=>[id,values[i]]))
     const outputs=values.slice(ids.length)
@@ -26,4 +27,22 @@ export function readings(lesson,report){
   if(lesson.taskKind==='proof')return []
   if(!cache.has(report.ir))cache.set(report.ir,circuitReadings(report))
   return cache.get(report.ir)
+}
+
+// The board measures all construction cases. Reuse those reports when
+// reading intermediate results, including cases that have not passed.
+const constructions=new WeakMap()
+export function constructionReports(lesson,board,task,report){
+  if(!constructions.has(report)){
+    constructions.set(report,new Map(lesson.cases.map(c=>[c,c===task?report:assess(board,c)])))
+  }
+  return constructions.get(report)
+}
+
+export function observationRows(lesson,board,task,report,watched){
+  if(!watched.size)return []
+  const samples=task.workshop||lesson.taskKind==='definition'?readings(lesson,report):
+    Array.from(constructionReports(lesson,board,task,report).values(),r=>readings(lesson,r)[0])
+  return Array.from(watched,([id,name])=>({name,watch:id,
+    values:samples.map(s=>s?.current.get(id)??'—')}))
 }

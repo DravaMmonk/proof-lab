@@ -380,13 +380,13 @@
   --stop-fill: #123a30;
   --stop-edge: #55c994;
 }
-.play-header .play-stops .done svg:not(.stop-star) {
+.play-header .play-stops .done svg:not(.stop-star,.stop-ring) {
   position: relative;
   width: 18px;
   height: 18px;
   stroke-width: 3.3;
 }
-.play-header .play-stops .done.challenge svg:not(.stop-star) { top: 1px; }
+.play-header .play-stops .done.challenge svg:not(.stop-star,.stop-ring) { top: 1px; }
 .play-header .play-stops .done.here {
   --stop-edge: var(--play-ink);
 }
@@ -452,7 +452,7 @@
   background: var(--play-dock);
 }
 :root .game .play-dock .play-action,
-:root :is(.intro-foot .intro-next, .dialog-actions .is-primary),
+:root :is(.intro-nav .is-primary, .dialog-actions .is-primary),
 .play-hints .actions .primary {
   display: inline-flex;
   align-items: center;
@@ -492,7 +492,7 @@
     inset 0 2px var(--play-gold-top, #ffe798);
 }
 :root[data-theme='paper'] .game .play-dock .play-action,
-[data-theme='paper'] :is(.play-hints .actions .primary, .intro-foot .intro-next, .dialog-actions .is-primary) {
+[data-theme='paper'] :is(.play-hints .actions .primary, .intro-nav .is-primary, .dialog-actions .is-primary) {
   box-shadow: none;
   border-color: transparent;
 }

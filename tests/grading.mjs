@@ -72,7 +72,7 @@ for(const [task,board] of [[pack,empty],[wrap,alwaysEmpty]]){
   assert(!assessTask(board,task).pass)
 }
 assert.deepEqual(caseValues(pack.cases[3]),['0','some 0'])
-assert.deepEqual(caseValues(atNumber('2-2').tasks[1].cases[2]),['从 8 减去 3','5，中间函数(2) = 6'])
+assert.deepEqual(caseValues(atNumber('2-2').tasks[1].cases[2]),['从 8 减去 3','5，g(2) = 6'])
 const packed=assessTask(pack.config.referenceAnswer,pack)
 assert.deepEqual(packed.examples.map(rows=>rows[0].output),['some a','some d','some 85','some 0','some true','some "Hello"'])
 // Eta reduction and beta expansion must not change acceptance.

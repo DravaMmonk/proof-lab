@@ -20,6 +20,8 @@ const dataTools=['app','bind','constant','identity','compose','flip','boolAnd','
 const catalog=Object.keys(parts)
 function shelf(task){
   if(task.components.canAdd===false)return []
+  // An authored toolkit includes alternatives that the reference never uses.
+  if(task.components.only&&!task.components.dataOnly)return [...task.components.only]
   const used=new Set(task.referenceAnswer.nodes.map(n=>n.kind))
   for(const [a,b] of [['left','right'],['inl','inr']]){
     if(used.has(a)||used.has(b))used.add(a).add(b)
@@ -146,8 +148,10 @@ export function route(raw=bank()){
         for(const k of c.unlock)known.add(k)
         // Only the catalogue filter is set here. Optional tools still need a
         // checked submission and are added by playableTask when earned.
-        if(task.workshop)c.only??=dataTools.filter(k=>known.has(k))
-        else if(task.behavior&&!c.only){
+        if(task.workshop&&!c.only){
+          c.dataOnly=true
+          c.only=dataTools.filter(k=>known.has(k))
+        }else if(task.behavior&&!c.only){
           c.dataOnly=true
           c.only=[...known].filter(k=>!Object.hasOwn(ops,k)||['low','high','zero'].includes(k))
         }

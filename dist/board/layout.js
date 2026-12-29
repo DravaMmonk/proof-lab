@@ -2,7 +2,7 @@ import {portrait} from '../ui/viewport.js'
 import {flowLayout,portraitLayout,openingPortrait,openingHeight,openingWidth,deskMargin,phoneMinZoom,phoneEdge,phoneScroll,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
-import {openSlot,phoneSlot,deskSlot} from './open-slot.js'
+import {directedSlot,phoneSlot,deskSlot} from './open-slot.js'
 import {placementGuide} from './tray-intent.js'
 import {workspace} from './workspace.js'
 
@@ -80,7 +80,13 @@ function insertCard(cards,{insert:id,anchor}){
     const [dx,dy]=spacing(part,target),sign=anchor.before?-1:1
     preferred=phone?[anchor.cross,target.y+sign*dy]:[target.x+sign*dx,anchor.cross]
   }
-  const guide=target&&placementGuide(anchor.intent,phone,part,preferred)
+  const rect=part.el.getBoundingClientRect()
+  const sockets=new Map(all('.port-anchor',part.el).map(el=>{
+    const r=el.getBoundingClientRect()
+    return [el.dataset.socket,{x:(r.left+r.width/2-rect.left-rect.width/2)/z,
+      y:(r.top+r.height/2-rect.top-rect.height/2)/z}]
+  }))
+  const guide=target&&placementGuide(anchor.intent,phone,part,preferred,sockets)
   if(guide)preferred=guide.aim
   const obstacles=[...others]
   const shelf=$('shelf').getBoundingClientRect()
@@ -95,7 +101,7 @@ function insertCard(cards,{insert:id,anchor}){
   }
   const locate=area=>phone?phoneSlot(part,obstacles,area,wires,preferred,session.board.links,anchor,guide)
     :deskSlot(part,obstacles,area,wires,preferred,guide,target)
-  let placement=locate(view)
+  let placement=(guide&&directedSlot(part,obstacles,view,wires,anchor,guide,phone))??locate(view)
   // Pan only when the visible area cannot accommodate the card.
   if(!placement.slot){
     const row=part.h+part.gapY+32/z
@@ -103,8 +109,7 @@ function insertCard(cards,{insert:id,anchor}){
     // A goal can already sit below the tray after an earlier insertion.
     const bottom=phone?Math.max(view.bottom,...others.map(c=>c.y+c.h/2)):view.bottom
     const extended={...view,top,bottom:bottom+row}
-    placement=phone?locate(extended):{slot:openSlot(part,obstacles,extended,wires,
-      [(view.left+view.right)/2,(view.top+view.bottom)/2])}
+    placement=locate(extended)
   }
   if(placement.layout)return placement.layout
   let {slot,move}=placement
@@ -178,9 +183,20 @@ function mountCards(cards,mode,priority){
   }
 }
 // Move just enough to keep a new or expanded card clear of the panels.
-export function revealCard(id){
-  const r=$('node-'+id).getBoundingClientRect()
+export function revealCard(id,anchor){
+  let r=$('node-'+id).getBoundingClientRect()
   const {left,right,top,bottom}=visibleArea()
+  if(anchor){
+    const {primary,matches}=anchor.intent
+    for(const p of [primary,...matches.filter(p=>p!==primary&&p.visible)]){
+      const el=$('node-'+p.node)
+      if(!el)continue
+      const box=el.getBoundingClientRect()
+      const union={left:Math.min(r.left,box.left),right:Math.max(r.right,box.right),
+        top:Math.min(r.top,box.top),bottom:Math.max(r.bottom,box.bottom)}
+      if(union.right-union.left<=right-left&&union.bottom-union.top<=bottom-top)r=union
+    }
+  }
   const dx=Math.max(0,left-r.left)+Math.min(0,right-r.right)
   const dy=Math.max(0,top-r.top)+Math.min(0,bottom-r.bottom)
   if(Math.abs(dx)<1&&Math.abs(dy)<1)return

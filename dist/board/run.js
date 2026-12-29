@@ -51,9 +51,9 @@ function locateNode(id,force=false){
 function skipLevel(){
   if(!lessons[session.at].optional)return
   const {main,side}=nextRoutes(data,lessons,session.at)
-  dialog('跳过本关？',actionBar(textBtn('close','取消'),
-    side<0?'':textBtn('level:'+side,'支线 '+lessons[side].number),
-    main<0?primary('map','地图'):primary('level:'+main,'主线 '+lessons[main].number)))
+  dialog('跳过本关？',actionBar(textBtn('close','取消','close'),
+    side<0?'':textBtn('level:'+side,'支线 '+lessons[side].number,'branch'),
+    main<0?primary('map','地图','map'):primary('level:'+main,'主线 '+lessons[main].number,'flag')))
 }
 function submit(){
   const {state}=submission(session)

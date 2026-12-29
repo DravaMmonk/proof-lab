@@ -53,10 +53,11 @@ function nextOpen(){
 }
 const available=()=>inventory(lessons,session.lesson)
 const canPlace=k=>available().some(item=>item.kind===k&&!item.reason)
-const hasCatalog=()=>available().length>0
+const hasCatalog=()=>!session.lesson.fixedTray&&available().length>0
+const hasTray=()=>session.lesson.fixedTray?session.lesson.tray.some(canPlace):hasCatalog()
 function unavailable(circuit){
   const usable=new Set(available().filter(item=>!item.reason).map(item=>item.kind))
   return circuit.nodes.find(n=>!usable.has(n.kind)&&!session.lesson.start.nodes.some(v=>v.id===n.id&&v.kind===n.kind))
 }
 
-export {lessons,chapters,number,archive,profileId,data,locate,session,taskLabel,canAdvance,hasNextTask,storeFailed,slot,persist,save,unlocked,nextOpen,available,canPlace,hasCatalog,startSession,unavailable,activatePlayer}
+export {lessons,chapters,number,archive,profileId,data,locate,session,taskLabel,canAdvance,hasNextTask,storeFailed,slot,persist,save,unlocked,nextOpen,available,canPlace,hasCatalog,hasTray,startSession,unavailable,activatePlayer}

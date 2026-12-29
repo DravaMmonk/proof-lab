@@ -141,7 +141,7 @@ svg.slot-symbol:has(polygon){
 .board-wires.focus-wires .lit .lead{stroke-width:6}
 .board-zoom .arrange svg{width:20px;height:20px}
 @media(max-width:440px){
- .game .play-phone #tools:has(.arrange) .slots-toggle span{max-width:15vw}
+ .game .play-phone #tools .slots-toggle span{max-width:15vw}
 }
 
 /* Reserve the widest action row (four buttons) even before a selection.

@@ -1,3 +1,4 @@
+import {naturalPairs} from '../computation.js'
 import * as M from './exact.js'
 
 // A contract describes facts about the user's outputs ($0, $1, ...), never
@@ -5,7 +6,8 @@ import * as M from './exact.js'
 // can explain a failure but cannot prove an infinite family of instances.
 const {num,print}=M
 const bool=[false,true],zero=num(0),one=num(1)
-const sampleLists=[[],[2],[2,3],[0,1,2],[4,4,4,4]].map(xs=>xs.map(num))
+const sampleLists=[[],[2],[2,3],[0,1,2],[4,4,4,4],[0],[1],[0,0],[3,0],[1,1,1],
+  [5],[3,2],[0,4],[1,2,3],[2,0,2],[1,0,0,1],[7,1],[2,2,3],[1,2,0,3],[1,1,1,1,1]].map(xs=>xs.map(num))
 const lengthOf=xs=>xs.list?xs.count:num(xs.length)
 const totalOf=xs=>xs.list?xs.total:xs.reduce(M.add,zero)
 const half=a=>M.div(M.sub(a,M.even(a)?zero:one),num(2))
@@ -38,9 +40,14 @@ function values(name,type,sample){
   if(type.startsWith('Bool → '))return tables(type.split(' → ').length-1)
   if(sample){
     const positive=type.endsWith('+'),nonzero=type.endsWith('!')
-    const data=type.startsWith('Nat')?[0,1,2,4,7,11]:[0,1,-1,2,-3,5,9]
-    const list=data.filter(n=>positive?n>0:!nonzero||n!==0).map(num)
-    if(type.startsWith('Rat')||type==='fraction')list.push(M.div(one,num(2)),M.div(num(5),num(3)))
+    const natural=type.startsWith('Nat'),rational=type.startsWith('Rat')||type==='fraction'
+    const list=[]
+    for(let i=0;list.length<20;i++){
+      if(!i&&(positive||nonzero))continue
+      list.push(num(i))
+      if(!natural&&!positive&&i)list.push(num(-i))
+      if(rational&&i)list.push(M.div(num(i),num(i+1)))
+    }
     return list
   }
   if(type==='fraction'){
@@ -103,7 +110,7 @@ function nodesOf(body){
   if(!cached.has(body))cached.set(body,new Map(body.nodes.map(n=>[n.id,n])))
   return cached.get(body)
 }
-function machine(task,params,abstract,budget){
+function machine(task,params,abstract,budget,trace){
   function fold(base,step){
     const fn=xs=>{
       if(!Array.isArray(xs))throw Error('任意长的列表要靠递归规律计算。可先封装总和或长度。')
@@ -150,7 +157,12 @@ function machine(task,params,abstract,budget){
       if(id.startsWith('l'))return env[id]
       if(id.startsWith('s'))return inputs[Number(id.slice(1))]
       const {op,args,binds}=nodes.get(id)
-      if(binds)return x=>run(args[0],{...env,[binds]:x})
+      if(binds)return x=>{
+        if(trace&&body===task)trace.set(binds,x)
+        const result=run(args[0],{...env,[binds]:x})
+        if(trace&&body===task)trace.set(id,result)
+        return result
+      }
       const arg=i=>run(args[i],env)
       if(op==='app')return arg(0)(arg(1))
       if(op==='choose')return b=>arg(b?1:0)
@@ -169,14 +181,14 @@ function machine(task,params,abstract,budget){
   }
   return (root,locals)=>execute(task,root,params,locals)
 }
-function evaluateCase(task,model,env,sample,budget){
+function evaluateCase(task,model,env,sample,budget,trace){
   const args=task.given.map(g=>g.constant?constant(g.term):evaluate(model.args?.[g.term]??g.term,env))
   const names=Object.fromEntries(task.given.map((g,i)=>[g.term,args[i]]))
   if(!sample&&model.fractions)for(const [key,p,q] of model.fractions){
     const arg=names[key]
     arg.pieces=[env[p],env[q]]
   }
-  const run=machine(task,args,!sample,budget)
+  const run=machine(task,args,!sample,budget,trace)
   const input=task.given.filter(g=>!g.constant).map(({term})=>term+' = '+print(names[term])).join('，')
   return {run,names:{...env,...names},input}
 }
@@ -251,22 +263,28 @@ function models(task){
 }
 // Concrete inspection is deliberately separate from the proof path. At most a
 // few calls are made per model. The symbolic pass below still has to succeed.
-function* instances(task,limit,locals={}){
+function* instances(task,limit,extra={}){
   const groups=models(task).map(m=>{
-    const vars=Object.entries({...m.vars,...locals})
+    const vars=Object.entries({...m.vars,...extra})
     const lists=vars.map(([s,t])=>values(s,t,true))
     const size=lists.reduce((a,b)=>a*b.length,1)
-    return {m,vars,lists,size}
+    const paired=vars.length===2&&vars.every(([,type])=>type==='Nat')
+    return {m,vars,lists,size,paired}
   })
   // Interleave boundary cases. For a small finite truth table visit every
   // combination in reading order, with the rightmost input changing fastest.
-  for(let i=0;i<limit;i++)for(const {m,vars,lists,size} of groups){
+  for(let i=0;i<limit;i++)for(const {m,vars,lists,size,paired} of groups){
     if(i>=size)continue
+    if(paired&&i<naturalPairs.length){
+      yield [m,Object.fromEntries(vars.map(([k],j)=>[k,num(naturalPairs[i][j])]))]
+      continue
+    }
     let k=i
     const entries=Array(vars.length)
     for(let j=vars.length-1;j>=0;j--){
       const list=lists[j]
-      const offset=size>limit?(vars.length-1-j)*i:0
+      // Stagger dimensions so a short sample includes unequal pairs in both orders.
+      const offset=size>limit?[0,7,13][(vars.length-1-j)%3]*i:0
       entries[j]=[vars[j][0],list[(k+offset)%list.length]]
       k=Math.floor(k/list.length)
     }
@@ -308,44 +326,61 @@ export function checkWorkshop(task){
   }
 }
 
-export function observe(ir,inspect=[],limit=10){
-  const rows=[],budget={left:75000}
-  if(!ir.workshop)return rows
-  const locals={}
-  for(const id of inspect)for(const k of ir.facts[id]?.free||[]){
-    const type=ir.types[ir.facts[k].type]
-    if(['Nat','Int','Rat','Bool','Prop'].includes(type.text))locals[k]=type.text
+// Function arguments belong to the public call, independently of how many
+// binders or intermediate gates the current implementation happens to use.
+function callInputs(ir){
+  const model=models(ir)[0]
+  const extra={},args=[]
+  const available=Object.keys(model.vars).filter(k=>!ir.given.some(g=>g.term===k))
+  const goal=ir.goals.find(g=>ir.types[g.type].op==='→')
+  for(let type=ir.types[goal?.type];type?.op==='→';type=ir.types[type.right]){
+    const domain=ir.types[type.left]
+    const name=domain.op==='pred'&&ir.types[domain.left].text==='List'?'List Nat':domain.text
+    const key=available.shift()??(name==='List Nat'?'xs':domain.text==='Nat'?'n':args.length?'y':'x')
+    if(!Object.hasOwn(model.vars,key))extra[key]=name
+    args.push(key)
   }
-  for(const [m,env] of instances(ir,limit,locals)){
-    if(rows.length>=limit)break
-    try{
-      const {input,run}=evaluateCase(ir,m,env,true,budget)
-      const show=id=>{
-        if(!id||!ir.facts[id]?.valid||ir.facts[id].free.some(k=>!Object.hasOwn(locals,k)))return '—'
-        try{
-          const v=run(id,env)
-          if(typeof v!=='function')return print(v)
-          if(v.equations?.shape==='list')return sampleLists.slice(0,4).map(xs=>print(v(xs))).join('、')
-          if(v.equations)return [0,1,2,3,4].map(i=>print(v(num(i)))).join('、')
-          const type=ir.types[ir.facts[id].type]
-          if(type.op!=='→')return '函数'
-          const domain=ir.types[type.left]
-          if(domain.text==='Bool'){
-            const pair=bool.map(x=>v(x))
-            if(typeof pair[0]==='function')return pair.map(f=>bool.map(x=>print(f(x))).join(' ')).join(' / ')
-            return pair.map(print).join(' / ')
-          }
-          if(domain.op==='→'&&ir.types[domain.left].text==='Bool'&&env.h)
-            return bool.map(x=>print(v(env.h)(x))).join(' / ')
-          if(domain.text==='Nat')return [0,1,2,3,4].map(i=>print(v(num(i)))).join('、')
-          return '函数'
-        }catch{return '—'}
-      }
-      const localNames=Object.keys(locals).map(k=>ir.facts[k].name+' = '+print(env[k]))
-      const params=[input|| (env.h?'h = '+print(env.h):''),...localNames].filter(Boolean).join('，')
-      const row=[params||'常量',...inspect.map(show),...ir.goals.map(g=>show(g.root))]
-      if(!rows.some(r=>JSON.stringify(r)===JSON.stringify(row)))rows.push(row)
-    }catch{break}
+  return {args,extra}
+}
+
+export function observe(ir,inspect=[],limit){
+  if(!ir.workshop)return []
+  const {args,extra}=callInputs(ir)
+  const finite=models(ir).every(m=>Object.values({...m.vars,...extra}).every(t=>t==='Prop'||t.startsWith('Bool')))
+  const count=limit??(finite?512:20)
+  const rows=[],seen=new Set()
+  // Allow repeated boundary points in different models without displaying duplicates.
+  for(const [m,env] of instances(ir,finite?count:count*3,extra)){
+    if(rows.length>=count)break
+    const trace=new Map()
+    const {input,run}=evaluateCase(ir,m,env,true,{left:15000},trace)
+    const label=[input,...args.map(k=>k+' = '+print(env[k]))].filter(Boolean).join('，')||'常量'
+    if(seen.has(label))continue
+    seen.add(label)
+    const results=new Map()
+    function show(id,goal=false){
+      if(!id||!ir.facts[id]?.valid)return '—'
+      if(results.has(id))return results.get(id)
+      try{
+        if(!ir.facts[id].free.every(k=>trace.has(k)))return '—'
+        const v=trace.has(id)?trace.get(id):run(id,Object.fromEntries(trace))
+        if(typeof v!=='function')return print(v)
+        if(goal||v.equations&&args.length)return print(args.reduce((f,k)=>f(env[k]),v))
+        const type=ir.types[ir.facts[id].type]
+        if(type.op==='→'&&ir.types[type.left].text==='Bool'){
+          const pair=bool.map(x=>v(x))
+          if(typeof pair[0]==='function')return pair.map(f=>bool.map(x=>print(f(x))).join(' ')).join(' / ')
+          return pair.map(print).join(' / ')
+        }
+        return v.label||'λ'
+      }catch{return '—'}
+    }
+    const outputs=ir.goals.map(g=>{
+      const result=show(g.root,ir.types[g.type].op==='→')
+      results.set(g.root,result)
+      return result
+    })
+    rows.push([label,...inspect.map(id=>show(id)),...outputs])
   }
   return rows
 }

@@ -22,6 +22,22 @@ export function givenName(given,named){
   return given.label||given.term
 }
 
+// The goal card shows the map. Its case row shows the value at the chosen argument.
+const expressions={
+  截断减法:'max(a−n,0)',折半:'⌊n/2⌋',计数器:'2 ∣ n',二进制位数:'ℓ₂(n)',
+  列表长度:'|xs|',列表总和:'∑(xs)',集合差:'a ∖ b',包含:'a ⊆ b',
+  绝对值:'|a|',相反数:'−a',整数距离:'|a−b|',两倍:'2a',异或:'a ⊕ b',
+  自然数不超过:'a ≤ b',较小值:'min(a,b)',较大值:'max(a,b)',
+  整数加法:'a+b',整数乘法:'a×b',有理数加法:'a+b',有理数乘法:'a×b',有理数除法:'a/b',
+  有理数取反:'−a',倒数:'a⁻¹',有理数一:'1',否定:'¬a',等价:'a ⇔ b'
+}
+export function caseExpression(task,i){
+  const term=task.goalTerms[i]
+  if(term==='集合差')return '(a ∖ b)(x)'
+  if(task.goals[i].includes('→')&&!expressions[term])return 'φ'
+  return expressions[term]
+}
+
 export function notation(task,report){
   const known=new Set(),aliases=new Map()
   const declarations=declarationsOf(task.context),objectType=objectTypes(declarations,task.given)
@@ -201,7 +217,16 @@ export function notation(task,report){
   }
   function goalLabel(index){
     const type=full(displayType(goals[index]))
-    const term=task.showTerms&&task.goalTerms?.[index]
+    let term=task.showTerms&&task.goalTerms?.[index]
+    if(term&&task.workshop){
+      if(task.workshop.recurrence){
+        const arg=task.workshop.recurrence.shape==='list'?'xs':'n'
+        const value=expressions[term]??'φ('+arg+')'
+        return '('+arg+' ↦ '+value+') : '+type
+      }
+      if(expressions[term])return expressions[term]+' : '+type
+      if(goals[index].includes('→'))term='φ'
+    }
     return term?full(term.replace(identifier,n=>params.get(n)??n))+' : '+type:type
   }
   function givenLabel(index,type){

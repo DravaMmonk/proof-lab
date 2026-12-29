@@ -1,6 +1,6 @@
 import {replacementSites,replacementLine,replacementPage} from '../board/replacements.js'
 import {stateLabels} from '../board/port-state.js'
-import {notation} from '../board/notation.js'
+import {givenName,notation} from '../board/notation.js'
 import {pathPanel} from './summary.js'
 import {circuitDiagram} from './circuit.js'
 import {entries,insertSketch} from './notebook.js'
@@ -9,6 +9,7 @@ import {displayType,localId} from '../core/proof.js'
 import {partArt,icon} from '../assets/art.js'
 import {esc,code,rewriteMarkup} from './dom.js'
 import {lessons,data,session,canPlace,save} from '../course/session.js'
+import {readings} from './experiment.js'
 import {workspace} from '../board/workspace.js'
 import {labels,boardFormula,choiceFormula,ruleFormula} from '../board/render.js'
 import {edit} from '../board/board.js'
@@ -33,7 +34,7 @@ function choosePositions(){
     '<div class="replace-line">'+line+'</div>'+
     '<p class="replacement">代换后 <output aria-live="polite"></output></p>':'<p>请先接好等式和原证明，或恢复自动推断。</p>','bottom-sheet')
   const body=d.querySelector('section')
-  body.insertAdjacentHTML('beforeend','<div class="dialog-actions"><button class="btn" data-auto>自动推断</button><button class="btn is-primary" data-accept>应用</button></div>')
+  body.insertAdjacentHTML('beforeend','<div class="dialog-actions"><button class="btn" data-auto aria-label="自动推断">'+icon('reset')+'<span>自动推断</span></button><button class="btn is-primary" data-accept aria-label="应用">'+icon('check')+'<span>应用</span></button></div>')
   if(sites?.count>3&&sites.from!==sites.to){
     const list=document.createElement('div')
     list.className='rewrite-list'
@@ -41,7 +42,7 @@ function choosePositions(){
     function page(start){
       const {rows,more}=replacementPage(sites,start)
       list.innerHTML=rows.map(row=>'<span class="rewrite-row">'+rewriteMarkup(row)+'</span>').join('')+
-        '<button class="btn" '+(start===1n?'disabled':'')+'>上一页</button><button class="btn" '+(more?'':'disabled')+'>下一页</button>'
+        '<button class="btn" '+(start===1n?'disabled':'')+'>'+icon('back')+'上一页</button><button class="btn" '+(more?'':'disabled')+'>'+icon('taskNext')+'下一页</button>'
       const [prev,next]=list.querySelectorAll('button')
       prev.onclick=()=>page(start-7n)
       next.onclick=()=>page(start+7n)
@@ -70,7 +71,28 @@ function choosePositions(){
   }
   update()
 }
-function detail(k){
+function terminalDetail(id){
+  const {task,lesson,board,report,caseIndex}=session
+  const {expected}=workspace.wiring
+  const index=Number(id.slice(1)),output=id.startsWith('t'),local=expected.locals[id]
+  const view=notation(task,expected)
+  let formula,connection
+  if(output){
+    formula=view.goalLabel(index)
+    const source=board.links[id+'.0']
+    connection=source?'已接入「'+labels.get(source)+'」。':'尚未接入。'
+  }else{
+    const name=local?.name??view.proofs.get(id)??givenName(task.given[index],true)
+    formula=name+' : '+displayType(local?.type??expected.values[id].type)
+    const count=Object.values(board.links).filter(source=>source===id).length
+    connection=(local?'来自「'+labels.get(local.owner)+'」。':'')+(count?'已接到 '+count+' 个端口。':'尚未接出。')
+  }
+  const sample=task.workshop||lesson.taskKind==='definition'?caseIndex:0
+  const value=workspace.casesOpen&&readings(lesson,report)[sample]?.current.get(id)
+  return '<div class="form-part">'+icon(output?'flag':'wire')+'<code>'+boardFormula(formula,false,id)+'</code></div>'+
+    '<p>'+esc(connection)+'</p>'+(value?'<p>当前案例　'+code(value)+'</p>':'')
+}
+function partDetail(k){
   const d=component(k,session.task),v=session.report.values[workspace.sel]
   const local=session.report.locals[localId(workspace.sel)]
   const reading=local?.role==='assumption'?'暂时假设 '+displayType(local.type)+' 成立。在这条假设下得到结论，就能证明对应的条件句。':
@@ -84,8 +106,13 @@ function detail(k){
       boardFormula((session.lesson.features.backward?p.name+' : ':'')+displayType(p.type),false,key)
     return '<p>'+esc(role)+' · '+stateLabels[workspace.wiring.states[key]]+' <code>'+formula+'</code></p>'
   }).join(''):''
-  dialog(esc(labels.get(workspace.sel)),'<div class="form-part">'+partArt(d)+ruleFormula(k)+'</div><p>'+boardFormula(reading)+'</p>'+
-    origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(displayType(v.type),false,workspace.sel)+'</pre>':'')+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))
+  return '<div class="form-part">'+partArt(d)+ruleFormula(k)+'</div><p>'+boardFormula(reading)+'</p>'+
+    origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(displayType(v.type),false,workspace.sel)+'</pre>':'')
+}
+function detail(){
+  const id=workspace.sel,node=session.board.nodes.find(n=>n.id===id)
+  const body=node?partDetail(node.kind):terminalDetail(id)
+  dialog(esc(labels.get(id)),body+actionBar(primary('close','知道了')),'part-detail'+(workspace.phone?' bottom-sheet':''))
 }
 function notebook(){
   const list=entries(data,lessons,session.at,session.library).map(e=>{

@@ -202,8 +202,7 @@ const workshop=blocks([
 const progression=blocks([
   ['关卡角色与必做范围',[
     ['探索、学习与制作 · 主线','每一关聚焦一个新知识点。同关的任务从具体例子过渡到一般构造或证明。每个系列按任务数计算，主线占三至四成。'],
-    ['★ 独立挑战 · 支线','数学基础与算术每章保留独立挑战。玩家从空白画布出发，自己决定定义、见证或证明的中间步骤。'],
-    ['综合练习 · 支线','用已经学过的知识解决新问题。先在熟悉的条件下应用，再增加分支、改变假设或要求完整证明。'],
+    ['综合练习 · 支线','用已经学过的知识解决新问题。有些关卡从空白画布开始，由玩家自己决定定义、见证或证明的中间步骤。'],
     ['★ 阶段挑战','用一关综合检验此前学过的知识，留给玩家选择证明策略、见证或中间结论。'],
     ['★ 元件拓展','让玩家把熟悉的元件用在新情境中。换一组数、重复接线或单纯增加步数都不加星。'],
     ['里程碑与研究','里程碑记录重要数学成果。选定一条证明路线后，可从地图找到所需成果的来源。']
@@ -253,12 +252,11 @@ export function pages(lessons){
   const tasks=optional=>lessons.reduce((n,l)=>n+(l.optional===optional?l.tasks.length:0),0)
   const ranks=lessons.map(advanced).filter(Boolean)
   const stagesCount=ranks.filter(r=>r.kind==='stage').length
-  const masteryCount=ranks.filter(r=>r.kind==='master').length
   const live=new Set(lessons.map(l=>(l.config.series?.id??1)+'/'+l.chapter.id))
   const overview=group('从公理到发现',`<div class="plan-lead"><b>From Axioms to Discovery</b><p>从区分一个命题和它的证明开始，把小证明组成函数，用反例找出缺少的条件，最后审查并重建一条研究证明的关键步骤。</p>
     <div class="plan-stats">${jump('series',series.length+' 个系列')}${jump(allChapters,count+' 个章节')}${jump(10,stages.length+' 个里程碑')}</div></div>`)+
     group('首条主线 · 黎曼猜想',research)+
-    group('课程范围',row('当前版本',live.size+' 章 · '+lessons.length+' 关 · '+tasks(false)+' 个主线任务 · '+tasks(true)+' 个支线任务。星标包括 '+masteryCount+' 个独立挑战、'+stagesCount+' 个阶段挑战和 '+(ranks.length-stagesCount-masteryCount)+' 个元件拓展。')+
+    group('课程范围',row('当前版本',live.size+' 章 · '+lessons.length+' 关 · '+tasks(false)+' 个主线任务 · '+tasks(true)+' 个支线任务。星标包括 '+stagesCount+' 个阶段挑战和 '+(ranks.length-stagesCount)+' 个元件拓展。')+
       row('内容深度','有的关卡从定义开始构造，有的调用已核验的数学库定理，练习它的适用条件和推论。里程碑列出每一步实际要做的事。')+
       row('独立规划','证明工坊、自动化工具和扩展系列不计入这条主线。'))+
     group('复查重点',list(['两个同类型的项是否都能通过？若要求特定的计算，哪一组输入能看出差别？','去掉一个前提时，能否给出真正的反例？给定引理是否确实需要这些条件？','长证明中，已练过的部分可以预先接好。留给玩家的应是见证、方向、依赖关系或作用域的选择。']))+

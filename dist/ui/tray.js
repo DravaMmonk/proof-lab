@@ -3,7 +3,7 @@ import {origin} from './origins.js'
 import {component} from '../core/components.js'
 import {icon,partArt} from '../assets/art.js'
 import {$,all,esc,slotFormula,btn,clamp} from './dom.js'
-import {session,hardMode,lessons,available,canPlace,hasCatalog} from '../course/session.js'
+import {session,hardMode,lessons,available,canPlace,hasCatalog,hasTray} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {restriction} from './mission.js'
 import {catalogEntries,catalogGroups,topics,fitsPort} from './part-catalog.js'
@@ -14,15 +14,16 @@ function trayFace(def){
 }
 function shelf(){
   const tray=$('shelf')
-  const availableHere=hasCatalog()
+  const availableHere=hasTray()
+  tray.classList.toggle('fixed-tray',session.lesson.fixedTray)
   tray.classList.toggle('open',availableHere&&workspace.phone&&workspace.trayOpen)
   if(!availableHere){tray.replaceChildren();return}
   const items=session.lesson.tray.filter(canPlace).map(k=>{
     const d=component(k,session.task)
     return btn('add:'+k,d[0],null,'tray-item','data-assembly-part="tray" data-piece="'+k+'"',trayFace(d))
   }).join('')
-  const more=btn('parts','全部元件',null,'tray-item','data-assembly-part="tray" aria-haspopup="dialog"',
-    '<span class="assembly-icon">'+icon('plus',22)+'</span><span class="assembly-label">全部元件</span>')
+  const more=hasCatalog()?btn('parts','全部元件',null,'tray-item','data-assembly-part="tray" aria-haspopup="dialog"',
+    '<span class="assembly-icon">'+icon('plus',22)+'</span><span class="assembly-label">全部元件</span>'):''
   const handle=workspace.phone?'':'<button type="button" class="tray-handle" aria-label="移动元件托盘" title="拖动或用方向键移动，双击或按 Home 归位" data-silent></button>'
   const offset=tray.dataset.task===session.lesson.id+'@'+session.lesson.taskId?$('palette')?.scrollLeft||0:0
   tray.dataset.task=session.lesson.id+'@'+session.lesson.taskId
@@ -65,6 +66,7 @@ function partPicker(tray=false){
   return d
 }
 function catalog(compact=true){
+  if(!hasCatalog())return
   const d=partPicker()
   const dataOnly=session.task.workshop||session.lesson.config.components.dataOnly
   const items=available().filter(item=>!dataOnly||item.reason!=='本关限制使用')
@@ -152,7 +154,8 @@ function drawCatalog(d,compact){
     '<button type="button" data-topic="'+id+'" aria-pressed="'+(id===topic)+'">'+name+'<span>'+n+'</span></button>').join('')
   const shown=groups.filter(([name])=>!topic||name===topic)
   const count=topic?counts.get(topic)||0:options[0][2]
-  d.querySelector('[role=status]').textContent=count+' 个元件'+(count&&!port?' · 点击放置，长按查看详情':'')
+  const verb=workspace.selectedPart?'替换':'放置'
+  d.querySelector('[role=status]').textContent=count+' 个元件'+(count&&!port?' · 点击'+verb+'，长按查看详情':'')
   d.querySelector('.clear-filter').hidden=!(matching||query||usable||topic||source!=='all')
   const sections=shown.map(([name,items])=>'<section class="part-group"><h3>'+name+'<small>'+items.length+'</small></h3>'+
     '<div class="part-items'+(compact?' assembly-tray-scroll':'')+(items.some(e=>e.statement||e.def[0].length>5)?' wide-parts':'')+'">'+items.map(item=>sample(item,compact)).join('')+'</div></section>').join('')||
@@ -165,9 +168,10 @@ function inspectPart(d,k){
   const def=component(k,session.task),reason=available().find(x=>x.kind===k)?.reason
   d.currentKind=k
   const panel=d.querySelector('.part-sheet')
+  const verb=workspace.selectedPart?'替换':'放置'
   panel.hidden=false
   panel.innerHTML='<header>'+partArt(def)+'<h2>'+esc(def[0])+'</h2>'+
-    (reason?'':btn('place-part:'+k,'放置'+def[0],null,'view-mode','','放置'))+
+    (reason?'':btn('place-part:'+k,verb+def[0],workspace.selectedPart?'replace':'plus','view-mode','',verb))+
     btn('hide-part','关闭详情','close','dialog-back')+
     '</header><div class="part-copy">'+ruleFormula(k)+'<p>'+slotFormula(partDescription(def))+'</p>'+
     origin(k)+(reason?'<p class="part-reason">'+esc(reason)+'</p>':'')+'</div>'

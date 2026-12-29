@@ -63,9 +63,9 @@ function summaryAdvance(){
   if(back&&(data.done.includes(session.at)||back.level===session.at))return primary('return-source','返回原题','undo')
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
   const {main,side}=nextRoutes(data,lessons,session.at)
-  const onward=main<0?['map','地图']:['level:'+main,'主线 '+number(main)]
+  const onward=main<0?['map','地图','map']:['level:'+main,'主线 '+number(main),'flag']
   if(side<0)return primary(...onward)
-  const detour=['level:'+side,'支线 '+number(side)]
+  const detour=['level:'+side,'支线 '+number(side),'branch']
   return session.lesson.optional?textBtn(...onward)+primary(...detour):textBtn(...detour)+primary(...onward)
 }
 function resultCard(level,task){
@@ -104,7 +104,7 @@ function summary(){
     (scope?'<p class="grading-note">'+scope.note+'</p>':'')+'</div>'+
     (session.reopened?.length?'<p class="grading-note">这份新解法改变了后续线路的结果。已保留原方案，请从 '+number(session.reopened[0])+' 重新检验。</p>':'')+
     prize+resultCard(level,session.lesson)+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+reference+'</div>'+pathPanel(session.report,!session.task.workshop&&kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
-    actionBar(textBtn('close','留在本关'),summaryAdvance()),'success bottom-sheet')
+    actionBar(textBtn('close','留在本关','close'),summaryAdvance()),'success bottom-sheet')
 }
 
 export {summary,pathPanel}

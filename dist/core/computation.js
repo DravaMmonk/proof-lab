@@ -41,32 +41,61 @@ const rules={
   bits:{inputs:['decreases',d=>n=>d==='decreases'?(n===0?0:successor('bits (n / 2)')):null,body=>n=>body(n)],
     tests:[[0,0],['n > 0',successor('bits (n / 2)')]]}
 }
-// These concrete calls supplement the symbolic equations. Each row keeps
-// the same environment while varying only the arguments supplied by the caller.
-const plusOne=x=>x+1
+// Each column binds its own sources and arguments. The same call drives
+// the preview, live readings and concrete check before the general law.
+const naturals=Array.from({length:20},(_,n)=>n)
+const pairs=[[0,0],[3,1],[1,3],[2,2],[4,0],[0,2],[1,0],[0,1],[1,1],[2,1],
+  [2,0],[3,0],[4,1],[2,3],[1,4],[3,2],[2,4],[4,2],[1,2],[3,3]]
+// Keep powers small enough to run the player's nested multiplication circuit.
+export const naturalPairs=[...pairs.slice(0,10),[5,2],[3,5],[6,6],[8,3],[3,10],
+  [9,0],[0,7],[7,6],[6,7],[12,4]]
+const callCase=(inputs,args,expected,fields)=>({inputs,args,expected,fields})
+const simple=(names,tests,inputs=[])=>tests.map(test=>{
+  const args=test.slice(0,-1)
+  return callCase(inputs,args,test.at(-1),Object.fromEntries(names.map((key,i)=>[key,args[i]])))
+})
+const arithmetic=(fn,extra=[],samples=naturalPairs)=>samples.map(([a,n])=>callCase([a,...extra],[n],fn(a,n),{a,n}))
+const transforms=[['x+1',x=>x+1],['2x',x=>2*x],['x²',x=>x*x],['x+3',x=>x+3]]
 const examples={
-  identity:{inputs:[],tests:[[0,0],[7,7],[85,85]]},
-  constant:{context:'b = 7',inputs:[7],tests:[[0,7],[3,7],[12,7]]},
-  nested:{inputs:[],tests:[[2,5,5],[9,5,5],[9,0,0]]},
-  fixed:{context:'a = 4，f(x) = x + 1',inputs:[4,plusOne],tests:[[0,5],[3,5],[8,5]]},
-  compose:{context:'f(x) = x + 1，g(x) = 2x',inputs:[plusOne,x=>2*x],tests:[[0,2],[2,6],[5,12]]},
-  wrap:{inputs:[some,'none'],tests:[[0,'some 0'],[85,'some 85'],[true,'some true'],['"Hello"','some "Hello"']]},
-  lift:{context:'按相等分组，f(x) = x + 1',inputs:[_=>x=>plusOne(Number(x.slice(1,-1))),'ok'],tests:[['[0]',1],['[4]',5],['[9]',10]]},
-  price:rules.price,
-  branches:{...rules.price,context:'a = 2，b = 7'},
-  flip:rules.flip,boolAnd:rules.boolAnd,boolOr:rules.boolOr,
-  predNat:{inputs:[0],tests:[[0,0],[1,0],[2,1],[8,7]]},
-  mulNat:{context:'a = 3',inputs:[3,0],tests:[[0,0],[1,3],[2,6],[5,15]]},
-  powNat:{context:'a = 2',inputs:[2],tests:[[0,1],[1,2],[2,4],[4,16]]},
-  rec:{context:'a = 1，step(n, r) = r + n + 1',inputs:[1,n=>r=>r+n+1],tests:[[0,1],[1,2],[2,4],[3,7]]},
-  iterate:{context:'a = 2，f(x) = 2x',inputs:[2,x=>2*x],tests:[[0,2],[1,4],[2,8],[3,16]]},
-  addNat:{context:'a = 3',inputs:[3],tests:[[0,3],[1,4],[4,7],[10,13]]},
-  bits:{inputs:['decreases',d=>n=>d==='decreases'?32-Math.clz32(n):null,body=>n=>body(n)],
-    tests:[[0,0],[1,1],[2,2],[7,3],[8,4],[13,4]]}
+  identity:simple(['x'],[0,7,85,...naturals.filter(x=>x!==0&&x!==7).slice(0,17)].map(x=>[x,x])),
+  constant:pairs.map(([b,x])=>callCase([b],[x],b,{b,x})),
+  nested:simple(['y','x'],[[2,5],...pairs.slice(1)].map(([y,x])=>[y,x,x])),
+  fixed:pairs.map(([a,y],i)=>{
+    const [expr,f]=transforms[i%4]
+    return callCase([a,f],[y],f(a),{a,'f(x)':expr,y})
+  }),
+  compose:[0,2,5,...naturals.filter(x=>![0,2,5].includes(x))].map((x,i)=>{
+    const [left,f]=transforms[Math.floor(i/5)], [right,g]=transforms[(1+Math.floor(i/3))%4]
+    return callCase([f,g],[x],g(f(x)),{'f(x)':left,'g(x)':right,x})
+  }),
+  wrap:simple(['x'],[0,85,true,false,'"Hello"',...naturals.slice(1,16)].map(x=>[x,some(x)]),[some,'none']),
+  lift:naturals.map(n=>{
+    const [expr,f]=transforms[n%4],x='['+n+']'
+    return callCase([_=>v=>f(Number(v.slice(1,-1))),'ok'],[x],f(n),{'f(x)':expr,'[x]':x})
+  }),
+  price:simple(['x'],rules.price.tests,rules.price.inputs),
+  branches:pairs.slice(0,10).flatMap(([a,b])=>[false,true].map(x=>callCase([a,b],[x],x?b:a,{a,b,x}))),
+  flip:simple(['x'],rules.flip.tests,rules.flip.inputs),
+  boolAnd:simple(['x','y'],rules.boolAnd.tests,rules.boolAnd.inputs),
+  boolOr:simple(['x','y'],rules.boolOr.tests,rules.boolOr.inputs),
+  predNat:simple(['n'],naturals.map(n=>[n,Math.max(0,n-1)]),[0]),
+  mulNat:arithmetic((a,n)=>a*n,[0]),
+  powNat:arithmetic((a,n)=>a**n,[],pairs),
+  rec:pairs.map(([a,n],i)=>{
+    const d=1+i%3
+    return callCase([a,k=>r=>r+k+d],[n],a+n*(n-1)/2+n*d,{a,'F(k,r)':'r+k+'+d,n})
+  }),
+  iterate:pairs.map(([a,n],i)=>{
+    const double=i%2===0
+    return callCase([a,double?x=>2*x:x=>x+1],[n],double?a*2**n:a+n,{a,'f(x)':double?'2x':'x+1',n})
+  }),
+  addNat:arithmetic((a,n)=>a+n),
+  bits:simple(['n'],naturals.map(n=>[n,32-Math.clz32(n)]),
+    ['decreases',d=>n=>d==='decreases'?32-Math.clz32(n):null,body=>n=>body(n)])
 }
+const describe=({args,fields},value)=>({input:args.join('、'),fields,output:String(value)})
 export function definitionExamples(behavior){
-  const {context,tests}=examples[behavior]
-  return tests.map(test=>({context,input:test.slice(0,-1).join('、'),output:String(test.at(-1))}))
+  return examples[behavior].map(c=>describe(c,c.expected))
 }
 export const computationKind=id=>Object.hasOwn(rules,id)?rules[id].tests?'definition':'construction':null
 
@@ -160,8 +189,8 @@ function evaluator(task,sources,record){
 export function circuitReadings(report){
   const {ir,values}=report
   const sample=examples[ir.behavior]
-  const sources=sample?.inputs??(ir.sample?ir.given.map(literal):null)
-  return (sample?.tests??[[]]).map(test=>{
+  return (sample??[{}]).map(({inputs,args})=>{
+    const sources=inputs??(ir.sample?ir.given.map(literal):null)
     const current=new Map(),locals={}
     const facts=Object.entries(ir.facts)
     for(const [id,fact] of facts){
@@ -185,7 +214,7 @@ export function circuitReadings(report){
         // Even an unfinished abstraction can bind its input before its body fails.
         try{
           const value=run(root)
-          if(sample)test.slice(0,-1).reduce((fn,x)=>fn(x),value)
+          if(sample)args.reduce((fn,x)=>fn(x),value)
           else if(typeof value==='function'&&ir.sample.argument!=null)value(ir.sample.argument)
         }catch{current.set(root,'—')}
       }
@@ -228,19 +257,21 @@ export function compute(task,index){
     const previousTerm=prior?value('n'):null
     const display=x=>String(x).replace(/rec\[[^\]]*\]/g,'递归结果').replace(previous,prior?'('+prior+')':previous)
     const checks=[],calls=[]
-    const sample=examples[task.behavior]
-    // Show a concrete counterexample first. Passing the examples still requires the general law.
-    for(const spec of sample===rule?[rule]:[sample,rule]){
-      const fn=spec===rule?value:evaluate(spec.inputs)
-      for(const test of spec.tests){
-        const args=test.slice(0,-1),expected=test.at(-1)
-        const result=args.reduce((f,x)=>f(x),fn)
-        const target=spec===rule&&prior&&typeof expected==='string'?expected.replace(previous,()=>previousTerm):expected
-        const input=args.join('、')
-        if(result!==target)return {msg:'类型正确，但输入 '+input+' 时应得到 '+display(expected)+'，实际得到 '+display(result)+'。'}
-        if(spec===rule)checks.push({input,output:display(expected)})
-        if(spec===sample)calls.push({input,output:String(result),context:spec.context})
+    for(const c of examples[task.behavior]){
+      const result=c.args.reduce((f,x)=>f(x),evaluate(c.inputs))
+      if(result!==c.expected){
+        const input=c.args.length>1?c.args.join('、'):Object.entries(c.fields).map(([key,v])=>key+' = '+v).join('，')
+        return {msg:'类型正确，但输入 '+input+' 时应得到 '+display(c.expected)+'，实际得到 '+display(result)+'。'}
       }
+      calls.push(describe(c,result))
+    }
+    for(const test of rule.tests){
+      const args=test.slice(0,-1),expected=test.at(-1)
+      const result=args.reduce((f,x)=>f(x),value)
+      const target=prior&&typeof expected==='string'?expected.replace(previous,()=>previousTerm):expected
+      const input=args.join('、')
+      if(result!==target)return {msg:'类型正确，但输入 '+input+' 时应得到 '+display(expected)+'，实际得到 '+display(result)+'。'}
+      checks.push({input,output:display(expected)})
     }
     return {checks,calls}
   }catch{

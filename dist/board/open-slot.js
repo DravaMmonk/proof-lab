@@ -1,4 +1,4 @@
-import {spacing,terminalDirection} from './flow.js'
+import {spacing,terminalDirection,wireBend} from './flow.js'
 
 // Sample the viewport and the exact boundaries of narrow gaps between cards.
 function candidates(min,max,step,blocks,lo,hi){
@@ -27,6 +27,10 @@ export function openSlot(part,others,view,wires,preferred,guide){
   const xs=candidates(left,right,step,blocks,'l','r')
   const ys=candidates(top,bottom,step,blocks,'t','b')
   const [cx,cy]=preferred??[(left+right)/2,(top+bottom)/2]
+  if(preferred){
+    if(cx>=left&&cx<=right)xs.push(Math.round(cx))
+    if(cy>=top&&cy<=bottom)ys.push(Math.round(cy))
+  }
   const pad=8/z
   let best=null,score=-Infinity,hits=Infinity
   for(const y of ys){
@@ -160,7 +164,7 @@ export function phoneRow(part,others,view,wires,preferred,parallel=false){
 
 // Cards with overlapping vertical spans share a row. Preserve their offsets
 // while borrowing slack from the gaps above and below the new card.
-function phoneRows(cards,view){
+function flowRows(cards,view){
   const rows=[]
   for(const c of cards.filter(c=>c.x+c.w/2>view.left&&c.x-c.w/2<view.right)
     .sort((a,b)=>a.y-a.h/2-(b.y-b.h/2))){
@@ -207,7 +211,7 @@ function spread(rows,sign,edge,gap,layout){
 
 export function phoneSlot(part,others,view,wires,preferred,links,anchor,guide){
   const cards=others.filter(c=>c.id),fixed=others.filter(c=>!c.id)
-  const rows=phoneRows(cards,view),gap=part.gapY
+  const rows=flowRows(cards,view),gap=part.gapY
   slack(rows,-1,gap)
   slack([...rows].reverse(),1,gap)
   const min=Math.max(part.top,Math.ceil(view.top+part.h/2))
@@ -296,4 +300,115 @@ export function phoneSlot(part,others,view,wires,preferred,links,anchor,guide){
   const pairCost=cost(pair.slot)+obstruction(part,view,wires,pair.slot)
   if(aligned&&pairCost<=score+unit)return pair
   return disrupted&&pairCost+(shifted?gap:part.h)<score?pair:best
+}
+
+// Once a row moves, the old SVG still occupies the gap we just opened.
+// Sample the curves at their proposed endpoints without changing the DOM.
+function movedWires(leads,cards,moved,axis,z){
+  const shift=new Map(cards.filter(c=>moved.has(c.id)).map(c=>[c.id,moved.get(c.id)[1]-c[axis]]))
+  const position=p=>({...p,[axis]:p[axis]+(shift.get(p.key.split('.')[0])??0)})
+  const points=[]
+  for(const [source,sink] of leads){
+    const {x,y}=position(source),{x:u,y:v}=position(sink)
+    const [dx,dy]=wireBend(x,y,u,v,axis==='y')
+    const steps=Math.max(1,Math.ceil((Math.hypot(u-x,v-y)+dx+dy)*z/6))
+    for(let i=0;i<=steps;i++){
+      const t=i/steps,mix=t*t*(3-2*t),bend=3*t*(1-t)*(1-2*t)
+      points.push({x:x+(u-x)*mix+dx*bend,y:y+(v-y)*mix+dy*bend})
+    }
+  }
+  return points
+}
+
+// Look between the inferred endpoints first. Rotate the desktop onto the
+// same axis so inserting a column uses the same spacing rules as a phone row.
+export function directedSlot(part,others,view,wires,anchor,guide,phone){
+  const {primary,matches,explicit}=anchor.intent
+  if(!matches.length&&!others.some(c=>c.id?.startsWith('t')))return null
+  const axis=phone?'y':'x',cross=phone?'x':'y'
+  const lo=phone?'top':'left',hi=phone?'bottom':'right'
+  const width=phone?'w':'h',height=phone?'h':'w'
+  const gap=phone?part.gapY:part.gapX
+  const half=part[height]/2
+  const cards=others.filter(c=>c.id)
+  const distance=c=>Math.ceil(half+c[height]/2)+gap
+  const before=new Set(),after=new Set()
+  for(const p of matches){
+    // Do not let a second guess force the chosen port to wire backwards.
+    const ordered=p.input===primary.input||(p.input?p.along>primary.along:p.along<primary.along)
+    if(p===primary||ordered&&p.known&&p.visible&&!explicit&&p.node!==anchor.peer){
+      const group=p.input?after:before
+      group.add(p.node)
+    }
+  }
+  for(const c of cards)if(c.id.startsWith('t'))after.add(c.id)
+  const upstream=cards.filter(c=>before.has(c.id))
+  const downstream=cards.filter(c=>after.has(c.id))
+  const start=Math.max(part[lo],...upstream.map(c=>c[axis]+distance(c)))
+  const end=Math.min(part[hi],...downstream.map(c=>c[axis]-distance(c)))
+  const peer=cards.find(c=>c.id===anchor.peer)
+  const lane={...part,[lo]:start,[hi]:end}
+  if(peer){
+    const edge=anchor.side<0?(phone?'right':'bottom'):(phone?'left':'top')
+    const limit=anchor.side<0?(phone?'left':'top'):(phone?'right':'bottom')
+    const boundary=peer[cross]+anchor.side
+    if(anchor.side*(part[limit]-boundary)>=0)lane[edge]=boundary
+  }
+  const free=openSlot(lane,others,view,wires,guide.aim,guide)
+  if(free&&!coversWire(part,wires,free))return {slot:free}
+
+  // Open only the missing space. Borrow visible slack before extending
+  // the page, stop at the first untouched row and preserve branch order.
+  const extent={left:-Infinity,right:Infinity,top:view[lo],bottom:part[hi]}
+  const rows=flowRows(cards.map(c=>({id:c.id,x:c[cross],y:c[axis],w:c[width],h:c[height],
+    top:c[lo],bottom:c[hi]})),extent)
+  // A new local parameter can share the abstraction's row. Keep the
+  // parameter upstream while opening space in front of the chosen input.
+  if(primary.input){
+    const index=rows.findIndex(r=>r.cards.some(c=>c.id===primary.node))
+    const row=rows[index]
+    if(row?.cards.some(c=>terminalDirection(c.id)<0)){
+      const inputs=row.cards.filter(c=>terminalDirection(c.id)<0)
+      const rest=row.cards.filter(c=>terminalDirection(c.id)>=0)
+      rows.splice(index,1,...flowRows(inputs,extent),...flowRows(rest,extent))
+    }
+  }
+  slack(rows,-1,gap)
+  // Count the available space on screen separately from the board limits.
+  const visible=rows.map(r=>({...r,down:Math.min(r.down,Math.max(0,Math.floor(view[hi]-r.bottom)))}))
+  slack([...visible].reverse(),1,gap)
+  slack([...rows].reverse(),1,gap)
+  const first=rows.findLastIndex(r=>r.cards.some(c=>before.has(c.id)))+1
+  const last=rows.findIndex(r=>r.cards.some(c=>after.has(c.id)))
+  const aim=guide.aim[phone?1:0]
+  let best=null,score=Infinity
+  for(let i=first;i<=(last<0?rows.length:last);i++){
+    const a=rows[i-1],b=rows[i]
+    const min=a?Math.ceil(a.bottom+half+gap):part[lo]
+    const max=b?Math.floor(b.top-half-gap):part[hi]
+    const low=Math.max(part[lo],min-(a?.up??0))
+    const high=Math.min(part[hi],max+(b?.down??0))
+    if(low>high)continue
+    const near=Math.max(Math.min(min,max),Math.min(Math.max(min,max),aim))
+    const inView=b?max+visible[i].down:view[hi]-half
+    const y=Math.min(high,Math.max(low,Math.round(Math.min(near,inView))))
+    const moved=new Map()
+    spread(rows.slice(0,i).reverse(),-1,y-half,gap,moved)
+    spread(rows.slice(i),1,y+half,gap,moved)
+    const obstacles=others.map(c=>moved.has(c.id)?{...c,[axis]:moved.get(c.id)[1]}:c)
+    const bounds={...view,[lo]:y-half,[hi]:y+half}
+    const leads=anchor.intent.leads
+    const samples=moved.size&&leads?.length?movedWires(leads,cards,moved,axis,view.z):wires
+    const slot=openSlot({...lane,[lo]:y,[hi]:y},obstacles,bounds,samples,guide.aim,guide)
+    if(!slot)continue
+    const travel=Math.max(0,min-y,y-max)
+    const scroll=Math.max(0,view[lo]+half-y,y+half-view[hi])
+    const cost=guide.cost(...slot)+travel+scroll*2+(coversWire(part,samples,slot)?part[height]*2:0)
+    if(cost>=score)continue
+    const layout=new Map(obstacles.filter(c=>c.id).map(c=>[c.id,[c.x,c.y]]))
+    layout.set(part.id,slot)
+    best={slot,layout}
+    score=cost
+  }
+  return best??(free?{slot:free}:null)
 }

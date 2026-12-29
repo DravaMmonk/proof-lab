@@ -51,7 +51,7 @@ function clearHold(){
   clearTimeout(hold?.timer)
   hold=null
 }
-const holdSelector='#board .node.is-part,[data-piece],[data-choice]'
+const holdSelector='#pieces .node,[data-piece],[data-choice]'
 const partSelector='.node,[data-piece],[data-choice],#floating,#selection .choice,.part-detail,.part-copy code,h1,h2,h3,h4,h5,h6,summary,.course-switch,.objective b,.intro-target b,.maprow,.wb-strip-head b,[role=heading]'
 for(const event of ['contextmenu','selectstart','dragstart']){
   document.addEventListener(event,e=>{
@@ -60,7 +60,7 @@ for(const event of ['contextmenu','selectstart','dragstart']){
   },true)
 }
 function openHeld(el){
-  if(el.matches('#board .node.is-part')){
+  if(el.matches('#pieces .node')){
     workspace.sel=el.dataset.id
     workspace.port=null
     action('inspect',el)
@@ -74,7 +74,7 @@ document.addEventListener('pointerdown',e=>{
   clearHold()
   hideTooltip()
   if(!e.target.closest('.board-corner'))closeSlots()
-  if(!e.isPrimary||e.button!==0||points.size)return
+  if(!e.isPrimary||e.button!==0||points.size||e.target.closest('.watch-frame'))return
   const jack=e.target.closest('.port')
   const card=workspace.phone&&(e.target.closest('#pieces .node')||
     (jack?.dataset.port&&$('node-'+nodeOf(jack.dataset.port))))
@@ -97,7 +97,7 @@ document.addEventListener('pointermove',e=>{
 },true)
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,clearHold,true)
 document.addEventListener('keydown',e=>{
-  const el=e.target.closest('.port')?null:e.target.closest(holdSelector)
+  const el=e.target.closest('.port,.watch-frame')?null:e.target.closest(holdSelector)
   if(el&&e.shiftKey&&e.key==='Enter'){
     e.stopImmediatePropagation()
     e.preventDefault()
@@ -121,7 +121,7 @@ function stopDrag(){
 }
 document.addEventListener('pointerdown',e=>{
   workspace.ignoreClick=0
-  if(topDialog()||e.button>0)return
+  if(topDialog()||e.button>0||e.target.closest('.watch-frame'))return
   const t=e.target,card=t.closest('.node'),jack=t.closest('.port'),tray=t.closest('[data-piece]'),inside=t.closest('#board')
   if(workspace.gesture?.type==='tray')return
   const handle=t.closest('.tray-handle')
@@ -254,7 +254,6 @@ document.addEventListener('click',e=>{
   }
   if(card){
     const id=card.dataset.id
-    if(!id.startsWith('p')){pick(id+(id[0]==='t'?'.0':''));return}
     if(workspace.sel===id)return
     workspace.port=null;workspace.sel=id;refresh()
   }else if(t.closest('#board')){workspace.port=workspace.sel=null;refresh()}
@@ -309,7 +308,7 @@ document.addEventListener('keydown',e=>{
   }
   const mod=e.ctrlKey||e.metaKey
   if(workspace.casesOpen&&e.target.closest('#case-panel,[data-do="cases"]')){
-    const buttons=all('#case-panel button')
+    const buttons=all('#case-panel button[data-do^="sample:"]')
     const index={ArrowLeft:session.caseIndex-1,ArrowRight:session.caseIndex+1,Home:0,End:buttons.length-1}[e.key]
     if(Number.isInteger(index)&&buttons.length){
       e.preventDefault()
@@ -322,7 +321,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){stopDrag();workspace.port=workspace.sel=null;refresh();return}
   if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();history(!e.shiftKey);return}
   if(mod&&e.key==='Enter'){e.preventDefault();submit();return}
-  if(workspace.sel&&['Backspace','Delete'].includes(e.key)){e.preventDefault();remove(workspace.sel);return}
+  if(workspace.selectedPart&&['Backspace','Delete'].includes(e.key)){e.preventDefault();remove(workspace.sel);return}
   const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]},id=e.target.dataset.id
   if(e.target.closest('.tray-handle')&&(moves[e.key]||e.key==='Home')){
     e.preventDefault()

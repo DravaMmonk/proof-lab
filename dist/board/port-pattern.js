@@ -46,16 +46,20 @@ export const calculations={
   recur:(a,f)=>'递归('+a+', '+f+')'
 }
 for(const s of Object.values(ops))if(!s.theorem)calculations[s.key]=(...xs)=>s.inputs.length===2?
-  (['balance','ratio','setDiff','subsetB','distI','minN','maxN','betweenQ'].includes(s.key)?s.title+'('+xs.join(', ')+')':infix(s.mark)(...xs)):
+  infix(s.mark)(...xs):
   xs.length?s.mark+'('+xs[0]+')':s.mark
 Object.assign(calculations,{
-  emptyL:()=>'[]',pushL:infix('∷'),foldL:(a,b)=>'列表递归〔空表 ↦ '+a+'，步骤 '+b+'〕',
-  earlier:(a,b)=>'向前递归〔0 ↦ '+a+'，正数步 '+b+'〕',lengthL:x=>'长度('+x+')',sumL:x=>'总和('+x+')',
+  emptyL:()=>'[]',pushL:infix('∷'),foldL:(a,b)=>'(u([]) = '+a+', u(x∷s) = '+operand(b)+'(x,u(s)))',
+  earlier:(a,b)=>'(u₀ = '+a+', uₙ₊₁ = '+operand(b)+'(n+1,k ↦ uₖ))',
+  lengthL:x=>'|'+x+'|',sumL:x=>'∑('+x+')',
   testWire:x=>x,pTrue:()=>'⊤',pFalse:()=>'⊥',zero:()=>'0',oneQ:()=>'1',
-  pIf:infix('⇒'),eqBit:infix('='),equalN:infix('='),subN:infix('∸'),
+  pIf:infix('⇒'),eqBit:infix('='),equalN:infix('='),subN:(a,b)=>'max('+operand(a)+'−'+operand(b)+',0)',
+  setDiff:infix('∖'),subsetB:infix('⊆'),balance:infix('−'),ratio:infix('/'),
+  distI:(a,b)=>'|'+operand(a)+'−'+operand(b)+'|',minN:(a,b)=>'min('+a+','+b+')',
+  maxN:(a,b)=>'max('+a+','+b+')',betweenQ:(a,b)=>'ξ('+a+','+b+')',
   plusI:infix('+'),plusQ:infix('+'),timesI:infix('×'),timesQ:infix('×'),divQ:infix('÷'),
   negI:x=>'−'+operand(x),negQ:x=>'−'+operand(x),absI:x=>'|'+x+'|',
-  invQ:x=>operand(x)+'⁻¹',credit:x=>'正部('+x+')',debt:x=>'负部('+x+')',
+  invQ:x=>operand(x)+'⁻¹',credit:x=>operand(x)+'⁺',debt:x=>operand(x)+'⁻',
   topQ:x=>'分子('+x+')',bottomQ:x=>'分母('+x+')',halfN:x=>'⌊'+x+'/2⌋',
   eachBit:x=>'∀('+x+')',someBit:x=>'∃('+x+')',evenB:x=>'2 ∣ '+operand(x)
 })
@@ -74,9 +78,10 @@ export function wireTerms(ir,limit=120){
     let value=calculations[n.op]?.(...args)
     if(n.binds)value=ir.facts[n.binds].name+' ↦ '+a
     if(n.op==='app')value=operand(a)+'('+b+')'
-    if(n.op==='recur'||n.op==='iterate')value=(n.op==='recur'?'递归':'迭代')+'〔初值 '+a+'，步骤 '+b+'〕'
-    if(n.op==='identity')value='id'
-    if(n.op==='constant')value='常值('+a+')'
+    if(n.op==='iterate')value='(n ↦ '+operand(b)+'^{∘n}('+a+'))'
+    if(n.op==='recur')value='(u₀ = '+a+', uₙ₊₁ = '+operand(b)+'(n,uₙ))'
+    if(n.op==='identity')value='(x ↦ x)'
+    if(n.op==='constant')value='(_ ↦ '+a+')'
     if(n.op==='compose')value=operand(b)+' ∘ '+operand(a)
     if(!value||value.length>limit)value='〔'+(ops[n.op]?.title||n.op)+'…〕'
     names.set(id,value)

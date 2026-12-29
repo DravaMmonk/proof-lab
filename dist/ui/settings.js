@@ -114,7 +114,7 @@ function editProfile(id){
   let n=archive.serial+1
   while(archive.profiles.some(p=>p.name==='档案 '+n))n++
   const d=dialog(entry?'重命名档案':'新建档案','<label>档案名称<input id="name" maxlength="20" value="'+esc(entry?.name??'档案 '+n)+'"></label>'+
-    '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),primary(entry?'saveProfile:'+id:'createProfile',entry?'保存':'创建并开始')),'bottom-sheet')
+    '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消','close'),primary(entry?'saveProfile:'+id:'createProfile',entry?'保存':'创建并开始',entry?'save':'plus')),'bottom-sheet')
   d.querySelector('input').select()
 }
 function updateProfile(action,id,name){
@@ -145,7 +145,7 @@ function manageProgress(){
   }).join('')
   const d=dialog('关卡解锁','<div class="progress-options">'+options+'</div>'+
     '<p class="sub">解锁只开放所选任务。通关会逐题填入参考答案并标记通过，原有方案保留。开发者参考线路只供预览，退出开发者模式后会返回个人方案。</p>'+
-    '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消'),textBtn('apply-progress','确认','code','btn dev-control','disabled')),'bottom-sheet progress-dialog')
+    '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消','close'),textBtn('apply-progress','确认','code','btn dev-control','disabled')),'bottom-sheet progress-dialog')
   d.addEventListener('change',e=>{
     const button=d.querySelector('[data-do=apply-progress]')
     button.disabled=false

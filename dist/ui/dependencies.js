@@ -20,5 +20,5 @@ export function showDependencies(){
     '沿当前目标回溯，未发现对选择公理的依赖。'
   dialog('查看依赖','<p class="grading-note">'+esc(finding)+'</p><p>从目标沿线往回看。画布上没有参与这份推导的卡片不计入依赖。</p>'+
     cards+'<p>卡片的公理清单由 Lean 离线核对。排中律和双重否定消去也会用到选择公理。本题由游戏按当前接线检查。</p>'+
-    actionBar(primary('close','回到画布')),'reading dependencies bottom-sheet')
+    actionBar(primary('close','回到画布','undo')),'reading dependencies bottom-sheet')
 }

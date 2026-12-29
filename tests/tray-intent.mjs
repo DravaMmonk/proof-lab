@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {lessons} from './helpers/course.mjs'
-import {deskSlot,phoneSlot} from '../dist/board/open-slot.js'
+import {deskSlot,phoneSlot,directedSlot} from '../dist/board/open-slot.js'
 import {portState} from '../dist/board/port-state.js'
 import {trayIntent,recentFocus,placementGuide} from '../dist/board/tray-intent.js'
 
@@ -84,4 +84,76 @@ for(const phone of [true,false]){
   assert.equal(placement.move.id,target.id)
   assert.equal(placement.move.x,8)
   assert.equal(placement.slot[0],-192)
+}
+
+// Two taps before wiring: retain the exact socket for the intermediate B.
+{
+  const plan=trial('01-05','app',{recent:new Map([['p0',3]])},b=>b.nodes.push({id:'p0',kind:'app'}))
+  assert.equal(plan.primary.key,'p0')
+  assert.equal(plan.routes.find(r=>r.port.key==='p0').socket,'p99.1')
+  assert.deepEqual(keys(plan),['s2','p0','t0.0'])
+}
+
+// A compatible source can be outside the first six, or on a board with
+// an unrelated invalid wire. An incompatible selection must not steer it.
+for(const invalid of [false,true]){
+  const given=Array.from({length:6},()=>({type:'Bool',term:'true'}))
+  given.push({type:'Nat',term:'n'})
+  const task={given,goals:['Bool'],context:''}
+  const board=invalid?{nodes:[{id:'p0',kind:'succ'}],links:{'p0.0':'s0'}}:{nodes:[],links:{}}
+  const {states,links,expected:{values}}=portState(board,task)
+  const ports=given.map((_,i)=>({key:'s'+i,along:i*10,x:i*10,y:0,visible:true}))
+  const next={...board,nodes:[...board.nodes,{id:'p1',kind:'succ'}]}
+  const plan=trayIntent(next,task,ports,{port:'s0',states,links,values})
+  assert.deepEqual(keys(plan),['s6'])
+  assert.equal(plan.primary.key,'s6')
+  assert(!plan.explicit)
+}
+
+// If the only free area lies past the goal, open a row/column in front of it.
+for(const phone of [true,false]){
+  const point=(x,y)=>phone?[x,y]:[y,x]
+  const part={id:'p1',w:70,h:70,gapX:10,gapY:10,left:35,top:35,right:900,bottom:900}
+  const card=(id,u,v)=>({...part,id,x:point(u,v)[0],y:point(u,v)[1]})
+  const source=card('p0',100,90),goal=card('t0',100,170)
+  const view={left:0,right:300,top:0,bottom:300,z:1}
+  const primary={node:'p0',input:false}
+  const anchor={intent:{primary,matches:[primary],explicit:true}}
+  const aim=point(100,170),guide={aim,cost:(x,y)=>Math.hypot(x-aim[0],y-aim[1])}
+  const result=directedSlot(part,[source,goal],view,[],anchor,guide,phone)
+  assert.deepEqual(result.slot,aim)
+  assert.deepEqual(result.layout.get('t0'),point(100,250))
+  assert.deepEqual(result.layout.get('p0'),point(100,90))
+}
+
+// A local input and its binder share a row on short phones. Split them
+// instead of fitting the card beside the binder with a backwards wire.
+{
+  const part={id:'p2',w:70,h:70,gapX:10,gapY:10,left:35,top:35,right:265,bottom:900}
+  const view={left:0,right:300,top:0,bottom:200,z:1}
+  const cards=[{...part,id:'l1',x:90,y:45},{...part,id:'p1',x:180,y:45},{...part,id:'t0',x:150,y:125}]
+  const primary={node:'p1',input:true}
+  const anchor={intent:{primary,matches:[primary],explicit:true}}
+  const guide={aim:[180,-35],cost:(x,y)=>Math.hypot(x-180,y+35)}
+  const {slot,layout}=directedSlot(part,cards,view,[],anchor,guide,true)
+  assert(layout.get('l1')[1]>=part.top&&layout.get('l1')[1]<=45)
+  assert(slot[1]>=layout.get('l1')[1]+80&&layout.get('p1')[1]>=slot[1]+80)
+  assert(layout.get('t0')[1]>=layout.get('p1')[1]+80)
+}
+
+// The outgoing wire of the displaced card must move with it. Scoring its
+// old pixels would force the new gate out of the straight column.
+{
+  const part={id:'p2',w:70,h:70,gapX:10,gapY:10,left:35,top:35,right:265,bottom:900}
+  const view={left:0,right:300,top:0,bottom:400,z:1}
+  const cards=['p0','p1','t0'].map((id,i)=>({...part,id,x:150,y:90+i*80}))
+  const primary={node:'p0',input:false,along:125}
+  const sink={node:'p1',input:true,visible:true,known:true,along:135}
+  const wire=[{key:'p1',x:150,y:205},{key:'t0.0',x:150,y:215}]
+  const anchor={intent:{primary,matches:[primary,sink],leads:[wire]}}
+  const guide={aim:[150,170],cost:(x,y)=>Math.hypot(x-150,y-170)}
+  const result=directedSlot(part,cards,view,wire,anchor,guide,true)
+  assert.deepEqual(result.slot,[150,170])
+  assert.deepEqual(result.layout.get('p1'),[150,250])
+  assert.deepEqual(result.layout.get('t0'),[150,330])
 }
