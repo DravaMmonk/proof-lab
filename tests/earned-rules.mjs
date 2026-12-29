@@ -38,7 +38,8 @@ test('the iff abbreviation keeps direction, scope and both obligations',()=>{
   assert(findEntries(lessons,'↔').total>0)
   const lesson=level('lab-iff-directions'),[read,make]=lesson.tasks
   assert(!lesson.optional)
-  assert.equal(lesson.number,'4-16')
+  assert.equal(lesson.chapter.number,4)
+  assert.equal(lesson.config.tutorial,'等价的两个方向')
   for(const earlier of lessons.slice(0,lessons.indexOf(lesson)))for(const t of earlier.tasks){
     for(const item of [...t.config.inputs,...t.config.outputs,...Object.values(t.cases[0].laws||{})])
       assert(!displayType(item.type).includes('↔'),earlier.number)
@@ -92,7 +93,7 @@ test('packaged rules are preferred after construction, including earlier solutio
     ['02-pass-id',0,'identity'],['02-pass-id',1,'constant'],['02-two-modes',0,'constant'],
     ['lab-callbacks',0,'compose'],['lab-negative-chain',1,'contra'],['08-refute',0,'dne'],
     ['s2-2-count',0,'iterate'],['s2-2-mul',0,'iterate'],['s2-2-power',0,'iterate'],
-    ['lab-included',0,'setDiff'],['lab-fibres',0,'pIff'],['lab-fibres',2,'subsetB'],
+    ['lab-included',0,'setDiff'],['lab-fibres',1,'pIff'],['lab-fibres',0,'subsetB'],
     ['lab-order',0,'subN'],['lab-upper',0,'minN'],['lab-lists',0,'twice'],
     ['lab-left-inverse',0,'cancelFrac'],['lab-drop',0,'squareBound']
   ]){

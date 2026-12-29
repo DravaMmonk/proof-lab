@@ -7,8 +7,8 @@ import {parts} from '../core/components.js'
 import {icon,partArt} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
 import {esc,formulaMarkup,btn,textBtn,code} from './dom.js'
-import {lessons,number,data,hardMode,taskLabel,hasNextTask,session,unlocked} from '../course/session.js'
-import {nextUnfinished,tutorialProgress} from '../course/progress.js'
+import {lessons,number,data,hardMode,taskLabel,hasNextTask,session} from '../course/session.js'
+import {nextRoutes,tutorialProgress} from '../course/progress.js'
 import {findResult} from '../course/library.js'
 import {levelTitle} from './map.js'
 import {dialog,actionBar,primary} from './dialogs.js'
@@ -62,13 +62,11 @@ function summaryAdvance(){
   const back=session.sourceTrail.at(-1)
   if(back&&(data.done.includes(session.at)||back.level===session.at))return primary('return-source','返回原题','undo')
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
-  const next=lessons[session.at+1]
-  if(!unlocked(session.at+1)){
-    const index=nextUnfinished(data,lessons,session.at)
-    return index<0?primary('map','地图'):primary('level:'+index,'继续游玩')
-  }
-  const title=next.config.series.id!==session.lesson.config.series.id?'下一系列':next.chapterIndex!==session.lesson.chapterIndex?'下一章':'下一关'
-  return primary('level:'+(session.at+1),title)
+  const {main,side}=nextRoutes(data,lessons,session.at)
+  const onward=main<0?['map','地图']:['level:'+main,'主线 '+number(main)]
+  if(side<0)return primary(...onward)
+  const detour=['level:'+side,'支线 '+number(side)]
+  return session.lesson.optional?textBtn(...onward)+primary(...detour):textBtn(...detour)+primary(...onward)
 }
 function resultCard(level,task){
   const next=task.citedBy?.[0]
@@ -100,7 +98,7 @@ function summary(){
   const basics=tutorialProgress(data,lessons)
   const lastTutorial=!level.optional&&basics.done===basics.total&&session.at===lessons.findLastIndex(l=>!l.optional)
   const finish=cleared?series.title+' · 全部通过':lastTutorial?'主线全部完成':rank?rank.label+'通过':result
-  const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+' · '+result:scope?result:finish
+  const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+' · '+result:scope&&!lastTutorial?result:finish
   dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+'　'+levelTitle(session.lesson)+'</h3>'+
     (session.lesson.outro?'<p>'+formulaMarkup(notation(session.task).prose(session.lesson.outro))+'</p>':'')+
     (scope?'<p class="grading-note">'+scope.note+'</p>':'')+'</div>'+

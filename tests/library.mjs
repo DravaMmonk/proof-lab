@@ -345,7 +345,21 @@ test('all parts are made, earned and used, including on the main route without o
   const t=task('lab-refine')
   const outputs=(state,library)=>observe(assessTask(ref(t),withLibrary(t,state,library)).ir)[0]
   assert.deepEqual(outputs(state,library),['a = 0，b = 1','1/3','5/9'])
-  assert.deepEqual(outputs(main.state,main.library),['a = 0，b = 1','1/2','3/4'])
+  // The main path needs neither division nor a choice of interior point.
+  // Follow just this branch with a different valid implementation.
+  const branch=structuredClone(main.state)
+  const refine=lessons.indexOf(level('lab-refine'))
+  assert(!canEnter(branch,lessons,refine))
+  assert(!main.library.parts.has('betweenQ'))
+  for(const id of ['lab-divide','lab-inside']){
+    const index=lessons.indexOf(level(id))
+    assert(canEnter(branch,lessons,index))
+    const t=task(id)
+    assert(assessTask(ref(t),withLibrary(t,branch,buildLibrary(lessons,branch))).pass)
+    submitSolution(branch,lessons,index,t,ref(t),'个人线路')
+  }
+  assert(canEnter(branch,lessons,refine))
+  assert.deepEqual(outputs(branch,buildLibrary(lessons,branch)),['a = 0，b = 1','1/2','3/4'])
   const liveState=structuredClone(state)
   const inside=task('lab-inside'),i=lessons.indexOf(level('lab-inside'))
   const split=task('lab-refine',1),j=lessons.indexOf(level('lab-refine'))

@@ -53,16 +53,14 @@ test('the quick tray uses only reference parts and their paired choices across e
   assert.deepEqual(task('03-project',1).tray,['identity','constant','split'])
 })
 
-test('active course has independent, sequential, unavoidable chapter challenges',()=>{
+test('each introductory chapter keeps an independent challenge off the main path',()=>{
   const seen=new Set()
   for(const chapter of chapters.filter(c=>c.series.id<=2)){
     const group=first.filter(l=>l.chapter===chapter)
     assert(group.some(mastery),chapter.title)
-    assert(mastery(group.at(-1)))
     for(const l of group){
-      if(!l.optional)for(const k of seen)assert(l.ancestors.includes(k),l.id)
       if(!mastery(l))continue
-      assert(!l.optional)
+      assert(l.optional)
       seen.add(lessons.indexOf(l))
       for(const t of l.tasks){
         assert(t.cases.every(c=>c.independent))
@@ -73,7 +71,7 @@ test('active course has independent, sequential, unavoidable chapter challenges'
       }
     }
   }
-  for(const l of lessons.slice(first.length))for(const k of seen)assert(l.ancestors.includes(k),l.id)
+  for(const l of lessons.filter(l=>!l.optional))for(const k of seen)assert(!l.ancestors.includes(k),l.id)
   const t=task('lab-ledger'),c=t.cases[0]
   const candidates=c.given.map((_,i)=>'s'+i)
   assert.deepEqual(matchingPorts(t.start,c,'t0.0',candidates),candidates)
@@ -85,7 +83,7 @@ test('the route teaches implication and assumptions before either compound conne
   assert.deepEqual(chapters.slice(2,5).map(c=>c.title),['命题、蕴含与假设','合取、析取与复合推理','谓词与量词'])
   assert.equal(chapters.find(c=>c.series.id===2).number,10)
   assert.deepEqual(lessons.filter(l=>l.chapter.number===3).map(l=>l.id),[
-    'lab-claims','lab-apply-evidence','lab-assume','lab-fixed-truth','lab-denial','lab-deny-proof','lab-broken-promise'
+    'lab-claims','lab-fixed-truth','lab-denial','lab-apply-evidence','lab-assume','lab-deny-proof','lab-broken-promise'
   ])
   for(const [part,firstUse] of [['pIf','lab-claims'],['pFalse','lab-fixed-truth'],['pAnd','lab-both'],['pOr','lab-either']])
     assert.equal(lessons.find(l=>l.tasks.some(t=>t.tools.includes(part))).id,firstUse)
@@ -307,7 +305,7 @@ test('a type-correct circuit still needs the mathematics, including negative and
   const outside=tryBoard(ratio,['plusQ',['timesQ',two,'b'],['negQ','a']])
   assert(!outside.pass)
   assert.match(outside.first.msg,/右端点/)
-  assert(!tryBoard(task('lab-inventory',1),['pushL',['one'],'xs']).pass)
+  assert(!tryBoard(task('lab-inventory'),['pushL',['one'],'xs']).pass)
 })
 
 test('only sound symbolic reductions count, even if a guess passes every displayed example',()=>{

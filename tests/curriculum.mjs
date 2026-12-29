@@ -1,0 +1,190 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {route} from '../tools/course/route.mjs'
+import {course} from '../dist/course/lessons.js'
+import {starred} from '../dist/course/advanced.js'
+import {canEnter,nextRoutes,nextTutorial,recordTask,routeProgress,taskKey,taskStatus} from '../dist/course/progress.js'
+import {buildLibrary,resumeCourse,submitSolution,withLibrary} from '../dist/course/library.js'
+import {assessTask,validate} from '../dist/core/proof.js'
+
+const {lessons,chapters,sources}=course(route())
+const index=id=>lessons.findIndex(l=>l.id===id)
+const level=id=>lessons[index(id)]
+const main=lessons.filter(l=>!l.optional)
+const keys=lessons.flatMap(l=>l.tasks.map(t=>taskKey(l,t)))
+const blank=()=>({done:[],taskDone:[],taskAt:{},notebook:{},sets:{},grants:[]})
+const solution=t=>t.config.referenceAnswer
+
+test('each series spends 30–40% of its tasks introducing new topics',()=>{
+  assert.equal(chapters.length,64)
+  assert.equal(keys.length,515)
+  assert.equal(new Set(keys).size,keys.length)
+  assert.equal(new Set(main.map(l=>l.config.tutorial)).size,main.length)
+  const ids=new Set(chapters.map(c=>c.series.id))
+  assert.equal(ids.size,9)
+  for(const id of ids){
+    const {main,side}=routeProgress(blank(),lessons.filter(l=>l.config.series.id===id))
+    const ratio=main.total/(side.total+main.total)
+    assert(ratio>=.3&&ratio<=.4,'series '+id+' '+ratio)
+  }
+  for(const c of chapters){
+    const group=lessons.slice(c.start,c.start+c.count)
+    assert(!group[0].optional&&group.some(l=>l.optional),c.title)
+    for(const l of group){
+      if(!l.optional){
+        assert(!starred(l)&&l.ancestors.every(i=>!lessons[i].optional),l.id)
+        assert(l.tasks.every(t=>t.config.tutorial===l.config.tutorial),l.id)
+      }else{
+        assert(l.config.applies?.length,l.id)
+        for(const id of l.config.applies){
+          assert(l.ancestors.includes(index(id))&&!level(id).optional,l.id+' applies '+id)
+        }
+        assert(!l.unlock.length&&!l.config.teaches?.length,l.id)
+      }
+    }
+  }
+})
+
+test('both modes can advance along the entire main path without visiting a side',()=>{
+  for(const difficulty of ['normal','hard']){
+    const state={...blank(),difficulty}
+    let current=nextTutorial(state,lessons)
+    for(const l of main){
+      assert.equal(lessons[current],l)
+      for(const t of l.tasks)recordTask(state,l,current,t)
+      const {main:next,side}=nextRoutes(state,lessons,current)
+      if(side>=0){
+        assert(lessons[side].optional&&canEnter(state,lessons,side))
+        assert.equal(nextRoutes(state,lessons,side).main,next)
+      }
+      current=next
+    }
+    assert.equal(current,-1)
+    const progress=routeProgress(state,lessons)
+    assert.deepEqual(progress,{main:{done:177,total:177},side:{done:0,total:338}})
+  }
+})
+
+test('each branch is playable with only its ancestors, including actual proofs and player parts',()=>{
+  for(const [i,l] of lessons.entries()){
+    const state={...blank(),done:[...l.ancestors]}
+    assert(canEnter(state,lessons,i),l.id)
+    for(const t of l.tasks){
+      for(const {kind} of [...solution(t).nodes,...t.start.nodes]){
+        const origin=sources.get(kind)
+        if(origin&&origin.level!==l.id)assert(l.ancestors.includes(origin.index),l.id+' needs '+kind)
+      }
+      for(const c of t.cases)for(const g of [...c.given,...Object.values(c.laws||{})]){
+        for(const src of g.origins||[])assert(src.index===i||l.ancestors.includes(src.index),l.id)
+      }
+      assert(validate(t.start,t)&&!assessTask(t.start,t).pass,l.id)
+    }
+    if(!l.optional)continue
+    const next=nextRoutes(state,lessons,i).side
+    if(next>=0){
+      assert.equal(lessons[next].chapter,l.chapter)
+      assert(!lessons[next].ancestors.includes(i))
+    }
+  }
+})
+
+// A starter can use different card numbers than a finished solution. Match
+// cards one-to-one, renaming each binder's local input along with the card.
+function extendsBoard(start,end){
+  const rename=new Map(),used=new Set()
+  const wires=Object.entries(start.links).map(([pin,from])=>[...pin.split('.'),from])
+  const mapped=id=>/^[st]/.test(id)?id:rename.get(id)
+  function match(i){
+    for(const [card,port,source] of wires){
+      const to=mapped(card),from=mapped(source)
+      if(!to)continue
+      const actual=end.links[to+'.'+port]
+      if(!actual||from&&actual!==from)return false
+    }
+    const card=start.nodes[i]
+    if(!card)return true
+    for(const {id,kind} of end.nodes){
+      if(kind!==card.kind||used.has(id))continue
+      const local='l'+card.id.slice(1)
+      rename.set(card.id,id).set(local,'l'+id.slice(1))
+      used.add(id)
+      if(match(i+1))return true
+      used.delete(id)
+      rename.delete(card.id)
+      rename.delete(local)
+    }
+    return false
+  }
+  return match(0)
+}
+
+test('only explicit repair exercises require removing starter cards or wires',()=>{
+  const repairs=[]
+  for(const l of lessons)for(const t of l.tasks){
+    const answers=[solution(t),t.config.alternativeAnswer].filter(Boolean)
+    if(!answers.some(b=>extendsBoard(t.start,b)))repairs.push(l.id+'@'+t.taskId)
+  }
+  assert.deepEqual(repairs,['02-nested@2','s9-4-audit@2'])
+})
+
+test('long proofs do not lead straight into short wiring drills on a guided route',()=>{
+  // A pair of applications fits in eight actions. At eighteen the player
+  // could already have built both halves of an equivalence. Count each
+  // placed gate and wire once, allowing for the initial scaffold.
+  const size=b=>b.nodes.length+Object.keys(b.links).length
+  const work=t=>Math.min(...[solution(t),t.config.alternativeAnswer].filter(Boolean).map(size))-size(t.start)
+  const paths=[main,...chapters.map(c=>lessons.filter(l=>l.chapter===c&&l.optional))]
+  for(const path of paths){
+    const tasks=path.flatMap(l=>l.tasks)
+    for(const [i,t] of tasks.entries()){
+      const previous=tasks[i-1]
+      if(previous&&work(previous)>=18)assert(work(t)>8,previous.id+' → '+t.id+'@'+t.taskId)
+    }
+  }
+  for(const [id,ids] of Object.entries({
+    '03-morgan':['2','1'],'09-quot':['2','warmup','1'],'lab-fibres':['3','1','2'],
+    's2-1-stride':['back','1'],'s3-1-cancel':['2','1'],'s6-5-identity':['1','islands']
+  }))assert.deepEqual(level(id).tasks.map(t=>t.taskId),ids)
+  assert(index('lab-reduce')<index('lab-digits'))
+  assert(index('lab-strict')<index('lab-meet-order')&&index('lab-meet-order')<index('lab-strict-chain'))
+  assert(!level('lab-memory').optional&&level('lab-mutual').optional)
+})
+
+test('a moved task keeps its draft, its submitted circuit and the active cursor',()=>{
+  const state=blank()
+  for(const l of lessons)for(const t of l.tasks){
+    const key=taskKey(l,t)
+    state.notebook[key]={name:key,board:structuredClone(solution(t))}
+  }
+  const moved=['lab-memory@2','lab-repairs@2','lab-repairs@3','lab-repairs@4','lab-strict@2','lab-refine@3','lab-refine@4']
+  for(const key of moved)state.sets[key]={index:0,saves:[{name:'草稿',board:{links:{}}}]}
+  state.at='lab-memory'
+  state.taskAt[state.at]='2'
+  resumeCourse(state,lessons)
+  assert.equal(state.at,'lab-mutual')
+  assert.equal(state.taskAt[state.at],'1')
+  assert.equal(state.done.length,lessons.length)
+  for(const key of moved){
+    const l=lessons.find(l=>l.tasks.some(t=>t.config.formerLevel===key))
+    assert(l&&state.taskDone.includes(key))
+    assert.equal(state.notebook[key].name,key)
+    assert.equal(state.sets[key].saves[0].name,'草稿')
+  }
+})
+
+test('a previously solved task that moved later is replayed once the new first task passes',()=>{
+  const state=blank(),l=level('lab-edge'),i=index(l.id)
+  const [first,later]=l.tasks
+  for(const j of l.ancestors)for(const t of lessons[j].tasks){
+    state.notebook[taskKey(lessons[j],t)]={name:'旧解法',board:solution(t)}
+  }
+  state.notebook[taskKey(l,later)]={name:'原第一题',board:solution(later)}
+  resumeCourse(state,lessons)
+  assert.equal(taskStatus(state,l,1,true),'locked')
+  const live=withLibrary(first,state,buildLibrary(lessons,state,i))
+  assert(assessTask(solution(first),live).pass)
+  submitSolution(state,lessons,i,live,solution(first),'新第一题')
+  assert.equal(taskStatus(state,l,1,true),'done')
+  assert(state.done.includes(i))
+  assert.deepEqual(routeProgress(state,[l]).side,{done:2,total:2})
+})

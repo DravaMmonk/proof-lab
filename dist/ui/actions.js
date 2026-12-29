@@ -1,7 +1,7 @@
 import {applyTheme} from './theme.js'
 import {insertSketch} from './notebook.js'
 import {proofPackage} from '../core/proof-package.js'
-import {nextUnfinished,migrateCircuit,taskStatus,solved} from '../course/progress.js'
+import {migrateCircuit,taskStatus,solved} from '../course/progress.js'
 import {savedSubmission} from '../course/library.js'
 import {sameCircuit} from '../board/submission.js'
 import {retiredBoards} from '../course/merged-boards.js'
@@ -69,7 +69,6 @@ function action(act,el){
     case 'task':
       if(lessons[session.at].tasks[i]&&taskStatus(data,lessons[session.at],i,true)!=='locked')go(session.at,false,i)
       break
-    case 'continue':{const next=nextUnfinished(data,lessons,session.at-1);go(next<0?session.at:next);break}
     case 'nextTask':if(canAdvance())go(session.at,false,session.taskIndex+1);break
     case 'unlock':if(data.developer)manageProgress();break
     case 'apply-progress':if(data.developer)confirmProgress();break

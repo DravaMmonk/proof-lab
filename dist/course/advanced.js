@@ -70,7 +70,8 @@ export const advanced=level=>level.config?.phase
   :advancedLevels.get(level.id)
 export const starred=level=>!!advanced(level)
 export function levelTags(level){
-  if(level.config?.phase)return phaseTitle[level.config.phase]+' · '+(level.optional?'选做':'主线')
+  const path=level.optional?(level.config?.applies?'支线':'选做'):'主线'
+  if(level.config?.phase)return phaseTitle[level.config.phase]+' · '+path
   const rank=advanced(level)
-  return [rank?.label,rank?.part&&parts[rank.part][0],level.optional?'选做':'主线'].filter(Boolean).join(' · ')
+  return [rank?.label,rank?.part&&parts[rank.part][0],path].filter(Boolean).join(' · ')
 }

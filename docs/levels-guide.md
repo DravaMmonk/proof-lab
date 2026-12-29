@@ -2,7 +2,7 @@
 
 下载包中每个 JSON 文件包含一关。按 `levels/index.json` 的顺序读取它们，得到本版可玩路线。题库中已退役的关卡不会出现在下载包中。
 
-仓库中，`tools/course/route.mjs` 从 `dist/levels/` 选取已有证明练习，结合 `tools/course/foundations.mjs` 和 `tools/course/arithmetic.mjs` 编排前两个系列。后续系列继续用题库中的配置。运行 `node stamp.mjs` 生成完整的 `dist/generated/course.json`，再运行 `python3 -B tools/content/bundle.py` 重新打包。
+仓库中，`tools/course/route.mjs` 从 `dist/levels/` 选取已有证明练习，结合 `tools/course/foundations.mjs` 和 `tools/course/arithmetic.mjs` 编排前两个系列。九个系列的主支线、教学重点和先后顺序由 `tools/course/curriculum.mjs` 统一编排。`tools/course/pacing.mjs` 调整关内顺序和预接线，保留题库里的任务编号。运行 `node stamp.mjs` 生成完整的 `dist/generated/course.json`，再运行 `python3 -B tools/content/bundle.py` 重新打包。
 
 ## 版本 2
 
@@ -12,15 +12,17 @@
 
 ## 关卡角色与进度
 
-基础和算术使用 `phase` 指明当前活动。每道题的解法只通过接线表达。
+`phase` 指明当前活动。每道题的解法只通过接线表达。
 
-- `learn` 介绍概念或演示操作。预接线只用于首次上手，接下来的题应当移除辅助。
+- `learn` 介绍概念或演示操作。预接线可以省去已经掌握的重复步骤，把新知识点对应的选择留给玩家。
 - `explore` 让玩家用正例、边界和反例试探规律。例如改变全称和存在量词的次序，设计有一一对应钥匙但没有万能钥匙的一组锁。
 - `build` 制作能复用的值、函数或定理。每个新元件都需要后续用途。
-- `master` 是主线必过的独立挑战。开局没有预放元件或连线，也不预先筛选正确类型的另一端。玩家接好以后仍可读出类型冲突。提示关闭，百科和结论等到整关完成才显示。要求玩家面对新的条件、用途或表示方法。不要只换题目中的字母。
-- `practice` 是选做练习。跳过不授予成果。后续系列继续沿用阶段挑战和元件拓展两类星标。地图上的主线、选做标记决定能否跳过。
+- `master` 是可以跳过的独立挑战。开局没有预放元件或连线，也不预先筛选正确类型的另一端。玩家接好以后仍可读出类型冲突。提示关闭，百科和结论等到整关完成才显示。要求玩家面对新的条件、用途或表示方法。不要只换题目中的字母。
+- `practice` 是选做练习。跳过不授予成果。后续系列继续沿用阶段挑战和元件拓展两类星标。星标关都属于支线。
 
-`tutorial` 是编译器读取的主线说明。路线生成器为每个主线关卡添加前一主线关作为依赖，选做成果只给出其他解法。每一关按顺序完成全部任务后才能通关。解锁与授予个人成果分开处理。
+每个系列按任务数分配三至四成主线、六至七成支线。主线用 `tutorial` 指定本关唯一的新知识点。支线用 `applies` 列出要应用的主线关卡 id。先教新概念，再练习迁移、组合与独立证明。安排同关任务时先做具体实例，再做一般情形，避免在长证明后插入简单的接线练习。
+
+路线生成器沿主线连接前后关卡。只有参考解法、起始接线或题设引用的支线成果才会增加支线前置条件。备选解法使用的奖励不会阻塞主线。地图按任务显示进度，完成一关内的全部任务才会授予该关的元件。
 
 ## 验收条件
 
@@ -103,7 +105,7 @@ Set presentation.compareTerms to true for independent matching goals or a single
 
 ### Merging levels
 
-When moving a single-task level into another level, set the moved task’s `formerLevel` to its old level ID and give it a unique `taskId` within the new level. The old ID remains its save key. Keep its prerequisites available before the merged level.
+When moving a single-task level into another level, set the moved task’s `formerLevel` to its old level ID and give it a unique `taskId` within the new level. The old ID remains its save key. Keep its prerequisites available before the merged level. When splitting a multi-task lesson, keep the complete old save key (for example `lab-memory@2`) in `formerLevel`. This preserves the draft, submitted solution and cursor across a move.
 
 ### Term display
 

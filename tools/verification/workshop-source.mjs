@@ -53,7 +53,7 @@ function isProposition(t){
 // No restriction on a or b carries over unless it is in the actual problem.
 const hypotheses={
   'lab-clamp/1':'lo ≤ hi','lab-reduce/1':'0 < n',
-  'lab-affine/1':'a ≠ 0','lab-refine/3':'a ≠ 0',
+  'lab-affine/1':'a ≠ 0','lab-affine/3':'a ≠ 0',
   'lab-inside/1':'a < b','lab-refine/1':'a < b','lab-refine/2':'a < b'
 }
 const special={

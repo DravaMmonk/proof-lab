@@ -72,7 +72,8 @@ function go(i,keep=false,requested){
   const remembered=level.tasks.findIndex(t=>t.taskId===data.taskAt[level.id])
   const index=requested??remembered
   session.reopened=[]
-  session.taskIndex=level.tasks[index]&&taskStatus(data,level,index,true)!=='locked'?index:0
+  session.taskIndex=level.tasks[index]&&taskStatus(data,level,index,true)!=='locked'?index:
+    Math.max(0,level.tasks.findIndex((_,j)=>taskStatus(data,level,j,true)==='ready'))
   // Direct navigation leaves a source visit. Task switches within it keep the way back.
   if(!keep&&requested==null)session.sourceTrail=[]
   const previous=session.sourceTrail.at(-1)

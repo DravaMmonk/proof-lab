@@ -1,12 +1,11 @@
-import {starred} from '../course/advanced.js'
 import {applyTheme} from './theme.js'
-import {actions,targets,applyProgress,aboutGesture} from '../course/progress.js'
+import {actions,targets,applyProgress,aboutGesture,routeProgress} from '../course/progress.js'
 import {retiredBoards} from '../course/merged-boards.js'
 import {icon} from '../assets/art.js'
 import {soundSettings,audible} from '../assets/sound.js'
 import {all,esc,btn,textBtn} from './dom.js'
 import {lessons,number,archive,profileId,data,locate,session,persist,save,unlocked,nextOpen,activatePlayer,playerProgress} from '../course/session.js'
-import {levelTitle,circle,art,showMap} from './map.js'
+import {levelTitle,routeCounts,art,showMap} from './map.js'
 import {render,go} from '../board/board.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {gameVersion} from './release.js'
@@ -99,11 +98,9 @@ function manageProfiles(){
   const rows=archive.profiles.map(({id,name})=>{
     const current=id===profileId
     const play=current?data:playerProgress(id)
-    const wins=play.done.map(i=>lessons[i])
-    const stars=wins.filter(starred).length
     const last=lessons[locate(play.at)]||lessons[0]
     return '<article class="profile-row'+(current?' current':'')+'"><h3>'+esc(name)+(current?' <small>当前档案</small>':'')+'</h3>'+
-      '<p>'+circle+' '+(wins.length-stars)+'　★ '+stars+'　·　'+last.number+' '+levelTitle(last)+'</p><div>'+
+      '<p>'+routeCounts(routeProgress(play,lessons))+'　·　'+last.number+' '+levelTitle(last)+'</p><div>'+
       (current?'':textBtn('switchProfile:'+id,'切换','flag'))+textBtn('renameProfile:'+id,'重命名')+
       (current?'':textBtn('deleteProfile:'+id,'删除','','btn danger'))+'</div></article>'
   }).join('')

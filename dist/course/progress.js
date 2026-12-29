@@ -139,7 +139,27 @@ export function tutorialProgress(state,lessons){
   const done=state.done.filter(i=>lessons[i]&&!lessons[i].optional).length
   return {done,total}
 }
-// Follow map order, including optional exercises, regardless of difficulty.
+// Count individual tasks, including the completed part of a multi-task level.
+export function routeProgress(state,lessons){
+  const passed=new Set(state.taskDone)
+  const main={done:0,total:0},side={done:0,total:0}
+  for(const level of lessons){
+    const route=level.optional?side:main
+    route.total+=level.tasks.length
+    for(const t of level.tasks)if(passed.has(taskKey(level,t)))route.done++
+  }
+  return {main,side}
+}
+// A detour ends at its chapter boundary. Never silently move a player from
+// a completed challenge to an introductory exercise in an unrelated branch.
+export function nextRoutes(state,lessons,at){
+  const current=lessons[at]
+  const main=nextTutorial(state,lessons,at)
+  const side=lessons.findIndex((l,i)=>i>at&&l.chapter===current.chapter&&l.optional&&
+    !state.done.includes(i)&&canEnter(state,lessons,i))
+  return {main:main<0?nextTutorial(state,lessons):main,side}
+}
+// Map order is still useful for finding an unfinished detour after the main path.
 export function nextUnfinished(state,lessons,after=-1){
   const next=lessons.findIndex((l,i)=>i>after&&!state.done.includes(i)&&canEnter(state,lessons,i))
   // Do not loop back to an exercise the player has just skipped.

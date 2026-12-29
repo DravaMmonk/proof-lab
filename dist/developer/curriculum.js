@@ -7,10 +7,10 @@ export const series=`数学基础|Foundations
 德摩根定律（De Morgan’s Laws）|经典逻辑基本原理的等价性
 类型与项|Types and Terms|类型、项与类型判断|自然数、整数与字符串|类型名与变量|类型宇宙 Type 与 Type 1|类型检查与类型推断|命题即类型，证明即项|同一命题的不同证明
 函数与证明|Functions and Proofs|函数应用与条件推理|连续应用与分步传参|函数抽象、恒等函数与常值函数|嵌套抽象与外层假设的复用|证明无关性与数据的计算结果|函数作为参数|在假设下推理与函数复合
-命题、蕴含与假设|Propositions, Implications and Assumptions|写出命题与给出证明|从函数应用到使用蕴含|从函数抽象到引入假设|必做 · 做出永真命题 ⊤|必做 · 否定的定义 ¬P ≡ P → ⊥|逆否推理 (P → Q) → (¬Q → ¬P)|挑战 · 反驳整条条件句
-合取、析取与复合推理|Conjunction, Disjunction and Compound Reasoning|合取与析取的引入和消去|前向推理、后向推理与元变量|必做 · 析取消去与分类讨论|必做 · 证明真与从矛盾推出结论|必做 · P ↔ Q 是 (P → Q) ∧ (Q → P) 的简写|证明等价传递并定义逻辑等价|挑战 · 改变方向后再使用等价传递
-谓词与量词|Predicates and Quantifiers|谓词与依赖函数类型|全称引入、全称消去与局部作用域|存在引入与见证构造|必做 · 存在消去与局部见证的使用范围|选做 · 嵌套全称量词与同类量词交换|选做 · ¬(∃ x, P x) ↔ ∀ x, ¬P x|挑战 · 量词顺序与反例，区分 ∀ x, ∃ y 和 ∃ y, ∀ x
-等式与代换|Equality and Substitution|自反性与等式消去|等量代换与替换位置|证明对称性、传递性和函数保等（Congruence）|必做 · 区分定义等价（Definitional Equality）和命题等式（Propositional Equality）|比较按定义计算即可相同的表达式与需要提供等式证明的表达式
+命题、蕴含与假设|Propositions, Implications and Assumptions|写出命题与给出证明|从函数应用到使用蕴含|从函数抽象到引入假设|主线 · 做出永真命题 ⊤|主线 · 否定的定义 ¬P ≡ P → ⊥|逆否推理 (P → Q) → (¬Q → ¬P)|挑战 · 反驳整条条件句
+合取、析取与复合推理|Conjunction, Disjunction and Compound Reasoning|合取与析取的引入和消去|前向推理、后向推理与元变量|主线 · 析取消去与分类讨论|主线 · 证明真与从矛盾推出结论|主线 · P ↔ Q 是 (P → Q) ∧ (Q → P) 的简写|证明等价传递并定义逻辑等价|挑战 · 改变方向后再使用等价传递
+谓词与量词|Predicates and Quantifiers|谓词与依赖函数类型|全称引入、全称消去与局部作用域|存在引入与见证构造|主线 · 存在消去与局部见证的使用范围|主线 · 嵌套全称量词与同类量词交换|支线 · ¬(∃ x, P x) ↔ ∀ x, ¬P x|挑战 · 量词顺序与反例，区分 ∀ x, ∃ y 和 ∃ y, ∀ x
+等式与代换|Equality and Substitution|自反性与等式消去|等量代换与替换位置|证明对称性、传递性和函数保等（Congruence）|支线 · 区分定义等价（Definitional Equality）和命题等式（Propositional Equality）|比较按定义计算即可相同的表达式与需要提供等式证明的表达式
 经典逻辑|Classical Logic|双重否定引入与构造性推理|排中律与双重否定消去|反证法与构造性否定证明|构造主义与经典逻辑的区别|公理依赖与证明审查|挑战 · 从 ¬(P ∧ Q) 推出 ¬P ∨ ¬Q，标明所用经典原理
 集合与关系|Sets and Relations|集合、成员关系与集合运算|展开交集定义证明包含关系|映射、单射、满射与双射|二元关系、等价关系与等价类|商类型基础与代表元选择无关性|为有理数、剩余类和序关系准备工具
 归纳类型与数学归纳法|Inductive Types and Mathematical Induction|类型构造器与数据构造器|消去规则与模式匹配|亲手定义取反、布尔与和布尔或|由两条计算规则证明两次取反|递归与迭代|归纳原理
@@ -201,17 +201,17 @@ const workshop=blocks([
 ])
 const progression=blocks([
   ['关卡角色与必做范围',[
-    ['探索、学习与制作 · 主线','观察具体例子，自己构造对象、定义运算或证明规律。把通过的成果留给后续题。'],
-    ['★ 独立挑战 · 必做','数学基础与算术每章都有独立挑战。玩家从空白画布出发，自己决定定义、见证或证明的中间步骤。'],
-    ['普通练习 · 选做','给玩家一个需要判断的问题，例如选择中间结论，或把同一份证据用在两个目标上。'],
+    ['探索、学习与制作 · 主线','每一关聚焦一个新知识点。同关的任务从具体例子过渡到一般构造或证明。每个系列按任务数计算，主线占三至四成。'],
+    ['★ 独立挑战 · 支线','数学基础与算术每章保留独立挑战。玩家从空白画布出发，自己决定定义、见证或证明的中间步骤。'],
+    ['综合练习 · 支线','用已经学过的知识解决新问题。先在熟悉的条件下应用，再增加分支、改变假设或要求完整证明。'],
     ['★ 阶段挑战','用一关综合检验此前学过的知识，留给玩家选择证明策略、见证或中间结论。'],
     ['★ 元件拓展','让玩家把熟悉的元件用在新情境中。换一组数、重复接线或单纯增加步数都不加星。'],
-    ['里程碑与研究 · 选做','里程碑记录重要数学成果。选定一条证明路线后，可从地图找到所需成果的来源。']
+    ['里程碑与研究','里程碑记录重要数学成果。选定一条证明路线后，可从地图找到所需成果的来源。']
   ].map(x=>row(...x)).join('')],
   ['按知识依赖解锁','章节顺序给出建议路线。只要求已学的基础教学和实际用到的成果。多任务关卡按顺序逐段验证，完成全部任务才算通关。'],
-  ['选做关与多解','地图标明选做的关卡可以跳过，已完成的任务和当前方案会保留。「下一关」按地图顺序进入可玩的关卡。遇到连续的选做关，还可直达下一节主线。使用自制元件需要先完成来源关。'],
+  ['支线与多解','所有支线都可以跳过。通关后可以直接继续主线，或选择本章已解锁的支线。跳过会保留接线和已完成的任务。其他支线可能需要这里的成果，主线始终有独立的通关路线。'],
   ['验收与参考答案','允许任何满足限制的正确证明。同一套接线要通过全部条件。观察只显示实例，提交还会检查所有有限输入、符号恒等式或一般递推步骤。证明任务验证题面上的推导，附加案例供参考答案核验。展开子目标的练习单独标明，不能当作完整定理。'],
-  ['示例 · 两种合法证明','从 P ∧ Q 证明 Q ∨ R，可以直接取右再用「补充右支」，也可以先交换合取、取左再用「补充右支」。第二种解法使用选做奖励，第一种始终可用。'],
+  ['示例 · 两种合法证明','从 P ∧ Q 证明 Q ∨ R，可以直接取右再用「补充右支」，也可以先交换合取、取左再用「补充右支」。第二种解法使用支线奖励，第一种始终可用。'],
   ['教学文案','引言介绍知识背景，任务只说明当前题面的目标。解题步骤放在分级提示里，结语用于总结、拓展或指向百科，没有新增内容时可省略。']
 ])
 
@@ -249,7 +249,8 @@ export function directory(){
 }
 export function pages(lessons){
   const count=series.reduce((n,s)=>n+s.chapters.length,0)
-  const optional=lessons.filter(l=>l.optional).length
+  const byId=new Map(lessons.map(l=>[l.id,l]))
+  const tasks=optional=>lessons.reduce((n,l)=>n+(l.optional===optional?l.tasks.length:0),0)
   const ranks=lessons.map(advanced).filter(Boolean)
   const stagesCount=ranks.filter(r=>r.kind==='stage').length
   const masteryCount=ranks.filter(r=>r.kind==='master').length
@@ -257,13 +258,13 @@ export function pages(lessons){
   const overview=group('从公理到发现',`<div class="plan-lead"><b>From Axioms to Discovery</b><p>从区分一个命题和它的证明开始，把小证明组成函数，用反例找出缺少的条件，最后审查并重建一条研究证明的关键步骤。</p>
     <div class="plan-stats">${jump('series',series.length+' 个系列')}${jump(allChapters,count+' 个章节')}${jump(10,stages.length+' 个里程碑')}</div></div>`)+
     group('首条主线 · 黎曼猜想',research)+
-    group('课程范围',row('当前版本',live.size+' 章 · '+(lessons.length-optional)+' 个主线关 · '+optional+' 个选做关 · '+lessons.reduce((n,l)=>n+l.tasks.length,0)+' 个任务。星标包括 '+masteryCount+' 个独立挑战、'+stagesCount+' 个阶段挑战和 '+(ranks.length-stagesCount-masteryCount)+' 个元件拓展。')+
+    group('课程范围',row('当前版本',live.size+' 章 · '+lessons.length+' 关 · '+tasks(false)+' 个主线任务 · '+tasks(true)+' 个支线任务。星标包括 '+masteryCount+' 个独立挑战、'+stagesCount+' 个阶段挑战和 '+(ranks.length-stagesCount-masteryCount)+' 个元件拓展。')+
       row('内容深度','有的关卡从定义开始构造，有的调用已核验的数学库定理，练习它的适用条件和推论。里程碑列出每一步实际要做的事。')+
       row('独立规划','证明工坊、自动化工具和扩展系列不计入这条主线。'))+
     group('复查重点',list(['两个同类型的项是否都能通过？若要求特定的计算，哪一组输入能看出差别？','去掉一个前提时，能否给出真正的反例？给定引理是否确实需要这些条件？','长证明中，已练过的部分可以预先接好。留给玩家的应是见证、方向、依赖关系或作用域的选择。']))+
     group('专题规划',topics.map(([title],i)=>jump(14+i,title+'　›')).join(''))+
     group('主线系列',series.map(s=>jump(s.id,pad(s.id)+'　'+s.title+'　·　'+s.chapters.length+' 章')).join(''))
-  const milestones=group('主线里程碑','<p>按实际关卡顺序列出。点击关卡编号，查看它在系列中的位置和需要的知识。</p>')+
+  const milestones=group('课程里程碑','<p>按实际关卡顺序列出。点击关卡编号，查看它在系列中的位置和需要的知识。</p>')+
     stages.map(([key,title,goal],i)=>{
       const l=lessons.find(l=>l.id===key)
       return '<article class="plan-step"><b>'+pad(i+1)+'</b><div><strong>'+title+'</strong><small>'+
@@ -287,11 +288,16 @@ export function pages(lessons){
       return '<article><details><summary><b>'+pad(levels[0]?.chapter.number??'—')+'</b><span>'+c.title+'<small>'+c.en+'</small></span><em class="live">'+badge+'</em></summary>'+
         '<ol class="plan-levels">'+levels.map(l=>{
           const rank=advanced(l),tags=levelTags(l)
-          return '<li>'+l.number+' '+l.name+(rank?' ★':'')+(tags?' · '+tags:'')+(rank?'<small>'+rank.focus+'</small>':'')+'</li>'
+          const focus=l.config.applies?'应用 '+l.config.applies.map(id=>{
+            const source=byId.get(id)
+            return source.number+' '+source.config.tutorial
+          }).join('、'):l.config.tutorial
+          const notes=[focus,rank?.focus].filter(Boolean).map(text=>'<small>'+text+'</small>').join('')
+          return '<li>'+l.number+' '+l.name+(rank?' ★':'')+(tags?' · '+tags:'')+notes+'</li>'
         }).join('')+'</ol><strong class="plan-label">知识要点</strong>'+list(c.topics)+'</details></article>'
     }).join('')
     return [pad(s.id)+'　'+s.title,head+chapters+group('系列里程碑',list(s.awards))]
-  }),['主线里程碑',milestones],['系列依赖',design],['关卡与课程结构',rules+progression],['扩展系列',group('后续扩展','以下专题独立于黎曼猜想主线，可用于后续战役。开放问题或尚未核验的证明声明只作为研究挑战。')+extensions.map(([cn,en,text])=>group(cn+' <small>'+en+'</small>',text)).join('')],...topics,...guidePages(lessons)]
+  }),['课程里程碑',milestones],['系列依赖',design],['关卡与课程结构',rules+progression],['扩展系列',group('后续扩展','以下专题独立于黎曼猜想主线，可用于后续战役。开放问题或尚未核验的证明声明只作为研究挑战。')+extensions.map(([cn,en,text])=>group(cn+' <small>'+en+'</small>',text)).join('')],...topics,...guidePages(lessons)]
 }
 export function mountPlan(d,lessons){
   const root=d.querySelector('section'),book=pages(lessons)

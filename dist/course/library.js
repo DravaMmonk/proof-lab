@@ -109,6 +109,18 @@ export function resumeCourse(state,lessons){
   state.notebook??={}
   state.taskDone??=[]
   if(lessons.some(l=>l.id==='lab-access'))upgradeLogicBoards(state)
+  // A split task keeps its old notebook/draft key. Move only the cursor.
+  for(const level of lessons)for(const task of level.tasks){
+    const previous=task.config.formerLevel
+    if(!previous?.includes('@'))continue
+    const [id,step]=previous.split('@')
+    if(state.taskAt[id]!==step)continue
+    if(state.at===id){
+      state.at=level.id
+      state.taskAt[level.id]=task.taskId
+    }else state.taskAt[level.id]??=task.taskId
+    delete state.taskAt[id]
+  }
   if(state.developer){
     const passed=new Set(state.done)
     state.done=lessons.flatMap((l,i)=>passed.has(l.id)?[i]:[])
@@ -142,8 +154,10 @@ export function submitSolution(state,lessons,index,task,board,name){
   // A new prerequisite can sit before a whole sequence of existing submissions.
   // Once it is complete, check those boards again before choosing the next task.
   if(!replacing){
-    if(!state.done.includes(index)||!lessons.some((l,i)=>l.requires.includes(index)&&
-      !state.done.includes(i)&&state.notebook?.[taskKey(l,l.tasks[0])]))return []
+    // A task moved to the front can temporarily hide a valid later answer.
+    const waiting=level.tasks.some(t=>!solved(state,level,t)&&state.notebook?.[taskKey(level,t)])
+    if(!waiting&&(!state.done.includes(index)||!lessons.some((l,i)=>l.requires.includes(index)&&
+      !state.done.includes(i)&&state.notebook?.[taskKey(l,l.tasks[0])])))return []
   }else if(!repair&&!task.products.length&&!task.citedBy)return []
   const before=state.done
   replayJournal(state,lessons)

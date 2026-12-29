@@ -376,16 +376,18 @@ export const foundations={
         p=>z=>step=>['induction',z,step],
         {creates:'inductWith',hints:['先把任意性质、起点证明和推进规则逐层引入。最后一个全称目标让普通归纳来处理。'],
           outro:'「指定归纳性质」接收的是整条通用定理的参数。用函数应用依次传入性质、起点和推进规则，最后再选择位置。'})),
-    lesson('memory','翻转的记忆','master','状态随每一步更新',
-      '递归把上一步的结果交给下一步。归纳则要把上一步的证据推进到下一步。追踪不止一个性质，能让交替更新成为可能。',
+    lesson('memory','翻转的记忆','build','even(0) = true　　even(n+1) = !even(n)',
+      '零是偶数。每前进一步，奇偶性恰好翻转一次。只要记住上一格的状态，就能逐格算出结果。',
       task('构造一个接收自然数 n 的函数。开关起初为真，每走一步就翻转一次。返回走完 n 步后的开关状态。',{}, {计数器:'Nat → Bool'},
         [['iterate',trueB,x=>['flip',x]]],{recurrence:{type:B,base:true,step:['not','r']}},
-        {creates:'evenB',kind:'definition',intro:'交出可递归执行的整台计数器。初始状态和每一步都要成立。',alternate:[['recur',trueB,i=>x=>['flip',x]]]}),
+        {creates:'evenB',kind:'definition',intro:'交出可递归执行的整台计数器。初始状态和每一步都要成立。',alternate:[['recur',trueB,i=>x=>['flip',x]]]})),
+    lesson('mutual','交替推进的两条规律','master','∀ i, p i ∧ q i',
+      '把两条性质合为一个归纳命题，每一步就能利用上一格的两份证据。最后在各自需要的位置取出结论。',
       prove('两条规律交替推进。对任意给定的 m、n，证明 p 在 m 处成立，且 q 在 n 处成立。',
         {p:'Nat → Prop',q:'Nat → Prop',m:N,n:N,a:'p 0',b:'q 0',
           f:'∀ i : Nat, p i → q (Nat.succ i)',g:'∀ i : Nat, q i → p (Nat.succ i)'},
         'p m ∧ q n',twoTracks(),
-        {intro:'计数器换成证据。两个位置可以相同，也可以不同。请自己决定归纳时要维持的性质。',
+        {formerLevel:'lab-memory@2',intro:'两个位置可以相同，也可以不同。请自己决定归纳时要维持的性质。',
           alternate:[twoTracks(true)]}))
   ]
 }

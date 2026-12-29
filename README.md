@@ -8,9 +8,9 @@ Players start with basic language rules, constructors and eliminators. They buil
 
 Each profile stores submitted circuits separately from editable drafts. The library rechecks those circuits in dependency order. Players can inspect what a part uses, trace a premise back to an earlier task, or bring the internal wiring into a new puzzle. A finite example, a partial goal or a conditional result keeps its original scope. The course specifies which results have an interface suitable for independent reuse.
 
-In Foundations and Arithmetic, each chapter ends with an independent challenge. Players build the missing predicate, witness, algorithm or proof on a blank board. The same wiring must satisfy the whole specification. The observation tool runs concrete examples. Submission checks finite truth tables, symbolic arithmetic or recursion equations and the scope of proof terms. The game never requires a typed expression or a multiple-choice answer.
+Each main lesson introduces one concept. Optional branches apply previously learned concepts and can have their own chains of player-made parts. In Foundations and Arithmetic, each chapter offers an independent challenge on a branch. Players build the missing predicate, witness, algorithm or proof on a blank board. The same wiring must satisfy the whole specification. The case viewer runs concrete examples. Submission checks finite truth tables, symbolic arithmetic or recursion equations and the scope of proof terms. The game never requires a typed expression or a multiple-choice answer.
 
-The map distinguishes required challenges from optional practice. The two introductory series use a separate save namespace. Earlier profiles stay untouched. On load, completed tasks are replayed from the player's own submissions. Replacing a reusable result also checks dependent solutions. An unfinished repair preserves the original boards. See the [level guide](docs/levels-guide.md).
+Map filters and progress counts distinguish main and optional tasks. Each of the nine series places 30–40% of its tasks on the main path. The two introductory series use a separate save namespace. Earlier profiles stay untouched. On load, completed tasks are replayed from the player's own submissions. Replacing a reusable result also checks dependent solutions. An unfinished repair preserves the original boards. The teaching order is specified in `tools/course/curriculum.mjs` and the stable task order and starting boards in `tools/course/pacing.mjs`. See the [level guide](docs/levels-guide.md).
 
 ## Preview and test
 
@@ -42,7 +42,7 @@ Keep proof logic independent of player state. `course/session.js` owns the curre
 
 ## Content and release
 
-The [course builder](tools/course/route.mjs) combines the [reference bank](dist/levels/index.json) with the new [Foundations](tools/course/foundations.mjs) and [Arithmetic](tools/course/arithmetic.mjs) exercises. Each reference circuit expands into ordinary board nodes and links. Stamping writes the active course to `dist/generated/course.json`. See the [level guide](docs/levels-guide.md) and [the proof format](docs/proof-ir.md).
+The [course builder](tools/course/route.mjs) combines the [reference bank](dist/levels/index.json) with the new [Foundations](tools/course/foundations.mjs) and [Arithmetic](tools/course/arithmetic.mjs) exercises. Each reference circuit expands into ordinary board nodes and links. Stamping writes the active course to `dist/generated/course.json`. The teaching order is specified in `tools/course/curriculum.mjs` and the stable task order and starting boards in `tools/course/pacing.mjs`. See the [level guide](docs/levels-guide.md) and [the proof format](docs/proof-ir.md).
 
 - Edit the two new series in `tools/course/`. Edit reusable bank exercises and subsequent series in the individual JSON files. Preserve level and task IDs when moving files.
 - Refresh the two downloads with `python3 -B tools/content/bundle.py` after stamping the playable course.

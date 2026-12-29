@@ -124,6 +124,10 @@ export function playableTask(task,done,parts){
     tools:[...task.tools,...additional],
     tray:[...task.tray,...additional.filter(k=>alternative&&alternative.some(n=>n.kind===k))]}
 }
+export const resultName=(level,task,example,goal)=>'q_'+level.replaceAll('-','_')+'_'+task+'_'+example+'_'+goal
+export function* citedResults(term){
+  for(const [,name] of term.matchAll(/\b(q_\w+_\d+_\d+)(?:_law\d+)?\b/g))yield name
+}
 export function course(configs){
   const bonuses=[],sources=new Map(),declarations=new Map(),programs={}
   const lessons=configs.map(compile)
@@ -159,7 +163,7 @@ export function course(configs){
         if(c.behavior||c.workshop)c.programs={...programs}
         for(const g of [...c.given,...Object.values(c.laws||{})]){
           if(!g.constant)continue
-          for(const [,name] of g.term.matchAll(/\b(q_\w+_\d+_\d+)(?:_law\d+)?\b/g)){
+          for(const name of citedResults(g.term)){
             const source=declarations.get(name)
             if(!source||source.index!==i&&!l.ancestors.includes(source.index))
               throw Error('引用未完成的前置成果 '+l.id+' / '+name)
@@ -176,7 +180,7 @@ export function course(configs){
       }
       const origin={level:l.id,task:t.taskId,index:i}
       t.cases.forEach((c,j)=>c.goals.forEach((_,goal)=>{
-        const name='q_'+l.id.replaceAll('-','_')+'_'+t.taskId+'_'+j+'_'+goal
+        const name=resultName(l.id,t.taskId,j,goal)
         declarations.set(name,{...origin,goal,case:j})
       }))
       for(const kind of t.products){

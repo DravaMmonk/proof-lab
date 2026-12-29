@@ -52,6 +52,7 @@ export function task(objective,given,goals,answers,workshop,options={}){
   if(outputs.length!==answers.length)throw Error('Bad goal count '+objective)
   return {
     objective,taskKind,context,inputs,outputs,additionalCases:[],...(creates?{creates}:{}),...(workshop?{workshop}:{}),
+    ...(options.formerLevel?{formerLevel:options.formerLevel}:{}),
     components:{unlock,recommended:[],...(only?{only}:{}),...(disabled?{disabled}:{})},
     presentation:{mode:workshop?'build':'proof',layout:'auto',showTerms:!hideTerms,symbols:symbols||{}},
     intro,...(options.introPages?{introPages:options.introPages}:{}),hints,outro,initialBoard:start?wire(keys,start):blank(),referenceAnswer:wire(keys,answers),
@@ -75,7 +76,6 @@ export function lesson(id,title,phase,formula,idea,...tasks){
   return {
     id:'lab-'+id,title,phase,version:2,proofWorkspace:'workshop',
     encyclopedia:{title,formula,definition:idea},
-    ...(phase==='practice'?{}:{tutorial:idea}),
     tasks:tasks.map((t,i)=>({
       ...t,taskId:String(i+1),introHeading:master?'独立完成':title,
       intro:t.intro??(master?'从空白画布开始。你可以查阅自己的元件，先用案例检查想法，再提交完整线路。':idea),
