@@ -4,27 +4,31 @@
 const main=(id,topic)=>({id,topic})
 const side=(id,...applies)=>({id,applies})
 
-export const curriculum=[
+const introductory=[
   // 数学基础
-  [
+  {title:'类型与项',steps:[
     main('01-01','项的类型'),
     main('01-02','类型宇宙'),
     main('01-03','命题作为证明的类型'),
     side('01-letters','01-01'),
     side('lab-ledger','01-01','01-03')
-  ],[
+  ]},
+  {title:'函数 I',steps:[
     main('01-04','函数应用'),
     main('02-01','函数抽象与局部输入'),
-    main('lab-watch','函数的输入输出行为'),
-    main('02-03','函数复合'),
     side('02-nested','02-01'),
     side('02-05','01-04','02-01'),
+    side('02-06','01-04')
+  ]},
+  {title:'函数 II',steps:[
+    main('lab-watch','函数的输入输出行为'),
+    main('02-03','函数复合'),
     side('02-pass-id','01-04','02-01'),
     side('01-05','01-04','02-03'),
-    side('02-06','01-04'),
     side('02-two-modes','01-04','02-01'),
     side('lab-callbacks','02-03','lab-watch')
-  ],[
+  ]},
+  {title:'命题逻辑 I',steps:[
     main('lab-claims','蕴含的真值'),
     main('lab-fixed-truth','真值常量'),
     main('lab-denial','否定的定义'),
@@ -32,30 +36,35 @@ export const curriculum=[
     side('lab-assume','02-01','lab-claims'),
     side('lab-deny-proof','lab-denial','02-03'),
     side('lab-broken-promise','lab-claims','lab-denial')
-  ],[
+  ]},
+  {title:'命题逻辑 II',steps:[
     main('lab-both','合取的真值'),
     main('03-01','合取引入'),
     main('03-elim','合取消去'),
     main('04-03-reverse','从目标反向推理'),
     main('03-project','合取投影'),
     main('03-false','真值常量的证明规则'),
-    main('lab-either','析取的真值'),
-    side('lab-access','lab-both','lab-either'),
     side('03-02','03-project','03-01'),
     side('03-neg','03-project','lab-denial'),
-    // The optional swap supplies a second solution in the next lesson.
     side('03-03','03-project','03-01'),
+    side('03-06','03-project','lab-claims')
+  ]},
+  {title:'命题逻辑 III',steps:[
+    main('lab-either','析取的真值'),
+    side('lab-access','lab-both','lab-either'),
     main('03-04','析取引入'),
     main('03-cases','析取消去'),
+    side('03-mirror','03-cases','03-04'),
+    side('lab-negative-chain','lab-denial','02-03'),
+    side('03-morgan','03-cases','lab-denial')
+  ]},
+  {title:'命题逻辑 IV',steps:[
     main('lab-iff-directions','等价的两个方向'),
     side('lab-fault','lab-iff-directions','lab-denial','03-cases'),
     side('lab-equiv','lab-iff-directions','lab-claims'),
-    side('03-iff','lab-iff-directions','03-01'),
-    side('03-mirror','03-cases','03-04'),
-    side('lab-negative-chain','lab-denial','02-03'),
-    side('03-morgan','03-cases','lab-denial'),
-    side('03-06','03-project','lab-claims')
-  ],[
+    side('03-iff','lab-iff-directions','03-01')
+  ]},
+  {title:'谓词与量词',steps:[
     main('04-01','全称实例化'),
     main('04-02','存在量词与见证'),
     main('04-open','存在消去'),
@@ -65,20 +74,24 @@ export const curriculum=[
     side('04-06','04-02','04-03'),
     side('lab-depend','04-03','04-open','lab-ranges'),
     side('04-carry','04-open','04-02')
-  ],[
+  ]},
+  {title:'等式 I',steps:[
     main('05-subst','等量代换'),
     main('05-trans','等式的传递性'),
     main('05-symm','等式的对称性'),
-    main('05-congr','函数保等'),
     side('05-def','05-symm','02-01'),
     side('05-refl','04-03','05-subst'),
-    side('lab-collapse','05-congr','lab-watch'),
     side('05-places','05-subst','03-01'),
-    side('04-04','05-symm','05-trans'),
+    side('04-04','05-symm','05-trans')
+  ]},
+  {title:'等式 II',steps:[
+    main('05-congr','函数保等'),
+    side('lab-collapse','05-congr','lab-watch'),
     side('05-chain','05-congr','05-trans'),
     side('05-counter','04-open','05-trans'),
     side('lab-retract','05-congr','02-03')
-  ],[
+  ]},
+  {title:'经典逻辑',steps:[
     main('08-em','排中律'),
     side('08-conflict','08-em','lab-denial'),
     side('08-deny','08-em','03-04'),
@@ -88,37 +101,43 @@ export const curriculum=[
     side('lab-logic-boundary','08-em','lab-iff-directions'),
     side('08-branch','08-em','03-cases'),
     side('08-morgan','08-em','03-project')
-  ],[
+  ]},
+  {title:'集合与关系 I',steps:[
     main('09-member','集合的包含关系'),
-    main('09-relation','等价关系'),
     side('06-inj','09-member','05-congr'),
     side('09-meet','09-member','03-project'),
     side('lab-outside','09-member','lab-denial'),
     side('lab-included','09-member','lab-ranges'),
+    side('lab-image','09-member','04-02')
+  ]},
+  {title:'集合与关系 II',steps:[
+    main('09-relation','等价关系'),
     side('09-quot','09-relation','05-symm'),
-    side('lab-image','09-member','04-02'),
     side('09-distinguish','09-relation','lab-denial'),
     side('09-final','09-relation','05-congr'),
     side('lab-fibres','09-relation','09-member','lab-iff-directions')
-  ],[
+  ]},
+  {title:'归纳 I',steps:[
     main('07-fare','布尔值分类'),
     main('07-select','布尔选择函数'),
-    main('07-rec','自然数递归'),
-    main('07-induct','数学归纳法'),
-    main('lab-memory','奇偶性的递推'),
     side('07-and','07-select','lab-both'),
     side('07-option','07-fare','05-trans'),
-    side('lab-principle','07-induct','02-01'),
-    side('07-invariant','07-induct','04-03'),
     side('07-or','07-select','lab-either'),
     side('lab-different','07-select','lab-either'),
     side('lab-switch-proof','07-select','04-03'),
     side('07-toggle','07-fare','05-congr'),
-    side('lab-carry','07-select','lab-both'),
+    side('lab-carry','07-select','lab-both')
+  ]},
+  {title:'归纳 II',steps:[
+    main('07-rec','自然数递归'),
+    main('07-induct','数学归纳法'),
+    main('lab-memory','奇偶性的递推'),
+    side('lab-principle','07-induct','02-01'),
+    side('07-invariant','07-induct','04-03'),
     side('lab-mutual','07-induct','03-project')
-  ],
+  ]},
   // 算术
-  [
+  {title:'自然数',steps:[
     main('s2-1-step','自然数的后继'),
     main('s2-1-unit','零与单位步长'),
     main('s2-1-pred','自然数的前驱'),
@@ -128,26 +147,30 @@ export const curriculum=[
     side('s2-1-all','s2-1-step','07-induct'),
     side('lab-successor','s2-1-pred','05-congr'),
     side('s2-1-gap','s2-1-step','07-induct')
-  ],[
+  ]},
+  {title:'算术运算 I',steps:[
     main('s2-2-count','加法的递归定义'),
     main('lab-join','二倍与等长分段'),
+    side('s2-2-addEq','s2-2-count','05-subst'),
+    side('lab-left-zero','s2-2-count','07-induct'),
+    side('lab-shift','s2-2-count','s2-1-step','07-induct'),
+    side('lab-swap','s2-2-count','07-induct'),
+    side('lab-cancel','s2-2-count','s2-1-pred'),
+    side('lab-nest','s2-2-count','05-congr','07-induct'),
+    side('lab-rewire','s2-2-count','05-trans'),
+    side('lab-repairs','s2-2-count','05-trans')
+  ]},
+  {title:'算术运算 II',steps:[
     main('lab-cut','自然数的截断减法'),
     main('s2-2-mul','乘法的递归定义'),
     main('s2-2-power','乘方的递归定义'),
     side('lab-loss','lab-cut','s2-2-mul'),
     side('lab-border','lab-join','s2-1-step','s2-2-mul'),
-    side('s2-2-addEq','s2-2-count','05-subst'),
     side('s2-2-mulEq','s2-2-mul','05-subst'),
-    side('lab-power-tiles','s2-2-power','lab-join'),
-    side('lab-left-zero','s2-2-count','07-induct'),
-    side('lab-shift','s2-2-count','s2-1-step','07-induct'),
-    side('lab-swap','s2-2-count','07-induct'),
     side('s2-2-machine','s2-2-power','s2-2-count'),
-    side('lab-cancel','s2-2-count','s2-1-pred'),
-    side('lab-nest','s2-2-count','05-congr','07-induct'),
-    side('lab-rewire','s2-2-count','05-trans'),
-    side('lab-repairs','s2-2-count','05-trans')
-  ],[
+    side('lab-power-tiles','s2-2-power','lab-join')
+  ]},
+  {title:'序关系',steps:[
     main('lab-order','自然数的非严格序'),
     side('lab-pay','lab-cut','lab-order'),
     side('lab-strict','lab-order','lab-denial'),
@@ -157,7 +180,8 @@ export const curriculum=[
     side('lab-meet-order','lab-lower','lab-order'),
     side('lab-bounds','lab-order','03-01'),
     side('lab-strict-chain','lab-order','lab-denial','05-subst')
-  ],[
+  ]},
+  {title:'整数',steps:[
     main('lab-overdraft','整数的差表示'),
     main('lab-mirror','相反数'),
     main('lab-distance','绝对值'),
@@ -165,44 +189,54 @@ export const curriculum=[
     main('lab-cross','有符号乘法'),
     side('lab-separation','lab-mirror','lab-merge','lab-distance'),
     side('lab-symmetry','lab-mirror','lab-distance')
-  ],[
+  ]},
+  {title:'有理数 I',steps:[
     main('lab-fraction','有理数的分数表示'),
     main('lab-reciprocal','有理数的倒数'),
     main('lab-opposite','有理数的加法逆元'),
     main('lab-unit','有理数的乘法单位元'),
     main('lab-product','分数乘法'),
-    main('lab-common','通分加法'),
-    side('lab-divide','lab-reciprocal','lab-product'),
-    side('lab-inside','lab-common','lab-unit'),
-    side('lab-affine','lab-opposite','lab-reciprocal'),
-    side('lab-hole','lab-unit','lab-reciprocal'),
-    side('lab-refine','lab-common','lab-reciprocal'),
     side('lab-unit-sides','lab-product','lab-unit'),
     side('lab-cancel-fraction','lab-product','lab-cross'),
     side('lab-left-inverse','lab-reciprocal','lab-product'),
     side('lab-unique','lab-product','lab-unit','05-trans'),
     side('lab-identify','lab-product','lab-reciprocal')
-  ],[
+  ]},
+  {title:'有理数 II',steps:[
+    main('lab-common','通分加法'),
+    side('lab-divide','lab-reciprocal','lab-product'),
+    side('lab-inside','lab-common','lab-unit'),
+    side('lab-affine','lab-opposite','lab-reciprocal'),
+    side('lab-hole','lab-unit','lab-reciprocal'),
+    side('lab-refine','lab-common','lab-reciprocal')
+  ]},
+  {title:'归纳 III',steps:[
     main('lab-lists','列表的递归结构'),
-    main('s2-6-prefix','强归纳法'),
-    main('lab-halves','除二取整的递推'),
-    main('lab-reduce','二进制的商余分解'),
-    main('lab-digits','沿严格变小的参数递归'),
-    side('lab-square-sign','lab-memory','s2-2-mul','lab-halves'),
     side('lab-total','lab-lists','s2-2-count'),
     side('lab-inventory','lab-lists','s2-2-mul'),
+    main('s2-6-prefix','强归纳法'),
     side('s2-6-strong','s2-6-prefix','02-03'),
+    main('lab-halves','除二取整的递推'),
+    main('lab-reduce','二进制的商余分解'),
+    side('lab-descent','s2-6-prefix','04-open'),
+    side('lab-least','s2-6-prefix','08-em')
+  ]},
+  {title:'归纳 IV',steps:[
+    main('lab-digits','沿严格变小的参数递归'),
+    side('lab-square-sign','lab-memory','s2-2-mul','lab-halves'),
     side('lab-overflow','lab-digits','s2-2-power'),
+    side('lab-bit-depth','s2-6-prefix','lab-digits'),
     side('lab-square-even','lab-halves','05-congr'),
     side('lab-split-even','lab-halves','s2-2-count'),
-    side('lab-descent','s2-6-prefix','04-open'),
     side('lab-smaller','lab-halves','s2-2-mul'),
     side('lab-scale-down','lab-halves','s2-2-mul'),
-    side('lab-bit-depth','s2-6-prefix','lab-digits'),
-    side('lab-least','s2-6-prefix','08-em'),
     side('lab-drop','lab-halves','04-open','s2-2-mul'),
     side('s2-6-sqrt','s2-6-prefix','lab-fraction','lab-halves')
-  ],
+  ]}
+]
+
+// Later chapters keep their titles from the bank.
+const advanced=[
   // 初等数论
   [
     main('s3-1-witness','整除的乘法见证'),
@@ -445,3 +479,5 @@ export const curriculum=[
     side('s9-5-line','s9-5-epsilon','s8-6-reflect','s9-1-strip')
   ]
 ]
+
+export const curriculum=[...introductory,...advanced.map(steps=>({steps}))]

@@ -4,11 +4,11 @@
       "version": "Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
       "module": "Workshop",
       "declarations": 383,
-      "sourceSHA256": "594800b4105a3d1a337c840e6689c15243c460cd9c544a65ac6731ecf541ff03"
+      "sourceSHA256": "7044bf50c5d504f2138aae45ccac43c977ceb91a8a8a8c18ac4416e097f23987"
     }
   },
-  "inputsSHA256": "3a46c503237ee0bcad0302e3f33863f36ce8c47ccec1ecadc3951f6113d9eb89",
-  "referencesSHA256": "72061387a77285074e2e468ca35bd2bee0f9affce6d8abe8306d99b1c626e2cd",
+  "inputsSHA256": "8b402519df6dfa1322f2a9c01279e2dccd8b2f991c8fc63d038e43aa65274ed4",
+  "referencesSHA256": "89c00d2d670a990981ac1edee40cc12293395c7d122c0aea0a9d50069b19ea46",
   "levels": 96,
   "tasks": 132,
   "cases": 132,
@@ -294,6 +294,40 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-negative-chain",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_negative_chain_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_negative_chain_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_negative_chain_1_0_0",
+        "q_lab_negative_chain_1_0_alt_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-negative-chain",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_negative_chain_2_0_0"
+      ],
+      "alternatives": [
+        "q_lab_negative_chain_2_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_negative_chain_2_0_0",
+        "q_lab_negative_chain_2_0_alt_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-iff-directions",
       "task": "1",
       "case": 1,
@@ -407,40 +441,6 @@
         "q_lab_equiv_1_0_0_contract",
         "q_lab_equiv_1_0_alt_0",
         "q_lab_equiv_1_0_alt_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-negative-chain",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_negative_chain_1_0_0"
-      ],
-      "alternatives": [
-        "q_lab_negative_chain_1_0_alt_0"
-      ],
-      "checks": [
-        "q_lab_negative_chain_1_0_0",
-        "q_lab_negative_chain_1_0_alt_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-negative-chain",
-      "task": "2",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_negative_chain_2_0_0"
-      ],
-      "alternatives": [
-        "q_lab_negative_chain_2_0_alt_0"
-      ],
-      "checks": [
-        "q_lab_negative_chain_2_0_0",
-        "q_lab_negative_chain_2_0_alt_0"
       ],
       "workspace": "workshop"
     },
@@ -676,42 +676,6 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-memory",
-      "task": "1",
-      "case": 1,
-      "kind": "definition",
-      "targets": [
-        "q_lab_memory_1_0_0"
-      ],
-      "alternatives": [
-        "q_lab_memory_1_0_alt_0"
-      ],
-      "checks": [
-        "q_lab_memory_1_0_0",
-        "q_lab_memory_1_0_0_start",
-        "q_lab_memory_1_0_0_step",
-        "q_lab_memory_1_0_0_contract",
-        "q_lab_memory_1_0_alt_0",
-        "q_lab_memory_1_0_alt_0_start",
-        "q_lab_memory_1_0_alt_0_step",
-        "q_lab_memory_1_0_alt_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-principle",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_principle_1_0_0"
-      ],
-      "checks": [
-        "q_lab_principle_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
       "level": "lab-different",
       "task": "1",
       "case": 1,
@@ -771,6 +735,42 @@
         "q_lab_carry_1_0_0",
         "q_lab_carry_1_0_1",
         "q_lab_carry_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-memory",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_memory_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_memory_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_memory_1_0_0",
+        "q_lab_memory_1_0_0_start",
+        "q_lab_memory_1_0_0_step",
+        "q_lab_memory_1_0_0_contract",
+        "q_lab_memory_1_0_alt_0",
+        "q_lab_memory_1_0_alt_0_start",
+        "q_lab_memory_1_0_alt_0_step",
+        "q_lab_memory_1_0_alt_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-principle",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_principle_1_0_0"
+      ],
+      "checks": [
+        "q_lab_principle_1_0_0"
       ],
       "workspace": "workshop"
     },
@@ -895,6 +895,101 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-left-zero",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_left_zero_1_0_0"
+      ],
+      "checks": [
+        "q_lab_left_zero_1_0_s0",
+        "q_lab_left_zero_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-shift",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_shift_1_0_0"
+      ],
+      "checks": [
+        "q_lab_shift_1_0_s0",
+        "q_lab_shift_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-swap",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_swap_1_0_0"
+      ],
+      "checks": [
+        "q_lab_swap_1_0_s0",
+        "q_lab_swap_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-cancel",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_cancel_1_0_0"
+      ],
+      "checks": [
+        "q_lab_cancel_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-nest",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_nest_1_0_0"
+      ],
+      "checks": [
+        "q_lab_nest_1_0_s0",
+        "q_lab_nest_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-rewire",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_rewire_1_0_0"
+      ],
+      "checks": [
+        "q_lab_rewire_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-repairs",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_repairs_1_0_0"
+      ],
+      "checks": [
+        "q_lab_repairs_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-cut",
       "task": "1",
       "case": 1,
@@ -999,101 +1094,6 @@
         "q_lab_power_tiles_1_0_1",
         "q_lab_power_tiles_1_0_2",
         "q_lab_power_tiles_1_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-left-zero",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_left_zero_1_0_0"
-      ],
-      "checks": [
-        "q_lab_left_zero_1_0_s0",
-        "q_lab_left_zero_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-shift",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_shift_1_0_0"
-      ],
-      "checks": [
-        "q_lab_shift_1_0_s0",
-        "q_lab_shift_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-swap",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_swap_1_0_0"
-      ],
-      "checks": [
-        "q_lab_swap_1_0_s0",
-        "q_lab_swap_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-cancel",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_cancel_1_0_0"
-      ],
-      "checks": [
-        "q_lab_cancel_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-nest",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_nest_1_0_0"
-      ],
-      "checks": [
-        "q_lab_nest_1_0_s0",
-        "q_lab_nest_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-rewire",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_rewire_1_0_0"
-      ],
-      "checks": [
-        "q_lab_rewire_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-repairs",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_repairs_1_0_0"
-      ],
-      "checks": [
-        "q_lab_repairs_1_0_0"
       ],
       "workspace": "workshop"
     },
@@ -1560,6 +1560,76 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-unit-sides",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_unit_sides_1_0_0"
+      ],
+      "checks": [
+        "q_lab_unit_sides_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-cancel-fraction",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_cancel_fraction_1_0_0"
+      ],
+      "checks": [
+        "q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s1",
+        "q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s3",
+        "q_lab_cancel_fraction_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-left-inverse",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_left_inverse_1_0_0"
+      ],
+      "checks": [
+        "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s0",
+        "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s2",
+        "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s3",
+        "q_lab_left_inverse_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-unique",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_unique_1_0_0"
+      ],
+      "checks": [
+        "q_lab_unique_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-identify",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_identify_1_0_0"
+      ],
+      "checks": [
+        "q_lab_identify_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-common",
       "task": "1",
       "case": 1,
@@ -1703,76 +1773,6 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-unit-sides",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_unit_sides_1_0_0"
-      ],
-      "checks": [
-        "q_lab_unit_sides_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-cancel-fraction",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_cancel_fraction_1_0_0"
-      ],
-      "checks": [
-        "q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s1",
-        "q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s3",
-        "q_lab_cancel_fraction_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-left-inverse",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_left_inverse_1_0_0"
-      ],
-      "checks": [
-        "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s0",
-        "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s2",
-        "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s3",
-        "q_lab_left_inverse_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-unique",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_unique_1_0_0"
-      ],
-      "checks": [
-        "q_lab_unique_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-identify",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_identify_1_0_0"
-      ],
-      "checks": [
-        "q_lab_identify_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
       "level": "lab-lists",
       "task": "1",
       "case": 1,
@@ -1804,87 +1804,6 @@
         "q_lab_lists_2_0_0_start",
         "q_lab_lists_2_0_0_step",
         "q_lab_lists_2_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-halves",
-      "task": "1",
-      "case": 1,
-      "kind": "definition",
-      "targets": [
-        "q_lab_halves_1_0_0"
-      ],
-      "checks": [
-        "q_lab_halves_1_0_0",
-        "q_lab_halves_1_0_0_start",
-        "q_lab_halves_1_0_0_step",
-        "q_lab_halves_1_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-reduce",
-      "task": "1",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_reduce_1_0_0",
-        "q_lab_reduce_1_0_1"
-      ],
-      "checks": [
-        "q_lab_reduce_1_0_0",
-        "q_lab_reduce_1_0_1",
-        "q_lab_reduce_1_0_0_contract",
-        "q_lab_reduce_1_0_0_law1",
-        "q_lab_reduce_1_0_0_law2"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-digits",
-      "task": "1",
-      "case": 1,
-      "kind": "definition",
-      "targets": [
-        "q_lab_digits_1_0_0"
-      ],
-      "checks": [
-        "q_lab_digits_1_0_0",
-        "q_lab_digits_1_0_0_start",
-        "q_lab_digits_1_0_0_step",
-        "q_lab_digits_1_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-square-sign",
-      "task": "2",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_square_sign_2_0_0"
-      ],
-      "checks": [
-        "q_lab_square_sign_2_0_0",
-        "q_lab_square_sign_2_0_0_contract",
-        "q_lab_square_sign_2_0_0_law1"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-square-sign",
-      "task": "1",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_square_sign_1_0_0",
-        "q_lab_square_sign_1_0_1"
-      ],
-      "checks": [
-        "q_lab_square_sign_1_0_0",
-        "q_lab_square_sign_1_0_1",
-        "q_lab_square_sign_1_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1940,6 +1859,113 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-halves",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_halves_1_0_0"
+      ],
+      "checks": [
+        "q_lab_halves_1_0_0",
+        "q_lab_halves_1_0_0_start",
+        "q_lab_halves_1_0_0_step",
+        "q_lab_halves_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-reduce",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_reduce_1_0_0",
+        "q_lab_reduce_1_0_1"
+      ],
+      "checks": [
+        "q_lab_reduce_1_0_0",
+        "q_lab_reduce_1_0_1",
+        "q_lab_reduce_1_0_0_contract",
+        "q_lab_reduce_1_0_0_law1",
+        "q_lab_reduce_1_0_0_law2"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-descent",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_descent_1_0_0"
+      ],
+      "checks": [
+        "q_lab_descent_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-least",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_least_1_0_0"
+      ],
+      "checks": [
+        "q_lab_least_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-digits",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_digits_1_0_0"
+      ],
+      "checks": [
+        "q_lab_digits_1_0_0",
+        "q_lab_digits_1_0_0_start",
+        "q_lab_digits_1_0_0_step",
+        "q_lab_digits_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-square-sign",
+      "task": "2",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_square_sign_2_0_0"
+      ],
+      "checks": [
+        "q_lab_square_sign_2_0_0",
+        "q_lab_square_sign_2_0_0_contract",
+        "q_lab_square_sign_2_0_0_law1"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-square-sign",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_square_sign_1_0_0",
+        "q_lab_square_sign_1_0_1"
+      ],
+      "checks": [
+        "q_lab_square_sign_1_0_0",
+        "q_lab_square_sign_1_0_1",
+        "q_lab_square_sign_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-overflow",
       "task": "1",
       "case": 1,
@@ -1956,6 +1982,20 @@
         "q_lab_overflow_1_0_2",
         "q_lab_overflow_1_0_3",
         "q_lab_overflow_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-bit-depth",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_bit_depth_1_0_0"
+      ],
+      "checks": [
+        "q_lab_bit_depth_1_0_law_lab_bit_depth_1_s2",
+        "q_lab_bit_depth_1_0_0"
       ],
       "workspace": "workshop"
     },
@@ -1984,19 +2024,6 @@
       ],
       "checks": [
         "q_lab_split_even_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-descent",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_descent_1_0_0"
-      ],
-      "checks": [
-        "q_lab_descent_1_0_0"
       ],
       "workspace": "workshop"
     },
@@ -2030,33 +2057,6 @@
         "q_lab_scale_down_1_0_law_lab_scale_down_1_s0",
         "q_lab_scale_down_1_0_law_lab_scale_down_1_s1",
         "q_lab_scale_down_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-bit-depth",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_bit_depth_1_0_0"
-      ],
-      "checks": [
-        "q_lab_bit_depth_1_0_law_lab_bit_depth_1_s2",
-        "q_lab_bit_depth_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-least",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_least_1_0_0"
-      ],
-      "checks": [
-        "q_lab_least_1_0_0"
       ],
       "workspace": "workshop"
     },
@@ -2187,6 +2187,10 @@
     "q_lab_access_2_0_0_contract": [
       "propext"
     ],
+    "q_lab_negative_chain_1_0_0": [],
+    "q_lab_negative_chain_1_0_alt_0": [],
+    "q_lab_negative_chain_2_0_0": [],
+    "q_lab_negative_chain_2_0_alt_0": [],
     "q_lab_iff_directions_1_0_0": [],
     "q_lab_iff_directions_2_0_0": [],
     "q_lab_iff_directions_2_0_alt_0": [],
@@ -2222,10 +2226,6 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_negative_chain_1_0_0": [],
-    "q_lab_negative_chain_1_0_alt_0": [],
-    "q_lab_negative_chain_2_0_0": [],
-    "q_lab_negative_chain_2_0_alt_0": [],
     "q_lab_ranges_1_0_0": [],
     "q_lab_ranges_1_0_0_contract": [
       "propext",
@@ -2304,23 +2304,6 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_memory_1_0_0": [],
-    "q_lab_memory_1_0_0_start": [],
-    "q_lab_memory_1_0_0_step": [],
-    "q_lab_memory_1_0_0_contract": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_memory_1_0_alt_0": [],
-    "q_lab_memory_1_0_alt_0_start": [],
-    "q_lab_memory_1_0_alt_0_step": [],
-    "q_lab_memory_1_0_alt_0_contract": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_principle_1_0_0": [],
     "q_lab_different_1_0_0": [],
     "q_lab_different_1_0_0_contract": [
       "propext"
@@ -2340,6 +2323,23 @@
     "q_lab_carry_1_0_0_contract": [
       "propext"
     ],
+    "q_lab_memory_1_0_0": [],
+    "q_lab_memory_1_0_0_start": [],
+    "q_lab_memory_1_0_0_step": [],
+    "q_lab_memory_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_memory_1_0_alt_0": [],
+    "q_lab_memory_1_0_alt_0_start": [],
+    "q_lab_memory_1_0_alt_0_step": [],
+    "q_lab_memory_1_0_alt_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_principle_1_0_0": [],
     "q_lab_mutual_1_0_0": [],
     "q_lab_mutual_1_0_alt_0": [],
     "q_lab_edge_2_0_0": [],
@@ -2377,6 +2377,17 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_lab_left_zero_1_0_s0": [],
+    "q_lab_left_zero_1_0_0": [],
+    "q_lab_shift_1_0_s0": [],
+    "q_lab_shift_1_0_0": [],
+    "q_lab_swap_1_0_s0": [],
+    "q_lab_swap_1_0_0": [],
+    "q_lab_cancel_1_0_0": [],
+    "q_lab_nest_1_0_s0": [],
+    "q_lab_nest_1_0_0": [],
+    "q_lab_rewire_1_0_0": [],
+    "q_lab_repairs_1_0_0": [],
     "q_lab_cut_1_0_0": [],
     "q_lab_cut_1_0_0_start": [],
     "q_lab_cut_1_0_0_step": [],
@@ -2424,17 +2435,6 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_left_zero_1_0_s0": [],
-    "q_lab_left_zero_1_0_0": [],
-    "q_lab_shift_1_0_s0": [],
-    "q_lab_shift_1_0_0": [],
-    "q_lab_swap_1_0_s0": [],
-    "q_lab_swap_1_0_0": [],
-    "q_lab_cancel_1_0_0": [],
-    "q_lab_nest_1_0_s0": [],
-    "q_lab_nest_1_0_0": [],
-    "q_lab_rewire_1_0_0": [],
-    "q_lab_repairs_1_0_0": [],
     "q_lab_order_1_0_0": [],
     "q_lab_order_1_0_0_contract": [
       "propext",
@@ -2698,6 +2698,53 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_lab_unit_sides_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s3": [
+      "propext"
+    ],
+    "q_lab_cancel_fraction_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s3": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_left_inverse_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_unique_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_identify_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_lab_common_1_0_0": [
       "propext",
       "Classical.choice",
@@ -2824,53 +2871,6 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_unit_sides_1_0_0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s1": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_cancel_fraction_1_0_law_lab_cancel_fraction_1_s3": [
-      "propext"
-    ],
-    "q_lab_cancel_fraction_1_0_0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s2": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_left_inverse_1_0_law_lab_left_inverse_1_s3": [
-      "propext",
-      "Quot.sound"
-    ],
-    "q_lab_left_inverse_1_0_0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_unique_1_0_0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_identify_1_0_0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
     "q_lab_lists_1_0_0": [],
     "q_lab_lists_1_0_0_contract": [],
     "q_lab_lists_1_0_alt_0": [],
@@ -2881,6 +2881,24 @@
     "q_lab_lists_2_0_0_contract": [
       "propext"
     ],
+    "q_lab_total_1_0_0": [],
+    "q_lab_total_1_0_0_start": [],
+    "q_lab_total_1_0_0_step": [],
+    "q_lab_total_1_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_total_1_0_alt_0": [],
+    "q_lab_total_1_0_alt_0_start": [],
+    "q_lab_total_1_0_alt_0_step": [],
+    "q_lab_total_1_0_alt_0_contract": [
+      "propext"
+    ],
+    "q_lab_inventory_2_0_0": [],
+    "q_lab_inventory_2_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_inventory_1_0_0": [],
+    "q_lab_inventory_1_0_0_contract": [],
     "q_lab_halves_1_0_0": [],
     "q_lab_halves_1_0_0_start": [],
     "q_lab_halves_1_0_0_step": [],
@@ -2902,6 +2920,12 @@
     ],
     "q_lab_reduce_1_0_0_law2": [
       "propext"
+    ],
+    "q_lab_descent_1_0_0": [],
+    "q_lab_least_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ],
     "q_lab_digits_1_0_0": [],
     "q_lab_digits_1_0_0_start": [
@@ -2934,30 +2958,18 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_total_1_0_0": [],
-    "q_lab_total_1_0_0_start": [],
-    "q_lab_total_1_0_0_step": [],
-    "q_lab_total_1_0_0_contract": [
-      "propext"
-    ],
-    "q_lab_total_1_0_alt_0": [],
-    "q_lab_total_1_0_alt_0_start": [],
-    "q_lab_total_1_0_alt_0_step": [],
-    "q_lab_total_1_0_alt_0_contract": [
-      "propext"
-    ],
-    "q_lab_inventory_2_0_0": [],
-    "q_lab_inventory_2_0_0_contract": [
-      "propext"
-    ],
-    "q_lab_inventory_1_0_0": [],
-    "q_lab_inventory_1_0_0_contract": [],
     "q_lab_overflow_1_0_0": [],
     "q_lab_overflow_1_0_1": [],
     "q_lab_overflow_1_0_2": [],
     "q_lab_overflow_1_0_3": [],
     "q_lab_overflow_1_0_0_contract": [
       "propext",
+      "Quot.sound"
+    ],
+    "q_lab_bit_depth_1_0_law_lab_bit_depth_1_s2": [],
+    "q_lab_bit_depth_1_0_0": [
+      "propext",
+      "Classical.choice",
       "Quot.sound"
     ],
     "q_lab_square_even_1_0_s0": [],
@@ -2972,7 +2984,6 @@
     "q_lab_split_even_1_0_0": [
       "propext"
     ],
-    "q_lab_descent_1_0_0": [],
     "q_lab_smaller_1_0_law_lab_smaller_1_s0": [],
     "q_lab_smaller_1_0_law_lab_smaller_1_s1": [
       "propext",
@@ -3003,17 +3014,6 @@
       "Quot.sound"
     ],
     "q_lab_scale_down_1_0_0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_bit_depth_1_0_law_lab_bit_depth_1_s2": [],
-    "q_lab_bit_depth_1_0_0": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_least_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"

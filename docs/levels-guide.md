@@ -135,7 +135,7 @@ unlock 列出本任务开始引入的语言规则、构造器与消去器。同�
 
 开启开发者模式后，在游戏设置或方案菜单中选择「导出本关配置」，即可获取同一份独立文件。玩家的「导出电路」保存个人解法，格式与关卡配置不同。
 
-introHeading 是可选的前言小标题。前言和配图讲解概念，可用独立例子。objective 只描述目标，覆盖所有案例。解题步骤放在 hints 中。
+前言标题栏仅显示关卡名。introHeading 是可选的小标题，与关卡名相同时不重复显示。单个示例突出公式或图注，多个对象并排对照。数轴、集合、推导关系等可在 `dist/ui/intro-figure.js` 中按关卡和任务 id 绘制，并提供文字说明。前言和配图讲解概念，可用独立例子。objective 只描述目标，覆盖所有案例。解题步骤放在 hints 中。
 
 Player grading uses assessTask. Legacy behavior constructions run the same circuit on at least two cases. Workshop constructions check every stated obligation. Matching uses the declared types. Other constructions check the resulting values, including functions passed as arguments. Definitions apply the submitted function to fresh arguments, both Boolean branches or symbolic recurrence equations in each configured context. Proofs check the displayed proposition and its scope. Extra proof cases exercise the reference answer only. Every reference must pass all cases.
 
@@ -148,7 +148,9 @@ Player grading uses assessTask. Legacy behavior constructions run the same circu
 
 ## 系列二与 Lean 核验
 
-数学基础占九章。第三章先区分构造命题与提供证明，用函数应用和抽象学习蕴含与假设。第四章从合取和析取的真值条件过渡到组合证明与分类讨论，再用两个方向的蕴含解释等价。算术从第十章开始，先用归纳和递归研究自然数，再建立序、整数和有理数运算，最后研究列表递归、强归纳、无穷递降与 √2 的无理性。地图编号随顺序改变，跨关引用使用稳定的关卡与任务 id。
+数学基础共 15 章，算术从第 16 章开始。「命题逻辑 I–IV」依次讲蕴含与否定、合取、析取、等价。「归纳 I–II」在数学基础中介绍分类、递归与数学归纳法。「归纳 III–IV」放在有理数之后，学习列表递归、强归纳与无穷递降，最后证明 √2 的无理性。
+
+在 `tools/course/curriculum.mjs` 中按知识点安排章节和支线。同一系列内的章节编号按出现顺序生成，题库原章号只用于核对来源。超过 10 关时，优先在知识点之间分章，避免拆开同一证明的连续步骤。分章用简短的主题名加罗马数字，同一主题可以跨系列续编。同步更新 `dist/developer/curriculum.js` 的中英文标题和知识点。地图编号随顺序改变，跨关引用和存档使用稳定的关卡与任务 id。
 
 通关小结按项目、关卡、任务和案例定位 Lean 报告。`proofWorkspace` 为 `workshop` 的任务由 `Workshop.lean` 和 `workshop-check.json` 核验。一般题库和前沿证明分别使用 `References.lean` 与 `Frontier.lean`，报告保存在 `verification.json`。原题库还包含退役题的声明。声明名中的案例与目标从零开始，`_law` 后缀指向可供后续使用的规律。内置答案的 Lean 核验与玩家线路的本地判定分别进行。
 

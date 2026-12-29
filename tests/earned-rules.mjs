@@ -38,7 +38,7 @@ test('the iff abbreviation keeps direction, scope and both obligations',()=>{
   assert(findEntries(lessons,'↔').total>0)
   const lesson=level('lab-iff-directions'),[read,make]=lesson.tasks
   assert(!lesson.optional)
-  assert.equal(lesson.chapter.number,4)
+  assert.equal(lesson.chapter.title,'命题逻辑 IV')
   assert.equal(lesson.config.tutorial,'等价的两个方向')
   for(const earlier of lessons.slice(0,lessons.indexOf(lesson)))for(const t of earlier.tasks){
     for(const item of [...t.config.inputs,...t.config.outputs,...Object.values(t.cases[0].laws||{})])

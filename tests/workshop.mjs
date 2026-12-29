@@ -76,11 +76,12 @@ test('prescribed trays show the full allowed list in order, including earned alt
   }
 })
 
-test('each introductory chapter keeps an independent challenge off the main path',()=>{
+test('introductory topics keep their independent challenges off the main path',()=>{
   const seen=new Set()
-  for(const chapter of chapters.filter(c=>c.series.id<=2)){
-    const group=first.filter(l=>l.chapter===chapter)
-    assert(group.some(mastery),chapter.title)
+  const topic=l=>l.config.series.id+'/'+l.chapter.title.replace(/ [IV]+$/,'')
+  for(const title of new Set(first.map(topic))){
+    const group=first.filter(l=>topic(l)===title)
+    assert(group.some(mastery),title)
     for(const l of group){
       if(!mastery(l))continue
       assert(l.optional)
@@ -96,6 +97,7 @@ test('each introductory chapter keeps an independent challenge off the main path
       }
     }
   }
+  assert.equal(seen.size,19)
   for(const l of lessons.filter(l=>!l.optional))for(const k of seen)assert(!l.ancestors.includes(k),l.id)
   const t=task('lab-ledger'),c=t.cases[0]
   const candidates=c.given.map((_,i)=>'s'+i)
@@ -105,9 +107,9 @@ test('each introductory chapter keeps an independent challenge off the main path
 })
 
 test('the route teaches implication and assumptions before either compound connective',()=>{
-  assert.deepEqual(chapters.slice(2,5).map(c=>c.title),['命题、蕴含与假设','合取、析取与复合推理','谓词与量词'])
-  assert.equal(chapters.find(c=>c.series.id===2).number,10)
-  assert.deepEqual(lessons.filter(l=>l.chapter.number===3).map(l=>l.id),[
+  assert.deepEqual(chapters.slice(3,8).map(c=>c.title),['命题逻辑 I','命题逻辑 II','命题逻辑 III','命题逻辑 IV','谓词与量词'])
+  assert.equal(chapters.find(c=>c.series.id===2).number,16)
+  assert.deepEqual(lessons.filter(l=>l.chapter.title==='命题逻辑 I').map(l=>l.id),[
     'lab-claims','lab-fixed-truth','lab-denial','lab-apply-evidence','lab-assume','lab-deny-proof','lab-broken-promise'
   ])
   for(const [part,firstUse] of [['pIf','lab-claims'],['pFalse','lab-fixed-truth'],['pAnd','lab-both'],['pOr','lab-either']])

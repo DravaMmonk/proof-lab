@@ -315,7 +315,8 @@ export const foundations={
       onto:{outro:'满射保证每个目标至少有一个原像，单射保证至多有一个。两者同时成立时，每个目标恰好有一个原像，这就叫双射。'},
       cancel:{objective:'先做 f，再做 g。若复合函数 g ∘ f 是单射，证明 f 也是单射。'}
     }),
-    '09-relation','09-quot','09-distinguish','09-final',
+    '09-relation','09-quot','09-distinguish',
+    withText('09-final',{1:{outro:'从任取对象、临时假设到函数保等，你已经能证明一条规则适用于整类对象。接下来先按布尔值分类，再学习自然数归纳。'}}),
     lesson('fibres','只看能区分的部分','master','x ∼ y　当且仅当　f x = f y',
       '逆像能把目标集合拉回到出发集合。按函数值分组时，一个判定能在组上定义，恰好要求它不区分同组代表。',
       task('构造一个输入集合。当且仅当 f(x) 属于 s、t 中恰好一个集合时，收下输入 x。',

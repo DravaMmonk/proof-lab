@@ -16,7 +16,7 @@ const blank=()=>({done:[],taskDone:[],taskAt:{},notebook:{},sets:{},grants:[]})
 const solution=t=>t.config.referenceAnswer
 
 test('each series spends 30–40% of its tasks introducing new topics',()=>{
-  assert.equal(chapters.length,64)
+  assert.equal(chapters.length,73)
   assert.equal(keys.length,515)
   assert.equal(new Set(keys).size,keys.length)
   assert.equal(new Set(main.map(l=>l.config.tutorial)).size,main.length)
@@ -28,6 +28,7 @@ test('each series spends 30–40% of its tasks introducing new topics',()=>{
     assert(ratio>=.3&&ratio<=.4,'series '+id+' '+ratio)
   }
   for(const c of chapters){
+    assert(c.count<=10,c.title)
     const group=lessons.slice(c.start,c.start+c.count)
     assert(!group[0].optional&&group.some(l=>l.optional),c.title)
     for(const l of group){
@@ -43,6 +44,27 @@ test('each series spends 30–40% of its tasks introducing new topics',()=>{
       }
     }
   }
+})
+
+test('related lessons stay together when a topic spans chapters or series',()=>{
+  for(const ids of [
+    ['02-01','02-nested','02-05'],['lab-watch','02-03','lab-callbacks'],
+    ['lab-both','03-01','03-elim','03-project','03-03'],
+    ['lab-either','03-04','03-cases','03-mirror','03-morgan'],
+    ['lab-iff-directions','lab-fault','lab-equiv','03-iff'],
+    ['05-subst','05-trans','05-symm'],['05-congr','05-chain','lab-retract'],
+    ['lab-outside','lab-included','lab-image'],['09-relation','09-quot','09-final'],
+    ['07-and','07-or','lab-different','lab-carry'],['07-induct','lab-principle','lab-mutual'],
+    ['lab-left-zero','lab-shift','lab-swap','lab-cancel','lab-repairs'],
+    ['s2-2-mul','s2-2-power','lab-power-tiles'],
+    ['lab-unit-sides','lab-left-inverse','lab-unique','lab-identify'],
+    ['lab-divide','lab-inside','lab-refine'],['lab-lists','lab-total','lab-inventory'],
+    ['s2-6-prefix','lab-descent','lab-least'],['lab-digits','lab-overflow','lab-bit-depth'],
+    ['lab-square-sign','lab-square-even','lab-split-even','lab-smaller','lab-scale-down','lab-drop','s2-6-sqrt']
+  ])assert.equal(new Set(ids.map(id=>level(id).chapter)).size,1,ids.join(', '))
+  assert.equal(level('s2-6-strong').tasks[0].config.introFigure.items[0].description,'归纳 III')
+  assert.deepEqual(chapters.filter(c=>c.title.startsWith('归纳')).map(c=>[c.series.id,c.title]),
+    [[1,'归纳 I'],[1,'归纳 II'],[2,'归纳 III'],[2,'归纳 IV']])
 })
 
 test('both modes can advance along the entire main path without visiting a side',()=>{

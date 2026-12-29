@@ -58,11 +58,10 @@ function assemble(raw){
   const result=[]
   for(const [s,chapters] of [[1,foundations],[2,arithmetic]]){
     for(const [index,steps] of Object.entries(chapters)){
-      // The two logic chapters draw on the same bank but have distinct map IDs.
+      // Two authoring groups draw on the same logic chapter in the bank.
       const id=Number(index),bankId=s===1&&id>=4?id-1:id
       const {series,chapter:source}=raw.find(l=>l.series.id===s&&l.chapter.id===bankId)
-      const title=s===1&&id===3?'命题、蕴含与假设':s===1&&id===4?'合取、析取与复合推理':source.title
-      const chapter={...source,id,title}
+      const chapter={...source,id}
       for(const step of steps){
         const l=readLesson(step,byId)
         // Keep the producers. Their old follow-ups handed out every instance
@@ -125,11 +124,21 @@ export function route(raw=bank()){
   const remaining=new Map(all.map(l=>[l.id,l]))
   const result=[],main=new Set(),known=new Set(),providers=new Map(),results=new Map()
   let previous
-  for(const chapter of curriculum){
-    const first=remaining.get(chapter[0].id)
-    for(const {id,topic,applies} of chapter){
+  // The map numbers chapters within each series independently of the bank.
+  let series,chapterId
+  for(const {title,steps} of curriculum){
+    const first=remaining.get(steps[0].id)
+    if(!first)throw Error('Missing chapter start '+steps[0].id)
+    const source=first.chapter
+    if(series!==first.series.id){
+      series=first.series.id
+      chapterId=0
+    }
+    const chapter={id:++chapterId,title:title??source.title}
+    for(const {id,topic,applies} of steps){
       const l=remaining.get(id)
-      if(!l||l.series.id!==first.series.id||l.chapter.id!==first.chapter.id)throw Error('Invalid course position '+id)
+      if(!l||l.series.id!==series||l.chapter.id!==source.id)throw Error('Invalid course position '+id)
+      l.chapter=chapter
       remaining.delete(id)
       pace(l)
       if(topic){
@@ -142,6 +151,10 @@ export function route(raw=bank()){
       }
       if(l.series.id<=2||topic)l.phase??=topic?(l.tasks.some(t=>t.creates)?'build':'learn'):'practice'
       for(const task of l.tasks){
+        // Some archived diagrams use the original chapter title as their caption.
+        for(const item of task.introFigure?.items||[]){
+          if(item.description===source.title)item.description=chapter.title
+        }
         const c=task.components
         c.unlock??=c.recommended
         if(id==='s2-1-unit')c.unlock.push('zero')

@@ -52,10 +52,6 @@
 .play-dialog :is(.form-part){min-width:0}
 .play-dialog :is(.form-part code){overflow-wrap:anywhere}
 .play-dialog .stack .btn{white-space:normal}
-.play-dialog :is(.preface-figure>div,.preface-figure>div>div){min-width:0}
-.play-dialog .preface-figure>div{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
-.play-dialog .preface-figure strong{overflow-wrap:anywhere;text-align:center;text-wrap:balance}
-.play-dialog .preface-figure small{text-align:center}
 :root dialog:is(.preface,.library){overflow:hidden;max-height:min(90dvh,100dvh - env(safe-area-inset-top) - 12px)}
 :root dialog:is(.preface,.library)[open],:is(.preface,.library)>div,:is(.preface,.library)>div>section{
  display:flex;flex-direction:column;min-height:0;min-width:0
@@ -66,12 +62,34 @@
 .preface .intro-body{padding:20px 23px;scroll-padding:12px}
 .preface .intro-body:focus-visible,.library .gloss:focus-visible{outline-offset:-3px}
 .intro-body h3{font-size:1.16rem;margin:0 0 14px}
-.intro-example{margin:0 0 17px;display:grid;gap:10px;text-align:center}
-.intro-example>div{
- display:flex;justify-content:center;align-items:center;gap:18px;padding:21px 14px;
- background:radial-gradient(circle,var(--play-dot) 1px,transparent 1.2px) 0 0/17px 17px,var(--play-canvas);
- border:var(--thin);border-radius:16px
+.intro-example,.preface-figure{margin:0 0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:center;overflow-wrap:anywhere}
+.intro-example>div,.preface-figure>div,.preface-figure:has(.intro-sketch){
+ background:color-mix(in srgb,var(--play-mint) 35%,var(--play-paper));
+ border-radius:14px;padding:16px 12px
 }
+.intro-example>div,.intro-goals{display:flex;justify-content:center;align-items:center;gap:14px}
+.preface-figure :is(strong,em){font:700 clamp(1rem,3.7vw,1.18rem)/1.55 var(--math);text-wrap:balance}
+.preface-figure em,.intro-goals svg{color:var(--play-link)}
+.intro-goals svg{width:32px;height:32px;flex:none}
+.preface-figure small{font-size:.9rem;color:var(--muted);text-wrap:balance}
+.intro-comparison{display:flex;align-items:center;gap:6px}
+.intro-comparison>div{flex:1;min-width:0;display:grid;justify-items:center;gap:3px}
+.intro-comparison strong{font-size:clamp(.88rem,3.6vw,1.05rem)}
+.intro-comparison :is(.picture,.part-art),.intro-focus :is(.picture,.part-art){width:38px;height:38px}
+.intro-focus{display:grid;justify-items:center;gap:6px}
+.intro-terms{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 0;max-width:100%}
+.intro-terms strong{min-width:0;padding-inline:10px}
+.intro-terms:not(.derivation) strong+strong{border-inline-start:var(--thin)}
+.intro-terms.derivation strong{padding-inline:4px}
+.intro-terms em{margin-right:8px}
+.intro-sketch{width:min(100%,340px);height:auto;margin:auto;color:var(--play-link)}
+.intro-sketch .contrast{color:color-mix(in srgb,#d99232 72%,var(--play-ink))}
+.intro-sketch .wash{fill:currentColor;fill-opacity:.15}
+.intro-sketch .axis{stroke:var(--muted);stroke-width:1.5}
+.intro-sketch text{font:700 17px var(--math);text-anchor:middle;dominant-baseline:central;fill:var(--play-ink);stroke:none}
+.intro-sketch .symbols text{font-size:23px}
+.preface-figure:has(.intro-sketch){gap:4px;padding-block:9px 13px}
+.preface-figure figcaption{color:var(--play-link);font-weight:650;text-wrap:balance}
 .intro-example :is(.picture,.part-art){width:54px;height:54px}
 .intro-example code{min-width:0;font-weight:750;font-size:clamp(1rem,3.9vw,1.25rem);text-wrap:balance}
 .intro-example figcaption{color:var(--play-link);font-weight:700;font-size:1rem;text-wrap:balance}
@@ -85,8 +103,6 @@
  .intro-nav{gap:7px;padding:10px 15px 14px}
  .intro-nav .btn{padding-inline:11px}
  .intro-nav .btn.aux{padding-inline:9px}
- .preface-figure>div{padding:11px 9px 15px}
- .preface-figure>div>div{min-height:88px}
  .preface-figure{margin-bottom:10px}
  .intro-body p{line-height:1.65}
  .intro-target{padding:9px 12px}

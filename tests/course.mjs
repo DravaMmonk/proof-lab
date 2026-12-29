@@ -1,5 +1,6 @@
 import {lessons,chapters} from './helpers/course.mjs'
 import assert from 'node:assert/strict'
+import {illustration} from '../dist/ui/intro-figure.js'
 import {layoutFor} from '../dist/ui/viewport.js'
 import {route} from '../tools/course/route.mjs'
 import {course,findEntries,componentLabels,inventory,playableTask,compile} from '../dist/course/lessons.js'
@@ -130,8 +131,23 @@ assert(!validate({nodes:[{kind:'left',id:'p0'}],links:{},uid:1,pos:{}},limited))
 console.log('Catalog progression, earlier levels, local bindings, restrictions and cross-level placement passed.')
 // The syllabus follows the playable course, including the chapter split.
 const live=course(route())
+for(const level of live.lessons)for(const task of level.tasks){
+  const html=illustration({...level,...task},task.cases[0])
+  assert.match(html,/<figure [^>]*>.*<svg /s,level.id)
+  assert(!html.includes('undefined'),level.id)
+  const items=task.config.introFigure?.items??[]
+  if(items.length>1){
+    assert(html.includes('intro-comparison'),level.id)
+    assert.equal(html.match(/<small>/g).length,items.length)
+  }else assert(!html.includes('intro-comparison'),level.id)
+  if(level.id==='s9-4-circle'){
+    assert.match(html,/aria-label="P → R，R → P。还缺什么？"/)
+    assert(html.includes('试着同时给 P 和 R 选同一个命题'))
+    assert(!html.includes(task.config.introHeading))
+  }
+}
 const sections=planPages(live.lessons)
-assert.deepEqual(syllabus.map(s=>s.chapters.length),[9,6,7,8,8,7,5,9,5])
+assert.deepEqual(syllabus.map(s=>s.chapters.length),[15,9,7,8,8,7,5,9,5])
 assert(syllabus.every(s=>s.chapters.every(c=>c.en&&c.title&&c.topics.length>=3)))
 assert.deepEqual(live.chapters.map(c=>[c.series.id,c.series.title,c.id,c.title]),
   syllabus.flatMap(s=>s.chapters.map((c,i)=>[s.id,s.title,i+1,c.title])))
@@ -145,8 +161,8 @@ for(const [i,c] of live.chapters.entries()){
 assert.equal(sections.length,27)
 assert.equal(sections[10][1].match(/class="plan-step"/g).length,19)
 assert.equal(sections[13][1].match(/<small>/g).length,11)
-assert.equal(sections[1][1].match(/class="live"/g).length,9)
-assert(sections[0][1].includes('64 个章节'))
+assert.equal(sections[1][1].match(/class="live"/g).length,15)
+assert(sections[0][1].includes('73 个章节'))
 assert(sections[9][1].includes('单侧估计')&&!sections[9][1].includes('开放研究目标'))
 const milestones=stages.map(([id])=>live.lessons.findIndex(l=>l.id===id))
 assert(milestones.every((index,i)=>index>=0&&(!i||milestones[i-1]<index)))
@@ -155,7 +171,7 @@ for(const i of milestones){
   assert(sections[10][1].includes('data-page="'+l.config.series.id+'" data-chapter="'+l.chapter.id+'">'+l.number))
 }
 assert(live.lessons.every(l=>sections[l.config.series.id][1].includes(l.number+' '+l.name)))
-console.log('Curriculum: 9 series, 64 chapters, 19 milestones, 11 extensions and live lesson counts passed.')
+console.log('Curriculum: 9 series, 73 chapters, 19 milestones, 11 extensions and live lesson counts passed.')
 
 assert.deepEqual(sections.slice(14,18).map(([name])=>name),['语言与教学','元件来源','自动化路线','00　证明工坊'])
 assert.equal(sections[10][1].match(/<small>/g).length,19)
@@ -165,7 +181,7 @@ assert(!sections.some(([,html])=>html.includes('独立挑战')))
 assert(sections[0][1].includes('177 个主线任务 · 338 个支线任务'))
 assert(sections[1][1].includes('应用 1-1 项的类型'))
 assert(sections[12][1].includes('★ 阶段挑战')&&sections[12][1].includes('★ 元件拓展'))
-assert(sections[1][1].includes('存在消去')&&sections[1][1].includes('归纳类型与数学归纳法')&&!sections[1][1].includes('定义与复用'))
+assert(sections[1][1].includes('存在消去')&&sections[1][1].includes('归纳 II')&&sections[2][1].includes('归纳 III')&&!sections[1][1].includes('定义与复用'))
 assert(sections[17][1].includes('不计入九个数学系列'))
 const links=sections.flatMap(([,html])=>Array.from(html.matchAll(/data-page="(.*?)"/g),m=>m[1]))
 assert(links.every(id=>id==='series'||sections[+id]||+id===sections.length))
