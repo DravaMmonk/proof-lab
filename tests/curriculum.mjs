@@ -3,7 +3,7 @@ import test from 'node:test'
 import {route} from '../tools/course/route.mjs'
 import {course} from '../dist/course/lessons.js'
 import {starred} from '../dist/course/advanced.js'
-import {canEnter,nextRoutes,nextTutorial,recordTask,routeProgress,taskKey,taskStatus} from '../dist/course/progress.js'
+import {canEnter,nextLevel,nextTutorial,recordTask,routeProgress,taskKey,taskStatus} from '../dist/course/progress.js'
 import {buildLibrary,resumeCourse,submitSolution,withLibrary} from '../dist/course/library.js'
 import {assessTask,validate} from '../dist/core/proof.js'
 
@@ -74,12 +74,7 @@ test('both modes can advance along the entire main path without visiting a side'
     for(const l of main){
       assert.equal(lessons[current],l)
       for(const t of l.tasks)recordTask(state,l,current,t)
-      const {main:next,side}=nextRoutes(state,lessons,current)
-      if(side>=0){
-        assert(lessons[side].optional&&canEnter(state,lessons,side))
-        assert.equal(nextRoutes(state,lessons,side).main,next)
-      }
-      current=next
+      current=nextTutorial(state,lessons,current)
     }
     assert.equal(current,-1)
     const progress=routeProgress(state,lessons)
@@ -102,12 +97,32 @@ test('each branch is playable with only its ancestors, including actual proofs a
       assert(validate(t.start,t)&&!assessTask(t.start,t).pass,l.id)
     }
     if(!l.optional)continue
-    const next=nextRoutes(state,lessons,i).side
+    const next=nextLevel(state,lessons,i)
     if(next>=0){
-      assert.equal(lessons[next].chapter,l.chapter)
+      assert(next>i&&canEnter(state,lessons,next))
       assert(!lessons[next].ancestors.includes(i))
     }
   }
+})
+
+test('next level follows map order across branches, chapters and series, including replays',()=>{
+  const state=blank()
+  for(const [i,l] of lessons.entries()){
+    assert(canEnter(state,lessons,i),l.id)
+    for(const t of l.tasks)recordTask(state,l,i,t)
+    assert.equal(nextLevel(state,lessons,i),i+1<lessons.length?i+1:-1,l.id)
+  }
+  assert.equal(nextLevel(state,lessons,index('01-03')),index('01-letters'))
+  assert.equal(nextLevel(state,lessons,index('lab-ledger')),index('01-04'))
+  assert.equal(nextLevel(state,lessons,lessons.length-1),-1)
+})
+
+test('skipping a side bypasses only locked stops and never loops back',()=>{
+  const at=index('lab-outside')
+  const state={...blank(),done:[...lessons[at].ancestors]}
+  assert.equal(canEnter(state,lessons,at+1),false)
+  assert.equal(nextLevel(state,lessons,at),index('09-relation'))
+  assert.equal(nextLevel(blank(),lessons,0),-1)
 })
 
 // A starter can use different card numbers than a finished solution. Match

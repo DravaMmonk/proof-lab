@@ -126,15 +126,6 @@ svg.slot-symbol:has(polygon){
 .game .play-phone .kit-board .premise b{min-height:18px;align-content:center}
 .game .play-phone .kit-board .readout{min-height:22px;align-content:center}
 
-.play-mission .preface-link{
-  padding:8px 13px;min-height:44px;justify-content:center;gap:6px;
-  margin:0;background:var(--play-mint);border-radius:12px
-}
-.play-mission .preface-link:hover{box-shadow:inset 0 0 0 1px var(--play-link)}
-@media(max-width:679px){
-  .play-phone .play-mission .preface-link{padding:12px;min-width:44px}
-}
-
 /* Keep every branch visible while following a selected component. */
 .board-wires.focus-wires .wire:not(.lit){opacity:.36}
 .board-wires.focus-wires .lit .halo{stroke:var(--play-panel);stroke-width:11}

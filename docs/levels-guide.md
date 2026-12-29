@@ -22,7 +22,7 @@
 
 每个系列按任务数分配三至四成主线、六至七成支线。主线用 `tutorial` 指定本关唯一的新知识点。支线用 `applies` 列出要应用的主线关卡 id。先教新概念，再练习迁移、组合与独立证明。安排同关任务时先做具体实例，再做一般情形，避免在长证明后插入简单的接线练习。
 
-路线生成器沿主线连接前后关卡。只有参考解法、起始接线或题设引用的支线成果才会增加支线前置条件。备选解法使用的奖励不会阻塞主线。地图按任务显示进度，完成一关内的全部任务才会授予该关的元件。
+路线生成器沿主线连接前后关卡。只有参考解法、起始接线或题设引用的支线成果才会增加支线前置条件。备选解法使用的奖励不会阻塞主线。「下一关」按地图顺序进入后续首个可进入的关卡，包括已通关的关卡。到达末尾后可从地图选关。地图顶部的系列按钮显示关卡数，点击可定位到对应系列。系列与章节的进度按任务统计，完成一关内的全部任务才会授予该关的元件。
 
 ## 验收条件
 
@@ -135,7 +135,7 @@ unlock 列出本任务开始引入的语言规则、构造器与消去器。同�
 
 开启开发者模式后，在游戏设置或方案菜单中选择「导出本关配置」，即可获取同一份独立文件。玩家的「导出电路」保存个人解法，格式与关卡配置不同。
 
-前言标题栏只显示关卡序号和关卡名。introHeading 是可选的小标题，与关卡名相同时不重复显示。单个示例突出公式或图注，多个对象并排对照。数轴、集合、推导关系等可在 `dist/ui/intro-figure.js` 中按关卡和任务 id 绘制，并提供文字说明。前言和配图讲解概念，可用独立例子。objective 只描述目标，覆盖所有案例。解题步骤放在 hints 中。
+手机端点击顶部关卡标题打开前言。电脑端左上角打开地图，右上角单独提供前言按钮。前言标题栏只显示关卡序号和关卡名。前言和通关小结底部都提供地图入口。introHeading 是可选的小标题，与关卡名相同时不重复显示。单个示例突出公式或图注，多个对象并排对照。数轴、集合、推导关系等可在 `dist/ui/intro-figure.js` 中按关卡和任务 id 绘制，并提供文字说明。前言和配图讲解概念，可用独立例子。objective 只描述目标，覆盖所有案例。解题步骤放在 hints 中。
 
 Player grading uses assessTask. Legacy behavior constructions run the same circuit on at least two cases. Workshop constructions check every stated obligation. Matching uses the declared types. Other constructions check the resulting values, including functions passed as arguments. Definitions apply the submitted function to fresh arguments, both Boolean branches or symbolic recurrence equations in each configured context. Proofs check the displayed proposition and its scope. Extra proof cases exercise the reference answer only. Every reference must pass all cases.
 

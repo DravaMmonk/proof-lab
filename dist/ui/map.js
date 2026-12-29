@@ -1,5 +1,4 @@
 import {starred,levelTags} from '../course/advanced.js'
-import {parts} from '../core/components.js'
 import {taskMark,taskSymbol} from './task-mark.js'
 import {taskLabels,taskCaption} from '../course/lessons.js'
 import {taskStatus,missingPrerequisite,routeProgress} from '../course/progress.js'
@@ -54,7 +53,7 @@ function header(){
   const audio=audible(soundSettings.read())
   const chapter=chapters[session.lesson.chapterIndex]
   const title=workspace.phone?session.lesson.name:'证明完毕'
-  $('header').innerHTML=btn('map',workspace.phone?'地图 · '+levelName(session.at):'证明完毕 · 地图',null,'course-switch'+(title.length>7?' long-title':''),'aria-haspopup="dialog"',
+  $('header').innerHTML=btn(workspace.phone?'preface':'map',workspace.phone?'引言 · '+levelName(session.at):'证明完毕 · 地图',null,'course-switch'+(title.length>7?' long-title':''),'aria-haspopup="dialog"',
     logo+(workspace.phone?badge(session.at,data.done.includes(session.at)):'')+'<strong>'+(workspace.phone?levelTitle(session.lesson):esc(title))+'</strong>'+icon('down',16))+
     (workspace.phone?'':'<nav class="play-stops" aria-label="关卡导航">'+adjacentStops(-1)+
       '<span class="chapter-stops">'+Array.from({length:chapter.count},(_,j)=>levelStop(chapter.start+j,chapter)).join('')+'</span>'+
@@ -104,44 +103,31 @@ function routeCounts({main,side}){
   return '<span class="route-count"><span aria-label="主线任务 '+main.done+'/'+main.total+'">'+circle+main.done+'/'+main.total+'</span>'+
     '<span aria-label="支线任务 '+side.done+'/'+side.total+'">'+branch+side.done+'/'+side.total+'</span></span>'
 }
-function totals({main,side},path){
-  if(path==='main')return main
-  if(path==='side')return side
-  return {done:main.done+side.done,total:main.total+side.total}
-}
-function updateOverview(d,path){
-  const {done,total}=totals(routeProgress(data,lessons),path)
-  const matches=(l,i)=>l.optional===(path==='side')&&(done===total||!data.done.includes(i))&&unlocked(i)
-  const selected=path==='all'?-1:matches(session.lesson,session.at)?session.at:lessons.findIndex(matches)
-  const next=selected<0?nextOpen():selected
-  const label=data.done.includes(next)?'重温':lessons[next].optional?'继续支线':'继续主线'
-  d.querySelector('.hero>div').innerHTML='<h3>证明完毕</h3><p>'+done+' / '+total+' 个任务</p>'+primary('level:'+next,label,'flag')
-  for(const series of all('.series',d)){
-    const group=lessons.filter(l=>l.config.series.id===Number(series.dataset.series))
-    const counts=totals(routeProgress(data,group),path)
-    const bar=series.nextElementSibling
-    bar.max=counts.total
-    bar.value=counts.done
-  }
-}
-function pathFilter({main,side}){
-  const choice=(id,name,n,symbol='')=>'<button type="button" data-path="'+id+'" aria-pressed="'+(id==='all')+'" aria-label="'+name+' · '+n+' 个任务">'+symbol+name+'<b>'+n+'</b></button>'
-  return '<nav class="path-filter" aria-label="按路线筛选">'+choice('all','全部',main.total+side.total)+
-    choice('main','主线',main.total,circle)+choice('side','支线',side.total,branch)+'</nav>'
-}
-function showPath(d,path){
+function seriesNavigation(d,groups){
   const area=d.querySelector('section')
-  const top=area.getBoundingClientRect().top
-  const chapter=all('.chapter',area).find(c=>c.getBoundingClientRect().bottom>top)
-  const y=chapter?.getBoundingClientRect().top
-  d.dataset.path=path
-  for(const b of all('button[data-path]',d))b.setAttribute('aria-pressed',b.dataset.path===path)
-  updateOverview(d,path)
-  if(chapter&&y<area.getBoundingClientRect().bottom){
-    // Stay in the same chapter even if earlier chapters change height.
-    const rect=chapter.getBoundingClientRect()
-    area.scrollTop+=rect.top-Math.max(y,top-rect.height+44)
+  const headings=all('.series',area)
+  const links=groups.map(({id,title,count})=>
+    '<button type="button" aria-controls="series-'+id+'" aria-label="'+esc(title)+'，'+count+' 关">'+
+    '<span>'+esc(title)+'</span><small>'+count+' 关</small></button>')
+  area.insertAdjacentHTML('beforebegin','<nav class="series-nav" aria-label="跳到系列">'+links.join('')+'</nav>')
+  const buttons=all('.series-nav button',d)
+  let active
+  function highlight(){
+    const bounds=area.getBoundingClientRect()
+    const middle=bounds.top+bounds.height/2
+    const index=headings.findLastIndex(h=>h.getBoundingClientRect().top<=middle)
+    const current=buttons[Math.max(0,index)]
+    if(active===current)return
+    active?.removeAttribute('aria-current')
+    current.setAttribute('aria-current','location')
+    active=current
   }
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+    headings[i].scrollIntoView({block:'start'})
+  }))
+  area.addEventListener('scroll',highlight,{passive:true})
+  area.addEventListener('toggle',highlight,true)
+  highlight()
 }
 function taskMarks(l,i){
   const labels={locked:'未解锁',ready:'已解锁',done:'已通过'}
@@ -159,24 +145,32 @@ function mapRows({number:ordinal,start,count,title}){
       const i=start+k
       const scope=l.tasks.find(t=>t.scope)?.scope
       const tag=scope?'<b class="proof-scope">'+scope.label+'</b>':''
-      const uses=new Set(l.tasks.flatMap(t=>(t.citedBy||[]).map(d=>d.index)).filter(j=>j!==i))
-      const output=l.rewards.length?l.rewards.map(k=>parts[k][0]).join(' · '):
-        uses.size?'成果用于 '+Array.from(uses,number).slice(0,2).join('、')+(uses.size>2?' 等关卡':''):''
       const pending=missingResults(l)
-      const prerequisite=pending.length&&!unlocked(i)?'需 '+pending.map(number).join('、')+' 的成果':''
-      const detail=prerequisite||(output!==l.name?output:'')
-      const reward=detail?'<small class="map-parts">'+esc(detail)+'</small>':''
-      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+tag+reward+'</span>'+taskMarks(l,i))
+      const prerequisite=pending.length&&!unlocked(i)?
+        '<small class="map-prerequisite">需 '+pending.map(number).join('、')+' 的成果</small>':''
+      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+tag+prerequisite+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
 }
 function showMap(){
-  const hero='<div class="hero">'+scenery('detach')+'<div></div></div>'
-  const titles=new Map(chapters.map(c=>[c.series.id,c.series.title]))
-  const series=[...titles].map(([id,title])=>{
-    const cs=chapters.filter(c=>c.series.id===id),start=cs[0].start,n=cs.reduce((acc,c)=>acc+c.count,0)
-    const counts=routeProgress(data,lessons.slice(start,start+n))
-    return '<div class="series" data-series="'+id+'"><b>'+String(id).padStart(2,'0')+' '+esc(title)+'</b>'+routeCounts(counts)+'</div><progress aria-label="'+esc(title)+'任务进度"></progress>'+
-      '<div class="chapters">'+cs.map(mapRows).join('')+'</div>'
+  const {main,side}=routeProgress(data,lessons)
+  const next=nextOpen()
+  const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>'+
+    (main.done+side.done)+' / '+(main.total+side.total)+' 个任务</p>'+
+    primary('level:'+next,data.done.includes(next)?'重温':'继续','flag')+'</div></div>'
+  const groups=[]
+  for(const chapter of chapters){
+    if(groups.at(-1)?.id!==chapter.series.id)groups.push({...chapter.series,count:0,chapters:[]})
+    const group=groups.at(-1)
+    group.chapters.push(chapter)
+    group.count+=chapter.count
+  }
+  const series=groups.map(({id,title,count,chapters})=>{
+    const start=chapters[0].start
+    const counts=routeProgress(data,lessons.slice(start,start+count))
+    const {main,side}=counts
+    return '<div class="series" id="series-'+id+'" data-series="'+id+'"><b>'+String(id).padStart(2,'0')+' '+esc(title)+'</b>'+routeCounts(counts)+'</div>'+
+      '<progress aria-label="'+esc(title)+'任务进度" max="'+(main.total+side.total)+'" value="'+(main.done+side.done)+'"></progress>'+
+      '<div class="chapters">'+chapters.map(mapRows).join('')+'</div>'
   }).join('')
   const kinds='<div class="route-key task-key">'+Object.entries(taskLabels).map(([kind,label])=>
     '<span class="ready">'+taskSymbol(kind)+label+'</span>').join('')+'</div>'
@@ -184,27 +178,12 @@ function showMap(){
   const d=dialog('地图',hero+kinds+key+series,'atlas',
     actionBar(session.lesson.optional&&!data.done.includes(session.at)?textBtn('skip-level','跳过本关','skip'):'',
       data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
-  const header=d.querySelector('header')
-  header.insertAdjacentHTML('afterend',pathFilter(routeProgress(data,lessons)))
-  updateOverview(d,'all')
-  d.querySelector('.path-filter').addEventListener('click',e=>{
-    const button=e.target.closest('button[data-path]')
-    if(button)showPath(d,button.dataset.path)
-  })
-  const options=[...titles].map(([i,title])=>'<option value="'+i+'">'+i+' · '+esc(title)+'</option>').join('')
-  d.querySelector('h2').insertAdjacentHTML('afterend',
-    '<select class="series-jump" aria-label="跳到系列"><option value="">跳到系列</option>'+options+'</select>'+
-    textBtn('locate','定位 '+number(session.at),'flag','locate'))
-  d.querySelector('.series-jump').addEventListener('change',({target})=>{
-    if(!target.value)return
-    d.querySelector('[data-series="'+target.value+'"]').scrollIntoView({block:'start'})
-    target.value=''
-  })
+  d.querySelector('h2').insertAdjacentHTML('afterend',textBtn('locate','定位 '+number(session.at),'flag','locate'))
+  seriesNavigation(d,groups)
   locateLevel(d)
 }
 function locateLevel(d){
-  const current=d.querySelector('[aria-current]')
-  if(d.dataset.path&&d.dataset.path!=='all'&&current.classList.contains('branch')!==(d.dataset.path==='side'))showPath(d,'all')
+  const current=d.querySelector('.maprow[aria-current="step"]')
   current.closest('details').open=true
   current.scrollIntoView({block:'center'})
   const area=d.querySelector('section')

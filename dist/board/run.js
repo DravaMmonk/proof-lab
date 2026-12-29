@@ -2,7 +2,7 @@ import {slotIndex} from './term-index.js'
 import {notation} from './notation.js'
 import {submission} from './submission.js'
 import {buildLibrary,usesPreview,submitSolution} from '../course/library.js'
-import {nextRoutes} from '../course/progress.js'
+import {nextLevel} from '../course/progress.js'
 import {component} from '../core/components.js'
 import {cue} from '../assets/sound.js'
 import {$,all,clamp,toast,textBtn} from '../ui/dom.js'
@@ -50,10 +50,9 @@ function locateNode(id,force=false){
 }
 function skipLevel(){
   if(!lessons[session.at].optional)return
-  const {main,side}=nextRoutes(data,lessons,session.at)
+  const next=nextLevel(data,lessons,session.at)
   dialog('跳过本关？',actionBar(textBtn('close','取消','close'),
-    side<0?'':textBtn('level:'+side,'支线 '+lessons[side].number,'branch'),
-    main<0?primary('map','地图','map'):primary('level:'+main,'主线 '+lessons[main].number,'flag')))
+    next<0?primary('map','地图','map'):primary('level:'+next,'下一关','taskNext')))
 }
 function submit(){
   const {state}=submission(session)
