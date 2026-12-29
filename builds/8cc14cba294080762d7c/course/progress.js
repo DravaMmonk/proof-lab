@@ -150,16 +150,11 @@ export function routeProgress(state,lessons){
   }
   return {main,side}
 }
-// A detour ends at its chapter boundary. Never silently move a player from
-// a completed challenge to an introductory exercise in an unrelated branch.
-export function nextRoutes(state,lessons,at){
-  const current=lessons[at]
-  const main=nextTutorial(state,lessons,at)
-  const side=lessons.findIndex((l,i)=>i>at&&l.chapter===current.chapter&&l.optional&&
-    !state.done.includes(i)&&canEnter(state,lessons,i))
-  return {main:main<0?nextTutorial(state,lessons):main,side}
+// Follow the map even on replay. Skipping a prerequisite can leave later stops locked.
+export function nextLevel(state,lessons,at){
+  for(let i=at+1;i<lessons.length;i++)if(canEnter(state,lessons,i))return i
+  return -1
 }
-// Map order is still useful for finding an unfinished detour after the main path.
 export function nextUnfinished(state,lessons,after=-1){
   const next=lessons.findIndex((l,i)=>i>after&&!state.done.includes(i)&&canEnter(state,lessons,i))
   // Do not loop back to an exercise the player has just skipped.

@@ -174,7 +174,6 @@
   .play-desk .play-shelf .palette { gap: 6px; }
   .game .play-desk .play-shelf .palette button[data-assembly-part=tray] { padding-inline: 7px; }
 }
-.game .play-desk .play-shelf.drop { background: color-mix(in srgb, var(--fail) 23%, var(--play-panel)); }
 
 .game .play-desk > .play-console {
   position: absolute;
@@ -239,7 +238,6 @@
 
  .play-phone #message:not(:empty){bottom:var(--action-bottom,74px);z-index:9}
  .play-phone .play-shelf .palette{overflow-x:auto;overscroll-behavior-x:contain}
- .play-phone .preface-link{min-height:40px}
  .play-phone .play-shelf .palette{min-width:0}
 
  /* Match the tray's stacked controls and reserve the right edge for submission. */

@@ -35,9 +35,9 @@
  .play-phone .labels>span,.play-phone .readout{font-size:.9rem}
 }
 @media(max-width:679px){
- .preface-link,.choice button,.btn.aux{min-width:42px;min-height:42px;padding-inline:6px}
- .preface-link span,.choice button span{display:none}
- .preface-link svg,.choice button svg,.btn.aux svg{width:20px;height:20px}
+ .choice button,.btn.aux{min-width:42px;min-height:42px;padding-inline:6px}
+ .choice button span{display:none}
+ .choice button svg,.btn.aux svg{width:20px;height:20px}
  .play-phone .choice button{width:var(--action-key);min-width:40px;padding:0}
  .game .play-phone .assembly-tray-scroll{gap:8px}
  .game .play-phone .assembly-tray-scroll button[data-assembly-part=tray]{min-width:55px;padding:3px 6px 6px}
@@ -46,7 +46,7 @@
  .game .play-header .headbtn{width:44px}
 }
 .book-search button[hidden]{display:none}
-.play-dialog .btn,.preface-link,.play-dialog .dialog-back{min-height:clamp(44px,5.4dvh,50px)}
+.play-dialog .btn,.play-dialog .dialog-back{min-height:clamp(44px,5.4dvh,50px)}
 .play-dialog .dialog-back{width:44px}
 :root dialog.play-dialog{overflow-wrap:anywhere}
 .play-dialog :is(.form-part){min-width:0}
@@ -95,7 +95,7 @@
 .intro-example figcaption{color:var(--play-link);font-weight:700;font-size:1rem;text-wrap:balance}
 .intro-nav{display:flex;align-items:center;justify-content:flex-end;flex:none;gap:10px;padding:12px 20px 17px;border-top:var(--thin);background:var(--play-paper)}
 .intro-nav .page-count{margin-right:auto;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.94rem;white-space:nowrap}
-.intro-nav .btn.aux:not(:has(+.page-count)){margin-right:auto}
+.intro-nav .btn.aux:not(:has(+.aux,+.page-count)){margin-right:auto}
 .intro-nav .btn{min-height:44px}
 .intro-nav .btn.is-primary{padding-inline:18px}
 @media(max-width:679px),(max-height:680px){
