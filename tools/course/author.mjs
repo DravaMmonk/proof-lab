@@ -78,7 +78,7 @@ export function lesson(id,title,phase,formula,idea,...tasks){
     ...(phase==='practice'?{}:{tutorial:idea}),
     tasks:tasks.map((t,i)=>({
       ...t,taskId:String(i+1),introHeading:master?'独立完成':title,
-      intro:t.intro??(master?'从空白画布开始。你可以查阅自己的元件，先用观察检查想法，再提交完整线路。':idea),
+      intro:t.intro??(master?'从空白画布开始。你可以查阅自己的元件，先用案例检查想法，再提交完整线路。':idea),
       hints:master?[]:t.hints,
       // A chapter conclusion can contain the insight needed for task two.
       outro:t.outro??(master&&i===tasks.length-1?idea:'')

@@ -7,7 +7,7 @@ import {parts} from '../core/components.js'
 import {icon,partArt} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
 import {esc,formulaMarkup,btn,textBtn,code} from './dom.js'
-import {lessons,number,data,taskLabel,hasNextTask,session,unlocked} from '../course/session.js'
+import {lessons,number,data,hardMode,taskLabel,hasNextTask,session,unlocked} from '../course/session.js'
 import {nextUnfinished,tutorialProgress} from '../course/progress.js'
 import {findResult} from '../course/library.js'
 import {levelTitle} from './map.js'
@@ -37,6 +37,7 @@ function pathPanel(res,preview=false){
       '<pre tabindex="0">'+esc(formatLean(res.code))+'</pre>'+textBtn('copy','复制代码','copy')+'</details>':'')+'</div>'
 }
 function outcomePanel(lesson,report){
+  if(hardMode())return ''
   if(report.ir.workshop){
     const {scope,work}=report.certificate
     return '<div class="outcomes"><h3>'+esc(scope)+'</h3>'+
@@ -91,6 +92,7 @@ function summary(){
       partArt(part)+'<span><b>'+esc(part[0])+'</b><small>'+note+'</small></span>'+icon('book',18))
   }).join('')+'</div>':''
   const kind=summaryKind(session.lesson,session.report)
+  const reference=hardMode()?'':textBtn('reference-check','参考核验','check','review-button')
   const heading=kind==='subgoals'?'子目标推导':session.lesson.kindLabel+'过程'
   const scope=session.lesson.scope
   const result=scope?.result||{construction:'构造通过',definition:'定义通过',proof:'证明成立'}[kind]
@@ -103,7 +105,7 @@ function summary(){
     (session.lesson.outro?'<p>'+formulaMarkup(notation(session.task).prose(session.lesson.outro))+'</p>':'')+
     (scope?'<p class="grading-note">'+scope.note+'</p>':'')+'</div>'+
     (session.reopened?.length?'<p class="grading-note">这份新解法改变了后续线路的结果。已保留原方案，请从 '+number(session.reopened[0])+' 重新检验。</p>':'')+
-    prize+resultCard(level,session.lesson)+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+textBtn('reference-check','参考核验','check','review-button')+'</div>'+pathPanel(session.report,!session.task.workshop&&kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
+    prize+resultCard(level,session.lesson)+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+reference+'</div>'+pathPanel(session.report,!session.task.workshop&&kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
     actionBar(textBtn('close','留在本关'),summaryAdvance()),'success bottom-sheet')
 }
 

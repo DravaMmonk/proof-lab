@@ -81,77 +81,136 @@ const constants={
 function literal({term}){
   return /^\d+$/.test(term)?Number(term):constants[term]
 }
+// All nested calls share one budget. Each call gets its own source and binder environment.
+function evaluator(task,sources,record){
+  let fuel=8192,depth=0
+  function execute(body,root,params,locals={}){
+    const byId=new Map(body.nodes.map(n=>[n.id,n]))
+    function run(id,env){
+      const value=read(id,env)
+      return record&&body===task?record(id,value):value
+    }
+    function read(id,env){
+      if(--fuel<0)throw Error('Evaluation limit')
+      if(id.startsWith('l'))return env[id]
+      if(id.startsWith('s'))return params[Number(id.slice(1))]
+      const node=byId.get(id),input=i=>run(node.args[i],env)
+      switch(node.op){
+        case 'low':return false
+        case 'high':return true
+        case 'zero':return 0
+        case 'bind':return x=>{
+          if(record&&body===task)record(node.binds,x)
+          return run(node.args[0],{...env,[node.binds]:x})
+        }
+        case 'app':return input(0)(input(1))
+        case 'succ':{
+          const n=input(0)
+          return typeof n==='number'?n+1:successor(n)
+        }
+        case 'choose':return x=>{
+          if(typeof x!=='boolean')throw Error('Expected Bool')
+          return input(x?1:0)
+        }
+        case 'recur':return n=>{
+          const base=input(0)
+          if(n===0)return base
+          const next=input(1)
+          if(Number.isSafeInteger(n)&&n>0&&n<=fuel){
+            let result=base
+            for(let i=0;i<n;i++){
+              if(--fuel<0)throw Error('Iteration limit')
+              result=next(i)(result)
+            }
+            return result
+          }
+          // Compare the actual recursive call at n with the one in the successor step.
+          // Two recursors with different initial values or bodies cannot share a hypothesis.
+          if(n!=='n'&&n!=='n + 1')throw Error('Unknown predecessor')
+          const level=++depth
+          const step=next('i'+level)('r'+level)
+          depth--
+          if(typeof base==='function'||typeof step==='function')throw Error('Higher-order recursion')
+          const prior='rec['+encodeURIComponent(base)+';'+encodeURIComponent(step)+']'
+          if(prior.length>2048)throw Error('Expression limit')
+          return n==='n'?prior:next('n')(prior)
+        }
+        default:{
+          const program=task.programs?.[node.op]
+          if(!program)throw Error('Missing construction')
+          const args=node.args.map((_,i)=>input(i))
+          // For open arithmetic terms use previously established equations. Closed
+          // examples always run the stored circuit, including all nested definitions.
+          if(['addNat','mulNat','powNat'].includes(node.op)&&args.some(x=>typeof x!=='number')){
+            const op={addNat:'+',mulNat:'*',powNat:'^'}[node.op]
+            return arg(args[0])+' '+op+' '+arg(args[1])
+          }
+          const params=program.inputs.map(term=>term===null?args.shift():literal({term}))
+          return args.reduce((fn,x)=>fn(x),execute(program,program.root,params))
+        }
+      }
+    }
+    return run(root,locals)
+  }
+  return (root,locals)=>execute(task,root,sources,locals)
+}
+
+// Trace only the player's circuit. The expected column is never a source of
+// readings. A curried gate shows its last completed call in this case.
+export function circuitReadings(report){
+  const {ir,values}=report
+  const sample=examples[ir.behavior]
+  const sources=sample?.inputs??(ir.sample?ir.given.map(literal):null)
+  return (sample?.tests??[[]]).map(test=>{
+    const current=new Map(),locals={}
+    const facts=Object.entries(ir.facts)
+    for(const [id,fact] of facts){
+      const term=values[id]?.term?.replace(/fun \(([^ ]+) : [^)]*\) => /g,'λ$1. ')
+      current.set(id,fact.valid&&term?(term.length>32?'λ':term):'—')
+    }
+    if(sources){
+      const traced=new Set()
+      function record(id,value){
+        if(id.startsWith('l'))locals[id]=value
+        if(typeof value==='function')return x=>record(id,value(x))
+        if(value!=null&&ir.facts[id]?.valid){
+          current.set(id,String(value))
+          traced.add(id)
+        }
+        return value
+      }
+      const run=evaluator(ir,sources,record)
+      for(const {root} of ir.goals){
+        if(!root)continue
+        // Even an unfinished abstraction can bind its input before its body fails.
+        try{
+          const value=run(root)
+          if(sample)test.slice(0,-1).reduce((fn,x)=>fn(x),value)
+          else if(typeof value==='function'&&ir.sample.argument!=null)value(ir.sample.argument)
+        }catch{current.set(root,'—')}
+      }
+      // Evaluate disconnected branches without overwriting the last call
+      // made by the circuit itself, or charging them to its execution budget.
+      const inspect=evaluator(ir,sources)
+      for(const [id,fact] of facts){
+        if(!fact.valid||traced.has(id)||!fact.free.every(k=>Object.hasOwn(locals,k)))continue
+        try{
+          const value=inspect(id,locals)
+          if(typeof value!=='function'&&value!=null)current.set(id,String(value))
+        }catch{current.set(id,'—')}
+      }
+    }
+    ir.goals.forEach(({root},i)=>current.set('t'+i,current.get(root)??'—'))
+    return {current}
+  })
+}
+
 export function compute(task,index){
   const rule=rules[task.behavior]
   const pack=task.behavior==='pack'
   const inputs=task.sample?task.given.map(literal):rule.inputs.slice()
   if(pack)inputs[0]=task.given[0].term
-  // All nested calls share one budget. Each call gets its own source and binder environment.
-  function evaluate(sources){
-    let fuel=8192,depth=0
-    function execute(body,root,params){
-      const byId=new Map(body.nodes.map(n=>[n.id,n]))
-      function run(id,env){
-        if(--fuel<0)throw Error('Evaluation limit')
-        if(id.startsWith('l'))return env[id]
-        if(id.startsWith('s'))return params[Number(id.slice(1))]
-        const node=byId.get(id),input=i=>run(node.args[i],env)
-        switch(node.op){
-          case 'low':return false
-          case 'high':return true
-          case 'zero':return 0
-          case 'bind':return x=>run(node.args[0],{...env,[node.binds]:x})
-          case 'app':return input(0)(input(1))
-          case 'succ':{
-            const n=input(0)
-            return typeof n==='number'?n+1:successor(n)
-          }
-          case 'choose':return x=>{
-            if(typeof x!=='boolean')throw Error('Expected Bool')
-            return input(x?1:0)
-          }
-          case 'recur':return n=>{
-            const base=input(0)
-            if(n===0)return base
-            const next=input(1)
-            if(Number.isSafeInteger(n)&&n>0&&n<=fuel){
-              let result=base
-              for(let i=0;i<n;i++){
-                if(--fuel<0)throw Error('Iteration limit')
-                result=next(i)(result)
-              }
-              return result
-            }
-            // Compare the actual recursive call at n with the one in the successor step.
-            // Two recursors with different initial values or bodies cannot share a hypothesis.
-            if(n!=='n'&&n!=='n + 1')throw Error('Unknown predecessor')
-            const level=++depth
-            const step=next('i'+level)('r'+level)
-            depth--
-            if(typeof base==='function'||typeof step==='function')throw Error('Higher-order recursion')
-            const prior='rec['+encodeURIComponent(base)+';'+encodeURIComponent(step)+']'
-            if(prior.length>2048)throw Error('Expression limit')
-            return n==='n'?prior:next('n')(prior)
-          }
-          default:{
-            const program=task.programs?.[node.op]
-            if(!program)throw Error('Missing construction')
-            const args=node.args.map((_,i)=>input(i))
-            // For open arithmetic terms use previously established equations. Closed
-            // examples always run the stored circuit, including all nested definitions.
-            if(['addNat','mulNat','powNat'].includes(node.op)&&args.some(x=>typeof x!=='number')){
-              const op={addNat:'+',mulNat:'*',powNat:'^'}[node.op]
-              return arg(args[0])+' '+op+' '+arg(args[1])
-            }
-            const params=program.inputs.map(term=>term===null?args.shift():literal({term}))
-            return args.reduce((fn,x)=>fn(x),execute(program,program.root,params))
-          }
-        }
-      }
-      return run(root,{})
-    }
-    return execute(task,task.goals[index].root,sources)
-  }
+  const evaluate=sources=>evaluator(task,sources)(task.goals[index].root)
   try{
     const value=evaluate(inputs)
     if(task.sample){

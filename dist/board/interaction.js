@@ -308,6 +308,17 @@ document.addEventListener('keydown',e=>{
     return
   }
   const mod=e.ctrlKey||e.metaKey
+  if(workspace.casesOpen&&e.target.closest('#case-panel,[data-do="cases"]')){
+    const buttons=all('#case-panel button')
+    const index={ArrowLeft:session.caseIndex-1,ArrowRight:session.caseIndex+1,Home:0,End:buttons.length-1}[e.key]
+    if(Number.isInteger(index)&&buttons.length){
+      e.preventDefault()
+      const button=buttons[clamp(index,0,buttons.length-1)]
+      button.focus({preventScroll:true})
+      button.click()
+      return
+    }
+  }
   if(e.key==='Escape'){stopDrag();workspace.port=workspace.sel=null;refresh();return}
   if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();history(!e.shiftKey);return}
   if(mod&&e.key==='Enter'){e.preventDefault();submit();return}

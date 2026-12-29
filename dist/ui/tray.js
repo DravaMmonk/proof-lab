@@ -3,7 +3,7 @@ import {origin} from './origins.js'
 import {component} from '../core/components.js'
 import {icon,partArt} from '../assets/art.js'
 import {$,all,esc,slotFormula,btn,clamp} from './dom.js'
-import {session,lessons,available,canPlace,hasCatalog} from '../course/session.js'
+import {session,hardMode,lessons,available,canPlace,hasCatalog} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {restriction} from './mission.js'
 import {catalogEntries,catalogGroups,topics,fitsPort} from './part-catalog.js'
@@ -69,7 +69,7 @@ function catalog(compact=true){
   const dataOnly=session.task.workshop||session.lesson.config.components.dataOnly
   const items=available().filter(item=>!dataOnly||item.reason!=='本关限制使用')
   d.entries=catalogEntries(items,session.task,session.library,lessons)
-  const selected=!session.task.independent&&workspace.port
+  const selected=!hardMode()&&!session.task.independent&&workspace.port
   d.querySelector('.picker-main').innerHTML='<header><h2>全部元件</h2>'+
     btn('notebook','我的解法','book','proof-open')+btn('view-mode','切换显示方式',null,'view-mode')+btn('close','关闭','close','dialog-back')+'</header>'+
     '<div class="part-filter"><input type="search" aria-label="搜索元件" placeholder="名称、公式或关键词" autocomplete="off">'+

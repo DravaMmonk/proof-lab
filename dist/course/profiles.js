@@ -18,7 +18,7 @@ export function readArchive(storage){
 export function loadPlayer(archive,id=archive.active){
   const entry=archive.profiles.find(p=>p.id===id)
   if(!entry)throw Error('该档案已被删除，请刷新页面。')
-  return {at:'',done:[],sets:{},grants:[],open:false,...structuredClone(archive.preferences.developer?entry.sandbox||{}:entry.play),...archive.preferences}
+  return {difficulty:'normal',at:'',done:[],sets:{},grants:[],open:false,...structuredClone(archive.preferences.developer?entry.sandbox||{}:entry.play),...archive.preferences}
 }
 export function changeProfile(archive,action,id,name){
   const entry=archive.profiles.find(p=>p.id===id)

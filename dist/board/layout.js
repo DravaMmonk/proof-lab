@@ -242,6 +242,18 @@ function setPosition(id,x,y,board=session.board){
   const pos=board.pos[workspace.phone?'phone':'desk']??={}
   pos[id]=[Math.round(clamp(x,-4800,4800)),Math.round(clamp(y,-4800,4800))]
 }
+// A taller case table can cover the first row. Pan only if the player was
+// at the top of the page, keeping the zoom, layout and scrolled views intact.
+export function revealFirstRow(previousTop){
+  if(!workspace.phone||!settled.size)return
+  const {camera,size}=workspace
+  const first=Math.min(...Array.from(settled,([id,[,y]])=>y-$('node-'+id).offsetHeight/2))
+  const target=overlayHeight()-size.cy-first*camera.z
+  if(camera.y+size.cy+first*camera.z>=previousTop-1&&camera.y<target){
+    camera.y=target
+    applyView()
+  }
+}
 function applyView(origin){
   if(workspace.phone){
     const {camera,size}=workspace

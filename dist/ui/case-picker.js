@@ -29,71 +29,64 @@ export function caseCount(lesson,task,report){
   return lesson.taskKind==='definition'?definitionExamples(task.behavior).length:lesson.cases.length
 }
 
-function sampleRows(task,report){
+function sampleRows(task,report,hard){
   const samples=measurements(report.ir)
   // Keep the evaluator's own short names (notably 00, 01, 10, 11) for functions.
   const inputs=samples.map(s=>s.label.split(/，(?=[^，]+ = )/).map(pair=>pair.split(' = ')))
   const rows=(inputs[0]||[]).map(([name,value],i)=>({
     name:value==null?'输入':name,values:inputs.map(list=>list[i]?.at(-1)??'—')
   }))
+  if(hard)return rows
   for(const [i] of task.goals.entries())rows.push({
     name:task.goalTerms[i]||'结果'+(task.goals.length>1?i+1:''),result:true,
+    glyph:!task.goalTerms[i]&&task.goals.length===1?'eye':null,
     values:samples.map(s=>s.outputs[i])
   })
   return rows
 }
 
-function exampleRows(lesson,task,report,checked){
+function exampleRows(lesson,task,report,checked,hard){
   const definition=lesson.taskKind==='definition'
   const examples=definition?definitionExamples(task.behavior):lesson.cases.map(c=>{
     const [input,output]=caseValues(c)
     return {input,output}
   })
   const rows=[]
-  if(examples.some(e=>e.context))rows.push({name:'条件',values:examples.map(e=>e.context||'—')})
+  if(examples[0]?.context)rows.push({context:examples[0].context})
   rows.push({name:'输入',values:examples.map(e=>e.input)})
-  if(!checked)rows.push({name:'预期',values:examples.map(e=>e.output),result:true})
-  else rows.push({name:'结果',result:true,values:definition?report.results[0].calls.map(c=>c.output):
+  if(hard)return rows
+  if(!checked)rows.push({name:'预期',glyph:'flag',values:examples.map(e=>e.output),result:true})
+  else rows.push({name:'结果',glyph:'eye',result:true,values:definition?report.results[0].calls.map(c=>c.output):
     report.examples.map(results=>results.map(r=>r.output??r.term).join('，'))})
   return rows
 }
 
-// A card can show a whole function. Give its sample order next to the table.
-function legend(task,rows){
-  if(!task.workshop)return ''
-  const notes=[]
-  if(task.given.some(g=>g.type.startsWith('Bool → ')))notes.push('两位数依次表示输入假、真时的结果，0 为假，1 为真。')
-  if(task.goals.includes('Bool → Bool → Prop'))notes.push('斜线两侧对应第一项为假、真，每侧再依次代入假、真。')
-  else if(task.workshop.recurrence?.shape==='list')notes.push('依次代入空表、[2]、[2, 3]、[0, 1, 2]。')
-  else if(task.workshop.recurrence||task.goals.includes('Nat → Nat'))notes.push('序列从第 0 项读到第 4 项。')
-  else if(task.goals.some(g=>g.startsWith('Bool → ')))notes.push('斜线两侧依次对应输入假、真。')
-  if(rows.some(r=>r.values.includes('—')))notes.push('横线表示尚未接好或当前无法单独计算。')
-  return notes.length?'<p class="case-note">'+notes.join('')+'</p>':''
-}
-
 function matrix(rows,index,checked){
+  const context=rows[0]?.context
+  if(context)rows=rows.slice(1)
   const count=rows[0]?.values.length
-  if(!count)return '<p class="sub">当前线路还没有可以计算的值。</p>'
+  if(!count)return code('—')
   const active=i=>index===i?' class="current"':''
   const headers=rows[0].values.map((_,i)=>'<th scope="col"'+active(i)+'>'+
-    (index==null?i+1:btn('sample:'+i,'查看案例 '+(i+1),null,'','aria-pressed="'+(i===index)+'"',i+1))+'</th>').join('')
-  const body=rows.map(({name,values,result})=>'<tr'+(result?' class="result-row"':'')+'><th scope="row">'+esc(name)+'</th>'+
+    (index==null?i+1:btn('sample:'+i,'查看案例 '+(i+1),null,'','aria-pressed="'+(i===index)+'" tabindex="'+(i===index?0:-1)+'"',i+1))+'</th>').join('')
+  const body=rows.map(({name,values,result,glyph})=>'<tr'+(result?' class="result-row"':'')+'><th scope="row">'+(glyph?'<span role="img" aria-label="'+name+'">'+icon(glyph,17)+'</span>':esc(name))+'</th>'+
     values.map((value,i)=>'<td'+active(i)+(index==null?'':' data-do="sample:'+i+'"')+'><div class="sample-value'+(value==='真'?' true-value':'')+'">'+
       (result&&checked&&value!=='—'?icon('check',14):'')+code(String(value))+'</div></td>').join('')+'</tr>').join('')
-  return '<div class="case-grid" tabindex="0"><table aria-label="案例对照"><thead><tr><th scope="col">测试</th>'+headers+
+  return '<div class="case-grid" tabindex="0"><table aria-label="案例对照">'+
+    (context?'<caption>'+code(context)+'</caption>':'')+'<thead><tr><th scope="col" aria-label="案例">#</th>'+headers+
     '</tr></thead><tbody>'+body+'</tbody></table></div>'
 }
 
-export function casePicker(lesson,task,index,report,checked){
-  const rows=task.workshop?sampleRows(task,report):exampleRows(lesson,task,report,checked)
-  const label=task.workshop?'观察':'案例'
-  return '<section class="case-picker" id="case-panel" aria-label="'+label+'">'+
-    matrix(rows,index,checked)+legend(task,rows)+'</section>'
+export function casePicker(lesson,task,index,report,checked,hard=false){
+  const rows=task.workshop?sampleRows(task,report,hard):exampleRows(lesson,task,report,checked,hard)
+  return '<section class="case-picker" id="case-panel" aria-label="案例">'+
+    matrix(rows,index,checked)+'</section>'
 }
 
-export function revealCase(panel){
+export function revealCase(panel,scrollLeft){
   const grid=panel.querySelector('.case-grid'),cell=grid?.querySelector('th.current')
   if(!cell)return
+  if(scrollLeft)grid.scrollLeft=scrollLeft
   const rect=cell.getBoundingClientRect(),box=grid.getBoundingClientRect()
   const left=grid.querySelector('th').getBoundingClientRect().right
   if(rect.left<left)grid.scrollLeft+=rect.left-left
@@ -102,5 +95,5 @@ export function revealCase(panel){
 
 export function verifiedCases(lesson,task,report){
   const rows=task.workshop?sampleRows(task,report):exampleRows(lesson,task,report,true)
-  return matrix(rows,null,true)+legend(task,rows)
+  return matrix(rows,null,true)
 }

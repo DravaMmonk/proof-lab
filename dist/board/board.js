@@ -6,7 +6,7 @@ import {buildLibrary,savedSubmission,withLibrary} from '../course/library.js'
 import {escapesScope,localId,starter,assessTask,loop} from '../core/proof.js'
 import {cue} from '../assets/sound.js'
 import {$,all,clamp,toast} from '../ui/dom.js'
-import {lessons,data,session,slot,save,unlocked,canPlace} from '../course/session.js'
+import {lessons,data,hardMode,session,slot,save,unlocked,canPlace} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {header,locked} from '../ui/map.js'
 import {mission,preface} from '../ui/mission.js'
@@ -46,17 +46,13 @@ export function switchCase(index){
   const count=caseCount(lesson,task,report)
   if(!Number.isInteger(index)||index<0||index>=count)return
   toast('')
-  if(task.workshop){
-    workspace.observationIndex=index
+  session.caseIndex=index
+  if(task.workshop||lesson.taskKind==='definition'){
     mission();paintReadings()
   }else{
-    session.caseIndex=index
-    if(lesson.taskKind==='definition')mission()
-    else{
-      session.task=lesson.cases[index]
-      workspace.termFocus=''
-      render(true)
-    }
+    session.task=lesson.cases[index]
+    workspace.termFocus=''
+    render(true)
   }
   const cells=all('td.current',$('case-panel'))
   $('announcement').textContent='案例 '+(index+1)+'，共 '+count+' 组。'+cells.map(el=>el.innerText).join('，')
@@ -86,7 +82,7 @@ function go(i,keep=false,requested){
   session.at=i
   session.library=buildLibrary(lessons,data,i)
   session.lesson={...level,...withLibrary(level.tasks[session.taskIndex],data,session.library)}
-  session.caseIndex=workspace.observationIndex=0
+  session.caseIndex=0
   workspace.casesOpen=false
   session.task=session.lesson.cases[0]
   data.taskAt[level.id]=session.lesson.taskId
@@ -143,9 +139,13 @@ function pick(k){
     selectPort(k);cue('tap')
   }else{
     const input=isIn(k)?k:workspace.port,src=isIn(k)?workspace.port:k
-    if(loop(session.board.links,src,nodeOf(input))){cue('blocked');return toast('不能把输出接回它自己的输入。')}
+    if(loop(session.board.links,src,nodeOf(input))){
+      if(hardMode())return
+      cue('blocked');return toast('不能把输出接回它自己的输入。')
+    }
     const next=positionedBoard();next.links[input]=src
     if(escapesScope(next)){
+      if(hardMode())return
       toast('局部变量只能用于所属抽象的函数体。')
       cue('blocked');return
     }

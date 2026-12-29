@@ -176,7 +176,10 @@ function confirmProgress(){
 }
 function settings(){
   const audio=soundSettings.read()
-  dialog('设置','<div class="quick-tools">'+(session.lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+textBtn('map','地图','map')+'</div><h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
+  dialog('设置','<div class="quick-tools">'+(session.lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+textBtn('map','地图','map')+'</div>'+
+    '<h3>难度</h3><div class="play-themes difficulty" role="group" aria-label="难度">'+
+    ['normal','hard'].map((id,i)=>textBtn('difficulty:'+id,i?'困难':'普通',i?'lock':'eye','','aria-pressed="'+(data.difficulty===id)+'"')).join('')+
+    '</div><h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>
     btn('theme:'+id,['卡通','简约','夜间'][i],null,'','aria-pressed="'+(data.theme===id)+'"','<i class="theme-swatch swatch-'+id+'"></i>'+['卡通','简约','夜间'][i])).join('')+
     '</div><h3>音效</h3><div class="volume">'+btn('restoreSound','音效',audible(audio)?'sound':'mute','volume-btn','data-silent')+
     '<input aria-label="音量" id="volume" type="range" min="0" max="100" value="'+audio.volume+'"><output id="vol">'+audio.volume+'%</output></div>'+

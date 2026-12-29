@@ -7,7 +7,7 @@ import {icon} from '../assets/art.js'
 import {emblem,scenery} from '../assets/scenery.js'
 import {soundSettings,audible} from '../assets/sound.js'
 import {$,all,esc,btn,textBtn} from './dom.js'
-import {lessons,chapters,number,data,session,unlocked} from '../course/session.js'
+import {lessons,chapters,number,data,hardMode,session,unlocked} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 import {hideTooltip} from './tooltip.js'
@@ -59,12 +59,13 @@ function header(){
 function headerActions(audio){
   const sound=audio?'静音':'开启音效',glyph=audio?'sound':'mute'
   const reference=textBtn('book','百科','book','headbtn')+textBtn('guide','操作指南','guide','headbtn')
+  const settings=btn('settings','设置','gear','headbtn',hardMode()?'aria-description="困难模式"':'',hardMode()?'<i class="mode-mark">'+icon('lock',14)+'</i>':'')
   const bulb=icon('hint',21,'var(--play-gold)')
   if(workspace.phone)return (session.lesson.hints.length?btn('hint','提示',null,'headbtn','',bulb):'')+
-    reference+btn('sound',sound,glyph,'headbtn','data-silent')+btn('settings','设置','gear','headbtn')
+    reference+btn('sound',sound,glyph,'headbtn','data-silent')+settings
   return (session.lesson.text?textBtn('preface','前言','scroll','headbtn'):'')+
     (session.lesson.hints.length?btn('hint','提示',null,'headbtn brief-tip','',bulb+'<span>提示</span>'):'')+
-    reference+textBtn('sound',sound,glyph,'headbtn','data-silent')+textBtn('settings','设置','gear','headbtn')
+    reference+textBtn('sound',sound,glyph,'headbtn','data-silent')+settings
 }
 function fitHeader(){
   const bar=$('header'),title=bar.querySelector('.course-switch'),tools=bar.querySelector('.head-tools')

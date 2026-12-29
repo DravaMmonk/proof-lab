@@ -46,7 +46,8 @@
 .intro .node[data-io]{width:clamp(182px,15vw,222px);min-width:174px;min-height:94px;padding:16px 15px 17px;gap:16px}
 .intro .terminal-text b{font-size:1.65rem}
 .intro .picture{width:52px;height:52px}
-.intro .is-sink .terminal-text{display:flex;align-items:center}
+.intro .is-sink .terminal-text{display:flex;align-items:center;flex-wrap:wrap;justify-content:center}
+.intro .is-sink .reading-space{flex-basis:100%}
 .game .kit-board .node.pass{outline:3px solid var(--play-key-top);outline-offset:3px}
 .game .kit-board .node.fail{outline:3px solid var(--fail);outline-offset:3px}
 .mark{position:absolute;right:-12px;bottom:-10px;border-radius:100%;padding:3px;background:var(--play-key);color:white}

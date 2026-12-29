@@ -6,12 +6,12 @@ import {nextUnfinished,nextTutorial} from '../course/progress.js'
 import {component} from '../core/components.js'
 import {cue} from '../assets/sound.js'
 import {$,all,clamp,toast,textBtn} from '../ui/dom.js'
-import {lessons,data,session,slot,save,unavailable} from '../course/session.js'
+import {lessons,data,hardMode,session,slot,save,unavailable} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {mission} from '../ui/mission.js'
 import {shelf} from '../ui/tray.js'
 import {focusCard} from './layout.js'
-import {paintTerms,labels,refresh} from './render.js'
+import {paintReadings,paintTerms,labels,refresh} from './render.js'
 import {controls} from '../ui/toolbar.js'
 import {render,stopRun} from './board.js'
 import {dialog,actionBar,primary} from '../ui/dialogs.js'
@@ -69,12 +69,13 @@ function submit(){
   workspace.port=workspace.sel=workspace.moveTarget=null
   mission()
   if(workspace.phone)shelf()
-  paintTerms();refresh()
+  paintReadings();paintTerms();refresh()
   const blocked=unavailable(session.board)
   if(blocked){controls();return toast('「'+labels.get(blocked.id)+'」尚未解锁，请先移除或解锁。')}
   if(session.busy){finish();return}
   if(session.checked&&session.report.pass){controls();summary();return}
   session.checked=false
+  if(hardMode())return finish()
   const steps=trace()
   let step=0
   function advance(){
@@ -91,6 +92,11 @@ function finish(){
   session.checked=true
   if(!session.report.pass){
     render()
+    if(hardMode()){
+      $('announcement').textContent='未通过'
+      cue('miss')
+      return
+    }
     const err=session.report.first
     const conflict=workspace.wiring.invalid.values().next().value
     locateNode(conflict?.split('.')[0]??err.id)

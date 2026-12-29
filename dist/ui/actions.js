@@ -8,11 +8,12 @@ import {retiredBoards} from '../course/merged-boards.js'
 import {starter,validate} from '../core/proof.js'
 import {restoreAudio,toggleAudio,cue} from '../assets/sound.js'
 import {$,all,esc,btn,textBtn,toast,slotFormula} from './dom.js'
-import {lessons,number,archive,profileId,data,session,canAdvance,slot,save,canPlace,unavailable,unlocked} from '../course/session.js'
+import {lessons,number,archive,profileId,data,hardMode,session,canAdvance,slot,save,canPlace,unavailable,unlocked} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
-import {arrange,switchCase,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
+import {render,arrange,switchCase,go,edit,history,pick,add,remove,stopRun} from '../board/board.js'
+import {overlayHeight,revealFirstRow,applyView} from '../board/layout.js'
 import {matchingPorts} from '../board/port-state.js'
 import {alternatives,terms,paintTerms,highlightTerms,paintReadings,renderBoard,refresh} from '../board/render.js'
 import {locateNode,submit,skipLevel} from '../board/run.js'
@@ -44,14 +45,21 @@ function action(act,el){
     case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
     case 'skip-level':skipLevel();break
-    case 'observe':
-    case 'cases':
+    case 'cases':{
+      const previousTop=workspace.phone&&overlayHeight()
       workspace.casesOpen=!workspace.casesOpen
+      if(workspace.phone&&workspace.casesOpen){
+        workspace.trayOpen=workspace.phoneTermsOpen=false
+        $('shelf').classList.remove('open')
+        paintTerms()
+      }
       mission();controls()
-      if(session.task.workshop)paintReadings()
+      if(workspace.casesOpen)revealFirstRow(previousTop)
+      else if(workspace.phone)applyView()
+      paintReadings()
       $('mission').scrollTop=0
       $('dock').querySelector('[data-do="'+cmd+'"]').focus({preventScroll:true})
-      break
+      break}
     case 'sample':{
       const focused=document.activeElement===el
       switchCase(i)
@@ -87,7 +95,15 @@ function action(act,el){
     case 'changelog':showChangelog();break
     case 'restoreSound':restoreAudio();break
     case 'sound':toggleAudio();break
-    case 'theme':data.theme=k;applyTheme(k);save();all('.play-themes button').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
+    case 'difficulty':
+      if(k===data.difficulty||!['normal','hard'].includes(k))break
+      data.difficulty=k
+      toast('')
+      save()
+      render(true)
+      all('.difficulty button').forEach(b=>b.setAttribute('aria-pressed',b===el))
+      break
+    case 'theme':data.theme=k;applyTheme(k);save();all('[data-do^="theme:"]').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
     case 'book':book();break
     case 'hint':
       dialog('查看提示？','<p>提示会透露这道题的解题思路。</p>'+
@@ -117,8 +133,8 @@ function action(act,el){
     case 'fold':
       workspace.closed=workspace.casesOpen?false:!workspace.closed
       workspace.casesOpen=false
-      mission();controls()
-      if(session.task.workshop)paintReadings()
+      mission();controls();applyView()
+      paintReadings()
       break
     case 'copy':copyText();break
     case 'find-input':case 'proof-step':{
@@ -194,7 +210,7 @@ function action(act,el){
     case 'remove':remove(workspace.sel);break
     case 'ports':{
       const ports=all('.port',$('ports')).map(e=>e.dataset.port)
-      const list=matchingPorts(session.board,session.task,workspace.port,ports)
+      const list=matchingPorts(session.board,session.task,workspace.port,ports,hardMode())
       if(!list.length){dialog('选择另一端','<p>当前没有可连接的端口。</p>');break}
       dialog('选择另一端','<div class="stack">'+list.map(key=>{
         const e=$('port-'+key)
@@ -222,7 +238,7 @@ function action(act,el){
       break}
     case 'export':case 'import':transfer(cmd==='export');break
     case 'lean-report':showVerification(true);break
-    case 'reference-check':showVerification();break
+    case 'reference-check':if(!hardMode())showVerification();break
     case 'curriculum':showCurriculum();break
     case 'config':exportConfig();break
     case 'get-proof':

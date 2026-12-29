@@ -5,7 +5,7 @@ import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
-import {measurements} from '../ui/experiment.js'
+import {readings} from '../ui/experiment.js'
 import {portSymbols,inputLabel,portDetail,joinChoices,socketLabels,pendingTerm} from './port-display.js'
 import {portState,matchingPorts,stateLabels} from './port-state.js'
 import {visibleLocals,termIndex,slotIndex} from './term-index.js'
@@ -14,7 +14,7 @@ import {componentLabels} from '../course/lessons.js'
 import {displayType,negationArrow} from '../core/proof.js'
 import {icon,termArt,partArt} from '../assets/art.js'
 import {$,all,esc,formulaMarkup,rewriteMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
-import {session} from '../course/session.js'
+import {session,hardMode} from '../course/session.js'
 import {showTooltip,hideTooltip,setFormulaTip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
 import {terminalColumns} from './flow.js'
@@ -128,9 +128,9 @@ function highlightTerms(){
 }
 // Stack the possible readings in one grid cell. Only the active value is
 // visible, so inspecting a value never resizes a card or moves a port.
-function prepareReadings(){
-  if(!session.task.workshop)return
-  const samples=measurements(session.report.ir)
+function prepareReadings(report){
+  const samples=readings(session.lesson,report)
+  if(!samples.length)return
   for(const card of all('.node',$('pieces'))){
     const values=new Set(samples.map(s=>s.current.get(card.dataset.id)))
     values.delete(undefined)
@@ -147,8 +147,9 @@ function prepareReadings(){
   paintReadings()
 }
 export function paintReadings(){
-  const active=workspace.casesOpen&&session.task.workshop?
-    measurements(session.report.ir)[workspace.observationIndex]?.current:null
+  const {lesson,task,report,caseIndex}=session
+  const index=task.workshop||lesson.taskKind==='definition'?caseIndex:0
+  const active=workspace.casesOpen?readings(lesson,report)[index]?.current:null
   for(const stack of all('.reading-space',$('pieces'))){
     const value=active?.get(stack.closest('.node').dataset.id)
     for(const item of stack.children)item.classList.toggle('card-reading',item.dataset.value===value)
@@ -169,7 +170,7 @@ function terminals(task,report){
   }).join('')+task.goals.map((_,i)=>{
     const g=view.goalLabel(i)
     const id='t'+i,tag=intro?'类型':'目标',r=report.results[i]
-    const showResult=session.checked&&(r.pass||!workspace.wiring.invalid.size)
+    const showResult=session.checked&&(!hardMode()||session.report.pass)&&(r.pass||!workspace.wiring.invalid.size)
     return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(mathText(g)):portFormula(g))+'</b>'+
       (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
       socket(id+'.0',tag+' '+(terms?.names[id+'.0']&&!task.goalTerms[i]?(view.proofs.get(session.board.links[id+'.0'])??view.full(terms.names[id+'.0']))+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
@@ -267,7 +268,7 @@ export function draftGate(kind,id){
 }
 const localTag=l=>({parameter:'局部输入',assumption:'假设',arbitrary:'任取对象'})[l.role]
 function renderFaces(task,report){
-  workspace.wiring=portState(session.board,task,report)
+  workspace.wiring=portState(session.board,task,report,hardMode())
   const {expected,links}=workspace.wiring
   view=notation(task,expected)
   cards.localEntries=visibleLocals(expected,session.board.links)
@@ -298,6 +299,7 @@ function renderFaces(task,report){
       socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(desc))+'"','is-source local scope-local')
   }).join('')
   $('pieces').innerHTML=terminals(task,report||expected)+localCards+session.board.nodes.map(unit).join('')
+  prepareReadings(report||expected)
 }
 // Different construction examples can put longer labels on the same cards.
 // Measure each version before painting, leaving the selected example mounted.
@@ -330,7 +332,6 @@ function renderBoard(priority){
   const {expected,invalid}=workspace.wiring
   mountPorts(expected,invalid)
   if(!workspace.phone)drawPortFormulas($('pieces'))
-  prepareReadings()
   for(const key of invalid)portEl(key)?.setAttribute('aria-invalid','true')
   markScopes()
   paintTerms()
@@ -467,7 +468,7 @@ function refresh(){
   if(source?.dataset.negation)showTooltip(source)
   else hideTooltip()
   const matches=selected
-    ?new Set(matchingPorts(session.board,session.task,selected,sockets.map(({button})=>button.dataset.port)))
+    ?new Set(matchingPorts(session.board,session.task,selected,sockets.map(({button})=>button.dataset.port),hardMode()))
     :null
   for(const {button} of sockets){
     const k=button.dataset.port

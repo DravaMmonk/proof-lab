@@ -33,12 +33,13 @@ function diagnose(board,task,conflicts){
 
 export const stateLabels={invalid:'接线冲突',filled:'已填入',pending:'上游待完成',preview:'代换预览',open:'待定',awaiting:'待填入'}
 
-export function portState(board,task,report=assess(board,task)){
-  const {invalid,links}=diagnose(board,task,report.conflicts)
+export function portState(board,task,report=assess(board,task),hard=false){
+  const {invalid,links}=hard?{invalid:new Set(),links:board.links}:diagnose(board,task,report.conflicts)
   const expected=invalid.size?assess({...board,links},task):report
   const states={}
   for(const [key,p] of Object.entries(expected.ports)){
-    if(invalid.has(key))states[key]='invalid'
+    if(hard&&links[key])states[key]='filled'
+    else if(invalid.has(key))states[key]='invalid'
     else if(p.suggestions)states[key]='preview'
     else if(p.connected)states[key]=p.filled&&!/[?…]/.test(p.type)?'filled':'pending'
     else states[key]=/[?…]/.test(p.type)?'open':'awaiting'
@@ -46,18 +47,18 @@ export function portState(board,task,report=assess(board,task)){
   return {invalid,links,expected,states}
 }
 
-export function matchingPorts(board,task,selected,candidates){
+export function matchingPorts(board,task,selected,candidates,hard=false){
   const fromInput=selected.includes('.')
-  // Independent challenges highlight directions, not a preselected proof.
-  // A wired expression still receives the normal type diagnosis.
-  const existing=task.independent?null:diagnose(board,task,typeConflicts(board,task)).invalid
+  // Both modes enforce direction, cycles and scope. Only normal play
+  // outside independent challenges filters candidates by type.
+  const existing=hard||task.independent?null:diagnose(board,task,typeConflicts(board,task)).invalid
   return candidates.filter(key=>{
     if(key.includes('.')===fromInput)return false
     const [input,src]=fromInput?[selected,key]:[key,selected]
     if(board.links[input]===src||loop(board.links,src,input.split('.')[0]))return false
     const next={...board,links:{...board.links,[input]:src}}
     if(escapesScope(next))return false
-    if(task.independent)return true
+    if(!existing)return true
     const conflicts=typeConflicts(next,task)
     if(!Object.keys(conflicts).length)return true
     if(!existing.size)return false

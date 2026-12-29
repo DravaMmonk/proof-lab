@@ -344,3 +344,5 @@
 }
 .play-phone .gate-output { display: contents; }
 .play-phone .long .readout{max-height:none;font-size:.79rem;line-height:1.23}
+.headbtn:has(.mode-mark){position:relative}
+.mode-mark{position:absolute;right:1px;bottom:1px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--play-gold);color:var(--play-on-gold)}
