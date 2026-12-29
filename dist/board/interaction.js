@@ -189,7 +189,7 @@ document.addEventListener('pointermove',e=>{
     n.classList.add('moving')
     const over=document.elementFromPoint(x,y)
     const deleting=g.id.startsWith('p')&&!!over?.closest('#shelf')
-    $('shelf').classList.toggle('drop',deleting)
+    $('shelf').classList.toggle('drop',deleting&&session.lesson.deletable)
     g.preview.show(!deleting&&(workspace.phone||!over?.closest('#sidebar'))?[u,v]:null)
   }else if(g.type==='add'){
     g.preview.show(canDrop(document.elementFromPoint(x,y))?localXY(x,y):null,[x,y])

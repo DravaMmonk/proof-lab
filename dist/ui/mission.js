@@ -140,7 +140,7 @@ function gradingNote(lesson){
 function preface(){
   const {prose}=notation(session.task)
   const pages=session.lesson.config.introPages||[]
-  const d=dialog(esc(session.lesson.name),'','reading preface bottom-sheet')
+  const d=dialog(session.lesson.number+' '+esc(session.lesson.name),'','reading preface bottom-sheet')
   const section=d.querySelector('section')
   section.innerHTML='<div class="intro-body" tabindex="0" aria-live="polite"></div><footer class="intro-nav"></footer>'
   const body=section.firstChild,nav=section.lastChild

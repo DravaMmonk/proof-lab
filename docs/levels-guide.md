@@ -135,7 +135,7 @@ unlock 列出本任务开始引入的语言规则、构造器与消去器。同�
 
 开启开发者模式后，在游戏设置或方案菜单中选择「导出本关配置」，即可获取同一份独立文件。玩家的「导出电路」保存个人解法，格式与关卡配置不同。
 
-前言标题栏仅显示关卡名。introHeading 是可选的小标题，与关卡名相同时不重复显示。单个示例突出公式或图注，多个对象并排对照。数轴、集合、推导关系等可在 `dist/ui/intro-figure.js` 中按关卡和任务 id 绘制，并提供文字说明。前言和配图讲解概念，可用独立例子。objective 只描述目标，覆盖所有案例。解题步骤放在 hints 中。
+前言标题栏只显示关卡序号和关卡名。introHeading 是可选的小标题，与关卡名相同时不重复显示。单个示例突出公式或图注，多个对象并排对照。数轴、集合、推导关系等可在 `dist/ui/intro-figure.js` 中按关卡和任务 id 绘制，并提供文字说明。前言和配图讲解概念，可用独立例子。objective 只描述目标，覆盖所有案例。解题步骤放在 hints 中。
 
 Player grading uses assessTask. Legacy behavior constructions run the same circuit on at least two cases. Workshop constructions check every stated obligation. Matching uses the declared types. Other constructions check the resulting values, including functions passed as arguments. Definitions apply the submitted function to fresh arguments, both Boolean branches or symbolic recurrence equations in each configured context. Proofs check the displayed proposition and its scope. Extra proof cases exercise the reference answer only. Every reference must pass all cases.
 
