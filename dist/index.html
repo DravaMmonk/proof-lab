@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-version="0.19.0" data-release="fdbe394fdbc901f7a988" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.19.2" data-release="230b70326ce96f35deb6" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -95,15 +95,19 @@
 </div>
 <section id="atlas" aria-label="证明地图" tabindex="-1" hidden>
   <nav id="atlas-nav" aria-label="探索地图"></nav>
+  <div id="atlas-banner" role="status" hidden></div>
   <div id="atlas-focus" aria-hidden="true"></div>
   <div id="atlas-tools" role="group" aria-label="地图缩放与定位"></div>
-  <div id="atlas-target">
-    <div id="atlas-copy" aria-live="polite" aria-atomic="true">
-      <strong id="atlas-name"></strong>
-      <span id="atlas-note"></span>
+  <div id="atlas-foot">
+    <nav id="atlas-routes" aria-label="探索路线"></nav>
+    <div id="atlas-target">
+      <div id="atlas-copy" aria-live="polite" aria-atomic="true">
+        <strong id="atlas-name"></strong>
+        <span id="atlas-note"></span>
+      </div>
+      <div id="atlas-links"></div>
+      <div id="atlas-action"></div>
     </div>
-    <div id="atlas-links"></div>
-    <div id="atlas-action"></div>
   </div>
 </section>
 <div id="announcement" class="sr-only" aria-live="polite"></div>

@@ -1,11 +1,14 @@
 import {$} from './dom.js'
 import {topDialog,close} from './dialogs.js'
 import {showDirectory} from './map.js'
-import {mapBar,mapTarget,connections} from './world-controls.js'
+import {mapBar,mapTarget,mapLinks,connections,exploration,ending} from './world-controls.js'
+import {summary} from './summary.js'
+import {otherSolution} from './solutions.js'
 import {session,data,lessons,sources} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {boardBounds} from '../board/layout.js'
 import {proofWorld} from '../board/world.js'
+import {portalAt} from '../board/world-trails.js'
 import {worldPainter} from '../board/world-paint.js'
 import {bindMapGestures} from '../board/world-gestures.js'
 import {focusTarget,mapScales,mapView,panExit,pauseGate,workFrame,zoomExit,zoomIntent} from '../board/world-camera.js'
@@ -14,14 +17,18 @@ export function mountWorld(enter){
   const panel=$('atlas'),canvas=$('proof-map'),hint=$('world-hint')
   const paint=worldPainter(canvas)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let map,current,selected,limits,view,trace,targets
+  let map,current,selected,limits,view,trace,targets,choices,discoveries
+  let arrival,back,wave,follow,lastTap,tapDelay
   let fit=1,frame,animation,exit,preview,wheel
   const browsing=()=>!panel.hidden
   const blocked=()=>topDialog()||document.hidden||session.busy||workspace.gesture||workspace.port||workspace.moveTarget
   const gate=pauseGate(265,waiting=>panel.classList.toggle('waiting',waiting))
   function cancel(){
     gate.cancel()
+    clearTimeout(follow)
+    clearTimeout(tapDelay)
     cancelAnimationFrame(animation)
+    wave=null
     exit=wheel=null
     hint.hidden=true
   }
@@ -29,12 +36,23 @@ export function mountWorld(enter){
     map=proofWorld(lessons,sources,data,workspace.phone)
     current=map.byLevel[session.at][session.taskIndex]
   }
+  function select(tile){
+    selected=tile
+    panel.classList.toggle('centered',!!tile)
+    if(tile)map.diagram(tile)
+    choices=mapTarget(map,tile,current,arrival,back)
+  }
+  function snapshot(){
+    if(!map||current.index!==session.at||current.step!==session.taskIndex)build()
+    return {first:current.status!=='done',known:new Set(map.tiles.filter(t=>t.status!=='locked').map(t=>t.key))}
+  }
   // Visible circuits take priority. Collect reverse links in small batches
   // during the camera move so a complete journal doesn't block input.
   function discover(){
     cancelAnimationFrame(preview)
     if(map.discover(2.5)){
-      if(selected)mapTarget(map,selected,current)
+      mapLinks(selected)
+      invalidate()
     }else preview=requestAnimationFrame(discover)
   }
   function boardFrame(){
@@ -48,17 +66,22 @@ export function mountWorld(enter){
       build()
       if(browsing()){
         selected=target&&map.byLevel[target.index][target.step]
+        if(arrival)arrival.unveiled=arrival.unveiled.map(t=>map.byLevel[t.index][t.step])
+        back=null
+        mapBar(workspace.phone)
         resize(true)
         discover()
       }
     }
     if(browsing()){
       const tile=map.at(view.x,view.y)
-      if(tile!==selected){
-        selected=tile
-        mapTarget(map,tile,current)
+      if(tile!==selected)select(tile)
+      if(wave){
+        wave.progress=Math.min(1,(performance.now()-wave.start)/970)
+        if(wave.progress<1)invalidate()
+        else wave=null
       }
-      paint(map,view,null,tile,trace)
+      paint(map,view,null,tile,trace,wave)
     }else{
       if(!map||current.index!==session.at||current.step!==session.taskIndex)build()
       const f=boardFrame()
@@ -75,15 +98,17 @@ export function mountWorld(enter){
     return {x:t.x,y:t.y,z}
   }
   function resize(force=false){
-    if(!browsing())return
+    if(!browsing()||!panel.clientWidth||!panel.clientHeight)return
     const before=limits
     limits=mapScales(map,panel.clientWidth,panel.clientHeight)
-    if(!force&&before.full===limits.full&&before.focus===limits.focus)return invalidate()
+    if(!force&&before.full===limits.full&&before.focus===limits.focus&&before.near===limits.near)return invalidate()
     resetPointers()
-    const z=view.z<=before.full+.001?limits.full:view.z*limits.focus/before.focus
+    const z=view.z<=before.full+.001?limits.full:Math.abs(view.z-before.near)<.001?limits.near:
+      view.z*limits.focus/before.focus
     view=z===limits.full?full():mapView(map,limits,selected?focus(selected,z):view,z)
     trace=null
     selected=null
+    lastTap=null
     invalidate()
   }
   function full(){return focus(map.root,limits.full)}
@@ -101,22 +126,39 @@ export function mountWorld(enter){
     }
     animation=requestAnimationFrame(tick)
   }
-  function open(direction){
+  function open(direction,{before,explore=false}={}){
     if(browsing()||blocked())return
     cancel()
     build()
     panel.hidden=false
     $('game').inert=true
     panel.prepend(canvas)
-    mapBar()
+    mapBar(workspace.phone)
     limits=mapScales(map,panel.clientWidth,panel.clientHeight)
     view=focus(current,limits.focus)
-    selected=null
+    arrival=before&&{unveiled:map.tiles.filter(t=>t.status==='ready'&&!before.known.has(t.key))}
+    select(current)
     discover()
     panel.focus({preventScroll:true})
+    if(explore){
+      view=focus(current,limits.near)
+      invalidate()
+      action('explore')
+      return
+    }
     const neighbor=direction?.x!=null&&map.neighbor(current,direction.x,direction.y)
     const destination=neighbor||current
     travel(focus(destination,neighbor?limits.focus*.7:limits.near),neighbor?settle:null)
+    if(arrival){
+      const {unveiled}=arrival
+      if(!reduced.matches)wave={from:current,targets:new Set(unveiled),start:performance.now()}
+      const next=unveiled.find(t=>t.index===current.index)
+      if(next&&!reduced.matches)follow=setTimeout(()=>{
+        if(!browsing()||blocked()||selected!==current)return
+        approach(next)
+      },1050)
+      if(current.root&&before.first)ending()
+    }
     invalidate()
   }
   function hide(){
@@ -128,7 +170,7 @@ export function mountWorld(enter){
     panel.hidden=true
     $('game').inert=false
     $('board').prepend(canvas)
-    trace=targets=selected=null
+    trace=targets=selected=back=choices=discoveries=arrival=lastTap=null
     invalidate()
   }
   function play(tile){
@@ -144,14 +186,41 @@ export function mountWorld(enter){
       travel(focus(target,limits.focus),()=>play(target))
     })
   }
+  function approach(tile){
+    travel(focus(tile,limits.focus*.7),settle)
+  }
+  function tunnel(edge,from){
+    trace=edge
+    back=from
+    const to=edge.from===from?edge.to:edge.from
+    travel(focus(to,limits.near))
+  }
   function tap(x,y){
-    const tile=map.at(view.x+x/view.z,view.y+y/view.z)
+    const u=view.x+x/view.z,v=view.y+y/view.z
+    const tile=map.at(u,v)
     if(!tile)return
+    const portal=portalAt(tile,map.diagram(tile),u,v,view.z)
+    const prior=lastTap
+    lastTap=null
+    trace=null
+    if(portal){
+      const now=performance.now()
+      if(prior?.card===portal.card&&now-prior.time<350){
+        const links=portal.inputs.concat(portal.uses)
+        if(links.length===1)tunnel(links[0],tile)
+        else targets=connections(portal)
+      }else{
+        lastTap={card:portal.card,time:now}
+        tapDelay=setTimeout(()=>approach(tile),350)
+      }
+      return
+    }
     const near=view.z>=limits.near*.7&&tile.status!=='locked'
-    travel(focus(tile,near?limits.focus*.7:limits.near),near?settle:null)
+    if(near)approach(tile)
+    else travel(focus(tile,limits.near))
   }
   function change(base,factor,dx=0,dy=0,sx=dx,sy=dy){
-    trace=null
+    trace=lastTap=null
     view=mapView(map,limits,base,base.z*factor,dx,dy,sx,sy)
     invalidate()
   }
@@ -162,7 +231,8 @@ export function mountWorld(enter){
   function action(key){
     if(!browsing())return
     cancel()
-    trace=null
+    trace=lastTap=null
+    if(topDialog())close()
     switch(key){
       case 'return':play(current);break
       case 'enter':if(selected)play(selected);break
@@ -173,19 +243,28 @@ export function mountWorld(enter){
       case 'prerequisite':travel(focus(map.prerequisite(selected),limits.near));break
       case 'directory':showDirectory();break
       case 'links':targets=connections(selected);break
-      case 'next':{
-        const i=map.tiles.indexOf(selected)
-        const choices=map.tiles.slice(i+1).concat(map.tiles.slice(0,i+1))
-        const tile=choices.find(t=>t.status==='ready')||choices.find(t=>t.status==='done')
-        travel(focus(tile,limits.near))
+      case 'recap':summary();break
+      case 'other':
+        if(selected!==current)play(selected)
+        otherSolution()
         break
-      }
+      case 'explore':
+        discoveries=exploration(map,selected,choices,current)
+        break
       default:{
-        const target=targets?.[Number(key.slice(4))]
-        if(!target)return
-        close()
-        trace=target.edge
-        travel(focus(target.other,limits.near))
+        if(key.startsWith('go')){
+          const {other,kind}=choices[Number(key.slice(2))]
+          if(kind==='back')back=null
+          if(kind==='origin'||kind==='fork')back=selected
+          if(kind==='other'){play(other);otherSolution()}
+          else if(other.status==='ready'&&kind!=='back')approach(other)
+          else travel(focus(other,limits.near))
+        }else if(key.startsWith('found')){
+          travel(focus(discoveries[Number(key.slice(5))],limits.near))
+        }else if(key.startsWith('link')){
+          const {edge,other}=targets[Number(key.slice(4))]
+          tunnel(edge,edge.from===other?edge.to:edge.from)
+        }
       }
     }
   }
@@ -234,6 +313,6 @@ export function mountWorld(enter){
   window.addEventListener('blur',resetPointers)
   document.addEventListener('visibilitychange',resetPointers)
   document.addEventListener('pointerdown',cancel,true)
-  return {get browsing(){return browsing()},open,hide,invalidate,cancel,action,keyboard,zoom,pan,release,
+  return {get browsing(){return browsing()},open,hide,invalidate,cancel,action,keyboard,zoom,pan,release,snapshot,
     fitted(z){fit=z}}
 }

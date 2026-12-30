@@ -1,4 +1,4 @@
-import {portrait} from '../ui/viewport.js'
+import {openingSize} from '../ui/viewport.js'
 import {flowLayout,portraitLayout,openingPortrait,openingHeight,openingWidth,deskMargin,phoneMinZoom,phoneEdge,phoneScroll,spacing,freePosition,desktopTrayLayout,trayLayout,separateCards,resizeAnchors,pushCards} from './flow.js'
 import {$,all,clamp} from '../ui/dom.js'
 import {session} from '../course/session.js'
@@ -12,7 +12,7 @@ function measure(){
 }
 // Anchor the default rows below the opening overlays.
 const mobileTop=-292
-export const minZoom=()=>workspace.phone?phoneMinZoom:.08
+export const minZoom=()=>workspace.phone?clamp(innerHeight/800,.74,phoneMinZoom):.08
 const maxZoom=()=>workspace.phone?1.8:2.4
 
 const cards={localEntries:[]}
@@ -36,15 +36,15 @@ export function boardCards(){
 function phoneSpace(){
   return visibleArea().bottom-$('board').getBoundingClientRect().top-overlayHeight()
 }
-// Measure the same question at minimum phone width even on a tablet.
+// Measure the same question at the reference phone width even on a tablet.
 // The actual task panel keeps its full width for reading.
 function referenceMissionHeight(){
   if(workspace.closed&&!workspace.casesOpen)return 0
   const panel=$('mission')
-  if(workspace.size.w<=portrait.width)return panel.offsetHeight
+  if(workspace.size.w<=openingSize.phone.width)return panel.offsetHeight
   const previous=panel.style.maxWidth
   panel.classList.add('measure-phone')
-  panel.style.maxWidth=(portrait.width-20)+'px'
+  panel.style.maxWidth=(openingSize.phone.width-20)+'px'
   const height=panel.offsetHeight
   panel.style.maxWidth=previous
   panel.classList.remove('measure-phone')
@@ -278,17 +278,36 @@ export function revealFirstRow(previousTop){
     applyView()
   }
 }
+function phoneRange(){
+  const {camera,size}=workspace
+  const top=overlayHeight()-size.cy-mobileTop*camera.z
+  const height=(boardBounds()?.bottom??mobileTop)-mobileTop
+  const space=phoneSpace()
+  return {top,height,space,overflow:Math.max(0,height*camera.z-space)}
+}
+export function updatePageJump(range=phoneRange()){
+  const button=$('page-jump')
+  if(!button)return
+  const {top,overflow}=range
+  const up=top-workspace.camera.y>=overflow-12
+  const label=up?'回到画布上端':'跳到画布下端'
+  if(button.hidden!==(overflow<=12))button.hidden=overflow<=12
+  if(button.title===label)return
+  button.title=label
+  button.setAttribute('aria-label',label)
+  button.classList.toggle('up',up)
+}
+export function jumpPage(){
+  const {top,overflow}=phoneRange()
+  workspace.camera.y=$('page-jump').classList.contains('up')?top:top-overflow
+  applyView()
+}
 function applyView(origin){
   if(workspace.phone){
-    const {camera,size}=workspace
+    const {camera}=workspace,range=phoneRange()
     camera.x=0
-    const top=overlayHeight()-size.cy-mobileTop*camera.z
-    const space=phoneSpace()
-    let height=0
-    for(const [id,[,y]] of settled){
-      height=Math.max(height,y+$('node-'+id).offsetHeight/2-mobileTop)
-    }
-    camera.y=phoneScroll(camera.y,top,space,height,camera.z,origin)
+    camera.y=phoneScroll(camera.y,range.top,range.space,range.height,camera.z,origin)
+    updatePageJump(range)
   }
   const {x,y,z}=workspace.camera
   $('world').style.transform='translate('+(workspace.size.cx+x)+'px,'+(workspace.size.cy+y)+'px) scale('+z+')'

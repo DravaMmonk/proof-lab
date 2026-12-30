@@ -3,9 +3,10 @@ const clamp=(value,min,max)=>Math.min(max,Math.max(min,value))
 export function mapScales(map,width,height){
   const available=height-168
   const span=2*Math.max(map.root.y,map.height-map.root.y)
-  const full=Math.min((width-(map.phone?24:198))/map.width,(height-(map.phone?296:182))/span)
+  const full=Math.min((width-(map.phone?24:198))/map.width,(height-296)/span)
   const focus=Math.min((width-32)/map.w,available/map.h,3)
-  return {full,near:focus*.4,enter:focus*.59,focus,max:focus*1.25}
+  const near=Math.min(focus*.4,(width-(map.phone?12:198))/(map.w*3),(height-264)/(map.h*3))
+  return {full,near,enter:Math.min(near*1.65,focus*.59),focus,max:focus*1.25}
 }
 
 // Camera coordinates denote the world point under the center of the screen.

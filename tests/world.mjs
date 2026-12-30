@@ -5,6 +5,7 @@ import {course} from '../dist/course/lessons.js'
 import {taskKey,recordTask} from '../dist/course/progress.js'
 import {resumeCourse} from '../dist/course/library.js'
 import {proofWorld} from '../dist/board/world.js'
+import {portalAt} from '../dist/board/world-trails.js'
 import {mapScales,mapView,focusTarget,workFrame,panExit,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
 
 const {lessons,sources}=course(route())
@@ -103,6 +104,61 @@ test('solving reveals the neighboring forks, the steps inside each fork remain o
   assert.equal(world(state).byLevel[5][0].status,'locked')
 })
 
+test('the junction offers both approaches, a return puzzle and a way back',()=>{
+  const id=key=>lessons.findIndex(l=>l.id===key)
+  for(const phone of [false,true]){
+    const state=blank()
+    const finish=key=>{
+      const i=id(key)
+      complete(state,i)
+      const map=world(state,phone)
+      const tile=map.byLevel[i].at(-1)
+      return map.directions(tile).map(({kind,other})=>[kind,lessons[other.index].id])
+    }
+    const first=world(state,phone)
+    assert(first.byLevel[1][0].frontier)
+    assert(!first.root.frontier&&!first.root.landmark)
+    assert.deepEqual(first.directions(first.root),[])
+    finish('01-01');finish('01-03')
+    const branches=finish('01-04')
+    for(const k of ['02-01','lab-watch'])assert(branches.some(([kind,key])=>kind==='trail'&&key===k))
+    const entrance=finish('02-01')
+    assert.deepEqual(entrance[0],['merge','lab-watch'])
+    assert(entrance.some(([kind])=>kind==='far'))
+    assert(!entrance.some(([,key])=>key==='02-03'))
+    const join=finish('lab-watch')
+    assert(join.some(([kind,key])=>kind==='trail'&&key==='02-03'))
+    assert.deepEqual(finish('02-03')[0],['revisit','lab-again-twice'])
+    const back=finish('lab-again-twice')
+    assert(back.some(([kind,key])=>kind==='origin'&&key==='lab-watch'))
+    assert(back.some(([kind,key])=>kind==='fork'&&key==='02-03'))
+  }
+})
+
+test('every new exit can be reached from the discovery, including remote unlocks',()=>{
+  const state=blank()
+  for(const [i,l] of lessons.entries()){
+    const before=world(state)
+    complete(state,i)
+    const after=world(state)
+    const revealed=after.tiles.filter(t=>t.status==='ready'&&before.byLevel[t.index][t.step].status==='locked')
+    const current=after.byLevel[i].at(-1)
+    const exits=after.directions(current,revealed).map(c=>c.other)
+    assert.equal(new Set(exits).size,exits.length)
+    assert(revealed.every(t=>exits.includes(t)),l.id)
+    assert(exits.every(t=>t!==current&&t.status!=='locked'))
+  }
+  const map=world(state)
+  assert.equal(map.tiles.filter(t=>t.landmark).length,19)
+  assert.equal(map.tiles.filter(t=>t.alternate).length,64)
+  assert.deepEqual(map.directions(map.root).map(d=>d.kind),['other','other'])
+  for(const tile of map.tiles.filter(t=>t.origin)){
+    assert(tile.origin.returns.includes(tile))
+    assert(tile.optional&&!tile.core)
+    assert(lessons[tile.index].ancestors.includes(tile.origin.index))
+  }
+})
+
 test('the active draft wins over old notebooks and layout changes do not edit it',()=>{
   const state=blank()
   complete(state,0)
@@ -159,7 +215,10 @@ test('checked outputs feed all real uses, including fan-out, in both directions'
       for(const {from,to} of d.wires)assert(from&&to)
       for(const edge of t.inputs){
         assert(edge.from.uses.includes(edge))
-        assert(map.diagram(edge.from).byId.has(edge.goal))
+        const source=map.diagram(edge.from),goal=source.byId.get(edge.goal)
+        const hit=(tile,diagram,c)=>portalAt(tile,diagram,c.x+c.w*.39,c.y-c.h*.46,.45)
+        assert(hit(edge.from,source,goal).uses.includes(edge))
+        assert(hit(t,d,edge.card).inputs.includes(edge))
         assert(d.cards.includes(edge.card))
       }
     }
@@ -171,6 +230,7 @@ test('checked outputs feed all real uses, including fan-out, in both directions'
     assert.equal(bound.uses.length,2)
     assert.equal(map.discover(),true)
     assert.equal(map.root.inputs.length,3)
+    assert.equal(portalAt(map.root,map.root.diagram,0,0,.1),undefined)
   }
   assert.deepEqual(state,before)
 })
@@ -189,6 +249,18 @@ test('zoom stays anchored and only a close, unlocked, centered task can snap',()
     assert.equal(focusTarget(map,limits,{...pinch,x:tile.x+tile.w}),undefined)
     assert.equal(mapView(map,limits,view,1e-6).z,limits.full)
     assert.equal(mapView(map,limits,view,1e6).z,limits.max)
+  }
+})
+
+test('the default neighborhood fits three branches, including narrow phones',()=>{
+  for(const [width,height] of [[320,520],[360,600],[375,667],[390,844],[430,930],[1024,600],[1440,900]]){
+    const map=world(blank(),width<1024),limits=mapScales(map,width,height)
+    assert(limits.full>0&&limits.full<limits.near)
+    assert(limits.near>=.34&&limits.near*2>=limits.enter)
+    assert(3*limits.near*map.w<=width)
+    assert(3*limits.near*map.h<=height-260)
+    const c=map.next(0)
+    assert.equal(focusTarget(map,limits,{x:c.x,y:c.y,z:limits.near}),undefined)
   }
 })
 

@@ -53,7 +53,7 @@ function nextOpen(){
 }
 const available=()=>inventory(lessons,session.lesson)
 const canPlace=k=>available().some(item=>item.kind===k&&!item.reason)
-const hasCatalog=()=>!session.lesson.fixedTray&&available().length>0
+const hasCatalog=()=>session.lesson.canAdd&&!session.lesson.fixedTray&&available().length>0
 const hasTray=()=>session.lesson.fixedTray?session.lesson.tray.some(canPlace):hasCatalog()
 function unavailable(circuit){
   const usable=new Set(available().filter(item=>!item.reason).map(item=>item.kind))

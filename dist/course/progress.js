@@ -150,11 +150,8 @@ export function routeProgress(state,lessons){
   }
   return {main,side}
 }
-// Follow the map even on replay. Skipping a prerequisite can leave later stops locked.
-export function nextLevel(state,lessons,at){
-  for(let i=at+1;i<lessons.length;i++)if(canEnter(state,lessons,i))return i
-  return -1
-}
+// The directory is a suggested itinerary. Exploration follows the spatial
+// paths and available prerequisites instead of imposing a chapter order.
 export function nextUnfinished(state,lessons,after=-1){
   const next=lessons.findIndex((l,i)=>i>after&&!state.done.includes(i)&&canEnter(state,lessons,i))
   // Do not loop back to an exercise the player has just skipped.

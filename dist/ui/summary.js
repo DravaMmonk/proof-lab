@@ -8,7 +8,8 @@ import {icon,partArt} from '../assets/art.js'
 import {airship} from '../assets/scenery.js'
 import {esc,formulaMarkup,btn,textBtn,code} from './dom.js'
 import {lessons,number,data,hardMode,taskLabel,hasNextTask,session} from '../course/session.js'
-import {nextLevel,tutorialProgress} from '../course/progress.js'
+import {tutorialProgress} from '../course/progress.js'
+import {workspace} from '../board/workspace.js'
 import {findResult} from '../course/library.js'
 import {levelTitle} from './map.js'
 import {solutionButton} from './solutions.js'
@@ -63,8 +64,7 @@ function summaryAdvance(){
   const back=session.sourceTrail.at(-1)
   if(back&&(data.done.includes(session.at)||back.level===session.at))return primary('return-source','返回原题','undo')
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
-  const next=nextLevel(data,lessons,session.at)
-  return next<0?'':primary('level:'+next,'下一关','taskNext')
+  return ''
 }
 function resultCard(level,task){
   const next=task.citedBy?.[0]
@@ -98,13 +98,16 @@ function summary(){
   const finish=cleared?series.title+' · 全部通过':lastTutorial?'主线全部完成':rank?rank.label+'通过':result
   const title=kind==='subgoals'?'已找到全部子目标':hasNextTask()?taskLabel()+' · '+result:scope&&!lastTutorial?result:finish
   const advance=summaryAdvance()
+  const footer=workspace.map.browsing?
+    actionBar(textBtn('atlas:return','回到关卡','back'),primary('close','继续探索','map')):
+    actionBar(textBtn('close','留在本关','close'),
+      advance?textBtn('map','地图','map'):primary('map','继续探索','map'),advance)
   dialog(title,'<div class="won">'+airship()+'<h3>'+number(session.at)+'　'+levelTitle(session.lesson)+'</h3>'+
     (session.lesson.outro?'<p>'+formulaMarkup(notation(session.task).prose(session.lesson.outro))+'</p>':'')+
     (scope?'<p class="grading-note">'+scope.note+'</p>':'')+'</div>'+
     (session.reopened?.length?'<p class="grading-note">这份新解法改变了后续线路的结果。已保留原方案，请从 '+number(session.reopened[0])+' 重新检验。</p>':'')+
     prize+resultCard(level,session.lesson)+solutionButton()+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+reference+'</div>'+pathPanel(session.report,!session.task.workshop&&kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
-    actionBar(textBtn('close','留在本关','close'),
-      advance?textBtn('map','地图','map'):primary('map','地图','map'),advance),'success bottom-sheet')
+    footer,'success bottom-sheet')
 }
 
 export {summary,pathPanel}

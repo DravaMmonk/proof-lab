@@ -2,7 +2,7 @@ import {slotIndex} from './term-index.js'
 import {notation} from './notation.js'
 import {submission} from './submission.js'
 import {buildLibrary,usesPreview,submitSolution} from '../course/library.js'
-import {nextLevel} from '../course/progress.js'
+import {solved} from '../course/progress.js'
 import {component} from '../core/components.js'
 import {cue} from '../assets/sound.js'
 import {$,all,clamp,toast,textBtn} from '../ui/dom.js'
@@ -11,7 +11,7 @@ import {workspace} from './workspace.js'
 import {mission} from '../ui/mission.js'
 import {shelf} from '../ui/tray.js'
 import {focusCard} from './layout.js'
-import {paintReadings,paintTerms,labels,refresh} from './render.js'
+import {syncReadings,paintTerms,labels,refresh} from './render.js'
 import {controls} from '../ui/toolbar.js'
 import {render,stopRun} from './board.js'
 import {dialog,actionBar,primary} from '../ui/dialogs.js'
@@ -50,9 +50,8 @@ function locateNode(id,force=false){
 }
 function skipLevel(){
   if(!lessons[session.at].optional)return
-  const next=nextLevel(data,lessons,session.at)
-  dialog('跳过本关？',actionBar(textBtn('close','取消','close'),
-    next<0?primary('map','地图','map'):primary('level:'+next,'下一关','taskNext')))
+  dialog('换条路试试？','<p>当前接线和已完成的任务都会保留。</p>'+
+    actionBar(textBtn('close','留在这里','close'),primary('explore','去探路','branch')))
 }
 function submit(){
   const {state}=submission(session)
@@ -64,7 +63,7 @@ function submit(){
   workspace.port=workspace.sel=workspace.moveTarget=null
   mission()
   if(workspace.phone)shelf()
-  paintReadings();paintTerms();refresh()
+  syncReadings();paintTerms();refresh()
   const blocked=unavailable(session.board)
   if(blocked){controls();return toast('「'+labels.get(blocked.id)+'」尚未解锁，请先移除或解锁。')}
   if(session.busy){finish();return}
@@ -101,9 +100,13 @@ function finish(){
     cue('miss')
   }else{
     const preview=slot().reference||usesPreview(session.report.ir,session.library)
+    const level=lessons[session.at]
+    const before=workspace.map.snapshot()
     session.reopened=submitSolution(data,lessons,session.at,session.lesson,session.board,preview?null:slot().name)
     if(session.lesson.products.length||session.lesson.citedBy||lessons[session.at].rewards.length)session.library=buildLibrary(lessons,data,session.at)
-    save();render(true);cue('win');summary()
+    save();render(true);cue('win')
+    if(preview||session.reopened.length||session.sourceTrail.length||!solved(data,level,session.lesson))summary()
+    else workspace.map.open(null,{before})
   }
 }
 

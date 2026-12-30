@@ -13,9 +13,9 @@ import {workspace,toggleWatch} from '../board/workspace.js'
 import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {render,arrange,switchCase,go,edit,history,pick,pickPart,add,remove,stopRun} from '../board/board.js'
-import {overlayHeight,revealFirstRow,revealCard,applyView} from '../board/layout.js'
+import {overlayHeight,revealFirstRow,revealCard,applyView,jumpPage} from '../board/layout.js'
 import {matchingPorts} from '../board/port-state.js'
-import {alternatives,terms,paintTerms,highlightTerms,paintReadings,renderBoard,refresh} from '../board/render.js'
+import {alternatives,terms,paintTerms,highlightTerms,syncReadings,renderBoard,refresh} from '../board/render.js'
 import {locateNode,submit,skipLevel} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
@@ -42,10 +42,10 @@ function action(act,el){
   if(el.closest('.quick-tools'))close()
   switch(cmd){
     case 'close':close();break
-    case 'map':
+    case 'map':case 'explore':
       closeAll()
       workspace.port=workspace.moveTarget=null
-      workspace.map.open()
+      workspace.map.open(null,{explore:cmd==='explore'})
       break
     case 'atlas':workspace.map.action(k);break
     case 'locate':locateLevel(el.closest('dialog'));break
@@ -73,11 +73,10 @@ function action(act,el){
         workspace.phoneTermsOpen=false
         paintTerms()
       }
-      mission();controls();refresh()
+      mission();controls();refresh();syncReadings()
       if(workspace.casesOpen)revealFirstRow(previousTop)
       else if(workspace.phone)applyView()
       if(observe)revealCard(workspace.sel)
-      paintReadings()
       $('mission').scrollTop=0
       if(!observe||focus)$(observe?'selection':'dock').querySelector('[data-do="'+cmd+'"]').focus({preventScroll:true})
       break}
@@ -126,8 +125,8 @@ function action(act,el){
     case 'theme':data.theme=k;applyTheme(k);save();all('[data-do^="theme:"]').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
     case 'book':book();break
     case 'hint':
-      dialog('查看提示？','<p>提示会透露这道题的解题思路。</p>'+
-        actionBar(textBtn('close','取消','close'),primary('show-hint','查看提示','hint')))
+      dialog('需要哪种帮助？','<p>探路只指方向，随时可以回来。解题提示会透露这道题的思路。</p>'+
+        actionBar(textBtn('explore','去探路','branch'),primary('show-hint','解题提示','hint')))
       break
     case 'show-hint':close();hint();break
     case 'more':close();session.tipCount++;hint();break
@@ -154,14 +153,14 @@ function action(act,el){
       workspace.closed=workspace.casesOpen?false:!workspace.closed
       workspace.casesOpen=false
       mission();controls();applyView()
-      paintReadings();refresh()
+      syncReadings();refresh()
       break
     case 'copy':copyText();break
     case 'find-input':case 'proof-step':{
       const node=$('node-'+k)
       if(!node||!el.closest('dialog.success,dialog.dependencies'))return
-      if(cmd==='find-input')closeAll()
-      else close()
+      closeAll()
+      if(workspace.map.browsing)workspace.map.hide()
       workspace.port=workspace.moveTarget=null
       workspace.sel=k
       locateNode(k,true)
@@ -179,6 +178,7 @@ function action(act,el){
     case 'undo':history(true);break
     case 'redo':history(false);break
     case 'arrange':arrange();break
+    case 'page-jump':jumpPage();break
     case 'add':pickPart(k);break
     case 'notebook':notebook();break
     case 'source':showSource(k);break

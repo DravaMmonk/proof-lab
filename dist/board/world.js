@@ -3,6 +3,7 @@ import {localId,validate} from '../core/proof.js'
 import {playableTask} from '../course/lessons.js'
 import {canEnter,missingPrerequisite,taskKey,taskStatus} from '../course/progress.js'
 import {flowPositions} from './flow.js'
+import {worldTrails} from './world-trails.js'
 
 // A location belongs to a task, even when its old save key or display number
 // changes. Two cells at the center share the same final task and hit target.
@@ -15,9 +16,12 @@ export function proofWorld(lessons,sources,state,phone){
     byLevel.push(level.tasks.map((task,step)=>{
       const [col,row,cols,rows]=task.config.location[+phone]
       const status=available?taskStatus(state,level,step,true):'locked'
-      const tile={index,step,status,x:(col+cols/2)*w,y:(row+rows/2)*h,w:cols*w,h:rows*h,
+      const key=taskKey(level,task)
+      const tile={index,step,status,key,x:(col+cols/2)*w,y:(row+rows/2)*h,w:cols*w,h:rows*h,
         root:cols===2||rows===2,optional:level.optional,number:level.number,parts:level.tasks.length,
-        name:status==='locked'?'':task.name,inputs:[],uses:[],paths:[]}
+        alternate:status==='done'&&!state.developer&&!!task.config.alternativeAnswer&&!!state.notebook[key],
+        paired:status==='done'&&!!state.notebook[key]?.other,
+        name:status==='locked'?'':task.name,inputs:[],uses:[],children:[],returns:[]}
       width=Math.max(width,(col+cols)*w)
       height=Math.max(height,(row+rows)*h)
       for(let x=col;x<col+cols;x++)(columns[x]??=[]).push(tile)
@@ -26,13 +30,8 @@ export function proofWorld(lessons,sources,state,phone){
       return tile
     }))
   }
-  // Dotted trails connect nearby teaching steps. They are distinct from
-  // the solid wires of an actual submission and never grant a result.
-  for(const t of tiles){
-    const previous=t.step?[byLevel[t.index][t.step-1]]:lessons[t.index].requires.map(i=>byLevel[i].at(-1))
-    t.paths=previous.filter(p=>Math.hypot((t.x-p.x)/w,(t.y-p.y)/h)<=1.85)
-  }
   const root=tiles.find(t=>t.root)
+  const trails=worldTrails(lessons,byLevel,tiles,root,w,h)
   function at(x,y){
     return columns[Math.floor(x/w)]?.find(t=>y>=t.y-t.h/2&&y<t.y+t.h/2)
   }
@@ -63,8 +62,7 @@ export function proofWorld(lessons,sources,state,phone){
     let board=task.start
     // Locked diagrams never read drafts, notebook entries or reference slots.
     if(tile.status!=='locked'){
-      const key=taskKey(level,task)
-      const group=state.sets[key],slot=group?.saves[group.index]??state.notebook[key]
+      const group=state.sets[tile.key],slot=group?.saves[group.index]??state.notebook[tile.key]
       if(slot&&(!slot.reference||state.developer)&&validate(slot.board,playableTask(task,state.done)))board=slot.board
     }
     tile.diagram=project(tile,task.cases[0],board,phone,sources)
@@ -72,9 +70,12 @@ export function proofWorld(lessons,sources,state,phone){
       const from=byTask.get(origin.level+'@'+origin.task)
       if(from.status!=='done')continue
       const edge={from,to:tile,card,goal:'t'+(origin.goal??0)}
+      card.portal=true
       from.uses.push(edge)
+      if(from.diagram)from.diagram.byId.get(edge.goal).portal=true
       tile.inputs.push(edge)
     }
+    for(const edge of tile.uses)tile.diagram.byId.get(edge.goal).portal=true
     return tile.diagram
   }
   // Reverse links need only the discovered consumers. Fog is generated on
@@ -89,7 +90,7 @@ export function proofWorld(lessons,sources,state,phone){
     }
     return true
   }
-  return {tiles,byLevel,root,width,height,w,h,phone,at,neighbor,visible,next,prerequisite,diagram,discover}
+  return {tiles,byLevel,root,width,height,w,h,phone,at,neighbor,visible,next,prerequisite,diagram,discover,...trails}
 }
 
 function project(tile,task,board,phone,sources){

@@ -120,9 +120,17 @@ function highlightTerms(){
     if(active)for(const k of row.ports)portEl(k)?.classList.add('term-lit')
   })
 }
-// Stack the possible readings in one grid cell. Only the active value is
-// visible, so inspecting a value never resizes a card or moves a port.
+// Reserve one grid cell for all sample values. On a short screen, reclaim
+// the row while the case panel is closed. Switching samples stays stable.
+const compactReadings=()=>workspace.phone&&innerHeight<610
+export function syncReadings(){
+  if(compactReadings()){
+    renderBoard()
+    applyView()
+  }else paintReadings()
+}
 function prepareReadings(report){
+  if(compactReadings()&&!workspace.casesOpen)return
   const samples=readings(session.lesson,report)
   if(!samples.length)return
   for(const card of all('.node',$('pieces'))){

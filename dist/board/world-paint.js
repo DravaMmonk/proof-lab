@@ -30,14 +30,14 @@ function disc(ctx,x,y,r,fill){
   if(fill){ctx.fillStyle=fill;ctx.fill()}
   ctx.stroke()
 }
-function drawTile(ctx,map,tile,color,z,muted){
+function drawTile(ctx,map,tile,color,z,muted,covered){
   const {cards,wires}=map.diagram(tile)
-  const locked=tile.status==='locked',gray=locked||muted
+  const locked=covered||tile.status==='locked',gray=locked||muted
   const line=locked?color.fog:muted?color.gray:color.ink
-  const small=z<.36
+  const small=z<.34
   ctx.strokeStyle=gray?line:color.key
   ctx.lineWidth=Math.max(locked?1.7:2.6,.85/z)
-  if(locked)ctx.globalAlpha=.64
+  if(locked)ctx.globalAlpha=(tile.frontier||tile.root||covered)?.8:small?.72:.41
   for(const edge of wires)connect(ctx,port(edge.from,-1,map.phone),port(edge.to,edge.port,map.phone),map.phone)
   ctx.strokeStyle=line
   ctx.lineWidth=Math.max(locked?1.45:2,.74/z)
@@ -56,27 +56,36 @@ function drawTile(ctx,map,tile,color,z,muted){
       disc(ctx,u,v,r,locked?null:muted?color.gray:source?color.blue:color.panel)
     }
     if(gray)continue
-    if(card.origins.length||target&&tile.uses.length){
+    if(card.portal){
+      const radius=Math.min(h*.45,Math.max(4.4/z,r*1.5))
       ctx.strokeStyle=color.tunnel
-      disc(ctx,x+w*.39,y-h*.46,r*1.4,color.panel)
-      disc(ctx,x+w*.39,y-h*.46,r*.52,color.tunnel)
+      ctx.lineWidth=Math.max(1.7,1.35/z)
+      disc(ctx,x+w*.39,y-h*.46,radius,color.panel)
+      disc(ctx,x+w*.39,y-h*.46,radius*.32,color.tunnel)
+      ctx.lineWidth=Math.max(2,.74/z)
       ctx.strokeStyle=line
     }
-    if(w*z<24||h*z<11)continue
-    const size=Math.min(h*.49,16/z)
+    if(w*z<16||h*z<8)continue
+    const size=Math.round(Math.min(h*.64,15/z))
     const chars=card.chars??=[...mathText(card.label)]
-    const label=chars.length>6?chars.slice(0,5).join('')+'…':chars.join('')
+    if(w*z<26&&chars.length>3)continue
+    const label=card.short??=chars.length>6?chars.slice(0,5).join('')+'…':chars.join('')
     ctx.font='700 '+size+'px "QED Math",'+color.font
     ctx.fillStyle=target?color.onGold:color.ink
     ctx.fillText(label,x,y,w*.79)
   }
   ctx.globalAlpha=1
   if(!muted&&(!locked||tile.root)&&!small){
-    const size=Math.min(22,14/z)
+    const size=Math.round(Math.min(28,14/z))
     ctx.fillStyle=locked?color.gray:tile.status==='done'?color.key:color.ink
     ctx.font='750 '+size+'px '+color.font
-    const name=tile.root?'黎曼猜想':tile.number+'  '+tile.name+(tile.parts>1?' · '+(tile.step+1):'')
-    const args=[(tile.status==='done'?'✓  ':'')+name,tile.x,tile.y-tile.h/2+16,tile.w-66]
+    const number=tile.number+(tile.parts>1?'·'+(tile.step+1):'')
+    const marker=tile.landmark?'⚑ ':tile.origin?'↻ ':tile.paired?'◇ ':tile.status==='done'?'✓ ':''
+    const room=tile.w-48,header=marker+(tile.root?'':number+' ')
+    const name=tile.root?'黎曼猜想':tile.name
+    const budget=Math.max(3,Math.floor(room/size-header.length*.58))
+    const short=name.length>budget?name.slice(0,budget-1)+'…':name
+    const args=[header+short,tile.x,tile.y-tile.h/2+14,room]
     if(!locked){
       ctx.lineWidth=4/z
       ctx.strokeStyle=color.paper
@@ -91,12 +100,13 @@ function bridge(ctx,map,edge){
 }
 function trail(ctx,a,b,color,z){
   const gray=a.status!=='done'||b.status==='locked'
+  if(gray&&!a.frontier&&a.status==='locked')return
   const x=b.x-a.x,y=b.y-a.y
   const reach=Math.max(Math.abs(x)/a.w,Math.abs(y)/a.h)
-  const start=.4/reach,end=1-.4/Math.max(Math.abs(x)/b.w,Math.abs(y)/b.h)
+  const start=.31/reach,end=1-.31/Math.max(Math.abs(x)/b.w,Math.abs(y)/b.h)
   const u=a.x+x*start,v=a.y+y*start,s=a.x+x*end,t=a.y+y*end
   ctx.strokeStyle=gray?color.fog:color.key
-  ctx.globalAlpha=gray?.42:.82
+  ctx.globalAlpha=gray?.32:.82
   ctx.lineWidth=Math.max(2.2,.85/z)
   ctx.setLineDash([2/z,5/z])
   const vertical=Math.abs(y)>Math.abs(x)
@@ -105,7 +115,29 @@ function trail(ctx,a,b,color,z){
   ctx.setLineDash([])
   ctx.globalAlpha=1
 }
-function layer(ctx,map,list,color,z,active){
+// A short pulse follows each exit once. Long-distance exits leave the field
+// in the direction of the matching sign without crossing the whole atlas.
+function pulse(ctx,map,tile,color,z,wave){
+  const {from,progress:p}=wave
+  const out=map.diagram(from).byId.get('t0')
+  const input=map.diagram(tile).cards[0]
+  const clip=Math.min(1,1.45/map.distance(tile,from))
+  const dx=(input.x-out.x)*clip,dy=(input.y-out.y)*clip
+  const t=Math.min(1,p/.64)
+  ctx.save()
+  ctx.globalAlpha=Math.min(1,(1-p)*3)
+  ctx.strokeStyle=color.key
+  ctx.lineWidth=1.8/z
+  ctx.setLineDash([2/z,5/z])
+  ctx.beginPath()
+  ctx.moveTo(out.x,out.y)
+  ctx.lineTo(out.x+dx*t,out.y+dy*t)
+  ctx.stroke()
+  ctx.setLineDash([])
+  disc(ctx,out.x+dx*t,out.y+dy*t,4/z,color.gold)
+  ctx.restore()
+}
+function layer(ctx,map,list,color,z,active,wave){
   ctx.textAlign='center'
   ctx.textBaseline='middle'
   ctx.lineCap='round'
@@ -115,6 +147,7 @@ function layer(ctx,map,list,color,z,active){
       if(tile.status==='locked')continue
       const {x,y,w,h}=tile
       ctx.save()
+      if(wave?.targets.has(tile))ctx.globalAlpha=Math.min(1,Math.max(0,(wave.progress-.27)*1.9))
       ctx.translate(x,y)
       ctx.scale(w,h)
       const light=ctx.createRadialGradient(0,0,.52,0,0,.82)
@@ -125,7 +158,10 @@ function layer(ctx,map,list,color,z,active){
       ctx.fillRect(-.82,-.82,1.64,1.64)
       ctx.restore()
     }
-    for(const tile of list)for(const p of tile.paths)trail(ctx,p,tile,color,z)
+    for(const tile of list){
+      if(wave?.targets.has(tile)&&wave.progress<.54)continue
+      for(const p of tile.paths)trail(ctx,p,tile,color,z)
+    }
     ctx.strokeStyle=color.tunnel
     ctx.globalAlpha=.42
     ctx.lineWidth=Math.max(1.8,.8/z)
@@ -134,7 +170,30 @@ function layer(ctx,map,list,color,z,active){
     }
     ctx.globalAlpha=1
   }
-  for(const t of list)if(t!==active)drawTile(ctx,map,t,color,z,!!active)
+  for(const t of list)if(t!==active)drawTile(ctx,map,t,color,z,!!active,wave?.targets.has(t)&&wave.progress<.54)
+  if(wave)for(const t of wave.targets)pulse(ctx,map,t,color,z,wave)
+}
+
+// Keep the destination and discovered landmarks readable even when the full
+// map fits in a phone screen. The underlying circuits remain in the bitmap.
+function waypoints(ctx,map,color,z){
+  ctx.save()
+  ctx.lineWidth=1.35/z
+  for(const t of map.tiles){
+    if(t.status!=='done'||!t.landmark||t.root)continue
+    ctx.strokeStyle=color.key
+    disc(ctx,t.x,t.y,Math.min(t.w*.16,4/z),color.gold)
+  }
+  const {x,y,status}=map.root
+  ctx.textAlign='center'
+  ctx.textBaseline='middle'
+  ctx.fillStyle=status==='locked'?color.gray:color.key
+  ctx.strokeStyle=color.paper
+  ctx.lineWidth=4/z
+  ctx.font='800 '+(map.phone?12:14)/z+'px '+color.font
+  ctx.strokeText('黎曼猜想',x,y-18/z)
+  ctx.fillText('黎曼猜想',x,y-18/z)
+  ctx.restore()
 }
 function mark(ctx,tile,color,z){
   const {x,y,w,h}=tile
@@ -153,7 +212,7 @@ function mark(ctx,tile,color,z){
 
 export function worldPainter(canvas){
   const ctx=canvas.getContext('2d')
-  let lastTheme,color,cache
+  let lastTheme,color,cache,underlay
   function overview(map){
     if(cache?.map===map)return cache
     const scale=Math.min(2400/map.width,2400/map.height)
@@ -163,21 +222,28 @@ export function worldPainter(canvas){
     image.height=Math.ceil(map.height*scale)
     const buffer=image.getContext('2d')
     buffer.scale(scale,scale)
-    layer(buffer,map,map.tiles,color,scale)
+    // Keep a subpixel stroke at the smallest zoom instead of scaling the
+    // thin full-resolution outlines all the way down to a hairline.
+    layer(buffer,map,map.tiles,color,Math.min(.16,scale))
     cache={map,image,scale}
     return cache
   }
-  return (map,view,active,selected,trace)=>{
+  return (map,view,active,selected,trace,wave)=>{
     const theme=document.documentElement.dataset.theme
     if(cache&&cache.map!==map)cache=null
     if(theme!==lastTheme){
       lastTheme=theme
       color=palette()
-      cache=null
+      cache=underlay=null
     }
     const {x,y,z}=view,w=canvas.clientWidth,h=canvas.clientHeight
     const dpr=Math.min(devicePixelRatio,2,Math.sqrt(4e6/(w*h)))
     if(!w||!h)return
+    // An edit inside the workbench changes only the foreground. Its muted
+    // neighbors can stay put until the fitted board or viewport moves.
+    if(active&&underlay?.active===active&&underlay.w===w&&underlay.h===h&&
+      underlay.x===x&&underlay.y===y&&underlay.z===z&&underlay.dpr===dpr)return
+    underlay=active&&{active,x,y,z,w,h,dpr}
     if(canvas.width!==Math.round(w*dpr))canvas.width=Math.round(w*dpr)
     if(canvas.height!==Math.round(h*dpr))canvas.height=Math.round(h*dpr)
     ctx.resetTransform()
@@ -186,9 +252,11 @@ export function worldPainter(canvas){
     if(!active&&z<.34){
       const {image,scale}=overview(map)
       ctx.drawImage(image,0,0,image.width/scale,image.height/scale)
+      waypoints(ctx,map,color,z)
     }else{
-      const list=map.visible(x,y,w/(2*z)+(active?0:map.w),h/(2*z)+(active?0:map.h))
-      layer(ctx,map,list,color,z,active)
+      const pad=active?0:.34
+      const list=map.visible(x,y,w/(2*z)+map.w*pad,h/(2*z)+map.h*pad)
+      layer(ctx,map,list,color,z,active,wave)
     }
     if(trace){
       ctx.strokeStyle=color.tunnel

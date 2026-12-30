@@ -1,6 +1,10 @@
 // Minimum usable layout viewport in CSS pixels. Heights allow for browser controls.
-export const portrait = {width:390, height:640}
-export const landscape = {width:1133, height:600}
+const portrait = {width:320, height:520}
+const landscape = {width:1024, height:600}
+
+// Keep the familiar spacing for existing players. A narrower device can
+// wrap more rows or fit the desktop circuit within its own workbench.
+export const openingSize={phone:{width:390,height:640},desk:{width:1133}}
 
 export function layoutFor(width,height,screenShortSide=0){
   if(width>=landscape.width && height>=landscape.height)return 'desk'

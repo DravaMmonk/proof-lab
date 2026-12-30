@@ -1,4 +1,4 @@
-import {portrait,landscape} from '../ui/viewport.js'
+import {openingSize} from '../ui/viewport.js'
 
 // Both rendering and speculative placement use the same cubic handles.
 export function wireBend(x,y,u,v,phone){
@@ -109,15 +109,15 @@ export const phoneMinZoom=.85
 export function portraitLayout(cards,links,width,top,span,z=phoneMinZoom){
   return flowLayout(cards,links,true,(width-32)/z+32,top,span/phoneMinZoom-8)
 }
-// At the minimum viewport the sidebar uses its 300px lower bound.
+// At the reference viewport the sidebar uses its 300px lower bound.
 // Keep the same 42px margins on both sides of the working area.
 export const deskMargin=42
-export const openingWidth=landscape.width-300-2*deskMargin
+export const openingWidth=openingSize.desk.width-300-2*deskMargin
 
-// Minimum portrait chrome: header, toolbar with its two margins, socket
+// Reference portrait chrome: header, toolbar with its two margins, socket
 // clearance, dock (including bottom padding), and optionally the open tray.
 export function openingHeight(mission,tray){
-  return portrait.height-54-(10+10+44)-(24+20)-65-(tray?80+8:0)-Math.min(mission,portrait.height/4)-1
+  return openingSize.phone.height-54-(10+10+44)-(24+20)-65-(tray?80+8:0)-Math.min(mission,openingSize.phone.height/4)-1
 }
 export function openingPortrait(cards,links,width,top,space,z,limit){
   const span=Math.min(space,limit)

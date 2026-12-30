@@ -8,13 +8,15 @@ import {validate,infer,assess} from '../dist/core/proof.js'
 import {ops} from '../dist/core/workshop/operators.js'
 import {parts} from '../dist/core/components.js'
 import {partArt,picture} from '../dist/assets/art.js'
-import {pages as planPages,series as syllabus,directory,stages} from '../dist/developer/curriculum.js'
+import {stages} from '../dist/course/landmarks.js'
+import {pages as planPages,series as syllabus,directory} from '../dist/developer/curriculum.js'
 import {guideKeys,projection,reviewCount,syncReview} from '../dist/developer/design-guide.js'
 
 for(const [width,height,layout,short] of [
-  [390,844,'phone'], [390,640,'phone'], [390,639,'larger'], [389,844,'larger'],
-  [375,812,'larger'], [812,375,'larger'], [844,390,'rotate'], [844,320,'rotate',390],
-  [744,1133,'phone'], [1024,768,'rotate'], [1132,744,'rotate'], [1133,744,'desk'],
+  [390,844,'phone'], [390,640,'phone'], [390,639,'phone'], [389,844,'phone'],
+  [320,520,'phone'], [320,519,'larger'], [319,640,'larger'], [360,560,'phone'],
+  [375,812,'phone'], [812,375,'rotate'], [844,390,'rotate'], [844,320,'rotate',390],
+  [744,1133,'phone'], [1023,768,'rotate'], [1024,768,'desk'], [1132,744,'desk'], [1133,744,'desk'],
   [1133,600,'desk'], [1133,599,'rotate'], [1280,720,'desk'], [1920,1080,'desk']
 ])assert.equal(layoutFor(width,height,short),layout,width+' × '+height)
 

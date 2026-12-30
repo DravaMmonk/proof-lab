@@ -24,7 +24,7 @@
  .board-zoom button:has(span){width:auto;padding-inline:11px}
  .board-zoom button span{display:block}
 }
-@media(min-width:680px) and (max-width:1132px){
+@media(min-width:680px) and (max-width:1023px){
  .game .play-header{padding-inline:16px!important}
  .game .play-header .headbtn span{display:inline}
  .head-tools{gap:5px}
@@ -42,7 +42,7 @@
  .game .play-phone .assembly-tray-scroll{gap:8px}
  .game .play-phone .assembly-tray-scroll button[data-assembly-part=tray]{min-width:55px;padding:3px 6px 6px}
 }
-@media(min-width:1133px) and (max-width:1250px){
+@media(min-width:1024px) and (max-width:1250px){
  .game .play-header .headbtn{width:44px}
 }
 .book-search button[hidden]{display:none}
@@ -150,7 +150,7 @@
 @media(min-width:680px) and (max-width:830px){
  .play-phone .choice button span{display:none}
 }
-@media(min-width:1133px){
+@media(min-width:1024px){
  .game{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 }
 @media(pointer:coarse){
@@ -165,6 +165,13 @@
   .game .play-phone .assembly-tray-scroll button[data-assembly-part=tray]{flex:none;flex-direction:column;gap:3px;min-height:60px;padding:5px 10px 7px}
   .game .play-phone .assembly-tray-scroll .assembly-label{display:block}
 }
+@media(max-width:1023px) and (max-height:686px){
+  .game .play-phone .assembly-tray-scroll button[data-assembly-part=tray]{
+    min-height:44px;padding:4px 8px;flex-direction:row;gap:4px
+  }
+  .game .play-phone .assembly-tray-scroll .assembly-label{font-size:.8rem}
+  .game .play-phone .assembly-tray-scroll .part-art{width:20px;height:20px}
+}
 
 .quick-tools,.settings-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 18px}
 .settings-links{margin-top:10px}
@@ -173,12 +180,12 @@
 .game .play-header .head-tools button[hidden],.head-tools.icons-only button span{display:none}
 .game .play-header .course-switch{flex:none}
 .game .play-header .head-tools:not(.icons-only) button:has(span){width:auto}
-@media(max-width:1132px){
+@media(max-width:1023px){
  .game .play-header .course-switch{max-width:calc(100% - 54px)}
 }
 .quick-tools button{flex:1 0 auto;min-height:44px;padding-inline:10px}
 .game .play-header .course-switch>.brief-id,.game .play-header .course-switch>svg{flex:none}
-@media(min-width:1133px){
+@media(min-width:1024px){
  .game .play-header .course-switch{max-width:calc(50% - 248px)}
  .game .play-header .course-switch strong{font-size:clamp(1.08rem,1.5vw,1.35rem);text-wrap:balance}
  .game .play-header .course-switch.long-title .course-seal{display:none}
@@ -234,7 +241,7 @@
 .about-icon svg{pointer-events:none}
 .about [role=status],.all-configs{color:var(--play-link);font-weight:650}
 .volume+.settings-links{margin-top:20px}
-@media(min-width:1133px){:root dialog.play-dialog.progress-dialog{width:540px}}
+@media(min-width:1024px){:root dialog.play-dialog.progress-dialog{width:540px}}
 .progress-options{display:grid;gap:7px}
 .progress-options label{display:flex;gap:12px;align-items:center;white-space:nowrap;padding:10px 14px;font-weight:700;cursor:pointer}
 .progress-options input{flex:none;width:18px;height:18px;margin:0}
@@ -336,7 +343,7 @@
 .picker .part-copy{padding:14px 18px 18px;line-height:1.5}
 .picker .part-copy code{display:block;color:var(--play-link);font-weight:700;white-space:pre-wrap}
 .picker .part-copy p{margin:8px 0 0}
-@media(max-width:1132px){
+@media(max-width:1023px){
  .picker .sample small{margin-top:5px}
  .picker .part-sheet>header,.picker .picker-main>header{gap:6px;padding:5px 6px 5px 12px}
  .picker .part-copy{padding:11px 14px 15px}

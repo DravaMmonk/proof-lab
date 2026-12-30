@@ -2,31 +2,41 @@
 
 ## Exploring the map
 
-The world contains 360 levels and 519 task locations. Start on the existing workbench, complete the first matching puzzle, then open the map. The lesson on type universes, the introduction to propositions and the extra matching exercise are adjacent. Players can follow any of those branches.
+The world contains 360 levels and 519 task locations. Solve the first matching puzzle to see three exits open on the map. The lesson on type universes, the introduction to propositions and the extra matching exercise are adjacent. Players can follow any of those branches.
 
 | Action | Desktop | Portrait |
 | --- | --- | --- |
 | Leave the workbench | Use the map button, zoom out or drag the task past the center. | Tap the map, pinch inward, swipe sideways or pull beyond an end of the scroll area. |
-| Look around | Pan, scroll to zoom or use the arrow and plus/minus keys. | Pan with one finger, pinch with two, or use the bottom controls. |
+| Look around | Pan, scroll to zoom or use the arrow and plus/minus keys. | Pan with one finger, pinch with two or tap a direction at the bottom. |
 | Enter | Click a nearby circuit, press Enter or zoom toward the center and pause. | Tap a nearby circuit or spread two fingers and pause. |
 | Find a prerequisite | Center a gray task and follow the prerequisite button. | The same button is below the map. |
 | Return | Press Escape or use the return button. | Tap the return button. |
 
 The [camera](../dist/board/world-camera.js) waits for 265 ms of quiet input. New input cancels the switch. Releasing a pan beyond the edge can focus the adjacent task. Zooming out leaves the player in the overview. A narrow neutral strip between tasks prevents a snap on a seam. The [map controller](../dist/ui/world.js) handles focus, directory navigation, result links and the reduced-motion setting.
 
-Only the focused workbench can change a circuit. Its native ports, tray, case viewer and submission checks stay in place. Returning to the same task keeps undo history. Changing tasks uses the normal draft and profile machinery. The portrait workbench holds its horizontal position and scrolls vertically when a proof exceeds the available height. A drag that scrolls a long board must end before a new pull can leave it. The surrounding map pans freely along both axes.
+The [trail search](../dist/board/world-trails.js) gives priority to an unfinished step, a return puzzle or the other input of a nearby merge. Every newly reachable exit appears in the route picker, regardless of distance. Following solved ancestors finds a junction with an open branch. The route picker never reveals a solution.
+
+A successful submission shows a one-shot pulse from the output toward new exits. Within a lesson the camera moves on after a short interval. Input, a dialog, loss of focus or reduced motion stops automatic travel. Players can reopen the full proof summary from the map. A changed result that reopens later problems still requires an explicit review.
+
+Only the focused workbench can change a circuit. Its native ports, tray, case viewer and submission checks stay in place. Returning to the same task keeps undo history. Changing tasks uses the normal draft and profile machinery. The portrait workbench holds its horizontal position and scrolls vertically when a proof exceeds the available height. A drag that scrolls a long board must end before a new pull can leave it. The page arrow lets players jump to the other end with a port still selected. It stays hidden when the circuit fits. The surrounding map pans freely along both axes.
 
 ## Unlocks and evidence
 
-The [curriculum](../tools/course/curriculum.mjs) gives each main lesson its concept prerequisites. Side lessons name the concepts they apply. [Route construction](../tools/course/route.mjs) adds the providers required by starter nodes, the primary solution and explicit citations in every case and rule. It removes redundant transitive edges. A new level opens when its prerequisites are complete. Steps in a single lesson keep their authored order. The directory and next-level button retain a suggested sequence.
+The [curriculum](../tools/course/curriculum.mjs) gives each main lesson its concept prerequisites. Side lessons name the concepts they apply. [Route construction](../tools/course/route.mjs) adds the providers required by starter nodes, the primary solution and explicit citations in every case and rule. It removes redundant transitive edges. A new level opens when its prerequisites are complete. Steps in a single lesson keep their authored order. The directory retains a suggested sequence.
 
 A tool from another branch can become available when earned. The library checks the player's actual submission before a reusable part can be used. Optional shortcuts do not become entrance requirements. The tests replay a separate journal for each destination containing only its ancestors and the destination itself.
 
-A dotted trail marks a nearby teaching dependency. A solid cable connects sockets on one board. Violet marks show result transfers. Choose the wire icon in the map controls to follow a source or destination. Long transfers use paired endpoints and draw their path when selected. The [world model](../dist/board/world.js) resolves inputs through their explicit origins and rules through player part sources or the local law entry. Spatial proximity never changes the proof context.
+A dotted trail marks a nearby teaching dependency. A solid cable connects sockets on one board. Violet marks show result transfers. Double-tap an endpoint or use the wire button to follow a source or destination. A shared output opens a list of destinations. Long transfers use paired endpoints and draw their path when selected. The [world model](../dist/board/world.js) resolves inputs through their explicit origins and rules through player part sources or the local law entry. Spatial proximity never changes the proof context.
+
+## Revisiting a puzzle
+
+Four return trips have independent tasks and keys. They revisit function application, implications, equality chains and addition after players have learned composition, Boolean operations, congruence and multiplication. Each trip preserves the earlier board.
+
+A separate draft is available for the 64 puzzles with authored alternatives. The game [compares reachable expressions](../dist/course/solutions.js) in goal and pin order, ignoring layout, unused cards and internal IDs. Two distinct checked submissions can be viewed together. Only the latest supplies dependencies. Journal replay revalidates the pair.
 
 ## Rendering and fog
 
-The map reads saved work through the same stable keys as the editor. An unlocked task shows its selected draft, its submitted work if there is no draft, or its starter. A task with an unavailable dependency always projects the starter alone. Its cards have neutral outlines and no labels or imports. The initial world contains 1,909 cards and 374 starter wires, including the outlines in the fog. The static course download still contains reference solutions.
+The map reads saved work through the same stable keys as the editor. An unlocked task shows its selected draft, its submitted work if there is no draft, or its starter. A task with an unavailable dependency always projects the starter alone. Its cards have neutral outlines and no labels or imports. A locked task immediately beyond a discovered route has a stronger outline. The destination remains identifiable from the full map. The initial world contains 1,909 cards and 374 starter wires, including the outlines in the fog. The static course download still contains reference solutions.
 
 The [painter](../dist/board/world-paint.js) uses a single canvas. It shares the settled editor bounds while a board is active. In the overview, column lookup limits drawing to visible content plus a margin. Reverse links are collected in small batches with a 2.5 ms time budget. At wide scales the renderer keeps all circuits in a bitmap with a maximum edge of 2,400 pixels. No separate editor is mounted for an offscreen task. The foreground canvas backing store is limited to four million pixels and twice the CSS pixel density. Motion updates coalesce into one draw per animation frame.
 

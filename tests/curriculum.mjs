@@ -3,7 +3,7 @@ import test from 'node:test'
 import {route} from '../tools/course/route.mjs'
 import {course} from '../dist/course/lessons.js'
 import {starred} from '../dist/course/advanced.js'
-import {canEnter,nextLevel,nextTutorial,recordTask,routeProgress,taskKey,taskStatus} from '../dist/course/progress.js'
+import {canEnter,nextUnfinished,nextTutorial,recordTask,routeProgress,taskKey,taskStatus} from '../dist/course/progress.js'
 import {buildLibrary,resumeCourse,submitSolution,withLibrary} from '../dist/course/library.js'
 import {assessTask,validate} from '../dist/core/proof.js'
 
@@ -99,24 +99,22 @@ test('each branch is playable with only its ancestors, including actual proofs a
       assert(validate(t.start,t)&&!assessTask(t.start,t).pass,l.id)
     }
     if(!l.optional)continue
-    const next=nextLevel(state,lessons,i)
+    const next=nextUnfinished(state,lessons,i)
     if(next>=0){
-      assert(next>i&&canEnter(state,lessons,next))
+      assert(next!==i&&canEnter(state,lessons,next))
       assert(!lessons[next].ancestors.includes(i))
     }
   }
 })
 
-test('next level follows map order across branches, chapters and series, including replays',()=>{
+test('the optional directory can still follow every open level in order',()=>{
   const state=blank()
   for(const [i,l] of lessons.entries()){
     assert(canEnter(state,lessons,i),l.id)
     for(const t of l.tasks)recordTask(state,l,i,t)
-    assert.equal(nextLevel(state,lessons,i),i+1<lessons.length?i+1:-1,l.id)
+    assert.equal(nextUnfinished(state,lessons,i),i+1<lessons.length?i+1:-1,l.id)
   }
-  assert.equal(nextLevel(state,lessons,index('01-03')),index('01-letters'))
-  assert.equal(nextLevel(state,lessons,index('lab-ledger')),index('01-04'))
-  assert.equal(nextLevel(state,lessons,lessons.length-1),-1)
+  assert.equal(nextUnfinished(state,lessons),-1)
 })
 
 test('skipping a side bypasses only locked stops and never loops back',()=>{
@@ -124,8 +122,8 @@ test('skipping a side bypasses only locked stops and never loops back',()=>{
   const state={...blank(),done:[...lessons[at].ancestors]}
   assert.equal(canEnter(state,lessons,at+1),false)
   assert.equal(canEnter(state,lessons,index('09-relation')),false)
-  assert.equal(nextLevel(state,lessons,at),index('07-fare'))
-  assert.equal(nextLevel(blank(),lessons,0),-1)
+  assert.equal(nextUnfinished(state,lessons,at),index('07-fare'))
+  assert.equal(nextUnfinished(blank(),lessons,0),0)
 })
 
 test('new concepts branch immediately and rejoin only at actual prerequisites',()=>{
