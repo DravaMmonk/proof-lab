@@ -24,6 +24,7 @@ const cfg=route()
 const {lessons,chapters}=course(cfg)
 const level=id=>lessons.find(l=>l.id===id)
 const task=(id,i=0)=>level(id).tasks[i]
+const withBranches=(t,...ids)=>playableTask(t,ids.map(id=>lessons.indexOf(level(id))))
 const first=lessons.filter(l=>l.config.series.id<=2)
 const newTasks=lessons.filter(l=>l.config.proofWorkspace==='workshop').flatMap(l=>l.tasks)
 const ref=t=>t.config.referenceAnswer
@@ -57,11 +58,13 @@ test('unrestricted trays use reference parts and paired choices across every ser
 test('prescribed trays show the full allowed list in order, including earned alternatives',()=>{
   const complete=lessons.map((_,i)=>i)
   const order=task('lab-meet-order')
-  assert.deepEqual(order.tray,['minN','maxN','equalN'])
+  assert.deepEqual(order.tray,['minN','equalN'])
+  const withMax=withBranches(order,'lab-upper')
+  assert.deepEqual(withMax.tray,['minN','maxN','equalN'])
   assert.equal(order.fixedTray,true)
   assert.equal(task('lab-meet-order',1).fixedTray,false)
   assert.equal(task('lab-watch').fixedTray,false)
-  assert(assessTask(order.config.alternativeAnswer,order).pass)
+  assert(assessTask(order.config.alternativeAnswer,withMax).pass)
   assert(!task('lab-strict').tray.includes('pIff'))
   assert(playableTask(task('lab-strict'),complete).tray.includes('pIff'))
   for(const l of lessons)for(const t of l.tasks.filter(t=>t.fixedTray)){
@@ -199,7 +202,7 @@ test('a supplier return changes warehouse stock, and two successful checks still
   const either=['pOr','a','b']
   const exclusive=['pAnd',either,['pIf',['pAnd','a','b'],['pFalse']]]
   assert(tryBoard(door,['pAnd','c',either]).pass)
-  const wrong=tryBoard(door,['pAnd','c',exclusive])
+  const wrong=tryBoard(withBranches(door,'lab-fixed-truth'),['pAnd','c',exclusive])
   assert(!wrong.pass)
   assert.match(wrong.first.msg,/a = 真，b = 真，c = 真/)
 })
@@ -329,7 +332,7 @@ test('a type-correct circuit still needs the mathematics, including negative and
   assert(tryBoard(ratio,twoThirds).pass)
   assert(!tryBoard(ratio,['betweenQ','a','b']).pass)
   // 2b − a also has the requested distance ratio, but lies beyond b.
-  const outside=tryBoard(ratio,['plusQ',['timesQ',two,'b'],['negQ','a']])
+  const outside=tryBoard(withBranches(ratio,'lab-opposite'),['plusQ',['timesQ',two,'b'],['negQ','a']])
   assert(!outside.pass)
   assert.match(outside.first.msg,/右端点/)
   assert(!tryBoard(task('lab-inventory'),['pushL',['one'],'xs']).pass)
@@ -347,7 +350,7 @@ test('only sound symbolic reductions count, even if a guess passes every display
   assert(M.le(zero,M.mul(x,x)))
   assert(M.lt(zero,M.mul(p,p)))
   assert(M.identical(M.add(M.div(one,M.num(3)),M.div(M.num(2),M.num(3))),one))
-  const half=task('lab-halves')
+  const half=withBranches(task('lab-halves'),'lab-join','s2-2-count','lab-cut')
   const unit=['one'],four=['twice',['twice',unit]]
   const firstFive=tryBoard(half,['recur',['zero'],n=>r=>['addNat',
     ['app',['choose',['succ',r],r],['evenB',n]],['subN',n,four]]])

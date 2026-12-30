@@ -53,7 +53,7 @@ function header(){
   const audio=audible(soundSettings.read())
   const chapter=chapters[session.lesson.chapterIndex]
   const title=workspace.phone?session.lesson.name:'证明完毕'
-  $('header').innerHTML=btn(workspace.phone?'preface':'map',workspace.phone?'引言 · '+levelName(session.at):'证明完毕 · 地图',null,'course-switch'+(title.length>7?' long-title':''),'aria-haspopup="dialog"',
+  $('header').innerHTML=btn(workspace.phone?'preface':'map',workspace.phone?'引言 · '+levelName(session.at):'证明完毕 · 地图',null,'course-switch'+(title.length>7?' long-title':''),workspace.phone?'aria-haspopup="dialog"':'aria-controls="atlas"',
     logo+(workspace.phone?badge(session.at,data.done.includes(session.at)):'')+'<strong>'+(workspace.phone?levelTitle(session.lesson):esc(title))+'</strong>'+icon('down',16))+
     (workspace.phone?'':'<nav class="play-stops" aria-label="关卡导航">'+adjacentStops(-1)+
       '<span class="chapter-stops">'+Array.from({length:chapter.count},(_,j)=>levelStop(chapter.start+j,chapter)).join('')+'</span>'+
@@ -137,7 +137,7 @@ function taskMarks(l,i){
   }).join('')+'</span>'
 }
 function missingResults(l){
-  return l.requires.filter(i=>lessons[i].optional&&!data.done.includes(i)&&!data.waived?.includes(lessons[i].id))
+  return l.requires.filter(i=>!data.done.includes(i)&&!data.waived?.includes(lessons[i].id))
 }
 function mapRows({number:ordinal,start,count,title}){
   return '<details class="chapter" open><summary><span class="ordinal">'+ordinal+'</span><strong>'+esc(title)+'</strong>'+routeCounts(routeProgress(data,lessons.slice(start,start+count)))+icon('down',17)+'</summary><div class="maplist">'+
@@ -147,11 +147,11 @@ function mapRows({number:ordinal,start,count,title}){
       const tag=scope?'<b class="proof-scope">'+scope.label+'</b>':''
       const pending=missingResults(l)
       const prerequisite=pending.length&&!unlocked(i)?
-        '<small class="map-prerequisite">需 '+pending.map(number).join('、')+' 的成果</small>':''
+        '<small class="map-prerequisite">需完成 '+pending.map(number).join('、')+'</small>':''
       return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+tag+prerequisite+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
 }
-function showMap(){
+function showDirectory(){
   const {main,side}=routeProgress(data,lessons)
   const next=nextOpen()
   const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>'+
@@ -175,7 +175,7 @@ function showMap(){
   const kinds='<div class="route-key task-key">'+Object.entries(taskLabels).map(([kind,label])=>
     '<span class="ready">'+taskSymbol(kind)+label+'</span>').join('')+'</div>'
   const key='<div class="route-key"><span>'+star+'挑战或元件拓展</span><span>✓ 已通关</span></div>'
-  const d=dialog('地图',hero+kinds+key+series,'atlas',
+  const d=dialog('关卡目录',hero+kinds+key+series,'atlas',
     actionBar(session.lesson.optional&&!data.done.includes(session.at)?textBtn('skip-level','跳过本关','skip'):'',
       data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
   d.querySelector('h2').insertAdjacentHTML('afterend',textBtn('locate','定位 '+number(session.at),'flag','locate'))
@@ -202,4 +202,4 @@ function locked(i){
     actionBar(textBtn('close','返回','back'),primary('level:'+previous,'前往 '+number(previous),'flag')))
 }
 
-export {levelTitle,routeCounts,badge,art,header,fitHeader,showMap,locateLevel,locked}
+export {levelTitle,routeCounts,badge,art,header,fitHeader,showDirectory,locateLevel,locked}

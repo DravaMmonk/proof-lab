@@ -5,8 +5,9 @@ import {icon} from '../assets/art.js'
 import {soundSettings,audible} from '../assets/sound.js'
 import {all,esc,btn,textBtn} from './dom.js'
 import {lessons,number,archive,profileId,data,locate,session,persist,save,unlocked,nextOpen,activatePlayer,playerProgress} from '../course/session.js'
-import {levelTitle,routeCounts,art,showMap} from './map.js'
+import {levelTitle,routeCounts,art,showDirectory} from './map.js'
 import {render,go} from '../board/board.js'
+import {workspace} from '../board/workspace.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {gameVersion} from './release.js'
 
@@ -161,8 +162,8 @@ function confirmProgress(){
   try{
     const count=applyProgress(data,lessons,lessons[session.at],choice)
     if(choice.startsWith('finish'))go(session.at,true)
-    else{closeAll();save();render(true)}
-    showMap()
+    else{workspace.map.hide();closeAll();save();render(true)}
+    showDirectory()
     const note=document.createElement('p')
     note.className='progress-note'
     note.setAttribute('role','status')

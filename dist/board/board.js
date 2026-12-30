@@ -7,7 +7,7 @@ import {buildLibrary,savedSubmission,withLibrary} from '../course/library.js'
 import {escapesScope,localId,starter,assessTask,loop} from '../core/proof.js'
 import {cue} from '../assets/sound.js'
 import {$,all,clamp,toast} from '../ui/dom.js'
-import {lessons,data,hardMode,session,slot,save,unlocked,canPlace} from '../course/session.js'
+import {lessons,data,hardMode,session,slot,save,unlocked,canPlace,hasTray} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {header,locked} from '../ui/map.js'
 import {mission,preface} from '../ui/mission.js'
@@ -63,15 +63,16 @@ export function switchCase(index){
   const cells=all('td.current',$('case-panel'))
   $('announcement').textContent='案例 '+(index+1)+'，共 '+count+' 组。'+cells.map(el=>el.innerText).join('，')
 }
-function resetPanels(){
+function resetPanels(fromMap=false){
   workspace.closed=false
-  workspace.trayOpen=workspace.phone&&session.lesson.tray.length>0&&!session.lesson.presentation.trayClosed
+  workspace.trayOpen=workspace.phone&&(fromMap?hasTray():session.lesson.tray.length>0&&!session.lesson.presentation.trayClosed)
   workspace.phoneTermsOpen=false
   workspace.termFocus=''
 }
 function newSlot(){return {name:'方案 1',board:starter(session.lesson)}}
-function go(i,keep=false,requested){
+function go(i,keep=false,requested,fromMap=false){
   if(!unlocked(i))return locked(i)
+  workspace.map.hide()
   scopePalette.byOwner.clear()
   closeAll();stopRun()
   const level=lessons[i]
@@ -81,7 +82,7 @@ function go(i,keep=false,requested){
   session.taskIndex=level.tasks[index]&&taskStatus(data,level,index,true)!=='locked'?index:
     Math.max(0,level.tasks.findIndex((_,j)=>taskStatus(data,level,j,true)==='ready'))
   // Direct navigation leaves a source visit. Task switches within it keep the way back.
-  if(!keep&&requested==null)session.sourceTrail=[]
+  if(!keep&&(requested==null||fromMap))session.sourceTrail=[]
   const previous=session.sourceTrail.at(-1)
   const returning=previous?.level===i&&previous.task===session.taskIndex
   if(returning)session.sourceTrail.pop()
@@ -102,9 +103,9 @@ function go(i,keep=false,requested){
   const submitted=savedSubmission(data,level,session.lesson)
   const checked=slot().reference?solved(data,level,session.lesson):!!submitted&&sameCircuit(submitted.board,session.board)
   session.checked=checked&&assessTask(session.board,session.lesson).pass
-  if(!keep){resetPanels();session.tipCount=1}
+  if(!keep){resetPanels(fromMap);session.tipCount=1}
   toast('');render(true,true)
-  if(!keep&&!returning&&session.lesson.text&&!data.done.includes(i))preface()
+  if(!keep&&!fromMap&&!returning&&session.lesson.text&&!data.done.includes(i))preface()
   save()
 }
 function edit(next,refit=false,chosen=null,priority=chosen){

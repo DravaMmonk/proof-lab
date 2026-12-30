@@ -136,6 +136,8 @@ document.addEventListener('pointerdown',e=>{
   }
   const type=jack?'wire':tray?'add':card?'move':inside&&!t.closest('button')?'pan':null
   if(!type)return
+  // A second finger must not turn a live wire or a moving part into navigation.
+  if(points.size&&workspace.gesture?.moved&&['wire','move','add'].includes(workspace.gesture.type))return
   const x=e.clientX,y=e.clientY
   points.set(e.pointerId,[x,y])
   if(points.size===2){
@@ -182,6 +184,7 @@ document.addEventListener('pointermove',e=>{
     if(!workspace.phone)workspace.camera.x=g.camera.x+dx
     workspace.camera.y=g.camera.y+dy
     applyView(g.camera.y)
+    workspace.map.pan(dx,dy,g.camera.y+dy-workspace.camera.y)
   }else if(g.type==='move'){
     const n=$('node-'+g.id)
     const u=boundX(g.loc[0]+dx/workspace.camera.z,n.offsetWidth),v=boundY(g.loc[1]+dy/workspace.camera.z,n.offsetHeight)
@@ -201,12 +204,19 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',e=>{
   const g=workspace.gesture
   if(!g||!points.has(e.pointerId))return
-  if(g.type==='pinch'){stopDrag();return}
+  if(g.type==='pinch'){
+    points.delete(e.pointerId)
+    if(points.size)return
+    stopDrag()
+    workspace.map.release()
+    return
+  }
   const layout=g.preview?.finish()
   points.delete(e.pointerId);workspace.gesture=null
   // At a scroll boundary the browser may still synthesize a click.
   if(g.moved||g.swipe)workspace.ignoreClick=performance.now()+300
   if(!g.moved)return
+  if(g.type==='pan'){workspace.map.release();return}
   if(g.type==='tray'){
     $('shelf').classList.remove('dragging')
     positionTray({x:g.left+e.clientX-g.x,y:g.top+e.clientY-g.y})
@@ -227,7 +237,7 @@ document.addEventListener('pointerup',e=>{
     else renderBoard()
   }
 })
-document.addEventListener('pointercancel',stopDrag)
+document.addEventListener('pointercancel',()=>{workspace.map.cancel();stopDrag()})
 window.addEventListener('blur',stopDrag)
 $('shelf').addEventListener('dblclick',e=>{
   if(e.target.closest('.tray-handle'))positionTray(null)
@@ -260,14 +270,17 @@ document.addEventListener('click',e=>{
 })
 $('board').addEventListener('wheel',e=>{
   e.preventDefault()
+  if(workspace.gesture||!e.deltaY)return
   const r=$('board').getBoundingClientRect()
+  const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?r.height:1)
   if(workspace.phone&&!e.ctrlKey){
+    workspace.map.cancel()
     const origin=workspace.camera.y
-    workspace.camera.y-=e.deltaY
+    workspace.camera.y-=delta
     applyView(origin)
     return
   }
-  zoom(Math.exp(-clamp(e.deltaY,-180,180)*.0016),e.clientX-r.left-workspace.size.cx,e.clientY-r.top-workspace.size.cy)
+  zoom(Math.exp(-clamp(delta,-180,180)*.0016),e.clientX-r.left-workspace.size.cx,e.clientY-r.top-workspace.size.cy)
 },{passive:false})
 $('board').addEventListener('pointerover',e=>{if(!workspace.gesture&&e.target.classList.contains('port')&&!previewWire(e))draw(null,e.target.dataset.port)})
 $('board').addEventListener('pointerout',e=>{if(!workspace.gesture&&e.target.classList.contains('port'))draw()})
@@ -295,6 +308,8 @@ document.addEventListener('keydown',e=>{
     if(e.target.id==='name'&&e.key==='Enter')topDialog().querySelector('.is-primary').click()
     return
   }
+  if(workspace.map.browsing)return workspace.map.keyboard(e)
+  workspace.map.cancel()
   const menu=$('slot-menu')
   if(menu&&!menu.hidden){
     if(e.key==='Escape'){e.preventDefault();closeSlots(true)}

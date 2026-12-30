@@ -172,8 +172,14 @@ function settleBoard(priority){
 function mountCards(cards,mode,priority){
   measured={board:session.board,task:session.task,mode,width:workspace.size.w,height:workspace.size.h,
     zoom:workspace.camera.z,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
-  for(const {id,el,x,y} of cards){
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity,hasSource=false
+  for(const {id,el,x,y,w,h} of cards){
     const [u,v]=settled.get(id)
+    left=Math.min(left,u-w/2)
+    right=Math.max(right,u+w/2)
+    top=Math.min(top,v-h/2)
+    bottom=Math.max(bottom,v+h/2)
+    if(el.classList.contains('is-source'))hasSource=true
     el.style.left=u+'px'
     el.style.top=v+'px'
     if(priority&&(priority instanceof Set||id===priority.insert||u!==x||v!==y)){
@@ -181,7 +187,9 @@ function mountCards(cards,mode,priority){
       positions[id]=[u,v]
     }
   }
+  measured.bounds={left,right,top,bottom,hasSource}
 }
+export const boardBounds=()=>measured?.bounds
 // Move just enough to keep a new or expanded card clear of the panels.
 export function revealCard(id,anchor){
   let r=$('node-'+id).getBoundingClientRect()
@@ -286,6 +294,7 @@ function applyView(origin){
   $('world').style.transform='translate('+(workspace.size.cx+x)+'px,'+(workspace.size.cy+y)+'px) scale('+z+')'
   $('board').style.backgroundSize=23*z+'px '+23*z+'px'
   $('board').style.backgroundPosition=x+'px '+y+'px'
+  workspace.map.invalidate()
 }
 function termsTop(){
   if(!workspace.phoneTermsOpen)return workspace.size.h

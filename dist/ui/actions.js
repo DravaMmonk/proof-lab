@@ -22,7 +22,7 @@ import {summary} from './summary.js'
 import {showVerification} from './verification.js'
 import {showSource,showInputs} from './origins.js'
 import {showDependencies} from './dependencies.js'
-import {showMap,locateLevel} from './map.js'
+import {locateLevel} from './map.js'
 import {exportConfig,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
 import {catalog,drawCatalog,inspectPart} from './tray.js'
 import {choosePositions,detail,notebook} from './inspector.js'
@@ -41,7 +41,12 @@ function action(act,el){
   if(el.closest('.quick-tools'))close()
   switch(cmd){
     case 'close':close();break
-    case 'map':closeAll();showMap();break
+    case 'map':
+      closeAll()
+      workspace.port=workspace.moveTarget=null
+      workspace.map.open()
+      break
+    case 'atlas':workspace.map.action(k);break
     case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
     case 'skip-level':skipLevel();break

@@ -45,7 +45,13 @@ function wrapLayer(layer,across,along,space,gap){
   return best[layer.length].rows
 }
 
-export function flowLayout(cards,links,phone,width,top,span,height=520,maxSpan=Infinity){
+// Only editable positions have a fixed coordinate limit. A miniature can
+// scale down a long imported circuit before drawing it.
+export function flowLayout(...options){
+  const positions=flowPositions(...options)
+  return Object.values(positions).some(p=>p.some(v=>Math.abs(v)>4800))?null:positions
+}
+export function flowPositions(cards,links,phone,width,top,span,height=520,maxSpan=Infinity){
   const {levels,order}=flowOrder(cards,links)
   const first=1+Math.max(0,...cards.filter(c=>c.id.startsWith('p')).map(c=>levels.get(c.id)))
   const layers=Array.from({length:first+1},()=>[])
@@ -82,7 +88,6 @@ export function flowLayout(cards,links,phone,width,top,span,height=520,maxSpan=I
       // mixed-height formulas on phones or mixed-width cards on desktop.
       const center=cursor+row.index*step+row.depth/2-dir*(row.depth-along(c))/2
       const coord=[Math.round(x+across(c)/2),Math.round(center)]
-      if(coord.some(v=>Math.abs(v)>4800))return null
       positions[c.id]=phone?coord:coord.reverse()
       x+=across(c)+gap+slack/Math.max(1,count-1)
     }

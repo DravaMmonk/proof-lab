@@ -18,7 +18,7 @@ import {session,hardMode} from '../course/session.js'
 import {showTooltip,hideTooltip,setFormulaTip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
 import {terminalColumns,wireBend} from './flow.js'
-import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,position,applyView,deskSpace,maxZoom} from './layout.js'
+import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,applyView,deskSpace,maxZoom,boardBounds} from './layout.js'
 
 function fit(reset=false){
   if(workspace.phone){
@@ -26,22 +26,15 @@ function fit(reset=false){
     workspace.camera={x:0,y:overlayHeight()-workspace.size.cy-mobileTop*z,z}
     settleBoard()
   }else{
-    const nodes=all('.node',$('pieces'))
-    let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity
-    for(const node of nodes){
-      const [x,y]=position(node.dataset.id)
-      x1=Math.min(x1,x-node.offsetWidth/2)
-      x2=Math.max(x2,x+node.offsetWidth/2)
-      y1=Math.min(y1,y-node.offsetHeight/2)
-      y2=Math.max(y2,y+node.offsetHeight/2)
-    }
+    let {left:x1,right:x2,top:y1,bottom:y2,hasSource}=boardBounds()
     const {width,top,bottom}=deskSpace()
     // Without premises, keep the empty input side in the fitted frame.
-    if(!nodes.some(n=>n.classList.contains('is-source')))x1=Math.min(x1,-Math.min(width/2,x2))
+    if(!hasSource)x1=Math.min(x1,-Math.min(width/2,x2))
     const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.08,2)
     workspace.camera={x:-(x1+x2)*z/2,y:(top+bottom)/2-workspace.size.cy-(y1+y2)*z/2,z}
   }
   applyView()
+  workspace.map.fitted(workspace.camera.z)
   draw()
 }
 // Wheel and pinch all use the same bounds and reflow the same rows.
@@ -56,6 +49,7 @@ export function zoom(factor,dx=0,dy=0,base=workspace.camera,startX=dx,startY=dy)
   }
   applyView()
   if(reflow)draw()
+  workspace.map.zoom(base.z,factor)
 }
 const isIn=k=>k.includes('.')
 const nodeOf=k=>k.split('.')[0]
@@ -340,6 +334,7 @@ function renderBoard(priority){
   markScopes()
   paintTerms()
   if(!settleBoard(priority))return false
+  workspace.map.invalidate()
   // Only viewport changes need to constrain a stationary camera.
   if(previousSize?.w!==workspace.size.w||previousSize?.h!==workspace.size.h)applyView()
   refresh()

@@ -7,6 +7,7 @@ import {pace,prepareBoard} from './pacing.mjs'
 import {resultName,citedResults} from '../../dist/course/lessons.js'
 import {installRules} from './rules.mjs'
 import {ops} from '../../dist/core/workshop/operators.js'
+import {placeTasks} from '../proof-world-layout.mjs'
 
 // Lean-checked proof bank and executable design problems share one route.
 // The bank remains replayable independently of chapter order and display names.
@@ -96,14 +97,14 @@ function assemble(raw){
 
 // A shortcut in an alternative solution never makes its producer compulsory.
 // The reference solution, initial board and cited proofs must work on their own.
-function prerequisites(level,previous,providers,results){
-  const needed=new Set(previous?[previous]:[])
+function prerequisites(level,concepts,providers,results){
+  const needed=new Set(concepts)
   function require(source){
     if(source&&source!==level.id)needed.add(source)
   }
   for(const task of level.tasks){
     for(const board of [task.initialBoard,task.referenceAnswer]){
-      for(const {kind} of board.nodes)require(providers.get(kind))
+      for(const {kind} of board.nodes)require(providers.get(kind.replace(/^bind\d+$/,'bind')))
     }
     const cases=[task,...task.additionalCases||[]]
     const inputs=cases.flatMap(c=>c.inputs).concat(Object.values(task.components.laws||{}))
@@ -111,10 +112,8 @@ function prerequisites(level,previous,providers,results){
       if(input.role!=='constant'&&!input.constant)continue
       for(const name of citedResults(input.term))require(results.get(name))
     }
-    if(!level.tutorial){
-      for(const kind of [task.creates,...task.consequences||[]])if(kind)providers.set(kind,level.id)
-      cases.forEach((c,i)=>c.outputs.forEach((_,j)=>results.set(resultName(level.id,task.taskId,i,j),level.id)))
-    }
+    for(const kind of [...task.components.unlock,task.creates,...task.consequences||[]])if(kind)providers.set(kind,level.id)
+    cases.forEach((c,i)=>c.outputs.forEach((_,j)=>results.set(resultName(level.id,task.taskId,i,j),level.id)))
   }
   return [...needed]
 }
@@ -123,7 +122,7 @@ export function route(raw=bank()){
   const all=assemble(raw)
   const remaining=new Map(all.map(l=>[l.id,l]))
   const result=[],main=new Set(),known=new Set(),providers=new Map(),results=new Map()
-  let previous
+  const ancestors=new Map()
   // The map numbers chapters within each series independently of the bank.
   let series,chapterId
   for(const {title,steps} of curriculum){
@@ -135,7 +134,7 @@ export function route(raw=bank()){
       chapterId=0
     }
     const chapter={id:++chapterId,title:title??source.title}
-    for(const {id,topic,applies} of steps){
+    for(const {id,topic,applies,requires} of steps){
       const l=remaining.get(id)
       if(!l||l.series.id!==series||l.chapter.id!==source.id)throw Error('Invalid course position '+id)
       l.chapter=chapter
@@ -176,11 +175,16 @@ export function route(raw=bank()){
         task.components.recommended=shelf(task)
         if(task.creates)known.add(task.creates)
       }
-      l.requires=prerequisites(l,previous,providers,results)
-      if(topic)previous=id
+      const parents=prerequisites(l,topic?requires:applies,providers,results)
+      // Only direct dependencies belong on the map. The checked ancestors
+      // of another parent already cover any earlier steps on that branch.
+      const inherited=new Set(parents.flatMap(p=>[...ancestors.get(p)]))
+      l.requires=parents.filter(p=>!inherited.has(p))
+      ancestors.set(id,new Set([...inherited,...parents]))
       result.push(l)
     }
   }
   if(remaining.size||result.length!==all.length)throw Error('Unplanned levels '+[...remaining.keys()].join(', '))
+  placeTasks(result)
   return result
 }

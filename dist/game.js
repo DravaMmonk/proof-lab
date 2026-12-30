@@ -9,6 +9,7 @@ import {applyTheme} from './ui/theme.js'
 import {session,startSession,restorePreferences} from './course/session.js'
 import {workspace} from './board/workspace.js'
 import {fitHeader} from './ui/map.js'
+import {mountWorld} from './ui/world.js'
 import {alignTools} from './ui/mission.js'
 import {fitTray} from './ui/tray.js'
 import {renderBoard} from './board/render.js'
@@ -26,6 +27,12 @@ export function start(configs){
   }
 
   startSession(course,toast)
+  workspace.map=mountWorld((index,step)=>{
+    if(index===session.at&&step===session.taskIndex){
+      resetPanels(true)
+      render(true,true)
+    }else go(index,false,step,true)
+  })
 
   new ResizeObserver(fitHeader).observe($('header'))
   document.fonts.ready.then(fitHeader)
@@ -38,6 +45,7 @@ export function start(configs){
   // Do not enter a level, mark its preface as read, or measure a hidden board.
   onLayout(layout=>{
     if($('screen-notice').open){
+      workspace.map.cancel()
       stopDrag();stopRun()
       return
     }

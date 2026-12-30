@@ -10,7 +10,8 @@ import {lowerPanelsTop} from '../board/layout.js'
 function tools(){
   $('tools').innerHTML='<div class="board-corner">'+btn('slots','切换方案',null,'slots-toggle','aria-expanded="false" aria-controls="slot-menu"',icon('slots',18)+'<span>'+esc(slot().name)+'</span>'+icon('down',15))+
     '<div id="slot-menu" role="group" aria-label="我的方案" hidden></div></div>'+
-    '<div class="board-zoom">'+textBtn('confirm-restart','恢复开局','reset','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',session.undo.length?'':'disabled')+
+    '<div class="board-zoom">'+textBtn('map','大地图','map','world-open')+'<i class="sep"></i>'+
+    textBtn('confirm-restart','恢复开局','reset','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',session.undo.length?'':'disabled')+
     textBtn('redo','重做','redo','',session.redo.length?'':'disabled')+
     '<i class="sep"></i>'+btn('arrange','整理接线','arrange','arrange')+'</div>'
   alignTools()

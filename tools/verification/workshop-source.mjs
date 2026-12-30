@@ -2,7 +2,7 @@
 // contracts over the original, unrestricted inputs (with just the task's own
 // hypotheses), independently of the browser's parameterizations and examples.
 import {readFileSync} from 'node:fs'
-import {course} from '../../dist/course/lessons.js'
+import {course,playableTask} from '../../dist/course/lessons.js'
 import {assessTask,validate} from '../../dist/core/proof.js'
 import {preview} from '../../dist/core/lean-preview.js'
 import {proofPackage} from '../../dist/core/proof-package.js'
@@ -185,10 +185,10 @@ export function workshopSource(){
       add(key+'_s'+i,ctx+' : '+g.type+' := '+g.term,'noncomputable abbrev')
     for(const [id,law] of Object.entries(first.laws||{}))
       add(key+'_'+id,ctx+' : '+law.type+' := '+law.term,'noncomputable abbrev')
-    function solution(board,stem){
-      const report=assessTask(board,task)
-      if(task.cases.length!==1||!validate(board,task)||!report.pass)throw Error('Invalid graph '+stem)
-      packets.push(proofPackage(lessons,task,board))
+    function solution(board,stem,active){
+      const report=assessTask(board,active)
+      if(active.cases.length!==1||!validate(board,active)||!report.pass)throw Error('Invalid graph '+stem)
+      packets.push(proofPackage(lessons,active,board))
       const {terms}=preview(report.ir,referenceStep)
       const names=report.ir.goals.map((g,i)=>{
         const name=stem+'_'+i,term=terms[g.root]
@@ -199,9 +199,11 @@ export function workshopSource(){
       if(report.ir.workshop)statements(task,report.ir,names,add)
       return names
     }
-    const targets=solution(task.config.referenceAnswer,key)
+    // The primary circuit must work on its own path. Alternatives may reuse
+    // permitted parts from other branches that precede this task.
+    const targets=solution(task.config.referenceAnswer,key,task)
     const alt=task.config.alternativeAnswer
-    const alternatives=alt?solution(alt,key+'_alt'):null
+    const alternatives=alt?solution(alt,key+'_alt',playableTask(task,task.bonuses.map(b=>b.index))):null
     rows.push({level:level.id,task:task.taskId,case:1,kind:task.taskKind,targets,...(alternatives?{alternatives}:{}),checks:checks.slice(start)})
   }
   lines.push('\n-- Check transitive axiom dependencies for every declaration.')

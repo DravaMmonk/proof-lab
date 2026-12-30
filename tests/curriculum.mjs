@@ -121,8 +121,47 @@ test('skipping a side bypasses only locked stops and never loops back',()=>{
   const at=index('lab-outside')
   const state={...blank(),done:[...lessons[at].ancestors]}
   assert.equal(canEnter(state,lessons,at+1),false)
-  assert.equal(nextLevel(state,lessons,at),index('09-relation'))
+  assert.equal(canEnter(state,lessons,index('09-relation')),false)
+  assert.equal(nextLevel(state,lessons,at),index('07-fare'))
   assert.equal(nextLevel(blank(),lessons,0),-1)
+})
+
+test('new concepts branch immediately and rejoin only at actual prerequisites',()=>{
+  const state=blank()
+  const open=()=>lessons.filter((l,i)=>!state.done.includes(i)&&canEnter(state,lessons,i)).map(l=>l.id)
+  const pass=id=>{
+    assert(canEnter(state,lessons,index(id)))
+    for(const t of level(id).tasks)recordTask(state,level(id),index(id),t,solution(t),'Personal')
+  }
+  assert.deepEqual(open(),['01-01'])
+  pass('01-01')
+  assert.deepEqual(open(),['01-02','01-03','01-letters'])
+  pass('01-03')
+  assert(open().includes('01-04')&&open().includes('lab-claims'))
+  pass('01-04')
+  assert(open().includes('lab-watch')&&!open().includes('02-03'))
+  pass('02-01')
+  assert(!open().includes('02-03'))
+  pass('lab-watch')
+  resumeCourse(state,lessons)
+  assert(open().includes('02-03')&&open().includes('01-02'))
+  delete state.notebook['lab-watch']
+  resumeCourse(state,lessons)
+  assert(!open().includes('02-03')&&open().includes('lab-claims'))
+  assert(state.done.includes(index('02-01')))
+})
+
+test('a journal containing only the path to a single goal can solve it',()=>{
+  for(const [i,l] of lessons.entries()){
+    const state=blank()
+    for(const j of [...l.ancestors,i]){
+      const base=lessons[j]
+      for(const t of base.tasks)state.notebook[taskKey(base,t)]={name:'Personal',board:solution(t)}
+    }
+    resumeCourse(state,lessons)
+    assert(state.done.includes(i),l.id)
+    assert.equal(state.done.length,l.ancestors.length+1,l.id)
+  }
 })
 
 // A starter can use different card numbers than a finished solution. Match

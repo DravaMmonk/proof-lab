@@ -1,14 +1,14 @@
 {
   "projects": {
     "workshop": {
-      "version": "Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
+      "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
       "module": "Workshop",
       "declarations": 383,
       "sourceSHA256": "7044bf50c5d504f2138aae45ccac43c977ceb91a8a8a8c18ac4416e097f23987"
     }
   },
-  "inputsSHA256": "8b402519df6dfa1322f2a9c01279e2dccd8b2f991c8fc63d038e43aa65274ed4",
-  "referencesSHA256": "89c00d2d670a990981ac1edee40cc12293395c7d122c0aea0a9d50069b19ea46",
+  "inputsSHA256": "7304754d5421e4297616deef17227443d30c0cbd45018029af480401081fbd99",
+  "referencesSHA256": "b2d47d2e77bfafe6b2133464ce8fe4e4ac2f5df55b87d6f03998f00de2855cb8",
   "levels": 96,
   "tasks": 132,
   "cases": 132,

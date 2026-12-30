@@ -128,8 +128,10 @@ export function playableTask(task,done,parts){
   const earned=task.bonuses.filter(b=>done.includes(b.index)||parts?.get(b.kind)?.retained)
   const additional=earned.filter(b=>b.allowed).map(b=>b.kind)
   const tools=[...task.tools,...additional]
+  const features={...task.features}
+  for(const b of task.skills)if(done.includes(b.index))features[b.name]=true
   const alternative=!task.config.phase&&task.config.alternativeAnswer?.nodes
-  return {...task,known:[...task.known,...earned.map(b=>b.kind)],
+  return {...task,features,known:[...task.known,...earned.map(b=>b.kind)],
     tools,tray:task.fixedTray?allowedTray(task,tools):[...task.tray,...additional.filter(k=>alternative&&alternative.some(n=>n.kind===k))]}
 }
 export const resultName=(level,task,example,goal)=>'q_'+level.replaceAll('-','_')+'_'+task+'_'+example+'_'+goal
@@ -137,7 +139,7 @@ export function* citedResults(term){
   for(const [,name] of term.matchAll(/\b(q_\w+_\d+_\d+)(?:_law\d+)?\b/g))yield name
 }
 export function course(configs){
-  const bonuses=[],sources=new Map(),declarations=new Map(),programs={}
+  const bonuses=[],skills=[],sources=new Map(),declarations=new Map(),programs={}
   const lessons=configs.map(compile)
   const chapters=[],ids=new Set(),byId=new Map()
   let lastTutorial
@@ -162,6 +164,7 @@ export function course(configs){
     for(const t of l.tasks){
       for(const k of t.unlock)introduced.add(k)
       t.features=features
+      t.skills=skills.filter(b=>!features[b.name])
       t.known=[...introduced,...t.lawKeys]
       t.bonuses=bonuses.filter(b=>!introduced.has(b.kind)).map(b=>({...b,allowed:t.tools.includes(b.kind)}))
       t.tools=t.tools.filter(k=>t.lawKeys.includes(k)||introduced.has(family(k))&&(k!=='bind'||features.abstraction))
@@ -201,8 +204,10 @@ export function course(configs){
         sources.set(kind,{...origin,case:t.creationCase??0})
       }
     }
-    if(l.optional)for(const kind of l.rewards)bonuses.push({kind,index:i})
-    Object.assign(l,{known,features,tools:l.tasks[0].tools,bonuses:l.tasks[0].bonuses})
+    // Independent branches can contribute earned tools without gating entry.
+    for(const kind of [...l.unlock,...l.rewards])bonuses.push({kind,index:i})
+    for(const name of l.config.teaches||[])skills.push({name,index:i})
+    Object.assign(l,{known,features,skills:l.tasks[0].skills,tools:l.tasks[0].tools,bonuses:l.tasks[0].bonuses})
     byId.set(l.id,i)
     const series=l.config.series||{id:1,title:'数学基础'}
     // Authored chapter IDs are local to a series. Display numbers follow the full course.

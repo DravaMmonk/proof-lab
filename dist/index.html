@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-version="0.17.2" data-release="a35fb91f28483c18b946" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.18.0" data-release="9438f89f7c5ed67bb53c" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="styles/summary.css">
     <link rel="stylesheet" href="styles/panels.css">
     <link rel="stylesheet" href="styles/map.css">
+    <link rel="stylesheet" href="styles/world.css">
     <link rel="stylesheet" href="styles/details.css">
     <link rel="stylesheet" href="styles/curriculum.css">
   </template>
@@ -74,6 +75,7 @@
     <div class="play-shelf wb-toolbar" id="shelf"></div>
     <section class="stage-pane" aria-label="拼装工作台">
       <div id="board" class="kit-board" data-canvas>
+        <canvas id="proof-map" aria-hidden="true"></canvas>
         <div id="world" class="board-layer">
           <svg id="wires" class="board-wires" aria-hidden="true"></svg>
           <div id="pieces"></div>
@@ -84,12 +86,26 @@
       <div id="tools"></div>
       <div id="selection"></div>
       <div id="message" role="status"></div>
+      <div id="world-hint" hidden>松开浏览地图</div>
     </section>
     <section id="controls" class="play-console" aria-label="工作台操作">
       <div class="play-dock wb-rail" id="dock"></div>
     </section>
   </main>
 </div>
+<section id="atlas" aria-label="证明地图" tabindex="-1" hidden>
+  <nav id="atlas-nav" aria-label="探索地图"></nav>
+  <div id="atlas-focus" aria-hidden="true"></div>
+  <div id="atlas-tools" role="group" aria-label="地图缩放与定位"></div>
+  <div id="atlas-target">
+    <div id="atlas-copy" aria-live="polite" aria-atomic="true">
+      <strong id="atlas-name"></strong>
+      <span id="atlas-note"></span>
+    </div>
+    <div id="atlas-links"></div>
+    <div id="atlas-action"></div>
+  </div>
+</section>
 <div id="announcement" class="sr-only" aria-live="polite"></div>
 <script>
   // Keep recovery independent of the module graph and external styles.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {bank,route} from '../tools/course/route.mjs'
-import {course,findEntries,inventory} from '../dist/course/lessons.js'
+import {course,findEntries,inventory,playableTask} from '../dist/course/lessons.js'
 import {buildLibrary,withLibrary} from '../dist/course/library.js'
 import {recordTask} from '../dist/course/progress.js'
 import {component} from '../dist/core/components.js'
@@ -73,7 +73,10 @@ test('a closed proposition, a proof of that proposition and a Boolean have separ
   assert(!attempt(producer,['pFalse']).pass)
   assert(attempt(producer,['pIf',['pFalse'],['pFalse']]).pass)
   assert(!attempt(proof,['pair','h',['pTrue']]).pass)
-  assert(!attempt(proof,['pair','h',['high']]).pass)
+  // A player can reach truth introduction without learning Boolean signals.
+  assert(!proof.tools.includes('high'))
+  const withSignals=playableTask(proof,[lessons.indexOf(level('lab-watch'))])
+  assert(!attempt(withSignals,['pair','h',['high']]).pass)
   assert(attempt(proof,['pair','h',['truthIntro']]).pass)
   const state=empty(),l=level(producer.id),index=lessons.indexOf(l)
   for(const t of l.tasks)recordTask(state,l,index,t,ref(t),'自己制作')

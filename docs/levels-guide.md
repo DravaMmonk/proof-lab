@@ -22,7 +22,11 @@
 
 每个系列按任务数分配三至四成主线、六至七成支线。主线用 `tutorial` 指定本关唯一的新知识点。支线用 `applies` 列出要应用的主线关卡 id。先教新概念，再练习迁移、组合与独立证明。安排同关任务时先做具体实例，再做一般情形，避免在长证明后插入简单的接线练习。
 
-路线生成器沿主线连接前后关卡。只有参考解法、起始接线或题设引用的支线成果才会增加支线前置条件。备选解法使用的奖励不会阻塞主线。「下一关」按地图顺序进入后续首个可进入的关卡，包括已通关的关卡。到达末尾后可从地图选关。地图顶部的系列按钮显示关卡数，点击可定位到对应系列。系列与章节的进度按任务统计，完成一关内的全部任务才会授予该关的元件。
+### Branch prerequisites and map placement
+
+In `tools/course/curriculum.mjs`, pass the prerequisite concept IDs after the topic in `main(id, topic, ...requires)`. Use `side(id, ...applies)` for a branch. The builder adds required parts and cited results, then removes redundant parents. Completing the direct prerequisites opens a level. Earlier independent branches can supply permitted alternatives after completion. The next-level button follows the directory order among open levels.
+
+Assign every level to a topic in `tools/proof-world-layout.mjs`. Stamping writes each task's `location` as desktop and portrait rectangles in grid units. Each rectangle stores the left edge, top edge, width and height. Location never determines an unlock. Check both layouts and the individual prerequisite paths with `node --test tests/world.mjs tests/curriculum.mjs`.
 
 ## 验收条件
 

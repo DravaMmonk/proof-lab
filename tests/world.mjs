@@ -1,0 +1,216 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {route} from '../tools/course/route.mjs'
+import {course} from '../dist/course/lessons.js'
+import {taskKey,recordTask} from '../dist/course/progress.js'
+import {resumeCourse} from '../dist/course/library.js'
+import {proofWorld} from '../dist/board/world.js'
+import {mapScales,mapView,focusTarget,workFrame,panExit,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
+
+const {lessons,sources}=course(route())
+const blank=()=>({done:[],taskDone:[],taskAt:{},grants:[],sets:{},notebook:{}})
+const world=(state,phone=false)=>proofWorld(lessons,sources,state,phone)
+function complete(state,i){
+  const l=lessons[i]
+  for(const t of l.tasks)recordTask(state,l,i,t,t.config.referenceAnswer,'Circuit')
+}
+
+test('the full map has one center and all 515 editable positions in both orientations',()=>{
+  for(const phone of [false,true]){
+    const map=world(blank(),phone)
+    assert.equal(map.tiles.length,515)
+    assert.deepEqual(map.tiles.filter(t=>t.root),[map.root])
+    assert.equal(lessons[map.root.index].id,'s9-5-line')
+    assert.equal(map.root.step,1)
+    const all=map.visible(map.width/2,map.height/2,map.width/2,map.height/2)
+    assert.equal(all.length,515)
+    assert.equal(new Set(all).size,515)
+    for(const t of all){
+      assert.equal(map.at(t.x,t.y),t)
+      assert.deepEqual(map.visible(t.x,t.y,1,1),[t])
+      assert(!all.some(u=>u!==t&&Math.abs(t.x-u.x)<(t.w+u.w)/2-.001&&Math.abs(t.y-u.y)<(t.h+u.h)/2-.001))
+    }
+    const first=map.next(0)
+    assert.equal(map.neighbor(first,0,-1),map.next(1))
+    assert.equal(map.neighbor(first,1,0),map.next(2))
+    assert.equal(map.neighbor(first,-1,0),map.next(3))
+    const [w,h]=phone?[390,640]:[1133,600]
+    const {full,near,enter,focus}=mapScales(map,w,h)
+    assert(full>0&&full<near&&near<enter&&enter<focus)
+    for(const t of all){
+      assert((Math.abs(t.x-map.root.x)+t.w/2)*full<w/2)
+      assert((Math.abs(t.y-map.root.y)+t.h/2)*full<h/2-(phone?140:85))
+    }
+  }
+})
+
+test('fog draws only starter silhouettes, even when a locked save has a solution',()=>{
+  const state=blank()
+  const step=lessons[2].tasks[1]
+  const key=taskKey(lessons[2],step)
+  Object.defineProperty(state.sets,key,{get:()=>assert.fail('read a locked draft')})
+  Object.defineProperty(state.notebook,key,{get:()=>assert.fail('read a locked solution')})
+  for(const phone of [false,true]){
+    const map=world(state,phone)
+    let cards=0,wires=0
+    assert.deepEqual(map.tiles.filter(t=>t.status!=='locked'),[map.next(0)])
+    for(const t of map.tiles){
+      const d=map.diagram(t)
+      cards+=d.cards.length
+      wires+=d.wires.length
+      if(t.status==='locked'){
+        assert.equal(t.name,'')
+        assert.equal(t.inputs.length+t.uses.length,0)
+        assert(d.cards.every(c=>!c.label&&!c.origins.length))
+        assert.equal(map.prerequisite(t).status,'ready')
+      }
+    }
+    assert.equal(cards,1895)
+    assert.equal(wires,371)
+  }
+})
+
+test('solving reveals the neighboring forks, the steps inside each fork remain ordered',()=>{
+  const state=blank()
+  const original=world(state)
+  complete(state,0)
+  const map=world(state)
+  assert.deepEqual(map.tiles.filter(t=>t.status==='ready').map(t=>t.index),[1,2,3])
+  assert.equal(map.byLevel[2][1].status,'locked')
+  assert.equal(map.prerequisite(map.byLevel[2][1]),map.byLevel[2][0])
+  assert.deepEqual(map.tiles.map(t=>[t.x,t.y]),original.tiles.map(t=>[t.x,t.y]))
+  const level=lessons[2],first=level.tasks[0]
+  recordTask(state,level,2,first,first.config.referenceAnswer,'First')
+  assert.equal(world(state).byLevel[2][1].status,'ready')
+  assert.equal(world(state).byLevel[5][0].status,'locked')
+})
+
+test('the active draft wins over old notebooks and layout changes do not edit it',()=>{
+  const state=blank()
+  complete(state,0)
+  const board=structuredClone(lessons[0].tasks[0].start)
+  const slot={name:'Unfinished',board}
+  state.sets['01-01']={index:1,saves:[state.notebook['01-01'],slot]}
+  board.pos.desk={s0:[-300,130],s1:[-300,0],s2:[-300,-130],t0:[300,0],t1:[300,130],t2:[300,-130]}
+  const before=structuredClone(state)
+  const map=world(state),d=map.diagram(map.next(0))
+  assert.equal(d.wires.length,1)
+  assert(d.byId.get('s0').y>d.byId.get('s2').y)
+  world(state,true).discover()
+  assert.deepEqual(state,before)
+})
+
+test('the overview still fits a legal draft longer than the editor coordinate range',()=>{
+  const state=blank()
+  const index=lessons.findIndex(l=>l.id==='01-04')
+  for(const j of lessons[index].ancestors)complete(state,j)
+  const nodes=Array.from({length:48},(_,i)=>({id:'p'+i,kind:'app'}))
+  const links=Object.fromEntries(nodes.map(({id},i)=>[id+'.0',i?'p'+(i-1):'s0']))
+  links['t0.0']='p47'
+  const board={uid:48,nodes,links,pos:{}}
+  state.sets['01-04']={index:0,saves:[{board}]}
+  for(const phone of [false,true]){
+    const map=world(state,phone),t=map.next(index)
+    const {cards,wires}=map.diagram(t)
+    assert.equal(wires.length,49)
+    assert(cards.every(c=>Math.abs(c.x-t.x)<t.w/2&&Math.abs(c.y-t.y)<t.h/2))
+  }
+})
+
+test('checked outputs feed all real uses, including fan-out, in both directions',()=>{
+  const state=blank()
+  lessons.forEach((l,i)=>complete(state,i))
+  resumeCourse(state,lessons)
+  const before=structuredClone(state)
+  for(const phone of [false,true]){
+    const map=world(state,phone)
+    assert.equal(map.discover(0),false)
+    map.diagram(map.root)
+    assert.equal(map.discover(),true)
+    let cards=0,wires=0,imports=0
+    for(const t of map.tiles){
+      assert.equal(t.status,'done')
+      const d=map.diagram(t)
+      cards+=d.cards.length
+      wires+=d.wires.length
+      imports+=t.inputs.length
+      for(const c of d.cards){
+        assert(Math.abs(c.x-t.x)+c.w/2<t.w/2)
+        assert(Math.abs(c.y-t.y)+c.h/2<t.h/2)
+      }
+      for(const {from,to} of d.wires)assert(from&&to)
+      for(const edge of t.inputs){
+        assert(edge.from.uses.includes(edge))
+        assert(map.diagram(edge.from).byId.has(edge.goal))
+        assert(d.cards.includes(edge.card))
+      }
+    }
+    assert.equal(cards,4826)
+    assert.equal(wires+imports,5550)
+    assert.equal(imports,861)
+    assert.deepEqual(map.root.inputs.map(e=>lessons[e.from.index].id).sort(),['lab-meet-order','s9-5-line','s9-5-transfer'])
+    const bound=map.byLevel[lessons.findIndex(l=>l.id==='s9-5-transfer')][1]
+    assert.equal(bound.uses.length,2)
+    assert.equal(map.discover(),true)
+    assert.equal(map.root.inputs.length,3)
+  }
+  assert.deepEqual(state,before)
+})
+
+test('zoom stays anchored and only a close, unlocked, centered task can snap',()=>{
+  for(const phone of [false,true]){
+    const map=world(blank(),phone)
+    const limits=mapScales(map,phone?390:1440,phone?740:900)
+    const tile=map.next(0),view={x:tile.x,y:tile.y,z:limits.near}
+    const pinch=mapView(map,limits,view,view.z*2,38,24,19,12)
+    assert.equal(pinch.x,view.x)
+    assert.equal(pinch.y,view.y)
+    assert.equal(focusTarget(map,limits,view),undefined)
+    assert.equal(focusTarget(map,limits,pinch),tile)
+    assert.equal(focusTarget(map,limits,{...pinch,x:tile.x+.46*tile.w}),undefined)
+    assert.equal(focusTarget(map,limits,{...pinch,x:tile.x+tile.w}),undefined)
+    assert.equal(mapView(map,limits,view,1e-6).z,limits.full)
+    assert.equal(mapView(map,limits,view,1e6).z,limits.max)
+  }
+})
+
+test('long vertical scrolling stays on the phone board until actual overscroll',()=>{
+  const size={w:390,h:700,cx:195,cy:365}
+  const frame=workFrame({top:-250,left:-100,right:100,bottom:1200},size,{x:0,y:-400,z:.85},.85)
+  assert(!panExit(true,frame,size,99,-490,0))
+  assert(!panExit(true,frame,size,0,-490,-50))
+  assert(!panExit(true,frame,size,0,-680,-120))
+  assert.deepEqual(panExit(true,frame,size,0,-120,-120),{x:0,y:1})
+  assert.deepEqual(panExit(true,frame,size,110,0,0),{x:-1,y:0})
+  assert(!panExit(false,frame,size,40,0,0))
+  assert.deepEqual(panExit(false,{...frame,x:-200},size,-400,0,0),{x:1,y:0})
+  assert(!zoomExit(.76,.85))
+  assert(zoomExit(.58,.85))
+})
+
+test('wheel motion continues at the editor zoom floor and reversals cancel even below the threshold',()=>{
+  for(const floor of [.08,.85]){
+    let intent
+    for(let i=0;i<3;i++)intent=zoomIntent(floor,.9,intent,i*50)
+    assert(!zoomExit(intent.z,floor))
+    intent=zoomIntent(floor,.9,intent,150)
+    assert(zoomExit(intent.z,floor))
+    assert(!zoomExit(zoomIntent(floor,.9,intent,500).z,floor))
+    assert.equal(zoomIntent(floor*.5,1.01,intent,180),undefined)
+    assert.equal(zoomIntent(floor,.8,null,160).z,floor*.8)
+  }
+})
+
+test('the switch waits for quiet input and reversals discard the pending action',()=>{
+  const queued=new Map(),events=[]
+  const clock={setTimeout(fn,delay){assert.equal(delay,265);queued.set(fn,fn);return fn},clearTimeout(fn){queued.delete(fn)}}
+  const gate=pauseGate(265,active=>events.push(active),clock)
+  gate.wait(()=>assert.fail('old gesture'))
+  gate.wait(()=>assert.fail('interrupted gesture'))
+  gate.cancel()
+  assert.equal(queued.size,0)
+  gate.wait(()=>events.push('enter'))
+  assert(!events.includes('enter'))
+  for(const fn of queued.values())fn()
+  assert.deepEqual(events,[true,false,true,false,true,false,'enter'])
+})
