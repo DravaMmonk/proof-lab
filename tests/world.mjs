@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {route} from '../tools/course/route.mjs'
+import {homes} from '../tools/proof-world-layout.mjs'
 import {course} from '../dist/course/lessons.js'
 import {taskKey,recordTask} from '../dist/course/progress.js'
 import {resumeCourse} from '../dist/course/library.js'
@@ -32,9 +33,10 @@ test('the full map has one center and all 519 editable positions in both orienta
       assert(!all.some(u=>u!==t&&Math.abs(t.x-u.x)<(t.w+u.w)/2-.001&&Math.abs(t.y-u.y)<(t.h+u.h)/2-.001))
     }
     const first=map.next(0)
-    assert.equal(map.neighbor(first,0,-1),map.next(1))
-    assert.equal(map.neighbor(first,1,0),map.next(2))
-    assert.equal(map.neighbor(first,-1,0),map.next(3))
+    const step=(across,ahead)=>phone?map.neighbor(first,across,ahead):map.neighbor(first,ahead,across)
+    assert.equal(step(-1,0),map.next(1))
+    assert.equal(step(0,1),map.next(2))
+    assert.equal(step(1,0),map.next(3))
     const [w,h]=phone?[390,640]:[1133,600]
     const {full,near,enter,focus}=mapScales(map,w,h)
     assert(full>0&&full<near&&near<enter&&enter<focus)
@@ -52,10 +54,11 @@ test('multi-step puzzles stay together and the two function trails meet at compo
     for(const group of map.byLevel)for(let i=1;i<group.length;i++)
       assert.deepEqual(group[i].paths,[group[i-1]],lessons[group[i].index].id)
     const fork=last('01-04')
-    assert.equal(map.neighbor(fork,-1,0).index,last('02-01').index)
-    assert.equal(map.neighbor(fork,1,0),last('lab-watch'))
-    assert.deepEqual(map.neighbor(fork,0,1).paths,[last('02-01'),last('lab-watch')])
-    assert.equal(map.neighbor(last('lab-watch'),0,1),last('lab-again-twice'))
+    const step=(tile,across,ahead)=>phone?map.neighbor(tile,across,ahead):map.neighbor(tile,ahead,across)
+    assert.equal(step(fork,-1,0).index,last('02-01').index)
+    assert.equal(step(fork,1,0),last('lab-watch'))
+    assert.deepEqual(step(fork,0,1).paths,[last('02-01'),last('lab-watch')])
+    assert.equal(step(last('lab-watch'),0,1),last('lab-again-twice'))
     const main=lessons[map.root.index]
     assert.equal(main.optional,false)
     assert.equal(main.ancestors.length,90)
@@ -304,4 +307,31 @@ test('the switch waits for quiet input and reversals discard the pending action'
   assert(!events.includes('enter'))
   for(const fn of queued.values())fn()
   assert.deepEqual(events,[true,false,true,false,true,false,'enter'])
+})
+
+test('each mathematical topic forms a connected region, with local entrances to most tasks',()=>{
+  for(const phone of [false,true]){
+    const {tiles}=world(blank(),phone)
+    const pos=t=>lessons[t.index].tasks[t.step].config.location[+phone]
+    const adjacent=(t,u)=>{
+      const [x,y,w,h]=pos(t),[a,b,c,d]=pos(u)
+      return x<=a+c&&a<=x+w&&y<=b+d&&b<=y+h
+    }
+    for(const level of ['topic','tree']){
+      const groups=Map.groupBy(tiles,t=>homes.get(lessons[t.index].id)[level])
+      assert.equal(groups.size,level==='tree'?38:8)
+      for(const [name,list] of groups){
+        const seen=new Set([list[0]])
+        for(const t of seen)for(const u of list)if(adjacent(t,u))seen.add(u)
+        assert.equal(seen.size,list.length,name)
+      }
+    }
+    const transitions=tiles.filter(t=>t.step)
+    assert.equal(transitions.length,159)
+    assert(transitions.every(t=>adjacent(t,t.parents[0])))
+    assert(tiles.filter(t=>t.parents.some(p=>adjacent(t,p))).length>=460)
+    const last=t=>t.parents.reduce((a,b)=>a.index>b.index?a:b)
+    assert(tiles.filter(t=>t.parents.length&&adjacent(t,last(t))).length>=410)
+    assert(tiles.flatMap(t=>t.parents.filter(p=>adjacent(t,p))).length>=495)
+  }
 })

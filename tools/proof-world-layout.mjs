@@ -107,52 +107,11 @@ export function worldLayouts(nodes){
   return {desktop:resolve(plans.desktop),portrait:resolve(plans.portrait)}
 }
 
-// Keep the opening and the common center level. Elsewhere grow the columns
-// in both directions, giving larger input banks more space. Adjacent tasks
-// share the same edge, so staggered rows cannot leave gaps or overlap.
-function packColumns(nodes,{rects,width,height},phone){
-  const columns=Array.from({length:width},()=>[])
-  for(const [i,[x,y,w,h]] of rects.entries()){
-    const task=nodes[i].task
-    const lanes=Math.max(task.inputs.length,task.outputs.length,1)
-    const weight=phone?Math.ceil(lanes/3)+task.initialBoard.nodes.length:lanes
-    for(let j=0;j<w;j++)columns[x+j].push({i,y,h,weight:Math.min(weight,5)})
-  }
-  const result=[]
-  for(const [x,items] of columns.entries()){
-    items.sort((a,b)=>a.y-b.y)
-    const ratio=Math.abs((2*x+1-width)/width),mid=height/2
-    const core=ratio<.24
-    const reach=1-.07*ratio**3
-    function edge(i){
-      const a=items[i-1],b=items[i],y=b?.y??a.y+a.h
-      const blend=core?Math.max(0,Math.min(1,(y-8)/3,(Math.abs(y-mid)-2)/3)):1
-      const spacing=Math.sin(x*2.3+y*.39)*.17+Math.cos(.76*x)*.13
-      const bank=a&&b?(a.weight-b.weight)*.025:0
-      return Math.round((y+blend*((y-mid)*(reach-1)+spacing+bank))*100)/100
-    }
-    let top=edge(0)
-    for(const [j,{i}] of items.entries()){
-      const bottom=edge(j+1)
-      const [col,,span]=rects[i]
-      const rect=[col,top,span,Math.round((bottom-top)*100)/100]
-      assert(rect[3]>.45,'Insufficient space for '+nodes[i].id)
-      if(result[i])assert.deepEqual(result[i],rect)
-      result[i]=rect
-      top=bottom
-    }
-  }
-  const offset=Math.min(...result.map(r=>r[1]))
-  for(const r of result)r[1]=Math.round((r[1]-offset)*100)/100
-  return result
-}
-
 // Ship only coordinates. The browser never loads the reference audit to
 // generate the map, nor does it have to replay unopened proofs.
 export function placeTasks(levels){
-  assert.equal(homes.size,levels.length,'Review the world topics')
-  const nodes=levels.flatMap(l=>l.tasks.map(task=>({id:l.id+'@'+task.taskId,tree:homes.get(l.id).tree,task})))
+  assert(homes.size===levels.length&&levels.every(l=>homes.has(l.id)),'Review the world topics')
+  const nodes=levels.flatMap(l=>l.tasks.map(task=>({id:l.id+'@'+task.taskId,task})))
   const {desktop,portrait}=worldLayouts(nodes)
-  const desk=packColumns(nodes,desktop,false),phone=packColumns(nodes,portrait,true)
-  for(const [i,{task}] of nodes.entries())task.location=[desk[i],phone[i]]
+  for(const [i,{task}] of nodes.entries())task.location=[desktop.rects[i],portrait.rects[i]]
 }
