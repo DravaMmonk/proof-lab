@@ -3,16 +3,16 @@
     "workshop": {
       "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
       "module": "Workshop",
-      "declarations": 383,
-      "sourceSHA256": "7044bf50c5d504f2138aae45ccac43c977ceb91a8a8a8c18ac4416e097f23987"
+      "declarations": 393,
+      "sourceSHA256": "7ac1bc2d58f4d9a5724c81e4d66c607d347db829c61f0f98bec0021af4ea9ab9"
     }
   },
-  "inputsSHA256": "7304754d5421e4297616deef17227443d30c0cbd45018029af480401081fbd99",
-  "referencesSHA256": "b2d47d2e77bfafe6b2133464ce8fe4e4ac2f5df55b87d6f03998f00de2855cb8",
-  "levels": 96,
-  "tasks": 132,
-  "cases": 132,
-  "declarations": 383,
+  "inputsSHA256": "e4b30f0b934f6140ef6d64d81b9d8f0f6142b701ee1d9404ff08ee8e6f8622a1",
+  "referencesSHA256": "23fd1751560631e4c92ea5c4762271e0760ea33da2f2feb7c653964b2ba3dbd1",
+  "levels": 100,
+  "tasks": 136,
+  "cases": 136,
+  "declarations": 393,
   "rows": [
     {
       "level": "lab-ledger",
@@ -82,6 +82,20 @@
       "checks": [
         "q_lab_callbacks_2_0_0",
         "q_lab_callbacks_2_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-again-twice",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_again_twice_1_0_0"
+      ],
+      "checks": [
+        "q_lab_again_twice_1_0_0",
+        "q_lab_again_twice_1_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -328,6 +342,20 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-again-promise",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_again_promise_1_0_0"
+      ],
+      "checks": [
+        "q_lab_again_promise_1_0_0",
+        "q_lab_again_promise_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-iff-directions",
       "task": "1",
       "case": 1,
@@ -530,6 +558,23 @@
       "checks": [
         "q_lab_retract_2_0_0",
         "q_lab_retract_2_0_alt_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-again-reading",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_again_reading_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_again_reading_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_again_reading_1_0_0",
+        "q_lab_again_reading_1_0_alt_0"
       ],
       "workspace": "workshop"
     },
@@ -1094,6 +1139,25 @@
         "q_lab_power_tiles_1_0_1",
         "q_lab_power_tiles_1_0_2",
         "q_lab_power_tiles_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-again-double",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_again_double_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_again_double_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_again_double_1_0_0",
+        "q_lab_again_double_1_0_0_contract",
+        "q_lab_again_double_1_0_alt_0",
+        "q_lab_again_double_1_0_alt_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -2137,6 +2201,10 @@
     "q_lab_callbacks_2_0_0_contract": [
       "propext"
     ],
+    "q_lab_again_twice_1_0_0": [],
+    "q_lab_again_twice_1_0_0_contract": [
+      "propext"
+    ],
     "q_lab_claims_1_0_0": [],
     "q_lab_claims_1_0_0_contract": [
       "propext"
@@ -2191,6 +2259,12 @@
     "q_lab_negative_chain_1_0_alt_0": [],
     "q_lab_negative_chain_2_0_0": [],
     "q_lab_negative_chain_2_0_alt_0": [],
+    "q_lab_again_promise_1_0_0": [],
+    "q_lab_again_promise_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_lab_iff_directions_1_0_0": [],
     "q_lab_iff_directions_2_0_0": [],
     "q_lab_iff_directions_2_0_alt_0": [],
@@ -2242,6 +2316,8 @@
     "q_lab_retract_1_0_0": [],
     "q_lab_retract_2_0_0": [],
     "q_lab_retract_2_0_alt_0": [],
+    "q_lab_again_reading_1_0_0": [],
+    "q_lab_again_reading_1_0_alt_0": [],
     "q_lab_logic_boundary_1_0_0": [],
     "q_lab_logic_boundary_1_0_1": [],
     "q_lab_logic_boundary_1_0_0_contract": [
@@ -2431,6 +2507,18 @@
     "q_lab_power_tiles_1_0_1": [],
     "q_lab_power_tiles_1_0_2": [],
     "q_lab_power_tiles_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_again_double_1_0_0": [],
+    "q_lab_again_double_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_again_double_1_0_alt_0": [],
+    "q_lab_again_double_1_0_alt_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"

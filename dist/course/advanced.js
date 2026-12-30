@@ -62,7 +62,7 @@ export const advancedLevels=new Map(Object.entries({
   's9-5-line':stage('在反射点使用已有右界，再把两侧估计合成任意非平凡零点的位置等式。')
 }))
 
-export const phaseTitle={learn:'学习',explore:'探索',build:'制作',practice:'练习'}
+export const phaseTitle={learn:'学习',explore:'探索',build:'制作',practice:'练习',revisit:'重访',finale:'终章'}
 export const mastery=level=>level.config?.phase==='master'
 export const advanced=level=>level.config?.phase?undefined:advancedLevels.get(level.id)
 export const starred=level=>!!advanced(level)

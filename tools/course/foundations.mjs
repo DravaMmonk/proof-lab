@@ -1,4 +1,4 @@
-import {A,at,B,F,N,I,P,R,S,task,lesson,withText,prove,make,same,over,rule,claim,constant} from './author.mjs'
+import {A,at,B,F,N,I,P,R,S,task,lesson,revisit,withText,prove,make,same,over,rule,claim,constant} from './author.mjs'
 
 const not=a=>['pNot',a],and=(a,b)=>['pAnd',a,b],or=(a,b)=>['pOr',a,b],imp=(a,b)=>['pIf',a,b]
 const iff=(a,b)=>'('+a+' → '+b+') ∧ ('+b+' → '+a+')'
@@ -52,6 +52,12 @@ export const foundations={
         {unlock:['low','high'],start:[A('f',null)],
           hints:['一个函数输出可以分叉，反复接到函数应用的函数端。','第二次调用的输入应该来自哪里？'],
           outro:'取反两次回到原值。常值函数做两次，仍然只返回那个常值。试一试 00 和 11。'})),
+    revisit('lab-watch','again-twice','只剩一次应用','f(f(x))',
+      '还记得把同一个开关函数连续用两次吗？这次台面上只有一个应用元件，旁边多了你刚做好的复合元件。',
+      task('保留两次操作的效果。只改接线，让四种函数在两个输入上都得到原来的读数。',{x:B,f:F},{两次:B},
+        [A(['compose','f','f'],'x')],rule(same(at('f',at('f','x')),'试试取反，再试试常值函数。')),
+        {start:[A(['compose',null,null],'x')],hints:['哪两个输入端都需要一个函数？','同一个输出可以接到两个端口。'],
+          outro:'你把重复操作藏进了函数里。两种线路在八组输入上完全一致。'})),
     '02-two-modes',
     lesson('callbacks','夹在两次操作之间','master','(Bool → Bool) → (Bool → Bool)',
       '把函数当输入，可以改变一整套操作的执行顺序。不同顺序有时在某个输入上恰好相同，需要检查所有可能的行为。',
@@ -140,6 +146,12 @@ export const foundations={
           hints:['检查两项中是不是有一项没有影响输出。'],outro:'有一项为假，整句就为假。下面换成证明题，看看这两个要求各需要什么证据。'})),
     withText('03-01',{1:{intro:'现在要证明 P ∧ Q。给定的是 P 和 Q 的证明。用「合并条件」把两份证据放在一起，留意目标中左右两项的顺序。'}}),
     '03-elim','04-03-reverse','03-project','03-02','03-03',
+    revisit('lab-claims','again-promise','不写箭头的承诺','a → b',
+      '回到付款和发货的约定。原来的蕴含元件被取下了，真值表必须保持不变。',
+      task('用给定的元件重写“如果已付款 a，就已发货 b”。',{a:P,b:P},{承诺:P},
+        [or(not('a'),'b')],rule(same(['imp','a','b'],'只有付了款却没发货，才违反承诺。')),
+        {only:['pNot','pOr'],hints:['没有付款时，哪一项要保证整个条件成立？'],
+          outro:'在这张二值真值表里，未付款或已发货，与原来的承诺逐行相同。'})),
     lesson('either','析取允许同时成立','learn','a ∨ b　与　a ∧ b',
       '析取读作“或者”。至少一项成立，析取就成立，两项同时成立也算。只通过一项时，析取和合取的真假不同。',
       task('a、b 表示两盏灯各自亮着。写出两种条件，一种要求至少亮一盏，另一种要求两盏都亮。',{a:P,b:P},{至少一盏:P,两盏都亮:P},
@@ -241,6 +253,13 @@ export const foundations={
     withText('05-refl',{2:{intro:'自反性可以证明任意项与自身相等。手里只有命题 P，还不知道它是真是假。要证明 P = P，需要先证明 P 吗？'}}),
     '05-subst','05-symm','05-trans','04-04','05-congr','05-chain','05-def','05-places',
     withText('05-counter',{1:{intro:'托盘里的「真假有别」表达 true 和 false 不相等。它接收一份 true = false 的证明，推出矛盾 ⊥。'}}),
+    revisit('05-trans','again-reading','从两头到同一个读数','a = b，c = b',
+      '两条等式都指向 b。现在每个输入都要送进同一个函数，可以先连等式，也可以先比较读数。',
+      prove('用给定的元件证明 f a = f c。',{h:'a = b',k:'c = b',f:'A → B'},'f a = f c',
+        ['congr','f',then('h',rev('k'))],{context:'(A B : Type) (a b c : A)',only:['congr','trans','symm'],
+          alternate:[then(['congr','f','h'],rev(['congr','f','k']))],
+          hints:['两条已知等式都结束在 b，哪一条要调转方向？'],
+          outro:'先连接等式再送进函数，或先求出两段读数的等式，两条路都能到达。'})),
     lesson('collapse','相同的读数','explore','x = y → f x = f y',
       '相等的输入有相等的输出。把箭头倒过来，就是说输出相等的两个输入一定相等。试着让这个反向命题失效。',
       task('构造一个布尔函数 f 和两个不同的布尔输入，使它们经 f 得到相同的输出。',{},

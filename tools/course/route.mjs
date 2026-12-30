@@ -118,7 +118,7 @@ function prerequisites(level,concepts,providers,results){
   return [...needed]
 }
 
-export function route(raw=bank()){
+export function curriculumRoute(raw=bank()){
   const all=assemble(raw)
   const remaining=new Map(all.map(l=>[l.id,l]))
   const result=[],main=new Set(),known=new Set(),providers=new Map(),results=new Map()
@@ -134,7 +134,7 @@ export function route(raw=bank()){
       chapterId=0
     }
     const chapter={id:++chapterId,title:title??source.title}
-    for(const {id,topic,applies,requires} of steps){
+    for(const {id,topic,applies,requires,phase} of steps){
       const l=remaining.get(id)
       if(!l||l.series.id!==series||l.chapter.id!==source.id)throw Error('Invalid course position '+id)
       l.chapter=chapter
@@ -142,6 +142,7 @@ export function route(raw=bank()){
       pace(l)
       if(topic){
         l.tutorial=topic
+        if(phase)l.phase=phase
         main.add(id)
       }else{
         if(!applies.length||applies.some(k=>!main.has(k)))throw Error('Missing prior concept for '+id)
@@ -160,6 +161,7 @@ export function route(raw=bank()){
         for(const k of c.unlock)known.add(k)
         // Only the catalogue filter is set here. Optional tools still need a
         // checked submission and are added by playableTask when earned.
+        if(id==='lab-again-twice')c.canAdd=c.canDelete=false
         if(task.workshop&&!c.only){
           c.dataOnly=true
           c.only=dataTools.filter(k=>known.has(k))
@@ -185,6 +187,11 @@ export function route(raw=bank()){
     }
   }
   if(remaining.size||result.length!==all.length)throw Error('Unplanned levels '+[...remaining.keys()].join(', '))
-  placeTasks(result)
   return result
+}
+
+export function route(raw){
+  const levels=curriculumRoute(raw)
+  placeTasks(levels)
+  return levels
 }

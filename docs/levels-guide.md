@@ -20,13 +20,15 @@
 - `master` 是可以跳过的独立挑战。开局没有预放元件或连线，也不预先筛选正确类型的另一端。玩家接好以后仍可读出类型冲突。提示关闭，百科和结论等到整关完成才显示。要求玩家面对新的条件、用途或表示方法。不要只换题目中的字母。
 - `practice` 是选做练习。跳过不授予成果。后续系列继续沿用阶段挑战和元件拓展两类星标。星标关都属于支线。
 
-每个系列按任务数分配三至四成主线、六至七成支线。主线用 `tutorial` 指定本关唯一的新知识点。支线用 `applies` 列出要应用的主线关卡 id。先教新概念，再练习迁移、组合与独立证明。安排同关任务时先做具体实例，再做一般情形，避免在长证明后插入简单的接线练习。
+Allocate 30–40% of the tasks in each series to introducing concepts. The four final synthesis levels also belong to the main path.
+
+主线用 `tutorial` 指定本关唯一的新知识点。支线用 `applies` 列出要应用的主线关卡 id。先教新概念，再练习迁移、组合与独立证明。安排同关任务时先做具体实例，再做一般情形，避免在长证明后插入简单的接线练习。
 
 ### Branch prerequisites and map placement
 
-In `tools/course/curriculum.mjs`, pass the prerequisite concept IDs after the topic in `main(id, topic, ...requires)`. Use `side(id, ...applies)` for a branch. The builder adds required parts and cited results, then removes redundant parents. Completing the direct prerequisites opens a level. Earlier independent branches can supply permitted alternatives after completion. The next-level button follows the directory order among open levels.
+In `tools/course/curriculum.mjs`, pass the prerequisite concept IDs after the topic in `main(id, topic, ...requires)`. Use `side(id, ...applies)` for a branch. The builder adds required parts and cited results, then removes redundant parents. Completing the direct prerequisites opens a level. Earlier independent branches can supply permitted alternatives after completion. Use `finale` for the last synthesis and `revisit` for a new puzzle near an earlier one. A return trip has its own stable key, never overwrites the original submission and stays optional.
 
-Assign every level to a topic in `tools/proof-world-layout.mjs`. Stamping writes each task's `location` as desktop and portrait rectangles in grid units. Each rectangle stores the left edge, top edge, width and height. Location never determines an unlock. Check both layouts and the individual prerequisite paths with `node --test tests/world.mjs tests/curriculum.mjs`.
+Assign every level to a topic in `tools/proof-world-layout.mjs`. After changing the task set, adjust the two silhouettes and any fixed cells in `tools/arrange-world.mjs`, then run `node tools/arrange-world.mjs` to regenerate `tools/course/atlas-plan.json`. Stamping writes each task's `location` as desktop and portrait rectangles in grid units. Each rectangle stores the left edge, top edge, width and height. Location never determines an unlock. Check both layouts and the individual prerequisite paths with `node --test tests/world.mjs tests/curriculum.mjs`.
 
 ## 验收条件
 

@@ -2,6 +2,7 @@
 // Each main lesson introduces one concept. A side names the main lessons it
 // extends. Actual circuits and cited results add their own prerequisites in route.
 const main=(id,topic,...requires)=>({id,topic,requires})
+const finale=(...args)=>({...main(...args),phase:'finale'})
 const side=(id,...applies)=>({id,applies})
 
 const introductory=[
@@ -26,7 +27,8 @@ const introductory=[
     side('02-pass-id','01-04','02-01'),
     side('01-05','01-04','02-03'),
     side('02-two-modes','01-04','02-01'),
-    side('lab-callbacks','02-03','lab-watch')
+    side('lab-callbacks','02-03','lab-watch'),
+    side('lab-again-twice','02-03')
   ]},
   {title:'命题逻辑 I',steps:[
     main('lab-claims','蕴含的真值','01-03'),
@@ -56,7 +58,8 @@ const introductory=[
     main('03-cases','析取消去','03-04','02-01'),
     side('03-mirror','03-cases','03-04'),
     side('lab-negative-chain','lab-denial','02-03'),
-    side('03-morgan','03-cases','lab-denial')
+    side('03-morgan','03-cases','lab-denial'),
+    side('lab-again-promise','lab-either','lab-denial')
   ]},
   {title:'命题逻辑 IV',steps:[
     main('lab-iff-directions','等价的两个方向','03-project'),
@@ -89,7 +92,8 @@ const introductory=[
     side('lab-collapse','05-congr','lab-watch'),
     side('05-chain','05-congr','05-trans'),
     side('05-counter','04-open','05-trans'),
-    side('lab-retract','05-congr','02-03')
+    side('lab-retract','05-congr','02-03'),
+    side('lab-again-reading','05-trans','05-symm','05-congr')
   ]},
   {title:'经典逻辑',steps:[
     main('08-em','排中律','lab-denial','03-cases'),
@@ -168,7 +172,8 @@ const introductory=[
     side('lab-border','lab-join','s2-1-step','s2-2-mul'),
     side('s2-2-mulEq','s2-2-mul','05-subst'),
     side('s2-2-machine','s2-2-power','s2-2-count'),
-    side('lab-power-tiles','s2-2-power','lab-join')
+    side('lab-power-tiles','s2-2-power','lab-join'),
+    side('lab-again-double','lab-join','s2-2-mul','s2-1-unit')
   ]},
   {title:'序关系',steps:[
     main('lab-order','自然数的非严格序','s2-2-count'),
@@ -177,7 +182,7 @@ const introductory=[
     main('lab-lower','二元最小值','lab-order'),
     main('lab-upper','二元最大值','lab-order'),
     side('lab-clamp','lab-order','lab-lower','lab-upper'),
-    side('lab-meet-order','lab-lower','lab-order'),
+    main('lab-meet-order','由较小值导出反对称性与传递性','lab-lower','lab-order'),
     side('lab-bounds','lab-order','03-01'),
     side('lab-strict-chain','lab-order','lab-denial','05-subst')
   ]},
@@ -473,10 +478,10 @@ const advanced=[
     main('s9-5-residue','单侧估计中的剩余类条件','s3-4-remainder','s8-5-character'),
     main('s9-5-weight','素数和的加权消去','s8-7-count','s8-5-character'),
     main('s9-5-epsilon','任意正误差的单侧判据','s9-2-error','s9-1-strip'),
-    side('s9-5-power','s9-5-residue','s9-5-epsilon'),
-    side('s9-5-gap','s9-5-residue','s9-5-epsilon'),
-    side('s9-5-transfer','s9-5-weight','s9-1-strip'),
-    side('s9-5-line','s9-5-epsilon','s8-6-reflect','s9-1-strip')
+    finale('s9-5-power','选择误差参数','s9-5-residue','s9-5-epsilon'),
+    finale('s9-5-gap','从单侧估计到非消失区域','s9-5-residue','s9-5-epsilon'),
+    finale('s9-5-transfer','把非消失区域传到 ζ','s9-5-weight','s9-1-strip'),
+    finale('s9-5-line','非平凡零点的实部','s9-5-epsilon','s8-6-reflect','s9-1-strip')
   ]
 ]
 

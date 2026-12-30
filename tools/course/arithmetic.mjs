@@ -1,4 +1,4 @@
-import {A,at,B,N,I,P,Q,task,lesson,withText,prove,make,same,rule,claim,all,model,constant} from './author.mjs'
+import {A,at,B,N,I,P,Q,task,lesson,revisit,withText,prove,make,same,rule,claim,all,model,constant} from './author.mjs'
 import {orderedN,orderedI,interval} from '../../dist/core/workshop/contracts.js'
 import {ops} from '../../dist/core/workshop/operators.js'
 
@@ -145,6 +145,12 @@ export const arithmetic={
     }),
     withText('s2-2-mulEq',{1:{objective:'已知 a = b 且 c = d。证明 a × c = b × d。'}}),
     withText('s2-2-power',{1:{hints:['比较乘方与乘法。每次更新时，运算从加法变成了什么？','试着用「迭代」。从能反映零次幂的初值出发，重复同一个更新步骤。']}}),'s2-2-machine',
+    revisit('lab-join','again-double','两段路，一次乘法','a + a',
+      '以前你把同一段路接到加法的两边。现在加法和两倍元件都收起来了。',
+      task('用给定的元件算出两段等长道路的总长，每段长 a。',{a:N},{全长:N},
+        [times(succ(u),'a')],rule(same(['+','a','a'],'要对任意一段的长度都成立。')),
+        {only:['one','succ','mulNat'],alternate:[times('a',succ(u))],hints:['乘法的一个输入表示有几段路。'],
+          outro:'两条等长的路，既是同一个数相加，也是把这个数乘二。'})),
     lesson('power-tiles','每层有多少小格','explore','从平面到立体',
       '原立方体固定在左前下角，加上单位小方块后，边长变成 n + 1。小方块有一整面露在指定的外表面上，才算贴着这个面。n 为零时原立方体为空。',
       task('边长 n 的立方体向右、向后、向上各扩一层。只看这三个方向的新外表面，分别数出恰好贴着 1、2、3 个面的新增方块。',{n:N},

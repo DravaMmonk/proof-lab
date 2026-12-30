@@ -17,20 +17,22 @@ const solution=t=>t.config.referenceAnswer
 
 test('each series spends 30–40% of its tasks introducing new topics',()=>{
   assert.equal(chapters.length,73)
-  assert.equal(keys.length,515)
+  assert.equal(keys.length,519)
   assert.equal(new Set(keys).size,keys.length)
   assert.equal(new Set(main.map(l=>l.config.tutorial)).size,main.length)
   const ids=new Set(chapters.map(c=>c.series.id))
   assert.equal(ids.size,9)
   for(const id of ids){
-    const {main,side}=routeProgress(blank(),lessons.filter(l=>l.config.series.id===id))
-    const ratio=main.total/(side.total+main.total)
+    const group=lessons.filter(l=>l.config.series.id===id)
+    const teaching=group.filter(l=>!l.optional&&l.config.phase!=='finale')
+    const ratio=teaching.flatMap(l=>l.tasks).length/group.flatMap(l=>l.tasks).length
     assert(ratio>=.3&&ratio<=.4,'series '+id+' '+ratio)
   }
   for(const c of chapters){
     assert(c.count<=10,c.title)
     const group=lessons.slice(c.start,c.start+c.count)
-    assert(!group[0].optional&&group.some(l=>l.optional),c.title)
+    assert(!group[0].optional,c.title)
+    assert.equal(group.some(l=>l.optional),c!==chapters.at(-1),c.title)
     for(const l of group){
       if(!l.optional){
         assert(!starred(l)&&l.ancestors.every(i=>!lessons[i].optional),l.id)
@@ -78,7 +80,7 @@ test('both modes can advance along the entire main path without visiting a side'
     }
     assert.equal(current,-1)
     const progress=routeProgress(state,lessons)
-    assert.deepEqual(progress,{main:{done:177,total:177},side:{done:0,total:338}})
+    assert.deepEqual(progress,{main:{done:189,total:189},side:{done:0,total:330}})
   }
 })
 
@@ -209,12 +211,17 @@ test('long proofs do not lead straight into short wiring drills on a guided rout
   // placed gate and wire once, allowing for the initial scaffold.
   const size=b=>b.nodes.length+Object.keys(b.links).length
   const work=t=>Math.min(...[solution(t),t.config.alternativeAnswer].filter(Boolean).map(size))-size(t.start)
-  const paths=[main,...chapters.map(c=>lessons.filter(l=>l.chapter===c&&l.optional))]
+  const trails=lessons.filter(l=>l.optional&&!l.config.revisit)
+  const paths=[main,...chapters.map(c=>trails.filter(l=>l.chapter===c))]
   for(const path of paths){
     const tasks=path.flatMap(l=>l.tasks)
     for(const [i,t] of tasks.entries()){
       const previous=tasks[i-1]
-      if(previous&&work(previous)>=18)assert(work(t)>8,previous.id+' → '+t.id+'@'+t.taskId)
+      if(!previous||work(previous)<18)continue
+      // A chapter boundary only continues a trail if the next puzzle uses it.
+      const current=level(t.id),prior=level(previous.id)
+      if(current.chapter===prior.chapter||current.requires.includes(index(prior.id)))
+        assert(work(t)>8,previous.id+' → '+t.id+'@'+t.taskId)
     }
   }
   for(const [id,ids] of Object.entries({

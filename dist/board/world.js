@@ -30,7 +30,7 @@ export function proofWorld(lessons,sources,state,phone){
   // the solid wires of an actual submission and never grant a result.
   for(const t of tiles){
     const previous=t.step?[byLevel[t.index][t.step-1]]:lessons[t.index].requires.map(i=>byLevel[i].at(-1))
-    t.paths=previous.filter(p=>Math.hypot((t.x-p.x)/w,(t.y-p.y)/h)<=1.65)
+    t.paths=previous.filter(p=>Math.hypot((t.x-p.x)/w,(t.y-p.y)/h)<=1.85)
   }
   const root=tiles.find(t=>t.root)
   function at(x,y){

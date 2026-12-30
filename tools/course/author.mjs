@@ -67,6 +67,11 @@ export const make=(key,objective,answer,options={})=>{
     {[title]:rec?inputs.at(-1)+' → '+out:out},[answer],contract(key),{...options,creates:key})
 }
 export const prove=(objective,given,goal,answer,options)=>task(objective,given,{_:goal},[answer],null,options)
+// A return trip has a separate journal entry. Its newer toolkit can never
+// become an input to the original proof that unlocked it.
+export function revisit(origin,id,title,formula,idea,puzzle){
+  return {...lesson(id,title,'revisit',formula,idea,puzzle),revisit:origin}
+}
 // Adapt a bank lesson's narrative to this route. Keys are stable task IDs,
 // which need not follow display order (e.g. 01-letters starts with task 2).
 export const withText=(id,tasks,encyclopedia={})=>({fromBank:id,tasks,encyclopedia})

@@ -12,7 +12,7 @@ Each main lesson introduces one concept. Optional branches apply previously lear
 
 Open the [proof map](docs/proof-world.md) by zooming out, dragging past the edge or using the map button. Center an available task and zoom in to resume work. Gray outlines show unopened tasks. The directory offers a suggested route, and finishing a lesson opens every branch whose prerequisites are satisfied.
 
-Progress counts distinguish main and optional tasks. Each of the nine series places 30–40% of its tasks on the main path. The two introductory series use a separate save namespace. Earlier profiles stay untouched. On load, completed tasks are replayed from the player's own submissions. Replacing a reusable result also checks dependent solutions. An unfinished repair preserves the original boards. The teaching order is specified in `tools/course/curriculum.mjs` and the stable task order and starting boards in `tools/course/pacing.mjs`. See the [level guide](docs/levels-guide.md).
+Progress counts distinguish main and optional tasks. Each of the nine series uses 30–40% of its tasks to introduce new concepts. The final four main levels connect these concepts in the central proof. The two introductory series use a separate save namespace. Earlier profiles stay untouched. On load, completed tasks are replayed from the player's own submissions. Replacing a reusable result also checks dependent solutions. An unfinished repair preserves the original boards. The teaching order is specified in `tools/course/curriculum.mjs` and the stable task order and starting boards in `tools/course/pacing.mjs`. See the [level guide](docs/levels-guide.md).
 
 ## Preview and test
 

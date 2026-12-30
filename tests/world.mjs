@@ -15,16 +15,16 @@ function complete(state,i){
   for(const t of l.tasks)recordTask(state,l,i,t,t.config.referenceAnswer,'Circuit')
 }
 
-test('the full map has one center and all 515 editable positions in both orientations',()=>{
+test('the full map has one center and all 519 editable positions in both orientations',()=>{
   for(const phone of [false,true]){
     const map=world(blank(),phone)
-    assert.equal(map.tiles.length,515)
+    assert.equal(map.tiles.length,519)
     assert.deepEqual(map.tiles.filter(t=>t.root),[map.root])
     assert.equal(lessons[map.root.index].id,'s9-5-line')
     assert.equal(map.root.step,1)
     const all=map.visible(map.width/2,map.height/2,map.width/2,map.height/2)
-    assert.equal(all.length,515)
-    assert.equal(new Set(all).size,515)
+    assert.equal(all.length,519)
+    assert.equal(new Set(all).size,519)
     for(const t of all){
       assert.equal(map.at(t.x,t.y),t)
       assert.deepEqual(map.visible(t.x,t.y,1,1),[t])
@@ -41,6 +41,24 @@ test('the full map has one center and all 515 editable positions in both orienta
       assert((Math.abs(t.x-map.root.x)+t.w/2)*full<w/2)
       assert((Math.abs(t.y-map.root.y)+t.h/2)*full<h/2-(phone?140:85))
     }
+  }
+})
+
+test('multi-step puzzles stay together and the two function trails meet at composition',()=>{
+  for(const phone of [false,true]){
+    const map=world(blank(),phone)
+    const last=id=>map.byLevel[lessons.findIndex(l=>l.id===id)].at(-1)
+    for(const group of map.byLevel)for(let i=1;i<group.length;i++)
+      assert.deepEqual(group[i].paths,[group[i-1]],lessons[group[i].index].id)
+    const fork=last('01-04')
+    assert.equal(map.neighbor(fork,-1,0).index,last('02-01').index)
+    assert.equal(map.neighbor(fork,1,0),last('lab-watch'))
+    assert.deepEqual(map.neighbor(fork,0,1).paths,[last('02-01'),last('lab-watch')])
+    assert.equal(map.neighbor(last('lab-watch'),0,1),last('lab-again-twice'))
+    const main=lessons[map.root.index]
+    assert.equal(main.optional,false)
+    assert.equal(main.ancestors.length,90)
+    assert(main.ancestors.every(i=>!lessons[i].optional))
   }
 })
 
@@ -65,8 +83,8 @@ test('fog draws only starter silhouettes, even when a locked save has a solution
         assert.equal(map.prerequisite(t).status,'ready')
       }
     }
-    assert.equal(cards,1895)
-    assert.equal(wires,371)
+    assert.equal(cards,1909)
+    assert.equal(wires,374)
   }
 })
 
@@ -145,9 +163,9 @@ test('checked outputs feed all real uses, including fan-out, in both directions'
         assert(d.cards.includes(edge.card))
       }
     }
-    assert.equal(cards,4826)
-    assert.equal(wires+imports,5550)
-    assert.equal(imports,861)
+    assert.equal(cards,4848)
+    assert.equal(wires+imports,5576)
+    assert.equal(imports,868)
     assert.deepEqual(map.root.inputs.map(e=>lessons[e.from.index].id).sort(),['lab-meet-order','s9-5-line','s9-5-transfer'])
     const bound=map.byLevel[lessons.findIndex(l=>l.id==='s9-5-transfer')][1]
     assert.equal(bound.uses.length,2)

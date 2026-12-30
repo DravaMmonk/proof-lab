@@ -2,7 +2,7 @@
 
 ## Exploring the map
 
-The world contains 356 levels and 515 task locations. Start on the existing workbench, complete the first matching puzzle, then open the map. The lesson on type universes, the introduction to propositions and the extra matching exercise are adjacent. Players can follow any of those branches.
+The world contains 360 levels and 519 task locations. Start on the existing workbench, complete the first matching puzzle, then open the map. The lesson on type universes, the introduction to propositions and the extra matching exercise are adjacent. Players can follow any of those branches.
 
 | Action | Desktop | Portrait |
 | --- | --- | --- |
@@ -26,16 +26,16 @@ A dotted trail marks a nearby teaching dependency. A solid cable connects socket
 
 ## Rendering and fog
 
-The map reads saved work through the same stable keys as the editor. An unlocked task shows its selected draft, its submitted work if there is no draft, or its starter. A task with an unavailable dependency always projects the starter alone. Its cards have neutral outlines and no labels or imports. The initial world contains 1,895 cards and 371 starter wires, including the outlines in the fog. The static course download still contains reference solutions.
+The map reads saved work through the same stable keys as the editor. An unlocked task shows its selected draft, its submitted work if there is no draft, or its starter. A task with an unavailable dependency always projects the starter alone. Its cards have neutral outlines and no labels or imports. The initial world contains 1,909 cards and 374 starter wires, including the outlines in the fog. The static course download still contains reference solutions.
 
 The [painter](../dist/board/world-paint.js) uses a single canvas. It shares the settled editor bounds while a board is active. In the overview, column lookup limits drawing to visible content plus a margin. Reverse links are collected in small batches with a 2.5 ms time budget. At wide scales the renderer keeps all circuits in a bitmap with a maximum edge of 2,400 pixels. No separate editor is mounted for an offscreen task. The foreground canvas backing store is limited to four million pixels and twice the CSS pixel density. Motion updates coalesce into one draw per animation frame.
 
-The [layout generator](../tools/proof-world-layout.mjs) assigns the following seed grids. A fixed neighborhood near the opening and the 29 central tasks stay together. The surrounding columns vary in spacing with the size of the preset input banks. The build emits two compact location rectangles per task. The editor saves desktop and portrait card placements separately.
+The [layout generator](../tools/proof-world-layout.mjs) assigns the following seed grids. A fixed neighborhood near the opening and the final convergence stay together. The surrounding columns vary in spacing with the size of the preset input banks. The build emits two compact location rectangles per task. The editor saves desktop and portrait card placements separately.
 
-| Placement seed | Task grid | Central sample | RH anchor |
-| --- | --- | --- | --- |
-| Desktop | 26 columns × 20 rows | 6 × 5 | Two cells side by side |
-| Portrait | 19 columns × 28 rows | 3 × 10 | Two cells stacked |
+| Placement seed | Task grid | RH anchor |
+| --- | --- | --- |
+| Desktop | 26 columns × 21 rows | Two cells side by side |
+| Portrait | 19 columns × 30 rows | Two cells stacked |
 
 The root has one board and one save key. The generator checks the central slice, duplicate homes and boundaries. A new task requires a topic and sufficient space in both plans. Run `node --test tests/world.mjs tests/curriculum.mjs` to check hit testing, camera bounds, fog, reference fan-out, gestures and independent progression.
 
@@ -53,7 +53,7 @@ Give each teaching sequence, challenge and side route a home by mathematical sub
 | Equality and structure | 6 | Put rewriting and comparison near the center. Keep symmetry, quotients and fields together. |
 | Recursion and arithmetic | 6 | Follow descent from choosing a minimal witness to the irrationality of a square root and the fourth-power problem. |
 
-The topic registry assigns ten tasks directly to RH and the other 505 tasks to 37 small trees. Seven early producers from the reference proof and twelve other tasks occupy central cells while retaining their original topic. Each appears once on the map. The guided route can change without moving a single card.
+The topic registry assigns ten tasks directly to RH and the other 509 tasks to 37 small trees. Seven early producers from the reference proof and twelve other tasks occupy central cells while retaining their original topic. Each appears once on the map. The guided route can change without moving a single card.
 
 | Example tree | Local goal and branches | Relation to the central tree |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ The topic registry assigns ten tasks directly to RH and the other 505 tasks to 3
 
 Give each task one home and one save key. A second tree can display a reference to a shared producer, with the same circuit and a return path. The registry uses stable level IDs. Adding a level without a home or assigning it twice fails the audit. Chapters determine neither neighborhood nor terminal status.
 
-Removing the 17 central tasks from the graph before grouping would cut the shared sources away. Ignoring edge direction on the remaining 498 tasks produces 294 connected components, of which 264 are singletons and one contains 138 tasks. Retain the sources when finding destinations. Use the topic registry for geography, including goals that share only a subject or a primitive.
+The offline [placement pass](../tools/arrange-world.mjs) pins the first forks, the convergence at composition and the last paths to RH. A seeded search moves individual puzzles and whole runs, keeping tasks of one level adjacent while shortening trips to prerequisites, earlier puzzles and related topics. It produces separate [desktop and phone plans](../tools/course/atlas-plan.json). Stamping reads these plans without rerunning the search. The browser receives only rectangles.
 
 ## One leaf, many destinations
 
@@ -81,17 +81,17 @@ The same pattern works for projection out of a conjunction. At 5-5 task 1, follo
 
 ### How much of the map can share a route?
 
-Run `node tools/proof-world.mjs` for the [reference audit](../tools/proof-world.mjs) or pass `--map` for the task IDs, topics, small trees and directed uses. Walk backward from the RH goal, then walk forward from **every** result on those paths. Exclude the 17 starting tasks from the second count. The second walk finds 275 other tasks, including 200 directly using a result in the central proof. Of the 374 other tasks with no later reference use, 193 share such a source. For [stage challenges](../dist/course/advanced.js) with no later use, the corresponding count is **21 of 24**. This excludes RH itself and component extensions. A terminal here is a task with no outgoing reference edge, regardless of how many goals its board contains.
+Run `node tools/proof-world.mjs` for the [reference audit](../tools/proof-world.mjs) or pass `--map` for the task IDs, topics, small trees and directed uses. Walk backward from the RH goal, then walk forward from **every** result on those paths. Exclude the 17 starting tasks from the second count. The second walk finds 277 other tasks, including 201 directly using a result in the central proof. Of the 378 other tasks with no later reference use, 195 share such a source. For [stage challenges](../dist/course/advanced.js) with no later use, the corresponding count is **21 of 24**. This excludes RH itself and component extensions. A terminal here is a task with no outgoing reference edge, regardless of how many goals its board contains.
 
-This measures sharing in the current reference circuits. It does not establish a dependence of RH on any of those 275 tasks. It also leaves room for new links when players submit different solutions. Never require a challenge reward to finish the main route.
+This measures sharing in the current reference circuits. It does not establish a dependence of RH on any of those 277 tasks. It also leaves room for new links when players submit different solutions. Never require a challenge reward to finish the main route.
 
 ## What the current route actually contains
 
-The playable [course](../dist/generated/course.json) has 356 levels in 73 chapters, with 177 main and 338 optional tasks. The 42 primitive kinds and 86 derived kinds come from the runtime [catalog](../dist/core/components.js), including workshop operators. Three different questions give three different counts.
+The playable [course](../dist/generated/course.json) has 360 levels in 73 chapters, with 189 main and 330 optional tasks. The 42 primitive kinds and 86 derived kinds come from the runtime [catalog](../dist/core/components.js), including workshop operators. Three different questions give three different counts.
 
 | Question | Result on the current route | What it counts |
 | --- | --- | --- |
-| What must a fresh profile finish to reach and finish 73-7? | 91 levels, 129 tasks | The last level and its prerequisite closure. This includes 86 main lessons and five optional levels containing 12 tasks. |
+| What must a fresh profile finish to reach and finish 73-7? | 91 levels, 129 tasks | The last level and its prerequisite closure. All 91 are on the main path. No optional reward is needed. |
 | Which earlier submissions does the last reference circuit use, recursively? | 17 tasks including the root, 22 distinct task-to-task edges | Seven earlier producers and ten tasks in chapter 73. This is one reference solution. |
 | Which chapter 73 declarations occur in the final Lean proof? | 10 | The audited `q_s9_5_*` steps in the [frontier trace](../dist/generated/verification.json). These are part of a much larger external proof. |
 
@@ -136,28 +136,15 @@ This gives a playable tree with primitive leaves and folded external work. A lit
 The first expansion worth trying is [65-3](../dist/levels/analytic-number-theory/s8-6-reflect.json) into 73-7. The source takes `Q.NontrivRoot`. The target uses `Q.zero` in a different [Lean workspace](lean-replay.md) and currently calls a library lemma. Prove the correspondence and replay the earlier derivation in the target workspace before drawing a solid wire. A matching title or displayed formula cannot establish that link. The [upstream guide](https://github.com/leanprover-community/riemann-hypothesis/blob/main/GUIDE.md) suggests later subdivisions of the estimate into prime sums, determinant bounds, their comparison and the passage from integer to real cutoffs.
 
 
-## Earlier design experiments
+## The final convergence
 
-The following feasibility studies were run against 0.17.2 (`8e85941`). The runtime retains the authored main and side classifications, and uses one focused editor for interaction. The full reference network stays in the development tools.
-
-### An alternative main route
-
-The 0.17.2 main route ends at 73-3 with a reduction. It still takes a fine error estimate as input. The unconditioned goal is the second task of 73-7. Promoting all five required optional levels alone would put 23 of 38 frontier tasks on the main path and leave chapter 73 without a branch. The following trial keeps the existing per-series 30–40% range, a branch in every chapter and all 515 save keys.
-
-| Location in 0.17.2 | Proposed edit | Reason |
-| --- | --- | --- |
-| 19-7 | Put `lab-meet-order` on the main route. In task 3 preset the five binders, the comparison conversion and the two minimum identities with their inputs. | Earn antisymmetry before the finale. The starter leaves the associativity, two substitutions and equality chain to wire. |
-| Chapter 69 | Teach `s9-1-strip` first. Move `s9-1-quartet` to a branch. | Practice transferring a bound across reflection. |
-| Chapters 69–71 | Attach the quartet, model and gap-statistics branches to the strip and reflection lessons. Attach Li to the strip and equivalence lessons. Move the spectral model to a branch attached to the strip and test-function lessons. | Keep conditional models available without treating them as evidence for the root. |
-| Chapter 73 | Keep the residue lesson on the main path. Move weight cancellation and the error-bound reduction to branches, citing residues with characters and error scales with residues respectively. Promote power, gap, transfer and line in that order. | Follow the ten audited steps. The two side excursions are useful independently. |
-
-This produces **134 main levels, 181 main tasks and 334 optional tasks**. Arithmetic has 35 of 103 tasks on the main path and the frontier has 15 of 38. Teach all 181 in sequence. The guided route moves among the same trees as the optional puzzles. Connect results to the central proof only if a checked circuit consumes them.
+The minimum workshop at 19-7 supplies antisymmetry. The final four lessons use the earlier results to choose an error parameter, derive a nonvanishing region, transfer it to zeta and combine both bounds. The last task at 73-7 is the central destination. The 19 landmarks include optional mathematical endpoints, so there are still places to explore after reaching the center.
 
 ### Continuous network experiment
 
-Run `node tools/proof-world.mjs --network` to emit the reference cards, socket sources and both sets of placement hints. The export keeps 861 individual import uses across the 679 task pairs. Together with 4,689 local wires, this gives 5,550 directed connections. The model includes one reference case per task. A derived component points at the output of the producing task. A referenced result points at the recorded goal. Generated integer indices are local to this export.
+Run `node tools/proof-world.mjs --network` to emit the reference cards, socket sources and both sets of placement hints. The export keeps 868 individual import uses across the 686 task pairs. Together with 4,708 local wires, this gives 5,576 directed connections. The model includes one reference case per task. A derived component points at the output of the producing task. A referenced result points at the recorded goal. Generated integer indices are local to this export.
 
-Run `node tools/benchmark-proof-network.mjs` to compare the imported task pairs to the reference audit and check both layouts. It also tests two simultaneous cuts, repair, cycle rejection and whether moving cards leaves the proof state intact. Cutting the incoming wire on the right bound touches 11 cards across three tasks. Cutting the input of the transitivity result touches 645 cards across 125 tasks. Both counts include the edited card. The check follows the current reference circuits. It cannot predict the effects of an alternative player implementation.
+Run `node tools/benchmark-proof-network.mjs` to compare the imported task pairs to the reference audit and check both layouts. It also tests two simultaneous cuts, repair, cycle rejection and whether moving cards leaves the proof state intact. Cutting the incoming wire on the right bound touches 11 cards across three tasks. Cutting the input of the transitivity result touches 648 cards across 126 tasks. Both counts include the edited card. The check follows the current reference circuits. It cannot predict the effects of an alternative player implementation.
 
 ## Design references
 

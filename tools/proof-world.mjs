@@ -101,6 +101,6 @@ assert(nodes.get(root).from.includes('lab-meet-order@2'))
 
 const tasks=[...nodes.values()]
 assert.equal(order.size,summary.smallTrees)
-const layouts=worldLayouts(tasks,trunk)
+const layouts=worldLayouts(tasks)
 if(process.argv.includes('--network'))console.log(JSON.stringify({circuit,layouts}))
 else console.log(JSON.stringify(process.argv.includes('--map')?{summary,nodes:tasks,layouts}:summary,null,2))

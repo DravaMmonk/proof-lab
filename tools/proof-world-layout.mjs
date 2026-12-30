@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 
 // A home controls travel and placement only. A task can belong to many proofs.
 export const groves=[
   ['Logic and functions',[
-    ['Functions','01-01 01-02 01-03 01-letters lab-ledger 01-04 02-01 02-nested lab-watch 02-03 02-pass-id 01-05 02-two-modes lab-callbacks 06-inj'],
-    ['Implication','02-05 02-06 lab-claims lab-fixed-truth lab-denial lab-apply-evidence lab-assume lab-deny-proof lab-broken-promise s9-4-circle s9-4-audit'],
+    ['Functions','01-01 01-02 01-03 01-letters lab-ledger 01-04 02-01 02-nested lab-watch lab-again-twice 02-03 02-pass-id 01-05 02-two-modes lab-callbacks 06-inj'],
+    ['Implication','02-05 02-06 lab-claims lab-again-promise lab-fixed-truth lab-denial lab-apply-evidence lab-assume lab-deny-proof lab-broken-promise s9-4-circle s9-4-audit'],
     ['Conjunction','lab-both 03-01 03-elim 04-03-reverse 03-project 03-false 03-02 03-neg 03-03 03-06 09-meet lab-outside lab-included lab-image'],
     ['Disjunction','lab-either lab-access 03-04 03-cases 03-mirror lab-negative-chain 03-morgan lab-iff-directions lab-fault lab-equiv 03-iff lab-logic-boundary 08-branch 08-morgan'],
     ['Witnesses','04-01 04-02 04-open 04-03 lab-ranges 04-none 04-06 lab-depend 04-carry 05-counter'],
@@ -13,13 +14,13 @@ export const groves=[
   ['Recursion and arithmetic',[
     ['Switches','07-fare 07-select 07-and 07-option 07-or lab-different lab-switch-proof 07-toggle lab-carry lab-memory'],
     ['Iteration','07-rec 07-induct lab-principle 07-invariant lab-mutual s2-1-stride lab-staircase s2-1-all lab-successor s2-1-gap lab-lists lab-total lab-inventory s2-6-prefix s2-6-strong'],
-    ['Counting','s2-1-step s2-1-unit s2-1-pred lab-edge s2-2-count lab-join s2-2-addEq lab-left-zero lab-shift lab-swap lab-cancel lab-nest lab-rewire lab-repairs lab-cut lab-overdraft lab-mirror lab-distance lab-merge lab-cross lab-separation lab-symmetry'],
+    ['Counting','s2-1-step s2-1-unit s2-1-pred lab-edge s2-2-count lab-join lab-again-double s2-2-addEq lab-left-zero lab-shift lab-swap lab-cancel lab-nest lab-rewire lab-repairs lab-cut lab-overdraft lab-mirror lab-distance lab-merge lab-cross lab-separation lab-symmetry'],
     ['Powers','s2-2-mul s2-2-power lab-loss lab-border s2-2-mulEq s2-2-machine lab-power-tiles lab-halves lab-reduce lab-overflow lab-bit-depth'],
     ['Rational numbers','lab-fraction lab-reciprocal lab-opposite lab-unit lab-product lab-unit-sides lab-cancel-fraction lab-left-inverse lab-unique lab-identify lab-common lab-divide lab-inside lab-affine lab-hole lab-refine lab-smaller lab-scale-down'],
     ['Descent','lab-descent lab-least lab-digits lab-drop s2-6-sqrt s3-5-four s9-4-prefix'],
   ]],
   ['Equality and structure',[
-    ['Equality','05-subst 05-trans 05-symm 05-def 05-refl 05-places 04-04 05-congr lab-collapse 05-chain lab-retract'],
+    ['Equality','05-subst 05-trans lab-again-reading 05-symm 05-def 05-refl 05-places 04-04 05-congr lab-collapse 05-chain lab-retract'],
     ['Order','09-member lab-order lab-pay lab-strict lab-lower lab-upper lab-clamp lab-meet-order lab-bounds lab-strict-chain'],
     ['Quotients','09-relation 09-quot 09-distinguish 09-final lab-fibres s4-1-pigeon s4-1-quot s4-1-inverse'],
     ['Symmetries','s4-2-order s4-2-cancel s4-2-kernel s4-2-lagrange s4-8-splitting s4-8-galois s4-8-radicals'],
@@ -75,119 +76,35 @@ const topics=new Map(groves)
 const orderedTrees=clockwise.flatMap(topic=>topics.get(topic).map(([tree])=>tree))
 export const order=new Map(orderedTrees.map((tree,i)=>[tree,i]))
 
-// The paired RH cells hold a single board, submission and navigation target.
-const root='s9-5-line@2'
-const desktop=[
-  ['07-select@1','07-and@1','02-01@1','02-01@2','s9-5-power@1','s9-5-epsilon@1'],
-  ['07-toggle@1','07-or@1','03-project@right','03-project@1','s9-5-power@2','s9-5-epsilon@2'],
-  ['lab-bounds@1','lab-meet-order@2','s9-5-line@2','s9-5-line@2','s9-5-power@3','s3-2-infinitude@1'],
-  ['s5-6-rolle@1','05-trans@1','05-symm@1','s9-5-line@1','s9-5-gap@1','s9-5-residue@1'],
-  ['s7-3-inverse@1','s3-4-crt@2','s5-5-ivt@common','s9-5-transfer@1','s9-5-transfer@2','s9-5-gap@2'],
-]
-const portrait=[
-  ['07-select@1','07-or@1','07-toggle@1'],
-  ['07-and@1','02-01@1','02-01@2'],
-  ['s5-5-ivt@common','03-project@right','03-project@1'],
-  ['s5-6-rolle@1','05-trans@1','05-symm@1'],
-  ['lab-bounds@1','s9-5-line@2','lab-meet-order@2'],
-  ['s7-3-inverse@1','s9-5-line@2','s9-5-line@1'],
-  ['s3-4-crt@2','s9-5-transfer@1','s9-5-transfer@2'],
-  ['s3-2-infinitude@1','s9-5-residue@1','s9-5-gap@2'],
-  ['s9-5-epsilon@1','s9-5-power@3','s9-5-gap@1'],
-  ['s9-5-epsilon@2','s9-5-power@2','s9-5-power@1'],
-]
-
-// A single edge-connected walk folds the remaining topics around the center.
-// Each side begins and ends on its inner edge. The two short rows trim a corner.
-function perimeter(width,height,side,cap,coreHeight){
-  const path=[]
-  function strip(points,flip){
-    for(const [x,y] of points)path.push(flip?[width-1-x,height-1-y]:[x,y])
+// Layout is solved offline. Stable task IDs keep the plan independent of
+// changes to chapter numbering, save slots and progression.
+export function worldLayouts(nodes){
+  const plans=JSON.parse(readFileSync(new URL('./course/atlas-plan.json',import.meta.url)))
+  function resolve(rows){
+    const cells=new Map(),width=rows[0].split(' ').length
+    rows.forEach((row,y)=>{
+      const ids=row.split(' ')
+      assert.equal(ids.length,width)
+      ids.forEach((id,x)=>{
+        if(id==='.')return
+        if(!cells.has(id))cells.set(id,[x,y,1,1])
+        else{
+          const r=cells.get(id)
+          assert.equal(id,'s9-5-line@2')
+          assert.equal(x-r[0]+y-r[1],1)
+          r[2]+=x-r[0]
+          r[3]+=y-r[1]
+        }
+      })
+    })
+    assert.equal(cells.size,nodes.length,'Regenerate the map with node tools/arrange-world.mjs')
+    const rects=nodes.map(n=>{
+      assert(cells.has(n.id),'No location for '+n.id)
+      return cells.get(n.id)
+    })
+    return {width,height:rows.length,rects}
   }
-  function across(depth){
-    const top=[],columns=width-side*2
-    if(columns===3){
-      for(let y=0;y<depth;y++){
-        top.push([side+y%2,y],[side+1-y%2,y])
-      }
-      for(let y=depth-1;y>=0;y--)top.push([side+2,y])
-    }else{
-      for(let x=0;x<columns;x++){
-        for(let y=0;y<depth;y++)top.push([side+x,x%2?depth-1-y:y])
-      }
-    }
-    return top
-  }
-  const edge=[]
-  for(let y=0;y<height;y++){
-    const cut=width===19?2:1
-    const count=side-(y>=height-2*cut?cut:0)
-    for(let x=0;x<count;x++)edge.push([width-side+(y%2?count-1-x:x),y])
-  }
-  strip(across(cap),false)
-  strip(edge,false)
-  strip(across(height-cap-coreHeight),true)
-  strip(edge,true)
-  return path
-}
-
-// Place the first three choices within a single pan of the opening task.
-const opening=[
-  ['01-letters@1','01-02@1','lab-ledger@1'],
-  ['01-letters@2','01-01@1','01-03@1'],
-  ['lab-fixed-truth@1','lab-claims@1','01-03@choice'],
-  ['01-04@routes','01-04@2','01-04@1']
-]
-function packWorld(nodes,phone){
-  const core=phone?portrait:desktop
-  const width=phone?19:26,height=phone?28:20
-  const side=(width-core[0].length)/2,cap=Math.floor((height-core.length)/2)
-  const points=perimeter(width,height,side,cap,core.length)
-  const cells=new Map()
-  assert.equal(core.flat().filter(id=>id===root).length,2)
-  core.forEach((row,y)=>row.forEach((id,x)=>{
-    assert.equal(row.length,core[0].length)
-    if(!cells.has(id))cells.set(id,[x+side,y+cap,id===root&&!phone?2:1,id===root&&phone?2:1])
-    else{
-      assert.equal(id,root)
-      const [firstX,firstY,w,h]=cells.get(id)
-      assert.deepEqual([x+side,y+cap],[firstX+w-1,firstY+h-1])
-    }
-  }))
-  opening.forEach((row,y)=>row.forEach((id,x)=>cells.set(id,[side+x,1+y,1,1])))
-  const filled=new Set([...cells.values()].map(([x,y])=>y*width+x))
-  const spaces=points.filter(([x,y])=>!filled.has(y*width+x))
-  const remaining=nodes.filter(n=>!cells.has(n.id))
-  assert(remaining.every(n=>order.has(n.tree)),'Missing topic for an outer task')
-  remaining.sort((a,b)=>order.get(a.tree)-order.get(b.tree))
-  assert.equal(remaining.length,spaces.length,'Review the central slice and world dimensions')
-  remaining.forEach(({id},i)=>cells.set(id,[...spaces[i],1,1]))
-  const rects=nodes.map(n=>cells.get(n.id))
-  const occupied=new Set()
-  for(const [x,y,w,h] of rects){
-    assert(x>=0&&y>=0&&x+w<=width&&y+h<=height)
-    for(let row=y;row<y+h;row++)for(let col=x;col<x+w;col++){
-      const index=row*width+col
-      assert(!occupied.has(index),'Overlapping tasks at '+index)
-      occupied.add(index)
-    }
-  }
-  assert.equal(occupied.size,nodes.length+1)
-  for(const [i,[x,y]] of points.entries()){
-    const [u,v]=points.at(i-1)
-    assert.equal(Math.abs(x-u)+Math.abs(y-v),1,'Disconnected outer path')
-  }
-  return {width,height,rects}
-}
-
-export function worldLayouts(nodes,trunk=[]){
-  const center=new Set(desktop.flat())
-  assert.deepEqual(new Set(portrait.flat()),center,'Keep the same tasks in both centers')
-  for(const id of trunk)assert(center.has(id),'Missing central producer '+id)
-  return {
-    desktop:packWorld(nodes,false),
-    portrait:packWorld(nodes,true)
-  }
+  return {desktop:resolve(plans.desktop),portrait:resolve(plans.portrait)}
 }
 
 // Keep the opening and the common center level. Elsewhere grow the columns
@@ -206,11 +123,11 @@ function packColumns(nodes,{rects,width,height},phone){
     items.sort((a,b)=>a.y-b.y)
     const ratio=Math.abs((2*x+1-width)/width),mid=height/2
     const core=ratio<.24
-    const reach=1-.22*ratio**3
+    const reach=1-.07*ratio**3
     function edge(i){
       const a=items[i-1],b=items[i],y=b?.y??a.y+a.h
-      const blend=core?Math.max(0,Math.min(1,(y-5)/3,(Math.abs(y-mid)-2)/3)):1
-      const spacing=Math.sin(x*2.3+y*.39)*.36+Math.cos(.76*x)*.3
+      const blend=core?Math.max(0,Math.min(1,(y-8)/3,(Math.abs(y-mid)-2)/3)):1
+      const spacing=Math.sin(x*2.3+y*.39)*.17+Math.cos(.76*x)*.13
       const bank=a&&b?(a.weight-b.weight)*.025:0
       return Math.round((y+blend*((y-mid)*(reach-1)+spacing+bank))*100)/100
     }

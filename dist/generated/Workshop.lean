@@ -141,6 +141,12 @@ theorem q_lab_callbacks_2_0_0_contract (h : Bool → Bool) (x : Bool) : (((q_lab
   unfold q_lab_callbacks_2_0_0
   cases x <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
 
+-- lab-again-twice / 1
+noncomputable def q_lab_again_twice_1_0_0 (x : Bool) (f : Bool → Bool) : Bool := Function.comp f f x
+theorem q_lab_again_twice_1_0_0_contract (x : Bool) (f : Bool → Bool) : ((q_lab_again_twice_1_0_0 x f) = (f (f x))) := by
+  unfold q_lab_again_twice_1_0_0
+  cases x <;> (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+
 -- lab-claims / 1
 noncomputable def q_lab_claims_1_0_0 (a : Prop) (b : Prop) : Prop := (a → b)
 theorem q_lab_claims_1_0_0_contract (a : Prop) (b : Prop) : ((q_lab_claims_1_0_0 a b) ↔ (a → b)) := by
@@ -227,6 +233,12 @@ theorem q_lab_negative_chain_1_0_alt_0 (P Q R : Prop) (f : P → Q) (g : Q → R
 theorem q_lab_negative_chain_2_0_0 (P Q R : Prop) (f : P → Q) (g : P → R) (h : R ∧ Q → False) : P → False := q_lab_deny_proof_2_0_0 _ _ (fun (h₂ : P) => And.intro (g h₂) (f h₂)) (h)
 theorem q_lab_negative_chain_2_0_alt_0 (P Q R : Prop) (f : P → Q) (g : P → R) (h : R ∧ Q → False) : P → False := fun (h₂ : P) => h (And.intro (g h₂) (f h₂))
 
+-- lab-again-promise / 1
+noncomputable def q_lab_again_promise_1_0_0 (a : Prop) (b : Prop) : Prop := (((¬ a)) ∨ b)
+theorem q_lab_again_promise_1_0_0_contract (a : Prop) (b : Prop) : ((q_lab_again_promise_1_0_0 a b) ↔ (a → b)) := by
+  unfold q_lab_again_promise_1_0_0
+  (try simp [Bool.forall_bool, Bool.exists_bool, Function.comp]) <;> grind
+
 -- lab-iff-directions / 1
 theorem q_lab_iff_directions_1_0_0 (P Q : Prop) (h : (P → Q) ∧ (Q → P)) (q : Q) : P := And.right h q
 
@@ -301,6 +313,10 @@ theorem q_lab_retract_1_0_0 (A B : Type) (f : A → B) (g : B → A) (x : A) (y 
 -- lab-retract / 2
 theorem q_lab_retract_2_0_0 (A : Type) (f : A → A) (g : A → A) (ff : ∀ x : A, f (f x) = x) (gg : ∀ x : A, g (g x) = x) (swap : ∀ x : A, f (g x) = g (f x)) : ∀ y : A, f (g (f (g y))) = y := fun (x : A) => Eq.trans (congrArg f (Eq.symm (swap (g x)))) (Eq.trans (ff (g (g x))) (gg x))
 theorem q_lab_retract_2_0_alt_0 (A : Type) (f : A → A) (g : A → A) (ff : ∀ x : A, f (f x) = x) (gg : ∀ x : A, g (g x) = x) (swap : ∀ x : A, f (g x) = g (f x)) : ∀ y : A, f (g (f (g y))) = y := fun (x : A) => Eq.trans (congrArg f (congrArg g (swap x))) (Eq.trans (congrArg f (gg (f x))) (ff x))
+
+-- lab-again-reading / 1
+theorem q_lab_again_reading_1_0_0 (A B : Type) (a b c : A) (h : a = b) (k : c = b) (f : A → B) : f a = f c := congrArg f (Eq.trans h (Eq.symm k))
+theorem q_lab_again_reading_1_0_alt_0 (A B : Type) (a b c : A) (h : a = b) (k : c = b) (f : A → B) : f a = f c := Eq.trans (congrArg f h) (Eq.symm (congrArg f k))
 
 -- lab-logic-boundary / 1
 noncomputable def q_lab_logic_boundary_1_0_0 (a : Prop) (b : Prop) : Prop := ((a → b) ∧ (b → a))
@@ -547,6 +563,16 @@ noncomputable def q_lab_power_tiles_1_0_1 (n : Nat) : Nat := ((Nat.succ ((1 + 1)
 noncomputable def q_lab_power_tiles_1_0_2 (n : Nat) : Nat := 1
 theorem q_lab_power_tiles_1_0_0_contract (n : Nat) : ((q_lab_power_tiles_1_0_0 n) = (3 * (n * n))) ∧ ((q_lab_power_tiles_1_0_1 n) = (3 * n)) ∧ ((q_lab_power_tiles_1_0_2 n) = 1) ∧ (((n ^ 3) + ((q_lab_power_tiles_1_0_0 n) + ((q_lab_power_tiles_1_0_1 n) + (q_lab_power_tiles_1_0_2 n)))) = ((Nat.succ n) ^ 3)) := by
   unfold q_lab_power_tiles_1_0_0 q_lab_power_tiles_1_0_1 q_lab_power_tiles_1_0_2
+  grind
+
+-- lab-again-double / 1
+noncomputable def q_lab_again_double_1_0_0 (a : Nat) : Nat := ((Nat.succ 1) * a)
+theorem q_lab_again_double_1_0_0_contract (a : Nat) : ((q_lab_again_double_1_0_0 a) = (a + a)) := by
+  unfold q_lab_again_double_1_0_0
+  grind
+noncomputable def q_lab_again_double_1_0_alt_0 (a : Nat) : Nat := (a * (Nat.succ 1))
+theorem q_lab_again_double_1_0_alt_0_contract (a : Nat) : ((q_lab_again_double_1_0_alt_0 a) = (a + a)) := by
+  unfold q_lab_again_double_1_0_alt_0
   grind
 
 -- lab-order / 1
@@ -1040,6 +1066,8 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_callbacks_1_0_alt_0_contract
 #print axioms q_lab_callbacks_2_0_0
 #print axioms q_lab_callbacks_2_0_0_contract
+#print axioms q_lab_again_twice_1_0_0
+#print axioms q_lab_again_twice_1_0_0_contract
 #print axioms q_lab_claims_1_0_0
 #print axioms q_lab_claims_1_0_0_contract
 #print axioms q_lab_fixed_truth_1_0_0
@@ -1074,6 +1102,8 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_negative_chain_1_0_alt_0
 #print axioms q_lab_negative_chain_2_0_0
 #print axioms q_lab_negative_chain_2_0_alt_0
+#print axioms q_lab_again_promise_1_0_0
+#print axioms q_lab_again_promise_1_0_0_contract
 #print axioms q_lab_iff_directions_1_0_0
 #print axioms q_lab_iff_directions_2_0_0
 #print axioms q_lab_iff_directions_2_0_alt_0
@@ -1105,6 +1135,8 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_retract_1_0_0
 #print axioms q_lab_retract_2_0_0
 #print axioms q_lab_retract_2_0_alt_0
+#print axioms q_lab_again_reading_1_0_0
+#print axioms q_lab_again_reading_1_0_alt_0
 #print axioms q_lab_logic_boundary_1_0_0
 #print axioms q_lab_logic_boundary_1_0_1
 #print axioms q_lab_logic_boundary_1_0_0_contract
@@ -1205,6 +1237,10 @@ theorem q_s2_6_sqrt_2_0_0 (q : Rat) : q * q = 2 → False := fun (h : q * q = 2)
 #print axioms q_lab_power_tiles_1_0_1
 #print axioms q_lab_power_tiles_1_0_2
 #print axioms q_lab_power_tiles_1_0_0_contract
+#print axioms q_lab_again_double_1_0_0
+#print axioms q_lab_again_double_1_0_0_contract
+#print axioms q_lab_again_double_1_0_alt_0
+#print axioms q_lab_again_double_1_0_alt_0_contract
 #print axioms q_lab_order_1_0_0
 #print axioms q_lab_order_1_0_0_contract
 #print axioms q_lab_order_1_0_alt_0
