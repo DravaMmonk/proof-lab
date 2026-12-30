@@ -43,8 +43,7 @@ function controls(){
     (hasTray()?panelButton('tray','元件托盘','tray','shelf',workspace.trayOpen):'')+
     (session.lesson.features.named?panelButton('terms','类型速查','terms','term-panel',workspace.phoneTermsOpen):''):''
   $('dock').innerHTML=mobileKeys+'<div class="task-controls">'+(workspace.phone?'':cases)+
-    textBtn(state==='pass'?'summary':'submit',label,hardMode()&&state==='fail'?'close':icon,'play-action run-go is-'+state,
-      state==='skip'?'aria-haspopup="dialog"':'')+'</div>'
+    textBtn(state==='pass'?'summary':'submit',label,hardMode()&&state==='fail'?'close':icon,'play-action run-go is-'+state)+'</div>'
   selectionInsets.disconnect()
   for(const el of [workspace.phone?$('shelf'):$('selection'),$('dock').querySelector('.task-controls'),$('board'),$('controls')])selectionInsets.observe(el)
 }

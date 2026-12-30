@@ -2,31 +2,29 @@
 
 ## Exploring the map
 
-The world contains 360 levels and 519 task locations. Solve the first matching puzzle to see three exits open on the map. The lesson on type universes, the introduction to propositions and the extra matching exercise are adjacent. Players can follow any of those branches.
+The atlas contains 360 regions for 519 tasks. All the tasks of a level share one outline and one number. Solve the first matching puzzle to open three adjacent exits. They lead to type universes, propositions and another matching exercise. All three are immediately playable.
 
 | Action | Desktop | Portrait |
 | --- | --- | --- |
-| Leave the workbench | Use the map button, zoom out or drag the task past the center. | Tap the map, pinch inward, swipe sideways or pull beyond an end of the scroll area. |
-| Look around | Pan, scroll to zoom or use the arrow and plus/minus keys. | Pan with one finger, pinch with two or tap a direction at the bottom. |
-| Enter | Click a nearby circuit, press Enter or zoom toward the center and pause. | Tap a nearby circuit or spread two fingers and pause. |
-| Find a prerequisite | Center a gray task and follow the prerequisite button. | The same button is below the map. |
-| Return | Press Escape or use the return button. | Tap the return button. |
+| Inspect connected levels | Drag empty canvas. Bring a neighbor into focus to enter. | Drag sideways, or scroll past the top or bottom and hold for 165 ms before continuing. |
+| Undo a crossing | Keep holding and pull back. Release an incomplete pan to recenter. | The same gesture works after crossing the scroll limit. Ordinary scrolling keeps its reading position. |
+| Change tasks | Use the task buttons inside the level. | Tap the task buttons. |
+| Open the whole map | Zoom out or click the map button. | Pinch inward or tap the map button. |
+| Explore the atlas | Drag, scroll to zoom, or use arrows and plus/minus keys. | Pan with one finger and pinch with two. |
+| Enter a level | Click, press Enter or zoom toward a playable region and pause. | Tap a nearby region or spread two fingers and pause. |
+| Return | Press Escape or click Return. | Tap Return. |
 
-The [camera](../dist/board/world-camera.js) waits for 265 ms of quiet input. New input cancels the switch. Releasing a pan beyond the edge can focus the adjacent task. Zooming out leaves the player in the overview. A narrow neutral strip between tasks prevents a snap on a seam. The [map controller](../dist/ui/world.js) handles focus, directory navigation, result links and the reduced-motion setting.
+The [camera](../dist/board/world-camera.js) waits for 265 ms of quiet input at the zoom threshold. Reversing direction cancels the switch. Workbench panning stays in a [local view](../dist/board/neighborhood.js) with only directly connected levels. Its editable center initially takes 95% of the width and height between the controls. A long proof extends beyond that window. Only the center accepts edits. The [pan handler](../dist/board/world-pan.js) retains the origin and undo history through a reversal.
 
-The [trail search](../dist/board/world-trails.js) gives priority to an unfinished step, a return puzzle or the other input of a nearby merge. Every newly reachable exit appears in the route picker, regardless of distance. Following solved ancestors finds a junction with an open branch. The route picker never reveals a solution.
-
-A successful submission shows a one-shot pulse from the output toward new exits. Within a lesson the camera moves on after a short interval. Input, a dialog, loss of focus or reduced motion stops automatic travel. Players can reopen the full proof summary from the map. A changed result that reopens later problems still requires an explicit review.
-
-Only the focused workbench can change a circuit. Its native ports, tray, case viewer and submission checks stay in place. Returning to the same task keeps undo history. Changing tasks uses the normal draft and profile machinery. The portrait workbench holds its horizontal position and scrolls vertically when a proof exceeds the available height. A drag that scrolls a long board must end before a new pull can leave it. The page arrow lets players jump to the other end with a port still selected. It stays hidden when the circuit fits. The surrounding map pans freely along both axes.
+A successful submission sends a [pulse](../dist/board/world-pulse.js) from the output sockets to the shared cut. The next task in a level always takes priority. One new destination opens directly in the workbench. At a fork the camera frames the new branches and their bends, and the outlines gain color in place. A shared result [moves between the two roles](../dist/board/world-transition.js) as a single card. The atlas keeps the two terminals in their own regions. Entering an unfinished task opens its introduction. Reduced motion preserves the same destinations.
 
 ## Unlocks and evidence
 
-The [curriculum](../tools/course/curriculum.mjs) gives each main lesson its concept prerequisites. Side lessons name the concepts they apply. [Route construction](../tools/course/route.mjs) adds the providers required by starter nodes, the primary solution and explicit citations in every case and rule. It removes redundant transitive edges. A new level opens when its prerequisites are complete. Steps in a single lesson keep their authored order. The directory retains a suggested sequence.
+The [curriculum](../tools/course/curriculum.mjs) gives each main lesson its concept prerequisites. Side lessons name the concepts they apply. [Route construction](../tools/course/route.mjs) adds the providers required by starter nodes, the primary solution and explicit citations in every case and rule. It removes redundant transitive edges. A new level opens when its prerequisites are complete. Steps in a single lesson keep their authored order.
 
 A tool from another branch can become available when earned. The library checks the player's actual submission before a reusable part can be used. Optional shortcuts do not become entrance requirements. The tests replay a separate journal for each destination containing only its ancestors and the destination itself.
 
-A dotted trail marks a nearby teaching dependency. A solid cable connects sockets on one board. Violet marks show result transfers. Double-tap an endpoint or use the wire button to follow a source or destination. A shared output opens a list of destinations. Long transfers use paired endpoints and draw their path when selected. The [world model](../dist/board/world.js) resolves inputs through their explicit origins and rules through player part sources or the local law entry. Spatial proximity never changes the proof context.
+Dashed leads show prerequisites. Solid violet leads run from a checked output to its actual use. Multiple pins join at a common junction. The [world model](../dist/board/world.js) reads explicit origins on premises, the producers of reusable parts and local rule citations. A checked construction example must match both the value and type. The first matching puzzle supplies examples used in two of its neighbors. A zero-argument theorem can become an input, while parameterized rules keep their argument sockets. The submitted board, its assumptions and downstream checks remain available through the library.
 
 ## Revisiting a puzzle
 
@@ -36,18 +34,11 @@ A separate draft is available for the 64 puzzles with authored alternatives. The
 
 ## Rendering and fog
 
-The map reads saved work through the same stable keys as the editor. An unlocked task shows its selected draft, its submitted work if there is no draft, or its starter. A task with an unavailable dependency always projects the starter alone. Its cards have neutral outlines and no labels or imports. A locked task immediately beyond a discovered route has a stronger outline. The destination remains identifiable from the full map. The initial world contains 1,909 cards and 374 starter wires, including the outlines in the fog. The static course download still contains reference solutions.
+The [world model](../dist/board/world.js) reads the selected draft, a submitted circuit or the starter in that order. Locked tasks use only their preset shapes, with no text, saved drafts or reference answers. The opening atlas includes 1,942 cards and 374 internal wires. A locked part of a level stays gray even when its preceding task is pulsing.
 
-The [painter](../dist/board/world-paint.js) uses a single canvas. It shares the settled editor bounds while a board is active. In the overview, column lookup limits drawing to visible content plus a margin. Reverse links are collected in small batches with a 2.5 ms time budget. At wide scales the renderer keeps all circuits in a bitmap with a maximum edge of 2,400 pixels. No separate editor is mounted for an offscreen task. The foreground canvas backing store is limited to four million pixels and twice the CSS pixel density. Motion updates coalesce into one draw per animation frame.
+The [placement pass](../tools/arrange-world.mjs) assigns one cell per level. The desktop seed uses 23 columns and 16 rows. The portrait seed uses 16 columns and 24 rows. The five levels in the last chapter occupy central cells. The [opening measurements](../tools/measure-world.mjs) capture both orientations in the running editor. The [packing pass](../dist/board/world-layout.js) uses real card dimensions and pushes neighbors aside to fit larger circuits. It retains separate desktop and portrait placements. The [partition](../dist/board/world-regions.js) sweeps changes of ownership and width, assigning all free space to adjacent levels and stitching collinear cuts before drawing them. Each shared boundary receives one dashed stroke.
 
-The [layout generator](../tools/proof-world-layout.mjs) assigns the following seed grids. A fixed neighborhood near the opening and the final convergence stay together. The surrounding columns vary in spacing with the size of the preset input banks. The build emits two compact location rectangles per task. The editor saves desktop and portrait card placements separately.
-
-| Placement seed | Task grid | RH anchor |
-| --- | --- | --- |
-| Desktop | 26 columns × 21 rows | Two cells side by side |
-| Portrait | 19 columns × 30 rows | Two cells stacked |
-
-The root has one board and one save key. The generator checks the central slice, duplicate homes and boundaries. A new task requires a topic and sufficient space in both plans. Run `node --test tests/world.mjs tests/curriculum.mjs` to check hit testing, camera bounds, fog, reference fan-out, gestures and independent progression.
+The [painter](../dist/board/world-paint.js) keeps the editable circuit in the DOM and separates static artwork from breathing and traveling lights. A column index limits work near the camera. Routes reuse a [corridor graph](../dist/board/world-routing.js), sampled curves and cached paths. A full-sheet bitmap with a maximum edge of 3,328 pixels serves wide views. Only the camera changes scale. No zoom threshold hides an entire circuit. Run `node --test tests/world.mjs tests/curriculum.mjs` to check coverage, shared cuts, input origins, motion, fog and independent progression.
 
 ## Seven topics around a common center
 
@@ -63,7 +54,7 @@ Give each teaching sequence, challenge and side route a home by mathematical sub
 | Equality and structure | 6 | Put rewriting and comparison near the center. Keep symmetry, quotients and fields together. |
 | Recursion and arithmetic | 6 | Follow descent from choosing a minimal witness to the irrationality of a square root and the fourth-power problem. |
 
-The topic registry assigns ten tasks directly to RH and the other 509 tasks to 37 small trees. Seven early producers from the reference proof and twelve other tasks occupy central cells while retaining their original topic. Each appears once on the map. The guided route can change without moving a single card.
+The topic registry assigns ten tasks directly to RH and the other 509 tasks to 37 small trees. Every topic and each small tree occupies a connected group of cells when diagonal neighbors are included. Task identities survive changes to the chapter order.
 
 | Example tree | Local goal and branches | Relation to the central tree |
 | --- | --- | --- |
@@ -74,11 +65,11 @@ The topic registry assigns ten tasks directly to RH and the other 509 tasks to 3
 
 Give each task one home and one save key. A second tree can display a reference to a shared producer, with the same circuit and a return path. The registry uses stable level IDs. Adding a level without a home or assigning it twice fails the audit. Chapters determine neither neighborhood nor terminal status.
 
-The offline [placement pass](../tools/arrange-world.mjs) pins the first forks, the convergence at composition and the last paths to RH. A seeded search moves individual puzzles and whole runs, keeping tasks of one level adjacent while shortening trips to prerequisites, earlier puzzles and related topics. It produces separate [desktop and phone plans](../tools/course/atlas-plan.json). Stamping reads these plans without rerunning the search. The browser receives only rectangles.
+The offline [placement pass](../tools/arrange-world.mjs) pins the opening forks and the final convergence. A seeded search groups related topics and shortens trips to prerequisites. The [desktop and phone plans](../tools/course/atlas-plan.json) place 323 and 324 of the 359 noninitial levels, respectively, next to at least one prerequisite, including diagonals. Stamping reads both plans without rerunning the search.
 
 ## One leaf, many destinations
 
-Start at the substitution piece in 9-2. The player has `x = y` and `y = z`. Substituting in the first equality proves `x = z`. Keep the submitted circuit beside the tasks that use it. Select its output to show four destinations.
+Start at the substitution piece in 9-2. The player has `x = y` and `y = z`. Substituting in the first equality proves `x = z`. Keep the submitted circuit beside the tasks that use it. Four examples follow the same result into different topics.
 
 | Destination | What the player does with transitivity |
 | --- | --- |
@@ -91,7 +82,7 @@ The same pattern works for projection out of a conjunction. At 5-5 task 1, follo
 
 ### How much of the map can share a route?
 
-Run `node tools/proof-world.mjs` for the [reference audit](../tools/proof-world.mjs) or pass `--map` for the task IDs, topics, small trees and directed uses. Walk backward from the RH goal, then walk forward from **every** result on those paths. Exclude the 17 starting tasks from the second count. The second walk finds 277 other tasks, including 201 directly using a result in the central proof. Of the 378 other tasks with no later reference use, 195 share such a source. For [stage challenges](../dist/course/advanced.js) with no later use, the corresponding count is **21 of 24**. This excludes RH itself and component extensions. A terminal here is a task with no outgoing reference edge, regardless of how many goals its board contains.
+Run `node tools/proof-world.mjs` for the [reference audit](../tools/proof-world.mjs) or pass `--map` for the task IDs, topics, small trees and directed uses. Walk backward from the RH goal, then walk forward from **every** result on those paths. Exclude the 17 starting tasks from the second count. The second walk finds 277 other tasks, including 201 directly using a result in the central proof. Of the 377 other tasks with no later reference use, 195 share such a source. For [stage challenges](../dist/course/advanced.js) with no later use, the corresponding count is **21 of 24**. This excludes RH itself and component extensions. A terminal here is a task with no outgoing reference edge, regardless of how many goals its board contains.
 
 This measures sharing in the current reference circuits. It does not establish a dependence of RH on any of those 277 tasks. It also leaves room for new links when players submit different solutions. Never require a challenge reward to finish the main route.
 
@@ -152,7 +143,7 @@ The minimum workshop at 19-7 supplies antisymmetry. The final four lessons use t
 
 ### Continuous network experiment
 
-Run `node tools/proof-world.mjs --network` to emit the reference cards, socket sources and both sets of placement hints. The export keeps 868 individual import uses across the 686 task pairs. Together with 4,708 local wires, this gives 5,576 directed connections. The model includes one reference case per task. A derived component points at the output of the producing task. A referenced result points at the recorded goal. Generated integer indices are local to this export.
+Run `node tools/proof-world.mjs --network` to emit the reference cards, socket sources and both sets of placement hints. The export keeps 871 individual import uses across 689 task pairs. Together with 4,708 local wires, this gives 5,579 directed connections. The atlas also shows two cited inputs left unused by these particular solutions. The model includes one reference case per task. A derived component points at the output of the producing task. A referenced result points at the recorded goal. Generated integer indices are local to this export.
 
 Run `node tools/benchmark-proof-network.mjs` to compare the imported task pairs to the reference audit and check both layouts. It also tests two simultaneous cuts, repair, cycle rejection and whether moving cards leaves the proof state intact. Cutting the incoming wire on the right bound touches 11 cards across three tasks. Cutting the input of the transitivity result touches 648 cards across 126 tasks. Both counts include the edited card. The check follows the current reference circuits. It cannot predict the effects of an alternative player implementation.
 

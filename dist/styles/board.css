@@ -18,10 +18,10 @@
 #pieces .node.moving{z-index:10;cursor:grabbing}
 #ports .port.moving{z-index:11}
 .kit-board .port-anchor{visibility:hidden;pointer-events:none}
-/* Read a card through a busy circuit. A selected wire rises above all cards. */
-#wires{z-index:0}
+/* Leads are visible across every card. Sockets retain the hit area. */
+#wires{z-index:4}
 .board-wires{z-index:8;width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.halo{stroke:var(--play-canvas);stroke-width:10}
+.halo{stroke:var(--play-canvas);stroke-width:8;stroke-opacity:.8}
 .lead{stroke:currentColor;stroke-width:4}
 .lit .lead{stroke-width:5.5}
 .ghost{stroke:var(--play-key-top);stroke-width:3;stroke-dasharray:7 6}

@@ -1,7 +1,6 @@
 // Line icons and the illustrated term pieces.
 const paths={
  start:'M6 4v16l13-8z',
- skip:'M4 5v14l11-7zM19 5v14',
  back:'M15 5l-7 7 7 7',
  branch:'M6 21V4m-3 3 3-3 3 3M6 17q0-6 6-6h6m-3-3 3 3-3 3',
  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',

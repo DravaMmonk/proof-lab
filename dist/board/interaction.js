@@ -176,15 +176,12 @@ document.addEventListener('pointermove',e=>{
   }
   if(!g.moved){
     g.moved=true
-    try{g.target.setPointerCapture(e.pointerId)}catch{}
+    try{(g.type==='pan'?$('board'):g.target).setPointerCapture(e.pointerId)}catch{}
     if(g.type==='move'||g.type==='add')g.preview=beginPreview(g.id,g.kind)
     if(g.type==='wire'){workspace.port=g.jack;workspace.sel=null;refresh()}
   }
   if(g.type==='pan'){
-    if(!workspace.phone)workspace.camera.x=g.camera.x+dx
-    workspace.camera.y=g.camera.y+dy
-    applyView(g.camera.y)
-    workspace.map.pan(dx,dy,g.camera.y+dy-workspace.camera.y)
+    workspace.map.pan(g,dx,dy)
   }else if(g.type==='move'){
     const n=$('node-'+g.id)
     const u=boundX(g.loc[0]+dx/workspace.camera.z,n.offsetWidth),v=boundY(g.loc[1]+dy/workspace.camera.z,n.offsetHeight)

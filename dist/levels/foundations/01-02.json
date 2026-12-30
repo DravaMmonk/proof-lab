@@ -34,7 +34,12 @@
           "id": "s1",
           "term": "Nat",
           "type": "Type",
-          "role": "constant"
+          "role": "constant",
+          "copyOf": {
+            "level": "01-01",
+            "task": "1",
+            "goal": 2
+          }
         },
         {
           "id": "s2",

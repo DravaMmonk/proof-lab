@@ -19,8 +19,9 @@ import {$,all,esc,formulaMarkup,rewriteMarkup,slotFormula,clamp,textBtn,sidebarH
 import {session,hardMode} from '../course/session.js'
 import {showTooltip,hideTooltip,setFormulaTip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
-import {terminalColumns,wireBend} from './flow.js'
-import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,applyView,deskSpace,maxZoom,boardBounds} from './layout.js'
+import {terminalColumns} from './flow.js'
+import {cable} from './wire-shape.js'
+import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,applyView,deskSpace,maxZoom,boardBounds,shareGeometry} from './layout.js'
 
 function fit(reset=false){
   if(workspace.phone){
@@ -345,8 +346,10 @@ function renderBoard(priority){
   paintTerms()
   if(!settleBoard(priority))return false
   workspace.map.invalidate()
-  // Only viewport changes need to constrain a stationary camera.
-  if(previousSize?.w!==workspace.size.w||previousSize?.h!==workspace.size.h)applyView()
+  // Refit on a new viewport width. A retracting mobile browser bar must
+  // preserve the reading position within a long vertical circuit.
+  if(previousSize&&previousSize.w!==workspace.size.w&&!workspace.gesture)fit(true)
+  else if(previousSize?.h!==workspace.size.h)applyView()
   refresh()
   return true
 }
@@ -409,18 +412,22 @@ function positionPorts(){
     button.style.left=x+'px'
     button.style.top=y+'px'
   }
+  shareGeometry(centers)
   return centers
 }
 function point(k){
   const el=portEl(k).getBoundingClientRect(),origin=$('world').getBoundingClientRect()
   return [(el.left+el.width/2-origin.left)/workspace.camera.z,(el.top+el.height/2-origin.top)/workspace.camera.z]
 }
-function curve([x,y],[u,v]){
-  const [dx,dy]=wireBend(x,y,u,v,workspace.phone)
-  const d='M'+x+' '+y+' C'+[x+dx,y+dy,u-dx,v-dy,u,v].join(' ')
-  // Reverse wires bend past both sockets. Bound the full control polygon plus the halo.
-  const left=Math.min(x,u-dx)-6,top=Math.min(y,v-dy)-6
-  const right=Math.max(u,x+dx)+6,bottom=Math.max(v,y+dy)+6
+function curve(a,b,boxes=[]){
+  const segments=cable(a,b,workspace.phone,boxes)
+  const d='M'+a.join(' ')+' C'+segments.map(c=>c.join(' ')).join(' ')
+  // Bound the full control polygon and the halo, including reverse leads.
+  let left=a[0]-6,right=a[0]+6,top=a[1]-6,bottom=a[1]+6
+  for(const c of segments)for(let i=0;i<6;i+=2){
+    left=Math.min(left,c[i]-6);right=Math.max(right,c[i]+6)
+    top=Math.min(top,c[i+1]-6);bottom=Math.max(bottom,c[i+1]+6)
+  }
   const bounds=`x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"`
   return {d,bounds}
 }
@@ -437,6 +444,8 @@ function maskedWire(index,[x,y],[u,v],bounds,content,snapped=true){
     `<g mask="url(#${id})">${content}</g>`
 }
 function draw(ghost=null,hover=''){
+  const boxes=Array.from($('pieces').children,el=>({x:parseFloat(el.style.left),
+    y:parseFloat(el.style.top),w:el.offsetWidth,h:el.offsetHeight}))
   const centers=positionPorts()
   const svg=[],focus=[]
   const lit=new Set()
@@ -444,7 +453,7 @@ function draw(ghost=null,hover=''){
   for(const [input,output] of pairs){
     const active=(!workspace.port&&workspace.sel&&(workspace.sel===output||workspace.sel===nodeOf(input)))||hover===output||hover===input||workspace.port===output||workspace.port===input
     if(active){lit.add(input);lit.add(output)}
-    const start=centers.get(output),end=centers.get(input),{d,bounds}=curve(start,end)
+    const start=centers.get(output),end=centers.get(input),{d,bounds}=curve(start,end,boxes)
     const c=wireColor(output)
     const line=`<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`
     svg.push(maskedWire(svg.length,start,end,bounds,line))
@@ -452,7 +461,7 @@ function draw(ghost=null,hover=''){
   }
   if(ghost&&workspace.port){
     const start=centers.get(workspace.port)
-    const {d,bounds}=isIn(workspace.port)?curve(ghost,start):curve(start,ghost)
+    const {d,bounds}=isIn(workspace.port)?curve(ghost,start,boxes):curve(start,ghost,boxes)
     focus.push(maskedWire('ghost',start,ghost,bounds,`<path class="ghost" d="${d}"/>`,!!hover))
   }
   $('wires').classList.toggle('focus-wires',lit.size>0)

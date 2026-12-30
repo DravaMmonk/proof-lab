@@ -79,7 +79,15 @@ export function withLibrary(task,state,library){
       if(dependencies.some(e=>!e))return {...g,blocked:'请先完成「'+(g.label||'前置成果')+'」的来源任务。'}
       const classical=dependencies.some(e=>e.classical)
       if(classical&&constructive)return {...g,blocked:forbidden}
-      return {...g,classical,reference:dependencies.some(e=>e.reference)}
+      const value={...g,classical,reference:dependencies.some(e=>e.reference)}
+      if(g.sampleResult){
+        const origin=g.origins[0]
+        const result=dependencies[0].check.examples[origin.case][origin.goal]
+        if(result.term!==g.term||result.type!==g.type)return {...value,blocked:'前置案例的输出已变化，请重新检验。'}
+        value.term=result.term
+        value.type=result.type
+      }
+      return value
     }
     const given=c.given.map(resolve)
     const laws=c.laws&&Object.fromEntries(Object.entries(c.laws).map(([k,g])=>{

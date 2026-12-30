@@ -16,7 +16,7 @@ import {render,arrange,switchCase,go,edit,history,pick,pickPart,add,remove,stopR
 import {overlayHeight,revealFirstRow,revealCard,applyView,jumpPage} from '../board/layout.js'
 import {matchingPorts} from '../board/port-state.js'
 import {alternatives,terms,paintTerms,highlightTerms,syncReadings,renderBoard,refresh,labels} from '../board/render.js'
-import {locateNode,submit,skipLevel} from '../board/run.js'
+import {locateNode,submit} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
 import {otherSolution} from './solutions.js'
@@ -43,15 +43,14 @@ function action(act,el){
   if(el.closest('.quick-tools'))close()
   switch(cmd){
     case 'close':close();break
-    case 'map':case 'explore':
+    case 'map':
       closeAll()
       workspace.port=workspace.moveTarget=null
-      workspace.map.open(null,{explore:cmd==='explore'})
+      workspace.map.open()
       break
     case 'atlas':workspace.map.action(k);break
     case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
-    case 'skip-level':skipLevel();break
     case 'unwatch':{
       if(!workspace.watched.delete(k))break
       if(workspace.casesOpen){
@@ -90,9 +89,9 @@ function action(act,el){
       break
     }
     case 'task':
-      if(lessons[session.at].tasks[i]&&taskStatus(data,lessons[session.at],i,true)!=='locked')go(session.at,false,i)
+      if(lessons[session.at].tasks[i]&&taskStatus(data,lessons[session.at],i,true)!=='locked')workspace.map.task(i)
       break
-    case 'nextTask':if(canAdvance())go(session.at,false,session.taskIndex+1);break
+    case 'nextTask':if(canAdvance())workspace.map.task(session.taskIndex+1);break
     case 'unlock':if(data.developer)manageProgress();break
     case 'apply-progress':if(data.developer)confirmProgress();break
     case 'emblem':break
@@ -127,11 +126,7 @@ function action(act,el){
       break
     case 'theme':data.theme=k;applyTheme(k);save();all('[data-do^="theme:"]').forEach(b=>b.setAttribute('aria-pressed',b===el));renderBoard();break
     case 'book':book();break
-    case 'hint':
-      dialog('需要哪种帮助？','<p>探路只指方向，随时可以回来。解题提示会透露这道题的思路。</p>'+
-        actionBar(textBtn('explore','去探路','branch'),primary('show-hint','解题提示','hint')))
-      break
-    case 'show-hint':close();hint();break
+    case 'hint':hint();break
     case 'more':close();session.tipCount++;hint();break
     case 'terms':
       workspace.phoneTermsOpen=!workspace.phoneTermsOpen

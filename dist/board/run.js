@@ -1,11 +1,10 @@
 import {slotIndex} from './term-index.js'
 import {notation} from './notation.js'
-import {submission} from './submission.js'
 import {buildLibrary,usesPreview,submitSolution} from '../course/library.js'
 import {solved} from '../course/progress.js'
 import {component} from '../core/components.js'
 import {cue} from '../assets/sound.js'
-import {$,all,clamp,toast,textBtn} from '../ui/dom.js'
+import {$,all,clamp,toast} from '../ui/dom.js'
 import {lessons,data,hardMode,session,slot,save,unavailable} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {mission} from '../ui/mission.js'
@@ -14,7 +13,6 @@ import {focusCard} from './layout.js'
 import {syncReadings,paintTerms,labels,refresh} from './render.js'
 import {controls} from '../ui/toolbar.js'
 import {render,stopRun} from './board.js'
-import {dialog,actionBar,primary} from '../ui/dialogs.js'
 import {summary} from '../ui/summary.js'
 
 // Walk only the submitted circuit, in dependency order. No stored solutions are needed.
@@ -48,14 +46,7 @@ function locateNode(id,force=false){
   focusCard(el,force)
   refresh()
 }
-function skipLevel(){
-  if(!lessons[session.at].optional)return
-  dialog('换条路试试？','<p>当前接线和已完成的任务都会保留。</p>'+
-    actionBar(textBtn('close','留在这里','close'),primary('explore','去探路','branch')))
-}
 function submit(){
-  const {state}=submission(session)
-  if(state==='skip')return skipLevel()
   workspace.closed=false
   if(!session.task.workshop)workspace.casesOpen=session.lesson.taskKind!=='proof'
   workspace.trayOpen=workspace.phoneTermsOpen=false
@@ -105,9 +96,11 @@ function finish(){
     session.reopened=submitSolution(data,lessons,session.at,session.lesson,session.board,preview?null:slot().name)
     if(session.lesson.products.length||session.lesson.citedBy||lessons[session.at].rewards.length)session.library=buildLibrary(lessons,data,session.at)
     save();render(true);cue('win')
-    if(preview||session.reopened.length||session.sourceTrail.length||!solved(data,level,session.lesson))summary()
-    else workspace.map.open(null,{before})
+    if(preview||session.reopened.length||session.sourceTrail.length||!solved(data,level,session.lesson)){
+      workspace.map.hide()
+      summary()
+    }else workspace.map.win(before)
   }
 }
 
-export {locateNode,submit,skipLevel}
+export {locateNode,submit}

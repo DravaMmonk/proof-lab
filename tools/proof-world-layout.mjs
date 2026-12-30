@@ -76,9 +76,9 @@ const topics=new Map(groves)
 const orderedTrees=clockwise.flatMap(topic=>topics.get(topic).map(([tree])=>tree))
 export const order=new Map(orderedTrees.map((tree,i)=>[tree,i]))
 
-// Layout is solved offline. Stable task IDs keep the plan independent of
-// changes to chapter numbering, save slots and progression.
-export function worldLayouts(nodes){
+// The atlas has one address per level. Its individual task circuits share
+// that address and remain ordered inside the same outline.
+export function worldLayouts(levels){
   const plans=JSON.parse(readFileSync(new URL('./course/atlas-plan.json',import.meta.url)))
   function resolve(rows){
     const cells=new Map(),width=rows[0].split(' ').length
@@ -87,31 +87,26 @@ export function worldLayouts(nodes){
       assert.equal(ids.length,width)
       ids.forEach((id,x)=>{
         if(id==='.')return
-        if(!cells.has(id))cells.set(id,[x,y,1,1])
-        else{
-          const r=cells.get(id)
-          assert.equal(id,'s9-5-line@2')
-          assert.equal(x-r[0]+y-r[1],1)
-          r[2]+=x-r[0]
-          r[3]+=y-r[1]
-        }
+        assert(!cells.has(id),id)
+        cells.set(id,[x,y])
       })
     })
-    assert.equal(cells.size,nodes.length,'Regenerate the map with node tools/arrange-world.mjs')
-    const rects=nodes.map(n=>{
-      assert(cells.has(n.id),'No location for '+n.id)
-      return cells.get(n.id)
+    assert.equal(cells.size,levels.length,'Regenerate the map with node tools/arrange-world.mjs')
+    const slots=levels.map(l=>{
+      assert(cells.has(l.id),'No location for '+l.id)
+      return cells.get(l.id)
     })
-    return {width,height:rows.length,rects}
+    return {width,height:rows.length,slots}
   }
   return {desktop:resolve(plans.desktop),portrait:resolve(plans.portrait)}
 }
 
-// Ship only coordinates. The browser never loads the reference audit to
-// generate the map, nor does it have to replay unopened proofs.
 export function placeTasks(levels){
   assert(homes.size===levels.length&&levels.every(l=>homes.has(l.id)),'Review the world topics')
-  const nodes=levels.flatMap(l=>l.tasks.map(task=>({id:l.id+'@'+task.taskId,task})))
-  const {desktop,portrait}=worldLayouts(nodes)
-  for(const [i,{task}] of nodes.entries())task.location=[desktop.rects[i],portrait.rects[i]]
+  const {desktop,portrait}=worldLayouts(levels)
+  const boxes=JSON.parse(readFileSync(new URL('./course/atlas-boxes.json',import.meta.url)))
+  for(const [i,level] of levels.entries()){
+    level.location=[desktop.slots[i],portrait.slots[i]]
+    for(const task of level.tasks)task.openingBoxes=boxes[level.id+'@'+task.taskId]
+  }
 }

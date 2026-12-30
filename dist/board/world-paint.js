@@ -1,270 +1,325 @@
 import {mathText} from './math-text.js'
+import {cable,port} from './wire-shape.js'
+import {paintPulse} from './world-pulse.js'
 
-// Only the current workbench needs editable DOM. The surrounding world and
-// overview share a clipped canvas, with one bounded bitmap for distant views.
 function palette(){
   const css=getComputedStyle(document.documentElement)
   const read=name=>css.getPropertyValue('--play-'+name).trim()
   const dark=document.documentElement.dataset.theme==='night'
   return {ink:read('ink'),panel:read('panel'),paper:read('paper'),mint:read('mint'),key:read('link'),
-    blue:dark?read('blue'):'#a3cede',gold:read('gold'),onGold:read('on-gold'),
-    fog:dark?'#788183':'#7a8285',gray:dark?'#a3a6a8':'#676f73',dim:dark?'#222425':'#e3e5e4',
-    tunnel:dark?'#c5ade7':'#8367a5',font:read('font')}
+    blue:dark?read('blue'):'#b2d7e4',gold:read('gold'),onGold:read('on-gold'),
+    haze:getComputedStyle(document.getElementById('atlas')).backgroundColor,
+    fog:dark?'#929c9d':'#7c898c',gray:dark?'#a5afb2':'#606f74',dim:dark?'#232b2e':'#e0e4e2',
+    bridge:dark?'#c5ade7':'#775699',font:read('font')}
+}
+function disc(ctx,point,r,fill){
+  ctx.beginPath()
+  ctx.arc(...point,r,0,Math.PI*2)
+  ctx.fillStyle=fill;ctx.fill()
+}
+function trace(ctx,points){
+  ctx.moveTo(...points[0])
+  for(let i=1;i<points.length;i++)ctx.lineTo(...points[i])
+}
+function border(ctx,t){
+  ctx.beginPath();trace(ctx,t.border);ctx.closePath()
 }
 
-function port(card,i,phone){
-  const side=i<0?1:-1
-  const k=i<0?0:(i+1)/(card.inputs+1)-.5
-  return phone?[card.x+card.w*k,card.y+side*card.h/2]:[card.x+side*card.w/2,card.y+card.h*k]
-}
-function connect(ctx,[x,y],[u,v],phone){
-  const dx=phone?0:Math.abs(u-x)*.49,dy=phone?Math.abs(v-y)*.49:0
-  ctx.beginPath()
-  ctx.moveTo(x,y)
-  ctx.bezierCurveTo(x+dx,y+dy,u-dx,v-dy,u,v)
-  ctx.stroke()
-}
-function disc(ctx,x,y,r,fill){
-  ctx.beginPath()
-  ctx.arc(x,y,r,0,Math.PI*2)
-  if(fill){ctx.fillStyle=fill;ctx.fill()}
-  ctx.stroke()
-}
-function drawTile(ctx,map,tile,color,z,muted,covered){
-  const {cards,wires}=map.diagram(tile)
-  const locked=covered||tile.status==='locked',gray=locked||muted
-  const line=locked?color.fog:muted?color.gray:color.ink
-  const small=z<.34
-  ctx.strokeStyle=gray?line:color.key
-  ctx.lineWidth=Math.max(locked?1.7:2.6,.85/z)
-  if(locked)ctx.globalAlpha=(tile.frontier||tile.root||covered)?.8:small?.72:.41
-  for(const edge of wires)connect(ctx,port(edge.from,-1,map.phone),port(edge.to,edge.port,map.phone),map.phone)
+function circuit(ctx,part,c,z,phone,muted,opacity=1){
+  const {cards,wires}=part.diagram,locked=part.status==='locked'
+  const line=locked?c.fog:muted?c.gray:c.ink
+  ctx.globalAlpha=opacity*(locked?(muted?.6:z<.17?.79:.56):muted?.65:1)
   ctx.strokeStyle=line
-  ctx.lineWidth=Math.max(locked?1.45:2,.74/z)
+  ctx.lineWidth=Math.max(locked?1.6:2,(z<.17?.94:.63)/z)
   for(const card of cards){
-    const {x,y,w,h,id,inputs}=card
-    const target=id[0]==='t',source=id[0]==='s'
-    const fill=target?color.gold:source?color.panel:color.mint
+    if(card.shared)continue
+    const {x,y,w,h,id}=card,target=id[0]==='t',source=id[0]==='s'
     ctx.beginPath()
-    ctx.roundRect(x-w/2,y-h/2,w,h,h*.2)
-    if(!locked){ctx.fillStyle=muted?color.dim:fill;ctx.fill()}
-    ctx.stroke()
-    if(small)continue
-    const r=Math.min(h*.104,5)
-    for(let i=target?0:-1;i<inputs;i++){
-      const [u,v]=port(card,i,map.phone)
-      disc(ctx,u,v,r,locked?null:muted?color.gray:source?color.blue:color.panel)
-    }
-    if(gray)continue
-    if(card.portal){
-      const radius=Math.min(h*.45,Math.max(4.4/z,r*1.5))
-      ctx.strokeStyle=color.tunnel
-      ctx.lineWidth=Math.max(1.7,1.35/z)
-      disc(ctx,x+w*.39,y-h*.46,radius,color.panel)
-      disc(ctx,x+w*.39,y-h*.46,radius*.32,color.tunnel)
-      ctx.lineWidth=Math.max(2,.74/z)
-      ctx.strokeStyle=line
-    }
-    if(w*z<16||h*z<8)continue
-    const size=Math.round(Math.min(h*.64,15/z))
-    const chars=card.chars??=[...mathText(card.label)]
-    if(w*z<26&&chars.length>3)continue
-    const label=card.short??=chars.length>6?chars.slice(0,5).join('')+'…':chars.join('')
-    ctx.font='700 '+size+'px "QED Math",'+color.font
-    ctx.fillStyle=target?color.onGold:color.ink
-    ctx.fillText(label,x,y,w*.79)
-  }
-  ctx.globalAlpha=1
-  if(!muted&&(!locked||tile.root)&&!small){
-    const size=Math.round(Math.min(28,14/z))
-    ctx.fillStyle=locked?color.gray:tile.status==='done'?color.key:color.ink
-    ctx.font='750 '+size+'px '+color.font
-    const number=tile.number+(tile.parts>1?'·'+(tile.step+1):'')
-    const marker=tile.landmark?'⚑ ':tile.origin?'↻ ':tile.paired?'◇ ':tile.status==='done'?'✓ ':''
-    const room=tile.w-48,header=marker+(tile.root?'':number+' ')
-    const name=tile.root?'黎曼猜想':tile.name
-    const budget=Math.max(3,Math.floor(room/size-header.length*.58))
-    const short=name.length>budget?name.slice(0,budget-1)+'…':name
-    const args=[header+short,tile.x,tile.y-tile.h/2+14,room]
+    ctx.roundRect(x-w/2,y-h/2,w,h,Math.min(h*.2,15))
     if(!locked){
-      ctx.lineWidth=4/z
-      ctx.strokeStyle=color.paper
-      ctx.strokeText(...args)
+      ctx.fillStyle=muted?c.dim:target?c.gold:source?c.panel:c.mint
+      ctx.fill()
     }
-    ctx.fillText(...args)
+    ctx.stroke()
+    if(z<.18)continue
+    if(locked||w*z<28||h*z<12)continue
+    const size=Math.min(h*.42,18/z,22)
+    const chars=card.chars??=[...mathText(card.label)]
+    const length=Math.max(2,Math.floor(w*.79/size))
+    const label=chars.length>length?chars.slice(0,length-1).join('')+'…':chars.join('')
+    ctx.font='700 '+size+'px "QED Math",'+c.font
+    ctx.fillStyle=muted?line:target?c.onGold:c.ink
+    ctx.fillText(label,x,y,w*.84)
   }
-}
-function bridge(ctx,map,edge){
-  const goal=map.diagram(edge.from).byId.get(edge.goal)
-  connect(ctx,[goal.x,goal.y],[edge.card.x,edge.card.y],map.phone)
-}
-function trail(ctx,a,b,color,z){
-  const gray=a.status!=='done'||b.status==='locked'
-  if(gray&&!a.frontier&&a.status==='locked')return
-  const x=b.x-a.x,y=b.y-a.y
-  const reach=Math.max(Math.abs(x)/a.w,Math.abs(y)/a.h)
-  const start=.31/reach,end=1-.31/Math.max(Math.abs(x)/b.w,Math.abs(y)/b.h)
-  const u=a.x+x*start,v=a.y+y*start,s=a.x+x*end,t=a.y+y*end
-  ctx.strokeStyle=gray?color.fog:color.key
-  ctx.globalAlpha=gray?.32:.82
-  ctx.lineWidth=Math.max(2.2,.85/z)
-  ctx.setLineDash([2/z,5/z])
-  const vertical=Math.abs(y)>Math.abs(x)
-  const reverse=(vertical?y:x)<0
-  connect(ctx,reverse?[s,t]:[u,v],reverse?[u,v]:[s,t],vertical)
-  ctx.setLineDash([])
+  ctx.strokeStyle=locked||muted?line:c.key
+  ctx.lineWidth=Math.max(locked?1.8:3,.61/z)
+  ctx.beginPath()
+  for(const edge of wires){
+    const a=port(edge.from,-1,phone),b=port(edge.to,edge.port,phone)
+    ctx.moveTo(...a)
+    for(const segment of cable(a,b,phone,cards))ctx.bezierCurveTo(...segment)
+  }
+  ctx.stroke()
+  if(z>=.18){
+    ctx.strokeStyle=line
+    ctx.lineWidth=Math.max(locked?1.6:2,.63/z)
+    for(const card of cards){
+      if(card.shared)continue
+      const r=Math.min(card.h*.104,5)
+      for(let i=card.id[0]==='t'?0:-1;i<card.inputs;i++){
+        disc(ctx,port(card,i,phone),r,locked?c.dim:muted?c.gray:card.id[0]==='s'?c.blue:c.panel)
+        ctx.stroke()
+      }
+    }
+  }
   ctx.globalAlpha=1
 }
-// A short pulse follows each exit once. Long-distance exits leave the field
-// in the direction of the matching sign without crossing the whole atlas.
-function pulse(ctx,map,tile,color,z,wave){
-  const {from,progress:p}=wave
-  const out=map.diagram(from).byId.get('t0')
-  const input=map.diagram(tile).cards[0]
-  const clip=Math.min(1,1.45/map.distance(tile,from))
-  const dx=(input.x-out.x)*clip,dy=(input.y-out.y)*clip
-  const t=Math.min(1,p/.64)
-  ctx.save()
-  ctx.globalAlpha=Math.min(1,(1-p)*3)
-  ctx.strokeStyle=color.key
-  ctx.lineWidth=1.8/z
-  ctx.setLineDash([2/z,5/z])
+
+// Use the same cut for the washed-out locked area, breathing and reveal.
+// A later task in a partially finished region stays in the fog.
+function clipOpen(ctx,t){
+  const end=t.sections.findIndex(p=>p.status==='locked')
+  if(end<=0)return
+  const {left,top,right}=t.extent
   ctx.beginPath()
-  ctx.moveTo(out.x,out.y)
-  ctx.lineTo(out.x+dx*t,out.y+dy*t)
-  ctx.stroke()
-  ctx.setLineDash([])
-  disc(ctx,out.x+dx*t,out.y+dy*t,4/z,color.gold)
-  ctx.restore()
+  ctx.rect(left-100,top-100,right-left+200,(t.sections[end-1].bottom+t.sections[end].top)/2-top+100)
+  ctx.clip()
 }
-function layer(ctx,map,list,color,z,active,wave){
-  ctx.textAlign='center'
-  ctx.textBaseline='middle'
-  ctx.lineCap='round'
+
+function paper(ctx,t,c,active,local){
+  const locked=t.status==='locked',ready=!local&&t.status==='ready'
+  ctx.save()
+  if(ready)clipOpen(ctx,t)
   if(!active){
-    // Fade the gray paper around each discovery, without framing each task.
-    for(const tile of list){
-      if(tile.status==='locked')continue
-      const {x,y,w,h}=tile
-      ctx.save()
-      if(wave?.targets.has(tile))ctx.globalAlpha=Math.min(1,Math.max(0,(wave.progress-.27)*1.9))
-      ctx.translate(x,y)
-      ctx.scale(w,h)
-      const light=ctx.createRadialGradient(0,0,.52,0,0,.82)
-      ctx.fillStyle=color.paper
-      light.addColorStop(0,color.paper)
-      light.addColorStop(1,ctx.fillStyle+'00')
-      ctx.fillStyle=light
-      ctx.fillRect(-.82,-.82,1.64,1.64)
-      ctx.restore()
-    }
-    for(const tile of list){
-      if(wave?.targets.has(tile)&&wave.progress<.54)continue
-      for(const p of tile.paths)trail(ctx,p,tile,color,z)
-    }
-    ctx.strokeStyle=color.tunnel
-    ctx.globalAlpha=.42
-    ctx.lineWidth=Math.max(1.8,.8/z)
-    for(const tile of list)for(const edge of tile.inputs){
-      if(Math.abs(edge.from.x-tile.x)<=map.w*1.5&&Math.abs(edge.from.y-tile.y)<=map.h*1.5)bridge(ctx,map,edge)
-    }
-    ctx.globalAlpha=1
+    border(ctx,t)
+    ctx.globalAlpha=ready?.057:locked?.07:local?.11:.38
+    ctx.fillStyle=ready?c.key:locked||local?c.fog:c.paper
+    ctx.fill()
   }
-  for(const t of list)if(t!==active)drawTile(ctx,map,t,color,z,!!active,wave?.targets.has(t)&&wave.progress<.54)
-  if(wave)for(const t of wave.targets)pulse(ctx,map,t,color,z,wave)
-}
-
-// Keep the destination and discovered landmarks readable even when the full
-// map fits in a phone screen. The underlying circuits remain in the bitmap.
-function waypoints(ctx,map,color,z){
-  ctx.save()
-  ctx.lineWidth=1.35/z
-  for(const t of map.tiles){
-    if(t.status!=='done'||!t.landmark||t.root)continue
-    ctx.strokeStyle=color.key
-    disc(ctx,t.x,t.y,Math.min(t.w*.16,4/z),color.gold)
-  }
-  const {x,y,status}=map.root
-  ctx.textAlign='center'
-  ctx.textBaseline='middle'
-  ctx.fillStyle=status==='locked'?color.gray:color.key
-  ctx.strokeStyle=color.paper
-  ctx.lineWidth=4/z
-  ctx.font='800 '+(map.phone?12:14)/z+'px '+color.font
-  ctx.strokeText('黎曼猜想',x,y-18/z)
-  ctx.fillText('黎曼猜想',x,y-18/z)
   ctx.restore()
 }
-function mark(ctx,tile,color,z){
-  const {x,y,w,h}=tile
-  const dx=w*.48,dy=h*.47,len=Math.min(w*.075,18/z)
-  ctx.strokeStyle=tile.status==='locked'?color.gray:color.key
-  ctx.lineWidth=Math.max(2.6/z,1.8)
-  ctx.lineCap='round'
-  ctx.beginPath()
-  for(const u of [-1,1])for(const v of [-1,1]){
-    ctx.moveTo(x+u*(dx-len),y+v*dy)
-    ctx.lineTo(x+u*dx,y+v*dy)
-    ctx.lineTo(x+u*dx,y+v*(dy-len))
-  }
-  ctx.stroke()
+
+function serial(ctx,t,c,z,anchor){
+  if(t.w*z<38||t.h*z<32)return
+  const size=Math.min(40,Math.max(13,11/z)),y=t.extent.top+size*1.06
+  const {left,right}=t.strips.find(strip=>strip.bottom>y),active=t===anchor
+  const inset=active?size*.6:Math.max(size*.86,Math.min(size*2.2,(t.left-left)*.65+size*.7))
+  const label=[t.number,left+inset,y,(right-left)*.32]
+  const locked=t.status==='locked'
+  ctx.save()
+  ctx.font='700 '+size+'px '+c.font
+  ctx.textAlign='left'
+  ctx.strokeStyle=locked?c.haze:c.paper
+  ctx.lineWidth=size*.32
+  ctx.strokeText(...label)
+  ctx.globalAlpha=locked?t.frontier?.9:.68:anchor&&!active?.78:.94
+  ctx.fillStyle=active||!anchor&&t.status==='ready'?c.key:locked?c.fog:c.gray
+  ctx.fillText(...label)
+  ctx.restore()
 }
 
-export function worldPainter(canvas){
-  const ctx=canvas.getContext('2d')
-  let lastTheme,color,cache,underlay
-  function overview(map){
-    if(cache?.map===map)return cache
-    const scale=Math.min(2400/map.width,2400/map.height)
-    const image=document.createElement('canvas')
-    map.discover()
-    image.width=Math.ceil(map.width*scale)
-    image.height=Math.ceil(map.height*scale)
-    const buffer=image.getContext('2d')
-    buffer.scale(scale,scale)
-    // Keep a subpixel stroke at the smallest zoom instead of scaling the
-    // thin full-resolution outlines all the way down to a hairline.
-    layer(buffer,map,map.tiles,color,Math.min(.16,scale))
-    cache={map,image,scale}
-    return cache
+// At world scale the final output is still identifiable by its double rim.
+// It keeps the same neutral ink as other locked cards until it opens.
+function destination(ctx,scene,c,z){
+  const part=scene.root.sections.at(-1),goal=part.diagram.byId.get('t0')
+  const pad=Math.max(7,3/z)
+  ctx.save()
+  ctx.strokeStyle=part.status==='locked'?c.gray:c.key
+  ctx.globalAlpha=.82
+  ctx.lineWidth=Math.max(2,1.35/z)
+  for(const gap of [pad,pad*2]){
+    const w=goal.w+gap*2,h=goal.h+gap*2
+    ctx.beginPath()
+    ctx.roundRect(goal.x-w/2,goal.y-h/2,w,h,Math.min(w/2,h/2,14+gap))
+    ctx.stroke()
   }
-  return (map,view,active,selected,trace,wave)=>{
-    const theme=document.documentElement.dataset.theme
-    if(cache&&cache.map!==map)cache=null
-    if(theme!==lastTheme){
-      lastTheme=theme
-      color=palette()
-      cache=underlay=null
-    }
-    const {x,y,z}=view,w=canvas.clientWidth,h=canvas.clientHeight
-    const dpr=Math.min(devicePixelRatio,2,Math.sqrt(4e6/(w*h)))
-    if(!w||!h)return
-    // An edit inside the workbench changes only the foreground. Its muted
-    // neighbors can stay put until the fitted board or viewport moves.
-    if(active&&underlay?.active===active&&underlay.w===w&&underlay.h===h&&
-      underlay.x===x&&underlay.y===y&&underlay.z===z&&underlay.dpr===dpr)return
-    underlay=active&&{active,x,y,z,w,h,dpr}
-    if(canvas.width!==Math.round(w*dpr))canvas.width=Math.round(w*dpr)
-    if(canvas.height!==Math.round(h*dpr))canvas.height=Math.round(h*dpr)
-    ctx.resetTransform()
-    ctx.clearRect(0,0,canvas.width,canvas.height)
-    ctx.setTransform(z*dpr,0,0,z*dpr,(w/2-x*z)*dpr,(h/2-y*z)*dpr)
-    if(!active&&z<.34){
-      const {image,scale}=overview(map)
-      ctx.drawImage(image,0,0,image.width/scale,image.height/scale)
-      waypoints(ctx,map,color,z)
-    }else{
-      const pad=active?0:.34
-      const list=map.visible(x,y,w/(2*z)+map.w*pad,h/(2*z)+map.h*pad)
-      layer(ctx,map,list,color,z,active,wave)
-    }
-    if(trace){
-      ctx.strokeStyle=color.tunnel
-      ctx.lineWidth=3/z
-      ctx.setLineDash([8/z,5/z])
-      bridge(ctx,map,trace)
-      ctx.setLineDash([])
-    }
-    if(selected)mark(ctx,selected,color,z)
+  ctx.restore()
+}
+
+const paths=new WeakMap()
+function cuts(ctx,scene,c,z){
+  const local=!!scene.anchor
+  const step=Math.max(8,3.6/z)
+  ctx.save()
+  ctx.setLineDash([step,step*.79])
+  ctx.globalAlpha=local?.55:.46
+  ctx.strokeStyle=c.gray
+  ctx.lineWidth=Math.max(local?1.65:1.4,(local?1.32:.76)/z)
+  if(!paths.has(scene.seams)){
+    const path=new Path2D()
+    for(const points of scene.seams)trace(path,points)
+    paths.set(scene.seams,path)
   }
+  ctx.stroke(paths.get(scene.seams))
+  ctx.restore()
+}
+
+// Route and compile a wire only once per arrangement. Skip entire branches
+// outside the viewport before adding them to a single path per ink.
+function ink(scene,w){
+  if(w.ink)return w.ink
+  const path=new Path2D(),pins=[]
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+  function add(points){
+    trace(path,points)
+    for(const [x,y] of points){
+      left=Math.min(x,left);right=Math.max(x,right)
+      top=Math.min(y,top);bottom=Math.max(y,bottom)
+    }
+  }
+  add(scene.route(w))
+  for(const fan of [w.start,w.end])if(fan){
+    for(const {line,pin} of fan.arms){
+      add(line)
+      pins.push(pin)
+    }
+    if(fan.arms.length!==1||fan.shared)pins.push(fan.joint)
+  }
+  return w.ink={path,pins,left,right,top,bottom}
+}
+
+function lines(ctx,scene,links,c,view,strong=false){
+  const {x,y,z,dx,dy}=view
+  const batches=new Map()
+  for(const w of links){
+    const line=ink(scene,w)
+    if(line.left>x+dx||line.right<x-dx||line.top>y+dy||line.bottom<y-dy)continue
+    const locked=w.to.status==='locked'
+    const group=strong&&!locked?4:w.from.status==='locked'?0:locked?1:w.to.status==='ready'?3:2
+    const index=group*2+Number(w.solid)
+    if(!batches.has(index))batches.set(index,{path:new Path2D(),pins:new Map()})
+    const {path,pins}=batches.get(index)
+    path.addPath(line.path)
+    if(z>.08)for(const p of line.pins)pins.set(p.join(','),p)
+  }
+  for(const [i,{path,pins}] of [...batches].sort(([a],[b])=>a-b)){
+    const solid=i%2===1,rank=i>>1
+    const stroke=rank<2?c.gray:solid?c.bridge:c.key
+    const width=Math.max(strong?5:rank<2?2.6:3.6,(strong?2.25:rank<2?.68:1.32)/z)
+    ctx.globalAlpha=[.26,.57,.72,.92,1][rank]
+    if(rank>1&&z>.085){
+      ctx.strokeStyle=c.paper;ctx.lineWidth=width+Math.max(2,1.3/z);ctx.stroke(path)
+    }
+    const step=Math.max(10,4/z)
+    ctx.setLineDash(solid?[]:[step*1.24,step*.76])
+    ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(path)
+    ctx.setLineDash([])
+    for(const p of pins.values()){
+      const radius=Math.max(5,1.9/z)
+      disc(ctx,p,radius+Math.max(2,.75/z),c.paper)
+      disc(ctx,p,radius,stroke)
+    }
+  }
+  ctx.globalAlpha=1
+}
+
+function frame(ctx,view,width,height,scale){
+  const {x,y,z}=view
+  ctx.setTransform(scale,0,0,scale,0,0)
+  ctx.clearRect(0,0,width,height)
+  ctx.translate(width/2-x*z,height/2-y*z)
+  ctx.scale(z,z)
+  ctx.lineCap=ctx.lineJoin='round'
+  ctx.textAlign='center';ctx.textBaseline='middle'
+}
+
+function draw(ctx,scene,view,c,visible,accent){
+  const {z}=view,local=!!scene.anchor
+  for(const t of visible)paper(ctx,t,c,t===scene.anchor,local)
+  cuts(ctx,scene,c,z)
+  for(const t of visible)if(t!==scene.anchor){
+    for(const part of t.sections)circuit(ctx,part,c,z,scene.phone,local)
+  }
+  if(!local)lines(ctx,scene,scene.links,c,view)
+  if(accent.length)lines(ctx,scene,accent,c,view,true)
+  if(!local)for(const t of visible)serial(ctx,t,c,z)
+}
+
+// Only the current circuit uses editable DOM. The static scene and the
+// low-frequency breathing layer have independent redraw schedules.
+export function worldPainter(canvas,light){
+  const ctx=canvas.getContext('2d'),fx=light.getContext('2d')
+  const bitmap=document.createElement('canvas')
+  let cached,theme,c
+  function paint(scene,view,accent=[],branches){
+    const width=canvas.clientWidth,height=canvas.clientHeight,scale=Math.min(devicePixelRatio,2,Math.sqrt(4e6/(width*height)))
+    if(!width||!height)return
+    for(const el of [canvas,light]){
+      const w=Math.round(width*scale),h=Math.round(height*scale)
+      if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+    }
+    const current=document.documentElement.dataset.theme
+    if(!c||theme!==current){
+      c=palette();theme=current;cached=null
+    }
+    frame(ctx,view,width,height,scale)
+    const {x,y,z}=view
+    const camera={...view,dx:width/2/z+24,dy:height/2/z+24}
+    const visible=scene.visible(x,y,camera.dx,camera.dy)
+    const raster=scene.anchor?0:Math.min(.18,3328/Math.max(scene.width,scene.height))
+    if(z<=raster){
+      if(cached!==scene.seams){
+        bitmap.width=Math.ceil(scene.width*raster)
+        bitmap.height=Math.ceil(scene.height*raster)
+        const off=bitmap.getContext('2d')
+        const fit={x:scene.width/2,y:scene.height/2,dx:scene.width/2,dy:scene.height/2,z:raster}
+        frame(off,fit,bitmap.width,bitmap.height,1)
+        draw(off,scene,fit,c,scene.tiles,[])
+        cached=scene.seams
+      }
+      ctx.drawImage(bitmap,0,0,scene.width,scene.height)
+      if(accent.length)lines(ctx,scene,accent,c,camera,true)
+    }else draw(ctx,scene,camera,c,visible,accent)
+    if(!scene.anchor&&visible.includes(scene.root))destination(ctx,scene,c,z)
+    const ready=scene.anchor?[]:visible.filter(t=>t.status==='ready')
+    function glow(phase,pulse){
+      frame(fx,view,width,height,scale)
+      if(scene.anchor){
+        lines(fx,scene,scene.links,c,camera)
+        lines(fx,scene,scene.stubs,c,camera)
+        // Count only the area between the toolbar and the tray. Keep the
+        // narrow strips at rest free of numbers from neighboring regions.
+        const {top,bottom}=scene.frame
+        for(const t of visible){
+          if(t!==scene.anchor&&((t.right-x)*z<50-width/2||(t.left-x)*z>width/2-50||
+            (t.bottom-y)*z<top+50-height/2||(t.top-y)*z>bottom-50-height/2))continue
+          serial(fx,t,c,z,scene.anchor)
+        }
+      }
+      for(const t of ready){
+        fx.save()
+        clipOpen(fx,t)
+        border(fx,t)
+        fx.globalAlpha=.018+.095*phase
+        fx.fillStyle=c.key;fx.fill()
+        fx.strokeStyle=c.key
+        fx.lineWidth=(.86+phase*1.2)/z
+        const dash=Math.max(8,3.6/z)
+        fx.setLineDash([dash,dash*.79])
+        fx.globalAlpha=.35+.45*phase;fx.stroke()
+        fx.restore()
+      }
+      // The cut never moves. As the light reaches a branch, its fixed
+      // grey outlines take on the colors of the newly playable circuit.
+      if(branches){
+        const alpha=Math.min(1,(1-(pulse?.progress||0))*2.9)
+        for(const {to} of branches){
+          const t=to.tile
+          fx.save()
+          clipOpen(fx,t)
+          border(fx,t)
+          fx.globalAlpha=alpha*.95
+          fx.fillStyle=c.haze;fx.fill()
+          fx.clip()
+          circuit(fx,{...to,status:'locked'},c,z,scene.phone,false,alpha)
+          fx.restore()
+          serial(fx,t,c,z)
+        }
+      }
+      fx.globalAlpha=1
+      if(pulse)paintPulse(fx,scene,pulse,z,c)
+    }
+    return {glow,breathing:!!ready.length}
+  }
+  return paint
 }

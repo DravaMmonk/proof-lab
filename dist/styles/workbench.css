@@ -312,132 +312,6 @@
   min-width: 0;
   position: relative;
 }
-/* Equal flex gaps center the complete route between the title and actions. */
-.play-header .play-stops {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.play-stops .chapter-stops {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: inherit;
-  isolation: isolate;
-}
-.play-stops .chapter-stops:first-child { margin-left: 8px; }
-.play-stops .chapter-stops:last-child { margin-right: 8px; }
-.play-stops .chapter-stops::before {
-  content: '';
-  position: absolute;
-  inset-inline: 15px;
-  height: 3px;
-  top: calc(50% - 1px);
-  z-index: -1;
-  background: var(--play-hair);
-}
-.play-header .play-stops button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  --stop-fill: var(--play-paper);
-  --stop-edge: var(--play-outline);
-  border: var(--play-step) solid var(--stop-edge);
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  font: 700 0.9rem/1 var(--play-number);
-  color: var(--play-ink);
-  background: var(--stop-fill);
-  cursor: pointer;
-}
-.play-header .play-stops button::after {
-  content: '';
-  position: absolute;
-  inset: -7px;
-}
-.play-header .play-stops button svg {
-  width: 16px;
-  height: 16px;
-}
-.play-header .play-stops .here {
-  color: var(--play-on-gold);
-  width: 36px;
-  height: 36px;
-  --stop-fill: var(--play-gold);
-  box-shadow: 0 2px var(--play-outline);
-  font-size: 1.05rem;
-}
-.play-header .play-stops .done {
-  color: #087346;
-  --stop-fill: #def5e6;
-  --stop-edge: #168452;
-}
-[data-theme='night'] .play-stops .done {
-  color: #89ebba;
-  --stop-fill: #123a30;
-  --stop-edge: #55c994;
-}
-.play-header .play-stops .done svg:not(.stop-star,.stop-ring) {
-  position: relative;
-  width: 18px;
-  height: 18px;
-  stroke-width: 3.3;
-}
-.play-header .play-stops .done.challenge svg:not(.stop-star,.stop-ring) { top: 1px; }
-.play-header .play-stops .done.here {
-  --stop-edge: var(--play-ink);
-}
-.play-header .play-stops button[aria-disabled='true']:not(.done) {
-  color: color-mix(in srgb, var(--play-ink) 70%, var(--play-panel));
-  --stop-edge: color-mix(in srgb, var(--play-ink) 46%, var(--play-panel));
-}
-.play-header .play-stops button.challenge {
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
-.play-header .play-stops .stop-star {
-  position: absolute;
-  width: calc(100% + 11px);
-  height: calc(100% + 11px);
-  max-width: none;
-  fill: var(--stop-fill);
-  stroke: var(--stop-edge);
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-.play-header .play-stops .stop-star path {
-  vector-effect: non-scaling-stroke;
-  stroke-width: var(--play-step);
-}
-.play-stops .stop-index {
-  position: relative;
-  top: 1px;
-  font-size: .96em;
-  pointer-events: none;
-}
-.play-stops .stop-index.double { font-size: .88em; letter-spacing: -.04em; }
-.play-stops .here .stop-star { filter: drop-shadow(0 2px var(--stop-edge)); }
-.play-header .play-stops button:focus-visible {
-  outline: 3px solid var(--play-key);
-  outline-offset: 4px;
-}
-@media (max-width: 1079px) {
-  .play-header .play-stops {
-    display: none;
-  }
-}
-@media (hover: hover) {
-  .play-header .play-stops .challenge:hover .stop-star path {
-    stroke-width: calc(var(--play-step) + 1px);
-  }
-  .play-header .play-stops button:not(.challenge):hover {
-    box-shadow: 0 0 0 4px var(--play-hair);
-  }
-}
 .play-mission .mission-copy {
   min-width: 0;
 }
@@ -496,11 +370,6 @@
   box-shadow: none;
   border-color: transparent;
 }
-:root .game .play-dock .play-action.is-skip {
-  background: #c5efcf;
-  color: #175032;
-  box-shadow: var(--play-shadow), inset 0 -3px #93d6a4;
-}
 .play-action:disabled {
   opacity: 0.65;
 }
@@ -511,10 +380,10 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.play-dock .play-action, .play-themes button, .play-header .play-stops button, .intro-next, .play-history button) {
+  :is(.play-dock .play-action, .play-themes button, .intro-next, .play-history button) {
     transition: transform 110ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
   }
-  :root :is(.play-dock .play-action, .play-themes button, .play-header .play-stops button, .play-history button):enabled:active {
+  :root :is(.play-dock .play-action, .play-themes button, .play-history button):enabled:active {
     transform: translateY(2px);
   }
   dialog.play-dialog[open] > div {
@@ -650,9 +519,6 @@
     padding: 6px 8px 6px 16px;
   }
 }
-.play-header .play-stops button {
-  font-variant-numeric: tabular-nums;
-}
 .play-mission :is(.brief-head h1, .mission-title) {
   text-wrap: balance;
 }
@@ -691,12 +557,6 @@
 }
 [data-theme='paper'] :is(.mission-landscape, .course-scene, .airship) {
   filter: saturate(0.68);
-}
-[data-theme='paper'] .play-stops .here .stop-star { filter: none; }
-[data-theme='paper'] .play-header .play-stops .here:not(.done) {
-  --stop-fill: var(--play-key);
-  color: white;
-  box-shadow: none;
 }
 :root .play-themes {
   display: grid;
@@ -820,16 +680,6 @@
   border-bottom: var(--work-edge);
   background: var(--play-paper);
 }
-.game .play-header .play-stops {
-  gap: 16px;
-}
-.game .play-header .play-stops button {
-  font-size: 14px;
-  font-weight: 800;
-}
-.game .play-header .play-stops .here {
-  font-size: 17px;
-}
 .settings-home {
   display: block;
   color: var(--play-link);
@@ -860,11 +710,6 @@
 }
 .game .play-console .play-action svg {
   flex: none;
-}
-@media (max-width: 1180px) {
-  .game .play-header .play-stops {
-    display: none;
-  }
 }
 .game .play-header .course-seal > span > svg {
   width: 100%;
@@ -1041,4 +886,3 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .game .assembly-tray-scroll [data-assembly-part]:hover:not(:active) { transform: translateY(-1px); }
 }
-

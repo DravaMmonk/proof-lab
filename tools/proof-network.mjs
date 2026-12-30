@@ -71,7 +71,7 @@ export function place(cards,rows,layout,portrait){
     }
     const lanes=[]
     for(const n of items)(lanes[rank(n)]??=[]).push(n)
-    const [x,y]=layout.rects[blocks.length]
+    const [x,y]=layout.slots[blocks.length]
     blocks.push({band:portrait?x:y,order:portrait?y:x,lanes})
   }
   blocks.sort((a,b)=>a.band-b.band||a.order-b.order)

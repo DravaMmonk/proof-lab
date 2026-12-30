@@ -35,8 +35,8 @@ for(const level of lessons){
     assert(!canEnter(state,lessons,i),title)
   }
   for(const task of level.tasks){
-    assert.equal(submission({lesson:task,board:task.start}).state==='skip',level.optional,title)
-    assert.notEqual(submission({lesson:task,board:task.config.referenceAnswer}).state,'skip',title)
+    assert.equal(submission({lesson:task}).state,'ready',title)
+    assert.equal(submission({lesson:task,checked:true,report:{pass:true}}).state,'pass',title)
   }
   if(!rank)continue
   assert(level.optional,title)
@@ -52,14 +52,14 @@ for(const level of lessons){
   }
 }
 
-for(const [number,kind,skip] of [
+for(const [number,kind,optional] of [
   ['9-1',undefined,false],['9-8','stage',true],['10-5',undefined,true],
   ['10-15','stage',true],['63-7','stage',true],
   ['5-9','extension',true],['14-2','extension',true]
 ]){
   const lesson=atNumber(number)
   assert.equal(advanced(lesson)?.kind,kind,number)
-  assert.equal(submission({lesson,board:lesson.start}).state==='skip',skip,number)
+  assert.equal(lesson.optional,optional,number)
 }
 assert.equal(advanced(atNumber('5-9')).part,'subst')
 assert.equal(lessons[nextUnfinished({done:basics},lessons,lessons.indexOf(atNumber('10-1')))].number,'10-5')

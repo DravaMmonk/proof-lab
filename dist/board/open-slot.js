@@ -1,4 +1,5 @@
-import {spacing,terminalDirection,wireBend} from './flow.js'
+import {spacing,terminalDirection} from './flow.js'
+import {cable,bezier} from './wire-shape.js'
 
 // Sample the viewport and the exact boundaries of narrow gaps between cards.
 function candidates(min,max,step,blocks,lo,hi){
@@ -308,13 +309,19 @@ function movedWires(leads,cards,moved,axis,z){
   const shift=new Map(cards.filter(c=>moved.has(c.id)).map(c=>[c.id,moved.get(c.id)[1]-c[axis]]))
   const position=p=>({...p,[axis]:p[axis]+(shift.get(p.key.split('.')[0])??0)})
   const points=[]
+  const boxes=cards.map(c=>moved.has(c.id)?{...c,[axis]:moved.get(c.id)[1]}:c)
   for(const [source,sink] of leads){
     const {x,y}=position(source),{x:u,y:v}=position(sink)
-    const [dx,dy]=wireBend(x,y,u,v,axis==='y')
-    const steps=Math.max(1,Math.ceil((Math.hypot(u-x,v-y)+dx+dy)*z/6))
-    for(let i=0;i<=steps;i++){
-      const t=i/steps,mix=t*t*(3-2*t),bend=3*t*(1-t)*(1-2*t)
-      points.push({x:x+(u-x)*mix+dx*bend,y:y+(v-y)*mix+dy*bend})
+    let start=[x,y]
+    for(const h of cable(start,[u,v],axis==='y',boxes)){
+      const end=h.slice(4)
+      const distance=Math.hypot(end[0]-start[0],end[1]-start[1])+Math.hypot(h[0]-start[0],h[1]-start[1])
+      const steps=Math.max(1,Math.ceil(distance*z/6))
+      for(let i=0;i<=steps;i++){
+        const [px,py]=bezier(start,h,end,i/steps)
+        points.push({x:px,y:py})
+      }
+      start=end
     }
   }
   return points

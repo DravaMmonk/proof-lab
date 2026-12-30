@@ -1,12 +1,28 @@
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value))
 
 export function mapScales(map,width,height){
-  const available=height-168
-  const span=2*Math.max(map.root.y,map.height-map.root.y)
-  const full=Math.min((width-(map.phone?24:198))/map.width,(height-296)/span)
-  const focus=Math.min((width-32)/map.w,available/map.h,3)
-  const near=Math.min(focus*.4,(width-(map.phone?12:198))/(map.w*3),(height-264)/(map.h*3))
-  return {full,near,enter:Math.min(near*1.65,focus*.59),focus,max:focus*1.25}
+  const dx=Math.max(map.root.x,map.width-map.root.x)
+  const dy=Math.max(map.root.y,map.height-map.root.y)
+  const full=Math.min((width-24)/(2*dx),(height-142)/(2*dy))
+  const focus=Math.min((width-24)/map.w,(height-92)/map.h,1.2)
+  const near=Math.min(focus*.42,(width-24)/(map.w*2.8),(height-120)/(map.h*2.65))
+  return {full,near,enter:Math.min(near*1.56,focus*.7),focus,max:Math.max(focus*1.45,1.2),width,height}
+}
+
+// Reveal both endpoints and every bend, even for a distant new branch.
+export function frameRoutes(map,limits,origin,wires){
+  let {left,right,top,bottom}=origin.extent
+  for(const wire of wires){
+    const t=wire.to.tile.extent
+    left=Math.min(left,t.left);right=Math.max(right,t.right)
+    top=Math.min(top,t.top);bottom=Math.max(bottom,t.bottom)
+    for(const [x,y] of map.route(wire)){
+      left=Math.min(x,left);right=Math.max(x,right)
+      top=Math.min(y,top);bottom=Math.max(y,bottom)
+    }
+  }
+  const z=Math.min((limits.width-38)/(right-left),(limits.height-154)/(bottom-top),limits.enter*.86)
+  return {x:(left+right)/2,y:(top+bottom)/2,z:Math.max(z,limits.full)}
 }
 
 // Camera coordinates denote the world point under the center of the screen.
@@ -14,7 +30,7 @@ export function mapScales(map,width,height){
 export function mapView(map,limits,base,zoom,dx=0,dy=0,startX=dx,startY=dy){
   const z=clamp(zoom,limits.full,limits.max)
   const x=base.x+startX/base.z-dx/z,y=base.y+startY/base.z-dy/z
-  return {x:clamp(x,map.w/2,map.width-map.w/2),y:clamp(y,0,map.height),z}
+  return {x:clamp(x,0,map.width),y:clamp(y,0,map.height),z}
 }
 
 export function focusTarget(map,limits,camera){
@@ -22,30 +38,6 @@ export function focusTarget(map,limits,camera){
   if(!tile||tile.status==='locked'||camera.z<limits.enter)return
   // A seam is deliberately neutral. The camera must come to rest inside a task.
   if(Math.abs(tile.x-camera.x)<tile.w*.43&&Math.abs(tile.y-camera.y)<tile.h*.43)return tile
-}
-
-// Include the entire settled circuit, with enough room to work at the edges.
-// Moving the camera never changes the editor's coordinates or its scroll range.
-export function workFrame(box,size,view,fit){
-  const z=view.z
-  const x=size.cx+view.x+(box.left+box.right)*z/2
-  const y=size.cy+view.y+(box.top+box.bottom)*z/2
-  const w=Math.max(box.right-box.left+92,size.w*.86/fit)*z
-  const h=Math.max(box.bottom-box.top+92,size.h*.75/fit)*z
-  return {x,y,w,h}
-}
-
-export function panExit(phone,frame,size,dx,dy,overscroll){
-  const x=phone?dx:size.w/2-frame.x
-  const y=phone?overscroll:size.h/2-frame.y
-  // A regular vertical scroll (including a long one) never leaves a phone
-  // board. Only distance left over after the native clamp counts as overscroll.
-  const u=Math.abs(x)-(phone?Math.min(104,size.w*.21):frame.w/2+30)
-  const v=Math.abs(y)-(phone?100:frame.h/2+30)
-  if(Math.hypot(dx,dy)<72||Math.max(u,v)<=0)return
-  if(phone&&Math.abs(dx)<Math.abs(dy)*.75&&(v<=0||Math.abs(dy-overscroll)>18))return
-  const sx=phone?-Math.sign(x):Math.sign(x),sy=phone?-Math.sign(y):Math.sign(y)
-  return u>v?{x:sx,y:0}:{x:0,y:sy}
 }
 
 // Small wheel steps can continue past the editor's minimum zoom. A pinch

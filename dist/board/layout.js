@@ -61,11 +61,14 @@ export function arrangedPositions(boxes=boardCards(),z=phoneMinZoom,opening=fals
   const {width,top,bottom}=deskSpace()
   return flowLayout(boxes,session.board.links,false,size.w,0,width,bottom-top,opening?openingWidth:Infinity)
 }
-export function visibleArea(){
+export function canvasArea(){
   const board=$('board').getBoundingClientRect()
-  const top=$('tools').getBoundingClientRect().bottom+22
-  const bottom=Math.min(lowerPanelsTop(),board.top+termsTop())-20
-  return {left:board.left+16,right:board.right-16,top,bottom}
+  return {left:board.left,right:board.right,top:$('tools').getBoundingClientRect().bottom,
+    bottom:Math.min(lowerPanelsTop(),board.top+termsTop())}
+}
+export function visibleArea(){
+  const {left,right,top,bottom}=canvasArea()
+  return {left:left+16,right:right-16,top:top+22,bottom:bottom-20}
 }
 function insertCard(cards,{insert:id,anchor}){
   const part=cards.find(c=>c.id===id)
@@ -190,6 +193,23 @@ function mountCards(cards,mode,priority){
   measured.bounds={left,right,top,bottom,hasSource}
 }
 export const boardBounds=()=>measured?.bounds
+// Sample the settled layout, never a transient drag or a scaled DOM rect.
+// Socket offsets stay in board pixels as the camera changes.
+export function shareGeometry(centers){
+  if(measured.shared||measured.board!==session.board||workspace.gesture?.type==='move')return
+  const boxes=new Map()
+  for(const [id,{w,h}] of measured.sizes){
+    const [x,y]=settled.get(id)
+    boxes.set(id,{w,h,x,y,ports:{}})
+  }
+  for(const [key,[x,y]] of centers){
+    const [id,index='-1']=key.split('.')
+    const box=boxes.get(id)
+    box.ports[index]=[x-box.x,y-box.y]
+  }
+  measured.shared=true
+  workspace.map.record(session.board,{boxes})
+}
 // Move just enough to keep a new or expanded card clear of the panels.
 export function revealCard(id,anchor){
   let r=$('node-'+id).getBoundingClientRect()
@@ -244,6 +264,7 @@ export function revealAssumption(id){
   if(u!==x||v!==y){
     setPosition(id,u,v)
     settled.set(id,point)
+    measured.shared=false
     el.style.left=u+'px'
     el.style.top=v+'px'
   }

@@ -1,3 +1,4 @@
+import {handles} from '../board/wire-shape.js'
 import {flowLayout} from '../board/flow.js'
 import {notation} from '../board/notation.js'
 import {mathText} from '../board/math-text.js'
@@ -30,15 +31,7 @@ export function circuitDiagram(report){
   const wires=[],boxes=[],ports=[]
   const colors=new Map(cards.map(({id},i)=>[id,'var(--w'+i%6+',var(--play-link))']))
   function wire(a,b,u,v){
-    const start='M'+a+' '+b,mid=(b+v)/2
-    if(v-b<=28)return start+' C'+a+' '+mid+' '+u+' '+mid+' '+u+' '+v
-    // Carry a long wire down an empty column, turning in the gaps between rows.
-    const obstacles=cards.filter(c=>positions[c.id][1]>b&&positions[c.id][1]<v)
-    const columns=Array.from({length:43},(_,i)=>8*(i-21))
-    const lane=columns.sort((x,y)=>Math.abs(x-a)-Math.abs(y-a))
-      .find(x=>obstacles.every(c=>Math.abs(positions[c.id][0]-x)>=c.w/2+5))
-    return start+' C'+a+' '+(b+15)+' '+lane+' '+(b+12)+' '+lane+' '+(b+26)+
-      ' V'+(v-26)+' C'+lane+' '+(v-12)+' '+u+' '+(v-15)+' '+u+' '+v
+    return 'M'+a+' '+b+' C'+[...handles(a,b,u,v,true),u,v].join(' ')
   }
   for(const {id,role,title,label,w,args} of cards){
     const [x,y]=positions[id]
@@ -52,5 +45,5 @@ export function circuitDiagram(report){
     }
   }
   return '<svg class="trace-diagram" role="img" aria-label="内部接线，从上向下读取" viewBox="-178 0 356 '+bottom+'">'+
-    wires.join('')+boxes.join('')+ports.join('')+'</svg>'
+    boxes.join('')+wires.join('')+ports.join('')+'</svg>'
 }

@@ -45,6 +45,7 @@ export function beginPreview(id,kind){
       c.el.style.top=c.y+'px'
     }
     draw()
+    workspace.map.preview(byId)
   }
   function tick(now){
     frame=null
@@ -55,6 +56,7 @@ export function beginPreview(id,kind){
   }
   function stop(){
     cancelAnimationFrame(frame)
+    workspace.map.preview()
     frame=null
   }
   function show(point,cursor){

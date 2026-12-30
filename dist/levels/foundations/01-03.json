@@ -34,7 +34,12 @@
           "id": "s1",
           "term": "true",
           "type": "Bool",
-          "role": "constant"
+          "role": "constant",
+          "copyOf": {
+            "level": "01-01",
+            "task": "1",
+            "goal": 0
+          }
         },
         {
           "id": "s2",
@@ -170,13 +175,23 @@
           "id": "s1",
           "term": "2",
           "type": "Nat",
-          "role": "constant"
+          "role": "constant",
+          "copyOf": {
+            "level": "01-01",
+            "task": "1",
+            "goal": 1
+          }
         },
         {
           "id": "s2",
           "term": "true",
           "type": "Bool",
-          "role": "constant"
+          "role": "constant",
+          "copyOf": {
+            "level": "01-03",
+            "task": "1",
+            "goal": 2
+          }
         },
         {
           "id": "s3",

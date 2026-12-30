@@ -170,16 +170,27 @@ export function course(configs){
       t.tools=t.tools.filter(k=>t.lawKeys.includes(k)||introduced.has(family(k))&&(k!=='bind'||features.abstraction))
       if(t.fixedTray)t.tray=t.tray.filter(k=>t.tools.includes(k))
       if(t.tray.some(k=>!t.tools.includes(k)))throw Error('推荐元件尚未引入 '+l.id)
-      for(const c of t.cases){
+      for(const [example,c] of t.cases.entries()){
         c.features=features
         if(c.behavior||c.workshop)c.programs={...programs}
+        // Value transfers are explicit and follow the same example on
+        // both boards. Equal types alone cannot identify a player's result.
+        for(const [n,g] of c.given.entries()){
+          const ref=t.config.inputs[n].copyOf
+          if(!ref)continue
+          if(!g.constant)throw Error('只能接入已构造的常量 '+l.id)
+          g.sampleResult=resultName(ref.level,ref.task,example,ref.goal)
+          g.label??=g.term
+        }
         for(const g of [...c.given,...Object.values(c.laws||{})]){
           if(!g.constant)continue
-          for(const name of citedResults(g.term)){
+          for(const name of g.sampleResult?[g.sampleResult]:citedResults(g.term)){
             const source=declarations.get(name)
             if(!source||source.index!==i&&!l.ancestors.includes(source.index))
               throw Error('引用未完成的前置成果 '+l.id+' / '+name)
             const producer=lessons[source.index].tasks.find(item=>item.taskId===source.task)
+            if(g.sampleResult&&(producer.taskKind!=='construction'||producer.cases.length!==t.cases.length||
+                producer.cases[example].goals[source.goal]!==g.type))throw Error('案例输出与输入不符 '+name)
             if(producer.config.assessment==='subgoals')throw Error('不能引用未完成的子目标 '+name)
             if(producer.taskKind==='proof'&&source.case!==0)throw Error('不能引用未提交的辅助证明案例 '+name)
             producer.citedBy??=[]

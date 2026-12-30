@@ -464,6 +464,7 @@ test('checked results become input terminals, including old submissions and save
         assert(!assessTask(task.config.referenceAnswer,missing).pass,level.number)
         used++
       }
+      if(g.sampleResult)return
       // 0.19.3 used a local zero-input rule in both saved solutions and drafts.
       const id='p'+board.uid++
       board.nodes.push({kind:task.config.inputs[pin].priorRule,id})
@@ -473,7 +474,7 @@ test('checked results become input terminals, including old submissions and save
     state.sets[key]={index:0,saves:[{name:'draft',board:structuredClone(board)}]}
     recordTask(state,level,i,task,board,'solution')
   }
-  assert.deepEqual({imports,cross,used},{imports:44,cross:24,used:43})
+  assert.deepEqual({imports,cross,used},{imports:48,cross:27,used:46})
   state.done=state.done.map(i=>lessons[i].id)
   resumeCourse(state,lessons)
   assert.equal(state.done.length,lessons.length)
@@ -483,4 +484,35 @@ test('checked results become input terminals, including old submissions and save
     assert.deepEqual(state.notebook[key]?.board.links,task.config.referenceAnswer.links)
     for(const input of task.config.inputs)if(input.priorRule)assert.deepEqual(draft.pos.phone[input.id],[17,26])
   }
+})
+
+test('opening values follow the submitted result of each example, including a second task',()=>{
+  const {lessons}=course(route()),state=blank()
+  const first=lessons[0],type=lessons[1],proof=lessons[2]
+  const stamp=(level,i)=>{
+    const t=level.tasks[0]
+    recordTask(state,level,i,t,t.config.referenceAnswer,'Mine')
+  }
+  stamp(first,0)
+  const l=buildLibrary(lessons,state,2)
+  for(const [target,values] of [[type,['Nat','Bool']],[proof,['true','false']]]){
+    const task=withLibrary(target.tasks[0],state,l)
+    assert(assessTask(task.config.referenceAnswer,task).pass)
+    const inputs=task.cases.map(c=>c.given[1])
+    assert.deepEqual(inputs.map(g=>g.term),values)
+    assert.deepEqual(inputs.map(g=>g.origins[0].case),[0,1])
+    assert(inputs.every(g=>findResult(l,g.origins[0]).slot.name==='Mine'))
+  }
+  const part=proof.tasks[1]
+  assert(withLibrary(part,state,l).cases[0].given[2].blocked)
+  stamp(proof,2)
+  const library=buildLibrary(lessons,state,2)
+  const input=withLibrary(part,state,library).cases[1].given[2]
+  assert.equal(input.term,'false')
+  assert.equal(input.origins[0].task,'1')
+  assert.equal(input.origins[0].level,proof.id)
+  assert(!input.blocked)
+  const producing=findResult(library,input.origins[0])
+  producing.check.examples[1][2].term='true'
+  assert(withLibrary(part,state,library).cases[1].given[2].blocked)
 })

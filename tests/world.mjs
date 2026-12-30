@@ -6,159 +6,225 @@ import {course} from '../dist/course/lessons.js'
 import {taskKey,recordTask} from '../dist/course/progress.js'
 import {resumeCourse} from '../dist/course/library.js'
 import {proofWorld} from '../dist/board/world.js'
-import {portalAt} from '../dist/board/world-trails.js'
-import {mapScales,mapView,focusTarget,workFrame,panExit,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
+import {neighborhood,sliceTarget} from '../dist/board/neighborhood.js'
+import {sharedCards,followCards} from '../dist/board/world-wires.js'
+import {handles,bezier,port,cable} from '../dist/board/wire-shape.js'
+import {sameGeometry} from '../dist/board/world-layout.js'
+import {destinations,advance} from '../dist/board/world-pulse.js'
+import {mapScales,mapView,focusTarget,frameRoutes,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
 
 const {lessons,sources}=course(route())
 const blank=()=>({done:[],taskDone:[],taskAt:{},grants:[],sets:{},notebook:{}})
-const world=(state,phone=false)=>proofWorld(lessons,sources,state,phone)
+const world=(state,phone=false,screen)=>proofWorld(lessons,sources,state,phone,screen)
 function complete(state,i){
   const l=lessons[i]
   for(const t of l.tasks)recordTask(state,l,i,t,t.config.referenceAnswer,'Circuit')
 }
-
-test('the full map has one center and all 519 editable positions in both orientations',()=>{
-  for(const phone of [false,true]){
-    const map=world(blank(),phone)
-    assert.equal(map.tiles.length,519)
-    assert.deepEqual(map.tiles.filter(t=>t.root),[map.root])
-    assert.equal(lessons[map.root.index].id,'s9-5-line')
-    assert.equal(map.root.step,1)
-    const all=map.visible(map.width/2,map.height/2,map.width/2,map.height/2)
-    assert.equal(all.length,519)
-    assert.equal(new Set(all).size,519)
-    for(const t of all){
-      assert.equal(map.at(t.x,t.y),t)
-      assert.deepEqual(map.visible(t.x,t.y,1,1),[t])
-      assert(!all.some(u=>u!==t&&Math.abs(t.x-u.x)<(t.w+u.w)/2-.001&&Math.abs(t.y-u.y)<(t.h+u.h)/2-.001))
-    }
-    const first=map.next(0)
-    const step=(across,ahead)=>phone?map.neighbor(first,across,ahead):map.neighbor(first,ahead,across)
-    assert.equal(step(-1,0),map.next(1))
-    assert.equal(step(0,1),map.next(2))
-    assert.equal(step(1,0),map.next(3))
-    const [w,h]=phone?[390,640]:[1133,600]
-    const {full,near,enter,focus}=mapScales(map,w,h)
-    assert(full>0&&full<near&&near<enter&&enter<focus)
-    for(const t of all){
-      assert((Math.abs(t.x-map.root.x)+t.w/2)*full<w/2)
-      assert((Math.abs(t.y-map.root.y)+t.h/2)*full<h/2-(phone?140:85))
+const solved=blank()
+lessons.forEach((_,i)=>complete(solved,i))
+resumeCourse(solved,lessons)
+const adjacent=(a,b)=>a.slot.every((v,i)=>Math.abs(v-b.slot[i])<=1)
+function checkRegions(tiles){
+  for(const t of tiles){
+    assert(!tiles.some(u=>u!==t&&Math.abs(t.x-u.x)<(t.w+u.w)/2&&Math.abs(t.y-u.y)<(t.h+u.h)/2),t.number)
+    for(const [i,p] of t.border.entries()){
+      const last=t.border.at(i-1)
+      assert(p[0]===last[0]||p[1]===last[1])
     }
   }
-})
+}
 
-test('multi-step puzzles stay together and the two function trails meet at composition',()=>{
-  for(const phone of [false,true]){
-    const map=world(blank(),phone)
-    const last=id=>map.byLevel[lessons.findIndex(l=>l.id===id)].at(-1)
-    for(const group of map.byLevel)for(let i=1;i<group.length;i++)
-      assert.deepEqual(group[i].paths,[group[i-1]],lessons[group[i].index].id)
-    const fork=last('01-04')
-    const step=(tile,across,ahead)=>phone?map.neighbor(tile,across,ahead):map.neighbor(tile,ahead,across)
-    assert.equal(step(fork,-1,0).index,last('02-01').index)
-    assert.equal(step(fork,1,0),last('lab-watch'))
-    assert.deepEqual(step(fork,0,1).paths,[last('02-01'),last('lab-watch')])
-    assert.equal(step(last('lab-watch'),0,1),last('lab-again-twice'))
-    const main=lessons[map.root.index]
-    assert.equal(main.optional,false)
-    assert.equal(main.ancestors.length,90)
-    assert(main.ancestors.every(i=>!lessons[i].optional))
-  }
-})
-
-test('fog draws only starter silhouettes, even when a locked save has a solution',()=>{
-  const state=blank()
-  const step=lessons[2].tasks[1]
-  const key=taskKey(lessons[2],step)
-  Object.defineProperty(state.sets,key,{get:()=>assert.fail('read a locked draft')})
-  Object.defineProperty(state.notebook,key,{get:()=>assert.fail('read a locked solution')})
-  for(const phone of [false,true]){
+test('one region per level contains all task circuits and follows their real sizes',()=>{
+  for(const state of [blank(),solved])for(const phone of [false,true]){
     const map=world(state,phone)
-    let cards=0,wires=0
-    assert.deepEqual(map.tiles.filter(t=>t.status!=='locked'),[map.next(0)])
-    for(const t of map.tiles){
-      const d=map.diagram(t)
-      cards+=d.cards.length
-      wires+=d.wires.length
-      if(t.status==='locked'){
-        assert.equal(t.name,'')
-        assert.equal(t.inputs.length+t.uses.length,0)
-        assert(d.cards.every(c=>!c.label&&!c.origins.length))
-        assert.equal(map.prerequisite(t).status,'ready')
+    assert.equal(map.tiles.length,360)
+    assert.equal(map.tasks.length,519)
+    assert.equal(lessons[map.root.index].id,'s9-5-line')
+    assert.equal(map.root.sections.length,2)
+    assert.equal(lessons[map.root.index].ancestors.length,90)
+    assert(lessons[map.root.index].ancestors.every(i=>!lessons[i].optional))
+    const all=map.visible(map.width/2,map.height/2,map.width/2,map.height/2)
+    assert.equal(all.length,360)
+    assert.equal(new Set(all).size,360)
+    assert(all.some(t=>t.border.length>8))
+    checkRegions(all)
+    for(const t of all){
+      assert(map.at(t.x,t.y)===t)
+      assert.deepEqual(map.visible(t.x,t.y,1,1).map(u=>u.number),[t.number])
+      assert.equal(t.sections.length,lessons[t.index].tasks.length)
+      for(const p of t.sections){
+        assert(map.at(p.x,p.y)===t)
+        for(const c of p.diagram.cards)for(const dx of [-1,1])for(const dy of [-1,1])
+          assert(map.at(c.x+dx*c.w/2,c.y+dy*c.h/2)===t,t.number+' '+c.id)
       }
     }
-    assert.equal(cards,1945)
-    assert.equal(wires,374)
   }
 })
 
-test('solving reveals the neighboring forks, the steps inside each fork remain ordered',()=>{
-  const state=blank()
-  const original=world(state)
-  complete(state,0)
-  const map=world(state)
-  assert.deepEqual(map.tiles.filter(t=>t.status==='ready').map(t=>t.index),[1,2,3])
-  assert.equal(map.byLevel[2][1].status,'locked')
-  assert.equal(map.prerequisite(map.byLevel[2][1]),map.byLevel[2][0])
-  assert.deepEqual(map.tiles.map(t=>[t.x,t.y]),original.tiles.map(t=>[t.x,t.y]))
-  const level=lessons[2],first=level.tasks[0]
-  recordTask(state,level,2,first,first.config.referenceAnswer,'First')
-  assert.equal(world(state).byLevel[2][1].status,'ready')
-  assert.equal(world(state).byLevel[5][0].status,'locked')
-})
-
-test('the junction offers both approaches, a return puzzle and a way back',()=>{
-  const id=key=>lessons.findIndex(l=>l.id===key)
+test('all topics are contiguous and most levels have a neighboring entrance',()=>{
   for(const phone of [false,true]){
-    const state=blank()
-    const finish=key=>{
-      const i=id(key)
-      complete(state,i)
-      const map=world(state,phone)
-      const tile=map.byLevel[i].at(-1)
-      return map.directions(tile).map(({kind,other})=>[kind,lessons[other.index].id])
+    const map=world(blank(),phone)
+    const {tiles}=map
+    for(const field of ['topic','tree']){
+      const groups=Map.groupBy(tiles,t=>homes.get(lessons[t.index].id)[field])
+      assert.equal(groups.size,field==='tree'?38:8)
+      for(const [name,list] of groups){
+        const seen=new Set([list[0]])
+        for(const t of seen)for(const u of list)if(adjacent(t,u))seen.add(u)
+        assert.equal(seen.size,list.length,name)
+      }
     }
-    const first=world(state,phone)
-    assert(first.byLevel[1][0].frontier)
-    assert(!first.root.frontier&&!first.root.landmark)
-    assert.deepEqual(first.directions(first.root),[])
-    finish('01-01');finish('01-03')
-    const branches=finish('01-04')
-    for(const k of ['02-01','lab-watch'])assert(branches.some(([kind,key])=>kind==='trail'&&key===k))
-    const entrance=finish('02-01')
-    assert.deepEqual(entrance[0],['merge','lab-watch'])
-    assert(entrance.some(([kind])=>kind==='far'))
-    assert(!entrance.some(([,key])=>key==='02-03'))
-    const join=finish('lab-watch')
-    assert(join.some(([kind,key])=>kind==='trail'&&key==='02-03'))
-    assert.deepEqual(finish('02-03')[0],['revisit','lab-again-twice'])
-    const back=finish('lab-again-twice')
-    assert(back.some(([kind,key])=>kind==='origin'&&key==='lab-watch'))
-    assert(back.some(([kind,key])=>kind==='fork'&&key==='02-03'))
+    assert(tiles.filter(t=>t.parents.some(p=>adjacent(t,p))).length>=320)
+    const last=t=>t.parents.reduce((a,b)=>a.index>b.index?a:b)
+    assert(tiles.filter(t=>t.parents.length&&adjacent(t,last(t))).length>=290)
+    assert(tiles.flatMap(t=>t.parents.filter(p=>adjacent(t,p))).length>=360)
+    const step=(across,ahead)=>phone?map.neighbor(tiles[0],across,ahead):map.neighbor(tiles[0],ahead,across)
+    assert(step(-1,0)===tiles[1])
+    assert(step(0,1)===tiles[2])
+    assert(step(1,0)===tiles[3])
+    for(const t of tiles.slice(1,4)){
+      const slot=t.sections[0],start=tiles[0]
+      assert(Math.abs(slot.y-start.y)<start.h*1.5)
+      assert(Math.abs(slot.x-start.x)<start.w*1.6)
+    }
+    const norm=(t,u)=>Math.hypot(Math.max(0,Math.abs(t.x-u.x)-(t.w+u.w)/2)/map.w,
+      Math.max(0,Math.abs(t.y-u.y)-(t.h+u.h)/2)/map.h)
+    assert(tiles.filter(t=>t.parents.some(p=>norm(t,p)<1)).length>280)
   }
 })
 
-test('every new exit can be reached from the discovery, including remote unlocks',()=>{
+test('fog never reads a locked draft or reveals its text or imports',()=>{
   const state=blank()
-  for(const [i,l] of lessons.entries()){
-    const before=world(state)
-    complete(state,i)
-    const after=world(state)
-    const revealed=after.tiles.filter(t=>t.status==='ready'&&before.byLevel[t.index][t.step].status==='locked')
-    const current=after.byLevel[i].at(-1)
-    const exits=after.directions(current,revealed).map(c=>c.other)
-    assert.equal(new Set(exits).size,exits.length)
-    assert(revealed.every(t=>exits.includes(t)),l.id)
-    assert(exits.every(t=>t!==current&&t.status!=='locked'))
-  }
+  const key=taskKey(lessons[2],lessons[2].tasks[1])
+  Object.defineProperty(state.sets,key,{get:()=>assert.fail('read a locked draft')})
+  Object.defineProperty(state.notebook,key,{get:()=>assert.fail('read a locked solution')})
   const map=world(state)
-  assert.equal(map.tiles.filter(t=>t.landmark).length,19)
-  assert.equal(map.tiles.filter(t=>t.alternate).length,64)
-  assert.deepEqual(map.directions(map.root).map(d=>d.kind),['other','other'])
-  for(const tile of map.tiles.filter(t=>t.origin)){
-    assert(tile.origin.returns.includes(tile))
-    assert(tile.optional&&!tile.core)
-    assert(lessons[tile.index].ancestors.includes(tile.origin.index))
+  assert.equal(map.tasks.filter(t=>t.status!=='locked').length,1)
+  assert.equal(map.tasks.flatMap(t=>t.diagram.cards).length,1942)
+  assert.equal(map.tasks.flatMap(t=>t.diagram.wires).length,374)
+  for(const t of map.tasks)if(t.status==='locked'){
+    assert.equal(t.inputs.length+t.uses.length,0)
+    assert(t.diagram.cards.every(c=>!c.label&&!c.origins.length))
+    assert(t.diagram.wires.every(w=>w.from&&w.to))
+  }
+  assert(map.tiles[1].frontier)
+  assert(!map.root.frontier)
+})
+
+function checkPaths(scene,parts){
+  for(const link of scene.links){
+    const {from,to,start,end,solid,edges}=link
+    const path=scene.route(link)
+    assert.deepEqual(path[0],start.joint)
+    assert.deepEqual(path.at(-1),end.joint)
+    assert.deepEqual(link.cross[0],start.rim)
+    assert.deepEqual(link.cross.at(-1),end.rim)
+    assert.equal(solid,edges.length>0)
+    assert(start.arms.length)
+    for(const [i,fan] of [start,end].entries())for(const {card,pin,line} of fan.arms){
+      assert((i?to:from).diagram.cards.includes(card))
+      assert.deepEqual(line[0],pin)
+      assert.deepEqual(line.at(-1),fan.joint)
+      assert(Math.abs(pin[0]-card.x)===card.w/2||Math.abs(pin[1]-card.y)===card.h/2)
+    }
+    assert(link.cross.length>link.waypoints.length)
+    for(let i=1;i<link.waypoints.length;i++){
+      const [x,y]=link.waypoints[i-1],[u,v]=link.waypoints[i]
+      assert(x===u||y===v)
+      for(const other of parts)if(other!==from&&other!==to){
+        assert(Math.min(x,u)>=other.right||Math.max(x,u)<=other.left||
+          Math.min(y,v)>=other.bottom||Math.max(y,v)<=other.top,
+          from.key+' -> '+to.key+' crosses '+other.key)
+      }
+    }
+  }
+}
+
+test('every prerequisite and step has a card-to-card route around other circuits',()=>{
+  for(const phone of [false,true])for(const state of [blank(),solved]){
+    const map=world(state,phone)
+    let count=0
+    for(const p of map.tasks){
+      const from=p.step?[p.tile.sections[p.step-1]]:p.tile.parents.map(t=>t.sections.at(-1))
+      for(const a of from){
+        const link=a.exits.filter(l=>l.to===p)
+        assert.equal(link.length,1)
+        assert(p.entries.includes(link[0]))
+        count++
+      }
+    }
+    assert.equal(count,844)
+    assert.equal(map.links.length,state===solved?1300:844)
+    checkPaths(map,map.tasks)
+  }
+})
+
+test('a fork shows all the opened levels and keeps direct examples separate from unlocks',()=>{
+  const state=blank()
+  complete(state,0)
+  for(const phone of [false,true]){
+    const map=world(state,phone)
+    assert.deepEqual(map.tiles.filter(t=>t.status==='ready').map(t=>t.index),[1,2,3])
+    const [first,type,proof,letters]=map.tiles
+    assert.equal(proof.sections[1].status,'locked')
+    const origin=first.active
+    const fork=destinations(origin,new Set([origin.key]))
+    assert.deepEqual(fork.paths.map(w=>w.to.index).sort(),[1,2,3])
+    assert.equal(fork.target,null)
+    const single=destinations(origin,new Set([proof.active.key,letters.active.key]))
+    assert(single.target===type.active)
+    assert.equal(single.paths.length,1)
+    assert.equal(destinations(origin,new Set(map.tasks.map(t=>t.key))).paths.length,0)
+    assert.deepEqual(sharedCards(origin,type.active),[['t2','s1']])
+    assert.deepEqual(sharedCards(origin,proof.active),[['t0','s1']])
+    assert.deepEqual(sharedCards(proof.active,origin),[['s1','t0']])
+    assert.deepEqual(sharedCards(origin,letters.active),[])
+    const link=origin.exits.find(l=>l.to.tile===letters)
+    assert(!link.solid)
+    assert.equal(link.start.arms.length,3)
+    assert.equal(link.end.arms.length,3)
+    const limits=mapScales(map,phone?320:1024,phone?520:600)
+    const camera=frameRoutes(map,limits,first,origin.exits)
+    for(const t of [first,type,proof,letters]){
+      assert((Math.abs(camera.x-t.x)+t.w/2)*camera.z<limits.width/2)
+      assert((Math.abs(camera.y-t.y)+t.h/2)*camera.z<limits.height/2-66)
+    }
+  }
+  const level=lessons[2],task=level.tasks[0]
+  recordTask(state,level,2,task,task.config.referenceAnswer,'First')
+  const map=world(state)
+  const [a,b]=map.tiles[2].sections
+  assert.equal(b.status,'ready')
+  assert(map.tiles[2].active===b)
+  assert(destinations(a,new Set([a.key])).target===b)
+  const s=neighborhood(map,b)
+  const prior=s.stubs.find(w=>w.from===a)
+  assert(prior.solid&&prior.end.arms[0].card.id==='s2')
+  assert.equal(s.tiles.filter(t=>t.index===a.index).length,1)
+  assert.deepEqual(sharedCards(a,b),[['t2','s2']])
+  assert.equal(map.tiles[5].status,'locked')
+})
+
+test('the local canvas contains exactly the direct neighbors, without moving their atlas cards',()=>{
+  for(const phone of [false,true]){
+    const map=world(solved,phone)
+    const positions=map.tasks.flatMap(t=>t.diagram.cards.map(c=>[c.x,c.y]))
+    for(const p of map.tasks){
+      const s=neighborhood(map,p),[base,...neighbors]=s.tiles
+      assert.equal(base.index,p.index)
+      assert.equal(s.links.length,p.tile.related.size)
+      assert.deepEqual(new Set(neighbors.map(n=>n.index)),new Set([...p.tile.related].map(n=>n.index)))
+      checkRegions(s.tiles)
+      for(const tile of neighbors){
+        assert(sliceTarget(s,tile.x,tile.y,360,620)===tile.sections[0].source)
+        assert(tile.w===tile.sections[0].source.w&&tile.h===tile.sections[0].source.h)
+      }
+      if(neighbors.length>20||p.index<4)checkPaths(s,s.tiles.map(t=>t.sections[0]))
+    }
+    assert.deepEqual(map.tasks.flatMap(t=>t.diagram.cards.map(c=>[c.x,c.y])),positions)
+    const locked=world(blank(),phone)
+    const s=neighborhood(locked,locked.tasks[0])
+    for(const t of s.tiles)assert(!sliceTarget(s,t.x,t.y,390,844))
   }
 })
 
@@ -170,10 +236,10 @@ test('the active draft wins over old notebooks and layout changes do not edit it
   state.sets['01-01']={index:1,saves:[state.notebook['01-01'],slot]}
   board.pos.desk={s0:[-300,130],s1:[-300,0],s2:[-300,-130],t0:[300,0],t1:[300,130],t2:[300,-130]}
   const before=structuredClone(state)
-  const map=world(state),d=map.diagram(map.next(0))
+  const map=world(state),d=map.tasks[0].diagram
   assert.equal(d.wires.length,1)
   assert(d.byId.get('s0').y>d.byId.get('s2').y)
-  world(state,true).discover()
+  world(state,true)
   assert.deepEqual(state,before)
 })
 
@@ -187,63 +253,110 @@ test('the overview still fits a legal draft longer than the editor coordinate ra
   const board={uid:48,nodes,links,pos:{}}
   state.sets['01-04']={index:0,saves:[{board}]}
   for(const phone of [false,true]){
-    const map=world(state,phone),t=map.next(index)
-    const {cards,wires}=map.diagram(t)
+    const map=world(state,phone),t=map.tiles[index].active
+    const {cards,wires}=t.diagram
     assert.equal(wires.length,49)
     assert(cards.every(c=>Math.abs(c.x-t.x)<t.w/2&&Math.abs(c.y-t.y)<t.h/2))
   }
 })
 
-test('checked outputs feed all real uses, including fan-out, in both directions',()=>{
-  const state=blank()
-  lessons.forEach((l,i)=>complete(state,i))
-  resumeCourse(state,lessons)
-  const before=structuredClone(state)
+test('all checked origins and fan-out preserve their exact output indices',()=>{
+  const before=structuredClone(solved)
   for(const phone of [false,true]){
-    const map=world(state,phone)
-    assert.equal(map.discover(0),false)
-    map.diagram(map.root)
-    assert.equal(map.discover(),true)
-    let cards=0,wires=0,imports=0
-    for(const t of map.tiles){
-      assert.equal(t.status,'done')
-      const d=map.diagram(t)
-      cards+=d.cards.length
-      wires+=d.wires.length
-      imports+=t.inputs.length
-      for(const c of d.cards){
-        assert(Math.abs(c.x-t.x)+c.w/2<t.w/2)
-        assert(Math.abs(c.y-t.y)+c.h/2<t.h/2)
-      }
-      for(const {from,to} of d.wires)assert(from&&to)
-      for(const edge of t.inputs){
-        assert(edge.from.uses.includes(edge))
-        const source=map.diagram(edge.from),goal=source.byId.get(edge.goal)
-        const hit=(tile,diagram,c)=>portalAt(tile,diagram,c.x+c.w*.39,c.y-c.h*.46,.45)
-        assert(hit(edge.from,source,goal).uses.includes(edge))
-        assert(hit(t,d,edge.card).inputs.includes(edge))
-        assert(d.cards.includes(edge.card))
+    const map=world(solved,phone)
+    const inputs=map.tasks.flatMap(p=>p.inputs)
+    assert.equal(inputs.length,873)
+    assert.equal(inputs.filter(e=>e.card.id[0]==='s').length,48)
+    assert.equal(map.links.filter(l=>l.solid).length,691)
+    assert.equal(map.tasks.flatMap(t=>t.diagram.cards).length,4849)
+    assert.equal(map.tasks.flatMap(t=>t.diagram.wires).length,4708)
+    for(const p of map.tasks){
+      assert.equal(p.status,'done')
+      assert(p.diagram.wires.every(e=>e.from&&e.to))
+      for(const e of p.inputs){
+        assert(e.from.uses.includes(e))
+        assert(e.from.diagram.byId.has(e.goal)&&p.diagram.cards.includes(e.card))
+        assert(e.from.exits.some(l=>l.edges.includes(e)))
       }
     }
-    assert.equal(cards,4849)
-    assert.equal(wires,4708)
-    assert.equal(imports,869)
-    assert.equal(map.tiles.flatMap(t=>t.inputs).filter(e=>e.card.id.startsWith('s')).length,44)
-    assert.deepEqual(map.root.inputs.map(e=>lessons[e.from.index].id).sort(),['lab-meet-order','s9-5-line','s9-5-transfer'])
-    const bound=map.byLevel[lessons.findIndex(l=>l.id==='s9-5-transfer')][1]
+    const final=map.root.sections.at(-1)
+    assert.deepEqual(final.inputs.map(e=>lessons[e.from.index].id).sort(),['lab-meet-order','s9-5-line','s9-5-transfer'])
+    const bound=map.tiles[lessons.findIndex(l=>l.id==='s9-5-transfer')].sections[1]
     assert.equal(bound.uses.length,2)
-    assert.equal(map.discover(),true)
-    assert.equal(map.root.inputs.length,3)
-    assert.equal(portalAt(map.root,map.root.diagram,0,0,.1),undefined)
   }
-  assert.deepEqual(state,before)
+  assert.deepEqual(solved,before)
+})
+
+test('a measured workbench expands in place and preserves socket offsets',()=>{
+  for(const phone of [false,true]){
+    const state=blank(),samples=new WeakMap()
+    const map=world(state,phone,{width:450,samples})
+    const tile=map.tiles[0],p=tile.active
+    const board=structuredClone(lessons[0].tasks[0].start)
+    const old=tile.w,boxes=new Map()
+    for(const [i,c] of p.diagram.cards.entries())boxes.set(c.id,{x:i*300,y:i*250,w:206,h:111,ports:{0:[5,-11]}})
+    samples.set(board,{width:450,boxes})
+    map.repack(p,board)
+    assert(tile.w>old)
+    const s=neighborhood(map,p)
+    for(const part of [p,s.center])for(const c of part.diagram.cards){
+      assert.equal(c.w,206);assert.equal(c.h,111)
+      assert.equal(c.x-part.x+part.u,boxes.get(c.id).x)
+      assert.equal(c.y-part.y+part.v,boxes.get(c.id).y)
+      assert.deepEqual(c.ports[0],[5,-11])
+    }
+    checkRegions(map.tiles)
+    checkRegions(s.tiles)
+  }
+})
+
+test('only remounts with the same cards and sockets reuse measured geometry',()=>{
+  const shape=(x,pins)=>({boxes:new Map([['s0',{x,y:42,w:138,h:78,ports:pins}]])})
+  const original=shape(0,{'-1':[69,0]})
+  assert(!sameGeometry(undefined,original))
+  assert(sameGeometry(original,shape(0,{'-1':[68.99,0]})))
+  assert(!sameGeometry(original,shape(0,{})))
+  assert(!sameGeometry(original,shape(0,{'-1':[68,0]})))
+  assert(!sameGeometry(original,shape(14,{'-1':[69,0]})))
+})
+
+test('a long curved cable clears formula text while preserving both sockets',()=>{
+  for(const phone of [false,true]){
+    const xy=(u,v)=>phone?[v,u]:[u,v]
+    const box=(along,across,length,width)=>{
+      const [x,y]=xy(along,across),[w,h]=xy(length,width)
+      return {x,y,w,h}
+    }
+    const a=xy(0,0),b=xy(360,0)
+    const cards=[box(-20,0,40,80),box(180,0,150,110),box(380,0,40,80)]
+    const path=cable(a,b,phone,cards)
+    assert.equal(path.length,3)
+    let start=a
+    for(const seg of path){
+      const end=seg.slice(4)
+      for(let i=0;i<=20;i++){
+        const [u,v]=xy(...bezier(start,seg,end,i/20))
+        assert(u<105||u>255||Math.abs(v)>55)
+      }
+      start=end
+    }
+    assert.deepEqual(start,b)
+    cards[1]=box(180,150,150,110)
+    assert.deepEqual(cable(a,b,phone,cards),[[...handles(...a,...b,phone),...b]])
+  }
+})
+
+test('the signal advances by arc length along corners',()=>{
+  const path=[[0,0],[0,20],[80,20]]
+  assert.deepEqual(advance(path,.5),[[0,0],[0,20],[30,20]])
+  assert.deepEqual(advance(path,1),path)
 })
 
 test('zoom stays anchored and only a close, unlocked, centered task can snap',()=>{
   for(const phone of [false,true]){
     const map=world(blank(),phone)
     const limits=mapScales(map,phone?390:1440,phone?740:900)
-    const tile=map.next(0),view={x:tile.x,y:tile.y,z:limits.near}
+    const tile=map.tiles[0],view={x:tile.x,y:tile.y,z:limits.near}
     const pinch=mapView(map,limits,view,view.z*2,38,24,19,12)
     assert.equal(pinch.x,view.x)
     assert.equal(pinch.y,view.y)
@@ -256,30 +369,18 @@ test('zoom stays anchored and only a close, unlocked, centered task can snap',()
   }
 })
 
-test('the default neighborhood fits three branches, including narrow phones',()=>{
+test('the full map and focus thresholds fit both screen orientations',()=>{
   for(const [width,height] of [[320,520],[360,600],[375,667],[390,844],[430,930],[1024,600],[1440,900]]){
-    const map=world(blank(),width<1024),limits=mapScales(map,width,height)
-    assert(limits.full>0&&limits.full<limits.near)
-    assert(limits.near>=.34&&limits.near*2>=limits.enter)
-    assert(3*limits.near*map.w<=width)
-    assert(3*limits.near*map.h<=height-260)
-    const c=map.next(0)
-    assert.equal(focusTarget(map,limits,{x:c.x,y:c.y,z:limits.near}),undefined)
+    const map=world(blank(),width<1024,{width,height}),limits=mapScales(map,width,height)
+    const {full,near,enter,focus}=limits
+    assert(full>0&&full<near&&near<enter&&enter<focus)
+    assert(2.7*near*map.w<=width)
+    assert(2.6*near*map.h<=height-94)
+    for(const t of map.tiles){
+      assert((Math.abs(t.x-map.root.x)+t.w/2)*full<width/2)
+      assert((Math.abs(t.y-map.root.y)+t.h/2)*full<height/2-70)
+    }
   }
-})
-
-test('long vertical scrolling stays on the phone board until actual overscroll',()=>{
-  const size={w:390,h:700,cx:195,cy:365}
-  const frame=workFrame({top:-250,left:-100,right:100,bottom:1200},size,{x:0,y:-400,z:.85},.85)
-  assert(!panExit(true,frame,size,99,-490,0))
-  assert(!panExit(true,frame,size,0,-490,-50))
-  assert(!panExit(true,frame,size,0,-680,-120))
-  assert.deepEqual(panExit(true,frame,size,0,-120,-120),{x:0,y:1})
-  assert.deepEqual(panExit(true,frame,size,110,0,0),{x:-1,y:0})
-  assert(!panExit(false,frame,size,40,0,0))
-  assert.deepEqual(panExit(false,{...frame,x:-200},size,-400,0,0),{x:1,y:0})
-  assert(!zoomExit(.76,.85))
-  assert(zoomExit(.58,.85))
 })
 
 test('wheel motion continues at the editor zoom floor and reversals cancel even below the threshold',()=>{
@@ -309,29 +410,87 @@ test('the switch waits for quiet input and reversals discard the pending action'
   assert.deepEqual(events,[true,false,true,false,true,false,'enter'])
 })
 
-test('each mathematical topic forms a connected region, with local entrances to most tasks',()=>{
-  for(const phone of [false,true]){
-    const {tiles}=world(blank(),phone)
-    const pos=t=>lessons[t.index].tasks[t.step].config.location[+phone]
-    const adjacent=(t,u)=>{
-      const [x,y,w,h]=pos(t),[a,b,c,d]=pos(u)
-      return x<=a+c&&a<=x+w&&y<=b+d&&b<=y+h
+function touch(a,b){
+  return a.strips.some(p=>b.strips.some(q=>
+    (p.right===q.left||q.right===p.left)&&Math.min(p.bottom,q.bottom)>Math.max(p.top,q.top)||
+    (p.top===q.bottom||q.top===p.bottom)&&Math.min(p.right,q.right)>Math.max(p.left,q.left)))
+}
+
+test('the world is cut from a single sheet with no uncovered or double-owned pixels',()=>{
+  for(const state of [blank(),solved])for(const phone of [false,true]){
+    const m=world(state,phone)
+    const strips=m.tiles.flatMap(t=>t.strips)
+    let area=0
+    for(const t of m.tiles)for(const b of t.strips){
+      assert(b.right>b.left&&b.bottom>b.top)
+      area+=(b.right-b.left)*(b.bottom-b.top)
+      assert(m.at((b.left+b.right)/2,(b.top+b.bottom)/2)===t)
     }
-    for(const level of ['topic','tree']){
-      const groups=Map.groupBy(tiles,t=>homes.get(lessons[t.index].id)[level])
-      assert.equal(groups.size,level==='tree'?38:8)
-      for(const [name,list] of groups){
-        const seen=new Set([list[0]])
-        for(const t of seen)for(const u of list)if(adjacent(t,u))seen.add(u)
-        assert.equal(seen.size,list.length,name)
+    assert.equal(area,m.width*m.height)
+    const cuts=[...new Set(strips.flatMap(s=>[s.top,s.bottom]))].sort((a,b)=>a-b)
+    for(const y of cuts.slice(0,-1)){
+      const row=strips.filter(p=>p.top<=y&&p.bottom>y).sort((a,b)=>a.left-b.left)
+      assert.equal(row[0].left,0)
+      for(let i=1;i<row.length;i++)assert.equal(row[i].left,row[i-1].right)
+      assert.equal(row.at(-1).right,m.width)
+    }
+    const ends=new Map()
+    for(const [[x,y],[u,v]] of m.seams){
+      const axis=x===u?'v'+x:'h'+y,start=x===u?y:x,end=x===u?v:u
+      assert(start<end&&start>(ends.get(axis)??-Infinity))
+      ends.set(axis,end)
+    }
+    if(state!==solved)assert(m.tiles.filter(t=>t.parents.some(p=>touch(t,p))).length>=250)
+  }
+})
+
+test('local cuts stay joined even with diagonal or very heavily shared dependencies',()=>{
+  for(const state of [blank(),solved])for(const phone of [false,true]){
+    const m=world(state,phone)
+    for(const p of m.tasks){
+      const view={x:p.u,y:p.v,w:phone?440:940,h:phone?630:550}
+      const {tiles,anchor,center}=neighborhood(m,p,view)
+      assert(anchor.w>=view.w*.95&&anchor.h>=view.h*.95)
+      assert.equal(anchor.strips.length,1)
+      assert.equal(anchor.extent.left,anchor.left)
+      assert.equal(anchor.extent.right,anchor.right)
+      const connected=new Set([anchor])
+      for(const a of connected)for(const b of tiles)if(!connected.has(b)&&touch(a,b))connected.add(b)
+      assert.equal(connected.size,tiles.length,p.key)
+      for(const c of center.diagram.cards){
+        const original=p.diagram.byId.get(c.id)
+        assert(Math.abs(c.x)+c.w/2<=anchor.w/2)
+        assert(Math.abs(c.y)+c.h/2<=anchor.h/2)
+        assert.equal(c.x+center.u,original.dx+p.u)
+        assert.equal(c.y+center.v,original.dy+p.v)
       }
     }
-    const transitions=tiles.filter(t=>t.step)
-    assert.equal(transitions.length,159)
-    assert(transitions.every(t=>adjacent(t,t.parents[0])))
-    assert(tiles.filter(t=>t.parents.some(p=>adjacent(t,p))).length>=460)
-    const last=t=>t.parents.reduce((a,b)=>a.index>b.index?a:b)
-    assert(tiles.filter(t=>t.parents.length&&adjacent(t,last(t))).length>=410)
-    assert(tiles.flatMap(t=>t.parents.filter(p=>adjacent(t,p))).length>=495)
+  }
+})
+
+test('active frame, shared terminals and moving leads preserve unscaled card geometry',()=>{
+  const state=blank()
+  complete(state,0)
+  for(const phone of [false,true]){
+    const m=world(state,phone),first=m.tiles[0].active
+    const frame={x:first.u,y:first.v,w:phone?460:1190,h:phone?730:725}
+    const s=neighborhood(m,first,frame)
+    for(const key of ['w','h'])assert(Math.abs(s.anchor[key]-frame[key]*.95)<2)
+    const edge=s.links.find(l=>l.to.index===2)
+    const destination=edge.to.diagram.byId.get('s1')
+    assert(destination.shared)
+    assert(!m.tiles[2].active.diagram.byId.get('s1').shared)
+    assert.deepEqual(edge.end.arms[0].pin,port(destination,-1,phone))
+    const start=edge.start.arms[0],old=[...start.pin]
+    const card=start.card
+    const change=new Map([[card.id,{x:card.dx+s.center.u+23,y:card.dy+s.center.v+17}]])
+    assert(followCards(s,change))
+    assert.deepEqual(edge.start.arms[0].pin,[old[0]+23,old[1]+17])
+    assert(!followCards(s,change))
+    assert(followCards(s))
+    assert.deepEqual(edge.start.arms[0].pin,old)
+    const a=[0,0],b=phone?[0,180]:[180,0]
+    const mid=bezier(a,handles(...a,...b,phone),b,.5)
+    assert.notEqual(mid[+!phone],0)
   }
 })

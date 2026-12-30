@@ -72,9 +72,9 @@ function resetPanels(fromMap=false){
   workspace.termFocus=''
 }
 function newSlot(){return {name:'方案 1',board:starter(session.lesson)}}
-function go(i,keep=false,requested,fromMap=false){
+function go(i,keep=false,requested,travel){
   if(!unlocked(i))return locked(i)
-  workspace.map.hide()
+  if(!travel)workspace.map.hide()
   scopePalette.byOwner.clear()
   closeAll();stopRun()
   const level=lessons[i]
@@ -84,7 +84,7 @@ function go(i,keep=false,requested,fromMap=false){
   session.taskIndex=level.tasks[index]&&taskStatus(data,level,index,true)!=='locked'?index:
     Math.max(0,level.tasks.findIndex((_,j)=>taskStatus(data,level,j,true)==='ready'))
   // Direct navigation leaves a source visit. Task switches within it keep the way back.
-  if(!keep&&(requested==null||fromMap))session.sourceTrail=[]
+  if(!keep&&(requested==null||travel==='world'))session.sourceTrail=[]
   const previous=session.sourceTrail.at(-1)
   const returning=previous?.level===i&&previous.task===session.taskIndex
   if(returning)session.sourceTrail.pop()
@@ -105,9 +105,9 @@ function go(i,keep=false,requested,fromMap=false){
   const submitted=savedSubmission(data,level,session.lesson)
   const checked=slot().reference?solved(data,level,session.lesson):!!submitted&&sameCircuit(submitted.board,session.board)
   session.checked=checked&&assessTask(session.board,session.lesson).pass
-  if(!keep){resetPanels(fromMap);session.tipCount=1}
+  if(!keep){resetPanels(travel==='world');session.tipCount=1}
   toast('');render(true,true)
-  if(!keep&&!fromMap&&!returning&&session.lesson.text&&!data.done.includes(i))preface()
+  if(!keep&&!travel&&!returning&&!solved(data,level,session.lesson))preface()
   save()
 }
 function edit(next,refit=false,chosen=null,priority=chosen){

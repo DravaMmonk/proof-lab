@@ -2124,6 +2124,8 @@ noncomputable def q_01_letters_1_1_2 (B : Type) (m : Nat) (b : B) : Nat := m
 #print axioms q_01_letters_1_1_2
 
 -- q_01_02_1_0
+noncomputable abbrev q_01_02_1_0_s1  : Type := Nat
+#print axioms q_01_02_1_0_s1
 noncomputable def q_01_02_1_0_0  : Type := Nat
 #print axioms q_01_02_1_0_0
 noncomputable def q_01_02_1_0_1  : Nat := 0
@@ -2132,6 +2134,8 @@ noncomputable def q_01_02_1_0_2  : Type 1 := Type
 #print axioms q_01_02_1_0_2
 
 -- q_01_02_1_1
+noncomputable abbrev q_01_02_1_1_s1  : Type := Bool
+#print axioms q_01_02_1_1_s1
 noncomputable def q_01_02_1_1_0  : Type := Bool
 #print axioms q_01_02_1_1_0
 noncomputable def q_01_02_1_1_1  : Bool := false
@@ -2140,6 +2144,8 @@ noncomputable def q_01_02_1_1_2  : Type 1 := Type
 #print axioms q_01_02_1_1_2
 
 -- q_01_03_1_0
+noncomputable abbrev q_01_03_1_0_s1 (P : Prop) (h : P) : Bool := true
+#print axioms q_01_03_1_0_s1
 theorem q_01_03_1_0_0 (P : Prop) (h : P) : P := h
 #print axioms q_01_03_1_0_0
 noncomputable def q_01_03_1_0_1 (P : Prop) (h : P) : Prop := P
@@ -2148,6 +2154,8 @@ noncomputable def q_01_03_1_0_2 (P : Prop) (h : P) : Bool := true
 #print axioms q_01_03_1_0_2
 
 -- q_01_03_1_1
+noncomputable abbrev q_01_03_1_1_s1 (Q : Prop) (k : Q) : Bool := false
+#print axioms q_01_03_1_1_s1
 theorem q_01_03_1_1_0 (Q : Prop) (k : Q) : Q := k
 #print axioms q_01_03_1_1_0
 noncomputable def q_01_03_1_1_1 (Q : Prop) (k : Q) : Prop := Q
@@ -2156,6 +2164,10 @@ noncomputable def q_01_03_1_1_2 (Q : Prop) (k : Q) : Bool := false
 #print axioms q_01_03_1_1_2
 
 -- q_01_03_choice_0
+noncomputable abbrev q_01_03_choice_0_s1 (P : Prop) (h : P) (k : P) : Nat := 2
+#print axioms q_01_03_choice_0_s1
+noncomputable abbrev q_01_03_choice_0_s2 (P : Prop) (h : P) (k : P) : Bool := true
+#print axioms q_01_03_choice_0_s2
 noncomputable def q_01_03_choice_0_0 (P : Prop) (h : P) (k : P) : Nat := 2
 #print axioms q_01_03_choice_0_0
 theorem q_01_03_choice_0_1 (P : Prop) (h : P) (k : P) : P := h
@@ -2166,6 +2178,10 @@ theorem q_01_03_choice_0_alt_1 (P : Prop) (h : P) (k : P) : P := k
 #print axioms q_01_03_choice_0_alt_1
 
 -- q_01_03_choice_1
+noncomputable abbrev q_01_03_choice_1_s1 (Q : Prop) (u : Q) (v : Q) : Nat := 7
+#print axioms q_01_03_choice_1_s1
+noncomputable abbrev q_01_03_choice_1_s2 (Q : Prop) (u : Q) (v : Q) : Bool := false
+#print axioms q_01_03_choice_1_s2
 noncomputable def q_01_03_choice_1_0 (Q : Prop) (u : Q) (v : Q) : Nat := 7
 #print axioms q_01_03_choice_1_0
 theorem q_01_03_choice_1_1 (Q : Prop) (u : Q) (v : Q) : Q := u
