@@ -111,12 +111,25 @@ function matrix(rows,index,available=540){
   return '<div class="case-grid"'+(index==null?' tabindex="0"':'')+'><table aria-label="案例对照">'+groups.join('')+'</table></div>'
 }
 
+export function caseRows(lesson,task,report,checked,hard){
+  return task.workshop?sampleRows(lesson,task,report,hard):exampleRows(lesson,task,report,checked,hard)
+}
+
 export function casePicker(lesson,task,index,report,checked,hard=false,available,watches=[]){
-  const rows=task.workshop?sampleRows(lesson,task,report,hard):exampleRows(lesson,task,report,checked,hard)
+  const rows=caseRows(lesson,task,report,checked,hard)
   const result=rows.findIndex(row=>row.result)
   rows.splice(result<0?rows.length:result,0,...watches)
   return '<section class="case-picker" id="case-panel" aria-label="案例">'+
     matrix(rows,index,available)+'</section>'
+}
+
+// Keep one keyboard entry point even when focus moves back to the circuit.
+export function markCase(panel,selected){
+  const button=panel?.querySelector('button[data-do^="sample:"][tabindex="0"]')
+  if(!button)return
+  button.setAttribute('aria-pressed',String(selected))
+  const cell=button.closest('td')
+  for(const row of cell.closest('tbody').rows)row.cells[cell.cellIndex].classList.toggle('current',selected)
 }
 
 export function revealCase(panel,previous){

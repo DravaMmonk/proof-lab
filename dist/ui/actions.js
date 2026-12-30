@@ -15,7 +15,7 @@ import {tools,controls} from './toolbar.js'
 import {render,arrange,switchCase,go,edit,history,pick,pickPart,add,remove,stopRun} from '../board/board.js'
 import {overlayHeight,revealFirstRow,revealCard,applyView,jumpPage} from '../board/layout.js'
 import {matchingPorts} from '../board/port-state.js'
-import {alternatives,terms,paintTerms,highlightTerms,syncReadings,renderBoard,refresh} from '../board/render.js'
+import {alternatives,terms,paintTerms,highlightTerms,syncReadings,renderBoard,refresh,labels} from '../board/render.js'
 import {locateNode,submit,skipLevel} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
@@ -26,6 +26,7 @@ import {showDependencies} from './dependencies.js'
 import {locateLevel} from './map.js'
 import {exportConfig,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
 import {catalog,drawCatalog,inspectPart} from './tray.js'
+import {toggleReplay,caseDetail} from './case-replay.js'
 import {choosePositions,detail,notebook} from './inspector.js'
 import {closeSlots,slots,naming,downloadJSON,transfer,addSlot,copyText} from './slots.js'
 
@@ -80,6 +81,8 @@ function action(act,el){
       $('mission').scrollTop=0
       if(!observe||focus)$(observe?'selection':'dock').querySelector('[data-do="'+cmd+'"]').focus({preventScroll:true})
       break}
+    case 'case-detail':caseDetail(labels);break
+    case 'case-replay':toggleReplay(el);break
     case 'sample':{
       const focused=document.activeElement===el
       switchCase(i)

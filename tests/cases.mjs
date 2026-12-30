@@ -7,7 +7,7 @@ import {assessTask} from '../dist/core/proof.js'
 import {icon} from '../dist/assets/art.js'
 import {casePicker,caseCount,verifiedCases} from '../dist/ui/case-picker.js'
 import {toggleWatch} from '../dist/board/workspace.js'
-import {readings,observationRows} from '../dist/ui/experiment.js'
+import {readings,observationRows,caseObservation} from '../dist/ui/experiment.js'
 import {matchingPorts,portState} from '../dist/board/port-state.js'
 import {readArchive,writePlayer,loadPlayer} from '../dist/course/profiles.js'
 
@@ -234,4 +234,35 @@ test('input and output watches show actual values while the flags keep their tar
   const multi=task('lab-ledger')
   const html=casePicker(multi,multi.cases[0],0,assessTask(multi.start,multi),false)
   for(const i of [1,2,3])assert(html.includes(icon('flag',16)+i+'</span>'))
+})
+
+test('case replay expands the selected list and returns through the actual step circuit',()=>{
+  const lesson=task('lab-total'),board=lesson.config.referenceAnswer
+  const report=assessTask(board,lesson)
+  const replay=caseIndex=>caseObservation({lesson,task:lesson.cases[0],caseIndex,report})
+  const before=[...readings(lesson,report)[13].current]
+  const {frames}=replay(13)
+  assert.deepEqual(frames.map(f=>f.text),[
+    '[1, 2, 3]','1 + [2, 3]','1 + 2 + [3]','1 + 2 + 3 + []',
+    '1 + 2 + 3 + 0','1 + 2 + 3','1 + 5','6'
+  ])
+  const step=board.nodes.find(n=>n.kind==='addNat').id
+  assert.deepEqual(frames.filter(f=>f.phase==='↑').map(f=>new Map(f.values).get(step)),['3','5','6'])
+  assert.equal(new Map(frames.at(-1).values).get('t0'),'6')
+  const empty=replay(0)
+  assert.deepEqual(empty.frames.map(f=>f.text),['[]','0'])
+  assert.equal(empty.current.get(step),'—')
+  assert.deepEqual([...readings(lesson,report)[13].current],before)
+})
+
+test('case observations never substitute a reference result for a different or missing step',()=>{
+  const lesson=task('lab-total'),board=structuredClone(lesson.config.referenceAnswer)
+  const step=board.nodes.find(n=>n.kind==='addNat').id
+  const replay=()=>caseObservation({lesson,task:lesson.cases[0],caseIndex:13,report:assessTask(board,lesson)})
+  board.links[step+'.0']=board.links[step+'.1']
+  const wrong=replay()
+  assert.equal(wrong.frames.at(-1).text,'0')
+  assert(!wrong.frames.some(f=>f.text.includes(' + ')))
+  delete board.links[step+'.0']
+  assert.equal(replay().frames.at(-1).text,'—')
 })

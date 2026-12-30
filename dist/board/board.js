@@ -52,9 +52,11 @@ export function switchCase(index){
   const count=caseCount(lesson,task,report)
   if(!Number.isInteger(index)||index<0||index>=count)return
   toast('')
+  workspace.port=workspace.moveTarget=null
+  workspace.sel='case'
   session.caseIndex=index
   if(task.workshop||lesson.taskKind==='definition'){
-    mission();paintReadings()
+    mission();paintReadings();refresh()
   }else{
     session.task=lesson.cases[index]
     workspace.termFocus=''

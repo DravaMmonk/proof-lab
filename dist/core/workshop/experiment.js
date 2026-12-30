@@ -110,11 +110,21 @@ function nodesOf(body){
   if(!cached.has(body))cached.set(body,new Map(body.nodes.map(n=>[n.id,n])))
   return cached.get(body)
 }
-function machine(task,params,abstract,budget,trace){
-  function fold(base,step){
+function machine(task,params,abstract,budget,trace,events){
+  function fold(base,step,id){
     const fn=xs=>{
       if(!Array.isArray(xs))throw Error('任意长的列表要靠递归规律计算。可先封装总和或长度。')
-      return xs.reduceRight((r,x)=>{spend();return step(x)(r)},base)
+      // Only the requested concrete call needs a history. Keep each step's
+      // local readings together, including steps that ignore the head.
+      const call=events&&id?{id,items:xs.map(print),base:print(base),steps:[]}:null
+      if(call)events.push(call)
+      return xs.reduceRight((r,x)=>{
+        spend()
+        const start=events?.length
+        const result=step(x)(r)
+        if(call)call.steps.push({value:print(result),readings:events.splice(start)})
+        return result
+      },base)
     }
     fn.equations={shape:'list',base,step}
     return fn
@@ -152,6 +162,12 @@ function machine(task,params,abstract,budget,trace){
   function execute(body,root,inputs,locals={}){
     const nodes=nodesOf(body)
     function run(id,env){
+      const value=read(id,env)
+      if(events&&body===task&&value!=null&&typeof value!=='function'&&!id.startsWith('l'))
+        events.push({id,value:print(value)})
+      return value
+    }
+    function read(id,env){
       spend()
       if(!id)throw Error('还缺一根接线。')
       if(id.startsWith('l'))return env[id]
@@ -159,6 +175,7 @@ function machine(task,params,abstract,budget,trace){
       const {op,args,binds}=nodes.get(id)
       if(binds)return x=>{
         if(trace&&body===task)trace.set(binds,x)
+        if(events&&body===task)events.push({id:binds,value:print(x)})
         const result=run(args[0],{...env,[binds]:x})
         if(trace&&body===task)trace.set(id,result)
         return result
@@ -167,7 +184,7 @@ function machine(task,params,abstract,budget,trace){
       if(op==='app')return arg(0)(arg(1))
       if(op==='choose')return b=>arg(b?1:0)
       if(op==='recur')return rec(arg(0),arg(1))
-      if(op==='foldL')return fold(arg(0),arg(1))
+      if(op==='foldL')return fold(arg(0),arg(1),body===task?id:null)
       if(op==='earlier')return decreasing(arg(0),arg(1))
       const xs=args.map((_,i)=>arg(i))
       if(Object.hasOwn(builtins,op))return builtins[op](...xs)
@@ -181,14 +198,14 @@ function machine(task,params,abstract,budget,trace){
   }
   return (root,locals)=>execute(task,root,params,locals)
 }
-function evaluateCase(task,model,env,sample,budget,trace){
+function evaluateCase(task,model,env,sample,budget,trace,events){
   const args=task.given.map(g=>g.constant?constant(g.term):evaluate(model.args?.[g.term]??g.term,env))
   const names=Object.fromEntries(task.given.map((g,i)=>[g.term,args[i]]))
   if(!sample&&model.fractions)for(const [key,p,q] of model.fractions){
     const arg=names[key]
     arg.pieces=[env[p],env[q]]
   }
-  const run=machine(task,args,!sample,budget,trace)
+  const run=machine(task,args,!sample,budget,trace,events)
   const input=task.given.filter(g=>!g.constant).map(({term})=>term+' = '+print(names[term])).join('，')
   return {run,names:{...env,...names},input}
 }
@@ -343,7 +360,7 @@ function callInputs(ir){
   return {args,extra}
 }
 
-export function observe(ir,inspect=[],limit){
+export function observe(ir,inspect=[],limit,replay){
   if(!ir.workshop)return []
   const {args,extra}=callInputs(ir)
   const finite=models(ir).every(m=>Object.values({...m.vars,...extra}).every(t=>t==='Prop'||t.startsWith('Bool')))
@@ -353,10 +370,11 @@ export function observe(ir,inspect=[],limit){
   for(const [m,env] of instances(ir,finite?count:count*3,extra)){
     if(rows.length>=count)break
     const trace=new Map()
-    const {input,run}=evaluateCase(ir,m,env,true,{left:15000},trace)
+    const {input,run}=evaluateCase(ir,m,env,true,{left:15000},trace,replay?.events)
     const label=[input,...args.map(k=>k+' = '+print(env[k]))].filter(Boolean).join('，')||'常量'
     if(seen.has(label))continue
     seen.add(label)
+    if(replay&&label!==replay.label)continue
     const results=new Map()
     function show(id,goal=false){
       if(!id||!ir.facts[id]?.valid)return '—'
@@ -381,6 +399,7 @@ export function observe(ir,inspect=[],limit){
       return result
     })
     rows.push([label,...inspect.map(id=>show(id)),...outputs])
+    if(replay)break
   }
   return rows
 }

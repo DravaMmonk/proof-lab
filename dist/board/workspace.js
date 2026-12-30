@@ -2,6 +2,8 @@
 export const workspace={
   phone:undefined,casesOpen:false,closed:false,moveTarget:null,trayOpen:false,trayPosition:null,
   camera:{x:0,y:0,z:1},size:null,gesture:null,ignoreClick:0,map:null,
+  // A case and a card share a single selection. The active input stays in session.caseIndex.
+  get selectedCase(){return this.sel==='case'},
   get selectedPart(){return this.sel?.startsWith('p')?this.sel:null},
   watched:new Map(),sel:null,port:null,wiring:null,phoneTermsOpen:false,termFocus:''
 }

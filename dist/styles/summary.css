@@ -155,3 +155,12 @@ dialog.play-dialog.success[open] > div { animation: none; }
 /* Read an actual run of a data circuit. Long rows pan inside the dialog. */
 .lab-question,.checked-law{padding:.65rem .8rem;border-radius:12px;background:var(--play-mint);color:var(--play-link);font-weight:650;overflow-wrap:anywhere}
 .lab-question{margin:10px 0;font-family:var(--math)}
+
+.case-detail dl{margin:8px 0}
+.case-detail dl>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:var(--thin)}
+.case-detail :is(dt,dd,li,code){overflow-wrap:anywhere}
+.case-detail dd{margin:0;text-align:right}
+.case-detail ol{padding-left:1.8em}
+.case-detail li{padding:4px 0;line-height:1.6}
+.case-detail li b{color:var(--play-link)}
+.case-detail li::marker{color:var(--muted)}

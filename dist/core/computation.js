@@ -186,10 +186,11 @@ function evaluator(task,sources,record){
 
 // Trace only the player's circuit. The expected column is never a source of
 // readings. A curried gate shows its last completed call in this case.
-export function circuitReadings(report){
+export function circuitReadings(report,replay){
   const {ir,values}=report
   const sample=examples[ir.behavior]
-  return (sample??[{}]).map(({inputs,args})=>{
+  const cases=sample??[{}]
+  return (replay?[cases[replay.index]]:cases).map(({inputs,args})=>{
     const sources=inputs??(ir.sample?ir.given.map(literal):null)
     const current=new Map(),locals={}
     const facts=Object.entries(ir.facts)
@@ -205,6 +206,7 @@ export function circuitReadings(report){
         if(value!=null&&ir.facts[id]?.valid){
           current.set(id,String(value))
           traced.add(id)
+          replay?.events.push({id,value:String(value)})
         }
         return value
       }

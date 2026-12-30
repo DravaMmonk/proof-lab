@@ -5,6 +5,8 @@ import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
+import {markCase} from '../ui/case-picker.js'
+import {stopReplay} from '../ui/case-replay.js'
 import {readings,constructionReports} from '../ui/experiment.js'
 import {portSymbols,inputLabel,portDetail,joinChoices,socketLabels,pendingTerm} from './port-display.js'
 import {portState,matchingPorts,stateLabels} from './port-state.js'
@@ -482,7 +484,11 @@ function watchFrame(card,name){
 }
 function refresh(){
   if(workspace.port&&!portEl(workspace.port))workspace.port=null
-  if(workspace.sel&&!$('node-'+workspace.sel))workspace.sel=null
+  stopReplay()
+  if(workspace.selectedCase){
+    if(!workspace.casesOpen)workspace.sel=null
+  }else if(workspace.sel&&!$('node-'+workspace.sel))workspace.sel=null
+  if(workspace.casesOpen)markCase($('case-panel'),workspace.selectedCase)
   for(const n of all('.node',$('pieces'))){
     n.classList.toggle('selected',n.dataset.id===workspace.sel)
     watchFrame(n,workspace.casesOpen?workspace.watched.get(n.dataset.id):undefined)
@@ -508,6 +514,9 @@ function refresh(){
   const selection=$('selection')
   if(workspace.phone&&workspace.port){
     selection.innerHTML='<div class="choice"><span>'+slotFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>'
+  }else if(workspace.selectedCase){
+    selection.innerHTML='<div class="choice"><b>案例 '+(session.caseIndex+1)+'</b>'+
+      textBtn('case-detail','详情','info','')+textBtn('case-replay','观察','eye','','aria-pressed="false"')+'</div>'
   }else if(id){
     const node=session.board.nodes.find(n=>n.id===id)
     const inspect=textBtn('inspect','详情','info','')
