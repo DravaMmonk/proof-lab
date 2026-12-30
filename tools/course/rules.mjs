@@ -2,6 +2,8 @@
 // constants with a certified Lean term qualify. A hypothesis stays an input.
 import {parse} from '../../dist/core/type-text.js'
 import {ops} from '../../dist/core/workshop/operators.js'
+import {citedResults} from '../../dist/course/lessons.js'
+import {resultInputs} from '../../dist/course/result-inputs.js'
 import {wire,A} from './author.mjs'
 
 // The source bank keeps its fully expanded proofs. Offer an earned shortcut
@@ -203,5 +205,18 @@ export function installRules(level){
       })
     }
     for(const key of boards)task[key]=pack(task[key],replace,renumber)
+    // A complete result needs no new argument. Keep its proof term and the
+    // source goal on a real terminal. Append it to preserve every other pin.
+    const laws=task.components.laws
+    for(const [kind,law] of Object.entries(laws||{})){
+      if(law.arity||citedResults(law.term).next().done)continue
+      const {type,term,label,axioms}=law
+      for(const item of [task,...task.additionalCases||[]]){
+        item.inputs.push({id:'s'+item.inputs.length,role:'constant',type,term,label,priorRule:kind,...(axioms?{axioms}:{})})
+      }
+      delete laws[kind]
+    }
+    if(laws&&!Object.keys(laws).length)delete task.components.laws
+    for(const key of boards)task[key]=resultInputs(task[key],task.inputs)
   }
 }

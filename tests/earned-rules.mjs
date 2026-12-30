@@ -152,7 +152,8 @@ test('scope, search and type feedback are preserved for each problem-specific th
   const known=new Set(),library={parts:new Map()}
   for(const l of lessons)for(const t of l.tasks){
     const c=t.cases[0]
-    assert(!c.given.some(g=>g.origins||g.constant&&g.term==='True.intro'))
+    assert(!c.given.some(g=>g.constant&&g.term==='True.intro'))
+    for(const g of c.given)if(g.origins)assert(g.constant&&g.origins.length&&g.label)
     if(!c.laws)continue
     const entries=catalogEntries(t.lawKeys.map(kind=>({kind})),c,library,lessons)
     const report=assessTask(ref(t),t),view=notation(c,report)

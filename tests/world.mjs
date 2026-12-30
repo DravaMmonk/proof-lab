@@ -84,7 +84,7 @@ test('fog draws only starter silhouettes, even when a locked save has a solution
         assert.equal(map.prerequisite(t).status,'ready')
       }
     }
-    assert.equal(cards,1909)
+    assert.equal(cards,1945)
     assert.equal(wires,374)
   }
 })
@@ -222,9 +222,10 @@ test('checked outputs feed all real uses, including fan-out, in both directions'
         assert(d.cards.includes(edge.card))
       }
     }
-    assert.equal(cards,4848)
-    assert.equal(wires+imports,5576)
-    assert.equal(imports,868)
+    assert.equal(cards,4849)
+    assert.equal(wires,4708)
+    assert.equal(imports,869)
+    assert.equal(map.tiles.flatMap(t=>t.inputs).filter(e=>e.card.id.startsWith('s')).length,44)
     assert.deepEqual(map.root.inputs.map(e=>lessons[e.from.index].id).sort(),['lab-meet-order','s9-5-line','s9-5-transfer'])
     const bound=map.byLevel[lessons.findIndex(l=>l.id==='s9-5-transfer')][1]
     assert.equal(bound.uses.length,2)

@@ -441,3 +441,46 @@ test('all parts are made, earned and used, including on the main route without o
   assert(!assessTask(ref(unavailable),unavailable).pass)
   assert(!canEnter(reload(missing),lessons,lessons.indexOf(level('lab-left-inverse'))))
 })
+
+test('checked results become input terminals, including old submissions and saved layouts',()=>{
+  const {lessons}=course(route()),state=blank()
+  let imports=0,cross=0,used=0
+  for(const [i,level] of lessons.entries())for(const task of level.tasks){
+    const board=structuredClone(task.config.referenceAnswer)
+    const key=taskKey(level,task)
+    const wires=structuredClone(board.links)
+    task.cases[0].given.forEach((g,pin)=>{
+      if(!g.origins)return
+      imports++
+      assert(g.constant)
+      assert.equal(g.origins.length,1)
+      const origin=g.origins[0]
+      if(origin.index!==i)cross++
+      assert(origin.index<i||origin.index===i&&level.tasks.findIndex(t=>t.taskId===origin.task)<level.tasks.indexOf(task))
+      const given='s'+pin
+      if(Object.values(wires).includes(given)){
+        const missing=withLibrary(task,state,{parts:new Map(),results:new Map()})
+        assert(missing.cases[0].given[pin].blocked)
+        assert(!assessTask(task.config.referenceAnswer,missing).pass,level.number)
+        used++
+      }
+      // 0.19.3 used a local zero-input rule in both saved solutions and drafts.
+      const id='p'+board.uid++
+      board.nodes.push({kind:task.config.inputs[pin].priorRule,id})
+      for(const [socket,src] of Object.entries(board.links))if(src===given)board.links[socket]=id
+      ;(board.pos.phone??={})[id]=[17,26]
+    })
+    state.sets[key]={index:0,saves:[{name:'draft',board:structuredClone(board)}]}
+    recordTask(state,level,i,task,board,'solution')
+  }
+  assert.deepEqual({imports,cross,used},{imports:44,cross:24,used:43})
+  state.done=state.done.map(i=>lessons[i].id)
+  resumeCourse(state,lessons)
+  assert.equal(state.done.length,lessons.length)
+  for(const level of lessons)for(const task of level.tasks){
+    const key=taskKey(level,task),draft=state.sets[key].saves[0].board
+    assert.deepEqual(draft.links,task.config.referenceAnswer.links)
+    assert.deepEqual(state.notebook[key]?.board.links,task.config.referenceAnswer.links)
+    for(const input of task.config.inputs)if(input.priorRule)assert.deepEqual(draft.pos.phone[input.id],[17,26])
+  }
+})

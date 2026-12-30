@@ -4,6 +4,7 @@ import {parts,derived} from '../core/components.js'
 import {playableTask} from './lessons.js'
 import {recordTask,taskKey,solved} from './progress.js'
 import {keepOtherSolution} from './solutions.js'
+import {resultInputs} from './result-inputs.js'
 
 // Rebuild from submitted boards in course order. A completion flag or an
 // unlocked chapter cannot stand in for an implementation.
@@ -155,6 +156,12 @@ export function resumeCourse(state,lessons){
   if(lessons.some(l=>l.id==='lab-access'))upgradeLogicBoards(state)
   // A split task keeps its old notebook/draft key. Move only the cursor.
   for(const level of lessons)for(const task of level.tasks){
+    const inputs=task.config.inputs
+    if(inputs?.some(g=>g.priorRule)){
+      const key=taskKey(level,task),entry=state.notebook[key]
+      for(const slot of [entry,entry?.other,...state.sets?.[key]?.saves||[]])
+        if(slot?.board)slot.board=resultInputs(slot.board,inputs)
+    }
     const previous=task.config.formerLevel
     if(!previous?.includes('@'))continue
     const [id,step]=previous.split('@')

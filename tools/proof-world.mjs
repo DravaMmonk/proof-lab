@@ -28,7 +28,7 @@ function includeCircuit(task,ir,id){
     list.push([pin,title,kind,args,imports])
     return index
   }
-  for(const g of ir.given)add(g.id,g.label||g.term,0,[],g.origins)
+  for(const g of ir.given)add(g.id,g.label||g.term,0,[],ir.used.includes(g.id)?g.origins:[])
   for(const n of ir.nodes){
     if(n.binds)add(n.binds,'局部变量',1)
     const op=n.op,law=ir.laws?.[op]

@@ -1,5 +1,6 @@
 import {validate,assess} from '../core/proof.js'
 import {restoreJointGoals} from './merged-boards.js'
+import {resultInputs} from './result-inputs.js'
 
 // Keep the original key for boards, notebook entries and completed tasks.
 export const taskKey=(level,task)=>task.config?.formerLevel??(task.taskId==='1'?level.id:level.id+'@'+task.taskId)
@@ -246,6 +247,7 @@ const previousLocals={
   '03-project':[1,2],'03-03':[0],'03-06':[0],'04-03':[0],'04-06':[0]
 }
 export function migrateCircuit(board,lesson){
+  board=resultInputs(board,lesson.config?.inputs)
   const indices=previousLocals[lesson.config?.formerLevel??lesson.id]
   if(!indices||!Array.isArray(board?.nodes)||!board.links||!board.pos)return board
   if(board.nodes.some(n=>n?.kind==='bind'))return board
