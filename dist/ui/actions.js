@@ -19,6 +19,7 @@ import {alternatives,terms,paintTerms,highlightTerms,paintReadings,renderBoard,r
 import {locateNode,submit,skipLevel} from '../board/run.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
 import {summary} from './summary.js'
+import {otherSolution} from './solutions.js'
 import {showVerification} from './verification.js'
 import {showSource,showInputs} from './origins.js'
 import {showDependencies} from './dependencies.js'
@@ -168,6 +169,7 @@ function action(act,el){
       break
     }
     case 'summary':summary();break
+    case 'other-solution':otherSolution();break
     case 'submit':submit();break
     case 'confirm-restart':
       dialog('恢复开局？','<p>当前方案的元件、位置和连线将恢复到本关的初始状态。恢复后可以撤销。</p>'+

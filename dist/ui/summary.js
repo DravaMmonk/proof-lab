@@ -11,6 +11,7 @@ import {lessons,number,data,hardMode,taskLabel,hasNextTask,session} from '../cou
 import {nextLevel,tutorialProgress} from '../course/progress.js'
 import {findResult} from '../course/library.js'
 import {levelTitle} from './map.js'
+import {solutionButton} from './solutions.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 
 function pathPanel(res,preview=false){
@@ -47,8 +48,8 @@ function outcomePanel(lesson,report){
     const pairs=compareTerms(lesson.config,session.task,report)
     const {full}=notation(session.task,report)
     const line=(label,key)=>'<div><b>'+label+'</b><div>'+pairs.map(p=>code(full(p[key]+' : '+displayType(p.goal)))).join('、')+'</div></div>'
-    return '<div class="outcomes"><h3>同一个目标，不同的项</h3><div class="proof-statement">'+
-      line('你的答案','term')+line('另一种答案','other')+'</div></div>'
+    return '<details class="outcomes"><summary>展开参考解法对照'+icon('down',17)+'</summary><div class="proof-statement">'+
+      line('你的答案','term')+line('另一种答案','other')+'</div></details>'
   }
   if(lesson.taskKind==='proof')return ''
   const definition=lesson.taskKind==='definition'
@@ -101,7 +102,7 @@ function summary(){
     (session.lesson.outro?'<p>'+formulaMarkup(notation(session.task).prose(session.lesson.outro))+'</p>':'')+
     (scope?'<p class="grading-note">'+scope.note+'</p>':'')+'</div>'+
     (session.reopened?.length?'<p class="grading-note">这份新解法改变了后续线路的结果。已保留原方案，请从 '+number(session.reopened[0])+' 重新检验。</p>':'')+
-    prize+resultCard(level,session.lesson)+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+reference+'</div>'+pathPanel(session.report,!session.task.workshop&&kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
+    prize+resultCard(level,session.lesson)+solutionButton()+outcomePanel(session.lesson,session.report)+'<div class="proof-heading"><h3>'+heading+'</h3>'+reference+'</div>'+pathPanel(session.report,!session.task.workshop&&kind!=='subgoals'&&session.lesson.presentation.mode!=='match')+
     actionBar(textBtn('close','留在本关','close'),
       advance?textBtn('map','地图','map'):primary('map','地图','map'),advance),'success bottom-sheet')
 }

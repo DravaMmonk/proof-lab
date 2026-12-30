@@ -13,6 +13,7 @@ import {buildLibrary,findResult,savedSubmission,withLibrary,submitSolution,resum
 import {applyProgress,canEnter,recordTask,resetProgress,restoreLevelIds,resumeTasks,taskKey,taskStatus} from '../dist/course/progress.js'
 import {entries} from '../dist/ui/notebook.js'
 import {circuitDiagram} from '../dist/ui/circuit.js'
+import {solutionShape,keepOtherSolution} from '../dist/course/solutions.js'
 
 // Check the preserved proof bank separately from the playable route below.
 const derived=allDerived.filter(k=>!ops[k])
@@ -286,6 +287,52 @@ test('composition shortens the first contraposition exercise but does not finish
     for(const [pin,value] of Object.entries(partial.links))if(value===source)delete partial.links[pin]
     assert(!assessTask(partial,second).pass)
   }
+})
+
+test('a second route needs distinct checked work and survives a profile reload',()=>{
+  const {lessons}=course(route()),state=blank()
+  const index=lessons.findIndex(l=>l.id==='01-04'),level=lessons[index]
+  for(const i of level.ancestors)for(const t of lessons[i].tasks)
+    recordTask(state,lessons[i],i,t,t.config.referenceAnswer,'Earlier')
+  const task=level.tasks.at(-1),key=taskKey(level,task)
+  for(const t of level.tasks)recordTask(state,level,index,t,t.config.referenceAnswer,'First')
+  const moved={nodes:[{id:'p8',kind:'app'},{id:'p3',kind:'app'}],
+    links:{'t0.0':'p8','p8.0':'s0','p8.1':'s2'},pos:{desk:{p8:[3,5]}},uid:9}
+  assert.equal(solutionShape(moved),solutionShape(task.config.referenceAnswer))
+  submitSolution(state,lessons,index,task,moved,'Moved')
+  assert(!state.notebook[key].other)
+  submitSolution(state,lessons,index,task,task.config.alternativeAnswer,'Other')
+  assert.equal(state.notebook[key].other.name,'Moved')
+  submitSolution(state,lessons,index,task,task.config.alternativeAnswer,'Other again')
+  assert.equal(state.notebook[key].other.name,'Moved')
+  resumeCourse(state,lessons)
+  assert(state.done.includes(index))
+  assert.equal(state.notebook[key].other.name,'Moved')
+  state.notebook[key].other.board.links={}
+  resumeCourse(state,lessons)
+  assert(!state.notebook[key].other)
+  assert(state.done.includes(index))
+})
+
+test('all authored alternatives are reachable and make different diagrams',()=>{
+  const {lessons}=course(route()),state=blank()
+  for(const [i,l] of lessons.entries())for(const t of l.tasks)recordTask(state,l,i,t,t.config.referenceAnswer,'First')
+  const library=buildLibrary(lessons,state)
+  let count=0
+  for(const l of lessons)for(const t of l.tasks){
+    if(!t.config.alternativeAnswer)continue
+    const entry={name:'Other',board:t.config.alternativeAnswer}
+    const task=withLibrary(t,state,library)
+    keepOtherSolution(task,entry,state.notebook[taskKey(l,t)])
+    assert(entry.other,l.id)
+    for(const board of [entry.board,entry.other.board]){
+      const report=assessTask(board,task)
+      assert(report.pass,l.id)
+      assert(!/undefined|NaN|Infinity/.test(circuitDiagram(report)),l.id)
+    }
+    count++
+  }
+  assert.equal(count,64)
 })
 
 test('all parts are made, earned and used, including on the main route without optional rewards',()=>{

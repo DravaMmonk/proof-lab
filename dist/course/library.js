@@ -3,6 +3,7 @@ import {program} from '../core/creations.js'
 import {parts,derived} from '../core/components.js'
 import {playableTask} from './lessons.js'
 import {recordTask,taskKey,solved} from './progress.js'
+import {keepOtherSolution} from './solutions.js'
 
 // Rebuild from submitted boards in course order. A completion flag or an
 // unlocked chapter cannot stand in for an implementation.
@@ -190,10 +191,12 @@ function replayJournal(state,lessons){
 // Replay on replacement or repair, without touching any saved circuits.
 export function submitSolution(state,lessons,index,task,board,name){
   const level=lessons[index]
-  const replacing=state.notebook?.[taskKey(level,task)]
+  const key=taskKey(level,task)
+  const replacing=state.notebook?.[key]
   const repair=replacing&&!solved(state,level,task)
   recordTask(state,level,index,task,board,name)
   if(state.developer)return []
+  if(replacing&&name&&!repair)keepOtherSolution(task,state.notebook[key],replacing)
   // A new prerequisite can sit before a whole sequence of existing submissions.
   // Once it is complete, check those boards again before choosing the next task.
   if(!replacing){
@@ -234,6 +237,11 @@ export function buildLibrary(lessons,state,limit=lessons.length-1,journal){
         state.taskDone.pop()
         state.taskAt[level.id]=base.taskId
         break
+      }
+      if(journal&&solution?.slot?.other){
+        const {slot}=solution,other=slot.other
+        delete slot.other
+        keepOtherSolution(task,slot,other)
       }
       if(!solution||!products.length&&!base.citedBy)continue
       const {ir}=solution.check

@@ -138,6 +138,9 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .trace-diagram .trace-part rect{fill:var(--play-mint)}
 .trace-diagram .trace-output rect{fill:var(--play-link);stroke:var(--play-link)}
 .trace-diagram .trace-output text{fill:var(--play-panel)}
+.play-dialog.paired-solutions{width:min(860px,96vw)}
+.paired-circuits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,298px),1fr));gap:16px}
+.paired-circuits h3{overflow-wrap:anywhere}
 .part-copy .origin{margin-top:10px}
 .notebook .origin{padding:10px 0;border-top:var(--thin);overflow-wrap:anywhere}
 .notebook summary{cursor:pointer;font-weight:650;line-height:1.65}

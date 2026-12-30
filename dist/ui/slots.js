@@ -46,10 +46,10 @@ function transfer(out){
     '<textarea id="transfer" spellcheck="false" aria-label="电路文本" '+(out?'readonly':'')+'>'+(out?esc(JSON.stringify({version:1,level:session.lesson.id,taskId:session.lesson.taskId,board:session.board})): '')+'</textarea><p class="form-error"></p>'+
     actionBar(...(out?[textBtn('copy','复制','copy'),primary('download','下载文件','download')]:[textBtn('close','取消','close'),primary('load','导入','upload')])))
 }
-function addSlot(name,b){
+function addSlot(name,b,exploring=false){
   delete session.group.returnIndex
-  session.group.index=session.group.saves.push({name,board:b})-1
-  go(session.at,true)
+  session.group.index=session.group.saves.push({name,board:b,...(exploring?{exploring}:{})})-1
+  go(session.at,!exploring)
 }
 async function copyText(){
   const el=topDialog().querySelector('pre,textarea'),v=el.value||el.textContent
