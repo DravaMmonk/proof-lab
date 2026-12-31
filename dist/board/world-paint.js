@@ -1,6 +1,7 @@
 import {mathText} from './math-text.js'
 import {handles,port} from './wire-shape.js'
 import {paintPulse} from './world-pulse.js'
+import {taskLabelZoom} from './world-camera.js'
 
 function palette(){
   const css=getComputedStyle(document.documentElement)
@@ -114,7 +115,7 @@ function serial(ctx,t,c,z,anchor){
     ctx.fillStyle=active||!anchor&&part.status==='ready'?c.key:locked?c.fog:c.gray
     ctx.fillText(...args)
   }
-  if(!anchor&&t.sections.length>1&&z>=.15){
+  if(!anchor&&t.sections.length>1&&z>=taskLabelZoom){
     for(const p of t.sections)label(p,p.left+size*.55,p.top+size,p.w)
   }else{
     const y=t.extent.top+size*1.06

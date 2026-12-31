@@ -11,7 +11,7 @@ import {sharedCards,followCards} from '../dist/board/world-wires.js'
 import {handles,bezier} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
 import {destinations,advance} from '../dist/board/world-pulse.js'
-import {mapScales,mapView,travelView,taskAtPoint,focusTarget,frameRoutes,nearestReady,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
+import {mapScales,mapView,travelView,taskAtPoint,directTap,focusTarget,frameRoutes,nearestReady,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
 
 const {lessons,sources}=course(route())
 const blank=()=>({done:[],taskDone:[],taskAt:{},grants:[],sets:{},notebook:{}})
@@ -204,6 +204,22 @@ test('a fork shows all the opened levels and keeps direct examples separate from
   assert.equal(s.tiles.filter(t=>t.index===a.index).length,2)
   assert.deepEqual(sharedCards(a,b),[['t2','s2']])
   assert.equal(map.tiles[5].status,'locked')
+})
+
+test('a labeled opening branch takes one tap while an overview tap zooms first',()=>{
+  const state=blank()
+  complete(state,0)
+  for(const [width,height] of [[320,520],[440,956],[1024,600],[1440,900]]){
+    const map=world(state,width<1024,{width,height})
+    const limits=mapScales(map,width,height)
+    const first=map.tiles[0]
+    const {z}=frameRoutes(map,limits,first,first.active.exits)
+    for(const {to} of first.active.exits){
+      assert(directTap(to,limits,z,to.x,to.y),to.number+' at '+width)
+      assert(!directTap(to,limits,limits.full,to.x,to.y))
+      if(z<limits.near*.74)assert(!directTap(to,limits,z,to.right+10,to.y))
+    }
+  }
 })
 
 test('finishing a branch points to an available task without inventing an exit',()=>{

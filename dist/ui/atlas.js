@@ -3,7 +3,7 @@ import {close,topDialog} from './dialogs.js'
 import {mapBar} from './world-controls.js'
 import {summary} from './summary.js'
 import {bindMapGestures} from '../board/world-gestures.js'
-import {taskAtPoint,focusTarget,frameRoutes,nearestReady,mapScales,mapView,travelView,pauseGate} from '../board/world-camera.js'
+import {taskAtPoint,directTap,focusTarget,frameRoutes,nearestReady,mapScales,mapView,travelView,pauseGate} from '../board/world-camera.js'
 
 const centered=(t,z)=>({x:t.x,y:t.y,z})
 export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
@@ -101,10 +101,11 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     })
   }
   function tap(x,y){
-    const part=taskAtPoint(map,view.x+x/view.z,view.y+y/view.z)
+    const u=view.x+x/view.z,v=view.y+y/view.z
+    const part=taskAtPoint(map,u,v)
     if(!part)return
-    if(view.z<limits.near*.74)travel(centered(part,limits.near))
-    else enter(part)
+    if(directTap(part,limits,view.z,u,v))enter(part)
+    else travel(centered(part,limits.near))
   }
   const reset=bindMapGestures(canvas,{
     get browsing(){return browsing()},

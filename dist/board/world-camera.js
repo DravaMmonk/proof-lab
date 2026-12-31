@@ -65,6 +65,15 @@ export function taskAtPoint(map,x,y){
   return parts.at(-1)
 }
 
+// A fork can fit just outside the usual near zoom even though its individual
+// tasks are labeled and large enough to tap. Keep distant empty strips for zoom.
+export const taskLabelZoom=.15
+export function directTap(part,limits,z,x,y){
+  if(z>=limits.near*.74)return true
+  return z>=taskLabelZoom&&Math.min(part.w,part.h)*z>=44&&
+    Math.abs(x-part.x)<=part.w/2&&Math.abs(y-part.y)<=part.h/2
+}
+
 export function focusTarget(map,limits,camera){
   const part=taskAtPoint(map,camera.x,camera.y)
   if(!part||part.status==='locked'||camera.z<limits.enter)return
