@@ -31,12 +31,6 @@ function circuit(ctx,part,c,z,phone,muted){
   const {cards,wires}=part.diagram,locked=part.status==='locked'
   const line=locked?c.fog:muted?c.gray:c.ink
   ctx.globalAlpha=(locked?(muted?.6:z<.17?.79:.56):muted?.65:1)
-  ctx.strokeStyle=locked||muted?line:c.key
-  ctx.lineWidth=Math.max(locked?1.8:3,.61/z)
-  if(wires.length){
-    const ink=part.diagram.ink??=new Path2D(diagramWires(part.diagram,phone).paths.map(p=>p.d).join(' '))
-    ctx.stroke(ink)
-  }
   ctx.strokeStyle=line
   ctx.lineWidth=Math.max(locked?1.6:2,(z<.17?.94:.63)/z)
   for(const card of cards){
@@ -57,6 +51,14 @@ function circuit(ctx,part,c,z,phone,muted){
     ctx.font='700 '+size+'px "QED Math",'+c.font
     ctx.fillStyle=muted?line:target?c.onGold:c.ink
     ctx.fillText(label,x,y,w*.84)
+  }
+  if(wires.length){
+    const ink=part.diagram.ink??=new Path2D(diagramWires(part.diagram,phone).paths.map(p=>p.d).join(' '))
+    ctx.save()
+    ctx.strokeStyle=locked||muted?line:c.key
+    ctx.lineWidth=Math.max(locked?1.8:3,.61/z)
+    ctx.stroke(ink)
+    ctx.restore()
   }
   if(z>=.18){
     for(const card of cards){

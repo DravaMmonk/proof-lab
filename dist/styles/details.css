@@ -128,8 +128,8 @@ svg.slot-symbol:has(polygon){
 
 /* Keep every branch visible while following a selected component. */
 .board-wires.focus-wires .wire:not(.lit){opacity:.36}
-.board-wires.focus-wires .lit .halo{stroke:var(--play-panel);stroke-width:11}
-.board-wires.focus-wires .lit .lead{stroke-width:6}
+.board-wires .lit .halo{stroke:var(--play-panel);stroke-width:11}
+.board-wires .lit .lead{stroke-width:6}
 .board-zoom .arrange svg{width:20px;height:20px}
 @media(max-width:440px){
  .game .play-phone #tools .slots-toggle span{max-width:15vw}

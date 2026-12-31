@@ -4,7 +4,7 @@ import {wirePath} from './wire-shape.js'
 import {shareGeometry} from './layout.js'
 
 // Each link keeps a single pair of paths for the lifetime of the board.
-// Focus only changes the order of the links, never their depth relative to a card.
+// Move those paths between layers only when the player picks up a card.
 const centers=new Map()
 export const point=key=>centers.get(key)
 let sockets,edges,artwork,selection
@@ -19,6 +19,7 @@ export function mountWires(ports,links,color,html){
     button.classList.toggle('connected',input?!!src:outputs.has(key))
   }
   const layer=$('wires')
+  $('moving-wires').replaceChildren()
   edges=Object.entries(links).map(([input,output])=>({input,output,id:input.split('.')[0]}))
   layer.innerHTML=edges.map(()=>'<g class="wire"><path class="halo"/><path class="lead"/></g>').join('')
   edges.forEach((edge,i)=>{
@@ -56,7 +57,6 @@ export function placePorts(){
 export function movePorts(cards){
   for(const p of sockets){
     const card=cards.get(p.owner.dataset.id)
-    p.button.classList.toggle('moving',p.owner.classList.contains('moving'))
     place(p,card.x+p.dx,card.y+p.dy)
   }
   routeLinks(true)
@@ -77,10 +77,12 @@ function route(group,d){
   for(const path of group.children)path.setAttribute('d',d)
 }
 function focus(hover){
-  const {port,gesture}=workspace
-  const sel=gesture?.moved&&gesture.type==='move'?gesture.id:workspace.sel
-  if(selection&&selection.hover===hover&&selection.port===port&&selection.sel===sel)return
-  selection={port,sel,hover}
+  const {gesture}=workspace
+  const moving=gesture?.moved&&gesture.type==='move'?gesture.id:null
+  const sel=moving??workspace.sel,port=moving?null:workspace.port
+  if(moving)hover=''
+  if(selection&&selection.hover===hover&&selection.port===port&&selection.sel===sel&&selection.moving===moving)return
+  selection={port,sel,hover,moving}
   const layer=$('wires'),lit=new Set(),plain=[],raised=[]
   for(const {input,output,id,el} of edges){
     const highlight=(!port&&sel&&(sel===output||sel===id))||hover===output||hover===input||port===output||port===input
@@ -90,12 +92,17 @@ function focus(hover){
       raised.push(el)
     }else plain.push(el)
   }
-  // Keep crossings in the original link order when the pointer leaves.
-  for(const [i,el] of [...plain,...raised].entries()){
-    if(layer.children[i]!==el)layer.insertBefore(el,layer.children[i])
+  // Hover reorders crossings. A drag also lifts the attached leads above
+  // the moving card, leaving every unrelated lead on the workbench.
+  if(moving)$('moving-wires').append(...raised)
+  else plain.push(...raised)
+  for(const [i,el] of plain.entries()){
+    if(layer.children[i]!==el)layer.insertBefore(el,layer.children[i]??null)
   }
   layer.classList.toggle('focus-wires',lit.size>0)
-  for(const {key,button} of sockets){
+  for(const {key,button,owner} of sockets){
+    button.classList.toggle('moving',owner.dataset.id===moving)
+    button.classList.toggle('lifted',!!moving&&lit.has(key))
     button.classList.toggle('armed',key===port)
     button.classList.toggle('snapped',!!port&&key===hover)
     button.classList.toggle('lit',lit.has(key)&&!button.classList.contains('unmatched'))

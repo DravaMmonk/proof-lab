@@ -16,17 +16,17 @@
 .kit-board:active{cursor:grabbing}
 .play-phone .kit-board{overflow:clip;overscroll-behavior:none}
 .board-layer,.board-wires{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0;overflow:visible}
-/* Cards and their sockets occlude the same wires, including highlighted leads. */
-.board-wires{z-index:0;width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* Keep the same card, lead, socket order on the board and in map previews. */
 .board-layer .node{z-index:1}
+.board-wires{z-index:4;width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #ports{position:absolute;inset:0;pointer-events:none}
-#ports .port{z-index:4;pointer-events:auto}
-#ports .port:not(:where(.unmatched)):is(:hover,:focus-visible,.lit,.possible,.term-lit){z-index:5}
-/* Only the two ends of a live cable sit above the drag preview. */
-#wire-preview{z-index:6}
-#ports .port:is(.armed,.snapped){z-index:7}
-#pieces .node.moving,#floating{z-index:8;cursor:grabbing;filter:drop-shadow(0 5px 4px #18313c33)}
-#ports .port.moving{z-index:9}
+#ports .port{pointer-events:auto}
+#ports .port:not(:where(.unmatched)):is(:hover,:focus-visible,.lit,.possible,.term-lit){z-index:6}
+/* Lift only the held assembly, preserving that order at both ends of each lead. */
+#pieces .node.moving,#floating{z-index:7;cursor:grabbing;filter:drop-shadow(0 5px 4px #18313c33)}
+#moving-wires,#wire-preview{z-index:8}
+#ports .port:is(.armed,.snapped,.lifted){z-index:9}
+#ports .port.moving{z-index:10}
 .kit-board .port-anchor{visibility:hidden;pointer-events:none}
 .halo{stroke:var(--play-canvas);stroke-width:8;stroke-opacity:.8}
 .lead{stroke:currentColor;stroke-width:4}
@@ -69,7 +69,7 @@
 .game .kit-board .node.fail{outline:3px solid var(--fail);outline-offset:3px}
 .mark{position:absolute;right:-12px;bottom:-10px;border-radius:100%;padding:3px;background:var(--play-key);color:white}
 .fail .mark{background:var(--fail)}
-.port{position:absolute;z-index:2;top:var(--offset);height:40px;width:40px;background:none;display:grid;place-items:center;border-radius:50%;cursor:crosshair;touch-action:none;transform:translate(-50%,-50%);color:var(--play-outline)}
+.port{position:absolute;z-index:5;top:var(--offset);height:40px;width:40px;background:none;display:grid;place-items:center;border-radius:50%;cursor:crosshair;touch-action:none;transform:translate(-50%,-50%);color:var(--play-outline)}
 .port.in{left:0}
 .port.out{left:100%}
 .port:before,.port:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
@@ -78,7 +78,7 @@
 .port.out:after{background:var(--wire)}
 .port.connected:after{width:12px;height:12px;background:var(--wire)}
 #ports:not(:has(.armed)) .port.awaiting:not(:hover,:focus-visible,.lit,.term-lit,.moving){
-  z-index:5;
+  z-index:6;
   &::before{
     box-shadow:0 0 0 5px color-mix(in srgb,var(--play-link) 44%,transparent);
     @media(prefers-reduced-motion:no-preference){animation:socket-breathe 1.8s ease-in-out infinite}

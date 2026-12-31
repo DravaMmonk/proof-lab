@@ -392,7 +392,7 @@ async function move(){
     await page.waitForFunction(()=>lab.workspace.gesture?.moved)
     assert(await page.evaluate(()=>{
       const depth=selector=>Number(getComputedStyle(document.querySelector(selector)).zIndex)
-      return depth('#ports .moving')>depth('#pieces .moving')&&depth('#pieces .moving')>depth('#ports .port:not(.moving)')
+      return depth('#ports .moving')>depth('#pieces .moving')&&depth('#pieces .moving')>depth('#ports .port:not(.moving,.lifted)')
     }))
     assert.equal(await page.locator('.type-row').count(),0)
     await page.setViewportSize({...phone,height:phone.height-(cancel?56:0)})
@@ -556,7 +556,7 @@ async function recovery(){
 async function wireLayers(){
   await visit('lab-fixed-truth',1)
   await page.evaluate(async()=>{
-    // Two wires end at the implication. The third passes right behind it.
+    // Two wires end at the implication. The third crosses its face.
     const {edit,render}=await import('./board/board.js')
     const board=structuredClone(lab.session.lesson.config.referenceAnswer)
     board.links['t0.0']='p1'
@@ -576,19 +576,31 @@ async function wireLayers(){
   const through='#wires [data-input="t0.0"] .lead'
   const order=()=>page.locator('#wires .wire').evaluateAll(els=>els.map(el=>el.dataset.input))
   const original=await order()
-  assert.deepEqual(await stack(through,.5),['node-p0','wire'])
+  assert.deepEqual(await stack(through,.5),['wire','node-p0'])
   const resting=await first(through).getAttribute('d')
   const head=await center('#node-p0 .node-head')
-  await page.mouse.move(head.x,head.y)
+  // Picking up an already selected card must still change its layer.
+  await page.mouse.click(head.x,head.y)
+  assert.deepEqual(await stack(through,.5),['wire','node-p0'])
+  assert.equal(await page.locator('#moving-wires .wire').count(),0)
   await page.mouse.down()
   await page.mouse.move(head.x+20,head.y+42,{steps:6})
   assert.equal(await first(through).getAttribute('d'),resting)
+  assert.deepEqual(await stack(through,.5),['node-p0','wire'])
+  assert.deepEqual(await order(),['t0.0'])
+  assert.equal(await page.locator('#moving-wires .lit').count(),2)
+  const held='#moving-wires [data-input="p0.0"] .lead'
+  assert.deepEqual((await stack(held,0)).slice(0,2),['port-p1','wire'])
+  assert.deepEqual((await stack(held,1)).slice(0,3),['port-p0.0','wire','node-p0'])
   await page.keyboard.press('Escape')
   await page.mouse.up()
   assert.equal(await first(through).getAttribute('d'),resting)
+  assert.equal(await page.locator('#moving-wires .wire,#ports .lifted').count(),0)
+  assert.deepEqual(await stack(through,.5),['wire','node-p0'])
+  await page.keyboard.press('Escape')
   await first('[data-port="p1"]').hover()
   assert.equal(await page.locator('#wires .lit').count(),3)
-  assert.deepEqual(await stack(through,.5),['node-p0','wire'])
+  assert.deepEqual(await stack(through,.5),['wire','node-p0'])
   const card=await center('#node-p0'),target=await center('[data-port="p0.1"]')
   await page.mouse.down()
   await page.mouse.move(card.x,card.y,{steps:5})

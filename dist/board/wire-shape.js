@@ -84,7 +84,7 @@ function socketPasses(a,h,b,pins){
 }
 
 // Keep the original cubic on clear runs and while the player holds a cable.
-// Split only where a wire behind a card could look plugged into a third socket.
+// Split only where a crossing could look plugged into a third socket.
 export function wirePath(a,b,phone,pins){
   const h=handles(...a,...b,phone),joins=pins?socketPasses(a,h,b,pins):[]
   const start='M'+a.join(' ')+' C'

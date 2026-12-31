@@ -12,7 +12,6 @@
 #board .travel-layer *{pointer-events:none}
 #board #proof-light{z-index:1}
 #board .travel-ports{position:absolute;inset:0}
-#board .travel-ports .port{z-index:5}
 .world-key{color:var(--play-link)}
 #board.zooming-out{cursor:zoom-out}
 #world-hint,#atlas-hint{
