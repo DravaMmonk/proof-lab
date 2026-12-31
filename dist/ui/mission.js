@@ -35,7 +35,8 @@ function taskSwitcher(){
 }
 function mission(){
   const grid=$('mission').querySelector('.case-grid')
-  const scroll=grid&&{scrollLeft:grid.scrollLeft,scrollTop:grid.scrollTop}
+  const scroll=grid&&{scrollLeft:grid.scrollLeft,scrollTop:grid.scrollTop,
+    column:grid.querySelector('button[data-do^="sample:"][tabindex="0"]')?.closest('td').cellIndex}
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
   const {full,givenLabel,goalLabel,proofs}=notation(session.task)
   const goals=session.task.goals.map((_,i)=>goalLabel(i))
@@ -60,7 +61,7 @@ function mission(){
   $('mission').classList.toggle('shut',workspace.phone&&workspace.closed&&!workspace.casesOpen)
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     (workspace.casesOpen?casePicker(session.lesson,session.task,
-      session.caseIndex,session.report,session.checked&&session.report.pass,hardMode(),$('mission').clientWidth-(workspace.phone?14:36),
+      session.caseIndex,session.report,session.checked&&session.report.pass,hardMode(),
       observationRows(session.lesson,session.board,session.task,session.report,workspace.watched)):'<div id="case-panel" hidden></div>')+
     '<div class="brief-text">'+taskSwitcher()+
     '<p class="objective">'+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+formulaMarkup(full(session.lesson.task).replace(/ ↔ /g,'\u00a0↔\u00a0'))+restriction()+

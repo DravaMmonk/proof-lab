@@ -117,11 +117,13 @@ test('the grid shows varying arguments without a number row or shared caption',(
     assert.equal(output,String(a+n))
   }
   for(const checked of [false,true]){
-    const html=casePicker(t,c,12,report,checked,false,350)
+    const html=casePicker(t,c,12,report,checked)
     assert.doesNotMatch(html,/<thead|<caption|>#</)
     assert.match(html,/<th scope="row">a<\/th>/)
     assert.match(html,/<th scope="row">n<\/th>/)
-    assert.equal(html.match(/<tbody>/g).length,2)
+    assert.equal(html.match(/<tbody>/g).length,1)
+    for(const row of html.matchAll(/<tr[^>]*>(.*?)<\/tr>/g))assert.equal(row[1].match(/<td\b/g).length,calls.length)
+    assert.equal(verifiedCases(t,c,report).match(/<tbody>/g).length,1)
     assert.equal(html.match(/aria-pressed="true"/g).length,1)
     assert.equal(html.match(/<td class="current"/g).length,3)
   }
@@ -201,7 +203,7 @@ test('watched values follow every case even on an incorrect or unfinished board'
   const report=assessTask(board,compose)
   const rows=observationRows(compose,board,compose.cases[0],report,watched)
   assert.deepEqual(rows.map(r=>[r.name,r.values.length,r.values[1]]),[['A',20,'3'],['B',20,'6']])
-  const html=casePicker(compose,compose.cases[0],1,report,false,true,350,rows)
+  const html=casePicker(compose,compose.cases[0],1,report,false,true,rows)
   assert.match(html,/data-do="unwatch:p0" class="watch-label" aria-label="取消观察 A">A</)
   assert.doesNotMatch(html,/result-row|预期/)
   const fare=task('07-fare','fare'),c=fare.cases[1]
