@@ -311,6 +311,18 @@ test('the local canvas contains exactly the direct neighbors, without moving the
   }
 })
 
+test('reloading untouched draft slots preserves the opening arrangement in both projections',()=>{
+  const state={...blank(),developer:true,open:true}
+  for(const l of lessons)for(const t of l.tasks){
+    state.sets[taskKey(l,t)]={index:0,saves:[{board:structuredClone(t.start)}]}
+  }
+  for(const phone of [false,true]){
+    const original=world({...state,sets:{}},phone),reopened=world(state,phone)
+    const geometry=p=>[p.w,p.h,p.u,p.v,p.diagram.cards.map(c=>[c.id,c.dx,c.dy,c.w,c.h])]
+    assert.deepEqual(reopened.tasks.map(geometry),original.tasks.map(geometry))
+  }
+})
+
 test('the active draft wins over old notebooks and layout changes do not edit it',()=>{
   const state=blank()
   complete(state,0)

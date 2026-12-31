@@ -19,11 +19,15 @@ function preview(part,phone){
   root.dataset.task=part.number
   root.innerHTML=artwork(part)
   // Never duplicate live editor IDs, controls, focus targets or actions.
-  for(const el of all('button',root))el.remove()
+  for(const el of all('button,.port-anchor',root))el.remove()
   const {byId,wires}=part.diagram
+  function pin(card,index){
+    const [x,y]=port(card,index,phone)
+    return [x-part.x,y-part.y]
+  }
   const pins=[],connected=new Set()
   const curves=wires.map(edge=>{
-    const a=port(edge.from,-1,phone),b=port(edge.to,edge.port,phone)
+    const a=pin(edge.from,-1),b=pin(edge.to,edge.port)
     connected.add(edge.from.id)
     connected.add(edge.to.id+'.'+edge.port)
     const d='M'+a.join(' ')+' C'+[...handles(...a,...b,phone),...b].join(' ')
@@ -35,10 +39,10 @@ function preview(part,phone){
     el.removeAttribute('id')
     el.removeAttribute('tabindex')
     el.removeAttribute('data-id')
-    Object.assign(el.style,{left:c.x+'px',top:c.y+'px',width:c.w+'px',height:c.h+'px',
+    Object.assign(el.style,{left:c.dx+'px',top:c.dy+'px',width:c.w+'px',height:c.h+'px',
       minWidth:0,maxWidth:'none',minHeight:0})
     for(let i=c.id[0]==='t'?0:-1;i<c.inputs;i++){
-      const [x,y]=port(c,i,phone)
+      const [x,y]=pin(c,i)
       const key=i<0?c.id:c.id+'.'+i
       pins.push('<span class="port '+(connected.has(key)?'connected':'')+'" style="left:'+x+'px;top:'+y+'px"></span>')
     }
@@ -60,14 +64,22 @@ export function neighborViews(){
         shown.add(part)
       }
     }
-    for(const [part,el] of mounted)if(!shown.has(part)){
-      el.remove()
-      mounted.delete(part)
+    // A local edit creates a new ring of projections. Keep the neighboring
+    // faces when only their distance from the editor has changed.
+    for(const part of shown){
+      const key=part.source.diagram
+      let el=mounted.get(key)
+      if(!el){
+        el=preview(part,scene.phone)
+        host.append(el)
+        mounted.set(key,el)
+      }
+      el.style.transform='translate('+part.x+'px,'+part.y+'px)'
     }
-    for(const part of shown)if(!mounted.has(part)){
-      const el=preview(part,scene.phone)
-      host.append(el)
-      mounted.set(part,el)
+    const visibleDiagrams=new Set(Array.from(shown,p=>p.source.diagram))
+    for(const [key,el] of mounted)if(!visibleDiagrams.has(key)){
+      el.remove()
+      mounted.delete(key)
     }
     return shown
   }

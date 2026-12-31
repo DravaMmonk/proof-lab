@@ -49,6 +49,7 @@ export function arrangeCards(cards,board,phone,screen,sample){
       Object.assign(c,box)
     }else if(starter){
       [c.x,c.y,c.w,c.h]=opening[c.id]
+      if(saved?.[c.id])[c.x,c.y]=saved[c.id]
     }else if(opening[c.id]){
       c.w=opening[c.id][2];c.h=opening[c.id][3]
     }else{

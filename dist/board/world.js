@@ -4,11 +4,14 @@ import {playableTask} from '../course/lessons.js'
 import {canEnter,taskKey,taskStatus} from '../course/progress.js'
 import {arrangeCards,frameSelection,packWorld,position} from './world-layout.js'
 import {connectTask,routeWorld} from './world-wires.js'
+import {sameCircuit} from './submission.js'
+import {portState} from './port-state.js'
+import {visibleLocals} from './term-index.js'
 
 // Each level owns one region. Tasks keep their own saved boards and
 // evidence addresses even when a transition shares a card between them.
 export function proofWorld(lessons,sources,state,phone,screen={}){
-  const viewport={width:phone?390:1366,height:phone?844:768,...screen}
+  const viewport={width:phone?390:1366,height:phone?844:768,hard:state.difficulty==='hard',...screen}
   const tiles=[],tasks=[],byTask=new Map(),slots=new Map()
   for(const [index,level] of lessons.entries()){
     const available=canEnter(state,lessons,index)
@@ -66,7 +69,8 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
 function project(tile,task,board,phone,sources,screen){
   const sample=screen.samples?.get(board)
   const opening=task.config.openingBoxes[+phone]
-  const starter=board===task.start
+  // A restored opening is a clone. Its saved positions still take precedence.
+  const starter=board===task.start||!sample&&sameCircuit(board,task.start)
   tile.sample=sample
   const c=task.cases[0],locked=tile.status==='locked'
   if(!locked)tile.board=board
@@ -78,12 +82,14 @@ function project(tile,task,board,phone,sources,screen){
   }
   c.given.forEach((g,i)=>add('s'+i,g.label||g.term,0,g.origins))
   c.goals.forEach((g,i)=>add('t'+i,g,1))
+  let locals
   for(const n of board.nodes)if(n.kind==='bind'){
     const id=localId(n.id)
-    const visible=sample?sample.boxes.has(id):starter?opening[id]:
-      board.links[n.id+'.0']||Object.values(board.links).some(v=>v===n.id||v===id)
-    if(visible)
-      add(id,'局部变量',0)
+    if(!sample&&!starter&&!locals){
+      const {expected}=portState(board,c,undefined,screen.hard)
+      locals=new Map(visibleLocals(expected,board.links))
+    }
+    if(sample?sample.boxes.has(id):starter?opening[id]:locals.has(id))add(id,'局部变量',0)
   }
   for(const {id,kind} of board.nodes){
     const [label,,,pins]=component(kind,c)

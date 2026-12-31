@@ -63,7 +63,7 @@ export function ruleFormula(kind){
   const [out,...inputs]=shownSymbols(session.task,view,kind)
   return '<code>'+slotFormula((inputs.length?inputs.join('，')+' ⊢ ':'')+out)+'</code>'
 }
-let terms,faces,choices,view,artwork
+let terms,faces,choices,view
 function paintTerms(){
   const pane=$('term-panel')
   pane.hidden=!terms||(workspace.phone&&!workspace.phoneTermsOpen)
@@ -188,7 +188,7 @@ function renderFaces(task,report){
   const {inputs,outputs}=terminalColumns(model.wiring.expected.ir)
   $('board').style.setProperty('--inputs',inputs)
   $('board').style.setProperty('--outputs',outputs)
-  $('pieces').innerHTML=artwork=model.html
+  $('pieces').innerHTML=model.html
   prepareReadings(report||model.wiring.expected)
 }
 // Different construction examples can put longer labels on the same cards.
@@ -227,7 +227,8 @@ function renderBoard(priority){
   markScopes()
   paintTerms()
   if(!settleBoard(priority))return false
-  mountWires(sockets,session.board.links,wireColor,artwork)
+  // Preserve measured glyph runs, reading space and scope borders in the gray copy.
+  mountWires(sockets,session.board.links,wireColor,$('pieces').innerHTML)
   workspace.map.invalidate()
   // Refit on a new viewport width. A retracting mobile browser bar must
   // preserve the reading position within a long vertical circuit.
