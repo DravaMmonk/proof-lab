@@ -1,0 +1,88 @@
+import {component} from '../core/components.js'
+import {localId,validate} from '../core/proof.js'
+import {playableTask} from '../course/lessons.js'
+import {canEnter,taskKey,taskStatus} from '../course/progress.js'
+import {arrangeCards,packWorld} from './world-layout.js'
+import {connectWorld} from './world-wires.js'
+
+// Each level owns one region. Tasks keep their own saved boards and
+// evidence addresses even when a transition shares a card between them.
+export function proofWorld(lessons,sources,state,phone,screen={}){
+  const viewport={width:phone?390:1366,height:phone?844:768,...screen}
+  const tiles=[],tasks=[],byTask=new Map(),slots=new Map()
+  for(const [index,level] of lessons.entries()){
+    const available=canEnter(state,lessons,index)
+    const tile={index,number:level.number,slot:level.config.location[+phone],
+      parents:level.requires.map(i=>tiles[i]),children:[]}
+    for(const p of tile.parents)p.children.push(tile)
+    tile.sections=level.tasks.map((task,step)=>{
+      const key=taskKey(level,task)
+      const status=available?taskStatus(state,level,step,true):'locked'
+      const number=level.tasks.length>1?level.number+'.'+(step+1):level.number
+      const part={index,step,status,key,tile,number}
+      // Fog never inspects the player's draft, including after a prerequisite
+      // is lost. A reference solution is never used as an unopened circuit.
+      let board=task.start
+      if(status!=='locked'){
+        const group=state.sets[key],entry=group?.saves[group.index]??state.notebook[key]
+        if(entry&&(!entry.reference||state.developer)&&validate(entry.board,playableTask(task,state.done)))board=entry.board
+      }
+      project(part,task,board,phone,sources,viewport)
+      byTask.set(level.id+'@'+task.taskId,part)
+      tasks.push(part)
+      return part
+    })
+    const ready=tile.sections.find(t=>t.status==='ready')
+    const last=tile.sections.find((t,i)=>level.tasks[i].taskId===state.taskAt[level.id]&&t.status!=='locked')
+    tile.active=ready||last||tile.sections[0]
+    tile.status=tile.active.status
+    tile.frontier=tile.status==='locked'&&tile.parents.some(p=>p.status!=='locked')
+    slots.set(tile.slot.join(','),tile)
+    tiles.push(tile)
+  }
+  const root=tiles[lessons.findIndex(l=>l.id==='s9-5-line')]
+  const map={tiles,tasks,root,phone,neighbor,repack}
+  function repack(changed,board){
+    if(changed)project(changed,lessons[changed.index].tasks[changed.step],board,phone,sources,viewport)
+    Object.assign(map,packWorld(tiles))
+    connectWorld(map,byTask)
+  }
+  function neighbor({slot:[x,y]},dx,dy){return slots.get([x+dx,y+dy].join(','))}
+  repack()
+  return map
+}
+
+function project(tile,task,board,phone,sources,screen){
+  const sample=screen.samples?.get(board)
+  const opening=task.config.openingBoxes[+phone]
+  const starter=board===task.start
+  tile.sample=sample
+  const c=task.cases[0],locked=tile.status==='locked'
+  const cards=[],byId=new Map(),wires=[]
+  function add(id,label,inputs,origins=[]){
+    const card={id,label:locked?'':label,origins:locked?[]:origins,inputs}
+    cards.push(card)
+    byId.set(id,card)
+  }
+  c.given.forEach((g,i)=>add('s'+i,g.label||g.term,0,g.origins))
+  c.goals.forEach((g,i)=>add('t'+i,g,1))
+  for(const n of board.nodes)if(n.kind==='bind'){
+    const id=localId(n.id)
+    const visible=sample?sample.boxes.has(id):starter?opening[id]:
+      board.links[n.id+'.0']||Object.values(board.links).some(v=>v===n.id||v===id)
+    if(visible)
+      add(id,'局部变量',0)
+  }
+  for(const {id,kind} of board.nodes){
+    const [label,,,pins]=component(kind,c)
+    add(id,label,pins.length,sources.has(kind)?[sources.get(kind)]:c.laws?.[kind]?.origins)
+  }
+  for(const [pin,source] of Object.entries(board.links)){
+    const [id,port]=pin.split('.')
+    wires.push({from:byId.get(source),to:byId.get(id),port:+port})
+  }
+  const box=arrangeCards(cards,board,phone,{...screen,opening,starter},sample)
+  for(const c of cards){c.dx=c.x-box.u;c.dy=c.y-box.v}
+  tile.diagram={cards,byId,wires}
+  Object.assign(tile,box)
+}
