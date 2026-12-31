@@ -26,7 +26,7 @@ export function mountWorld(enter){
   let tick,animation,cleanup,wheel,exit,fit=1
   let layer,pulse,lightTimer,introTimer,knownBeforeWin
   const atlas=mountAtlas({animate,interrupt,paint,play,refresh,signal})
-  const pan=workbenchPan({scene,animate,switchTo,introduce,refresh})
+  const pan=workbenchPan({scene,animate,switchTo,refresh,hint})
   function stopMotion(){
     clearTimeout(introTimer)
     cancelAnimationFrame(animation)
@@ -131,8 +131,7 @@ export function mountWorld(enter){
   }
 
   function introduce(){
-    // A drag can finish sliding before or after its cards finish moving.
-    if(cleanup||animation!=null||pan.active()||current.status!=='ready')return
+    if(current.status!=='ready')return
     const show=()=>{if(!atlas.browsing()&&!blocked())preface()}
     clearTimeout(introTimer)
     if(reduced.matches)show()

@@ -6,15 +6,15 @@ The atlas contains 360 regions for 519 tasks. All the tasks of a level share one
 
 | Action | Desktop | Portrait |
 | --- | --- | --- |
-| Inspect connected levels | Drag empty canvas. Bring a neighbor into focus to enter. | Drag sideways, or scroll past the top or bottom and hold for 165 ms before continuing. |
-| Undo a crossing | Keep holding and pull back. Release an incomplete pan to recenter. | The same gesture works after crossing the scroll limit. Ordinary scrolling keeps its reading position. |
+| Inspect connected levels | Drag empty canvas. Bring a neighbor into focus and release to enter. | Drag sideways, or scroll past the top or bottom and hold for 165 ms before continuing. |
+| Undo a crossing | Pull back before releasing to cancel. Release an incomplete pan to recenter. | The same gesture works after crossing the scroll limit. Ordinary scrolling keeps its reading position. |
 | Change tasks | Drag along a task connection or use the task buttons. | Drag vertically across a task boundary or tap the task buttons. |
 | Open the whole map | Zoom out or click the map button. | Pinch inward or tap the map button. |
 | Explore the atlas | Drag, scroll to zoom, or use arrows and plus/minus keys. | Pan with one finger and pinch with two. |
 | Enter a level | Click, press Enter or zoom toward a playable region and pause. | Tap a nearby region or spread two fingers and pause. |
 | Return | Press Escape or click Return. | Tap Return. |
 
-The [camera](../dist/board/world-camera.js) waits for 265 ms of quiet input at the zoom threshold. Reversing direction cancels the switch. Workbench panning stays in a [local view](../dist/board/neighborhood.js) with directly connected levels and adjacent tasks. Task numbers distinguish local boards such as 1-4.1 and 1-4.2 within the same atlas region. Its editable center initially takes 95% of the width and height between the controls. A long proof extends beyond that window. Only the center accepts edits. The [pan handler](../dist/board/world-pan.js) retains the origin and undo history through a reversal.
+The [camera](../dist/board/world-camera.js) waits for 265 ms of quiet input at the zoom threshold. Reversing direction cancels the switch. Workbench panning stays in a [local view](../dist/board/neighborhood.js) with directly connected levels and adjacent tasks. Task numbers distinguish local boards such as 1-4.1 and 1-4.2 within the same atlas region. Its editable center initially takes 95% of the width and height between the controls. A long proof extends beyond that window. Only the center accepts edits. The [pan handler](../dist/board/world-pan.js) previews the destination until release. Reversing or canceling a drag leaves the editor, selected case, observation list and undo history untouched.
 
 The first successful submission shows the conclusion and saves progress immediately. Choosing Continue sends a [pulse](../dist/board/world-pulse.js) from the output sockets to the shared cut. The next task in a level always takes priority. One new destination opens directly in the workbench. At a fork the camera frames the new branches and their bends, and the outlines gain color in place. A shared result [moves between the two roles](../dist/board/world-transition.js) as a single card. The atlas keeps the two terminals in their own regions. An unfinished task opens its introduction after the camera, cards and arrival signal have settled. Interrupting the trip cancels the pending introduction. Reduced motion preserves the same destinations.
 

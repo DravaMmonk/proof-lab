@@ -136,10 +136,10 @@ function ringPosition(tiles,part,angle){
 
 // The focus must penetrate the neighboring contour. Large or very tall
 // puzzles can be entered at their near edge without a screen-long drag.
-export function sliceTarget(scene,x,y,width,height){
+export function sliceAt(scene,x,y,width,height){
   for(const t of scene.tiles){
-    if(t===scene.anchor||t.status==='locked')continue
+    if(t===scene.anchor)continue
     const dx=Math.min(t.w*.18,width*.07),dy=Math.min(t.h*.18,height*.07)
-    if(covers(t,x-dx,y)&&covers(t,x+dx,y)&&covers(t,x,y-dy)&&covers(t,x,y+dy))return t.sections[0].source
+    if(covers(t,x-dx,y)&&covers(t,x+dx,y)&&covers(t,x,y-dy)&&covers(t,x,y+dy))return t
   }
 }

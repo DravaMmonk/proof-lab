@@ -6,7 +6,7 @@ import {course} from '../dist/course/lessons.js'
 import {taskKey,recordTask} from '../dist/course/progress.js'
 import {resumeCourse} from '../dist/course/library.js'
 import {proofWorld} from '../dist/board/world.js'
-import {neighborhood,sliceTarget} from '../dist/board/neighborhood.js'
+import {neighborhood,sliceAt} from '../dist/board/neighborhood.js'
 import {sharedCards,followCards} from '../dist/board/world-wires.js'
 import {handles,bezier,port} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
@@ -221,7 +221,9 @@ test('1-4.1 connects to the actual 1-4.2 board along the output axis and respect
       assert.equal(link.to.number,'1-4.2')
       assert(link.start.arms.length&&link.end.arms.length)
       assert(phone?link.to.top>scene.center.bottom:link.to.left>scene.center.right)
-      assert.equal(sliceTarget(scene,link.to.x,link.to.y,440,650),unlocked?b:undefined)
+      const preview=sliceAt(scene,link.to.x,link.to.y,440,650)
+      assert.equal(preview.sections[0].source,b)
+      assert.equal(preview.status,unlocked?'ready':'locked')
       checkPaths(scene)
     }
   }
@@ -240,7 +242,7 @@ test('the local canvas contains exactly the direct neighbors, without moving the
       assert.deepEqual(neighbors.filter(n=>n.index===p.index).map(n=>n.sections[0].key).sort(),siblings.map(t=>t.key).sort())
       checkRegions(s.tiles)
       for(const tile of neighbors){
-        assert(sliceTarget(s,tile.x,tile.y,360,620)===tile.sections[0].source)
+        assert(sliceAt(s,tile.x,tile.y,360,620)===tile)
         assert(tile.w===tile.sections[0].source.w&&tile.h===tile.sections[0].source.h)
       }
       if(neighbors.length>20||p.index<4)checkPaths(s)
@@ -248,7 +250,8 @@ test('the local canvas contains exactly the direct neighbors, without moving the
     assert.deepEqual(map.tasks.flatMap(t=>t.diagram.cards.map(c=>[c.x,c.y])),positions)
     const locked=world(blank(),phone)
     const s=neighborhood(locked,locked.tasks[0])
-    for(const t of s.tiles)assert(!sliceTarget(s,t.x,t.y,390,844))
+    assert(!sliceAt(s,0,0,390,844))
+    for(const t of s.tiles.slice(1))assert.equal(sliceAt(s,t.x,t.y,390,844).status,'locked')
   }
 })
 
