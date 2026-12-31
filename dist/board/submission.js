@@ -10,6 +10,12 @@ export function sameCircuit(a,b){
   })
 }
 
+// An edit can keep the last check or restore the accepted circuit. A
+// different successful solution still needs its own explicit submission.
+export function retainsCheck({board,checked,accepted},next){
+  return checked&&sameCircuit(board,next)||!!accepted&&sameCircuit(accepted,next)
+}
+
 export function submission({lesson,busy,checked,report}){
   if(busy)return {state:'busy',label:'快进',icon:'fast'}
   if(checked&&report.pass)return {state:'pass',label:'通关小结',icon:'check'}

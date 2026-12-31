@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {submission,sameCircuit} from '../dist/board/submission.js'
+import {submission,sameCircuit,retainsCheck} from '../dist/board/submission.js'
 import {lessons} from './helpers/course.mjs'
 
 for(const level of lessons)for(const lesson of level.tasks){
@@ -48,3 +48,16 @@ board.links['p0.0']='s1'
 assert(!sameCircuit(start,board))
 delete board.links['t0.0']
 assert(!sameCircuit(start,board))
+
+// A layout-only edit retains both successful and failed checks. Reconnecting
+// a changed graph can restore the latest submitted solution, never a new one.
+const moved={...structuredClone(start),pos:{phone:{p0:[34,70]}}}
+const failed={board:start,checked:true,accepted:null}
+assert(retainsCheck(failed,moved))
+assert(!retainsCheck(failed,board))
+const accepted={board:moved,checked:true,accepted:start}
+assert(!retainsCheck(accepted,board))
+const draft={board,checked:false,accepted:start}
+assert(retainsCheck(draft,moved))
+assert(!retainsCheck(draft,{...start,nodes:[{...start.nodes[0],positions:[2]}]}))
+assert(!retainsCheck({...draft,accepted:null},moved))

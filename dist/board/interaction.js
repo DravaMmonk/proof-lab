@@ -236,7 +236,7 @@ document.addEventListener('pointerup',e=>{
   }else if(g.type==='wire'){
     const k=near(x,y)
     if(k)pick(k)
-    else{workspace.port=null;refresh()}
+    if(workspace.port){workspace.port=null;refresh()}
   }else if(g.type==='add'){
     if(canDrop(over))add(g.kind,localXY(x,y),layout)
     else renderBoard()

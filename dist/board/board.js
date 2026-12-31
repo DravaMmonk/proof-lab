@@ -1,5 +1,5 @@
 import {swapPart} from './swap.js'
-import {sameCircuit} from './submission.js'
+import {sameCircuit,retainsCheck} from './submission.js'
 import {caseCount,selectCase} from '../ui/case-picker.js'
 import {trayIntent,recentFocus} from './tray-intent.js'
 import {restoreBoard,taskKey,taskStatus,solved,selectPersonalSlot} from '../course/progress.js'
@@ -18,15 +18,18 @@ import {fit,isIn,nodeOf,portName,scopePalette,renderBoard,paintReadings,refresh}
 import {closeAll} from '../ui/dialogs.js'
 import {hideTooltip} from '../ui/tooltip.js'
 
+function sameLayout(pos){
+  for(const [id,[x,y]] of settled)if(pos[id]?.[0]!==x||pos[id][1]!==y)return false
+  return true
+}
 function arrange(){
   const pos=arrangedPositions()
   if(!pos)return toast('画布太长，已保留当前布局。')
+  if(sameLayout(pos)){fit(true);return toast('接线已整理好。')}
   const next=structuredClone(session.board)
   next.pos[workspace.phone?'phone':'desk']=pos
-  const wasChecked=session.checked
   edit(next,true)
   if(session.board!==next)return
-  if(wasChecked){session.checked=true;renderBoard();controls()}
   toast('已按接线整理，可撤销。')
 }
 function render(full=false,reset=false,priority){
@@ -106,20 +109,35 @@ function go(i,keep=false,requested,travel){
   const submitted=savedSubmission(data,level,session.lesson)
   const checked=slot().reference?solved(data,level,session.lesson):!!submitted&&sameCircuit(submitted.board,session.board)
   session.checked=checked&&assessTask(session.board,session.lesson).pass
+  session.accepted=session.checked?session.board:null
   if(!keep){resetPanels(travel==='world');session.tipCount=1}
   toast('');render(true,true)
   if(!keep&&!travel&&!returning&&!solved(data,level,session.lesson))preface()
   save()
 }
+function useBoard(next,chosen=null){
+  session.checked=retainsCheck(session,next)
+  session.board=next
+  workspace.sel=chosen
+  workspace.port=null
+  stopRun()
+  toast('')
+}
 function edit(next,refit=false,chosen=null,priority=chosen){
   const previousLocals=cards.localEntries
+  const {checked,redo}=session
   session.undo.push(session.board)
-  if(session.undo.length>100)session.undo.shift()
-  session.redo=[];session.board=next;workspace.sel=chosen;workspace.port=null;session.checked=false;stopRun();toast('')
+  session.redo=[]
+  useBoard(next,chosen)
   if(!priority&&!refit)priority={resize:true}
   if(!render(false,refit,priority)){
-    session.board=session.undo.pop();render();toast('画布空间不足，请先整理元件。');return
+    session.board=session.undo.pop()
+    session.checked=checked
+    session.redo=redo
+    render()
+    return toast('画布空间不足，请先整理元件。')
   }
+  if(session.undo.length>100)session.undo.shift()
   const revealed=cards.localEntries.filter(([id])=>!previousLocals.some(([key])=>key===id))
   for(const [id] of revealed)revealAssumption(id)
   if(revealed.length)refresh()
@@ -129,9 +147,8 @@ function history(back){
   const from=back?session.undo:session.redo
   if(!from.length)return
   ;(back?session.redo:session.undo).push(session.board)
-  const previous=session.board
-  session.board=from.pop()
-  workspace.port=workspace.sel=null;session.checked=session.checked&&sameCircuit(previous,session.board);stopRun();toast('');cue('undo');save();render()
+  useBoard(from.pop())
+  cue('undo');save();render()
 }
 function selectPort(k){
   workspace.port=k
@@ -151,6 +168,7 @@ function pick(k){
     selectPort(k);cue('tap')
   }else{
     const input=isIn(k)?k:workspace.port,src=isIn(k)?workspace.port:k
+    if(session.board.links[input]===src){workspace.port=null;return refresh()}
     if(loop(session.board.links,src,nodeOf(input))){
       if(hardMode())return
       cue('blocked');return toast('不能把输出接回它自己的输入。')
@@ -180,6 +198,10 @@ function positionedBoard(layout=settled){
 export function move(id,x,y,layout){
   const next=positionedBoard(layout)
   if(!layout)setPosition(id,x,y,next)
+  if(sameLayout(next.pos[workspace.phone?'phone':'desk'])){
+    workspace.moveTarget=null
+    return renderBoard()
+  }
   edit(next,false,null,{move:id})
 }
 function insertionAnchor(next){

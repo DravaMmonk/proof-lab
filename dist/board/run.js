@@ -90,6 +90,7 @@ function finish(){
     toast(session.report.values[err.id]?.outputConflict?slotIndex()(message):message)
     cue('miss')
   }else{
+    session.accepted=session.board
     const preview=slot().reference||usesPreview(session.report.ir,session.library)
     const level=lessons[session.at]
     const before=workspace.map.snapshot()
