@@ -75,10 +75,10 @@ test('all topics are contiguous and most levels have a neighboring entrance',()=
         assert.equal(seen.size,list.length,name)
       }
     }
-    assert(tiles.filter(t=>t.parents.some(p=>adjacent(t,p))).length>=320)
+    assert(tiles.filter(t=>t.parents.some(p=>adjacent(t,p))).length>=325)
     const last=t=>t.parents.reduce((a,b)=>a.index>b.index?a:b)
     assert(tiles.filter(t=>t.parents.length&&adjacent(t,last(t))).length>=290)
-    assert(tiles.flatMap(t=>t.parents.filter(p=>adjacent(t,p))).length>=360)
+    assert(tiles.flatMap(t=>t.parents.filter(p=>adjacent(t,p))).length>=370)
     const step=(across,ahead)=>phone?map.neighbor(tiles[0],across,ahead):map.neighbor(tiles[0],ahead,across)
     assert(step(-1,0)===tiles[1])
     assert(step(0,1)===tiles[2])
@@ -91,6 +91,19 @@ test('all topics are contiguous and most levels have a neighboring entrance',()=
     const norm=(t,u)=>Math.hypot(Math.max(0,Math.abs(t.x-u.x)-(t.w+u.w)/2)/map.w,
       Math.max(0,Math.abs(t.y-u.y)-(t.h+u.h)/2)/map.h)
     assert(tiles.filter(t=>t.parents.some(p=>norm(t,p)<1)).length>280)
+  }
+})
+
+test('the staggered atlas keeps long prerequisite and reuse routes uncommon in both orientations',()=>{
+  for(const state of [blank(),solved])for(const phone of [false,true]){
+    const {tiles,links,width,height}=world(state,phone)
+    const far=(p,t)=>Math.hypot((p.x-t.x)/width,(p.y-t.y)/height)>.5
+    const routes=tiles.flatMap(t=>t.parents.map(p=>[p,t]))
+    assert.equal(routes.length,685)
+    assert(routes.filter(([p,t])=>far(p,t)).length<=25)
+    assert(links.filter(w=>far(w.from,w.to)).length<=(state===solved?75:25))
+    for(const axis of ['x','y'])assert(new Set(tiles.map(t=>t[axis])).size>tiles.length*.75)
+    assert(tiles.filter(t=>t.parents.some(p=>touch(t,p))).length>=(phone?270:300))
   }
 })
 
@@ -730,7 +743,6 @@ test('the atlas is a centered cluster with a connected, uneven outline',()=>{
       assert(start<end&&start>(ends.get(axis)??-Infinity))
       ends.set(axis,end)
     }
-    if(state!==solved)assert(m.tiles.filter(t=>t.parents.some(p=>touch(t,p))).length>=250)
   }
 })
 

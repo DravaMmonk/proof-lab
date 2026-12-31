@@ -263,7 +263,11 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
     if(line.left>x+dx||line.right<x-dx||line.top>y+dy||line.bottom<y-dy)continue
     const locked=w.to.status==='locked'
     const group=strong&&!locked?4:w.from.status==='locked'?0:locked?1:w.to.status==='ready'?3:2
-    const index=group*2+Number(w.solid)
+    // Long connections overlap many unrelated proofs. Keep their path
+    // legible behind short leads and restore the full ink on selection.
+    const distant=!strong&&!scene.anchor&&
+      Math.hypot((w.to.x-w.from.x)/scene.width,(w.to.y-w.from.y)/scene.height)>.32
+    const index=group*4+Number(w.solid)*2+Number(!distant)
     if(!batches.has(index))batches.set(index,{path:new Path2D(),pins:new Map(),entries:new Map()})
     const {path,pins,entries}=batches.get(index)
     path.addPath(line.path)
@@ -271,11 +275,11 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
     if(!w.end.arms.length&&reveal&&z>=.18)entries.set(w.to,w.end.joint)
   }
   for(const [i,{path,pins,entries}] of [...batches].sort(([a],[b])=>a-b)){
-    const solid=i%2===1,rank=i>>1
+    const solid=!!(i&2),rank=i>>2
     const stroke=rank<2?c.gray:solid?c.bridge:c.key
     const full=Math.max(strong?5:rank<2?2.6:3.6,(strong?2.25:rank<2?.68:weight)/z)
     const width=full*reveal+Math.min(.9/z,full)*(1-reveal)
-    ctx.globalAlpha=[.26,.57,.72,.92,1][rank]*(.2+.8*reveal)*opacity
+    ctx.globalAlpha=[.26,.57,.72,.92,1][rank]*(.2+.8*reveal)*opacity*(i&1?1:.38)
     if(rank>1&&z>.085&&reveal){
       ctx.strokeStyle=c.paper;ctx.lineWidth=width+Math.max(2,1.3/z)*reveal;ctx.stroke(path)
     }

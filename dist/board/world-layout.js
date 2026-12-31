@@ -85,23 +85,33 @@ function align(tiles,root,pitch){
     const x=t.slot[0]
     if(!columns.has(x))columns.set(x,[])
     columns.get(x).push(t)
+    t.sides=[...t.parents,...t.children].filter(p=>
+      Math.abs(p.slot[0]-x)===1&&Math.abs(p.slot[1]-t.slot[1])<=1)
   }
+  for(const row of columns.values())row.sort((a,b)=>a.slot[1]-b.slot[1])
   const first=tiles[0]
   const middle=Math.max(...tiles.map(t=>t.slot[1]))/2
-  const targetY=t=>t.slot[1]===root.slot[1]?0:(t.slot[1]-middle)*pitch
+  // A small, stable stagger breaks long straight rows. Pooling below
+  // spends only the slack left after every board has its actual height.
+  const targetY=({slot:[x,y]})=>(y-middle+.32*Math.sin(x*2.4+y*1.1))*pitch
   let start=targetY(first)
-  for(const row of columns.values()){
-    row.sort((a,b)=>a.slot[1]-b.slot[1])
+  // After the first fit, share the remaining slack with connected
+  // columns. Refit both sides of a crowded diagonal before cutting it.
+  for(let pass=0;pass<3;pass++)for(const row of columns.values()){
     const clusters=[]
     let offset=0
     for(const t of row){
       const fork=t===first||t.parents.includes(first)
       const end=t===row[0]||t===row.at(-1)
-      let target=targetY(t)
+      let target=t===root?0:targetY(t)
       if(fork){
         const step=t.slot[1]-first.slot[1]
         target=start+(step?step*((first.h+t.h)/2+gutter):(t.h-t.sections[0].h)/2)
       }else if(end)target-=Math.sign(target)*Math.max(0,t.h-pitch)/2
+      else if(pass&&t!==root&&t.sides.length){
+        const nearby=t.sides.reduce((y,p)=>y+p.y,0)/t.sides.length
+        target=(target+nearby)/2
+      }
       t.y=offset+t.h/2
       offset+=t.h+gutter
       let count=1,weight=fork||t===root?10000:end?8:1,shift=target-t.y
@@ -125,8 +135,7 @@ function align(tiles,root,pitch){
       const t=row[i],before=row[i-1],after=row[i+1]
       if(t===root||t===first||t.parents.includes(first))continue
       let count=before&&after?1:3,y=t.y*count
-      for(const p of [...t.parents,...t.children]){
-        if(Math.abs(t.slot[0]-p.slot[0])!==1||Math.abs(t.slot[1]-p.slot[1])>1)continue
+      for(const p of t.sides){
         count++
         y+=p.y
       }
@@ -162,7 +171,7 @@ function separate(tiles,root,pitch){
   const placed=[]
   for(const t of [...tiles].sort((a,b)=>Math.abs(column(a))-Math.abs(column(b)))){
     const side=Math.sign(column(t))
-    let x=Math.abs(column(t))*pitch
+    let x=Math.abs(column(t))*pitch*.7
     if(side)for(const p of placed){
       if(side*p.x<0||p.south<=t.north||p.north>=t.south)continue
       x=Math.max(x,Math.abs(p.x)+(t.w+p.w)/2+gutter)
@@ -178,19 +187,23 @@ function separate(tiles,root,pitch){
 function spread(order,root,first,pitch){
   const placed=[]
   for(const t of order){
-    if(!t.x)continue
-    const side=Math.sign(t.x)
-    let limit=Infinity
+    const [col,row]=t.slot,step=col-root.slot[0]
+    let left=step>0?t.x:-Infinity,right=step<0?t.x:Infinity
     for(const p of placed){
-      if(side*p.x<0||p.south<=t.north||p.north>=t.south)continue
-      limit=Math.min(limit,Math.abs(p.x)-(t.w+p.w)/2-gutter)
+      if(p.south<=t.north||p.north>=t.south)continue
+      const gap=(t.w+p.w)/2+gutter
+      if(p.slot[0]<col)left=Math.max(left,p.x+gap)
+      else right=Math.min(right,p.x-gap)
     }
-    const col=t.slot[0]
-    const pull=t.parents.reduce((n,p)=>n+(Math.abs(p.slot[0]-col)===1?p.slot[0]-col:0),0)
-    const desired=t.parents.includes(first)&&col!==first.slot[0]
-      ?Math.abs(first.x)+Math.sign(Math.abs(t.x)-Math.abs(first.x))*((t.w+first.w)/2+gutter)
-      :(Math.abs(col-root.slot[0])+side*Math.sign(pull)*.16)*pitch
-    t.x=side*Math.max(Math.abs(t.x),Math.min(limit,Math.round(desired)))
+    let x=step*pitch
+    if(t.parents.includes(first)&&col!==first.slot[0]){
+      x=first.x+Math.sign(col-first.slot[0])*((t.w+first.w)/2+gutter)
+    }else if(t!==root&&t!==first&&!t.parents.includes(first)){
+      let pull=0
+      for(const p of t.sides)pull+=p.slot[0]-col
+      x+=pitch*(.16*Math.sign(pull)+.3*Math.sin(row*2.1-col*1.4))
+    }
+    t.x=Math.max(left,Math.min(right,Math.round(x)))
     placed.push(t)
   }
 }
@@ -202,7 +215,7 @@ export function packWorld(tiles,root,phone){
   }
   const average=k=>tiles.reduce((sum,t)=>sum+t[k],0)/tiles.length
   const pitch=Math.round(average('w'))+gutter
-  align(tiles,root,Math.round(Math.max(pitch*1.04,(average('h')+gutter)*1.16)))
+  align(tiles,root,Math.round(Math.max(pitch,average('h')+gutter)*1.18))
   const order=separate(tiles,root,pitch)
   const ry=Math.max(...tiles.map(t=>Math.max(-t.north,t.south)))
   const span=()=>Math.max(...tiles.map(t=>Math.abs(t.x)+t.w/2))

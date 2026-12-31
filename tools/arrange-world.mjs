@@ -3,14 +3,31 @@ import assert from 'node:assert/strict'
 import {writeFileSync} from 'node:fs'
 import {curriculumRoute} from './course/route.mjs'
 import {homes,order} from './proof-world-layout.mjs'
+import {course} from '../dist/course/lessons.js'
 
 const levels=curriculumRoute()
 const ids=new Map(levels.map((l,i)=>[l.id,i]))
-const nodes=levels.map(l=>({id:l.id,...homes.get(l.id),origin:ids.get(l.revisit),
+// Widely reused parts produce many more routes after the player has solved
+// a chapter. Use their authors as nearby landmarks, never as extra gates.
+const {lessons,sources}=course(levels)
+function citations(level){
+  const cited=new Set()
+  for(const t of level.tasks){
+    const c=t.cases[0]
+    for(const g of c.given)for(const origin of g.origins||[])cited.add(ids.get(origin.level))
+    for(const {kind} of t.config.referenceAnswer.nodes){
+      if(sources.has(kind))cited.add(ids.get(sources.get(kind).level))
+      else for(const origin of c.laws?.[kind]?.origins||[])cited.add(ids.get(origin.level))
+    }
+  }
+  cited.delete(ids.get(level.id))
+  return [...cited]
+}
+const nodes=levels.map((l,i)=>({id:l.id,...homes.get(l.id),origin:ids.get(l.revisit),cites:citations(lessons[i]),
   parents:l.requires.map(id=>ids.get(id)).sort((a,b)=>a-b)}))
 const affected=nodes.map((_,i)=>[i])
-nodes.forEach(({parents,origin},i)=>{
-  for(const j of [...parents,origin])if(j!=null)affected[j].push(i)
+nodes.forEach(({parents,cites,origin},i)=>{
+  for(const j of new Set([...parents,...cites,origin]))if(j!=null)affected[j].push(i)
 })
 
 // The first three exits face three different sides. The application fork
@@ -38,7 +55,7 @@ function arrange(phone){
     assert(!fixed.has(cell)&&ids.has(id),id)
     fixed.set(cell,id)
   }
-  for(const [a,b,id] of opening)phone?pin(mid+a,1+b,id):pin(1+b,row+a,id)
+  for(const [a,b,id] of opening)phone?pin(mid+a,2+b,id):pin(2+b,row+a,id)
   for(const [a,b,id] of center)phone?pin(mid+a,row+b,id):pin(mid+b,row+a,id)
   for(let x=0;x<width;x++){
     const cut=trim[Math.min(width-1-x,x)]||0
@@ -63,7 +80,7 @@ function arrange(phone){
   for(const [i,n] of nodes.entries()){
     at[slots[i]]=i
     n.groups=[n.tree,'topic:'+n.topic].map((name,g)=>{
-      if(!groups.has(name))groups.set(name,{weight:g ? .22 : 1.5,x:0,y:0,members:[]})
+      if(!groups.has(name))groups.set(name,{weight:g ? .56 : 3.5,x:0,y:0,members:[]})
       const a=groups.get(name)
       a.members.push(i)
       a.x+=xs[i];a.y+=ys[i]
@@ -74,21 +91,29 @@ function arrange(phone){
     const v=k+dx+dy*width
     return (dx||dy)&&at[v]>=0&&Math.abs(cx(v)-cx(k))<=1?[v]:[]
   })))
-  const dist=Array.from({length:width*height},(_,k)=>Math.hypot(cx(k),cy(k)))
+  // Compare distances as fractions of the two map extents. Keep the
+  // diagonal of one cell inside the same contact radius in both plans.
+  const dist=Array.from({length:width*height},(_,k)=>21*Math.hypot(cx(k)/width,cy(k)/height))
   const distance=(i,j)=>dist[Math.abs(xs[i]-xs[j])+Math.abs(ys[i]-ys[j])*width]
-  function cost(i){
-    const {parents,origin}=nodes[i]
+  function cost(i,contact){
+    const {parents,origin,cites}=nodes[i]
     let value=0,best=100
     for(const j of parents){
       const d=distance(i,j)
       best=Math.min(best,d)
       // The last prerequisite in the taught order often opens this puzzle.
-      const next=j===parents.at(-1)
+      const next=j===parents[parents.length-1]
       const ahead=phone?ys[i]-ys[j]:xs[i]-xs[j]
-      if(d>1.5)value+=(next?22:11)+Math.min(d,12)
-      else value+=(d>1?4:0)+(ahead<0?2:ahead===0 ? .65 : 0)
+      // The quadratic tail makes a route spanning half the map more
+      // expensive than several short detours across a single branch.
+      if(d>1.5)value+=(next?45:32)*contact+1.3*d+.14*d*d+1.1*Math.max(d-7,0)**2
+      else value+=(d>1.2?6*contact:0)+(ahead<0?2:ahead===0 ? .65 : 0)
     }
-    if(parents.length)value+=best*1.8+(best>1.5?32:0)
+    for(const j of cites){
+      const d=distance(i,j)
+      value+=.055*d*d+.26*Math.max(d-8,0)**2
+    }
+    if(parents.length)value+=best*1.8+(best>1.5?92*contact:0)
     if(origin!=null)value+=distance(i,origin)*6
     return value
   }
@@ -122,7 +147,7 @@ function arrange(phone){
     }
     return extra
   }
-  let seed=phone?707:3774
+  let seed=phone?904:907
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const choose=a=>a[Math.floor(rand()*a.length)]
   const movable=new Set(list)
@@ -135,9 +160,9 @@ function arrange(phone){
     }
     for(const g of nodes[i].groups)changed.add(g)
   }
-  function score(penalty){
+  function score(penalty,contact){
     let v=0
-    for(const j of update)v+=cost(j)
+    for(const j of update)v+=cost(j,contact)
     for(const g of changed)v+=variance(g)+(penalty?fragments(g,false)*penalty+fragments(g,true)*12:0)
     return v
   }
@@ -145,24 +170,37 @@ function arrange(phone){
     const k=slots[a]
     move(a,slots[b]);move(b,k)
   }
-  for(const [rounds,heat,penalty] of [[1000000,45,0],[600000,14,0],[380000,14,62],[250000,9,390]]){
+  // Keep the large branches compact before rewarding individual contacts.
+  // Finish with local cycles so three neighbors can trade places without
+  // temporarily splitting a topic or moving the opening forks.
+  const nearby=i=>at[choose(neighbors[slots[i]])]
+  for(const [rounds,heat,penalty,strength,local] of [[1250000,85,0,.33],[440000,21,0,.68],
+      [430000,28,92,.9],[270000,22,680,1.35],[850000,82,1200,2.6,true]]){
     for(let n=0;n<rounds;n++){
       const a=choose(list)
-      const b=rand()<.34?choose(list):at[choose(neighbors[slots[a]])]
+      const b=rand()>=.34?nearby(a):local?nearby(choose(nodes[a].parents)):choose(list)
       if(!movable.has(b)||a===b)continue
+      const c=local&&rand()<.55?nearby(b):a
+      if(!movable.has(c)||b===c)continue
       generation++
       update.length=0;changed.clear()
       include(a);include(b)
+      if(c!==a)include(c)
       // Reordering within one group cannot change its centroid or region.
-      if(nodes[a].tree===nodes[b].tree)changed.clear()
-      else if(nodes[a].topic===nodes[b].topic)changed.delete(nodes[a].groups[1])
-      const before=score(penalty)
+      if(nodes[a].tree===nodes[b].tree&&nodes[a].tree===nodes[c].tree)changed.clear()
+      else if(nodes[a].topic===nodes[b].topic&&nodes[a].topic===nodes[c].topic)changed.delete(nodes[a].groups[1])
+      const before=score(penalty,strength)
       swap(a,b)
-      const delta=score(penalty)-before
+      if(c!==a)swap(b,c)
+      const delta=score(penalty,strength)-before
       const temperature=heat*(1-n/rounds)**2
-      if(delta>0&&rand()>Math.exp(-delta/temperature))swap(a,b)
+      if(delta>0&&rand()>Math.exp(-delta/temperature)){
+        if(c!==a)swap(b,c)
+        swap(a,b)
+      }
     }
   }
+  for(const [name,g] of groups)assert.equal(fragments(g,false),0,name)
   const rows=Array.from({length:height},()=>Array(width).fill('.'))
   for(const [k,id] of fixed)rows[cy(k)][cx(k)]=id
   for(const i of list)rows[cy(slots[i])][cx(slots[i])]=nodes[i].id
