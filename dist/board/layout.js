@@ -12,7 +12,7 @@ function measure(){
 }
 // Anchor the default rows below the opening overlays.
 const mobileTop=-292
-export const minZoom=()=>workspace.phone?clamp(innerHeight/800,.74,phoneMinZoom):.08
+export const minZoom=()=>workspace.phone?clamp(document.body.clientHeight/800,.74,phoneMinZoom):.08
 const maxZoom=()=>workspace.phone?1.8:2.4
 
 const cards={localEntries:[]}

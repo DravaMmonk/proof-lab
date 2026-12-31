@@ -102,7 +102,7 @@ function highlightTerms(){
 }
 // Reserve one grid cell for all sample values. On a short screen, reclaim
 // the row while the case panel is closed. Switching samples stays stable.
-const compactReadings=()=>workspace.phone&&innerHeight<610
+const compactReadings=()=>workspace.phone&&document.body.clientHeight<610
 export function syncReadings(){
   if(compactReadings()){
     renderBoard()

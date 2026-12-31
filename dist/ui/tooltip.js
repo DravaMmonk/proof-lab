@@ -55,9 +55,9 @@ function showCardTypes(card){
   const above=rect.top-16-(inputs?.offsetHeight||0),below=rect.bottom+16
   let top=above
   if(inputs&&above<8)top=below
-  else if(output&&below+output.offsetHeight>innerHeight-8)top=above-output.offsetHeight-6
+  else if(output&&below+output.offsetHeight>document.body.clientHeight-8)top=above-output.offsetHeight-6
   const stacked=top!==above
-  if(stacked)top=clamp(top,8,innerHeight-14-(inputs?.offsetHeight||0)-(output?.offsetHeight||0))
+  if(stacked)top=clamp(top,8,document.body.clientHeight-14-(inputs?.offsetHeight||0)-(output?.offsetHeight||0))
   if(inputs)inputs.style.top=top+'px'
   if(output)output.style.top=(stacked?top+(inputs?inputs.offsetHeight+6:0):below)+'px'
 }
@@ -78,7 +78,7 @@ function showTooltip(el){
   host.append(tooltip)
   const w=tooltip.offsetWidth,h=tooltip.offsetHeight
   tooltip.style.left=clamp(rect.left+(rect.width-w)/2,8,innerWidth-w-8)+'px'
-  tooltip.style.top=clamp(rect.top>=h+20?rect.top-h-12:rect.bottom+12,8,innerHeight-h-8)+'px'
+  tooltip.style.top=clamp(rect.top>=h+20?rect.top-h-12:rect.bottom+12,8,document.body.clientHeight-h-8)+'px'
 }
 document.addEventListener('pointerover',e=>{
   if(e.pointerType!=='mouse'||e.buttons||workspace.gesture)return

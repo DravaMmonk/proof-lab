@@ -15,17 +15,38 @@ export function layoutFor(width,height,screenShortSide=0){
   return 'larger'
 }
 
+const inputSizes=new WeakMap()
 // Only the editing sheet follows the visible area above the keyboard.
 export function fitInputSheet(sheet){
+  inputSizes.set(sheet,[document.body.clientWidth,document.body.clientHeight])
   const view=window.visualViewport
+  if(!view)return
   function align(){
-    const inset=view.scale===1?Math.max(0,document.body.clientHeight-view.height-view.offsetTop):0
+    const inset=Math.abs(view.scale-1)<.01?Math.max(0,document.body.clientHeight-view.height-view.offsetTop):0
     sheet.style.setProperty('--sheet-inset',inset+'px')
   }
   const events=new AbortController()
   for(const type of ['resize','scroll'])view.addEventListener(type,align,{signal:events.signal})
   sheet.addEventListener('close',()=>events.abort(),{once:true})
   align()
+}
+
+// A keyboard can temporarily resize the layout itself. Start the new
+// player's first board at its normal size, even when Enter dismisses the field.
+export function afterKeyboard(sheet,start){
+  const [width,height]=inputSizes.get(sheet)
+  sheet.querySelector('input').blur()
+  const resized=()=>document.body.clientWidth===width&&document.body.clientHeight<height-1
+  if(!resized())return start()
+  sheet.inert=true
+  const observer=new ResizeObserver(()=>{if(!resized())finish()})
+  const timer=setTimeout(finish,500)
+  function finish(){
+    observer.disconnect()
+    clearTimeout(timer)
+    start()
+  }
+  observer.observe(document.body)
 }
 
 export function watchLayout(notify){

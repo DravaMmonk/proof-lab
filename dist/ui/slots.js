@@ -22,7 +22,7 @@ function slots(trigger){
   menu.hidden=false
   trigger.setAttribute('aria-expanded','true')
   const bounds=menu.getBoundingClientRect()
-  menu.style.maxHeight=innerHeight-bounds.top-14+'px'
+  menu.style.maxHeight=document.body.clientHeight-bounds.top-14+'px'
   menu.scrollTop=0
   const selected=menu.querySelector('[aria-pressed=true]')
   selected.scrollIntoView({block:'nearest'})

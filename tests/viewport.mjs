@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fitInputSheet,watchLayout} from '../dist/ui/viewport.js'
+import {fitInputSheet,afterKeyboard,watchLayout} from '../dist/ui/viewport.js'
 
 test('the profile sheet stays above the keyboard until it closes',()=>{
   const view=Object.assign(new EventTarget(),{height:894,offsetTop:0,scale:1})
@@ -20,6 +20,43 @@ test('the profile sheet stays above the keyboard until it closes',()=>{
   view.height=894
   view.dispatchEvent(new Event('resize'))
   assert.equal(style.get('--sheet-inset'),'313px')
+})
+
+test('a new profile waits only for a keyboard that shrank the layout',t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const body={clientWidth:440,clientHeight:956}
+  globalThis.document={body}
+  globalThis.window={innerHeight:490}
+  let resize,blurred=0
+  globalThis.ResizeObserver=class{
+    constructor(update){resize=update}
+    observe(el){assert.equal(el,body)}
+    disconnect(){resize=null}
+  }
+  const sheet={querySelector:()=>({blur(){blurred++}})}
+  const heights=[],start=()=>heights.push(body.clientHeight)
+  fitInputSheet(sheet)
+  afterKeyboard(sheet,start)
+  assert.deepEqual(heights,[956])
+  fitInputSheet(sheet)
+  body.clientHeight=490
+  afterKeyboard(sheet,start)
+  assert(sheet.inert)
+  body.clientHeight=740
+  resize()
+  assert.deepEqual(heights,[956])
+  body.clientHeight=956
+  resize()
+  t.mock.timers.tick(1000)
+  assert.deepEqual(heights,[956,956])
+  assert.equal(resize,null)
+  fitInputSheet(sheet)
+  body.clientHeight=880
+  afterKeyboard(sheet,start)
+  t.mock.timers.tick(1000)
+  assert.equal(resize,null)
+  assert.equal(blurred,3)
+  assert.deepEqual(heights,[956,956,880])
 })
 
 test('closing the profile keyboard keeps the workbench playable without masking real resizes',t=>{

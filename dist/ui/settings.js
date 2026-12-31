@@ -1,5 +1,5 @@
 import {applyTheme} from './theme.js'
-import {fitInputSheet} from './viewport.js'
+import {fitInputSheet,afterKeyboard} from './viewport.js'
 import {actions,targets,applyProgress,aboutGesture,routeProgress} from '../course/progress.js'
 import {retiredBoards} from '../course/merged-boards.js'
 import {icon} from '../assets/art.js'
@@ -127,13 +127,16 @@ function updateProfile(action,id,name){
     topDialog().querySelector('.form-error').textContent=e.name==='Error'?e.message:'无法保存档案，请检查浏览器存储空间。'
     return
   }
-  if(action==='create'||action==='switch'){
+  function start(){
     activatePlayer()
     applyTheme(data.theme)
     syncDeveloper()
     const index=locate(data.at)
     go(unlocked(index)?index:nextOpen())
-  }else{
+  }
+  if(action==='create')afterKeyboard(topDialog(),start)
+  else if(action==='switch')start()
+  else{
     close();close();manageProfiles()
   }
 }

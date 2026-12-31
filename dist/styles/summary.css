@@ -89,7 +89,7 @@ dialog.play-dialog.success[open] > div { animation: none; }
  .source-sheet.bottom-sheet .dialog-actions .btn{flex:1 1 auto;padding-inline:8px}
 }
 @media(max-width:1023px) and (prefers-reduced-motion:no-preference){
- :root dialog.bottom-sheet[open]{animation:sheet-up .24s ease-out}
+ :root dialog.bottom-sheet[open]:not(:has(#name)){animation:sheet-up .24s ease-out}
  :root dialog.bottom-sheet[open]>div{animation:none}
 }
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}

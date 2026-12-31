@@ -205,7 +205,7 @@ function inspectTray(k){
     const width=Math.min(420,window.innerWidth-24)
     d.style.width=width+'px'
     d.style.left=clamp(rect.left+(rect.width-width)/2,12,window.innerWidth-width-12)+'px'
-    d.style.bottom=window.innerHeight-rect.top+10+'px'
+    d.style.bottom=document.body.clientHeight-rect.top+10+'px'
     d.style.maxHeight=Math.max(0,rect.top-22)+'px'
   }
   inspectPart(d,k)

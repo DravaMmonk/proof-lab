@@ -346,7 +346,10 @@ document.addEventListener('keydown',e=>{
   }
   if(topDialog()){
     if(e.key==='Escape'&&topDialog().classList.contains('tray-browser'))topDialog().close()
-    if(e.target.id==='name'&&e.key==='Enter'&&!e.repeat)topDialog().querySelector('.is-primary').click()
+    if(e.key==='Enter'&&(e.target.id==='name'||e.repeat)){
+      e.preventDefault()
+      if(!e.repeat)topDialog().querySelector('.is-primary').click()
+    }
     return
   }
   if(workspace.map.browsing)return workspace.map.keyboard(e)

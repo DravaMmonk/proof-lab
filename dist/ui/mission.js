@@ -86,7 +86,7 @@ function mission(){
 }
 function alignTools(){
   if(!workspace.phone)return
-  const height=workspace.closed&&!workspace.casesOpen?(innerHeight<=686?5:0):$('mission').offsetHeight+10
+  const height=workspace.closed&&!workspace.casesOpen?(document.body.clientHeight<=686?5:0):$('mission').offsetHeight+10
   $('level').style.setProperty('--task-height',height+'px')
 }
 function introduction(){
