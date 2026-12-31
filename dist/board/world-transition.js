@@ -7,6 +7,7 @@ import {applyView} from './layout.js'
 // receive a click or take part in the next board's measurements.
 function copy(el){
   const clone=el.cloneNode(true)
+  clone.querySelector('#wire-preview').remove()
   clone.inert=true
   clone.removeAttribute('id')
   clone.setAttribute('aria-hidden','true')
@@ -14,8 +15,6 @@ function copy(el){
     if(node.id==='ports')node.classList.add('travel-ports')
     node.removeAttribute('id')
   }
-  for(const g of clone.querySelectorAll('[mask]'))g.removeAttribute('mask')
-  for(const mask of clone.querySelectorAll('mask'))mask.remove()
   return clone
 }
 

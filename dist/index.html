@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-version="0.21.13" data-release="e6ffaa0c105287a35cbd" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.21.14" data-release="da720b1bfeb10bf63f54" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -262,7 +262,9 @@
           <div id="neighbors" class="board-layer" aria-hidden="true" inert></div>
           <svg id="wires" class="board-wires" aria-hidden="true"></svg>
           <div id="pieces" class="circuit"></div>
-          <svg id="wire-focus" class="board-wires focus-wires" aria-hidden="true"></svg>
+          <svg id="wire-preview" class="board-wires" aria-hidden="true">
+            <path class="halo"/><path class="ghost"/>
+          </svg>
           <div id="ports"></div>
         </div>
       </div>

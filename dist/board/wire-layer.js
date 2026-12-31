@@ -1,29 +1,13 @@
 import {$} from '../ui/dom.js'
 import {workspace} from './workspace.js'
-import {handles} from './wire-shape.js'
+import {wirePath} from './wire-shape.js'
 import {shareGeometry} from './layout.js'
 
-function curve([x,y],[u,v]){
-  const [a,b,c,d]=handles(x,y,u,v,workspace.phone)
-  // Reverse wires bend past both sockets. Include the halo in the mask.
-  const left=Math.min(x,c)-6,top=Math.min(y,d)-6
-  const right=Math.max(u,a)+6,bottom=Math.max(v,b)+6
-  const bounds=`x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"`
-  return {d:'M'+x+' '+y+' C'+[a,b,c,d,u,v].join(' '),bounds}
-}
-// Cut out only the 22px sockets this wire actually connects to.
-function maskedWire(index,[x,y],[u,v],bounds,content,snapped=true){
-  const id='wire-mask-'+index
-  const hole=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="black"/>`
-  return `<mask id="${id}" maskUnits="userSpaceOnUse" ${bounds}><rect ${bounds} fill="white"/>${hole(x,y)}${snapped?hole(u,v):''}</mask>`+
-    `<g mask="url(#${id})">${content}</g>`
-}
-
-// The editor owns one pair of SVG layers. Reuse every stationary wire,
-// including its endpoint mask, until a new board is mounted.
+// Each link keeps a single pair of paths for the lifetime of the board.
+// Focus only changes the order of the links, never their depth relative to a card.
 const centers=new Map()
 export const point=key=>centers.get(key)
-let sockets,edges,artwork,focus,trail,selection
+let sockets,edges,artwork,selection
 export function mountWires(ports,links,color,html){
   sockets=ports
   artwork=html
@@ -35,25 +19,24 @@ export function mountWires(ports,links,color,html){
     button.classList.toggle('connected',input?!!src:outputs.has(key))
   }
   const layer=$('wires')
-  edges=Object.entries(links).map(([input,output])=>({input,output,id:input.split('.')[0],color:color(output)}))
-  layer.innerHTML=edges.map(()=>'<g></g>').join('')
+  edges=Object.entries(links).map(([input,output])=>({input,output,id:input.split('.')[0]}))
+  layer.innerHTML=edges.map(()=>'<g class="wire"><path class="halo"/><path class="lead"/></g>').join('')
   edges.forEach((edge,i)=>{
     const {input,output}=edge
     edge.el=layer.children[i]
+    edge.el.style.color=color(output)
     Object.assign(edge.el.dataset,{input,output})
   })
-  const overlay=$('wire-focus')
-  overlay.innerHTML='<g></g><g></g>'
-  ;[focus,trail]=overlay.children
   selection=null
 }
 
 function place({button,key},x,y){
   const old=point(key)
-  if(old&&x===old[0]&&y===old[1])return
+  if(old&&x===old[0]&&y===old[1])return false
   centers.set(key,[x,y])
   button.style.left=x+'px'
   button.style.top=y+'px'
+  return true
 }
 export function placePorts(){
   const origin=$('world').getBoundingClientRect(),{z}=workspace.camera
@@ -64,8 +47,10 @@ export function placePorts(){
     p.dx=p.x-parseFloat(p.owner.style.left)
     p.dy=p.y-parseFloat(p.owner.style.top)
   }
-  for(const p of sockets)place(p,p.x,p.y)
+  let changed=false
+  for(const p of sockets)if(place(p,p.x,p.y))changed=true
   shareGeometry(centers,artwork)
+  if(changed)routeLinks()
   draw()
 }
 export function movePorts(cards){
@@ -74,49 +59,56 @@ export function movePorts(cards){
     p.button.classList.toggle('moving',p.owner.classList.contains('moving'))
     place(p,card.x+p.dx,card.y+p.dy)
   }
+  routeLinks(true)
   draw()
 }
 
-function paint(hover){
-  const {port,sel}=workspace
-  const changed=!selection||selection.hover!==hover||selection.port!==port||selection.sel!==sel
-  const lit=new Set(),active=[]
-  let update=changed
-  for(const [i,edge] of edges.entries()){
-    const {input,output,id,color}=edge
-    const highlight=!!((!port&&sel&&(sel===output||sel===id))||hover===output||hover===input||port===output||port===input)
-    const start=point(output),end=point(input)
-    if(edge.start!==start||edge.end!==end||edge.highlight!==highlight){
-      const {d,bounds}=curve(start,end)
-      const line='<g class="wire '+(highlight?'lit':'')+'" style="color:'+color+'"><path class="halo" d="'+d+'"/><path class="lead" d="'+d+'"/></g>'
-      edge.el.innerHTML=maskedWire(i,start,end,bounds,line)
-      edge.focus=highlight?maskedWire('focus-'+i,start,end,bounds,line):''
-      Object.assign(edge,{start,end,highlight})
-      if(highlight)update=true
-    }
+function routeLinks(dragging=false){
+  for(const edge of edges){
+    const start=point(edge.output),end=point(edge.input)
+    // A card floating over a stationary lead should not pull it along.
+    if(dragging&&edge.start===start&&edge.end===end)continue
+    edge.start=start
+    edge.end=end
+    route(edge.el,wirePath(start,end,workspace.phone,centers.values()))
+  }
+}
+function route(group,d){
+  for(const path of group.children)path.setAttribute('d',d)
+}
+function focus(hover){
+  const {port,gesture}=workspace
+  const sel=gesture?.moved&&gesture.type==='move'?gesture.id:workspace.sel
+  if(selection&&selection.hover===hover&&selection.port===port&&selection.sel===sel)return
+  selection={port,sel,hover}
+  const layer=$('wires'),lit=new Set(),plain=[],raised=[]
+  for(const {input,output,id,el} of edges){
+    const highlight=(!port&&sel&&(sel===output||sel===id))||hover===output||hover===input||port===output||port===input
+    el.classList.toggle('lit',highlight)
     if(highlight){
       lit.add(input);lit.add(output)
-      active.push(edge.focus)
-    }
+      raised.push(el)
+    }else plain.push(el)
   }
-  if(update)focus.innerHTML=active.join('')
-  if(!changed)return
-  selection={port,sel,hover}
-  $('wires').classList.toggle('focus-wires',lit.size>0)
+  // Keep crossings in the original link order when the pointer leaves.
+  for(const [i,el] of [...plain,...raised].entries()){
+    if(layer.children[i]!==el)layer.insertBefore(el,layer.children[i])
+  }
+  layer.classList.toggle('focus-wires',lit.size>0)
   for(const {key,button} of sockets){
     button.classList.toggle('armed',key===port)
+    button.classList.toggle('snapped',!!port&&key===hover)
     button.classList.toggle('lit',lit.has(key)&&!button.classList.contains('unmatched'))
     button.setAttribute('aria-pressed',String(key===port))
   }
 }
 export function draw(ghost=null,hover=''){
-  const {port}=workspace
-  if(!ghost||selection?.hover!==hover||selection?.port!==port)paint(hover)
+  const {port}=workspace,trail=$('wire-preview')
+  focus(hover)
   if(!ghost||!port){
-    if(trail.firstChild)trail.replaceChildren()
+    for(const path of trail.children)path.removeAttribute('d')
     return
   }
   const start=point(port)
-  const {d,bounds}=port.includes('.')?curve(ghost,start):curve(start,ghost)
-  trail.innerHTML=maskedWire('ghost',start,ghost,bounds,'<path class="ghost" d="'+d+'"/>',!!hover)
+  route(trail,port.includes('.')?wirePath(ghost,start,workspace.phone):wirePath(start,ghost,workspace.phone))
 }

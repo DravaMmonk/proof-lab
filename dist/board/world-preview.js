@@ -9,7 +9,7 @@ import {sameCircuit} from './submission.js'
 import {workspace} from './workspace.js'
 import {cardBox,minZoom,resolveLayout} from './layout.js'
 import {briefText} from '../ui/mission.js'
-import {port,handles,wirePaint} from './wire-shape.js'
+import {diagramWires,wirePaint} from './wire-shape.js'
 
 // A saved board can be visible before its first visit in this session.
 // Use the same face builder as the editor, without installing a second editor.
@@ -115,20 +115,15 @@ function preview(part,phone,left,top,live){
     html=circuitFaces(lesson,part.board,lesson.cases[0],undefined,false,hardMode()).html
   }
   const root=faceLayer(part,html)
-  const {byId,wires}=part.diagram
+  const {byId}=part.diagram
   // Keep the editor's coordinates on the cards and sockets. Only the
   // parent translates by the (possibly fractional) distance to the editor.
-  function pin(card,index){
-    const [x,y]=port(card,index,phone)
-    return [x-left,y-top]
-  }
-  const pins=[],connected=new Map()
-  const curves=wires.map(edge=>{
-    const a=pin(edge.from,-1),b=pin(edge.to,edge.port)
-    const color=wirePaint(edge.from.id)
-    connected.set(edge.from.id,color)
-    connected.set(edge.to.id+'.'+edge.port,color)
-    const d='M'+a.join(' ')+' C'+[...handles(...a,...b,phone),...b].join(' ')
+  const {pins,paths}=diagramWires(part.diagram,phone,left,top)
+  const connected=new Map()
+  const curves=paths.map(({input,output,d})=>{
+    const color=wirePaint(output)
+    connected.set(output,color)
+    connected.set(input,color)
     return '<path class="halo" d="'+d+'"/><path class="lead" style="color:'+color+'" d="'+d+'"/>'
   })
   for(const el of all('.node',root)){
@@ -136,14 +131,12 @@ function preview(part,phone,left,top,live){
     if(!c){el.remove();continue}
     Object.assign(el.style,{left:c.x-left+'px',top:c.y-top+'px',width:c.w+'px',height:c.h+'px',
       minWidth:0,maxWidth:'none',minHeight:0})
-    for(let i=c.id[0]==='t'?0:-1;i<c.inputs;i++){
-      const [x,y]=pin(c,i)
-      const key=i<0?c.id:c.id+'.'+i
-      const color=connected.get(key)||(i<0?wirePaint(c.id):'var(--play-ink)')
-      pins.push('<span class="port '+(connected.has(key)?'connected':'')+'" style="--wire:'+color+';left:'+x+'px;top:'+y+'px"></span>')
-    }
   }
-  root.insertAdjacentHTML('beforeend','<svg class="board-wires">'+curves.join('')+'</svg>'+pins.join(''))
+  const sockets=Array.from(pins,([key,[x,y]])=>{
+    const color=connected.get(key)||(key.includes('.')?'var(--play-ink)':wirePaint(key))
+    return '<span class="port '+(connected.has(key)?'connected':'')+'" style="--wire:'+color+';left:'+x+'px;top:'+y+'px"></span>'
+  })
+  root.insertAdjacentHTML('beforeend','<svg class="board-wires">'+curves.join('')+'</svg>'+sockets.join(''))
   return root
 }
 

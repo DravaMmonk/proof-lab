@@ -1,5 +1,5 @@
 import {mathText} from './math-text.js'
-import {handles,port} from './wire-shape.js'
+import {diagramWires,port} from './wire-shape.js'
 import {paintPulse} from './world-pulse.js'
 import {taskLabelZoom} from './world-camera.js'
 import {neighborViews} from './world-preview.js'
@@ -31,6 +31,12 @@ function circuit(ctx,part,c,z,phone,muted){
   const {cards,wires}=part.diagram,locked=part.status==='locked'
   const line=locked?c.fog:muted?c.gray:c.ink
   ctx.globalAlpha=(locked?(muted?.6:z<.17?.79:.56):muted?.65:1)
+  ctx.strokeStyle=locked||muted?line:c.key
+  ctx.lineWidth=Math.max(locked?1.8:3,.61/z)
+  if(wires.length){
+    const ink=part.diagram.ink??=new Path2D(diagramWires(part.diagram,phone).paths.map(p=>p.d).join(' '))
+    ctx.stroke(ink)
+  }
   ctx.strokeStyle=line
   ctx.lineWidth=Math.max(locked?1.6:2,(z<.17?.94:.63)/z)
   for(const card of cards){
@@ -52,18 +58,7 @@ function circuit(ctx,part,c,z,phone,muted){
     ctx.fillStyle=muted?line:target?c.onGold:c.ink
     ctx.fillText(label,x,y,w*.84)
   }
-  ctx.strokeStyle=locked||muted?line:c.key
-  ctx.lineWidth=Math.max(locked?1.8:3,.61/z)
-  ctx.beginPath()
-  for(const edge of wires){
-    const a=port(edge.from,-1,phone),b=port(edge.to,edge.port,phone)
-    ctx.moveTo(...a)
-    ctx.bezierCurveTo(...handles(...a,...b,phone),...b)
-  }
-  ctx.stroke()
   if(z>=.18){
-    ctx.strokeStyle=line
-    ctx.lineWidth=Math.max(locked?1.6:2,.63/z)
     for(const card of cards){
       const r=Math.min(card.h*.104,5)
       for(let i=card.id[0]==='t'?0:-1;i<card.inputs;i++){

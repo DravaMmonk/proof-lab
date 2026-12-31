@@ -273,5 +273,6 @@ function bounds(t){
 export function position(p,x,y){
   p.x=x;p.y=y
   bounds(p)
+  p.diagram.ink=null
   for(const c of p.diagram.cards){c.x=x+c.dx;c.y=y+c.dy}
 }

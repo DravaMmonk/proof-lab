@@ -5,13 +5,12 @@
 #board #proof-map,#proof-light{pointer-events:none;transform-origin:0 0}
 .map-preview,.map-preview *{pointer-events:none}
 .map-preview{filter:grayscale(1);opacity:.66;color:var(--play-ink)}
-.map-preview .board-wires{z-index:1}
-.map-preview .port{z-index:2;--wire:var(--play-ink);--port-mark:var(--play-ink)}
+.map-preview .port{--wire:var(--play-ink);--port-mark:var(--play-ink)}
+#board #world{z-index:2}
 #board .travel-layer{pointer-events:none;z-index:6}
-#board .travel-paper{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;transform-origin:0 0}
+#board .travel-paper{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transform-origin:0 0}
 #board .travel-layer *{pointer-events:none}
 #board #proof-light{z-index:1}
-#board .travel-layer>.board-wires{z-index:4}
 #board .travel-ports{position:absolute;inset:0}
 #board .travel-ports .port{z-index:5}
 .world-key{color:var(--play-link)}

@@ -9,26 +9,35 @@
   content:"松开删除元件";position:absolute;inset:0;display:grid;place-items:center;
   color:var(--fail);font-weight:750;pointer-events:none
 }
-#floating{z-index:3;pointer-events:none}
+#floating{pointer-events:none}
 .stage-pane{overflow:hidden;position:relative;min-height:0;min-width:0}
 .kit-board{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--play-canvas);background-image:radial-gradient(circle,color-mix(in srgb,var(--rule) 56%,transparent) 1.05px,transparent 1.3px);background-size:23px 23px}
 [data-theme=night] .kit-board{background-image:radial-gradient(circle,#283134 1.1px,transparent 1.4px)}
 .kit-board:active{cursor:grabbing}
 .play-phone .kit-board{overflow:clip;overscroll-behavior:none}
 .board-layer,.board-wires{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0;overflow:visible}
-/* Wires cross stationary and moving cards. Sockets stay interactive. */
+/* Cards and their sockets occlude the same wires, including highlighted leads. */
+.board-wires{z-index:0;width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.board-layer .node{z-index:1}
 #ports{position:absolute;inset:0;pointer-events:none}
-#ports .port{z-index:5;pointer-events:auto}
-#ports .port:not(:where(.unmatched)):is(:hover,:focus-visible,.lit,.armed,.possible,.term-lit){z-index:9}
-#pieces .node.moving{z-index:3;cursor:grabbing}
-#ports .port.moving{z-index:11}
+#ports .port{z-index:4;pointer-events:auto}
+#ports .port:not(:where(.unmatched)):is(:hover,:focus-visible,.lit,.possible,.term-lit){z-index:5}
+/* Only the two ends of a live cable sit above the drag preview. */
+#wire-preview{z-index:6}
+#ports .port:is(.armed,.snapped){z-index:7}
+#pieces .node.moving,#floating{z-index:8;cursor:grabbing;filter:drop-shadow(0 5px 4px #18313c33)}
+#ports .port.moving{z-index:9}
 .kit-board .port-anchor{visibility:hidden;pointer-events:none}
-#wires{z-index:4}
-.board-wires{z-index:8;width:1px;height:1px;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .halo{stroke:var(--play-canvas);stroke-width:8;stroke-opacity:.8}
 .lead{stroke:currentColor;stroke-width:4}
-.lit .lead{stroke-width:5.5}
-.ghost{stroke:var(--play-key-top);stroke-width:3;stroke-dasharray:7 6}
+#wire-preview .halo{stroke:var(--play-panel);stroke-opacity:.94}
+.ghost{stroke:var(--play-key-top);stroke-width:4;stroke-dasharray:8 7}
+@media(prefers-reduced-motion:no-preference){
+  .wire{transition:opacity .12s}
+  .wire path{transition:stroke-width .12s}
+  .ghost[d]{animation:cable-flow .65s linear infinite}
+}
+@keyframes cable-flow{to{stroke-dashoffset:-15}}
 .node{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:12px;cursor:grab;touch-action:none;font-weight:700;line-height:1.38;--wire:var(--w0)}
 .port-run{position:relative;white-space:nowrap;-webkit-text-fill-color:transparent}
 .port-run svg{
@@ -69,7 +78,7 @@
 .port.out:after{background:var(--wire)}
 .port.connected:after{width:12px;height:12px;background:var(--wire)}
 #ports:not(:has(.armed)) .port.awaiting:not(:hover,:focus-visible,.lit,.term-lit,.moving){
-  z-index:9;
+  z-index:5;
   &::before{
     box-shadow:0 0 0 5px color-mix(in srgb,var(--play-link) 44%,transparent);
     @media(prefers-reduced-motion:no-preference){animation:socket-breathe 1.8s ease-in-out infinite}
@@ -81,7 +90,7 @@
     0 0 0 9px color-mix(in srgb,var(--play-link) 52%,transparent)}
 }
 .port.possible:before{box-shadow:0 0 0 5px color-mix(in srgb,var(--play-key-top) 32%,transparent);border-color:var(--play-link)}
-.port:not(:where(.unmatched)):is(:hover,.lit,.armed,:focus-visible):before{box-shadow:0 0 0 6px color-mix(in srgb,var(--play-gold) 60%,transparent);background:var(--play-gold);border-color:var(--play-outline)}
+.port:not(:where(.unmatched)):is(:hover,.lit,.armed,.snapped,:focus-visible):before{box-shadow:0 0 0 6px color-mix(in srgb,var(--play-gold) 60%,transparent);background:var(--play-gold);border-color:var(--play-outline)}
 .port.armed:after{background:var(--play-outline)}
 .detachable svg{display:none;pointer-events:none}
 #ports:not(:has(.armed)) .detachable:is(:hover,:focus-visible){

@@ -390,6 +390,10 @@ async function move(){
     if(!cancel)await visible('.type-row')
     await pointer('Move',x+46,y+16)
     await page.waitForFunction(()=>lab.workspace.gesture?.moved)
+    assert(await page.evaluate(()=>{
+      const depth=selector=>Number(getComputedStyle(document.querySelector(selector)).zIndex)
+      return depth('#ports .moving')>depth('#pieces .moving')&&depth('#pieces .moving')>depth('#ports .port:not(.moving)')
+    }))
     assert.equal(await page.locator('.type-row').count(),0)
     await page.setViewportSize({...phone,height:phone.height-(cancel?56:0)})
     await frames()
@@ -402,6 +406,7 @@ async function move(){
     await pointer(cancel?'Cancel':'End')
     await page.waitForFunction(()=>!lab.workspace.gesture)
     await frames()
+    assert.equal(await page.locator('#world .moving').count(),0)
     assert.deepEqual(await page.evaluate(()=>lab.position('p0')),cancel?before:preview)
     assert.equal(await page.evaluate(()=>lab.session.undo.length),cancel?0:1)
   }
@@ -547,6 +552,54 @@ async function recovery(){
     await frames()
     assert.deepEqual(await state(),before)
   }
+}
+async function wireLayers(){
+  await visit('lab-fixed-truth',1)
+  await page.evaluate(async()=>{
+    // Two wires end at the implication. The third passes right behind it.
+    const {edit,render}=await import('./board/board.js')
+    const board=structuredClone(lab.session.lesson.config.referenceAnswer)
+    board.links['t0.0']='p1'
+    board.pos={desk:{p1:[-320,-70],p0:[0,-12],t0:[340,132]}}
+    edit(board)
+    render(true,true)
+  })
+  const stack=(selector,fraction)=>page.evaluate(([selector,fraction])=>{
+    // Include the non-interactive SVG stroke in the browser's hit test.
+    const path=document.querySelector(selector)
+    const at=path.getPointAtLength(path.getTotalLength()*fraction).matrixTransform(path.getScreenCTM())
+    path.style.pointerEvents='stroke'
+    const hit=document.elementsFromPoint(at.x,at.y)
+    path.style.removeProperty('pointer-events')
+    return hit.filter(el=>el===path||el.matches('#pieces .node,#ports .port')).map(el=>el===path?'wire':el.id)
+  },[selector,fraction])
+  const through='#wires [data-input="t0.0"] .lead'
+  const order=()=>page.locator('#wires .wire').evaluateAll(els=>els.map(el=>el.dataset.input))
+  const original=await order()
+  assert.deepEqual(await stack(through,.5),['node-p0','wire'])
+  const resting=await first(through).getAttribute('d')
+  const head=await center('#node-p0 .node-head')
+  await page.mouse.move(head.x,head.y)
+  await page.mouse.down()
+  await page.mouse.move(head.x+20,head.y+42,{steps:6})
+  assert.equal(await first(through).getAttribute('d'),resting)
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  assert.equal(await first(through).getAttribute('d'),resting)
+  await first('[data-port="p1"]').hover()
+  assert.equal(await page.locator('#wires .lit').count(),3)
+  assert.deepEqual(await stack(through,.5),['node-p0','wire'])
+  const card=await center('#node-p0'),target=await center('[data-port="p0.1"]')
+  await page.mouse.down()
+  await page.mouse.move(card.x,card.y,{steps:5})
+  assert.deepEqual(await stack('#wire-preview .halo',1),['wire','node-p0'])
+  await page.mouse.move(target.x,target.y)
+  assert.deepEqual(await stack('#wire-preview .halo',1).then(hit=>hit.slice(0,2)),['port-p0.1','wire'])
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  await page.mouse.move(card.x,card.y)
+  assert.deepEqual(await order(),original)
+  assert.equal(await page.locator('#wire-preview [d],#ports .snapped,#ports .armed').count(),0)
 }
 async function cases(){
   await visit('lab-watch',0)
@@ -694,6 +747,7 @@ async function desktopCases(){
   await visible('.case-bubble')
   await tap('case-replay')
   await desktopMap()
+  await wireLayers()
   // This constant fare works for the first input only.
   await visit('07-fare',0)
   await first('[data-port="s0"]').tap()

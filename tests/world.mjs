@@ -9,7 +9,7 @@ import {circuitFaces} from '../dist/board/faces.js'
 import {proofWorld} from '../dist/board/world.js'
 import {neighborhood,sliceAt} from '../dist/board/neighborhood.js'
 import {followCards} from '../dist/board/world-wires.js'
-import {handles,bezier} from '../dist/board/wire-shape.js'
+import {handles,bezier,diagramWires,wirePath} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
 import {destinations,advance} from '../dist/board/world-pulse.js'
 import {mapScales,mapView,travelView,taskAtPoint,attract,focusTarget,nextTask,nearestReady,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
@@ -576,10 +576,39 @@ test('direct wires use the original socket tangents in both orientations',()=>{
     const xy=(u,v)=>phone?[v,u]:[u,v]
     const a=xy(0,0),b=xy(400,0)
     const control=handles(...a,...b,phone)
+    assert.equal(wirePath(a,b,phone,[a,b,xy(180,60)]),wirePath(a,b,phone))
     assert.deepEqual(control,[...xy(204,0),...xy(196,0)])
     assert.deepEqual(bezier(a,control,b,.5),xy(200,0))
     const end=xy(-200,90)
     assert.deepEqual(handles(...a,...end,phone),[...xy(102,0),...xy(-302,90)])
+  }
+})
+
+test('the opening and checked circuits leave space between wires and unrelated sockets',()=>{
+  for(const phone of [false,true])for(const state of [{...blank(),developer:true,open:true},solved]){
+    for(const {diagram,number} of world(state,phone).tasks){
+      const {pins,paths}=diagramWires(diagram,phone)
+      for(const {input,output,d} of paths){
+        const label=number+' '+output+' → '+input
+        const other=Array.from(pins).filter(([key])=>key!==input&&key!==output)
+        const coords=d.slice(1).replace(' C',' ').split(' ').map(Number)
+        assert.deepEqual(coords.slice(0,2),pins.get(output),label)
+        assert.deepEqual(coords.slice(-2),pins.get(input),label)
+        assert(coords.every(Number.isFinite),label)
+        // Sample each cubic separately, including the tight gaps on phones.
+        for(let i=2;i<coords.length;i+=6){
+          const a=coords.slice(i-2,i),h=coords.slice(i,i+4),b=coords.slice(i+4,i+6)
+          const steps=Math.max(5,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3))
+          for(let j=0;j<=steps;j++){
+            const [x,y]=bezier(a,h,b,j/steps)
+            for(const [key,[u,v]] of other){
+              // A socket radius of 11 plus half a lit wire's 6px stroke.
+              if((x-u)**2+(y-v)**2<14**2)assert.fail(label+' touches '+key)
+            }
+          }
+        }
+      }
+    }
   }
 })
 

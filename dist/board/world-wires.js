@@ -84,6 +84,7 @@ export function followCards(scene,positions){
     changed.add(card)
   }
   if(!changed.size)return false
+  center.diagram.ink=null
   for(const w of scene.links){
     const out=w.from===center,fan=out?w.start:w.end
     for(const [i,{card}] of fan.arms.entries())if(changed.has(card)){
