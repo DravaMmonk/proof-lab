@@ -3,7 +3,7 @@ import {illustration} from './intro-figure.js'
 import {mastery} from '../course/advanced.js'
 import {notationKey} from '../board/notation-key.js'
 import {mathText} from '../board/math-text.js'
-import {casePicker,caseCount,revealCase,markCase} from './case-picker.js'
+import {casePicker,caseCount,casePosition,revealCase,markCase} from './case-picker.js'
 import {taskMark} from './task-mark.js'
 import {notation,compact} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
@@ -33,10 +33,13 @@ function taskSwitcher(){
       'aria-pressed="'+(i===session.taskIndex)+'"'+(locked?' disabled':' data-objective="'+esc(item.task)+'"'),taskMark(item,status))
   }).join('')+'</div>'
 }
+let caseLesson,caseScroll
 function mission(){
   const grid=$('mission').querySelector('.case-grid')
-  const scroll=grid&&{scrollLeft:grid.scrollLeft,scrollTop:grid.scrollTop,
-    column:grid.querySelector('button[data-do^="sample:"][tabindex="0"]')?.closest('td').cellIndex}
+  if(caseLesson!==session.lesson){
+    caseLesson=session.lesson
+    caseScroll=undefined
+  }else if(grid?.clientWidth)caseScroll=casePosition(grid)
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
   const {full,givenLabel,goalLabel,proofs}=notation(session.task)
   const goals=session.task.goals.map((_,i)=>goalLabel(i))
@@ -76,7 +79,7 @@ function mission(){
     '<div class="formula'+(short.join(' ').length>48?' long':'')+'"'+detail+'>'+short.map(code).join(' ')+'</div>')+
     '</div>'
   if(workspace.casesOpen){
-    revealCase($('case-panel'),scroll)
+    revealCase($('case-panel'),caseScroll)
     markCase($('case-panel'),workspace.selectedCase)
   }
   alignTools()

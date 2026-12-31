@@ -111,6 +111,7 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .result-row .true-value{background:var(--play-link);color:var(--play-paper)}
 .case-grid .current .sample-value{background:var(--play-link);color:var(--play-paper)}
 .case-grid .current{background:var(--play-link)}
+.case-grid td.reading:not(.current){box-shadow:inset 2px 0 var(--play-link),inset -2px 0 var(--play-link)}
 .case-grid tr:first-child .current{border-radius:6px 6px 0 0}
 .case-grid tr:last-child .current{border-radius:0 0 6px 6px}
 .case-grid tr:only-child .current{border-radius:6px}

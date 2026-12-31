@@ -117,8 +117,13 @@ export function markCase(panel,selected){
   const button=panel?.querySelector('button[data-do^="sample:"][tabindex="0"]')
   if(!button)return
   button.setAttribute('aria-pressed',String(selected))
+  button.setAttribute('aria-current','true')
   const cell=button.closest('td')
-  for(const row of cell.closest('tbody').rows)row.cells[cell.cellIndex].classList.toggle('current',selected)
+  for(const row of cell.closest('tbody').rows){
+    const classes=row.cells[cell.cellIndex].classList
+    classes.add('reading')
+    classes.toggle('current',selected)
+  }
 }
 
 // A workshop and a definition already have every column in the DOM.
@@ -127,23 +132,45 @@ export function selectCase(panel,index){
   const current=panel.querySelector('button[tabindex="0"]')
   const next=panel.querySelector('button[data-do="sample:'+index+'"]')
   if(current!==next){
-    markCase(panel,false)
+    current.setAttribute('aria-pressed','false')
+    current.removeAttribute('aria-current')
+    for(const cell of panel.querySelectorAll('td.reading'))cell.classList.remove('reading','current')
     current.tabIndex=-1
     next.tabIndex=0
   }
   revealCase(panel)
 }
 
+// Remember a column and the visible slice of it, rather than only a pixel
+// offset. An observation can change the widths of every cell before it.
+export function casePosition(grid){
+  const cell=grid.querySelector('button[tabindex="0"]')?.closest('td')
+  if(!cell)return
+  const left=grid.querySelector('th').getBoundingClientRect().right
+  const rect=cell.getBoundingClientRect()
+  const columns=cell.parentElement.cells
+  let start=1,end=columns.length-1
+  while(start<end){
+    const mid=(start+end)>>1
+    if(columns[mid].getBoundingClientRect().right>left)end=mid
+    else start=mid+1
+  }
+  return {column:cell.cellIndex,top:grid.scrollTop,anchor:start,
+    offset:columns[start].getBoundingClientRect().left-left,
+    visible:rect.right>left&&rect.left<grid.getBoundingClientRect().right}
+}
+
 export function revealCase(panel,previous){
   const grid=panel.querySelector('.case-grid'),cell=grid?.querySelector('button[tabindex="0"]')?.closest('td')
   if(!cell)return
+  const left=grid.querySelector('th').getBoundingClientRect().right
   if(previous){
-    grid.scrollLeft=previous.scrollLeft
-    grid.scrollTop=previous.scrollTop
-    if(previous.column===cell.cellIndex)return
+    const anchor=cell.parentElement.cells[previous.anchor]
+    if(anchor)grid.scrollLeft+=anchor.getBoundingClientRect().left-left-previous.offset
+    grid.scrollTop=previous.top
+    if(previous.column===cell.cellIndex&&!previous.visible)return
   }
   const rect=cell.getBoundingClientRect(),box=grid.getBoundingClientRect()
-  const left=grid.querySelector('th').getBoundingClientRect().right
   if(rect.left<left)grid.scrollLeft+=rect.left-left
   else if(rect.right>box.right)grid.scrollLeft+=Math.min(rect.right-box.right,rect.left-left)
 }
@@ -165,7 +192,11 @@ export function bindCaseScroll(root){
     if(!grid||grid.scrollWidth<=grid.clientWidth||e.clientY>=grid.getBoundingClientRect().top+grid.clientHeight)return
     const left=grid.scrollLeft,events=new AbortController()
     const options={signal:events.signal}
-    function end(){events.abort();grid.classList.remove('dragging')}
+    function end(event){
+      if(event?.pointerId!=null&&event.pointerId!==e.pointerId)return
+      events.abort()
+      grid.classList.remove('dragging')
+    }
     window.addEventListener('pointermove',move=>{
       if(move.pointerId!==e.pointerId)return
       const dx=move.clientX-e.clientX
@@ -178,6 +209,7 @@ export function bindCaseScroll(root){
       grid.scrollLeft=left-dx
     },options)
     for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,end,options)
+    grid.addEventListener('lostpointercapture',end,options)
   })
 }
 

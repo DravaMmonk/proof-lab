@@ -18,7 +18,7 @@ import {action} from '../ui/actions.js'
 import {bindCaseScroll} from '../ui/case-picker.js'
 import {tooltipTarget,hideTooltip,showTooltip,showCardTypes} from '../ui/tooltip.js'
 
-bindCaseScroll($('mission'))
+bindCaseScroll(document)
 
 const localXY=(x,y)=>{
   const r=$('board').getBoundingClientRect()
