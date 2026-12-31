@@ -83,9 +83,8 @@ function action(act,el){
     case 'case-detail':caseDetail(labels);break
     case 'case-replay':toggleReplay(el);break
     case 'sample':{
-      const focused=document.activeElement===el
       switchCase(i)
-      if(focused)$('mission').querySelector('[data-do="'+act+'"]').focus({preventScroll:true})
+      $('case-panel').querySelector('button[tabindex="0"]')?.focus({preventScroll:true})
       break
     }
     case 'task':

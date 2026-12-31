@@ -95,7 +95,7 @@ dialog.play-dialog.success[open] > div { animation: none; }
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 
 .case-picker{min-width:0;margin-bottom:8px;border-bottom:var(--thin);padding-bottom:8px}
-.case-grid{overflow:auto;max-width:100%;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-x pan-y}
+.case-grid{overflow:auto;max-width:100%;overscroll-behavior-x:contain;scrollbar-width:thin;touch-action:pan-x pan-y}
 .case-picker .case-grid{max-height:min(34dvh,260px)}
 .case-grid table{width:max-content;min-width:100%;border-spacing:0;border-collapse:separate;font:600 .83rem/1.2 var(--math);font-variant-numeric:tabular-nums}
 .case-grid :is(th,td){text-align:center;padding:1px}
@@ -103,6 +103,7 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .case-grid th svg{display:inline-block;vertical-align:middle}
 .case-grid .result-row th{color:var(--play-link)}
 .case-grid td[data-do]{cursor:pointer}
+.case-grid.dragging,.case-grid.dragging *{cursor:grabbing}
 .sample-value{display:flex;align-items:center;justify-content:center;width:100%;min-width:32px;min-height:26px;background:var(--work-tint);color:var(--play-ink);border-radius:4px;padding:2px 3px}
 .sample-value code{font:650 .85rem/1.25 var(--math);max-width:none;white-space:nowrap}
 .sample-value.true-value{background:color-mix(in srgb,var(--play-link) 19%,var(--play-paper))}

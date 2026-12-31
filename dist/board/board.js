@@ -1,6 +1,6 @@
 import {swapPart} from './swap.js'
 import {sameCircuit} from './submission.js'
-import {caseCount} from '../ui/case-picker.js'
+import {caseCount,selectCase} from '../ui/case-picker.js'
 import {trayIntent,recentFocus} from './tray-intent.js'
 import {restoreBoard,taskKey,taskStatus,solved,selectPersonalSlot} from '../course/progress.js'
 import {buildLibrary,savedSubmission,withLibrary} from '../course/library.js'
@@ -55,8 +55,9 @@ export function switchCase(index){
   workspace.port=workspace.moveTarget=null
   workspace.sel='case'
   session.caseIndex=index
-  if(task.workshop||lesson.taskKind==='definition'){
-    mission();paintReadings();refresh()
+  if(task.workshop||lesson.taskKind==='definition'||task===lesson.cases[index]){
+    selectCase($('case-panel'),index)
+    paintReadings();refresh()
   }else{
     session.task=lesson.cases[index]
     workspace.termFocus=''

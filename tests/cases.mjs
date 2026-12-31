@@ -160,6 +160,14 @@ test('finite inputs include every combination even beyond the previous column li
   const samples=readings(t,assessTask(t.config.referenceAnswer,t))
   assert.equal(samples.length,4*4*4*2)
   assert.equal(new Set(samples.map(s=>s.label)).size,samples.length)
+  const html=casePicker(t,t.cases[0],127,assessTask(t.start,t),false)
+  assert.equal(html.match(/<tbody>/g).length,1)
+  for(const row of html.matchAll(/<tr[^>]*>(.*?)<\/tr>/g)){
+    const cells=row[1].match(/<td\b.*?<\/td>/g)
+    assert.equal(cells.length,samples.length)
+    assert.match(cells.at(-1),/class="current"/)
+    assert.match(cells.at(-1),/data-do="sample:127"/)
+  }
 })
 
 test('numeric practice columns are checked on the live circuit and preserve the proof bank',()=>{

@@ -121,8 +121,21 @@ export function markCase(panel,selected){
   for(const row of cell.closest('tbody').rows)row.cells[cell.cellIndex].classList.toggle('current',selected)
 }
 
+// A workshop and a definition already have every column in the DOM.
+// Switching the live reading only moves the keyboard entry point.
+export function selectCase(panel,index){
+  const current=panel.querySelector('button[tabindex="0"]')
+  const next=panel.querySelector('button[data-do="sample:'+index+'"]')
+  if(current!==next){
+    markCase(panel,false)
+    current.tabIndex=-1
+    next.tabIndex=0
+  }
+  revealCase(panel)
+}
+
 export function revealCase(panel,previous){
-  const grid=panel.querySelector('.case-grid'),cell=grid?.querySelector('td.current')
+  const grid=panel.querySelector('.case-grid'),cell=grid?.querySelector('button[tabindex="0"]')?.closest('td')
   if(!cell)return
   if(previous){
     grid.scrollLeft=previous.scrollLeft
@@ -133,6 +146,39 @@ export function revealCase(panel,previous){
   const left=grid.querySelector('th').getBoundingClientRect().right
   if(rect.left<left)grid.scrollLeft+=rect.left-left
   else if(rect.right>box.right)grid.scrollLeft+=Math.min(rect.right-box.right,rect.left-left)
+}
+
+// Keep native touch, trackpad, scrollbar and vertical table scrolling.
+// A plain mouse can pan a wide row without also activating a cell.
+export function bindCaseScroll(root){
+  root.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.deltaX||!e.deltaY)return
+    const grid=e.target.closest('.case-grid')
+    if(!grid||grid.scrollHeight>grid.clientHeight)return
+    const left=grid.scrollLeft
+    grid.scrollLeft+=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?grid.clientWidth:1)
+    if(grid.scrollLeft!==left)e.preventDefault()
+  },{passive:false})
+  root.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0)return
+    const grid=e.target.closest('.case-grid')
+    if(!grid||grid.scrollWidth<=grid.clientWidth||e.clientY>=grid.getBoundingClientRect().top+grid.clientHeight)return
+    const left=grid.scrollLeft,events=new AbortController()
+    const options={signal:events.signal}
+    function end(){events.abort();grid.classList.remove('dragging')}
+    window.addEventListener('pointermove',move=>{
+      if(move.pointerId!==e.pointerId)return
+      const dx=move.clientX-e.clientX
+      if(!grid.hasPointerCapture(move.pointerId)){
+        if(Math.abs(dx)<6)return
+        if(!grid.isConnected||!move.buttons)return end()
+        grid.setPointerCapture(move.pointerId)
+        grid.classList.add('dragging')
+      }
+      grid.scrollLeft=left-dx
+    },options)
+    for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,end,options)
+  })
 }
 
 export function verifiedCases(lesson,task,report){
