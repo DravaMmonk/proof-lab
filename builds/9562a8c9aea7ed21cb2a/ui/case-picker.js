@@ -79,48 +79,37 @@ function exampleRows(lesson,task,report,checked,hard){
   return rows
 }
 
-// Keep each column selectable without spending a row on serial numbers.
-// Repeat row labels on each band, including the non-interactive results sheet.
-function matrix(rows,index,available=540){
-  const count=rows[0]?.values.length
-  if(!count)return code('—')
-  const longest=Math.max(...rows.flatMap(r=>r.values.map(v=>String(v).length)))
-  const labelWidth=Math.max(...rows.map(r=>r.result?(r.ordinal?30:18):8+r.name.replace(/[^ -~−]/g,'xx').length*7))
-  const cell=longest<=2?24:longest<=4?37:longest<=6?50:70
-  const width=Math.max(2,Math.floor((available-labelWidth)/cell))
-  const size=Math.ceil(count/Math.ceil(count/width))
-  const groups=[]
-  for(let start=0;start<count;start+=size){
-    const body=rows.map(({name,values,result,ordinal,watch},r)=>{
-      const label=watch?'<button type="button" data-do="unwatch:'+esc(watch)+'" class="watch-label" aria-label="取消观察 '+esc(name)+'">'+esc(name)+'</button>':
-        result?'<span role="img" aria-label="'+esc(name)+'" title="'+esc(name)+'">'+icon(index==null?'check':'flag',16)+(ordinal||'')+'</span>':esc(name)
-      const cells=values.slice(start,start+size).map((value,j)=>{
-        const i=start+j,active=index===i
-        const cls='sample-value'+(value==='真'?' true-value':'')
-        const attrs='aria-pressed="'+active+'" tabindex="'+(active?0:-1)+'"'
-        const content=code(String(value))
-        const cell=index!=null&&!r?btn('sample:'+i,'查看案例 '+rows.map(row=>row.name+' '+row.values[i]).join('，'),null,cls,attrs,content):
-          '<div class="'+cls+'">'+content+'</div>'
-        return '<td'+(active?' class="current"':'')+(index!=null&&r?' data-do="sample:'+i+'"':'')+'>'+cell+'</td>'
-      }).join('')
-      return '<tr'+(result?' class="result-row"':'')+'><th scope="row">'+
-        label+'</th>'+cells+'</tr>'
+// Keep the inputs, observations and results of each case in a single column.
+function matrix(rows,index){
+  if(!rows[0]?.values.length)return code('—')
+  const body=rows.map(({name,values,result,ordinal,watch},r)=>{
+    const label=watch?'<button type="button" data-do="unwatch:'+esc(watch)+'" class="watch-label" aria-label="取消观察 '+esc(name)+'">'+esc(name)+'</button>':
+      result?'<span role="img" aria-label="'+esc(name)+'" title="'+esc(name)+'">'+icon(index==null?'check':'flag',16)+(ordinal||'')+'</span>':esc(name)
+    const cells=values.map((value,i)=>{
+      const active=index===i
+      const cls='sample-value'+(value==='真'?' true-value':'')
+      const attrs='aria-pressed="'+active+'" tabindex="'+(active?0:-1)+'"'
+      const content=code(String(value))
+      const cell=index!=null&&!r?btn('sample:'+i,'查看案例 '+rows.map(row=>row.name+' '+row.values[i]).join('，'),null,cls,attrs,content):
+        '<div class="'+cls+'">'+content+'</div>'
+      return '<td'+(active?' class="current"':'')+(index!=null&&r?' data-do="sample:'+i+'"':'')+'>'+cell+'</td>'
     }).join('')
-    groups.push('<tbody>'+body+'</tbody>')
-  }
-  return '<div class="case-grid"'+(index==null?' tabindex="0"':'')+'><table aria-label="案例对照">'+groups.join('')+'</table></div>'
+    return '<tr'+(result?' class="result-row"':'')+'><th scope="row">'+
+      label+'</th>'+cells+'</tr>'
+  }).join('')
+  return '<div class="case-grid"'+(index==null?' tabindex="0"':'')+'><table aria-label="案例对照"><tbody>'+body+'</tbody></table></div>'
 }
 
 export function caseRows(lesson,task,report,checked,hard){
   return task.workshop?sampleRows(lesson,task,report,hard):exampleRows(lesson,task,report,checked,hard)
 }
 
-export function casePicker(lesson,task,index,report,checked,hard=false,available,watches=[]){
+export function casePicker(lesson,task,index,report,checked,hard=false,watches=[]){
   const rows=caseRows(lesson,task,report,checked,hard)
   const result=rows.findIndex(row=>row.result)
   rows.splice(result<0?rows.length:result,0,...watches)
   return '<section class="case-picker" id="case-panel" aria-label="案例">'+
-    matrix(rows,index,available)+'</section>'
+    matrix(rows,index)+'</section>'
 }
 
 // Keep one keyboard entry point even when focus moves back to the circuit.
@@ -138,14 +127,12 @@ export function revealCase(panel,previous){
   if(previous){
     grid.scrollLeft=previous.scrollLeft
     grid.scrollTop=previous.scrollTop
+    if(previous.column===cell.cellIndex)return
   }
   const rect=cell.getBoundingClientRect(),box=grid.getBoundingClientRect()
   const left=grid.querySelector('th').getBoundingClientRect().right
   if(rect.left<left)grid.scrollLeft+=rect.left-left
   else if(rect.right>box.right)grid.scrollLeft+=Math.min(rect.right-box.right,rect.left-left)
-  const band=cell.closest('tbody').getBoundingClientRect()
-  if(band.top<box.top)grid.scrollTop+=band.top-box.top
-  else if(band.bottom>box.bottom)grid.scrollTop+=Math.min(band.bottom-box.bottom,band.top-box.top)
 }
 
 export function verifiedCases(lesson,task,report){

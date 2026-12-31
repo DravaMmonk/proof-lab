@@ -107,7 +107,7 @@ export function workbenchPan({scene,animate,switchTo,introduce,refresh}){
       offset(0,0)
       if(d.target)introduce()
     }
-    if(x||y)animate(176,k=>offset(x*(1-k)**3,y*(1-k)**3),finish)
+    if(x||y)animate(280,k=>offset(x*(1-k)**3,y*(1-k)**3),finish)
     else finish()
   }
   return {move,release,cancel,camera,windowAt,active:()=>!!drag}

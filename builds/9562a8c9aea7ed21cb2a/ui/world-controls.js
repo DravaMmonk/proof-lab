@@ -13,5 +13,5 @@ export function mapBar(phone){
 export function ending(){
   dialog('抵达中心 · 黎曼猜想','<div class="won"><h3>Re(s) = ½</h3>'+
     '<p>'+esc(session.lesson.outro)+'</p></div>'+
-    actionBar(textBtn('atlas:recap','回看推导','book'),primary('close','继续探索','map')),'success')
+    actionBar(textBtn('atlas:recap','回看推导','book'),primary('continue','继续','start')),'success')
 }

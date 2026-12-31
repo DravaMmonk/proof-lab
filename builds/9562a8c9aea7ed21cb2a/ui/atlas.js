@@ -3,7 +3,7 @@ import {close,topDialog} from './dialogs.js'
 import {mapBar} from './world-controls.js'
 import {summary} from './summary.js'
 import {bindMapGestures} from '../board/world-gestures.js'
-import {focusTarget,frameRoutes,mapScales,mapView,pauseGate} from '../board/world-camera.js'
+import {focusTarget,frameRoutes,mapScales,mapView,travelView,pauseGate} from '../board/world-camera.js'
 
 const centered=(t,z)=>({x:t.x,y:t.y,z})
 export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
@@ -33,12 +33,14 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     panel.style.backgroundPosition=(limits.width/2-view.x*view.z)+'px '+(limits.height/2-view.y*view.z)+'px'
     paint(map,view,branches||accent,branches)
   }
-  function travel(to,after,duration=198){
+  function travel(to,after,minimum=320){
     const from=view
+    const zoom=Math.abs(Math.log2(to.z/from.z))
+    const distance=Math.hypot(to.x-from.x,to.y-from.y)*Math.min(from.z,to.z)
+    const duration=Math.min(760,Math.max(minimum,280+zoom*85+distance*.28))
     animate(duration,p=>{
-      const k=1-(1-p)**3
-      view={x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k,z:from.z+(to.z-from.z)*k}
-      refresh()
+      view=travelView(from,to,p)
+      draw()
     },after)
   }
   function open(scene,part,origin,paths){
@@ -53,7 +55,7 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     panel.focus({preventScroll:true})
     if(paths){
       const goal=frameRoutes(map,limits,current.tile,paths)
-      travel(goal,()=>signal(paths,'cross',880,()=>{branches=null;refresh()}),395)
+      travel(goal,()=>signal(paths,'cross',1080,()=>{branches=null;refresh()}),600)
     }else travel(centered(current.tile,limits.near))
   }
   function hide(){
@@ -81,7 +83,7 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     travel(centered(part,limits.focus),()=>{
       hide()
       play(part)
-    },160)
+    },480)
   }
   function settle(){
     const tile=focusTarget(map,limits,view)

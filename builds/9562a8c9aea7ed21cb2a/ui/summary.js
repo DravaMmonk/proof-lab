@@ -63,6 +63,7 @@ function outcomePanel(lesson,report){
 function summaryAdvance(){
   const back=session.sourceTrail.at(-1)
   if(back&&(data.done.includes(session.at)||back.level===session.at))return primary('return-source','返回原题','undo')
+  if(workspace.map.canContinue)return primary('continue','继续','start')
   if(hasNextTask())return primary('nextTask','下一任务','taskNext')
   return ''
 }

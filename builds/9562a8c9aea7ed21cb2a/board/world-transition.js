@@ -36,7 +36,7 @@ function snapshot(layers){
   return canvas
 }
 
-export function handoff(from,to,dx,dy,change,reduced,quick,finish){
+export function handoff(from,to,dx,dy,change,reduced,mode,finish){
   if(reduced){change();return}
   const board=$('board'),world=$('world')
   const layers=[$('proof-map'),$('proof-light')]
@@ -51,7 +51,8 @@ export function handoff(from,to,dx,dy,change,reduced,quick,finish){
   change()
   world.style.translate=''
   const area=board.getBoundingClientRect()
-  const timing={duration:quick?186:294,easing:'cubic-bezier(.28,.05,.16,1)',fill:'both'}
+  const duration={drag:400,task:440,win:560}[mode]
+  const timing={duration,easing:'cubic-bezier(.38,.04,.26,1)',fill:'both'}
   const animations=[]
   function animate(el,frames){animations.push(el.animate(frames,timing))}
   for(const item of carry){
@@ -67,8 +68,6 @@ export function handoff(from,to,dx,dy,change,reduced,quick,finish){
   animate(sheet,[{opacity:1,translate:'0px 0px'},{opacity:0,translate:shift(-dx,-dy)}])
   const incoming=[{opacity:0,translate:shift(dx,dy)},{opacity:1,translate:'0px 0px'}]
   for(const layer of [...layers,world])animate(layer,incoming)
-  const arrival=animations.at(-1)
-  arrival.onfinish=finish
   for(const item of carry){
     const {first,last}=item
     const layer=item.layer=document.createElement('div')
@@ -83,6 +82,8 @@ export function handoff(from,to,dx,dy,change,reduced,quick,finish){
     animate(last.node,[{opacity:0},{opacity:0,offset:.22},{opacity:1,offset:.75},{opacity:1}])
     animate(first.node,[{opacity:1,offset:.74},{opacity:0}])
   }
+  const arrival=animations.at(-1)
+  arrival.onfinish=finish
   return ()=>{
     arrival.onfinish=null
     for(const a of animations)a.cancel()

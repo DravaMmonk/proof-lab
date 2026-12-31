@@ -91,6 +91,7 @@ function action(act,el){
     case 'task':
       if(lessons[session.at].tasks[i]&&taskStatus(data,lessons[session.at],i,true)!=='locked')workspace.map.task(i)
       break
+    case 'continue':workspace.map.proceed();break
     case 'nextTask':if(canAdvance())workspace.map.task(session.taskIndex+1);break
     case 'unlock':if(data.developer)manageProgress();break
     case 'apply-progress':if(data.developer)confirmProgress();break

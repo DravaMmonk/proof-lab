@@ -15,19 +15,34 @@ export function layoutFor(width,height,screenShortSide=0){
   return 'larger'
 }
 
-export function watchLayout(){
+// Only the editing sheet follows the visible area above the keyboard.
+export function fitInputSheet(sheet){
+  const view=window.visualViewport
+  function align(){
+    const inset=view.scale===1?Math.max(0,document.body.clientHeight-view.height-view.offsetTop):0
+    sheet.style.setProperty('--sheet-inset',inset+'px')
+  }
+  const events=new AbortController()
+  for(const type of ['resize','scroll'])view.addEventListener(type,align,{signal:events.signal})
+  sheet.addEventListener('close',()=>events.abort(),{once:true})
+  align()
+}
+
+export function watchLayout(notify){
   const notice=document.getElementById('screen-notice')
   const heading=document.getElementById('screen-title')
   const message=document.getElementById('screen-tip')
   const touch=matchMedia('(any-pointer: coarse)')
-  let current, notify, lastWidth, lastHeight
+  const textField='input:not([type]),input[type=text],input[type=search],textarea'
+  let current,lastWidth,keyboardClosing
   function update(){
-    const w=window.innerWidth,h=window.innerHeight
-    // Some touch browsers resize the layout viewport as well as the visual
-    // viewport while typing. Keep an already playable form usable in that case.
-    if(touch.matches && (current==='phone'||current==='desk') &&
-      w===lastWidth && h<lastHeight-100 && document.activeElement?.matches('input,textarea'))return
-    lastWidth=w;lastHeight=h
+    // The body keeps the workbench's CSS size even while the notice hides it.
+    const {clientWidth:w,clientHeight:h}=document.body
+    if(document.hidden||!w||!h)return
+    // Some keyboards also shrink the layout. A rotation still changes the width.
+    if(touch.matches && w===lastWidth && (current==='phone'||current==='desk') &&
+      (keyboardClosing||document.activeElement?.matches(textField)))return
+    lastWidth=w
     const fullWidth=touch.matches && Math.abs(Math.max(screen.width,screen.height)-w)<=1
     const next=layoutFor(w,h,fullWidth?Math.min(screen.width,screen.height):0)
     if(next===current)return
@@ -40,14 +55,17 @@ export function watchLayout(){
         '请放大窗口或更换设备。竖屏至少需要 '+portrait.width+' × '+portrait.height+'，横屏至少需要 '+landscape.width+' × '+landscape.height+'。'
       if(!notice.open)notice.showModal()
     }else if(notice.open)notice.close()
-    notify?.(next)
+    notify(next)
   }
   notice.addEventListener('cancel',e=>e.preventDefault())
-  window.addEventListener('resize',update)
+  new ResizeObserver(update).observe(document.body)
   window.addEventListener('pageshow',update)
+  document.addEventListener('visibilitychange',update)
   document.addEventListener('focusout',e=>{
-    if(touch.matches&&e.target.matches('input,textarea'))requestAnimationFrame(update)
+    if(!touch.matches||!e.target.matches(textField))return
+    // Focus leaves the field before the keyboard finishes sliding away.
+    clearTimeout(keyboardClosing)
+    keyboardClosing=setTimeout(()=>{keyboardClosing=null;update()},500)
   })
   update()
-  return callback=>{notify=callback;notify(current)}
 }

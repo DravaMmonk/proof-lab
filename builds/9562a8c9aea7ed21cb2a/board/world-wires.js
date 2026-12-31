@@ -1,5 +1,4 @@
-import {spoke,sweep,port} from './wire-shape.js'
-import {corridors,simplify} from './world-routing.js'
+import {spoke,port} from './wire-shape.js'
 
 // Provenance belongs to a particular output, not to a title or to a pair
 // of visually similar formulas. A prerequisite never manufactures a proof.
@@ -37,7 +36,7 @@ export function connectWorld(map,byTask){
     }
     links.push(wire)
   }
-  installRoutes(map,map.tasks,links)
+  installRoutes(map,links)
 }
 
 // Each end fans into one knot before crossing the boundary. Empty-context
@@ -58,25 +57,21 @@ function fan(part,ids,out,phone){
   return {arms,joint,rim:xy(rim,through)}
 }
 
-// Borrowed rules keep all argument sockets. Approach their unused side via
-// the outside margin so the provenance lead stays clear of long formulas.
+// Borrowed rules keep their argument sockets. Their provenance connects
+// to the side of the card, with the same direct curve as every other lead.
 function lead(part,card,joint,phone,out){
   const xy=(v,u)=>phone?[u,v]:[v,u]
   const across=phone?card.x:card.y,along=phone?card.y:card.x
-  const sign=out?1:-1
-  if(!out&&card.id[0]==='p'){
-    const right=across>=(phone?part.x:part.y)
-    const pin=xy(along,across+(right?1:-1)*(phone?card.w:card.h)/2)
-    const lane=phone?right?part.right-4:part.left+4:right?part.bottom-8:part.top+8
-    const path=simplify([pin,xy(along,lane),xy(joint[phone?1:0],lane),joint])
-    return {card,pin,line:sweep(path,phone)}
-  }
-  const pin=card.shared?port(card,out?0:-1,phone):xy(along+sign*(phone?card.h:card.w)/2,across)
+  let pin
+  if(card.shared)pin=port(card,out?0:-1,phone)
+  else if(!out&&card.id[0]==='p'){
+    const side=across>=(phone?part.x:part.y)?1:-1
+    pin=xy(along,across+side*(phone?card.w:card.h)/2)
+  }else pin=xy(along+(out?1:-1)*(phone?card.h:card.w)/2,across)
   return {card,pin,line:spoke(pin,joint,phone,out)}
 }
 
-// During a drag the gutters stay put. Only leads at the moving cards
-// need new control points, even on a board used by dozens of other levels.
+// Only leads attached to the moving cards need new control points.
 export function followCards(scene,positions){
   const {center,phone}=scene
   const changed=new Set()
@@ -88,7 +83,7 @@ export function followCards(scene,positions){
     changed.add(card)
   }
   if(!changed.size)return false
-  for(const w of [...scene.links,...scene.stubs]){
+  for(const w of scene.links){
     const out=w.from===center,fan=out?w.start:w.end
     for(const [i,{card}] of fan.arms.entries())if(changed.has(card)){
       fan.arms[i]=lead(center,card,fan.joint,phone,out)
@@ -106,8 +101,7 @@ export function connection(from,to,edges,phone){
   return {from,to,solid,edges,start,end}
 }
 
-export function installRoutes(map,parts,links){
-  let route
+export function installRoutes(map,links){
   map.links=links
   const joints=new Map()
   for(const w of links)for(const fan of [w.start,w.end]){
@@ -117,10 +111,8 @@ export function installRoutes(map,parts,links){
   }
   map.route=wire=>{
     if(!wire.line){
-      route??=corridors(parts,map.phone)
-      const {start,end,from,to}=wire
-      wire.waypoints=simplify([start.rim,...route(from,to),end.rim])
-      wire.cross=sweep(wire.waypoints,map.phone)
+      const {start,end}=wire
+      wire.cross=spoke(start.rim,end.rim,map.phone,true)
       wire.line=[start.joint,...wire.cross,end.joint]
     }
     return wire.line
