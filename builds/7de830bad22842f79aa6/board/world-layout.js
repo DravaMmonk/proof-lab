@@ -1,4 +1,4 @@
-import {partition,covers,oval} from './world-regions.js'
+import {partition,covers} from './world-regions.js'
 import {flowPositions,openingWidth,phoneMinZoom} from './flow.js'
 
 // A remount can shift the measured sockets by a fraction of a pixel.
@@ -85,23 +85,36 @@ function align(tiles,root,pitch){
     const x=t.slot[0]
     if(!columns.has(x))columns.set(x,[])
     columns.get(x).push(t)
+    t.sides=[...t.parents,...t.children].filter(p=>
+      Math.abs(p.slot[0]-x)===1&&Math.abs(p.slot[1]-t.slot[1])<=1)
   }
+  for(const row of columns.values())row.sort((a,b)=>a.slot[1]-b.slot[1])
   const first=tiles[0]
-  let start=(first.slot[1]-root.slot[1])*pitch
-  for(const row of columns.values()){
-    row.sort((a,b)=>a.slot[1]-b.slot[1])
+  const middle=Math.max(...tiles.map(t=>t.slot[1]))/2
+  // A small, stable stagger breaks long straight rows. Pooling below
+  // spends only the slack left after every board has its actual height.
+  const targetY=({slot:[x,y]})=>(y-middle+.32*Math.sin(x*2.4+y*1.1))*pitch
+  let start=targetY(first)
+  // After the first fit, share the remaining slack with connected
+  // columns. Refit both sides of a crowded diagonal before cutting it.
+  for(let pass=0;pass<3;pass++)for(const row of columns.values()){
     const clusters=[]
     let offset=0
     for(const t of row){
       const fork=t===first||t.parents.includes(first)
-      let target=(t.slot[1]-root.slot[1])*pitch
+      const end=t===row[0]||t===row.at(-1)
+      let target=t===root?0:targetY(t)
       if(fork){
         const step=t.slot[1]-first.slot[1]
         target=start+(step?step*((first.h+t.h)/2+gutter):(t.h-t.sections[0].h)/2)
+      }else if(end)target-=Math.sign(target)*Math.max(0,t.h-pitch)/2
+      else if(pass&&t!==root&&t.sides.length){
+        const nearby=t.sides.reduce((y,p)=>y+p.y,0)/t.sides.length
+        target=(target+nearby)/2
       }
       t.y=offset+t.h/2
       offset+=t.h+gutter
-      let count=1,weight=fork||t===root?10000:1,shift=target-t.y
+      let count=1,weight=fork||t===root?10000:end?8:1,shift=target-t.y
       while(clusters.length&&clusters.at(-1).shift>shift){
         const c=clusters.pop()
         shift=(shift*weight+c.shift*c.weight)/(weight+c.weight)
@@ -118,27 +131,38 @@ function align(tiles,root,pitch){
   }
   // Use vertical slack to bring diagonal prerequisites into contact.
   for(const row of columns.values()){
-    for(let i=1;i<row.length-1;i++){
+    for(let i=0;i<row.length;i++){
       const t=row[i],before=row[i-1],after=row[i+1]
       if(t===root||t===first||t.parents.includes(first))continue
-      let y=t.y,count=1
-      for(const p of [...t.parents,...t.children]){
-        if(Math.abs(t.slot[0]-p.slot[0])!==1||Math.abs(t.slot[1]-p.slot[1])>1)continue
+      let count=before&&after?1:3,y=t.y*count
+      for(const p of t.sides){
         count++
         y+=p.y
       }
-      const lo=before.y+(before.h+t.h)/2+gutter,hi=after.y-(after.h+t.h)/2-gutter
+      const lo=before?before.y+(before.h+t.h)/2+gutter:t.y
+      const hi=after?after.y-(after.h+t.h)/2-gutter:t.y
+      const follows=p=>p&&(t.parents.includes(p)||p.parents.includes(t))
+      if(follows(before)&&y/count-lo>pitch*.75){y+=lo;count++}
+      if(follows(after)&&hi-y/count>pitch*.75){y+=hi;count++}
       t.y=Math.round(Math.max(lo,Math.min(y/count,hi)))
     }
   }
   const origin=root.y
   for(const t of tiles)t.y-=origin
+  // A long saved draft can displace a whole run of boards on one side.
+  // Share that much extra room across the shorter half. Only the gaps
+  // grow, so the central proof stays put and no card needs rescaling.
+  const above=Math.max(...tiles.map(t=>t.h/2-t.y))
+  const below=Math.max(...tiles.map(t=>t.h/2+t.y))
+  const extra=above-below,side=Math.sign(extra)
+  const reach=Math.max(1,...tiles.map(t=>side*t.y))
+  for(const t of tiles)if(side*t.y>0)t.y+=Math.round(Math.abs(t.y)/reach*extra)
   for(const row of columns.values()){
-    let north=-Infinity
+    let north=row[0].y-row[0].h/2-gutter/2
     for(const [i,t] of row.entries()){
       const next=row[i+1],end=t.y+t.h/2
       t.north=north
-      t.south=north=next?(end+next.y-next.h/2)/2:Infinity
+      t.south=north=next?(end+next.y-next.h/2)/2:end+gutter/2
     }
   }
 }
@@ -150,7 +174,7 @@ function separate(tiles,root,pitch){
   const placed=[]
   for(const t of [...tiles].sort((a,b)=>Math.abs(column(a))-Math.abs(column(b)))){
     const side=Math.sign(column(t))
-    let x=Math.abs(column(t))*pitch
+    let x=Math.abs(column(t))*pitch*.7
     if(side)for(const p of placed){
       if(side*p.x<0||p.south<=t.north||p.north>=t.south)continue
       x=Math.max(x,Math.abs(p.x)+(t.w+p.w)/2+gutter)
@@ -161,24 +185,35 @@ function separate(tiles,root,pitch){
   return placed.reverse()
 }
 
-// Move outer columns toward the rim before sharing the remaining slack
-// with the inner columns. Every overlapping pair keeps its reserved gap.
-function spread(order,root,first,rx,ry){
-  const pitch=rx/(root.slot[0]+.5)
+// Share spare space between columns. Close prerequisites pull a board
+// slightly in their direction without crossing an occupied band.
+function spread(order,root,first,pitch){
   const placed=[]
   for(const t of order){
-    if(!t.x)continue
-    const side=Math.sign(t.x)
-    const dy=(Math.abs(t.y)+t.h/2+gutter)/ry
-    let limit=rx*Math.sqrt(1-dy*dy)-t.w/2-gutter
+    const [col,row]=t.slot,step=col-root.slot[0]
+    let left=step>0?t.x:-Infinity,right=step<0?t.x:Infinity
     for(const p of placed){
-      if(side*p.x<0||p.south<=t.north||p.north>=t.south)continue
-      limit=Math.min(limit,Math.abs(p.x)-(t.w+p.w)/2-gutter)
+      if(p.south<=t.north||p.north>=t.south)continue
+      const gap=(t.w+p.w)/2+gutter
+      if(p.slot[0]<col)left=Math.max(left,p.x+gap)
+      else right=Math.min(right,p.x-gap)
     }
-    const desired=t.parents.includes(first)&&t.slot[0]!==first.slot[0]
-      ?Math.abs(first.x)+Math.sign(Math.abs(t.x)-Math.abs(first.x))*((t.w+first.w)/2+gutter)
-      :Math.abs(t.slot[0]-root.slot[0])*pitch
-    t.x=side*Math.max(Math.abs(t.x),Math.min(Math.floor(limit),Math.round(desired)))
+    let x=step*pitch
+    if(t.parents.includes(first)&&col!==first.slot[0]){
+      x=first.x+Math.sign(col-first.slot[0])*((t.w+first.w)/2+gutter)
+    }else if(t!==root&&t!==first&&!t.parents.includes(first)){
+      let pull=0
+      for(const p of t.sides)pull+=p.slot[0]-col
+      x+=pitch*(.16*Math.sign(pull)+.3*Math.sin(row*2.1-col*1.4))
+      // Leave a stagger, but avoid a whole empty board between
+      // directly connected circuits when the outer column has room.
+      if(step)for(const p of t.sides){
+        if((p.slot[0]-col)*step<0)continue
+        const edge=p.x-Math.sign(step)*((t.w+p.w)/2+gutter)
+        if((edge-x)*Math.sign(step)>pitch*1.25)x+=(edge-x)*.75
+      }
+    }
+    t.x=Math.max(left,Math.min(right,Math.round(x)))
     placed.push(t)
   }
 }
@@ -190,21 +225,18 @@ export function packWorld(tiles,root,phone){
   }
   const average=k=>tiles.reduce((sum,t)=>sum+t[k],0)/tiles.length
   const pitch=Math.round(average('w'))+gutter
-  align(tiles,root,Math.max(pitch,Math.round((average('h')+gutter)*1.16)))
+  align(tiles,root,Math.round(Math.max(pitch,average('h')+gutter)*1.18))
   const order=separate(tiles,root,pitch)
-  // Fit the sheet around complete circuits, including the largest saved
-  // draft. The center column continues to both tips of the outline.
-  const aspect=phone ? .5 : 1.8
-  const ry=Math.ceil(Math.max(...tiles.map(t=>Math.hypot(
-    (Math.abs(t.x)+t.w/2+gutter)/aspect,Math.abs(t.y)+t.h/2+gutter))))
-  const rx=Math.ceil(ry*aspect),width=2*rx,height=2*ry
+  const ry=Math.max(...tiles.map(t=>Math.max(-t.north,t.south)))
+  const span=()=>Math.max(...tiles.map(t=>Math.abs(t.x)+t.w/2))
+  const spacing=Math.max(span()+gutter/2,ry*(phone ? .5 : 1.65))/(root.slot[0]+.5)
+  spread(order,root,tiles[0],spacing)
+  const pad=Math.max(gutter/2,Math.round((spacing-pitch)*.4))
+  const rx=span()+pad,width=2*rx,height=2*ry
   const w=width/(1+Math.max(...tiles.map(t=>t.slot[0]))),h=height/(1+Math.max(...tiles.map(t=>t.slot[1])))
-  spread(order,root,tiles[0],rx,ry)
   for(const t of tiles){
-    const half=t.x?Math.floor(ry*Math.sqrt(1-((Math.abs(t.x)+t.w/2)/rx)**2)):ry
     t.x+=rx;t.y+=ry
-    t.north=(Number.isFinite(t.north)?t.north:-half)+ry
-    t.south=(Number.isFinite(t.south)?t.south:half)+ry
+    t.north+=ry;t.south+=ry
     bounds(t)
     let top=t.top
     for(const p of t.sections){
@@ -212,8 +244,7 @@ export function packWorld(tiles,root,phone){
       top+=p.h+gutter
     }
   }
-  const sheet=oval(rx,ry)
-  const seams=partition(tiles,sheet)
+  const seams=partition(tiles,{pad})
   // A long proof can span several bins. Emit it only once, even when the
   // viewport begins in the middle of its extent.
   const lanes=new Map()
@@ -232,7 +263,7 @@ export function packWorld(tiles,root,phone){
     return found
   }
   const at=(x,y)=>lanes.get(Math.floor(x/w))?.find(t=>covers(t,x,y))
-  return {w,h,width,height,visible,at,seams,sheet}
+  return {w,h,width,height,visible,at,seams}
 }
 function bounds(t){
   t.left=t.x-t.w/2;t.right=t.left+t.w

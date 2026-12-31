@@ -12,7 +12,7 @@ export function mapBar(phone,local){
   $('atlas-tools').innerHTML=textBtn('atlas:return',local?'关卡':'中地图','back')+
     '<b>'+title+'</b>'+
     (phone?'':key('minus','缩小','minus')+key('plus','放大','plus'))+
-    (local?key('current','查看周围关卡','fit')+textBtn('atlas:full','大地图','map'):
+    (local?key('current','回到当前关周围','fit')+textBtn('atlas:full','大地图','map'):
       key('full','全图','fit')+key('current','定位当前关','flag'))
 }
 

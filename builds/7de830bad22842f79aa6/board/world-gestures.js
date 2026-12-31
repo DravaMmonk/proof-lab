@@ -2,7 +2,7 @@
 // overview is open only the map canvas can start a new pan or pinch.
 export function bindMapGestures(canvas,controller){
   const points=new Map()
-  let base,origin,moved,shrinking
+  let base,origin,moved,shrinking,pinched
   function sample(){
     const [[x,y],other]=points.values()
     const [u,v]=other||[x,y]
@@ -23,7 +23,7 @@ export function bindMapGestures(canvas,controller){
     canvas.setPointerCapture(e.pointerId)
     points.set(e.pointerId,[e.clientX,e.clientY])
     canvas.classList.add('panning')
-    moved=points.size>1
+    moved=pinched=points.size>1
     shrinking=false
     start()
   })
@@ -34,13 +34,13 @@ export function bindMapGestures(canvas,controller){
     if(!moved&&Math.hypot(p.x-origin.x,p.y-origin.y)<6)return
     moved=true
     if(points.size===2)shrinking=p.d<origin.d
-    controller.change(base,p.d/origin.d,p.x,p.y,origin.x,origin.y)
+    controller.change(base,p.d/origin.d,p.x,p.y,origin.x,origin.y,!pinched)
   })
   canvas.addEventListener('pointerup',e=>{
     if(!points.delete(e.pointerId))return
     if(points.size){start();return}
     canvas.classList.remove('panning')
-    if(moved)controller.settle(shrinking)
+    if(moved)controller.settle(shrinking,!pinched)
     else controller.tap(origin.x,origin.y)
   })
   canvas.addEventListener('lostpointercapture',e=>{if(points.has(e.pointerId))cancel()})

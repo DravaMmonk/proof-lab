@@ -32,7 +32,7 @@ function cutRing(tiles){
     if(above)t.north=above===anchor?above.bottom:(above.bottom+t.top)/2
     if(below)t.south=below===anchor?below.top:(below.top+t.bottom)/2
   }
-  return partition(tiles)
+  return partition(tiles,{anchor})
 }
 
 const directions=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]]
@@ -99,8 +99,7 @@ export function neighborhood(world,current,view){
     links.push(connection(from,to,wire.edges,phone))
   }
   const seams=cutRing(tiles)
-  const scene={phone,tiles,anchor,center,seams,frame:view,ring:tiles.slice(0,directions.length+1),
-    at:(x,y)=>tiles.find(t=>covers(t,x,y)),
+  const scene={phone,tiles,anchor,center,seams,frame:view,expanded:neighbors.length>directions.length,
     visible:(x,y,dx,dy)=>tiles.filter(t=>covers(t,x,y,dx,dy))}
   installRoutes(scene,links)
   return scene
