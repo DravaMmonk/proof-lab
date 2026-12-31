@@ -29,12 +29,11 @@
   color:var(--play-link);font-weight:700;box-shadow:var(--play-shadow);z-index:7
 }
 #atlas-hint{top:auto;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%)}
-.play-phone #tools:has(~#world-hint.target:not([hidden])){opacity:0}
-@media(max-height:659px){
-  .play-phone:has(#world-hint.target:not([hidden])) :is(#mission,#shelf,#selection,#term-panel){opacity:0}
+.play-phone:has(#world-hint.target:not([hidden])) :is(#tools,#mission,#shelf,#selection,#term-panel,#controls){
+  opacity:0;visibility:hidden;transition-property:opacity,visibility
 }
 @media(prefers-reduced-motion:no-preference){
-  .play-phone :is(#tools,#mission,#shelf,#selection,#term-panel){transition:opacity .14s}
+  .play-phone :is(#tools,#mission,#shelf,#selection,#term-panel,#controls){transition:opacity .14s}
 }
 #atlas{
   position:fixed;inset:0;z-index:11;overflow:hidden;-webkit-user-select:none;user-select:none;outline:none;

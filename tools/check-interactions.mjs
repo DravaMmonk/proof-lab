@@ -203,7 +203,7 @@ async function move(){
 async function neighbors(){
   const shape=selector=>page.evaluate(selector=>{
     const nodes=Array.from(document.querySelectorAll(selector+' .node'))
-    return nodes.map(n=>[n.innerText,n.offsetLeft-nodes[0].offsetLeft,n.offsetTop-nodes[0].offsetTop,n.offsetWidth,n.offsetHeight])
+    return nodes.map(n=>[n.innerText,n.offsetLeft,n.offsetTop,n.offsetWidth,n.offsetHeight])
   },selector)
   // Start with no measured cards for the destination in this viewport.
   await page.setViewportSize({width:320,height:520})
@@ -221,8 +221,18 @@ async function neighbors(){
   await page.setViewportSize(phone)
   await frames()
   await visit('2-3',1)
+  // Leave an asymmetric circuit with a new lead, unmistakable from its opening.
+  const gate=await center('#node-p1 .node-head')
+  await page.mouse.move(gate.x,gate.y)
+  await page.mouse.down()
+  await page.mouse.move(gate.x+62,gate.y-12,{steps:6})
+  await page.mouse.up()
+  assert.equal(await page.evaluate(()=>lab.session.undo.length),1)
+  await first('[data-port="l0"]').tap()
+  await first('[data-port="p1.0"]').tap()
   const expected=await shape('#pieces')
   const wires=await page.locator('#wires .lead').count()
+  assert.equal(wires,3)
   await visit('2-3',2)
   await move()
   const state=()=>page.evaluate(()=>[lab.session.taskIndex,lab.session.board,lab.session.undo.length,lab.workspace.camera])
@@ -236,6 +246,8 @@ async function neighbors(){
     await page.mouse.down()
     await page.mouse.move(x,y+460,{steps:8})
     await visible('#world-hint')
+    await page.waitForFunction(()=>['tools','mission','shelf','controls'].every(id=>getComputedStyle(lab.byId(id)).visibility==='hidden'))
+    assert(await page.evaluate(()=>lab.byId('world-hint').getBoundingClientRect().bottom<lab.byId('board').getBoundingClientRect().top+60))
     const target='.map-preview[data-task="2-3.2"]'
     assert.deepEqual(await shape(target),expected)
     assert.equal(await page.locator(target+' .lead').count(),wires)
@@ -251,12 +263,15 @@ async function neighbors(){
       observer.observe(lab.byId('board'),{childList:true})
     },target)
     await page.mouse.up()
+    await visible('#controls')
     if(cancel)assert.deepEqual(await state(),before)
   }
   await intro()
   assert.equal(await page.evaluate(()=>lab.stalePreview),false)
   assert.equal(await page.evaluate(()=>lab.session.taskIndex),1)
   await tap('close')
+  assert.deepEqual(await shape('#pieces'),expected)
+  assert.equal(await page.locator('#wires .lead').count(),wires)
 }
 async function recovery(){
   await visit('1-1',0)

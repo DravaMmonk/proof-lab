@@ -79,12 +79,14 @@ export function sizeOpenings(world,scene){
   return true
 }
 
-function preview(part,phone){
+function preview(part,phone,left,top){
   const root=faceLayer(part,part.sample?.html??faces(part).html)
   const {byId,wires}=part.diagram
+  // Keep the editor's coordinates on the cards and sockets. Only the
+  // parent translates by the (possibly fractional) distance to the editor.
   function pin(card,index){
     const [x,y]=port(card,index,phone)
-    return [x-part.x,y-part.y]
+    return [x-left,y-top]
   }
   const pins=[],connected=new Set()
   const curves=wires.map(edge=>{
@@ -97,7 +99,7 @@ function preview(part,phone){
   for(const el of all('.node',root)){
     const c=byId.get(el.dataset.preview)
     if(!c){el.remove();continue}
-    Object.assign(el.style,{left:c.dx+'px',top:c.dy+'px',width:c.w+'px',height:c.h+'px',
+    Object.assign(el.style,{left:c.x-left+'px',top:c.y-top+'px',width:c.w+'px',height:c.h+'px',
       minWidth:0,maxWidth:'none',minHeight:0})
     for(let i=c.id[0]==='t'?0:-1;i<c.inputs;i++){
       const [x,y]=pin(c,i)
@@ -126,13 +128,14 @@ export function neighborViews(){
     // faces when only their distance from the editor has changed.
     for(const part of shown){
       const key=part.source.diagram
+      const left=part.x-part.u,top=part.y-part.v
       let el=mounted.get(key)
       if(!el){
-        el=preview(part,scene.phone)
+        el=preview(part,scene.phone,left,top)
         host.append(el)
         mounted.set(key,el)
       }
-      el.style.transform='translate('+part.x+'px,'+part.y+'px)'
+      el.style.transform='translate('+left+'px,'+top+'px)'
     }
     const visibleDiagrams=new Set(Array.from(shown,p=>p.source.diagram))
     for(const [key,el] of mounted)if(!visibleDiagrams.has(key)){

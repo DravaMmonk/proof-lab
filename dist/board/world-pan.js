@@ -42,8 +42,7 @@ export function workbenchPan({scene,animate,switchTo,refresh,hint}){
   function start(g){
     const local=scene()
     const {top,bottom}=canvasArea(),board=$('board').getBoundingClientRect()
-    const short=workspace.phone&&document.body.clientHeight<660
-    hint.style.top=(short?31:top-board.top-$('tools').offsetHeight/2)+'px'
+    hint.style.top=(workspace.phone?31:top-board.top-$('tools').offsetHeight/2)+'px'
     hint.classList.add('target')
     return {local,start:g.camera,offsetY:(top+bottom)/2-board.top-board.height/2,
       height:bottom-top,width:board.width,scrollable:workspace.phone&&!$('page-jump').hidden,free:true}
