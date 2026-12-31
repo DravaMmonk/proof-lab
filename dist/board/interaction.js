@@ -9,7 +9,8 @@ import {boundY,position,boundX,applyView} from './layout.js'
 import {isIn,nodeOf,renderBoard,point,draw,refresh,zoom} from './render.js'
 import {beginPreview} from './drop-preview.js'
 import {traySwipe} from './drag.js'
-import {history,pick,add,remove,move} from './board.js'
+import {history,pick,add,remove,move,stopRun} from './board.js'
+import {controls} from '../ui/toolbar.js'
 import {submit} from './run.js'
 import {topDialog} from '../ui/dialogs.js'
 import {closeSlots} from '../ui/slots.js'
@@ -101,7 +102,7 @@ document.addEventListener('pointermove',e=>{
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,clearHold,true)
 document.addEventListener('keydown',e=>{
   const el=e.target.closest('.port,.watch-frame')?null:e.target.closest(holdSelector)
-  if(el&&e.shiftKey&&e.key==='Enter'){
+  if(el&&!workspace.gesture&&e.shiftKey&&e.key==='Enter'){
     e.stopImmediatePropagation()
     e.preventDefault()
     if(!e.repeat)openHeld(el)
@@ -111,12 +112,12 @@ document.addEventListener('keydown',e=>{
 const canDrop=over=>!over?.closest('#shelf')&&over?.closest(workspace.phone?'.stage-pane, #mission':'.stage-pane')
 function stopDrag(){
   workspace.gesture?.preview?.stop()
+  if(workspace.gesture)workspace.ignoreClick=Infinity
   clearHold()
   if(workspace.gesture?.type==='tray'){
     $('shelf').classList.remove('dragging')
     positionTray(workspace.gesture.previous)
   }else if(workspace.gesture?.moved){
-    workspace.ignoreClick=performance.now()+300
     if(workspace.gesture.type==='wire')workspace.port=null
     if(!$('screen-notice').open)renderBoard()
   }
@@ -128,6 +129,9 @@ document.addEventListener('pointerdown',e=>{
   const t=e.target,card=t.closest('.node'),jack=t.closest('.port'),tray=t.closest('[data-piece]'),inside=t.closest('#board')
   if(workspace.gesture?.type==='tray')return
   const handle=t.closest('.tray-handle')
+  // The trace can finish and replace the board while a finger is still
+  // down. Give a new workbench gesture exclusive ownership before it starts.
+  if(session.busy&&(inside||tray||handle)){stopRun();controls()}
   if(handle){
     if(points.size)return
     const shelf=$('shelf')
@@ -204,6 +208,7 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',e=>{
   const g=workspace.gesture
   if(!g||!points.has(e.pointerId))return
+  if(topDialog())return cancelGesture()
   if(g.type==='pinch'){
     points.delete(e.pointerId)
     if(points.size)return
@@ -237,13 +242,23 @@ document.addEventListener('pointerup',e=>{
     else renderBoard()
   }
 })
-document.addEventListener('pointercancel',()=>{workspace.map.cancel();stopDrag()})
+function cancelGesture(){
+  workspace.map.cancel()
+  stopDrag()
+}
+document.addEventListener('pointercancel',e=>{
+  if(points.has(e.pointerId))cancelGesture()
+})
+document.addEventListener('lostpointercapture',e=>{
+  if(points.has(e.pointerId)&&workspace.gesture?.type!=='pinch')cancelGesture()
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDrag()})
 window.addEventListener('blur',stopDrag)
 $('shelf').addEventListener('dblclick',e=>{
   if(e.target.closest('.tray-handle'))positionTray(null)
 })
 document.addEventListener('click',e=>{
-  if($('screen-notice').open||performance.now()<workspace.ignoreClick&&e.detail)return
+  if(workspace.gesture||$('screen-notice').open||performance.now()<workspace.ignoreClick&&e.detail)return
   const t=e.target,el=t.closest('[data-do]'),jack=t.closest('.port'),card=t.closest('.node')
   const dialog=topDialog()
   if(dialog?.classList.contains('tray-browser')&&!dialog.contains(t)){
@@ -309,6 +324,11 @@ document.addEventListener('keydown',e=>{
     return
   }
   if(workspace.map.browsing)return workspace.map.keyboard(e)
+  if(workspace.gesture){
+    if(e.key==='Escape')cancelGesture()
+    if(['Enter',' ','Backspace','Delete','Escape'].includes(e.key))e.preventDefault()
+    return
+  }
   workspace.map.cancel()
   const menu=$('slot-menu')
   if(menu&&!menu.hidden){

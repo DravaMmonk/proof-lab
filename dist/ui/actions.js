@@ -46,6 +46,7 @@ function action(act,el){
     case 'map':
       closeAll()
       workspace.port=workspace.moveTarget=null
+      refresh()
       workspace.map.open()
       break
     case 'atlas':workspace.map.action(k);break
