@@ -3,7 +3,7 @@ import {illustration} from './intro-figure.js'
 import {mastery} from '../course/advanced.js'
 import {notationKey} from '../board/notation-key.js'
 import {mathText} from '../board/math-text.js'
-import {casePicker,caseCount,casePosition,revealCase,markCase} from './case-picker.js'
+import {casePicker,caseActions,caseCount,casePosition,revealCase,markCase} from './case-picker.js'
 import {taskMark} from './task-mark.js'
 import {notation,compact} from '../board/notation.js'
 import {displayType} from '../core/proof.js'
@@ -47,11 +47,12 @@ export function briefText(index,step,lesson,task,full,returning){
 }
 let caseLesson,caseScroll
 function mission(){
-  const grid=$('mission').querySelector('.case-grid')
+  const grid=$('case-panel')?.querySelector('.case-grid')
   if(caseLesson!==session.lesson){
     caseLesson=session.lesson
     caseScroll=undefined
   }else if(grid?.clientWidth)caseScroll=casePosition(grid)
+  $('case-panel')?.remove()
   const diagram=session.lesson.presentation.diagram&&session.task.given[0]
   const {full,givenLabel,goalLabel,proofs}=notation(session.task)
   const goals=session.task.goals.map((_,i)=>goalLabel(i))
@@ -75,14 +76,21 @@ function mission(){
   $('mission').innerHTML='<div class="mission-copy" id="brief"><div class="brief-head '+(session.lesson.name.length>=6?'long-title':'')+'">'+badge(session.at)+'<h1>'+levelTitle(session.lesson)+'</h1></div>'+
     (workspace.casesOpen?casePicker(session.lesson,session.task,
       session.caseIndex,session.report,session.checked&&session.report.pass,hardMode(),
-      observationRows(session.lesson,session.board,session.task,session.report,workspace.watched)):'<div id="case-panel" hidden></div>')+
+      observationRows(session.lesson,session.board,session.task,session.report,workspace.watched)):
+      session.lesson.hasCases?'<div id="case-panel" hidden></div>':'')+
     briefText(session.at,session.taskIndex,session.lesson,session.task,full,session.sourceTrail.length)+
     (diagram?'<div class="judgment"><span><b>'+esc(mathText(diagram.term))+'</b><small>项</small></span><em>:</em><span><b>'+esc(mathText(displayType(diagram.type)))+'</b><small>类型</small></span></div>':
     '<div class="formula'+(short.join(' ').length>48?' long':'')+'"'+detail+'>'+short.map(code).join(' ')+'</div>')+
     '</div>'
   if(workspace.casesOpen){
-    revealCase($('case-panel'),caseScroll)
-    markCase($('case-panel'),workspace.selectedCase)
+    const panel=$('case-panel')
+    if(!workspace.phone){
+      $('mission').after(panel)
+      const count=caseCount(session.lesson,session.task,session.report)
+      panel.insertAdjacentHTML('afterbegin','<div class="case-tools">'+caseActions(session.caseIndex,count)+'</div>')
+    }
+    revealCase(panel,caseScroll)
+    markCase(panel,workspace.selectedCase)
   }
   alignTools()
 }
@@ -94,8 +102,10 @@ function alignTools(){
 function introduction(){
   dialog('操作指南','<div class="guide-list">'+[
     ['flag','三种题型','立方体表示构造，齿轮表示定义。用接线做出对象或函数。提交时会检验全部要求。盾牌表示证明。你需要从题面给出的条件推出结论，举例不能代替推导。'],
-    ['cases','案例','点底部的「案例」，每列是一组输入。'+(workspace.phone?'左右滑动查看所有列。':'左右拖动、滚动滚轮或用方向键查看。')+'点任意格子，所有卡片的读数会一起切换。点右下角「详情」查看计算记录，点「观察」在画布上回放，再点一次停止。选中输入卡、输出卡或元件后点「观察」，可按字母对照各案例的实际读数。收起案例会隐藏编号，重新打开后恢复。再点「观察」、卡片的观察边框或任一处字母即可取消。改动接线后，数值随之更新。旗子表示预期结果，对勾表示已通过验证。横线表示暂时没有可显示的值。'],
-    ['eye','读数','布尔函数的两位数字或斜线两侧依次对应假、真，0 表示假，1 表示真。双输入函数先按第一项分组，再按第二项读。函数按当前列的参数计算，显示这次调用的结果。一次案例调用同一元件多次时，单个读数显示最后一次结果。'],
+    ...(session.lesson.hasCases?[
+      ['cases','案例',(workspace.phone?'点底部的「案例」，左右滑动查看各列。收起案例时会暂时隐藏读数和观察标记。':'左侧栏常显案例。左右拖动、滚动滚轮或用方向键查看各列。')+'每列是一组输入，边框标出当前案例。点任意格子切换所有卡片的读数。点「详情」查看计算记录，点「观察」在画布上回放，再点一次停止。选中输入卡、输出卡或元件后点「观察」，可按字母对照各案例的实际读数。再点「观察」、卡片的观察边框或任一处字母即可取消。改动接线后，数值随之更新。旗子表示预期结果，对勾表示已通过验证。横线表示暂时没有可显示的值。'],
+      ['eye','读数','布尔函数的两位数字或斜线两侧依次对应假、真，0 表示假，1 表示真。双输入函数先按第一项分组，再按第二项读。函数按当前列的参数计算，显示这次调用的结果。一次案例调用同一元件多次时，单个读数显示最后一次结果。']
+    ]:[]),
     ['lock','难度','在设置中切换普通和困难，接线与进度保留。困难模式只显示自己的计算结果，接线时不筛选匹配的类型，提交时只报告整体验证结果。'],
     ['book','亲手做出元件','基础规则随课程引入。构造、定义和证明都能产出元件，全关通过后可在后续关卡取用。在「全部元件」筛选「我的元件」，长按查看来源和内部接线。题面上的「前置成果」也能追溯原任务。'],
     ['wire','接线','点卡面可选中卡片、查看详情或移动。接线时先点一个端口，再点另一端。也可以直接拖线。一个输出能接多处。'+(workspace.phone?'点已连接的输入端可断开这一支。':'点已连接的输入端取下线头，再点其他输入端改接，或点画布空白处移除这一支。')],
@@ -117,7 +127,7 @@ function introduction(){
     ...(session.lesson.known.includes('probe')?[['check','检验实例','把“可检验”的卡片直接接到检验实例元件。输出可以是等式、性质或否定证明。换一张卡片，证据会跟着改变。只有配套的见证和证明才能一起提交。']]:[]),
     ['book','我的解法','在方案菜单或「全部元件」中打开。可以搜索、收藏和展开已通过的解法。放入整个元件即可接线，也可以取出内部结构，重新连接当前题目的条件和目标。'],
     ['slots','保存方案','点方案名展开下拉栏，可切换、重命名、另存和导入导出。方案按关卡和任务分别保存，另存为会复制当前接线。'],
-    ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。聚焦案例时，用左右键切换列，Home 和 End 跳到首尾。Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
+    ['code','键盘操作','Tab 选择端口，回车或空格确认。方向键移动聚焦的元件。'+(session.lesson.hasCases?'聚焦案例时，用左右键切换列，Home 和 End 跳到首尾。':'')+'Ctrl / ⌘ + Z 撤销，加 Shift 重做。Ctrl / ⌘ + 回车提交。Esc 取消。']
   ].map(([i,h,s])=>'<article>'+icon(i,23)+'<div><b>'+h+'</b><p>'+s+'</p></div></article>').join('')+'</div>','reading')
 }
 function keyMarkup(task){
@@ -125,6 +135,7 @@ function keyMarkup(task){
   return rows.length?'<div class="notation-key">'+rows.map(code).join('')+'</div>':''
 }
 function gradingNote(lesson){
+  if(lesson.presentation.showCases===false)return '按题目要求接好所有目标，再点「检查接线」。'
   if(lesson.config.workshop){
     const shape=lesson.config.workshop.recurrence?.shape
     return shape==='list'?'交出列表递归函数。系统检验空表和任意一步的处理规则。':

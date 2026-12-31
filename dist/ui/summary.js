@@ -40,7 +40,7 @@ function pathPanel(res,preview=false){
 }
 function outcomePanel(lesson,report){
   if(hardMode())return ''
-  if(report.ir.workshop){
+  if(report.ir.workshop&&lesson.hasCases){
     const {scope,work}=report.certificate
     return '<div class="outcomes"><h3>'+esc(scope)+'</h3>'+
       (work?'<p class="checked-law">'+formulaMarkup(work)+'。</p>':'')+verifiedCases(lesson,session.task,report)+'</div>'
@@ -52,7 +52,7 @@ function outcomePanel(lesson,report){
     return '<details class="outcomes"><summary>展开参考解法对照'+icon('down',17)+'</summary><div class="proof-statement">'+
       line('你的答案','term')+line('另一种答案','other')+'</div></details>'
   }
-  if(lesson.taskKind==='proof')return ''
+  if(!lesson.hasCases)return ''
   const definition=lesson.taskKind==='definition'
   const title=definition?'函数计算':'全部 '+report.examples.length+' 组输入通过'
   const {checks}=report.results[0]

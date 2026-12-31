@@ -151,6 +151,12 @@ export function curriculumRoute(raw=bank()){
       }
       if(l.series.id<=2||topic)l.phase??=topic?(l.tasks.some(t=>t.creates)?'build':'learn'):'practice'
       for(const task of l.tasks){
+        // The opening chapter asks for exactly the wiring on the page.
+        // Keep the historical variants in the independent reference bank.
+        if(series===1&&chapter.id===1){
+          task.presentation.showCases=false
+          delete task.additionalCases
+        }
         // Some archived diagrams use the original chapter title as their caption.
         for(const item of task.introFigure?.items||[]){
           if(item.description===source.title)item.description=chapter.title

@@ -16,10 +16,10 @@ import {submit} from './run.js'
 import {topDialog} from '../ui/dialogs.js'
 import {closeSlots} from '../ui/slots.js'
 import {action} from '../ui/actions.js'
-import {bindCaseScroll} from '../ui/case-picker.js'
+import {bindCases} from '../ui/case-picker.js'
 import {tooltipTarget,hideTooltip,showTooltip,showCardTypes} from '../ui/tooltip.js'
 
-bindCaseScroll(document)
+bindCases(document)
 
 const localXY=(x,y)=>{
   const r=$('board').getBoundingClientRect()

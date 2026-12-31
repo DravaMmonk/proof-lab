@@ -486,33 +486,38 @@ test('checked results become input terminals, including old submissions and save
   }
 })
 
-test('opening values follow the submitted result of each example, including a second task',()=>{
-  const {lessons}=course(route()),state=blank()
-  const first=lessons[0],type=lessons[1],proof=lessons[2]
+test('opening values follow the submitted wiring in the playable chapter and the archived variants',()=>{
+  checkOpening(course(route()).lessons,1)
+  checkOpening(lessons,2)
+})
+function checkOpening(lessons,count){
+  const state=blank()
+  const first=lessons[0],type=lessons.find(l=>l.id==='01-02'),proof=lessons.find(l=>l.id==='01-03')
+  const index=lessons.indexOf(proof)
   const stamp=(level,i)=>{
     const t=level.tasks[0]
     recordTask(state,level,i,t,t.config.referenceAnswer,'Mine')
   }
   stamp(first,0)
-  const l=buildLibrary(lessons,state,2)
+  const l=buildLibrary(lessons,state,index)
   for(const [target,values] of [[type,['Nat','Bool']],[proof,['true','false']]]){
     const task=withLibrary(target.tasks[0],state,l)
     assert(assessTask(task.config.referenceAnswer,task).pass)
     const inputs=task.cases.map(c=>c.given[1])
-    assert.deepEqual(inputs.map(g=>g.term),values)
-    assert.deepEqual(inputs.map(g=>g.origins[0].case),[0,1])
+    assert.deepEqual(inputs.map(g=>g.term),values.slice(0,count))
+    assert.deepEqual(inputs.map(g=>g.origins[0].case),[0,1].slice(0,count))
     assert(inputs.every(g=>findResult(l,g.origins[0]).slot.name==='Mine'))
   }
   const part=proof.tasks[1]
   assert(withLibrary(part,state,l).cases[0].given[2].blocked)
-  stamp(proof,2)
-  const library=buildLibrary(lessons,state,2)
-  const input=withLibrary(part,state,library).cases[1].given[2]
-  assert.equal(input.term,'false')
+  stamp(proof,index)
+  const library=buildLibrary(lessons,state,index)
+  const input=withLibrary(part,state,library).cases[count-1].given[2]
+  assert.equal(input.term,count===1?'true':'false')
   assert.equal(input.origins[0].task,'1')
   assert.equal(input.origins[0].level,proof.id)
   assert(!input.blocked)
   const producing=findResult(library,input.origins[0])
-  producing.check.examples[1][2].term='true'
-  assert(withLibrary(part,state,library).cases[1].given[2].blocked)
-})
+  producing.check.examples[count-1][2].term=count===1?'false':'true'
+  assert(withLibrary(part,state,library).cases[count-1].given[2].blocked)
+}

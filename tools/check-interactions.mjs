@@ -345,7 +345,7 @@ async function cases(){
   assert.equal(await grid.evaluate(el=>el.querySelector('tr').cells.length),129)
   await grid.locator('button[tabindex="0"]').press('End')
   assert.equal(await page.evaluate(()=>lab.session.caseIndex),127)
-  assert(await grid.evaluate(el=>Array.from(el.querySelectorAll('tr')).every(row=>row.querySelector('td.current'))))
+  assert(await grid.evaluate(el=>Array.from(el.querySelectorAll('tr')).every(row=>row.cells[128].classList.contains('current'))))
   const scroll=el=>[el.scrollLeft,el.scrollTop]
   await grid.evaluate(el=>{el.scrollLeft=el.scrollWidth*.45;el.scrollTop=el.scrollHeight})
   const position=await grid.evaluate(scroll)
@@ -354,6 +354,42 @@ async function cases(){
   await tap('cases')
   assert.deepEqual(await grid.evaluate(scroll),position)
 }
+async function desktopCases(){
+  await page.setViewportSize({width:1024,height:600})
+  await page.waitForFunction(()=>!lab.workspace.phone)
+  for(const [number,steps] of [['1-1',1],['1-2',1],['1-3',2],['1-4',2],['1-5',1]]){
+    for(let step=0;step<steps;step++){
+      await visit(number,step)
+      await first('#node-s0').click()
+      assert.equal(await page.locator('#case-panel,#pieces .reading-space,[data-do=observe],[data-do=cases]').count(),0)
+      const passed=await page.evaluate(()=>lab.session.checked&&lab.session.report.pass)
+      assert.equal(await first('.run-go').innerText(),passed?'通关小结':'检查接线')
+    }
+  }
+  await visit('lab-watch')
+  assert.equal(await page.locator('[data-do=cases]').count(),0)
+  await visible('#sidebar .case-tools [data-do=case-replay]')
+  await first('#node-p0 .node-head').click()
+  await tap('observe')
+  const grid=first('#case-panel .case-grid')
+  await visible('#node-p0 .watch-frame')
+  await grid.locator('td[data-do="sample:2"]').last().click()
+  await grid.locator('td[data-do="sample:3"]').last().hover()
+  assert(await grid.evaluate(el=>Array.from(el.querySelectorAll('tr')).every(row=>
+    row.cells[3].classList.contains('current')&&row.cells[4].classList.contains('hovered'))))
+  await first('#node-s0').click()
+  assert.equal(await page.locator('#case-panel .case-number').textContent(),'3')
+  assert(await grid.evaluate(el=>Array.from(el.querySelectorAll('tr')).every(row=>row.cells[3].classList.contains('reading'))))
+  await visible('#case-panel [data-do="unwatch:p0"]')
+  await visible('#pieces .card-reading')
+  await tap('case-replay')
+  await visible('.case-bubble')
+  await tap('case-replay')
+  await page.setViewportSize(phone)
+  await page.waitForFunction(()=>lab.workspace.phone)
+  await visit('1-1')
+  assert.equal(await page.locator('[data-do=cases],#case-panel,#pieces .reading-space').count(),0)
+}
 try{
   await open()
   await profile()
@@ -361,6 +397,7 @@ try{
   await neighbors()
   await recovery()
   await cases()
+  await desktopCases()
   assert.deepEqual(await page.evaluate(()=>lab.overlaps),[])
   assert.deepEqual(errors,[])
   console.log(engine+' passed profile, progression, drag, neighboring board, recovery and case checks.')

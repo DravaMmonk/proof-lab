@@ -69,8 +69,8 @@ function action(act,el){
       if(observe){
         toggleWatch(workspace.sel)
         workspace.moveTarget=null
-        workspace.casesOpen=true
-      }else workspace.casesOpen=!workspace.casesOpen
+      }
+      if(workspace.phone)workspace.phoneCasesOpen=observe||!workspace.phoneCasesOpen
       if(workspace.phone&&workspace.casesOpen){
         workspace.phoneTermsOpen=false
         paintTerms()
@@ -150,7 +150,7 @@ function action(act,el){
       break
     case 'fold':
       workspace.closed=workspace.casesOpen?false:!workspace.closed
-      workspace.casesOpen=false
+      workspace.phoneCasesOpen=false
       mission();controls();applyView()
       syncReadings();refresh()
       break

@@ -2,7 +2,7 @@ import {notationKey} from './notation-key.js'
 import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
 import {scopeColors} from './scope-colors.js'
-import {markCase} from '../ui/case-picker.js'
+import {markCase,caseActions} from '../ui/case-picker.js'
 import {stopReplay} from '../ui/case-replay.js'
 import {readings} from '../ui/experiment.js'
 import {alternatives,formatChoice,gateMarkup,portFormula,shownSymbols} from './faces.js'
@@ -285,13 +285,12 @@ function refresh(){
   if(workspace.phone&&workspace.port&&workspace.gesture?.type!=='wire'){
     selection.innerHTML='<div class="choice"><span>'+slotFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>'
   }else if(workspace.selectedCase){
-    selection.innerHTML='<div class="choice"><b>案例 '+(session.caseIndex+1)+'</b>'+
-      textBtn('case-detail','详情','info','')+textBtn('case-replay','观察','eye','','aria-pressed="false"')+'</div>'
+    selection.innerHTML=workspace.phone?'<div class="choice">'+caseActions(session.caseIndex)+'</div>':''
   }else if(id){
     const node=session.board.nodes.find(n=>n.id===id)
     const inspect=textBtn('inspect','详情','info','')
-    const observe=session.lesson.taskKind==='proof'&&!session.task.workshop?'':
-      textBtn('observe','观察','eye','','aria-controls="case-panel" aria-pressed="'+workspace.watched.has(id)+'"')
+    const observe=session.lesson.hasCases?
+      textBtn('observe','观察','eye','','aria-controls="case-panel" aria-pressed="'+workspace.watched.has(id)+'"'):''
     const replace=node?.kind==='subst'&&(session.report.values[node.id].sites?.count>1||node.positions)
     selection.innerHTML='<div class="choice"><b>'+esc(labels.get(id))+'</b>'+inspect+observe+
       (replace?textBtn('positions','替换位置','replace',''):'')+

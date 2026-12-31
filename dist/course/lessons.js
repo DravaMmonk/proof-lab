@@ -47,6 +47,7 @@ function compileTask(config){
   if(config.scope!==undefined&&(!Object.hasOwn(proofScopes,config.scope)||taskKind!=='proof'))
     fail('证明范围无效')
   const matching=presentation.mode==='match'
+  const hasCases=taskKind!=='proof'&&presentation.showCases!==false
   if(matching&&taskKind!=='construction')fail('配对任务必须是构造题')
   if(config.workshop){
     if(taskKind==='proof'||config.behavior||config.additionalCases?.length||config.assessment||
@@ -54,7 +55,7 @@ function compileTask(config){
   }else if(taskKind==='proof'||matching){
     if(config.behavior)fail('此任务不应设置计算规则')
   }else if(computationKind(config.behavior)!==taskKind)fail('缺少对应题型的计算规则')
-  if(taskKind==='construction'&&!config.workshop&&!config.additionalCases?.length)fail('构造题需要多个案例')
+  if(taskKind==='construction'&&!config.workshop&&(!matching||hasCases)&&!config.additionalCases?.length)fail('构造题需要多个案例')
   const assessment=config.assessment||'proof'
   if(!['proof','subgoals','noChoice'].includes(assessment))fail('未知的任务验收方式')
   if(assessment==='noChoice'&&taskKind!=='proof')fail('公理审查仅用于证明任务')
@@ -112,7 +113,7 @@ function compileTask(config){
   const restriction=rules.length?'本关'+rules.join('，')+'。':''
   // The active view merges level defaults with a selected task. Clear
   // provenance left by the first task when switching to a different one.
-  return {config,id,chapter,products:products(config),lawKeys,citedBy:undefined,creationCase:undefined,
+  return {config,id,chapter,hasCases,products:products(config),lawKeys,citedBy:undefined,creationCase:undefined,
     optional:!config.tutorial,presentation,taskKind,kindLabel:taskLabels[taskKind],scope:proofScopes[config.scope],cases,start:initialBoard,tools,unlock,restriction,local,canAdd,
     fixedTray,tray:canAdd?tray.filter(k=>tools.includes(k)):[],deletable:canDelete,
     name:config.title,task:config.objective,text:config.intro||'',formula:config.example||'',

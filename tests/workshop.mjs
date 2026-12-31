@@ -173,7 +173,7 @@ test('observations follow the live gates and current case without a probe part',
   const partial=measurements(assessTask(t.start,t).ir)
   assert.equal(partial[0].current.get('t0'),'—')
   for(const l of first)for(const base of l.tasks){
-    if(base.taskKind==='proof')continue
+    if(!base.hasCases)continue
     const report=assessTask(ref(base),base)
     const c=base.cases[0]
     const count=caseCount(base,c,report)

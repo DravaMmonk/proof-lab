@@ -24,7 +24,7 @@ async function measure(){
     const lesson={...level,...withLibrary(base,data,session.library)}
     const board=structuredClone(base.start),group={index:0,saves:[{board,name:'Opening'}]}
     Object.assign(session,{at,taskIndex,lesson,task:lesson.cases[0],caseIndex:0,board,group,checked:false})
-    workspace.casesOpen=false
+    workspace.phoneCasesOpen=false
     resetPanels(true)
     if(!render(true,true))throw Error('Cannot measure '+base.id)
     const boxes={}

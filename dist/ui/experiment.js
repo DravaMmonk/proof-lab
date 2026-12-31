@@ -23,8 +23,8 @@ export function measurements(ir){
 // Construction cases each have a different graph. Definitions share one
 // graph across the calls in the table, as do workshop measurements.
 export function readings(lesson,report){
+  if(!lesson.hasCases)return []
   if(report.ir.workshop)return measurements(report.ir)
-  if(lesson.taskKind==='proof')return []
   if(!cache.has(report.ir))cache.set(report.ir,circuitReadings(report))
   return cache.get(report.ir)
 }

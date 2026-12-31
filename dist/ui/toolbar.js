@@ -39,11 +39,11 @@ function panelButton(action,title,glyph,id,open){
 function controls(){
   const {state,label,icon}=submission(session)
   const taskOpen=!workspace.closed&&!workspace.casesOpen
-  const cases=session.lesson.taskKind==='proof'&&!session.task.workshop?'':panelButton('cases','案例','cases','case-panel',workspace.casesOpen)
-  const mobileKeys=workspace.phone?panelButton('fold',taskOpen?'收起任务':'展开任务','file','mission',taskOpen)+cases+
+  const mobileKeys=workspace.phone?panelButton('fold',taskOpen?'收起任务':'展开任务','file','mission',taskOpen)+
+    (session.lesson.hasCases?panelButton('cases','案例','cases','case-panel',workspace.casesOpen):'')+
     (hasTray()?panelButton('tray','元件托盘','tray','shelf',workspace.trayOpen):'')+
     (session.lesson.features.named?panelButton('terms','类型速查','terms','term-panel',workspace.phoneTermsOpen):''):''
-  $('dock').innerHTML=mobileKeys+'<div class="task-controls">'+(workspace.phone?'':cases)+
+  $('dock').innerHTML=mobileKeys+'<div class="task-controls">'+
     textBtn(state==='pass'?'summary':'submit',label,hardMode()&&state==='fail'?'close':icon,'play-action run-go is-'+state)+'</div>'
   selectionInsets.disconnect()
   for(const el of [$('selection'),$('dock').querySelector('.task-controls'),$('board'),$('controls')])selectionInsets.observe(el)

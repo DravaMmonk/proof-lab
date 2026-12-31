@@ -97,7 +97,7 @@ function go(i,keep=false,requested,travel){
   session.library=buildLibrary(lessons,data,i)
   session.lesson={...level,...withLibrary(level.tasks[session.taskIndex],data,session.library)}
   session.caseIndex=0
-  workspace.casesOpen=false
+  workspace.phoneCasesOpen=false
   workspace.watched.clear()
   session.task=session.lesson.cases[0]
   data.taskAt[level.id]=session.lesson.taskId

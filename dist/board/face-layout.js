@@ -49,7 +49,7 @@ export function mountFaces(root,{lesson,board,task,report,checked},{hard,compact
       }
       root.replaceChildren(target.content)
     }
-    if(!compact)reserveReadings(root,lesson,result||model.wiring.expected)
+    if(lesson.hasCases&&!compact)reserveReadings(root,lesson,result||model.wiring.expected)
     return model
   }
   if(lesson.taskKind!=='construction'||lesson.cases.length===1)return show(task,report)

@@ -7,6 +7,7 @@ import {assessTask} from '../dist/core/proof.js'
 import {icon} from '../dist/assets/art.js'
 import {casePicker,caseCount,verifiedCases} from '../dist/ui/case-picker.js'
 import {toggleWatch} from '../dist/board/workspace.js'
+import {submission} from '../dist/board/submission.js'
 import {readings,observationRows,caseObservation} from '../dist/ui/experiment.js'
 import {matchingPorts,portState} from '../dist/board/port-state.js'
 import {readArchive,writePlayer,loadPlayer} from '../dist/course/profiles.js'
@@ -15,14 +16,31 @@ const {lessons}=course(route())
 const tasks=lessons.flatMap(level=>level.tasks)
 const task=(id,behavior)=>tasks.find(t=>t.id===id&&(!behavior||t.config.behavior===behavior))
 
+test('the opening chapter checks the displayed wiring alone, including its challenge',()=>{
+  const opening=lessons.filter(l=>l.chapterIndex===0).flatMap(l=>l.tasks)
+  assert.equal(opening.length,7)
+  for(const lesson of opening){
+    assert.equal(lesson.hasCases,false)
+    assert.equal(lesson.cases.length,1)
+    assert.equal(submission({lesson}).label,'检查接线')
+    assert(!lesson.hints.some(text=>text.includes('案例')))
+    assert(assessTask(lesson.config.referenceAnswer,lesson).pass)
+  }
+  for(const l of lessons.filter(l=>l.chapterIndex>0))for(const t of l.tasks)
+    assert.equal(t.hasCases,t.taskKind!=='proof',l.number)
+})
+
 test('all case columns have live readings on every card, independent of answer visibility',()=>{
   for(const t of tasks){
     const c=t.cases[0]
     for(const board of [t.start,t.config.referenceAnswer]){
       const report=assessTask(board,t)
       const samples=readings(t,report)
-      if(t.taskKind==='proof'){
+      if(!t.hasCases){
         assert.deepEqual(samples,[])
+        assert.equal(caseCount(t,c,report),0)
+        assert.equal(casePicker(t,c,0,report,report.pass),'')
+        assert.equal(verifiedCases(t,c,report),'')
         continue
       }
       const count=caseCount(t,c,report)
@@ -103,7 +121,7 @@ test('difficulty defaults to normal and stays with each save profile',()=>{
   assert.equal(loadPlayer(archive).difficulty,'normal')
 })
 
-test('the grid shows varying arguments without a number row or shared caption',()=>{
+test('column numbers identify the same case across inputs and results with a single tab stop',()=>{
   const t=task('s2-2-count'),c=t.cases[0]
   const report=assessTask(t.config.referenceAnswer,t)
   const calls=report.results[0].calls
@@ -118,11 +136,14 @@ test('the grid shows varying arguments without a number row or shared caption',(
   }
   for(const checked of [false,true]){
     const html=casePicker(t,c,12,report,checked)
-    assert.doesNotMatch(html,/<thead|<caption|>#</)
+    assert.match(html,/<thead><tr><th scope="row">序号<\/th>/)
+    assert.equal(html.match(/<th scope="col"/g).length,calls.length)
+    assert.equal(html.match(/tabindex="0"/g).length,1)
+    assert.match(html,/aria-label="查看案例 13，[^"]+" aria-pressed="true" tabindex="0">13<\/button>/)
     assert.match(html,/<th scope="row">a<\/th>/)
     assert.match(html,/<th scope="row">n<\/th>/)
     assert.equal(html.match(/<tbody>/g).length,1)
-    for(const row of html.matchAll(/<tr[^>]*>(.*?)<\/tr>/g))assert.equal(row[1].match(/<td\b/g).length,calls.length)
+    for(const row of html.split('<tbody>')[1].matchAll(/<tr[^>]*>(.*?)<\/tr>/g))assert.equal(row[1].match(/<td\b/g).length,calls.length)
     assert.equal(verifiedCases(t,c,report).match(/<tbody>/g).length,1)
     assert.equal(html.match(/aria-pressed="true"/g).length,1)
     assert.equal(html.match(/<td class="current"/g).length,3)
@@ -162,7 +183,7 @@ test('finite inputs include every combination even beyond the previous column li
   assert.equal(new Set(samples.map(s=>s.label)).size,samples.length)
   const html=casePicker(t,t.cases[0],127,assessTask(t.start,t),false)
   assert.equal(html.match(/<tbody>/g).length,1)
-  for(const row of html.matchAll(/<tr[^>]*>(.*?)<\/tr>/g)){
+  for(const row of html.split('<tbody>')[1].matchAll(/<tr[^>]*>(.*?)<\/tr>/g)){
     const cells=row[1].match(/<td\b.*?<\/td>/g)
     assert.equal(cells.length,samples.length)
     assert.match(cells.at(-1),/class="current"/)
@@ -241,9 +262,9 @@ test('input and output watches show actual values while the flags keep their tar
   const rows=observationRows(t,t.config.referenceAnswer,c,expected,watched)
   assert.deepEqual(rows[1].values,samples.map(row=>row.outputs[0]))
   assert.equal(casePicker(t,c,0,open,false),casePicker(t,c,0,expected,true))
-  const multi=task('lab-ledger')
+  const multi=task('lab-collapse')
   const html=casePicker(multi,multi.cases[0],0,assessTask(multi.start,multi),false)
-  for(const i of [1,2,3])assert(html.includes(icon('flag',16)+i+'</span>'))
+  for(const i of [1,2,3])assert(html.includes(icon('flag',16)+'预期'+i+'</span>'))
 })
 
 test('case replay expands the selected list and returns through the actual step circuit',()=>{

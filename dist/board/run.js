@@ -48,7 +48,7 @@ function locateNode(id,force=false){
 }
 function submit(){
   workspace.closed=false
-  if(!session.task.workshop)workspace.casesOpen=session.lesson.taskKind!=='proof'
+  if(workspace.phone&&!session.task.workshop)workspace.phoneCasesOpen=session.lesson.hasCases
   workspace.trayOpen=workspace.phoneTermsOpen=false
   workspace.termFocus=''
   workspace.port=workspace.sel=workspace.moveTarget=null

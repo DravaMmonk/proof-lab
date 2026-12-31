@@ -3,7 +3,7 @@ import {definitionExamples} from '../core/computation.js'
 import {measurements} from './experiment.js'
 import {icon} from '../assets/art.js'
 import {caseExpression} from '../board/notation.js'
-import {btn,code,esc} from './dom.js'
+import {code,esc,textBtn} from './dom.js'
 
 // Describe the requested result using only public inputs and the task contract.
 export function caseValues(task){
@@ -27,6 +27,7 @@ export function caseValues(task){
 }
 
 export function caseCount(lesson,task,report){
+  if(!lesson.hasCases)return 0
   if(task.workshop)return measurements(report.ir).length
   return lesson.taskKind==='definition'?definitionExamples(task.behavior).length:lesson.cases.length
 }
@@ -82,22 +83,31 @@ function exampleRows(lesson,task,report,checked,hard){
 // Keep the inputs, observations and results of each case in a single column.
 function matrix(rows,index){
   if(!rows[0]?.values.length)return code('—')
-  const body=rows.map(({name,values,result,ordinal,watch},r)=>{
+  const active=i=>index===i?' class="current"':''
+  const headings=rows[0].values.map((_,i)=>{
+    if(index==null)return '<th scope="col">'+(i+1)+'</th>'
+    const label='查看案例 '+(i+1)+'，'+rows.map(row=>row.name+' '+row.values[i]).join('，')
+    const button='<button type="button" data-do="sample:'+i+'" aria-label="'+esc(label)+'" aria-pressed="'+(index===i)+
+      '" tabindex="'+(index===i?0:-1)+'">'+(i+1)+'</button>'
+    return '<th scope="col"'+active(i)+'>'+button+'</th>'
+  }).join('')
+  const body=rows.map(({name,values,result,ordinal,watch})=>{
     const label=watch?'<button type="button" data-do="unwatch:'+esc(watch)+'" class="watch-label" aria-label="取消观察 '+esc(name)+'">'+esc(name)+'</button>':
-      result?'<span role="img" aria-label="'+esc(name)+'" title="'+esc(name)+'">'+icon(index==null?'check':'flag',16)+(ordinal||'')+'</span>':esc(name)
+      result?'<span aria-label="'+esc(name)+'" title="'+esc(name)+'">'+icon(index==null?'check':'flag',16)+esc(name.split(' ')[0])+(ordinal||'')+'</span>':esc(name)
     const cells=values.map((value,i)=>{
-      const active=index===i
       const cls='sample-value'+(value==='真'?' true-value':'')
-      const attrs='aria-pressed="'+active+'" tabindex="'+(active?0:-1)+'"'
-      const content=code(String(value))
-      const cell=index!=null&&!r?btn('sample:'+i,'查看案例 '+rows.map(row=>row.name+' '+row.values[i]).join('，'),null,cls,attrs,content):
-        '<div class="'+cls+'">'+content+'</div>'
-      return '<td'+(active?' class="current"':'')+(index!=null&&r?' data-do="sample:'+i+'"':'')+'>'+cell+'</td>'
+      return '<td'+active(i)+(index!=null?' data-do="sample:'+i+'"':'')+'><div class="'+cls+'">'+code(String(value))+'</div></td>'
     }).join('')
     return '<tr'+(result?' class="result-row"':'')+'><th scope="row">'+
       label+'</th>'+cells+'</tr>'
   }).join('')
-  return '<div class="case-grid"'+(index==null?' tabindex="0"':'')+'><table aria-label="案例对照"><tbody>'+body+'</tbody></table></div>'
+  return '<div class="case-grid"'+(index==null?' tabindex="0"':'')+'><table aria-label="案例对照">'+
+    '<thead><tr><th scope="row">序号</th>'+headings+'</tr></thead><tbody>'+body+'</tbody></table></div>'
+}
+
+export function caseActions(index,count){
+  return '<b>案例 <span class="case-number">'+(index+1)+'</span>'+(count?'<small> / '+count+'</small>':'')+'</b>'+
+    textBtn('case-detail','详情','info','')+textBtn('case-replay','观察','eye','','aria-pressed="false"')
 }
 
 export function caseRows(lesson,task,report,checked,hard){
@@ -105,6 +115,7 @@ export function caseRows(lesson,task,report,checked,hard){
 }
 
 export function casePicker(lesson,task,index,report,checked,hard=false,watches=[]){
+  if(!lesson.hasCases)return ''
   const rows=caseRows(lesson,task,report,checked,hard)
   const result=rows.findIndex(row=>row.result)
   rows.splice(result<0?rows.length:result,0,...watches)
@@ -112,18 +123,19 @@ export function casePicker(lesson,task,index,report,checked,hard=false,watches=[
     matrix(rows,index)+'</section>'
 }
 
+function column(cell,visit){
+  for(const row of cell.closest('table').rows)visit(row.cells[cell.cellIndex].classList)
+}
 // Keep one keyboard entry point even when focus moves back to the circuit.
 export function markCase(panel,selected){
   const button=panel?.querySelector('button[data-do^="sample:"][tabindex="0"]')
   if(!button)return
   button.setAttribute('aria-pressed',String(selected))
   button.setAttribute('aria-current','true')
-  const cell=button.closest('td')
-  for(const row of cell.closest('tbody').rows){
-    const classes=row.cells[cell.cellIndex].classList
+  column(button.closest('th'),classes=>{
     classes.add('reading')
     classes.toggle('current',selected)
-  }
+  })
 }
 
 // A workshop and a definition already have every column in the DOM.
@@ -134,9 +146,11 @@ export function selectCase(panel,index){
   if(current!==next){
     current.setAttribute('aria-pressed','false')
     current.removeAttribute('aria-current')
-    for(const cell of panel.querySelectorAll('td.reading'))cell.classList.remove('reading','current')
+    column(current.closest('th'),classes=>classes.remove('reading','current'))
     current.tabIndex=-1
     next.tabIndex=0
+    const number=panel.querySelector('.case-number')
+    if(number)number.textContent=index+1
   }
   revealCase(panel)
 }
@@ -144,7 +158,7 @@ export function selectCase(panel,index){
 // Remember a column and the visible slice of it, rather than only a pixel
 // offset. An observation can change the widths of every cell before it.
 export function casePosition(grid){
-  const cell=grid.querySelector('button[tabindex="0"]')?.closest('td')
+  const cell=grid.querySelector('button[tabindex="0"]')?.closest('th')
   if(!cell)return
   const left=grid.querySelector('th').getBoundingClientRect().right
   const rect=cell.getBoundingClientRect()
@@ -161,7 +175,7 @@ export function casePosition(grid){
 }
 
 export function revealCase(panel,previous){
-  const grid=panel.querySelector('.case-grid'),cell=grid?.querySelector('button[tabindex="0"]')?.closest('td')
+  const grid=panel.querySelector('.case-grid'),cell=grid?.querySelector('button[tabindex="0"]')?.closest('th')
   if(!cell)return
   const left=grid.querySelector('th').getBoundingClientRect().right
   if(previous){
@@ -177,7 +191,13 @@ export function revealCase(panel,previous){
 
 // Keep native touch, trackpad, scrollbar and vertical table scrolling.
 // A plain mouse can pan a wide row without also activating a cell.
-export function bindCaseScroll(root){
+export function bindCases(root){
+  for(const type of ['pointerover','pointerout'])root.addEventListener(type,e=>{
+    if(e.pointerType==='touch')return
+    const cell=e.target.closest('.case-picker :is(td,th[scope=col])')
+    if(!cell||cell.contains(e.relatedTarget))return
+    column(cell,classes=>classes.toggle('hovered',type==='pointerover'))
+  })
   root.addEventListener('wheel',e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.deltaX||!e.deltaY)return
     const grid=e.target.closest('.case-grid')
@@ -214,6 +234,7 @@ export function bindCaseScroll(root){
 }
 
 export function verifiedCases(lesson,task,report){
+  if(!lesson.hasCases)return ''
   const rows=task.workshop?sampleRows(lesson,task,report,false,true):exampleRows(lesson,task,report,true)
   return matrix(rows,null)
 }
