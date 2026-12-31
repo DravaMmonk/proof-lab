@@ -9,6 +9,7 @@ assert(['chromium','webkit'].includes(engine))
 const playwright=createRequire(import.meta.url)('playwright')
 const browser=await playwright[engine].launch({executablePath:process.env.PROOF_BROWSER_PATH})
 const server=createServer(handle)
+const url=()=>'http://127.0.0.1:'+server.address().port+'/desk/'
 const phone={width:440,height:956}
 let page
 const errors=[]
@@ -21,12 +22,58 @@ async function center(selector){
   const {x,y,width,height}=await first(selector).boundingBox()
   return {x:x+width/2,y:y+height/2}
 }
+async function startup(){
+  page=await browser.newPage({viewport:{width:320,height:520},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
+  page.on('pageerror',error=>errors.push(error.message))
+  const requests=new Set()
+  const duplicates=[]
+  page.on('request',request=>{
+    const path=new URL(request.url()).pathname
+    if(!/\.(js|json|css|woff2)$/.test(path))return
+    if(requests.has(path))duplicates.push(path)
+    requests.add(path)
+  })
+  const styles=Promise.withResolvers(),course=Promise.withResolvers()
+  await page.route('**/styles/base.css',async route=>{
+    await styles.promise
+    await route.continue()
+  })
+  await page.route('**/generated/course.json',async route=>{
+    await course.promise
+    await route.fulfill({status:503})
+  })
+  await page.goto(url(),{waitUntil:'domcontentloaded'})
+  const toggle=page.getByRole('switch',{name:'输入开关'})
+  const output=first('#startup output b')
+  // A stalled stylesheet must not block the first interactive frame.
+  assert.equal(await output.textContent(),'真')
+  await toggle.tap()
+  assert.equal(await toggle.getAttribute('aria-checked'),'true')
+  assert.equal(await output.textContent(),'假')
+  styles.resolve()
+  // The keyboard still works once the game handlers are listening.
+  await page.waitForFunction(()=>document.querySelector('#startup progress')?.value===2)
+  await toggle.press('Space')
+  assert.equal(await toggle.getAttribute('aria-checked'),'false')
+  assert.equal(await output.textContent(),'真')
+  assert.equal(await page.evaluate(()=>localStorage.length),0)
+  course.resolve()
+  await visible('#startup-retry')
+  assert.match(await first('#startup [role=status]').textContent(),/加载失败/)
+  await page.unrouteAll()
+  requests.clear()
+  await first('#startup-retry').tap()
+  await intro()
+  assert.equal(await page.locator('#startup').count(),0)
+  assert.equal(await first('#game').evaluate(el=>getComputedStyle(el).display),'grid')
+  assert.deepEqual(duplicates,[])
+  await page.close()
+}
 async function open(mobile){
   const viewport=mobile?phone:{width:1024,height:600}
   page=await browser.newPage({viewport,screen:viewport,hasTouch:true,isMobile:mobile,deviceScaleFactor:mobile?3:1})
   page.setDefaultTimeout(15000)
   page.on('pageerror',error=>errors.push(error.message))
-  if(!server.listening)await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
   await page.route('**/*.css',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace(/env\(safe-area-inset-top[^)]*\)/g,'62px')
@@ -34,7 +81,7 @@ async function open(mobile){
     await route.fulfill({response,body})
   })
   await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}))
-  await page.goto('http://127.0.0.1:'+server.address().port+'/desk/')
+  await page.goto(url())
   await intro()
   await page.evaluate(async()=>{
     await document.fonts.ready
@@ -628,6 +675,8 @@ async function desktopCases(){
   assert.equal(await page.locator('[data-do=cases],#case-panel,#pieces .reading-space').count(),0)
 }
 try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  await startup()
   await open(true)
   await profile()
   if(engine==='chromium')await pinchMaps()
@@ -644,7 +693,7 @@ try{
   await open(false)
   await singleLevel()
   assert.deepEqual(errors,[])
-  console.log(engine+' passed profile, single and branching unlocks, drag, neighboring board, recovery and case checks.')
+  console.log(engine+' passed startup, profile, single and branching unlocks, drag, neighboring board, recovery and case checks.')
 }finally{
   await browser.close()
   server.close()

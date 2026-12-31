@@ -7,9 +7,7 @@ export function stagePages(target){
   const {release}=JSON.parse(readFileSync('dist/release.json'))
   const prefix='builds/'+release+'/'
   const html=readFileSync('dist/index.html','utf8')
-    .replaceAll('href="styles/','href="'+prefix+'styles/')
-    .replaceAll('href="assets/','href="'+prefix+'assets/')
-    .replaceAll('src="assets/','src="'+prefix+'assets/')
+    .replace(/\b(href|src)="(?=[\w-]+(?:\/|\.js"))/g,'$1="'+prefix)
     .replace("fetch('./generated/course.json')","fetch('./"+prefix+"generated/course.json')")
     .replace("import('./game.js')","import('./"+prefix+"game.js')")
   mkdirSync(target,{recursive:true})
