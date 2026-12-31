@@ -6,7 +6,7 @@ import {bindMapGestures} from '../board/world-gestures.js'
 import {taskAtPoint,directTap,focusTarget,frameRoutes,nearestReady,mapScales,mapView,travelView,pauseGate} from '../board/world-camera.js'
 
 const centered=(t,z)=>({x:t.x,y:t.y,z})
-export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
+export function mountAtlas({animate,interrupt,paint,play,refresh,signal,lockTravel,editorView,redraw}){
   const panel=$('atlas'),canvas=$('proof-map'),light=$('proof-light')
   const hint=$('atlas-hint')
   const browsing=()=>!panel.hidden
@@ -41,7 +41,7 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
       draw()
     },after)
   }
-  function open(scene,part,origin,paths){
+  function open(scene,part,paths){
     map=scene;current=part
     panel.hidden=false
     $('game').inert=true
@@ -49,15 +49,21 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     mapBar(map.phone)
     limits=mapScales(map,panel.clientWidth,panel.clientHeight)
     selected=null;accent=[]
-    view=origin
+    view=editorView()
+    branches=paths?.length?paths:null
+    draw()
     panel.focus({preventScroll:true})
-    if(paths?.length){
-      branches=paths
+    if(branches){
       const goal=frameRoutes(map,limits,current.tile,paths)
-      travel(goal,()=>signal(paths,'cross',1080,()=>{branches=null;refresh()}),600)
+      travel(goal,()=>signal(paths,'cross',1080,()=>{
+        branches=null
+        lockTravel(false)
+        refresh()
+      }),600)
     }else if(paths){
       const next=nearestReady(map,current)
       travel(next?centered(next,limits.near):full(),()=>{
+        lockTravel(false)
         hint.textContent=next?'可继续探索 · '+next.number:'全部任务已完成'
         hint.hidden=false
       },600)
@@ -76,10 +82,10 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
   function resize(){
     if(!browsing()||!panel.clientWidth||!panel.clientHeight)return
     if(limits.width===panel.clientWidth&&limits.height===panel.clientHeight)return
-    reset()
+    if(!panel.inert)reset()
     const old=limits
     limits=mapScales(map,panel.clientWidth,panel.clientHeight)
-    view=view.z<=old.full+.001?full():mapView(map,limits,view,view.z*limits.near/old.near)
+    if(!panel.inert)view=view.z<=old.full+.001?full():mapView(map,limits,view,view.z*limits.near/old.near)
     refresh()
   }
   function enter(part){
@@ -88,10 +94,12 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
       hint.hidden=false
       return
     }
-    travel(centered(part,limits.focus),()=>{
+    lockTravel(true)
+    travel(part===current?editorView():centered(part,limits.focus),()=>{
       const returning=part===current
       hide()
-      if(!returning)play(part)
+      if(returning)redraw()
+      else play(part)
     },480)
   }
   function settle(){
@@ -120,7 +128,7 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     if(!browsing())return
     cancel()
     switch(key){
-      case 'return':if(topDialog())close();hide();break
+      case 'return':if(topDialog())close();enter(current);break
       case 'current':travel(centered(current,limits.near));break
       case 'full':travel(full());break
       case 'minus':travel(mapView(map,limits,view,view.z/1.55));break
@@ -153,7 +161,8 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     e.preventDefault()
   }
   new ResizeObserver(resize).observe(panel)
-  window.addEventListener('blur',reset)
-  document.addEventListener('visibilitychange',reset)
+  const leave=()=>{if(browsing()&&!panel.inert)reset()}
+  window.addEventListener('blur',leave)
+  document.addEventListener('visibilitychange',leave)
   return {browsing,open,draw,hide,cancel,action,keyboard}
 }

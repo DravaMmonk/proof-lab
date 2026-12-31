@@ -35,7 +35,8 @@ function watchRelease(){
       if(!res.ok)return
       const {release,version}=await res.json()
       if(typeof release!=='string'||!/^[0-9a-f]{20}$/.test(release))return
-      if(release===current||release===skipped||session.busy||workspace.gesture||$('screen-notice').open)return
+      if(release===current||release===skipped||document.hidden||session.busy||workspace.gesture||
+          workspace.map.traveling||document.querySelector('dialog[open]'))return
       pending=release
       banner.querySelector('h2').textContent=/^0\.\d+\.\d+$/.test(version)&&version!==gameVersion
         ?'发现新版本 v'+version:'有新版本'

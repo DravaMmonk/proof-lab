@@ -44,7 +44,7 @@ export function bindMapGestures(canvas,controller){
     else controller.tap(origin.x,origin.y)
   })
   canvas.addEventListener('lostpointercapture',e=>{if(points.has(e.pointerId))cancel()})
-  canvas.addEventListener('pointercancel',cancel)
+  canvas.addEventListener('pointercancel',e=>{if(points.has(e.pointerId))cancel()})
   canvas.addEventListener('wheel',e=>{
     if(!controller.browsing)return
     e.preventDefault()

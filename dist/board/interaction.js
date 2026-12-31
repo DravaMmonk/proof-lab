@@ -338,9 +338,15 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='volume')cue('connect')
 })
 document.addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229)return
+  if(workspace.map.traveling){
+    if(e.key==='Escape')workspace.map.cancel()
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault()
+    return
+  }
   if(topDialog()){
     if(e.key==='Escape'&&topDialog().classList.contains('tray-browser'))topDialog().close()
-    if(e.target.id==='name'&&e.key==='Enter')topDialog().querySelector('.is-primary').click()
+    if(e.target.id==='name'&&e.key==='Enter'&&!e.repeat)topDialog().querySelector('.is-primary').click()
     return
   }
   if(workspace.map.browsing)return workspace.map.keyboard(e)
