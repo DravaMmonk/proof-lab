@@ -83,7 +83,7 @@ export function followCards(scene,positions){
     changed.add(card)
   }
   if(!changed.size)return false
-  for(const w of [...scene.links,...scene.stubs]){
+  for(const w of scene.links){
     const out=w.from===center,fan=out?w.start:w.end
     for(const [i,{card}] of fan.arms.entries())if(changed.has(card)){
       fan.arms[i]=lead(center,card,fan.joint,phone,out)

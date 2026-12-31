@@ -134,11 +134,12 @@ export function mountWorld(enter){
     const from=current
     interrupt()
     const same=from.index===target.index
-    const n=local.tiles.find(t=>t.index===target.index)
+    const n=local.tiles.find(t=>same?t.sections[0].source===target:t.index===target.index)
     const view=pan.camera(local.center)
     const dragging=mode==='drag'
-    const x=same?0:n.x-(dragging?view.x:0)
-    const y=same?Math.sign(target.step-from.step):n.y-(dragging?view.y:0)
+    const step=Math.sign(target.step-from.step)
+    const x=(n?n.x:map.phone?0:step)-(dragging?view.x:0)
+    const y=(n?n.y:map.phone?step:0)-(dragging?view.y:0)
     const distance=dragging?Math.min(view.z,workspace.size.w*.45/Math.abs(x),workspace.size.h*.45/Math.abs(y)):
       76/Math.max(1,Math.hypot(x,y))
     if(dragging)paint(local,view)

@@ -8,7 +8,8 @@ function copyPart(source){
   const cards=source.diagram.cards.map(c=>({...c}))
   const byId=new Map(cards.map(c=>[c.id,c]))
   const wires=source.diagram.wires.map(({from,to,port})=>({from:byId.get(from.id),to:byId.get(to.id),port}))
-  return {...source,source,number:source.tile.number,diagram:{cards,byId,wires}}
+  const number=source.tile.number+(source.tile.sections.length>1?'.'+(source.step+1):'')
+  return {...source,source,number,diagram:{cards,byId,wires}}
 }
 
 function place(part,x,y){
@@ -68,17 +69,27 @@ export function neighborhood(world,current,view){
   const center=copyPart(current)
   if(view)frameSelection(center,view,phone)
   const anchor=place(center,0,0),tiles=[anchor],links=[]
-  const directions=[...current.tile.related].map(tile=>{
+  // Reserve the incoming and outgoing axes for consecutive tasks before
+  // placing other neighbors. A local task has its own board and hit area.
+  const siblings=[...current.entries.map(w=>w.from),...current.exits.map(w=>w.to)]
+    .filter(p=>p.tile===current.tile)
+    .sort((a,b)=>Math.abs(a.step-current.step)-Math.abs(b.step-current.step))
+  const directions=siblings.map(source=>{
+    const forward=source.step>current.step
+    return {source,angle:phone?(forward?1:-1)*Math.PI/2:forward?0:Math.PI}
+  })
+  const others=[...current.tile.related].map(tile=>{
     const source=relatedTask(current,tile)
     const dx=(source.x-current.x)/world.w,dy=(source.y-current.y)/world.h
     return {source,angle:Math.atan2(dy,dx),distance:Math.hypot(dx,dy)}
   })
-  directions.sort((a,b)=>a.distance-b.distance)
+  directions.push(...others.sort((a,b)=>a.distance-b.distance))
   for(const {source,angle} of directions){
     const part=copyPart(source)
     const {x,y}=ringPosition(tiles,part,angle)
     const neighbor=place(part,x,y)
-    const [from,to]=center.index<part.index?[center,part]:[part,center]
+    const forward=center.index===part.index?center.step<part.step:center.index<part.index
+    const [from,to]=forward?[center,part]:[part,center]
     // Keep one physical card in the workbench. The other circuit runs up
     // to its socket, while the atlas retains both independent terminals.
     for(const [,id] of sharedCards(current,source))part.diagram.byId.get(id).shared=true
@@ -86,19 +97,8 @@ export function neighborhood(world,current,view){
     links.push(connection(from,to,edges,phone))
     tiles.push(neighbor)
   }
-  // A task switch stays in this region. Draw its half of the connection
-  // up to the cut, instead of adding a second copy of the level.
-  const stubs=[]
-  for(const w of current.entries)if(w.from.tile===current.tile){
-    const {end}=connection(w.from,center,w.edges,phone)
-    stubs.push({from:w.from,to:center,solid:w.solid,end,line:[end.rim,end.joint]})
-  }
-  for(const w of current.exits)if(w.to.tile===current.tile){
-    const {start}=connection(center,w.to,w.edges,phone)
-    stubs.push({from:center,to:w.to,solid:w.solid,start,line:[start.joint,start.rim]})
-  }
   const seams=cutRing(tiles)
-  const scene={phone,tiles,anchor,center,seams,stubs,frame:view,
+  const scene={phone,tiles,anchor,center,seams,frame:view,
     visible:(x,y,dx,dy)=>tiles.filter(t=>covers(t,x,y,dx,dy))}
   installRoutes(scene,links)
   return scene

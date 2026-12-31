@@ -168,7 +168,7 @@ function ink(scene,w){
     }
   }
   add(scene.route(w))
-  for(const fan of [w.start,w.end])if(fan){
+  for(const fan of [w.start,w.end]){
     for(const {line,pin} of fan.arms){
       add(line)
       pins.push(pin)
@@ -276,7 +276,6 @@ export function worldPainter(canvas,light){
       frame(fx,view,width,height,scale)
       if(scene.anchor){
         lines(fx,scene,scene.links,c,camera)
-        lines(fx,scene,scene.stubs,c,camera)
         // Count only the area between the toolbar and the tray. Keep the
         // narrow strips at rest free of numbers from neighboring regions.
         const {top,bottom}=scene.frame

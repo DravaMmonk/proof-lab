@@ -198,11 +198,33 @@ test('a fork shows all the opened levels and keeps direct examples separate from
   assert(map.tiles[2].active===b)
   assert(destinations(a,new Set([a.key])).target===b)
   const s=neighborhood(map,b)
-  const prior=s.stubs.find(w=>w.from===a)
+  const prior=s.links.find(w=>w.from.source===a)
   assert(prior.solid&&prior.end.arms[0].card.id==='s2')
-  assert.equal(s.tiles.filter(t=>t.index===a.index).length,1)
+  assert.equal(s.tiles.filter(t=>t.index===a.index).length,2)
   assert.deepEqual(sharedCards(a,b),[['t2','s2']])
   assert.equal(map.tiles[5].status,'locked')
+})
+
+test('1-4.1 connects to the actual 1-4.2 board along the output axis and respects its lock',()=>{
+  const state=blank()
+  complete(state,0)
+  for(const unlocked of [false,true]){
+    if(unlocked){
+      const level=lessons[3],task=level.tasks[0]
+      recordTask(state,level,3,task,task.config.referenceAnswer,'Letters')
+    }
+    for(const phone of [false,true]){
+      const map=world(state,phone),[a,b]=map.tiles[3].sections
+      const scene=neighborhood(map,a)
+      const link=scene.links.find(w=>w.to.source===b)
+      assert.equal(scene.anchor.number,'1-4.1')
+      assert.equal(link.to.number,'1-4.2')
+      assert(link.start.arms.length&&link.end.arms.length)
+      assert(phone?link.to.top>scene.center.bottom:link.to.left>scene.center.right)
+      assert.equal(sliceTarget(scene,link.to.x,link.to.y,440,650),unlocked?b:undefined)
+      checkPaths(scene)
+    }
+  }
 })
 
 test('the local canvas contains exactly the direct neighbors, without moving their atlas cards',()=>{
@@ -212,8 +234,10 @@ test('the local canvas contains exactly the direct neighbors, without moving the
     for(const p of map.tasks){
       const s=neighborhood(map,p),[base,...neighbors]=s.tiles
       assert.equal(base.index,p.index)
-      assert.equal(s.links.length,p.tile.related.size)
-      assert.deepEqual(new Set(neighbors.map(n=>n.index)),new Set([...p.tile.related].map(n=>n.index)))
+      const siblings=[...p.entries.map(w=>w.from),...p.exits.map(w=>w.to)].filter(t=>t.tile===p.tile)
+      assert.equal(s.links.length,p.tile.related.size+siblings.length)
+      assert.deepEqual(new Set(neighbors.filter(n=>n.index!==p.index).map(n=>n.index)),new Set([...p.tile.related].map(n=>n.index)))
+      assert.deepEqual(neighbors.filter(n=>n.index===p.index).map(n=>n.sections[0].key).sort(),siblings.map(t=>t.key).sort())
       checkRegions(s.tiles)
       for(const tile of neighbors){
         assert(sliceTarget(s,tile.x,tile.y,360,620)===tile.sections[0].source)
