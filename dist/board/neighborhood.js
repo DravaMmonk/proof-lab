@@ -1,4 +1,4 @@
-import {position} from './world-layout.js'
+import {position,frameSelection} from './world-layout.js'
 import {partition,covers} from './world-regions.js'
 import {connection,installRoutes} from './world-wires.js'
 
@@ -15,26 +15,6 @@ function place(part,x,y){
   position(part,x,y)
   const {index,number,status,tile:{frontier},left,right,top,bottom,w,h}=part
   return {index,number,status,frontier,x,y,w,h,left,right,top,bottom,sections:[part]}
-}
-
-// Give the selection 95% of the unobscured workbench. A long circuit can
-// extend beyond this window, without rescaling any of its cards.
-function frameSelection(part,view,phone){
-  const cards=part.diagram.cards
-  function extent(axis,size,mid,span,margin){
-    let lo=mid-span*.475,hi=mid+span*.475
-    for(const c of cards){
-      const center=part[axis]+c['d'+(axis==='u'?'x':'y')]
-      lo=Math.min(lo,center-c[size]/2-margin)
-      hi=Math.max(hi,center+c[size]/2+margin)
-    }
-    const half=Math.ceil((hi-lo)/2)
-    return [(lo+hi)/2,half*2]
-  }
-  const [u,w]=extent('u','w',view.x,view.w,phone?6:16)
-  const [v,h]=extent('v','h',view.y,view.h,20)
-  for(const c of cards){c.dx+=part.u-u;c.dy+=part.v-v}
-  Object.assign(part,{u,v,w,h})
 }
 
 // A neighboring region extends up to the active cut. A pair of neighbors
@@ -59,7 +39,7 @@ function cutRing(tiles){
 export function neighborhood(world,current,view){
   const {phone}=world
   const center=copyPart(current)
-  if(view)frameSelection(center,view,phone)
+  if(view&&!current.sample?.frame)frameSelection(center,view,phone)
   const anchor=place(center,0,0),tiles=[anchor],links=[]
   // A level can supply different inputs to several tasks in another
   // level. Project each actual endpoint, preserving its direction and pins.

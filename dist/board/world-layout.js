@@ -17,6 +17,26 @@ export function sameGeometry(old,sample){
   return true
 }
 
+// Give the selection 95% of the unobscured workbench. A long circuit can
+// extend beyond this window, without rescaling any of its cards.
+export function frameSelection(part,view,phone){
+  const cards=part.diagram.cards
+  function extent(axis,size,mid,span,margin){
+    let lo=mid-span*.475,hi=mid+span*.475
+    for(const c of cards){
+      const center=part[axis]+c['d'+(axis==='u'?'x':'y')]
+      lo=Math.min(lo,center-c[size]/2-margin)
+      hi=Math.max(hi,center+c[size]/2+margin)
+    }
+    const half=Math.ceil((hi-lo)/2)
+    return [(lo+hi)/2,half*2]
+  }
+  const [u,w]=extent('u','w',view.x,view.w,phone?6:16)
+  const [v,h]=extent('v','h',view.y,view.h,20)
+  for(const c of cards){c.dx+=part.u-u;c.dy+=part.v-v}
+  Object.assign(part,{u,v,w,h})
+}
+
 // All distances are unscaled workbench pixels. Only the camera can zoom.
 // A visited board supplies its measured boxes, including multiline formulas.
 export function arrangeCards(cards,board,phone,screen,sample){
@@ -43,13 +63,13 @@ export function arrangeCards(cards,board,phone,screen,sample){
     flowPositions(cards,board.links,phone,phone?(width-32)/zoom+32:width,0,span,468,openingWidth)
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
   for(const c of cards){
-    if(c.x==null)[c.x,c.y]=coords[c.id]
+    if(c.x==null)[c.x,c.y]=saved?.[c.id]??coords[c.id]
     left=Math.min(left,c.x-c.w/2);right=Math.max(right,c.x+c.w/2)
     top=Math.min(top,c.y-c.h/2);bottom=Math.max(bottom,c.y+c.h/2)
   }
   const u=(left+right)/2,v=(top+bottom)/2
-  const padding=phone?Math.max(24,Math.min(80,(width-22)/zoom-(right-left))):148
-  const w=Math.max(phone?322:456,right-left+padding)
+  // An unvisited page occupies the same lane as a measured working page.
+  const w=phone?Math.max(width*.95/zoom,right-left+32):Math.max(456,right-left+148)
   const h=Math.max(phone?356:264,bottom-top+(phone?154:112))
   return {u,v,w:Math.ceil(w/2)*2,h:Math.ceil(h/2)*2}
 }

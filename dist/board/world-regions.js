@@ -23,17 +23,28 @@ function contour(t){
 
 // Merge collinear segments before stroking. A seam must not get darker
 // or restart its dash pattern where two outlines meet at a T junction.
-function seams(tiles){
+function seams(tiles,local){
   const axes=[new Map(),new Map()]
-  for(const {border} of tiles)for(const [i,p] of border.entries()){
+  for(const {border,index} of tiles)for(const [i,p] of border.entries()){
     const q=border.at(i-1),axis=p[0]===q[0]?0:1
     const lines=axes[axis],fixed=p[axis]
-    if(!lines.has(fixed))lines.set(fixed,[])
+    if(!lines.has(fixed))lines.set(fixed,local?new Map():[])
+    const line=lines.get(fixed)
     const a=p[1-axis],b=q[1-axis]
-    lines.get(fixed).push([Math.min(a,b),Math.max(a,b)])
+    if(local){
+      if(!line.has(index))line.set(index,[])
+      line.get(index).push(a,b)
+    }else line.push([Math.min(a,b),Math.max(a,b)])
   }
   const paths=[]
-  for(const [i,lines] of axes.entries())for(const [fixed,pairs] of lines){
+  for(const [i,lines] of axes.entries())for(const [fixed,line] of lines){
+    const pairs=local?[]:line
+    // Local hit areas stay separate. Pairing a level's sorted endpoints
+    // removes the shared stretch, even when one task is wider than the next.
+    if(local)for(const ends of line.values()){
+      ends.sort((a,b)=>a-b)
+      for(let j=0;j<ends.length;j+=2)if(ends[j]<ends[j+1])pairs.push([ends[j],ends[j+1]])
+    }
     let last
     for(const [a,b] of pairs.sort((p,q)=>p[0]-q[0])){
       if(last&&a<=last[1-i])last[1-i]=Math.max(b,last[1-i])
@@ -84,7 +95,7 @@ export function partition(tiles,sheet){
     for(const v of change.start)active.add(v)
   }
   for(const t of tiles)contour(t)
-  return seams(tiles)
+  return seams(tiles,!sheet)
 }
 
 export function covers(t,x,y,dx=0,dy=0){

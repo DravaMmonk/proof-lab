@@ -2,7 +2,7 @@ import {component} from '../core/components.js'
 import {localId,validate} from '../core/proof.js'
 import {playableTask} from '../course/lessons.js'
 import {canEnter,taskKey,taskStatus} from '../course/progress.js'
-import {arrangeCards,packWorld,position} from './world-layout.js'
+import {arrangeCards,frameSelection,packWorld,position} from './world-layout.js'
 import {connectTask,routeWorld} from './world-wires.js'
 
 // Each level owns one region. Tasks keep their own saved boards and
@@ -69,6 +69,7 @@ function project(tile,task,board,phone,sources,screen){
   const starter=board===task.start
   tile.sample=sample
   const c=task.cases[0],locked=tile.status==='locked'
+  if(!locked)tile.board=board
   const cards=[],byId=new Map(),wires=[]
   function add(id,label,inputs,origins=[]){
     const card={id,label:locked?'':label,origins:locked?[]:origins,inputs}
@@ -96,4 +97,5 @@ function project(tile,task,board,phone,sources,screen){
   for(const c of cards){c.dx=c.x-box.u;c.dy=c.y-box.v}
   tile.diagram={cards,byId,wires}
   Object.assign(tile,box)
+  if(sample?.frame)frameSelection(tile,sample.frame,phone)
 }

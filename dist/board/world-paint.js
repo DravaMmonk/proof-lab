@@ -2,6 +2,7 @@ import {mathText} from './math-text.js'
 import {handles,port} from './wire-shape.js'
 import {paintPulse} from './world-pulse.js'
 import {taskLabelZoom} from './world-camera.js'
+import {neighborViews} from './world-preview.js'
 
 function palette(){
   const css=getComputedStyle(document.documentElement)
@@ -232,12 +233,12 @@ function frame(ctx,view,width,height,scale){
   ctx.textAlign='center';ctx.textBaseline='middle'
 }
 
-function draw(ctx,scene,view,c,visible,accent){
+function draw(ctx,scene,view,c,visible,accent,previews){
   const {z}=view,local=!!scene.anchor
-  for(const t of visible)paper(ctx,t,c,t===scene.anchor,local)
+  for(const t of visible)paper(ctx,t,c,t.index===scene.anchor?.index,local)
   cuts(ctx,scene,c,z)
   for(const t of visible)if(t!==scene.anchor){
-    for(const part of t.sections)circuit(ctx,part,c,z,scene.phone,local)
+    for(const part of t.sections)if(!previews?.has(part))circuit(ctx,part,c,z,scene.phone,local)
   }
   if(!local)lines(ctx,scene,scene.links,c,view)
   if(accent.length)lines(ctx,scene,accent,c,view,true)
@@ -249,6 +250,7 @@ function draw(ctx,scene,view,c,visible,accent){
 export function worldPainter(canvas,light){
   const ctx=canvas.getContext('2d'),fx=light.getContext('2d')
   const bitmap=document.createElement('canvas')
+  const neighbors=neighborViews()
   let cached,theme,c
   function paint(scene,view,accent=[],branches){
     const width=canvas.clientWidth,height=canvas.clientHeight,scale=Math.min(devicePixelRatio,2,Math.sqrt(4e6/(width*height)))
@@ -265,6 +267,7 @@ export function worldPainter(canvas,light){
     const {x,y,z}=view
     const camera={...view,dx:width/2/z+24,dy:height/2/z+24}
     const visible=scene.visible(x,y,camera.dx,camera.dy)
+    const previews=neighbors(scene,visible,z)
     const raster=scene.anchor?0:Math.min(.18,3328/Math.max(scene.width,scene.height))
     if(z<=raster){
       if(cached!==scene.seams){
@@ -278,7 +281,7 @@ export function worldPainter(canvas,light){
       }
       ctx.drawImage(bitmap,0,0,scene.width,scene.height)
       if(accent.length)lines(ctx,scene,accent,c,camera,true)
-    }else draw(ctx,scene,camera,c,visible,accent)
+    }else draw(ctx,scene,camera,c,visible,accent,previews)
     if(!scene.anchor&&visible.includes(scene.root))destination(ctx,scene,c,z)
     const ready=scene.anchor?[]:visible.filter(t=>t.status==='ready')
     // Reveal the leads when a neighbor enters the usable window. Ordinary

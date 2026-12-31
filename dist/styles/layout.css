@@ -315,7 +315,7 @@
  .play-phone .choice button{min-width:40px;height:44px}
  .play-phone .choice>b,.play-phone .choice>span{display:none}
  @media(max-height:609px){
-   .game .play-phone .kit-board:not(.intro) .node[data-io]{min-height:53px;padding-block:9px}
+   .game .play-phone .kit-board .circuit:not(.intro) .node[data-io]{min-height:53px;padding-block:9px}
    .game .play-phone .kit-board .node.is-part{padding-block:9px}
  }
 }

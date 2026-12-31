@@ -2,6 +2,10 @@
   position:absolute;inset:0;width:100%;height:100%;touch-action:none
 }
 #board #proof-map,#proof-light{pointer-events:none}
+.map-preview,.map-preview *{pointer-events:none}
+.map-preview{filter:grayscale(1);opacity:.66;color:var(--play-ink)}
+.map-preview .board-wires{z-index:1}
+.map-preview .port{z-index:2;--wire:var(--play-ink);--port-mark:var(--play-ink)}
 #board .travel-layer{pointer-events:none;z-index:6}
 #board .travel-paper{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
 #board .travel-layer *{pointer-events:none}

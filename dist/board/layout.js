@@ -135,6 +135,17 @@ function settleBoard(priority){
   const saved=session.board.pos[mode]??{}
   const sameBoard=measured?.board===session.board&&measured.mode===mode&&
     (!workspace.phone||measured.zoom===workspace.camera.z)
+  // Restore the measured opening when a task is revisited. Different
+  // overlays and toolbar heights must not reflow a board on every switch.
+  if(!priority&&!sameBoard){
+    const old=workspace.map.sampleFor(session.board)
+    if(old&&(!workspace.phone||old.zoom===workspace.camera.z)&&old.boxes.size===cards.length&&
+        cards.every(c=>old.boxes.get(c.id)?.w===c.w&&old.boxes.get(c.id).h===c.h)){
+      settled=new Map(Array.from(old.boxes,([id,{x,y}])=>[id,[x,y]]))
+      mountCards(cards,mode)
+      return true
+    }
+  }
   // A new example changes the text on the same sockets. Preserve their
   // layout even on an opening board with no saved positions.
   if(!priority&&sameBoard&&measured.width===workspace.size.w&&
@@ -195,7 +206,7 @@ function mountCards(cards,mode,priority){
 export const boardBounds=()=>measured?.bounds
 // Sample the settled layout, never a transient drag or a scaled DOM rect.
 // Socket offsets stay in board pixels as the camera changes.
-export function shareGeometry(centers){
+export function shareGeometry(centers,html){
   if(measured.shared||measured.board!==session.board||workspace.gesture?.type==='move')return
   const boxes=new Map()
   for(const [id,{w,h}] of measured.sizes){
@@ -208,7 +219,7 @@ export function shareGeometry(centers){
     box.ports[index]=[x-box.x,y-box.y]
   }
   measured.shared=true
-  workspace.map.record(session.board,{boxes})
+  workspace.map.record(session.board,{boxes,html,zoom:workspace.camera.z})
 }
 // Move just enough to keep a new or expanded card clear of the panels.
 export function revealCard(id,anchor){

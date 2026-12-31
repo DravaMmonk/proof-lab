@@ -4,7 +4,8 @@ import {route} from '../tools/course/route.mjs'
 import {homes} from '../tools/proof-world-layout.mjs'
 import {course} from '../dist/course/lessons.js'
 import {taskKey,recordTask} from '../dist/course/progress.js'
-import {resumeCourse} from '../dist/course/library.js'
+import {resumeCourse,withLibrary,buildLibrary} from '../dist/course/library.js'
+import {circuitFaces} from '../dist/board/faces.js'
 import {proofWorld} from '../dist/board/world.js'
 import {neighborhood,sliceAt} from '../dist/board/neighborhood.js'
 import {sharedCards,followCards} from '../dist/board/world-wires.js'
@@ -109,6 +110,22 @@ test('fog never reads a locked draft or reveals its text or imports',()=>{
   }
   assert(map.tiles[1].frontier)
   assert(!map.root.frontier)
+})
+
+test('read-only faces cover every card and wired socket on opened and completed boards',()=>{
+  for(const state of [{...blank(),developer:true,open:true},solved]){
+    const library=buildLibrary(lessons,state)
+    for(const part of world(state,true).tasks){
+      const task=withLibrary(lessons[part.index].tasks[part.step],state,library)
+      const {html}=circuitFaces(task,part.board,task.cases[0],undefined,false,false)
+      const ids=new Set(Array.from(html.matchAll(/data-id="([^"]+)"/g),m=>m[1]))
+      const pins=new Set(Array.from(html.matchAll(/data-port="([^"]+)"/g),m=>m[1]))
+      assert.deepEqual(ids,new Set(part.diagram.byId.keys()),part.number)
+      for(const {from,to,port} of part.diagram.wires){
+        assert(pins.has(from.id)&&pins.has(to.id+'.'+port),part.number)
+      }
+    }
+  }
 })
 
 function checkPaths(scene){
@@ -422,6 +439,36 @@ test('only remounts with the same cards and sockets reuse measured geometry',()=
   assert(!sameGeometry(original,shape(0,{})))
   assert(!sameGeometry(original,shape(0,{'-1':[68,0]})))
   assert(!sameGeometry(original,shape(14,{'-1':[69,0]})))
+})
+
+test('a task keeps its measured frame, wiring and sockets across previews and atlas packing',()=>{
+  for(const phone of [true,false]){
+    const samples=new WeakMap(),m=world(solved,phone,{samples})
+    const level=m.tiles.find(t=>t.number==='2-3')
+    const [,a,b]=level.sections
+    const board=a.board
+    const boxes=new Map(a.diagram.cards.map((c,i)=>[c.id,{
+      x:phone?i%2*136:i*198,y:phone?i*122:i%2*152,w:106,h:82,ports:{'-1':[0,41],0:[0,-41]}
+    }]))
+    const frame={x:84,y:120,w:508,h:554}
+    samples.set(board,{boxes,frame})
+    m.update(a,board)
+    const shape=p=>[p.u,p.v,p.w,p.h,p.diagram.cards.map(c=>[c.id,c.dx,c.dy,c.ports]),
+      p.diagram.wires.map(e=>[e.from.id,e.to.id,e.port])]
+    const expected=shape(a)
+    m.repack()
+    const preview=neighborhood(m,b,frame)
+    const part=preview.tiles.find(t=>t.number===a.number).sections[0]
+    assert.deepEqual(shape(part),expected)
+    assert.deepEqual(shape(a),expected)
+    assert.deepEqual(shape(neighborhood(m,a,{...frame,w:850,h:920}).center),expected)
+    // Only the outer shoulders can remain on the common edge.
+    for(const [[x,y],[u,v]] of preview.seams){
+      if(phone&&y===v&&y===preview.anchor.top)assert(x>=0||u<=0)
+      if(!phone&&x===u&&x===preview.anchor.left)assert(y>=0||v<=0)
+    }
+    checkPaths(preview)
+  }
 })
 
 test('direct wires use the original socket tangents in both orientations',()=>{

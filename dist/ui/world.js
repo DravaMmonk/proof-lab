@@ -86,22 +86,31 @@ export function mountWorld(enter){
     layer=render(...args)
     illuminate()
   }
-  function sizeKey(){return [innerWidth,innerHeight,workspace.phone].join('/')}
+  function sizeKey(){return [document.body.clientWidth,workspace.phone,document.body.clientHeight<610].join('/')}
   function checkSize(){
     if(sampleSize===sizeKey())return
     sampleSize=sizeKey()
     samples=new WeakMap()
   }
-  function build(){
+  function sampleFor(board){
     checkSize()
+    return samples.get(board)
+  }
+  function activeSample(){
+    const sample=sampleFor(session.board)
+    if(sample&&!sample.frame)sample.frame=pan.windowAt(home??workspace.camera)
+    return sample
+  }
+  function build(){
+    activeSample()
     viewport=sampleSize
-    map=proofWorld(lessons,sources,data,workspace.phone,{width:innerWidth,height:innerHeight,samples})
+    map=proofWorld(lessons,sources,data,workspace.phone,{width:document.body.clientWidth,height:document.body.clientHeight,samples})
     local=null
   }
   function scene(){
     if(!map)build()
     current=map.tiles[session.at].sections[session.taskIndex]
-    if(current.sample!==samples.get(session.board)){
+    if(current.sample!==activeSample()||current.board!==session.board){
       map.update(current,session.board)
       local=null
     }
@@ -112,8 +121,9 @@ export function mountWorld(enter){
     if(local&&followCards(local,cards))illuminate()
   }
   function record(board,sample){
-    checkSize()
-    if(!sameGeometry(samples.get(board),sample))samples.set(board,sample)
+    const previous=sampleFor(board)
+    if(!sameGeometry(previous,sample))samples.set(board,sample)
+    else previous.html=sample.html
     local=null
     refresh()
   }
@@ -269,6 +279,6 @@ export function mountWorld(enter){
   document.addEventListener('pointerdown',()=>{if(!workspace.gesture)cancel()},true)
   return {get browsing(){return atlas.browsing()},action:atlas.action,keyboard:atlas.keyboard,
     get canContinue(){return !!knownBeforeWin},proceed,
-    open,hide,record,preview,invalidate:refresh,cancel,pan:pan.move,release,zoom,snapshot,win,task,
+    open,hide,record,sampleFor,preview,invalidate:refresh,cancel,pan:pan.move,release,zoom,snapshot,win,task,
     fitted(z){fit=z;home={...workspace.camera};local=null}}
 }

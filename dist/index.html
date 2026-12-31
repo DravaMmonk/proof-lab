@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-version="0.20.19" data-release="ebfded1671ef6169d113" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.20.20" data-release="23cf797a6aee76106816" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -78,8 +78,9 @@
         <canvas id="proof-map" aria-hidden="true"></canvas>
         <canvas id="proof-light" aria-hidden="true"></canvas>
         <div id="world" class="board-layer">
+          <div id="neighbors" class="board-layer" aria-hidden="true" inert></div>
           <svg id="wires" class="board-wires" aria-hidden="true"></svg>
-          <div id="pieces"></div>
+          <div id="pieces" class="circuit"></div>
           <svg id="wire-focus" class="board-wires focus-wires" aria-hidden="true"></svg>
           <div id="ports"></div>
         </div>

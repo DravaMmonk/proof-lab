@@ -1,21 +1,18 @@
 import {notationKey} from './notation-key.js'
-import {replacementRows} from './replacements.js'
-import {mathText} from './math-text.js'
 import {portGlyph} from './port-pattern.js'
 import {drawPortFormulas} from './port-glyphs.js'
-import {notation,compact} from './notation.js'
 import {scopeColors} from './scope-colors.js'
 import {markCase} from '../ui/case-picker.js'
 import {stopReplay} from '../ui/case-replay.js'
 import {readings,constructionReports} from '../ui/experiment.js'
-import {portSymbols,inputLabel,portDetail,joinChoices,socketLabels,pendingTerm} from './port-display.js'
-import {portState,matchingPorts,stateLabels} from './port-state.js'
-import {visibleLocals,termIndex,slotIndex} from './term-index.js'
-import {component,parts} from '../core/components.js'
+import {circuitFaces,alternatives,formatChoice,gateMarkup,portFormula,shownSymbols} from './faces.js'
+import {portDetail,pendingTerm} from './port-display.js'
+import {matchingPorts,stateLabels} from './port-state.js'
+import {slotIndex} from './term-index.js'
 import {componentLabels} from '../course/lessons.js'
-import {displayType,negationArrow} from '../core/proof.js'
-import {icon,termArt,partArt} from '../assets/art.js'
-import {$,all,esc,formulaMarkup,rewriteMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
+import {displayType} from '../core/proof.js'
+import {icon} from '../assets/art.js'
+import {$,all,esc,formulaMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session,hardMode} from '../course/session.js'
 import {showTooltip,hideTooltip,setFormulaTip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
@@ -62,31 +59,11 @@ function boardFormula(value,plain=false,key){
   value=view.full(value,key)
   return slotFormula(terms?terms.slots(value):value,plain)
 }
-function socket(k,title,i=0,n=1){
-  const input=isIn(k)
-  const pos=(i+.5)/n*100
-  if(terms)title=terms.slots(title)
-  const plain=slotFormula(title,true)
-  return '<button class="port '+(input?'in':'out')+'" data-label="'+esc(title)+'" aria-label="'+plain+'" data-port="'+k+'" id="port-'+k+'" style="--offset:'+pos+'%" title="'+plain+'"></button>'
-}
-function tile(id,html,attr='',cls=''){
-  return '<div class="node '+cls+'" id="node-'+id+'" data-id="'+id+'" tabindex="0" '+attr+'>'+html+'</div>'
-}
-function shownSymbols(kind){
-  const symbols=portSymbols(kind,session.task)
-  return session.task.laws?.[kind]?symbols.map(s=>view.full(s)):symbols
-}
 export function ruleFormula(kind){
-  const [out,...inputs]=shownSymbols(kind)
+  const [out,...inputs]=shownSymbols(session.task,view,kind)
   return '<code>'+slotFormula((inputs.length?inputs.join('，')+' ⊢ ':'')+out)+'</code>'
 }
-const chinese={Nat:'自然数',Int:'整数',String:'字符串',Bool:'布尔值',Type:'类型宇宙','Type 1':'更高的宇宙',Prop:'命题'}
-function portFormula(value){
-  value=compact(value)
-  if(/^[A-Za-zα-ω][₀-₉0-9]*$/u.test(value))return '<span class="port-symbol">'+slotFormula(value)+'</span>'
-  return slotFormula(value)
-}
-let terms,faces,choices,view
+let terms,faces,choices,view,artwork
 function paintTerms(){
   const pane=$('term-panel')
   pane.hidden=!terms||(workspace.phone&&!workspace.phoneTermsOpen)
@@ -160,30 +137,6 @@ export function paintReadings(){
     for(const item of stack.children)item.classList.toggle('card-reading',item.dataset.value===value)
   }
 }
-function terminals(task,report){
-  const intro=session.lesson.presentation.mode==='match'
-  return task.given.map(({term,type,local,label,trial,constant,origins,blocked,reference},i)=>{
-    term=mathText(label||term)
-    const id='s'+i,role=trial?'可检验':local?'局部':intro?'项':origins?(blocked?'待补':reference?'参考':'成果'):task.symbols&&!constant?'前提':'已知'
-    labels.set(id,task.given.length>1?'输入 '+(i+1):'输入')
-    const desc=intro?term:view.givenLabel(i,faces[id])
-    const hint=task.symbols&&label?'<span class="fact-label">'+esc(label)+'</span>':''
-    const description=hint&&!intro?label+' '+desc:desc
-    const face=intro?'<b>'+esc(term)+'</b>':hint+'<b>'+portFormula(desc)+'</b>'
-    return tile(id,'<span class="io-badge">'+role+'</span>'+
-      (intro?termArt(task.given[i].term,type,task.given):'')+'<div class="terminal-text">'+face+'</div>'+
-      socket(id,role+' '+description+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(description))+'"','is-source'+(local?' local':''))
-  }).join('')+task.goals.map((_,i)=>{
-    const g=view.goalLabel(i)
-    const id='t'+i,tag=intro?'类型':'目标',r=report.results[i]
-    labels.set(id,task.goals.length>1?'输出 '+(i+1):'输出')
-    const showResult=session.checked&&(!hardMode()||session.report.pass)&&(r.pass||!workspace.wiring.invalid.size)
-    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text"><b>'+(intro?esc(mathText(g)):portFormula(g))+'</b>'+
-      (intro&&chinese[g]?'<small>'+chinese[g]+'</small>':'')+'</div>'+
-      socket(id+'.0',tag+' '+(terms?.names[id+'.0']&&!task.goalTerms[i]?(view.proofs.get(session.board.links[id+'.0'])??view.full(terms.names[id+'.0']))+' : ':'')+g+' 的输入端口')+(showResult?'<i class="mark">'+icon(r.pass?'check':'close')+'</i>':''),
-      'data-io="out" aria-label="'+tag+' '+esc(mathText(g))+'"','is-sink'+(showResult?(r.pass?' pass':' fail'):''))
-  }).join('')
-}
 let labels,scopePalette={byOwner:new Map(),byLocal:new Map()}
 function markScopes(){
   const mark=(id,hue)=>{
@@ -208,57 +161,11 @@ function markScopes(){
         '" stroke-dasharray="8 '+(cycle-8)+'" stroke-dashoffset="'+(-i*12)+'"/>').join('')+'</svg>')
   }
 }
-function unit(node){
-  const {id,kind}=node,v=workspace.wiring.expected.values[id]
-  const reverse=session.lesson.features.named
-  const name=labels.get(id)
-  const scope=kind==='bind'?' scope-owner':reverse&&v.scope.size?' scope-body':''
-  return tile(id,gateFace(kind,name,id,faces[id]),
-    'data-assembly-part="gate" aria-label="'+esc(name)+'"','is-part'+scope+' dynamic long')
-}
-export function alternatives(items){
-  return joinChoices(items,item=>'<span class="formula-choice">'+item+'</span>','<span class="choice-slash">/</span>')
-}
 export function choiceFormula(key,text=faces[key],format=slotFormula){
-  return key&&choices[key]?alternatives(choices[key].map(item=>format(item))):format(text)
+  return formatChoice(choices,key,text,format)
 }
-function gateFace(kind,name,id,preview,draft=false){
-  const d=component(kind,session.task)
-  const symbols=(!id||draft)&&shownSymbols(kind)
-  preview??=symbols[0]
-  const portAt=(j,s)=>id&&!draft?(s?socket(id+'.'+j,name+' · '+s+'输入',j,d[3].length):socket(id,name+' 的输出端口')):
-    '<span aria-hidden="true" class="port '+(s?'in':'out')+'" style="--offset:'+((j+.5)/(s?d[3].length:1)*100)+'%"></span>'
-  function premise(s,j){
-    if(!id)return '<span>'+portFormula(symbols[j+1])+portAt(j,s)+'</span>'
-    const key=id+'.'+j
-    const expanded=!draft&&kind==='app'&&j===0&&workspace.wiring.expected.values[id].rule==='导出矛盾'
-    const short=draft?symbols[j+1]:expanded?view.full(negationArrow(workspace.wiring.expected.ports[key].type)):faces[key]
-    const text=s+' · '+(!draft&&choices[key]?choices[key].join(' 或 '):short)
-    const branch=kind==='choose'?'<small>'+(j?'𝟙':'𝟘')+' 时</small>':''
-    return '<span class="premise">'+branch+'<b>'+choiceFormula(!draft&&key,short,portFormula)+'</b>'+portAt(j,text)+'</span>'
-  }
-  let content=choiceFormula(!draft&&id,preview,portFormula)
-  if(id&&!draft&&kind==='probe'){
-    const detail=workspace.wiring.expected.values[id].detail
-    if(detail)content+='<span class="trial-detail">'+esc(detail)+'</span>'
-  }
-  let rewrite=''
-  if(id&&!draft&&kind==='subst'){
-    const {expected,links}=workspace.wiring,connected=Object.values(links).includes(id)
-    const value=expected.values[id]
-    const rows=replacementRows(expected,id,connected,view.full)
-    if(rows.length){
-      content=alternatives(rows.map(rewriteMarkup))
-      rewrite=rows.map(row=>row.map(t=>t.text).join('')).join(' 或 ')
-    }
-    else if((!connected||value.sites?.pending)&&value.sites?.count>3)content='点「替换位置」查看全部结果'
-    else if(value.empty&&value.id!==id&&expected.values[value.id]?.sites?.pending)
-      content+='<span class="trial-detail">待上一步确定替换位置</span>'
-  }
-  const output='<span class="readout"'+(rewrite?' data-rewrite="'+esc(rewrite)+'"':'')+'>'+content+'</span>'+portAt(0)
-  return '<span class="node-head">'+partArt(d)+'<b>'+esc(name)+'</b></span>'+
-    '<span class="labels">'+d[3].map(premise).join('')+'</span>'+
-    (id?'<span class="gate-output">'+output+'</span>':output)
+function gateFace(kind,name,id){
+  return gateMarkup({task:session.task,view,choices},kind,name,id,undefined,true)
 }
 export function draftGate(kind,id){
   const name=componentLabels([...session.board.nodes,{kind,id}],session.task).get(id)
@@ -268,46 +175,21 @@ export function draftGate(kind,id){
   el.dataset.assemblyPart='gate'
   el.setAttribute('aria-hidden','true')
   el.style.setProperty('--wire',wireColor(id))
-  el.innerHTML=gateFace(kind,name,id,undefined,true)
+  el.innerHTML=gateFace(kind,name,id)
   $('world').append(el)
   if(!workspace.phone)drawPortFormulas(el)
   return el
 }
-const localTag=l=>({parameter:'局部输入',assumption:'假设',arbitrary:'任取对象'})[l.role]
 function renderFaces(task,report){
-  workspace.wiring=portState(session.board,task,report,hardMode())
-  const {expected,links}=workspace.wiring
-  view=notation(task,expected)
-  cards.localEntries=visibleLocals(expected,session.board.links)
-  terms=session.lesson.features.named?termIndex(task,{...session.board,links},expected,view.visible,cards.localEntries,view):null
-  choices={}
-  faces=socketLabels(expected,view.full,view.visible,terms?.names,choices)
-  for(const [key,port] of Object.entries(expected.ports)){
-    if(task.showTerms||port.itemIndex&&portGlyph(expected.ir,...key.split('.'))==='◎')
-      faces[key]=inputLabel(expected,key,faces[key],view.full)
-  }
-  labels=componentLabels(session.board.nodes,task)
-  for(const [,l] of cards.localEntries){
-    if(l.role!=='parameter')labels.set(l.owner,(l.role==='assumption'?'假设 ':'任取 ')+view.full(l.name))
-  }
-  const grouped=new Map()
-  for(const {id,kind} of session.board.nodes)if(kind==='app'){
-    const name=workspace.wiring.expected.values[id].rule||parts.app[0]
-    if(!grouped.has(name))grouped.set(name,[])
-    grouped.get(name).push(id)
-  }
-  for(const [name,ids] of grouped)ids.forEach((id,i)=>labels.set(id,ids.length>1?name+' '+(i+1):name))
-  const {inputs,outputs}=terminalColumns(expected.ir)
+  const model=circuitFaces(session.lesson,session.board,task,report,session.checked,hardMode())
+  ;({terms,faces,choices,view,labels}=model)
+  workspace.wiring=model.wiring
+  cards.localEntries=model.locals
+  const {inputs,outputs}=terminalColumns(model.wiring.expected.ir)
   $('board').style.setProperty('--inputs',inputs)
   $('board').style.setProperty('--outputs',outputs)
-  const localCards=cards.localEntries.map(([id,l])=>{
-    const desc=slotIndex()(view.full(l.name+' : '+displayType(l.type))),tag=localTag(l)
-    labels.set(id,tag+' '+view.full(l.name))
-    return tile(id,'<span class="io-badge">'+tag+'</span><div class="terminal-text">'+portFormula(l.role==='parameter'?faces[id]:desc)+'</div>'+
-      socket(id,tag+' '+desc+' 的输出端口'),'data-io="in" aria-label="'+esc(mathText(desc))+'"','is-source local scope-local')
-  }).join('')
-  $('pieces').innerHTML=terminals(task,report||expected)+localCards+session.board.nodes.map(unit).join('')
-  prepareReadings(report||expected)
+  $('pieces').innerHTML=artwork=model.html
+  prepareReadings(report||model.wiring.expected)
 }
 // Different construction examples can put longer labels on the same cards.
 // Measure each version before painting, leaving the selected example mounted.
@@ -335,7 +217,7 @@ function renderExamples(){
 function renderBoard(priority){
   const previousSize=workspace.size
   measure()
-  $('board').className='kit-board'+(session.lesson.presentation.mode==='match'?' intro':'')
+  $('pieces').classList.toggle('intro',session.lesson.presentation.mode==='match')
   renderExamples()
   scopePalette=scopeColors(session.board.nodes,cards.localEntries,scopePalette.byOwner)
   const {expected,invalid}=workspace.wiring
@@ -415,7 +297,7 @@ function positionPorts(){
     button.style.left=x+'px'
     button.style.top=y+'px'
   }
-  shareGeometry(centers)
+  shareGeometry(centers,artwork)
   return centers
 }
 function point(k){
@@ -536,4 +418,4 @@ function refresh(){
   }else selection.replaceChildren()
 }
 
-export {fit,isIn,nodeOf,portName,boardFormula,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,renderBoard,point,draw,refresh}
+export {alternatives,fit,isIn,nodeOf,portName,boardFormula,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,renderBoard,point,draw,refresh}
