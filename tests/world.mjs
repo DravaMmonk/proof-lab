@@ -337,6 +337,33 @@ test('all checked origins and fan-out preserve their exact output indices',()=>{
   assert.deepEqual(solved,before)
 })
 
+test('local edits immediately detach and restore earned leads before packing the atlas',()=>{
+  for(const phone of [false,true]){
+    const map=world(solved,phone)
+    const part=map.tasks.find(p=>p.inputs.some(e=>e.card.id.startsWith('p')))
+    const {from,card}=part.inputs.find(e=>e.card.id.startsWith('p'))
+    const board=solved.notebook[part.key].board
+    const uses=from.uses.length,links=map.links.length
+    const original=map.links
+    map.route(from.exits.find(w=>w.to===part))
+    map.update(part,{nodes:[],links:{},pos:{}})
+    assert.equal(map.links,original)
+    assert(!from.uses.some(e=>e.to===part&&e.card.id===card.id))
+    for(const p of [part,from])checkPaths(neighborhood(map,p))
+    map.update(part,board)
+    map.update(part,board)
+    assert.equal(from.uses.length,uses)
+    const wire=from.exits.find(w=>w.to===part)
+    const edge=wire.edges.find(e=>e.card.id===card.id)
+    assert(edge&&edge.card===part.diagram.byId.get(card.id))
+    assert(part.entries.includes(wire))
+    map.repack()
+    assert(map.links.includes(wire))
+    assert.equal(map.links.length,links)
+    checkPaths(map)
+  }
+})
+
 test('a measured workbench expands in place and preserves socket offsets',()=>{
   for(const phone of [false,true]){
     const state=blank(),samples=new WeakMap()
@@ -346,7 +373,18 @@ test('a measured workbench expands in place and preserves socket offsets',()=>{
     const old=tile.w,boxes=new Map()
     for(const [i,c] of p.diagram.cards.entries())boxes.set(c.id,{x:i*300,y:i*250,w:206,h:111,ports:{0:[5,-11]}})
     samples.set(board,{width:450,boxes})
-    map.repack(p,board)
+    const original=map.seams
+    map.update(p,board)
+    assert.equal(map.seams,original)
+    assert.equal(tile.w,old)
+    const preview=neighborhood(map,p)
+    assert(preview.anchor.w>old)
+    checkPaths(preview)
+    map.repack()
+    const packed=map.seams
+    assert.notEqual(packed,original)
+    map.repack()
+    assert.equal(map.seams,packed)
     assert(tile.w>old)
     const s=neighborhood(map,p)
     for(const part of [p,s.center])for(const c of part.diagram.cards){

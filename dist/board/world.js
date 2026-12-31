@@ -2,8 +2,8 @@ import {component} from '../core/components.js'
 import {localId,validate} from '../core/proof.js'
 import {playableTask} from '../course/lessons.js'
 import {canEnter,taskKey,taskStatus} from '../course/progress.js'
-import {arrangeCards,packWorld} from './world-layout.js'
-import {connectWorld} from './world-wires.js'
+import {arrangeCards,packWorld,position} from './world-layout.js'
+import {connectTask,routeWorld} from './world-wires.js'
 
 // Each level owns one region. Tasks keep their own saved boards and
 // evidence addresses even when a transition shares a card between them.
@@ -19,7 +19,7 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
       const key=taskKey(level,task)
       const status=available?taskStatus(state,level,step,true):'locked'
       const number=level.tasks.length>1?level.number+'.'+(step+1):level.number
-      const part={index,step,status,key,tile,number}
+      const part={index,step,status,key,tile,number,uses:[],entries:[],exits:[]}
       // Fog never inspects the player's draft, including after a prerequisite
       // is lost. A reference solution is never used as an unopened circuit.
       let board=task.start
@@ -41,11 +41,22 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
     tiles.push(tile)
   }
   const root=tiles[lessons.findIndex(l=>l.id==='s9-5-line')]
-  const map={tiles,tasks,root,phone,neighbor,repack}
-  function repack(changed,board){
-    if(changed)project(changed,lessons[changed.index].tasks[changed.step],board,phone,sources,viewport)
+  const map={tiles,tasks,root,phone,neighbor,update,repack}
+  for(const task of tasks)connectTask(task,byTask)
+  // The workbench only needs the edited diagram and its direct connections.
+  // Keep the previous bearings until the atlas needs a new partition.
+  let dirty=true
+  function update(part,board){
+    project(part,lessons[part.index].tasks[part.step],board,phone,sources,viewport)
+    position(part,part.x,part.y)
+    connectTask(part,byTask)
+    dirty=true
+  }
+  function repack(){
+    if(!dirty)return
     Object.assign(map,packWorld(tiles))
-    connectWorld(map,byTask)
+    routeWorld(map)
+    dirty=false
   }
   function neighbor({slot:[x,y]},dx,dy){return slots.get([x+dx,y+dy].join(','))}
   repack()

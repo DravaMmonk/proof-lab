@@ -2,35 +2,41 @@ import {spoke} from './wire-shape.js'
 
 // Provenance belongs to a particular output, not to a title or to a pair
 // of visually similar formulas. A prerequisite never manufactures a proof.
-export function connectWorld(map,byTask){
+export function connectTask(to,byTask){
+  for(const {from} of to.entries){
+    from.uses=from.uses.filter(e=>e.to!==to)
+    from.exits=from.exits.filter(w=>w.to!==to)
+  }
+  to.inputs=[]
+  to.entries=[]
   const groups=new Map()
-  for(const p of map.tasks){
-    p.inputs=[];p.uses=[]
-    p.exits=[];p.entries=[]
+  function group(from){
+    if(!groups.has(from))groups.set(from,[])
+    return groups.get(from)
   }
-  function group(from,to){
-    let targets=groups.get(from)
-    if(!targets)groups.set(from,targets=new Map())
-    if(!targets.has(to))targets.set(to,[])
-    return targets.get(to)
+  for(const card of to.diagram.cards)for(const origin of card.origins){
+    const from=byTask.get(origin.level+'@'+origin.task)
+    if(from.status!=='done')continue
+    const edge={from,to,goal:'t'+(origin.goal??0),card}
+    from.uses.push(edge)
+    to.inputs.push(edge)
+    group(from).push(edge)
   }
-  for(const to of map.tasks){
-    for(const card of to.diagram.cards)for(const origin of card.origins){
-      const from=byTask.get(origin.level+'@'+origin.task)
-      if(from.status!=='done')continue
-      const edge={from,to,goal:'t'+(origin.goal??0),card}
-      from.uses.push(edge)
-      to.inputs.push(edge)
-      group(from,to).push(edge)
-    }
-    if(to.step)group(to.tile.sections[to.step-1],to)
-    else for(const parent of to.tile.parents)group(parent.sections.at(-1),to)
+  if(to.step)group(to.tile.sections[to.step-1])
+  else for(const parent of to.tile.parents)group(parent.sections.at(-1))
+  for(const [from,edges] of groups){
+    const wire={from,to,edges,solid:edges.length>0}
+    from.exits.push(wire)
+    to.entries.push(wire)
   }
-  const links=[]
-  for(const [from,targets] of groups)for(const [to,edges] of targets){
-    const wire=connection(from,to,edges,map.phone)
-    from.exits.push(wire);to.entries.push(wire)
-    links.push(wire)
+}
+
+// Preserve the identities used by a pending fork while updating its geometry.
+export function routeWorld(map){
+  const links=map.tasks.flatMap(p=>p.exits)
+  for(const w of links){
+    Object.assign(w,connection(w.from,w.to,w.edges,map.phone))
+    w.line=w.cross=w.ink=null
   }
   installRoutes(map,links)
 }

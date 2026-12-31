@@ -96,7 +96,7 @@ export function mountWorld(enter){
     if(!map)build()
     current=map.tiles[session.at].sections[session.taskIndex]
     if(current.sample!==samples.get(session.board)){
-      map.repack(current,session.board)
+      map.update(current,session.board)
       local=null
     }
     if(local?.center.source!==current)local=neighborhood(map,current,pan.windowAt(home??workspace.camera))
@@ -181,6 +181,8 @@ export function mountWorld(enter){
   function open(paths){
     if(atlas.browsing()||blocked())return
     const s=scene(),v=pan.camera(s.center),r=$('board').getBoundingClientRect()
+    map.repack()
+    local=null
     const x=current.x+s.center.u-current.u+v.x+(innerWidth/2-r.left-r.width/2)/v.z
     const y=current.y+s.center.v-current.v+v.y+(innerHeight/2-r.top-r.height/2)/v.z
     atlas.open(map,current,{x,y,z:v.z},paths)
