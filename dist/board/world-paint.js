@@ -1,5 +1,5 @@
 import {mathText} from './math-text.js'
-import {cable,port} from './wire-shape.js'
+import {handles,port} from './wire-shape.js'
 import {paintPulse} from './world-pulse.js'
 
 function palette(){
@@ -57,7 +57,7 @@ function circuit(ctx,part,c,z,phone,muted,opacity=1){
   for(const edge of wires){
     const a=port(edge.from,-1,phone),b=port(edge.to,edge.port,phone)
     ctx.moveTo(...a)
-    for(const segment of cable(a,b,phone,cards))ctx.bezierCurveTo(...segment)
+    ctx.bezierCurveTo(...handles(...a,...b,phone),...b)
   }
   ctx.stroke()
   if(z>=.18){

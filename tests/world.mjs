@@ -8,7 +8,7 @@ import {resumeCourse} from '../dist/course/library.js'
 import {proofWorld} from '../dist/board/world.js'
 import {neighborhood,sliceTarget} from '../dist/board/neighborhood.js'
 import {sharedCards,followCards} from '../dist/board/world-wires.js'
-import {handles,bezier,port,cable} from '../dist/board/wire-shape.js'
+import {handles,bezier,port} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
 import {destinations,advance} from '../dist/board/world-pulse.js'
 import {mapScales,mapView,focusTarget,frameRoutes,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
@@ -111,7 +111,13 @@ test('fog never reads a locked draft or reveals its text or imports',()=>{
   assert(!map.root.frontier)
 })
 
-function checkPaths(scene,parts){
+function checkPaths(scene){
+  function direct(points,a,b){
+    const controls=handles(...a,...b,scene.phone)
+    assert(points.length>2)
+    const i=Math.floor(points.length/2)
+    assert.deepEqual(points[i],bezier(a,controls,b,i/(points.length-1)))
+  }
   for(const link of scene.links){
     const {from,to,start,end,solid,edges}=link
     const path=scene.route(link)
@@ -125,22 +131,16 @@ function checkPaths(scene,parts){
       assert((i?to:from).diagram.cards.includes(card))
       assert.deepEqual(line[0],pin)
       assert.deepEqual(line.at(-1),fan.joint)
+      if(i)direct([...line].reverse(),fan.joint,pin)
+      else direct(line,pin,fan.joint)
       assert(Math.abs(pin[0]-card.x)===card.w/2||Math.abs(pin[1]-card.y)===card.h/2)
     }
-    assert(link.cross.length>link.waypoints.length)
-    for(let i=1;i<link.waypoints.length;i++){
-      const [x,y]=link.waypoints[i-1],[u,v]=link.waypoints[i]
-      assert(x===u||y===v)
-      for(const other of parts)if(other!==from&&other!==to){
-        assert(Math.min(x,u)>=other.right||Math.max(x,u)<=other.left||
-          Math.min(y,v)>=other.bottom||Math.max(y,v)<=other.top,
-          from.key+' -> '+to.key+' crosses '+other.key)
-      }
-    }
+    direct(link.cross,start.rim,end.rim)
+    assert.deepEqual(path,[start.joint,...link.cross,end.joint])
   }
 }
 
-test('every prerequisite and step has a card-to-card route around other circuits',()=>{
+test('every prerequisite and step connects its terminals directly across the map',()=>{
   for(const phone of [false,true])for(const state of [blank(),solved]){
     const map=world(state,phone)
     let count=0
@@ -155,7 +155,7 @@ test('every prerequisite and step has a card-to-card route around other circuits
     }
     assert.equal(count,844)
     assert.equal(map.links.length,state===solved?1300:844)
-    checkPaths(map,map.tasks)
+    checkPaths(map)
   }
 })
 
@@ -219,7 +219,7 @@ test('the local canvas contains exactly the direct neighbors, without moving the
         assert(sliceTarget(s,tile.x,tile.y,360,620)===tile.sections[0].source)
         assert(tile.w===tile.sections[0].source.w&&tile.h===tile.sections[0].source.h)
       }
-      if(neighbors.length>20||p.index<4)checkPaths(s,s.tiles.map(t=>t.sections[0]))
+      if(neighbors.length>20||p.index<4)checkPaths(s)
     }
     assert.deepEqual(map.tasks.flatMap(t=>t.diagram.cards.map(c=>[c.x,c.y])),positions)
     const locked=world(blank(),phone)
@@ -320,29 +320,15 @@ test('only remounts with the same cards and sockets reuse measured geometry',()=
   assert(!sameGeometry(original,shape(14,{'-1':[69,0]})))
 })
 
-test('a long curved cable clears formula text while preserving both sockets',()=>{
+test('direct wires use the original socket tangents in both orientations',()=>{
   for(const phone of [false,true]){
     const xy=(u,v)=>phone?[v,u]:[u,v]
-    const box=(along,across,length,width)=>{
-      const [x,y]=xy(along,across),[w,h]=xy(length,width)
-      return {x,y,w,h}
-    }
-    const a=xy(0,0),b=xy(360,0)
-    const cards=[box(-20,0,40,80),box(180,0,150,110),box(380,0,40,80)]
-    const path=cable(a,b,phone,cards)
-    assert.equal(path.length,3)
-    let start=a
-    for(const seg of path){
-      const end=seg.slice(4)
-      for(let i=0;i<=20;i++){
-        const [u,v]=xy(...bezier(start,seg,end,i/20))
-        assert(u<105||u>255||Math.abs(v)>55)
-      }
-      start=end
-    }
-    assert.deepEqual(start,b)
-    cards[1]=box(180,150,150,110)
-    assert.deepEqual(cable(a,b,phone,cards),[[...handles(...a,...b,phone),...b]])
+    const a=xy(0,0),b=xy(400,0)
+    const control=handles(...a,...b,phone)
+    assert.deepEqual(control,[...xy(204,0),...xy(196,0)])
+    assert.deepEqual(bezier(a,control,b,.5),xy(200,0))
+    const end=xy(-200,90)
+    assert.deepEqual(handles(...a,...end,phone),[...xy(102,0),...xy(-302,90)])
   }
 })
 
@@ -489,8 +475,5 @@ test('active frame, shared terminals and moving leads preserve unscaled card geo
     assert(!followCards(s,change))
     assert(followCards(s))
     assert.deepEqual(edge.start.arms[0].pin,old)
-    const a=[0,0],b=phone?[0,180]:[180,0]
-    const mid=bezier(a,handles(...a,...b,phone),b,.5)
-    assert.notEqual(mid[+!phone],0)
   }
 })
