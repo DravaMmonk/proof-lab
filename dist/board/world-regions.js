@@ -21,6 +21,23 @@ function contour(t){
     top:t.strips[0].top,bottom:t.strips.at(-1).bottom}
 }
 
+// Sample equal angular steps so the stair treads also stay short at the
+// poles. Round outward to keep every reserved circuit inside the sheet.
+export function oval(rx,ry){
+  const sheet={strips:[]},steps=48
+  let y=0
+  for(let i=1;i<=steps;i++){
+    const angle=i*Math.PI/(2*steps)
+    const x=Math.ceil(rx*Math.sin(angle))
+    const end=ry-Math.floor(ry*Math.cos(angle))
+    band(sheet,rx-x,rx+x,y,end)
+    y=end
+  }
+  for(const b of sheet.strips.slice().reverse())band(sheet,b.left,b.right,2*ry-b.bottom,2*ry-b.top)
+  contour(sheet)
+  return sheet
+}
+
 // Merge collinear segments before stroking. A seam must not get darker
 // or restart its dash pattern where two outlines meet at a T junction.
 function seams(tiles,local){
@@ -65,6 +82,7 @@ export function partition(tiles,sheet){
     if(!events.has(y))events.set(y,{start:[],end:[]})
     return events.get(y)
   }
+  if(sheet)for(const strip of sheet.strips)event(strip.top).strip=strip
   for(const t of tiles){
     t.strips=[]
     let top=t.north
@@ -78,19 +96,20 @@ export function partition(tiles,sheet){
     }
   }
   const active=new Set()
-  let top
+  let top,strip
   for(const [bottom,change] of [...events].sort(([a],[b])=>a-b)){
     const row=[...active].sort((a,b)=>a.p.x-b.p.x)
-    let left=sheet?.left
+    let left=strip?.left
     for(const [i,{t,p}] of row.entries()){
       const next=row[i+1]?.p
-      const right=!next?sheet?.right??p.right:
+      const right=!next?strip?.right??p.right:
         t===tiles[0]&&!sheet?p.right:row[i+1].t===tiles[0]&&!sheet?next.left:
         (p.right+next.left)/2
       band(t,left??p.left,right,top,bottom)
       left=right
     }
     top=bottom
+    if(change.strip)strip=change.strip
     for(const v of change.end)active.delete(v)
     for(const v of change.start)active.add(v)
   }

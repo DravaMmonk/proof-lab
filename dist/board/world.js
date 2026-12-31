@@ -64,7 +64,7 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
   }
   function repack(){
     if(!dirty)return
-    Object.assign(map,packWorld(tiles))
+    Object.assign(map,packWorld(tiles,root,phone))
     routeWorld(map)
     dirty=false
   }

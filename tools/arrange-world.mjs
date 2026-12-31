@@ -27,19 +27,22 @@ const center=[
 ]
 
 function arrange(phone){
-  const width=phone?16:23,height=phone?24:16
-  const trim=phone?[5,3,2,2]:[3,1]
+  // Equal cuts at both ends of a column taper the two placements.
+  // The middle column passes through the final proof in both layouts.
+  const width=phone?19:23,height=phone?24:20
+  const trim=phone?[8,6,4,3,2,1]:[7,5,4,3,2,2,1,1]
+  const mid=(width-1)/2,row=height/2-1
   const fixed=new Map(),cells=[]
   function pin(x,y,id){
     const cell=y*width+x
     assert(!fixed.has(cell)&&ids.has(id),id)
     fixed.set(cell,id)
   }
-  for(const [a,b,id] of opening)phone?pin(7+a,1+b,id):pin(1+b,7+a,id)
-  for(const [a,b,id] of center)phone?pin(7+a,11+b,id):pin(11+b,7+a,id)
+  for(const [a,b,id] of opening)phone?pin(mid+a,1+b,id):pin(1+b,row+a,id)
+  for(const [a,b,id] of center)phone?pin(mid+a,row+b,id):pin(mid+b,row+a,id)
   for(let x=0;x<width;x++){
     const cut=trim[Math.min(width-1-x,x)]||0
-    for(let y=Math.floor(cut/2);y<height-Math.ceil(cut/2);y++)cells.push(y*width+x)
+    for(let y=cut;y<height-cut;y++)cells.push(y*width+x)
   }
   assert.equal(cells.length,nodes.length)
   const cx=k=>k%width,cy=k=>Math.floor(k/width)
@@ -119,7 +122,7 @@ function arrange(phone){
     }
     return extra
   }
-  let seed=phone?471:3763
+  let seed=phone?707:3774
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const choose=a=>a[Math.floor(rand()*a.length)]
   const movable=new Set(list)

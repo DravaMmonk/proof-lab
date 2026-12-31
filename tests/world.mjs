@@ -574,7 +574,11 @@ test('zoom stays anchored and only a close, unlocked, centered task can snap',()
     assert.equal(focusTarget(map,limits,pinch),tile.active)
     assert.equal(focusTarget(map,limits,{...pinch,x:tile.x+.46*tile.w}),undefined)
     assert.equal(focusTarget(map,limits,{...pinch,x:tile.x+tile.w}),undefined)
-    assert.equal(mapView(map,limits,view,1e-6).z,limits.full)
+    assert.deepEqual(mapView(map,limits,view,1e-6,32,-43),{x:map.root.x,y:map.root.y,z:limits.full})
+    for(const sx of [-1,1])for(const sy of [-1,1]){
+      const pan=mapView(map,limits,view,view.z,sx*map.width,sy*map.height,0,0)
+      assert(taskAtPoint(map,pan.x,pan.y))
+    }
     assert.equal(mapView(map,limits,view,1e6).z,limits.max)
   }
 })
@@ -666,23 +670,54 @@ function touch(a,b){
     (p.top===q.bottom||q.top===p.bottom)&&Math.min(p.right,q.right)>Math.max(p.left,q.left)))
 }
 
-test('the world is cut from a single sheet with no uncovered or double-owned pixels',()=>{
+test('the centered oval is tiled exactly once, with empty corners and orthogonal cuts',()=>{
   for(const state of [blank(),solved])for(const phone of [false,true]){
     const m=world(state,phone)
+    const {sheet,width,height,root}=m
+    assert.equal(width>height,!phone)
+    assert.equal(root.x,width/2)
+    assert.equal(root.y,height/2)
+    assert(m.at(width/2,height/2)===root)
+    const edge=sheet.strips
+    assert.equal(edge[0].top,0)
+    assert.equal(edge.at(-1).bottom,height)
+    for(const [i,b] of edge.entries()){
+      assert.equal(b.left+b.right,width)
+      assert.equal(b.left,edge.at(-i-1).left)
+      assert.equal(b.top,height-edge.at(-i-1).bottom)
+      if(i)assert.equal(b.top,edge[i-1].bottom)
+      const y=(b.top+b.bottom)/2
+      const radius=Math.hypot(1-2*b.left/width,1-2*y/height)
+      assert(Math.abs(radius-1)<.02)
+      assert.equal(m.at(b.left-1,y),undefined)
+      assert.equal(m.at(b.right,y),undefined)
+      assert(m.at(b.left,y)&&m.at(b.right-1,y))
+    }
+    for(const x of [1,width-1])for(const y of [1,height-1]){
+      assert.equal(taskAtPoint(m,x,y),undefined)
+      assert.deepEqual(m.visible(x,y,1,1),[])
+    }
     const strips=m.tiles.flatMap(t=>t.strips)
     let area=0
-    for(const t of m.tiles)for(const b of t.strips){
+    for(const t of m.tiles)for(const [i,b] of t.strips.entries()){
       assert(b.right>b.left&&b.bottom>b.top)
+      if(i){
+        const prev=t.strips[i-1]
+        assert.equal(prev.bottom,b.top)
+        assert(prev.right>b.left&&prev.left<b.right)
+      }
       area+=(b.right-b.left)*(b.bottom-b.top)
       assert(m.at((b.left+b.right)/2,(b.top+b.bottom)/2)===t)
     }
-    assert.equal(area,m.width*m.height)
+    assert.equal(area,edge.reduce((a,b)=>a+(b.right-b.left)*(b.bottom-b.top),0))
+    assert(Math.abs(area/(width*height)-Math.PI/4)<.012)
     const cuts=[...new Set(strips.flatMap(s=>[s.top,s.bottom]))].sort((a,b)=>a-b)
     for(const y of cuts.slice(0,-1)){
       const row=strips.filter(p=>p.top<=y&&p.bottom>y).sort((a,b)=>a.left-b.left)
-      assert.equal(row[0].left,0)
+      const rim=edge.find(p=>p.top<=y&&p.bottom>y)
+      assert.equal(row[0].left,rim.left)
       for(let i=1;i<row.length;i++)assert.equal(row[i].left,row[i-1].right)
-      assert.equal(row.at(-1).right,m.width)
+      assert.equal(row.at(-1).right,rim.right)
     }
     const ends=new Map()
     for(const [[x,y],[u,v]] of m.seams){

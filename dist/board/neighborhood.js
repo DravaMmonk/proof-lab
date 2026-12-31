@@ -80,7 +80,12 @@ export function neighborhood(world,current,view){
       const angle=phone?Math.sign(step)*Math.PI/2:step>0?0:Math.PI
       return {wire,source,angle,order:Math.abs(step),sibling:true}
     }
-    const dx=(source.x-current.x)/world.w,dy=(source.y-current.y)/world.h
+    // Use the same compass bearings as nearby vacant slots, even when
+    // a tall task has shifted its column in the packed atlas.
+    const [sx,sy]=source.tile.slot.map((v,i)=>v-current.tile.slot[i])
+    const adjacent=Math.max(Math.abs(sx),Math.abs(sy))===1
+    const dx=adjacent?sx:(source.x-current.x)/world.w
+    const dy=adjacent?sy:(source.y-current.y)/world.h
     return {wire,source,angle:Math.atan2(dy,dx),order:Math.hypot(dx,dy),sibling:false}
   })
   // Consecutive tasks get the input and output axes first.

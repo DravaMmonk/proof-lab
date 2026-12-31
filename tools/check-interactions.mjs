@@ -99,6 +99,28 @@ async function onMap(view='local'){
     lab.workspace.map.browsing&&!lab.workspace.map.traveling,view)
   await frames()
 }
+async function checkOval(){
+  const result=await page.evaluate(()=>{
+    const canvas=lab.byId('proof-map'),ctx=canvas.getContext('2d')
+    const {width:w,height:h}=canvas
+    const alpha=(x,y)=>ctx.getImageData(Math.floor(x*w),Math.floor(y*h),1,1).data[3]
+    const bar=lab.byId('atlas-tools').getBoundingClientRect()
+    return {
+      center:alpha(.5,.5),corners:[.06,.94].flatMap(x=>[alpha(x,.06),alpha(x,.94)]),
+      underBar:alpha(.5,bar.bottom/canvas.clientHeight),
+      transform:getComputedStyle(canvas).transform,blends:document.querySelectorAll('.atlas-blend').length
+    }
+  })
+  assert(result.center>220)
+  assert.deepEqual(result.corners,[0,0,0,0])
+  assert.equal(result.underBar,0)
+  assert.equal(result.transform,'none')
+  assert.equal(result.blends,0)
+  await page.touchscreen.tap(12,page.viewportSize().height-12)
+  await frames()
+  assert(!await page.evaluate(()=>lab.workspace.map.traveling||!lab.workspace.map.browsing))
+  assert(await first('#atlas-hint').isHidden())
+}
 async function inEditor(){
   await page.waitForFunction(()=>!lab.workspace.map.browsing&&!lab.workspace.map.traveling)
   await frames()
@@ -121,6 +143,7 @@ async function pinchMaps(){
     await onMap(mode)
   }
   await cdp.detach()
+  await checkOval()
   await tap('atlas:return')
   await onMap()
   await tap('atlas:return')
@@ -407,6 +430,7 @@ async function desktopMap(){
   assert.equal(await page.locator('#map-faces .map-preview').count(),9)
   await page.mouse.wheel(0,100)
   await onMap('world')
+  await checkOval()
   assert.equal(await page.locator('#map-faces .node,.atlas-blend').count(),0)
   assert(await first('#atlas-hint').isHidden())
   await page.keyboard.press('Escape')

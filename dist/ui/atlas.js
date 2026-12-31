@@ -37,10 +37,10 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
   function full(){return middle?limits.home:centered(world.root,limits.full)}
   function bounds(){
     const width=panel.clientWidth,height=panel.clientHeight
-    if(!middle)return mapScales(world,width,height)
+    const bar=$('atlas-tools'),bottom=bar.offsetTop+bar.offsetHeight
+    if(!middle)return mapScales(world,width,height,bottom+10)
     Object.assign(middle,{width,height})
-    const bar=$('atlas-tools')
-    return localScales(local,width,height,bar.offsetTop+bar.offsetHeight+16)
+    return localScales(local,width,height,bottom+16)
   }
   function project(scene){
     map=scene
@@ -62,7 +62,7 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
     const grid=23*view.z*2**Math.max(0,Math.ceil(Math.log2(.62/view.z)))
     panel.style.backgroundSize=grid+'px '+grid+'px'
     panel.style.backgroundPosition=(limits.width/2-view.x*view.z)+'px '+(limits.height/2-view.y*view.z)+'px'
-    paint(map,view,accent,middle)
+    paint(map,view,accent,middle,current)
   }
 
   // One clock controls the zoom, the projection blend and the unlock signal.
@@ -77,12 +77,16 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
       lockTravel(true)
       finishTrip=finish
     }
+    if(blend){
+      view=to
+      draw()
+    }
     function frame(p){
+      if(blend)return blend.frame(travelView(from,to,p),p,to)
       view=travelView(from,to,pulse?Math.min(1,p/.68):p)
       if(pulse)middle.pulse=p<1?{wires,progress:p}:null
       if(trip==='open')panel.style.opacity=Math.min(1,p*5)
       if(trip==='enter')panel.style.opacity=Math.min(1,(1-p)*5)
-      blend?.frame(view,p)
       draw()
     }
     function finish(skipped=false){

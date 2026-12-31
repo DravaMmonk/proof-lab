@@ -41,21 +41,28 @@ export function mapBlend(panel,from,inward){
   layer.className='atlas-blend'
   layer.append(sheet)
   if(!inward)layer.append(copy($('atlas-art')))
-  panel.append(layer)
+  // Reuse both end frames. Fitting the whole atlas must not temporarily
+  // mount every detailed circuit in a large neighborhood.
+  function transform(base,view){
+    const z=view.z/base.z
+    const x=width/2*(1-z)+(base.x-view.x)*view.z
+    const y=height/2*(1-z)+(base.y-view.y)*view.z
+    return 'translate('+x+'px,'+y+'px) scale('+z+')'
+  }
   return {
-    frame(view,p){
-      const z=view.z/from.z
-      const x=width/2*(1-z)+(from.x-view.x)*view.z
-      const y=height/2*(1-z)+(from.y-view.y)*view.z
-      const k=Math.min(1,Math.max(0,(p-(inward?.54:.08))/.38))
+    frame(view,p,to){
+      if(!layer.isConnected)panel.append(layer)
+      const k=Math.min(1,Math.max(0,(p-(inward?.5:.1))/.4))
       const opacity=k*k*(3-2*k)
-      layer.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
+      layer.style.transform=transform(from,view)
       layer.style.opacity=1-opacity
+      panel.style.setProperty('--map-transform',transform(to,view))
       panel.style.setProperty('--map-ink',opacity)
     },
     dispose(){
       layer.remove()
       sheet.width=0
+      panel.style.removeProperty('--map-transform')
       panel.style.removeProperty('--map-ink')
     }
   }

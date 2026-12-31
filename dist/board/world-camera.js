@@ -1,9 +1,7 @@
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value))
 
-export function mapScales(map,width,height){
-  const dx=Math.max(map.root.x,map.width-map.root.x)
-  const dy=Math.max(map.root.y,map.height-map.root.y)
-  const full=Math.min((width-24)/(2*dx),(height-142)/(2*dy))
+export function mapScales(map,width,height,topInset=71){
+  const full=Math.min((width-24)/map.width,Math.max(64,height-topInset*2)/map.height)
   const focus=Math.min((width-24)/map.w,(height-92)/map.h,1.2)
   const near=Math.min(focus*.42,(width-24)/(map.w*2.8),(height-120)/(map.h*2.65))
   return {full,near,enter:Math.min(near*1.56,focus*.7),focus,max:Math.max(focus*1.45,1.2),width,height}
@@ -69,8 +67,14 @@ export function travelView(from,to,p){
 export function mapView(map,limits,base,zoom,dx=0,dy=0,startX=dx,startY=dy){
   const z=clamp(zoom,limits.full,limits.max)
   const x=base.x+startX/base.z-dx/z,y=base.y+startY/base.z-dy/z
-  return {x:clamp(x,limits.left??0,limits.right??map.width),
-    y:clamp(y,limits.top??0,limits.bottom??map.height),z}
+  if(map.anchor)return {x:clamp(x,limits.left,limits.right),y:clamp(y,limits.top,limits.bottom),z}
+  // Ease the camera back to the center at full extent. At close range the
+  // rim remains reachable, but the four empty corners cannot trap a pan.
+  const {x:cx,y:cy}=map.root
+  const radius=Math.hypot((x-cx)/cx,(y-cy)/cy)
+  const reach=Math.min(.999,z/limits.full-1)
+  if(radius<=reach)return {x,y,z}
+  return {x:cx+(x-cx)*reach/radius,y:cy+(y-cy)*reach/radius,z}
 }
 
 // Multiple tasks share one outline. Split their hit areas halfway

@@ -184,6 +184,20 @@ function destination(ctx,scene,c,z){
   ctx.restore()
 }
 
+// Keep the editor's location visible when its number no longer fits.
+function locator(ctx,part,c,z){
+  if(z>=.13)return
+  ctx.save()
+  ctx.globalAlpha=Math.min(1,(.13-z)/.06)
+  const point=[part.x,part.y]
+  disc(ctx,point,7/z,c.paper)
+  ctx.strokeStyle=c.key
+  ctx.lineWidth=2/z
+  ctx.stroke()
+  disc(ctx,point,4/z,c.key)
+  ctx.restore()
+}
+
 const paths=new WeakMap()
 function cuts(ctx,scene,c,z){
   const local=!!scene.anchor
@@ -228,6 +242,14 @@ function ink(scene,w){
 
 function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
   const {x,y,z,dx,dy}=view
+  if(scene.sheet){
+    ctx.save()
+    border(ctx,scene.sheet)
+    ctx.clip()
+  }
+  // A fine overview stroke keeps dense bundles distinct. Increase its
+  // weight smoothly as individual sockets come into view.
+  const weight=scene.anchor?1.32:Math.max(.9,Math.min(1.32,8*z))
   const batches=new Map()
   for(const w of links){
     const line=ink(scene,w)
@@ -244,7 +266,7 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
   for(const [i,{path,pins,entries}] of [...batches].sort(([a],[b])=>a-b)){
     const solid=i%2===1,rank=i>>1
     const stroke=rank<2?c.gray:solid?c.bridge:c.key
-    const full=Math.max(strong?5:rank<2?2.6:3.6,(strong?2.25:rank<2?.68:1.32)/z)
+    const full=Math.max(strong?5:rank<2?2.6:3.6,(strong?2.25:rank<2?.68:weight)/z)
     const width=full*reveal+Math.min(.9/z,full)*(1-reveal)
     ctx.globalAlpha=[.26,.57,.72,.92,1][rank]*(.2+.8*reveal)*opacity
     if(rank>1&&z>.085&&reveal){
@@ -274,6 +296,7 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
       ctx.restore()
     }
   }
+  if(scene.sheet)ctx.restore()
   ctx.globalAlpha=1
 }
 
@@ -289,12 +312,21 @@ function frame(ctx,view,width,height,scale){
 
 function draw(ctx,scene,view,c,visible,accent,previews){
   const {z}=view,local=!!scene.anchor
+  if(!local){
+    border(ctx,scene.sheet)
+    ctx.globalAlpha=.93
+    ctx.fillStyle=c.paper
+    ctx.fill()
+    ctx.globalAlpha=1
+  }
   for(const t of visible)paper(ctx,t,c,t.index===scene.anchor?.index,local)
   cuts(ctx,scene,c,z)
+  // At full extent the long leads cross many unrelated boards. Give the
+  // circuits priority and keep the focused connection at full contrast.
+  if(!local)lines(ctx,scene,scene.links,c,view,false,1,Math.min(1,.18+z*5))
   for(const t of visible)if(t!==scene.anchor){
     for(const part of t.sections)if(!previews?.has(part))circuit(ctx,part,c,z,scene.phone,local)
   }
-  if(!local)lines(ctx,scene,scene.links,c,view)
   if(accent.length)lines(ctx,scene,accent,c,view,true)
   if(!local)for(const t of visible)serial(ctx,t,c,z)
 }
@@ -306,25 +338,26 @@ export function worldPainter(canvas,light){
   const bitmap=document.createElement('canvas')
   const neighbors=neighborViews()
   let cached,theme,c
-  function paint(scene,view,accent=[],middle){
+  function paint(scene,view,accent=[],middle,current){
     const width=canvas.clientWidth,height=canvas.clientHeight,scale=Math.min(devicePixelRatio,2,Math.sqrt(4e6/(width*height)))
     if(!width||!height)return
     for(const el of [canvas,light]){
       const w=Math.round(width*scale),h=Math.round(height*scale)
       if(el.width!==w||el.height!==h){el.width=w;el.height=h}
     }
-    const current=document.documentElement.dataset.theme
-    if(!c||theme!==current){
-      c=palette();theme=current;cached=null
+    const nextTheme=document.documentElement.dataset.theme
+    if(!c||theme!==nextTheme){
+      c=palette();theme=nextTheme;cached=null
     }
     frame(ctx,view,width,height,scale)
     const {x,y,z}=view
     const camera={...view,dx:width/2/z+24,dy:height/2/z+24}
     const visible=scene.visible(x,y,camera.dx,camera.dy)
     const previews=neighbors(scene,visible,view,middle)
-    const raster=scene.anchor?0:Math.min(.18,3328/Math.max(scene.width,scene.height))
+    const edge=Math.min(2560,Math.max(1536,1.5*Math.max(canvas.width,canvas.height)))
+    const raster=scene.anchor?0:Math.min(.18,edge/Math.max(scene.width,scene.height))
     if(z<=raster){
-      if(cached!==scene.seams){
+      if(cached!==scene.seams||bitmap.width!==Math.ceil(scene.width*raster)){
         bitmap.width=Math.ceil(scene.width*raster)
         bitmap.height=Math.ceil(scene.height*raster)
         const off=bitmap.getContext('2d')
@@ -336,7 +369,13 @@ export function worldPainter(canvas,light){
       ctx.drawImage(bitmap,0,0,scene.width,scene.height)
       if(accent.length)lines(ctx,scene,accent,c,camera,true)
     }else draw(ctx,scene,camera,c,visible,accent,previews)
-    if(!scene.anchor&&visible.includes(scene.root))destination(ctx,scene,c,z)
+    if(!scene.anchor){
+      border(ctx,scene.sheet)
+      ctx.strokeStyle=c.gray;ctx.lineWidth=Math.max(2,1.2/z)
+      ctx.globalAlpha=.68;ctx.stroke();ctx.globalAlpha=1
+      if(visible.includes(scene.root))destination(ctx,scene,c,z)
+      if(visible.includes(current.tile))locator(ctx,current,c,z)
+    }
     const ready=scene.anchor&&!middle?[]:visible.filter(t=>t.status==='ready')
     // Reveal the leads when a neighbor enters the usable window. Ordinary
     // scrolling within a long proof and slivers behind controls do not count.
