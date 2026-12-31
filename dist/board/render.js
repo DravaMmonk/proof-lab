@@ -4,19 +4,19 @@ import {drawPortFormulas} from './port-glyphs.js'
 import {scopeColors} from './scope-colors.js'
 import {markCase} from '../ui/case-picker.js'
 import {stopReplay} from '../ui/case-replay.js'
-import {readings,constructionReports} from '../ui/experiment.js'
-import {circuitFaces,alternatives,formatChoice,gateMarkup,portFormula,shownSymbols} from './faces.js'
+import {readings} from '../ui/experiment.js'
+import {alternatives,formatChoice,gateMarkup,portFormula,shownSymbols} from './faces.js'
 import {portDetail,pendingTerm} from './port-display.js'
 import {matchingPorts,stateLabels} from './port-state.js'
 import {slotIndex} from './term-index.js'
 import {componentLabels} from '../course/lessons.js'
 import {displayType} from '../core/proof.js'
 import {icon} from '../assets/art.js'
-import {$,all,esc,formulaMarkup,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
+import {$,all,esc,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session,hardMode} from '../course/session.js'
 import {showTooltip,hideTooltip,setFormulaTip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
-import {terminalColumns} from './flow.js'
+import {mountFaces,socketAnchor} from './face-layout.js'
 import {mountWires,placePorts} from './wire-layer.js'
 import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,applyView,deskSpace,maxZoom,boardBounds} from './layout.js'
 
@@ -109,25 +109,6 @@ export function syncReadings(){
     applyView()
   }else paintReadings()
 }
-function prepareReadings(report){
-  if(compactReadings()&&!workspace.casesOpen)return
-  const samples=readings(session.lesson,report)
-  if(!samples.length)return
-  for(const card of all('.node',$('pieces'))){
-    const values=new Set(samples.map(s=>s.current.get(card.dataset.id)))
-    values.delete(undefined)
-    if(!values.size)continue
-    const field=card.querySelector('.terminal-text,.readout')
-    const stack=document.createElement('span')
-    stack.className='reading-space'
-    stack.innerHTML=[...values].map(v=>'<span data-value="'+esc(v)+'">'+formulaMarkup(v)+'</span>').join('')
-    field.append(stack)
-  }
-  // Center the formula in the space shared with the hidden reading.
-  const shifts=all('.reading-space',$('pieces')).map(el=>[el.parentElement,el.offsetHeight/2])
-  for(const [field,shift] of shifts)field.style.setProperty('--reading-shift',shift+'px')
-  paintReadings()
-}
 export function paintReadings(){
   const {lesson,task,report,caseIndex}=session
   const index=task.workshop||lesson.taskKind==='definition'?caseIndex:0
@@ -180,45 +161,15 @@ export function draftGate(kind,id){
   if(!workspace.phone)drawPortFormulas(el)
   return el
 }
-function renderFaces(task,report){
-  const model=circuitFaces(session.lesson,session.board,task,report,session.checked,hardMode())
-  ;({terms,faces,choices,view,labels}=model)
-  workspace.wiring=model.wiring
-  cards.localEntries=model.locals
-  const {inputs,outputs}=terminalColumns(model.wiring.expected.ir)
-  $('board').style.setProperty('--inputs',inputs)
-  $('board').style.setProperty('--outputs',outputs)
-  $('pieces').innerHTML=model.html
-  prepareReadings(report||model.wiring.expected)
-}
-// Different construction examples can put longer labels on the same cards.
-// Measure each version before painting, leaving the selected example mounted.
-function renderExamples(){
-  const {lesson,task,report}=session
-  if(lesson.taskKind!=='construction'||lesson.cases.length===1)return renderFaces(task,report)
-  const sizes=new Map()
-  const reports=constructionReports(lesson,session.board,task,report)
-  for(const other of [...lesson.cases.filter(c=>c!==task),task]){
-    renderFaces(other,reports.get(other))
-    for(const el of $('pieces').children){
-      const id=el.dataset.id,old=sizes.get(id),style=getComputedStyle(el)
-      sizes.set(id,{
-        w:Math.max(old?.w||0,Math.ceil(parseFloat(style.width))),
-        h:Math.max(old?.h||0,Math.ceil(parseFloat(style.height)))
-      })
-    }
-  }
-  for(const el of $('pieces').children){
-    const {w,h}=sizes.get(el.dataset.id)
-    el.style.width=w+'px'
-    el.style.minHeight=h+'px'
-  }
-}
 function renderBoard(priority){
   const previousSize=workspace.size
   measure()
   $('pieces').classList.toggle('intro',session.lesson.presentation.mode==='match')
-  renderExamples()
+  const model=mountFaces($('pieces'),session,{hard:hardMode(),compact:compactReadings()&&!workspace.casesOpen})
+  ;({terms,faces,choices,view,labels}=model)
+  workspace.wiring=model.wiring
+  cards.localEntries=model.locals
+  paintReadings()
   scopePalette=scopeColors(session.board.nodes,cards.localEntries,scopePalette.byOwner)
   const {expected,invalid}=workspace.wiring
   mountPorts(expected,invalid)
@@ -276,12 +227,7 @@ function mountPorts(expected,invalid){
       }
       button.setAttribute('aria-description',slotFormula(tip,true))
     }
-    const anchor=document.createElement('span')
-    anchor.className=button.className+' port-anchor'
-    anchor.dataset.socket=key
-    anchor.style.cssText=button.style.cssText
-    anchor.setAttribute('aria-hidden','true')
-    button.replaceWith(anchor)
+    const anchor=socketAnchor(button)
     layer.append(button)
     return {anchor,button,key,owner:anchor.closest('.node')}
   })

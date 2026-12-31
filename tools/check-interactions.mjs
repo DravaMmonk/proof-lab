@@ -272,6 +272,29 @@ async function neighbors(){
   await tap('close')
   assert.deepEqual(await shape('#pieces'),expected)
   assert.equal(await page.locator('#wires .lead').count(),wires)
+
+  // A reloaded draft has no cached measurements. This construction adds
+  // a gate with two inputs and needs space for three different examples.
+  await visit('3-2',1)
+  await page.evaluate(async()=>{
+    const {add,pick}=await import('./board/board.js')
+    add('app')
+    pick('s0')
+    pick('p4.0')
+    const {group}=lab.session
+    group.saves[group.index].board=structuredClone(lab.session.board)
+  })
+  await frames()
+  assert.equal(await page.evaluate(()=>lab.session.board.links['p4.0']),'s0')
+  const saved=await shape('#pieces')
+  await visit('3-2',0)
+  await page.evaluate(()=>{
+    const {map,camera}=lab.workspace
+    map.pan({camera:{...camera}},0,-480)
+  })
+  await frames()
+  assert.deepEqual(await shape('.map-preview[data-task="3-2.2"]'),saved)
+  await page.evaluate(()=>lab.workspace.map.cancel())
 }
 async function recovery(){
   await visit('1-1',0)

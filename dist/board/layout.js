@@ -25,8 +25,8 @@ let settled=new Map(),measured
 function boundY(y,height){
   return workspace.phone?Math.max(y,Math.ceil(mobileTop+height/2)):y
 }
-export function cardBox(el,id,x,y){
-  const w=el.offsetWidth,h=el.offsetHeight,side=boundX(4800,w)
+export function cardBox(el,id,x,y,zoom){
+  const w=el.offsetWidth,h=el.offsetHeight,side=boundX(4800,w,zoom)
   return {id,el,w,h,x,y,flowAxis:workspace.phone?'y':'x',left:-side,right:side,top:workspace.phone?boundY(-4800,h):-4800,
     bottom:4800,gapX:workspace.phone?8:28,gapY:workspace.phone?28:18}
 }
@@ -49,7 +49,7 @@ function referenceMissionHeight(panel){
   panel.classList.remove('measure-phone')
   return height
 }
-export function phoneOpening(boxes,links,z,panel=$('mission'),tray=$('shelf').offsetHeight>0){
+function phoneOpening(boxes,links,z,panel=$('mission'),tray=$('shelf').offsetHeight>0){
   let space
   if(panel===$('mission'))space=phoneSpace()
   else{
@@ -62,14 +62,14 @@ export function phoneOpening(boxes,links,z,panel=$('mission'),tray=$('shelf').of
   const limit=openingHeight(referenceMissionHeight(panel),tray)
   return openingPortrait(boxes,links,workspace.size.w,mobileTop,Math.floor(space)-1,z,limit)
 }
-export function arrangedPositions(boxes=boardCards(),z=phoneMinZoom,opening=false){
-  const {phone,size}=workspace
-  if(phone){
-    if(opening)return phoneOpening(boxes,session.board.links,z)
-    return portraitLayout(boxes,session.board.links,size.w,mobileTop,Math.floor(phoneSpace())-1,z)
-  }
+function deskPositions(boxes,links,opening){
   const {width,top,bottom}=deskSpace()
-  return flowLayout(boxes,session.board.links,false,size.w,0,width,bottom-top,opening?openingWidth:Infinity)
+  return flowLayout(boxes,links,false,workspace.size.w,0,width,bottom-top,opening?openingWidth:Infinity)
+}
+export function arrangedPositions(){
+  const boxes=boardCards(),{links}=session.board
+  return workspace.phone?portraitLayout(boxes,links,workspace.size.w,mobileTop,Math.floor(phoneSpace())-1,phoneMinZoom)
+    :deskPositions(boxes,links,false)
 }
 export function canvasArea(){
   const board=$('board').getBoundingClientRect()
@@ -149,7 +149,6 @@ function settleBoard(priority){
   }
   const cards=boardCards()
   const mode=workspace.phone?'phone':'desk'
-  const saved=session.board.pos[mode]??{}
   const sameBoard=measured?.board===session.board&&measured.mode===mode&&
     (!workspace.phone||measured.zoom===workspace.camera.z)
   // Restore the measured opening when a task is revisited. Different
@@ -176,9 +175,19 @@ function settleBoard(priority){
   if(priority?.resize||(!priority&&sameBoard&&measured.task===session.task)){
     priority=resizeAnchors(cards,measured.sizes)
   }
+  const result=resolveLayout(cards,session.board,{priority})
+  if(!result)return false
+  settled=result
+  mountCards(cards,mode,priority)
+  return true
+}
+// Keep the result detached until the active editor actually mounts the cards.
+export function resolveLayout(cards,board,{priority,brief,tray}){
+  const saved=board.pos[workspace.phone?'phone':'desk']??{}
   const missing=cards.filter(c=>!saved[c.id])
   if(missing.length&&!priority?.insert){
-    const positions=arrangedPositions(cards,workspace.camera.z,true)
+    const positions=workspace.phone?phoneOpening(cards,board.links,brief?minZoom():workspace.camera.z,brief,tray)
+      :deskPositions(cards,board.links,true)
     if(!positions)return false
     for(const c of missing)[c.x,c.y]=positions[c.id]
     // A newly visible assumption must yield to the player's existing layout.
@@ -187,18 +196,12 @@ function settleBoard(priority){
   for(const c of cards)if(saved[c.id])[c.x,c.y]=saved[c.id]
   // Reflow saved rows in reading order without overwriting the player's positions.
   if(workspace.phone&&!priority)cards.sort((a,b)=>a.y-b.y||a.x-b.x)
-  let result
-  if(priority?.move)result=pushCards(cards,priority.move)
-  else if(!priority?.insert){
-    if(priority instanceof Set)for(const c of cards){
-      if(settled.has(c.id))[c.x,c.y]=settled.get(c.id)
-    }
-    result=separateCards(cards,priority,session.board.links)
-  }else result=insertCard(cards,priority)
-  if(!result)return false
-  settled=result
-  mountCards(cards,mode,priority)
-  return true
+  if(priority?.move)return pushCards(cards,priority.move)
+  if(priority?.insert)return insertCard(cards,priority)
+  if(priority instanceof Set)for(const c of cards){
+    if(settled.has(c.id))[c.x,c.y]=settled.get(c.id)
+  }
+  return separateCards(cards,priority,board.links)
 }
 function mountCards(cards,mode,priority){
   measured={board:session.board,task:session.task,mode,width:workspace.size.w,
@@ -310,9 +313,9 @@ export function revealAssumption(id){
   }
 }
 // Mobile uses a fixed-width board. Measure rendered cards, including saved layouts.
-function boundX(x,width){
+function boundX(x,width,zoom=workspace.camera.z){
   if(!workspace.phone)return x
-  const edge=phoneEdge(workspace.size.w,width,workspace.camera.z)
+  const edge=phoneEdge(workspace.size.w,width,zoom)
   return clamp(x,-edge,edge)
 }
 function setPosition(id,x,y,board=session.board){

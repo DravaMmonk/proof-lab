@@ -1,25 +1,27 @@
 import {data,lessons,session,hardMode} from '../course/session.js'
-import {withLibrary} from '../course/library.js'
+import {savedSubmission,withLibrary} from '../course/library.js'
 import {$,all} from '../ui/dom.js'
 import {circuitFaces} from './faces.js'
-import {terminalColumns} from './flow.js'
-import {minZoom,phoneOpening} from './layout.js'
+import {mountFaces} from './face-layout.js'
+import {drawPortFormulas} from './port-glyphs.js'
+import {assess,assessTask} from '../core/proof.js'
+import {sameCircuit} from './submission.js'
+import {workspace} from './workspace.js'
+import {cardBox,minZoom,resolveLayout} from './layout.js'
 import {briefText} from '../ui/mission.js'
 import {port,handles} from './wire-shape.js'
 
 // A saved board can be visible before its first visit in this session.
 // Use the same face builder as the editor, without installing a second editor.
-function faces(part){
-  const base=lessons[part.index].tasks[part.step]
-  const lesson=withLibrary(base,data,session.library)
-  const {html,view}=circuitFaces(lesson,part.board,lesson.cases[0],undefined,false,hardMode())
-  return {lesson,html,view}
+function previewLesson(part){
+  return withLibrary(lessons[part.index].tasks[part.step],data,session.library)
 }
 
 function faceLayer(part,html){
   const root=document.createElement('div')
   root.className='board-layer circuit map-preview'+(lessons[part.index].tasks[part.step].presentation.mode==='match'?' intro':'')
   root.dataset.task=part.number
+  if(!html)return root
   root.innerHTML=html
   // Never duplicate live editor IDs, controls, focus targets or actions.
   for(const el of all('button,.port-anchor',root))el.remove()
@@ -32,55 +34,77 @@ function faceLayer(part,html){
   return root
 }
 
-// The reference opening is measured at 390px. Intro cards track the
-// phone width, and short screens also reclaim the hidden reading row.
-// Measure these faces together once, before attaching the local leads.
-export function sizeOpenings(world,scene){
-  const compact=document.body.clientHeight<610
-  const pending=[]
-  // Only the first ring is reachable from the workbench in a single pan.
-  const {anchor,frame}=scene
+function preparePart(item,compact,zoom){
+  const {part,root}=item
+  const {board}=part,lesson=previewLesson(part),task=lesson.cases[0]
+  const saved=savedSubmission(data,lessons[part.index],lesson)
+  const submitted=saved&&sameCircuit(saved.board,board)
+  const report=submitted?assessTask(board,lesson):assess(board,task)
+  if(workspace.phone)root.style.setProperty('--page-width',Math.floor((workspace.size.w-18)/zoom)+'px')
+  $('neighbors').append(root)
+  const state={lesson,board,task,report,checked:submitted&&report.pass}
+  const {view}=mountFaces(root,state,{compact,hard:hardMode(),preview:true})
+  if(!workspace.phone)drawPortFormulas(root)
+  if(workspace.phone&&part.diagram.cards.some(c=>!board.pos.phone?.[c.id])){
+    const brief=item.brief=document.createElement('section')
+    brief.inert=true
+    brief.className='play-mission shut'
+    brief.innerHTML='<div class="mission-copy">'+briefText(part.index,part.step,lesson,task,view.full)+'</div>'
+    $('sidebar').append(brief)
+    item.tray=lesson.tray.length>0&&!lesson.presentation.trayClosed
+  }
+}
+
+function measurePart(world,item,zoom){
+  const {root,part}=item
+  const cards=Array.from(root.children,el=>cardBox(el,el.dataset.id,0,0,zoom))
+  const pos=resolveLayout(cards,part.board,item)
+  if(!pos)return
+  const boxes=new Map()
+  for(const {id,w,h,el} of cards){
+    const [x,y]=pos.get(id),ports={}
+    const card=el.getBoundingClientRect()
+    for(const anchor of all('.port-anchor',el)){
+      const r=anchor.getBoundingClientRect(),index=anchor.dataset.socket.split('.')[1]??-1
+      ports[index]=[(r.left-card.left+(r.width-card.width)/2)/workspace.camera.z,
+        (r.top-card.top+(r.height-card.height)/2)/workspace.camera.z]
+    }
+    boxes.set(id,{x,y,w,h,ports})
+  }
+  world.sizePreview(part,{html:root.innerHTML,boxes})
+}
+
+// Measure restored layouts once, near the active board. Batch the inserts
+// before reading the boxes, especially on small phones with many branches.
+export function sizeNeighbors(world,scene){
+  const compact=world.phone&&document.body.clientHeight<610
+  const {anchor,frame}=scene,pending=[]
   for(const t of scene.tiles){
     if(t===anchor||Math.abs(t.x)>(anchor.w+t.w)/2+frame.w||Math.abs(t.y)>(anchor.h+t.h)/2+frame.h)continue
     const part=t.sections[0].source
     if(part.sample||part.status==='locked')continue
     const task=lessons[part.index].tasks[part.step]
-    if(!compact&&task.presentation.mode!=='match')continue
-    const {html,view,lesson}=faces(part),root=faceLayer(part,html)
-    const {inputs,outputs}=terminalColumns(task.cases[0])
-    root.style.setProperty('--inputs',inputs)
-    root.style.setProperty('--outputs',outputs)
-    $('neighbors').append(root)
-    const brief=document.createElement('section')
-    brief.inert=true
-    brief.className='play-mission shut'
-    brief.innerHTML='<div class="mission-copy">'+briefText(part.index,part.step,lesson,lesson.cases[0],view.full)+'</div>'
-    $('sidebar').append(brief)
-    pending.push({part,root,html,brief,lesson})
+    if(part.board===task.start&&!compact&&task.presentation.mode!=='match')continue
+    pending.push({part,root:faceLayer(part)})
   }
-  if(!pending.length)return
-  for(const {part,root,html,brief,lesson} of pending){
-    const cards=Array.from(root.children,el=>{
-      const id=el.dataset.preview,style=getComputedStyle(el)
-      const w=Math.ceil(parseFloat(style.width)),h=compact?Math.ceil(parseFloat(style.height)):part.diagram.byId.get(id).h
-      return {id,w,h}
-    })
-    const tray=lesson.tray.length>0&&!lesson.presentation.trayClosed
-    const pos=phoneOpening(cards,part.board.links,minZoom(),brief,tray)
-    if(!pos)continue
-    const boxes=new Map()
-    for(const {id,w,h} of cards){
-      const [x,y]=part.board.pos.phone?.[id]??pos[id]
-      boxes.set(id,{x,y,w,h,ports:{}})
-    }
-    world.sizePreview(part,{html,boxes})
+  if(!pending.length)return false
+  const zoom=minZoom()
+  try{
+    for(const item of pending)preparePart(item,compact,zoom)
+    for(const item of pending)measurePart(world,item,zoom)
+    return pending.some(({part})=>part.sample)
+  }finally{
+    for(const {root,brief} of pending){root.remove();brief?.remove()}
   }
-  for(const {root,brief} of pending){root.remove();brief.remove()}
-  return true
 }
 
 function preview(part,phone,left,top){
-  const root=faceLayer(part,part.sample?.html??faces(part).html)
+  let html=part.sample?.html
+  if(!html){
+    const lesson=previewLesson(part)
+    html=circuitFaces(lesson,part.board,lesson.cases[0],undefined,false,hardMode()).html
+  }
+  const root=faceLayer(part,html)
   const {byId,wires}=part.diagram
   // Keep the editor's coordinates on the cards and sockets. Only the
   // parent translates by the (possibly fractional) distance to the editor.
