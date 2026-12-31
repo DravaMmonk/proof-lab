@@ -141,6 +141,9 @@ function align(tiles,root,pitch){
       }
       const lo=before?before.y+(before.h+t.h)/2+gutter:t.y
       const hi=after?after.y-(after.h+t.h)/2-gutter:t.y
+      const follows=p=>p&&(t.parents.includes(p)||p.parents.includes(t))
+      if(follows(before)&&y/count-lo>pitch*.75){y+=lo;count++}
+      if(follows(after)&&hi-y/count>pitch*.75){y+=hi;count++}
       t.y=Math.round(Math.max(lo,Math.min(y/count,hi)))
     }
   }
@@ -202,6 +205,13 @@ function spread(order,root,first,pitch){
       let pull=0
       for(const p of t.sides)pull+=p.slot[0]-col
       x+=pitch*(.16*Math.sign(pull)+.3*Math.sin(row*2.1-col*1.4))
+      // Leave a stagger, but avoid a whole empty board between
+      // directly connected circuits when the outer column has room.
+      if(step)for(const p of t.sides){
+        if((p.slot[0]-col)*step<0)continue
+        const edge=p.x-Math.sign(step)*((t.w+p.w)/2+gutter)
+        if((edge-x)*Math.sign(step)>pitch*1.25)x+=(edge-x)*.75
+      }
     }
     t.x=Math.max(left,Math.min(right,Math.round(x)))
     placed.push(t)

@@ -32,42 +32,6 @@ function snapshot(layers){
   return canvas
 }
 
-// The two maps arrange distant boards differently. Keep the selected
-// circuit registered while the surrounding paper changes under the camera.
-export function mapBlend(panel,from,inward){
-  const layer=document.createElement('div')
-  const sheet=snapshot([$('proof-map'),$('proof-light')])
-  const width=panel.clientWidth,height=panel.clientHeight
-  layer.className='atlas-blend'
-  layer.append(sheet)
-  if(!inward)layer.append(copy($('atlas-art')))
-  // Reuse both end frames. Fitting the whole atlas must not temporarily
-  // mount every detailed circuit in a large neighborhood.
-  function transform(base,view){
-    const z=view.z/base.z
-    const x=width/2*(1-z)+(base.x-view.x)*view.z
-    const y=height/2*(1-z)+(base.y-view.y)*view.z
-    return 'translate('+x+'px,'+y+'px) scale('+z+')'
-  }
-  return {
-    frame(view,p,to){
-      if(!layer.isConnected)panel.append(layer)
-      const k=Math.min(1,Math.max(0,(p-(inward?.5:.1))/.4))
-      const opacity=k*k*(3-2*k)
-      layer.style.transform=transform(from,view)
-      layer.style.opacity=1-opacity
-      panel.style.setProperty('--map-transform',transform(to,view))
-      panel.style.setProperty('--map-ink',opacity)
-    },
-    dispose(){
-      layer.remove()
-      sheet.width=0
-      panel.style.removeProperty('--map-transform')
-      panel.style.removeProperty('--map-ink')
-    }
-  }
-}
-
 function midpoint(el){
   const {left,top,width,height}=el.getBoundingClientRect()
   return {x:left+width/2,y:top+height/2}

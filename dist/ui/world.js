@@ -163,7 +163,10 @@ export function mountWorld(enter,resizeBoard){
     if(viewport&&viewport!==sizeKey()){
       if(traveling||workspace.gesture)return
       build()
-      if(atlas.browsing())atlas.reframe(map,scene())
+      if(atlas.browsing()){
+        scene()
+        atlas.reframe(map,current)
+      }
     }
     if(atlas.browsing())return atlas.draw()
     const s=scene()
@@ -235,8 +238,8 @@ export function mountWorld(enter,resizeBoard){
   function open(known){
     if(atlas.browsing()||blocked())return
     stopReplay()
-    const s=scene()
-    atlas.open(map,s,known&&destinations(s,known))
+    scene()
+    atlas.open(map,current,known&&destinations(current,known))
   }
   function hide(){
     cancel()

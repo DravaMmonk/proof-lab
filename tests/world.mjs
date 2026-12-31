@@ -12,7 +12,7 @@ import {followCards} from '../dist/board/world-wires.js'
 import {handles,bezier} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
 import {destinations,advance} from '../dist/board/world-pulse.js'
-import {mapScales,mapView,travelView,taskAtPoint,directTap,focusTarget,localScales,localNeighbor,nearestReady,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
+import {mapScales,mapView,travelView,taskAtPoint,attract,focusTarget,nextTask,nearestReady,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
 
 const {lessons,sources}=course(route())
 const blank=()=>({done:[],taskDone:[],taskAt:{},grants:[],sets:{},notebook:{}})
@@ -55,6 +55,14 @@ test('one region per level contains all task circuits and follows their real siz
       assert.equal(t.sections.length,lessons[t.index].tasks.length)
       for(const p of t.sections){
         assert(map.at(p.x,p.y)===t)
+        for(const strip of p.strips){
+          const x=(strip.left+strip.right)/2,y=(strip.top+strip.bottom)/2
+          assert(taskAtPoint(map,x,y)===p,p.key)
+        }
+        for(const [i,[x,y]] of p.border.entries()){
+          const [u,v]=p.border.at(i-1)
+          assert(x===u||y===v,p.key)
+        }
         for(const c of p.diagram.cards)for(const dx of [-1,1])for(const dy of [-1,1])
           assert(map.at(c.x+dx*c.w/2,c.y+dy*c.h/2)===t,t.number+' '+c.id)
       }
@@ -198,14 +206,13 @@ test('a fork shows all the opened levels and keeps direct examples separate from
     const [first,type,proof,letters]=map.tiles
     assert.equal(proof.sections[1].status,'locked')
     const origin=first.active
-    const local=neighborhood(map,origin)
-    const fork=destinations(local,new Set([origin.key]))
+    const fork=destinations(origin,new Set([origin.key]))
     assert.deepEqual(fork.map(w=>w.to.index).sort(),[1,2,3])
-    assert(fork.every(w=>local.links.includes(w)))
-    const single=destinations(local,new Set([proof.active.key,letters.active.key]))
+    assert(fork.every(w=>map.links.includes(w)))
+    const single=destinations(origin,new Set([proof.active.key,letters.active.key]))
     assert.equal(single.length,1)
-    assert(single[0].to.source===type.active)
-    assert.equal(destinations(local,new Set(map.tasks.map(t=>t.key))).length,0)
+    assert(single[0].to===type.active)
+    assert.equal(destinations(origin,new Set(map.tasks.map(t=>t.key))).length,0)
     const references=part=>part.inputs.filter(e=>e.from===origin).map(e=>[e.goal,e.card.id])
     assert.deepEqual(references(type.active),[['t2','s1']])
     assert.deepEqual(references(proof.active),[['t0','s1']])
@@ -214,17 +221,15 @@ test('a fork shows all the opened levels and keeps direct examples separate from
     assert(!link.solid)
     assert.equal(link.start.arms.length,3)
     assert.equal(link.end.arms.length,3)
-    const limits=localScales(local,phone?320:1024,phone?520:600)
-    const camera=limits.home
-    for(const t of local.tiles){
-      assert((Math.abs(camera.x-t.x)+t.w/2)*camera.z<limits.width/2)
-      assert((Math.abs(camera.y-t.y)+t.h/2)*camera.z<=limits.height/2-60+.001)
-    }
+    const limits=mapScales(map,phone?320:1024,phone?520:600)
     for(const wire of fork){
-      assert(wire.from===local.center)
-      assert(taskAtPoint(local,wire.to.x,wire.to.y)===wire.to)
+      const t=wire.to
+      assert(wire.from===origin)
+      assert(taskAtPoint(map,t.x,t.y)===t)
+      assert((Math.abs(origin.x-t.x)+t.w/2)*limits.near<limits.width/2)
+      assert((Math.abs(origin.y-t.y)+t.h/2)*limits.near<limits.height/2-60)
     }
-    assert(localNeighbor(local,local.center,phone?0:1,phone?1:0).source===proof.active)
+    assert(nextTask(map,origin,phone?0:1,phone?1:0)===proof.active)
   }
   const level=lessons[2],task=level.tasks[0]
   recordTask(state,level,2,task,task.config.referenceAnswer,'First')
@@ -232,9 +237,8 @@ test('a fork shows all the opened levels and keeps direct examples separate from
   const [a,b]=map.tiles[2].sections
   assert.equal(b.status,'ready')
   assert(map.tiles[2].active===b)
-  const first=neighborhood(map,a)
-  assert(destinations(first,new Set([a.key]))[0].to.source===b)
-  assert.deepEqual(destinations(first,new Set([a.key,b.key])).map(w=>w.to.key),[b.key])
+  assert(destinations(a,new Set([a.key]))[0].to===b)
+  assert.deepEqual(destinations(a,new Set([a.key,b.key])).map(w=>w.to.key),[b.key])
   const s=neighborhood(map,b)
   const prior=s.links.find(w=>w.from.source===a)
   assert(prior.solid&&prior.end.arms[0].card.id==='s2')
@@ -243,18 +247,25 @@ test('a fork shows all the opened levels and keeps direct examples separate from
   assert.equal(map.tiles[5].status,'locked')
 })
 
-test('the atlas zooms into a distant level before accepting a direct tap',()=>{
-  const state=blank()
-  complete(state,0)
+test('the middle camera pulls toward a task while dragging and settles without entering it',()=>{
   for(const [width,height] of [[320,520],[440,956],[1024,600],[1440,900]]){
-    const map=world(state,width<1024,{width,height})
+    const map=world(blank(),width<1024,{width,height})
     const limits=mapScales(map,width,height)
-    const first=map.tiles[0]
     const z=limits.near
-    for(const {to} of first.active.exits){
-      assert(directTap(to,limits,z,to.x,to.y),to.number+' at '+width)
-      assert(!directTap(to,limits,limits.full,to.x,to.y))
-      if(.15<limits.near*.74)assert(!directTap(to,limits,.15,to.right+10,to.y))
+    for(const t of map.tasks){
+      const raw={x:t.x+14/z,y:t.y-9/z,z}
+      assert(taskAtPoint(map,raw.x,raw.y)===t)
+      const pulled=attract(t,raw,limits)
+      assert(pulled.x<raw.x&&pulled.x>t.x)
+      assert(pulled.y>raw.y&&pulled.y<t.y)
+      assert.deepEqual(attract(t,pulled,limits,true),{x:t.x,y:t.y,z})
+      assert.equal(focusTarget(map,limits,pulled),undefined)
+      const reading={...raw,z:z*2}
+      assert.equal(attract(t,reading,limits,true),reading)
+      const edge={x:t.right,y:t.y,z}
+      assert.equal(attract(t,edge,limits),edge)
+      const distant={...raw,x:t.x+width/z}
+      assert.equal(attract(t,distant,limits,true),distant)
     }
   }
 })
@@ -265,7 +276,7 @@ test('finishing a branch points to an available task without inventing an exit',
   complete(state,3)
   for(const phone of [false,true]){
     const map=world(state,phone),from=map.tiles[3].sections[1]
-    assert.deepEqual(destinations(neighborhood(map,from),new Set()),[])
+    assert.deepEqual(destinations(from,new Set()),[])
     const next=nearestReady(map,from)
     assert.equal(next.status,'ready')
     assert([1,2].includes(next.index))
@@ -587,9 +598,9 @@ test('zoom stays anchored and only a close, unlocked, centered task can snap',()
     assert.equal(pinch.x,view.x)
     assert.equal(pinch.y,view.y)
     assert.equal(focusTarget(map,limits,view),undefined)
-    assert.equal(focusTarget(map,limits,pinch),tile.active)
-    assert.equal(focusTarget(map,limits,{...pinch,x:tile.x+.46*tile.w}),undefined)
-    assert.equal(focusTarget(map,limits,{...pinch,x:tile.x+tile.w}),undefined)
+    assert.equal(focusTarget(map,limits,{...pinch,z:limits.enter}),tile.active)
+    assert.equal(focusTarget(map,limits,{...pinch,z:limits.enter,x:tile.x+.46*tile.w}),undefined)
+    assert.equal(focusTarget(map,limits,{...pinch,z:limits.enter,x:tile.x+tile.w}),undefined)
     assert.deepEqual(mapView(map,limits,view,1e-6,32,-43),{x:map.root.x,y:map.root.y,z:limits.full})
     for(const sx of [-1,1])for(const sy of [-1,1]){
       const pan=mapView(map,limits,view,view.z,sx*map.width,sy*map.height,0,0)
@@ -608,12 +619,12 @@ test('atlas hit testing and focus follow the actual task and never enter a locke
       const limits=mapScales(map,phone?440:1366,phone?956:768)
       for(const p of map.tasks){
         for(const c of p.diagram.cards)assert(taskAtPoint(map,c.x,c.y)===p,p.key)
-        assert(focusTarget(map,limits,{x:p.x,y:p.y,z:limits.focus})===(p.status==='locked'?undefined:p),p.key)
+        assert(focusTarget(map,limits,{x:p.x,y:p.y,z:limits.enter})===(p.status==='locked'?undefined:p),p.key)
         if(!p.step)continue
         const previous=p.tile.sections[p.step-1],y=(previous.bottom+p.top)/2
         assert(taskAtPoint(map,p.x,y-1)===previous)
         assert(taskAtPoint(map,p.x,y+1)===p)
-        assert.equal(focusTarget(map,limits,{x:p.x,y,z:limits.focus}),undefined)
+        assert.equal(focusTarget(map,limits,{x:p.x,y,z:limits.enter}),undefined)
       }
     }
   }
@@ -622,10 +633,10 @@ test('atlas hit testing and focus follow the actual task and never enter a locke
 test('the full map and focus thresholds fit both screen orientations',()=>{
   for(const [width,height] of [[320,520],[360,600],[375,667],[390,844],[430,930],[1024,600],[1440,900]]){
     const map=world(blank(),width<1024,{width,height}),limits=mapScales(map,width,height)
-    const {full,near,enter,focus}=limits
-    assert(full>0&&full<near&&near<enter&&enter<focus)
-    assert(2.7*near*map.w<=width)
-    assert(2.6*near*map.h<=height-94)
+    const {full,near,enter,max}=limits
+    assert(full>0&&2*full<near&&near<enter&&enter<max)
+    assert(2.4*near*map.w<=width+.001)
+    assert(2.3*near*map.h<=height)
     for(const t of map.tiles){
       assert((Math.abs(t.x-map.root.x)+t.w/2)*full<width/2)
       assert((Math.abs(t.y-map.root.y)+t.h/2)*full<height/2-70)
@@ -633,21 +644,23 @@ test('the full map and focus thresholds fit both screen orientations',()=>{
   }
 })
 
-test('the middle scale keeps the editor in focus and lets the camera reach distant uses',()=>{
+test('middle and overview share the same cuts and allow panning far outside the editor ring',()=>{
   for(const state of [blank(),solved])for(const phone of [false,true]){
     const map=world(state,phone)
+    const limits=mapScales(map,phone?390:1366,phone?844:768)
+    const {width,height,near:z}=limits
+    const start=map.tasks[0]
+    const visible=map.visible(start.x,start.y,width/2/z,height/2/z)
+    assert(visible.length>9)
+    assert(visible.some(t=>!adjacent(t,start.tile)))
+    for(const dx of [-1,1])for(const dy of [-1,1]){
+      assert(map.at(start.x+dx*width/2/z,start.y+dy*height/2/z))
+    }
+    assert(nextTask(map,start,phone?-1:0,phone?0:-1)===map.tasks[1])
     for(const p of map.tasks){
-      const scene=neighborhood(map,p)
-      const limits=localScales(scene,phone?390:1366,phone?844:768)
-      const {home,near,full,enter}=limits
-      assert.equal(home.z,near)
-      assert(full<near&&near<enter)
-      assert(taskAtPoint(scene,home.x,home.y)===scene.center,p.key)
-      assert(Math.min(p.w,p.h)*near>=38,p.key)
-      for(const t of scene.tiles){
-        const view=mapView(scene,limits,home,near,(home.x-t.x)*near,(home.y-t.y)*near,0,0)
-        assert(taskAtPoint(scene,view.x,view.y)===t.sections[0],t.number)
-      }
+      const view=mapView(map,limits,{x:start.x,y:start.y,z},z,(start.x-p.x)*z,(start.y-p.y)*z,0,0)
+      assert(taskAtPoint(map,view.x,view.y)===p,p.number)
+      assert.deepEqual(attract(p,view,limits,true),{x:p.x,y:p.y,z})
     }
   }
 })

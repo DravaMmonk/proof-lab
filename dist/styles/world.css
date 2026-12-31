@@ -40,15 +40,12 @@
 #atlas .game,#atlas .game>div,#atlas .kit-board{
   position:absolute;inset:0;display:block;background:none;pointer-events:none
 }
-#atlas .map-preview{filter:none;opacity:1}
+#atlas .map-preview{filter:grayscale(.9);opacity:.68}
+#atlas .map-preview.hovered{filter:grayscale(.36);opacity:.9}
+#atlas .map-preview.focused{filter:none;opacity:1}
 #atlas .map-preview .port{--port-mark:var(--play-ink)}
-#atlas :is(#proof-map,#atlas-art,#proof-light){
-  opacity:var(--map-ink,1);transform-origin:0 0;transform:var(--map-transform,none)
-}
 #atlas #atlas-art{z-index:2}
 #atlas #proof-light{z-index:1}
-#atlas .atlas-blend{position:absolute;inset:0;z-index:3;pointer-events:none;transform-origin:0 0}
-#atlas .travel-paper{width:100%;height:100%;display:block}
 #atlas #proof-map.pointing{cursor:pointer}
 #atlas #proof-map.panning{cursor:grabbing}
 #atlas-tools{
@@ -74,5 +71,6 @@
 }
 @media(prefers-reduced-motion:no-preference){
   #atlas-tools{animation:map-tools-in .22s ease-out}
+  #atlas .map-preview{transition:filter .14s,opacity .14s}
   @keyframes map-tools-in{from{opacity:0;transform:translateY(-5px)}}
 }

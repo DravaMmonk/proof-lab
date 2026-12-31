@@ -1,10 +1,9 @@
 // Complete the current level before leaving it. A fork contains only
 // destinations that were genuinely inaccessible before this submission.
-export function destinations(scene,known){
-  const from=scene.center.source
+export function destinations(from,known){
   const pending=from.tile.sections[from.step+1]
-  return scene.links.filter(({to})=>to!==scene.center&&to.status==='ready'&&
-    (pending?.status==='ready'?to.source===pending:!known.has(to.key)))
+  return from.exits.filter(({to})=>to.status==='ready'&&
+    (pending?.status==='ready'?to===pending:!known.has(to.key)))
 }
 
 // Work in distance along the rendered polyline. The signal stays in

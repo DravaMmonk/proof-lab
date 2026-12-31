@@ -108,14 +108,15 @@ async function checkAtlasFootprint(){
     return {
       center:alpha(.5,.5),corners:[.06,.94].flatMap(x=>[alpha(x,.06),alpha(x,.94)]),
       underBar:alpha(.5,bar.bottom/canvas.clientHeight),
-      transform:getComputedStyle(canvas).transform,blends:document.querySelectorAll('.atlas-blend').length
+      transform:getComputedStyle(canvas).transform,
+      clear:[canvas,lab.byId('proof-light'),lab.byId('atlas-art')].every(el=>!el.style.opacity)
     }
   })
   assert(result.center>220)
   assert.deepEqual(result.corners,[0,0,0,0])
   assert.equal(result.underBar,0)
   assert.equal(result.transform,'none')
-  assert.equal(result.blends,0)
+  assert(result.clear)
   await page.touchscreen.tap(12,page.viewportSize().height-12)
   await frames()
   assert(!await page.evaluate(()=>lab.workspace.map.traveling||!lab.workspace.map.browsing))
@@ -128,6 +129,41 @@ async function inEditor(){
 async function enterPreview(number){
   const {x,y}=await center('#map-faces [data-task="'+number+'"] .node')
   await page.touchscreen.tap(x,y)
+}
+async function dragMiddle(number){
+  const target=first('#map-faces [data-task="'+number+'"]')
+  const position=()=>target.evaluate(el=>{
+    const cards=Array.from(el.querySelectorAll('.node'),n=>n.getBoundingClientRect())
+    const middle=(a,b)=>(Math.min(...cards.map(c=>c[a]))+Math.max(...cards.map(c=>c[b])))/2
+    return {x:middle('left','right'),y:middle('top','bottom')}
+  })
+  const {width,height}=page.viewportSize(),touch=width<height&&engine==='chromium'
+  const from=await position()
+  const to={x:width/2+(width>height?22:0),y:height/2+(width<height?22:0)}
+  const cdp=touch&&await page.context().newCDPSession(page)
+  const send=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:point?[point]:[]})
+  if(touch){
+    await send('Start',from)
+    await send('Move',{x:(from.x+to.x)/2,y:(from.y+to.y)/2})
+    await send('Move',to)
+  }else{
+    await page.mouse.move(from.x,from.y)
+    await page.mouse.down()
+    await page.mouse.move(to.x,to.y,{steps:8})
+  }
+  await frames()
+  const p=await position(),gap=Math.hypot(p.x-width/2,p.y-height/2)
+  assert(gap>1&&gap<20,'The held board should be attracted to the center, gap '+gap)
+  assert.equal(await first('#atlas').getAttribute('data-focus-task'),number)
+  assert.equal(await page.locator('#map-faces .focused').count(),1)
+  if(touch){
+    await send('End')
+    await cdp.detach()
+  }else await page.mouse.up()
+  await page.waitForTimeout(340)
+  const settled=await position()
+  assert(Math.hypot(settled.x-width/2,settled.y-height/2)<2)
+  assert(await page.evaluate(()=>lab.workspace.map.browsing&&!lab.workspace.map.traveling))
 }
 async function pinchMaps(){
   // Playwright's touchscreen only supports taps. Chromium's touch
@@ -144,8 +180,13 @@ async function pinchMaps(){
   }
   await cdp.detach()
   await checkAtlasFootprint()
-  await tap('atlas:return')
+  await page.touchscreen.tap(phone.width/2,phone.height/2)
   await onMap()
+  assert.match(await first('#atlas').getAttribute('data-focus-task'),/^73-7\./)
+  await page.touchscreen.tap(phone.width/2,phone.height/2)
+  assert.match(await first('#atlas-hint').innerText(),/尚未解锁/)
+  assert.equal(await page.locator('#map-faces .node').count(),0)
+  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-1')
   await tap('atlas:return')
   await inEditor()
   assert.deepEqual(await page.evaluate(()=>lab.workspace.camera),before)
@@ -157,6 +198,13 @@ async function progression(){
   assert.equal(await page.locator('#map-faces .map-preview').count(),4)
   assert.equal(await page.locator('#map-faces :is([id],button,[tabindex],[data-do])').count(),0)
   assert.match(await first('#atlas-hint').innerText(),/1-3\.1/)
+  await dragMiddle('1-3.1')
+  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-1')
+  await tap('atlas:full')
+  await onMap('world')
+  await tap('atlas:return')
+  await onMap()
+  assert.equal(await first('#atlas').getAttribute('data-focus-task'),'1-3.1')
   await enterPreview('1-3.1')
   await intro()
   assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-3')
@@ -427,11 +475,19 @@ async function desktopMap(){
   const panel='#map-faces [data-task="3-1"]'
   assert.deepEqual(await readout(panel),readings)
   await visible(panel+' .watch-label')
-  assert.equal(await page.locator('#map-faces .map-preview').count(),9)
+  const count=await page.locator('#map-faces .map-preview').count()
+  assert(count>9&&count<48)
+  assert(await first(panel).evaluate(el=>el.classList.contains('focused')))
+  assert(await page.evaluate(()=>{
+    const canvas=lab.byId('proof-map'),ctx=canvas.getContext('2d')
+    return [.05,.5,.95].every(x=>[.05,.5,.95].every(y=>
+      ctx.getImageData(Math.floor(x*canvas.width),Math.floor(y*canvas.height),1,1).data[3]>0))
+  }))
+  await dragMiddle('2-1.2')
   await page.mouse.wheel(0,100)
   await onMap('world')
   await checkAtlasFootprint()
-  assert.equal(await page.locator('#map-faces .node,.atlas-blend').count(),0)
+  assert.equal(await page.locator('#map-faces .node').count(),0)
   assert(await first('#atlas-hint').isHidden())
   await page.keyboard.press('Escape')
   await onMap()
@@ -458,16 +514,23 @@ async function desktopMap(){
     await page.keyboard.press('-')
     await onMap(mode)
   }
-  await tap('atlas:return')
+  await page.mouse.click(512,300)
   await onMap()
+  const focus=await first('#atlas').getAttribute('data-focus-task')
+  assert.match(focus,/^73-7\./)
   await page.setViewportSize(phone)
   await visible('#atlas-layout.play-phone .node')
+  assert.equal(await first('#atlas').getAttribute('data-focus-task'),focus)
   await page.setViewportSize({width:1024,height:600})
   await visible('#atlas-layout.play-desk .node')
+  assert.equal(await first('#atlas').getAttribute('data-focus-task'),focus)
+  await page.keyboard.press('Home')
+  await frames()
+  assert.equal(await first('#atlas').getAttribute('data-focus-task'),'3-1')
   await tap('atlas:return')
   await inEditor()
   assert.deepEqual(await state(),before)
-  assert.equal(await page.locator('.atlas-blend,.travel-layer,.travel-paper').count(),0)
+  assert.equal(await page.locator('#map-faces .node,.travel-layer,.travel-paper').count(),0)
   await page.emulateMedia({reducedMotion:'no-preference'})
 }
 async function desktopCases(){
