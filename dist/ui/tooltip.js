@@ -18,11 +18,11 @@ const tipFormula=el=>formulaTips.get(el)??slotFormula(el.dataset.typeTip)
 function tooltipTarget(target){
   const formula=target.closest?.('[data-type-tip]')
   if(formula)return formula
-  const mark=target.closest?.('.task-marks [data-mark],.course-switch .brief-id')
+  const mark=target.closest?.('.result-row th[aria-label],.task-mark[aria-label],.task-marks [data-mark],.course-switch .brief-id')
   if(mark)return mark
-  const button=target.closest?.('#game button[data-do][aria-label]:not([data-piece])')
-  if(!button||button.closest('dialog,.world-key'))return
-  if(button.closest('.play-stops,.task-switcher')||!button.innerText.trim())return button
+  const button=target.closest?.('button[data-do][aria-label]:not([data-piece],[data-choice])')
+  if(!button)return
+  if(button.closest('.play-stops,.task-switcher,.watch-label')||!button.innerText.trim())return button
 }
 function hideTooltip(){
   clearTimeout(tipTimer)
@@ -93,6 +93,9 @@ document.addEventListener('pointerout',e=>{
   if(e.pointerType==='mouse'&&tipTarget?.contains(e.target)&&!tipTarget.contains(e.relatedTarget))hideTooltip()
 })
 document.addEventListener('focusin',e=>{
+  // A newly opened dialog focuses its first control without a player request.
+  const dialog=e.target.closest('dialog')
+  if(dialog&&!dialog.contains(e.relatedTarget))return
   const el=tooltipTarget(e.target)
   if(el&&el.matches(':focus-visible'))showTooltip(el)
 })

@@ -49,7 +49,7 @@ test('all case columns have live readings on every card, independent of answer v
       const hard=casePicker(t,c,0,report,report.pass,true)
       for(const html of [normal,hard]){
         assert.match(html,/aria-label="案例"/)
-        assert.doesNotMatch(html,/case-note|undefined|NaN/)
+        assert.doesNotMatch(html,/case-note|undefined|NaN|<thead|序号|scope="col"/)
         assert.equal(html.split('aria-label="查看案例 ').length-1,count,t.id)
       }
       const goals=normal.split('class="result-row"').length-1
@@ -121,7 +121,7 @@ test('difficulty defaults to normal and stays with each save profile',()=>{
   assert.equal(loadPlayer(archive).difficulty,'normal')
 })
 
-test('column numbers identify the same case across inputs and results with a single tab stop',()=>{
+test('the first input names the whole case with a single tab stop and no extra header',()=>{
   const t=task('s2-2-count'),c=t.cases[0]
   const report=assessTask(t.config.referenceAnswer,t)
   const calls=report.results[0].calls
@@ -136,15 +136,16 @@ test('column numbers identify the same case across inputs and results with a sin
   }
   for(const checked of [false,true]){
     const html=casePicker(t,c,12,report,checked)
-    assert.match(html,/<thead><tr><th scope="row">序号<\/th>/)
-    assert.equal(html.match(/<th scope="col"/g).length,calls.length)
+    assert.equal(html.match(/<button type="button" class="sample-value/g).length,calls.length)
     assert.equal(html.match(/tabindex="0"/g).length,1)
-    assert.match(html,/aria-label="查看案例 13，[^"]+" aria-pressed="true" tabindex="0">13<\/button>/)
+    assert.match(html,/data-do="sample:12"><button [^>]*aria-label="查看案例 a [^"]+" aria-pressed="true" tabindex="0"><code>/)
     assert.match(html,/<th scope="row">a<\/th>/)
     assert.match(html,/<th scope="row">n<\/th>/)
     assert.equal(html.match(/<tbody>/g).length,1)
     for(const row of html.split('<tbody>')[1].matchAll(/<tr[^>]*>(.*?)<\/tr>/g))assert.equal(row[1].match(/<td\b/g).length,calls.length)
-    assert.equal(verifiedCases(t,c,report).match(/<tbody>/g).length,1)
+    const summary=verifiedCases(t,c,report)
+    assert.doesNotMatch(summary,/<thead|序号|scope="col"|<button/)
+    assert.equal(summary.match(/<tbody>/g).length,1)
     assert.equal(html.match(/aria-pressed="true"/g).length,1)
     assert.equal(html.match(/<td class="current"/g).length,3)
   }
@@ -208,7 +209,7 @@ test('numeric practice columns are checked on the live circuit and preserve the 
     assert.equal(report.examples.length,20)
     const html=casePicker(active,c,19,report,true)
     assert.doesNotMatch(html,/undefined|NaN/)
-    assert.match(html,/data-do="sample:19"[^>]+aria-pressed="true"/)
+    assert.match(html,/data-do="sample:19"><button [^>]+aria-pressed="true"/)
   }
 })
 
@@ -264,7 +265,7 @@ test('input and output watches show actual values while the flags keep their tar
   assert.equal(casePicker(t,c,0,open,false),casePicker(t,c,0,expected,true))
   const multi=task('lab-collapse')
   const html=casePicker(multi,multi.cases[0],0,assessTask(multi.start,multi),false)
-  for(const i of [1,2,3])assert(html.includes(icon('flag',16)+'预期'+i+'</span>'))
+  for(const name of ['φ','甲','乙'])assert(html.includes('aria-label="预期结果 · '+name+'">'+icon('flag',16)+'</th>'))
 })
 
 test('case replay expands the selected list and returns through the actual step circuit',()=>{

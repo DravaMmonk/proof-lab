@@ -99,10 +99,8 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .play-desk .case-picker+#term-panel:not([hidden]){flex:1 0 100px}
 @media(max-height:800px){.play-desk .case-picker+#term-panel:not([hidden])+#sidebar-art{display:none}}
 .case-tools{display:flex;align-items:center;gap:4px;margin:0 -5px 5px 0}
-.case-tools b{margin-right:auto;font-variant-numeric:tabular-nums}
-.case-tools small{font-size:.83rem;color:var(--muted)}
-.case-tools button{gap:4px;min-height:34px;padding:0 6px;border-radius:8px;font-size:.86rem;font-weight:700;color:var(--play-link)}
-.case-tools button svg{width:17px;height:17px}
+.case-tools b{margin-right:auto}
+.case-tools button{width:34px;height:34px;border-radius:8px;color:var(--play-link)}
 .case-tools button:is(:hover,:focus-visible){background:var(--play-mint)}
 .case-tools button[aria-pressed=true]{background:var(--play-gold);color:var(--play-on-gold)}
 .case-grid{
@@ -117,14 +115,11 @@ dialog.play-dialog.success[open] > div { animation: none; }
 }
 .case-grid table{width:max-content;min-width:100%;border-spacing:0;border-collapse:separate;font:650 .84rem/1.25 var(--play-font);font-variant-numeric:tabular-nums}
 .case-grid :is(th,td){position:relative;text-align:center;padding:0 2px;color:var(--muted)}
-.case-grid th{position:sticky;background:var(--grid-paper);white-space:nowrap;font-weight:700;z-index:1}
-.case-grid th[scope=row]{left:0;text-align:left;width:1%;padding:0 8px 0 0}
-.case-grid thead th{top:0;height:27px;z-index:2;font-size:.8rem}
-.case-grid thead th:first-child{z-index:3}
-.case-grid th[scope=col]{font-family:var(--play-number)}
-.case-grid th[scope=col] button{display:flex;width:100%;height:27px;font-weight:700;border-radius:8px 8px 0 0}
-.case-grid .result-row th span{display:inline-flex;align-items:center;gap:3px}
-.case-grid .result-row th{color:var(--play-link)}
+.case-grid th{position:sticky;left:0;z-index:1;background:var(--grid-paper);white-space:nowrap;font-weight:700;
+  width:1%;min-width:30px;padding:0 6px 0 0}
+.case-grid .result-row th{color:var(--play-link);cursor:help;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.case-grid .result-row svg{margin:auto}
+.case-grid button.sample-value{width:100%}
 .case-grid td[data-do]{cursor:pointer}
 .case-grid.dragging,.case-grid.dragging *{cursor:grabbing}
 .sample-value{
@@ -132,33 +127,30 @@ dialog.play-dialog.success[open] > div { animation: none; }
   color:var(--play-ink);background:color-mix(in srgb,var(--play-hair) 19%,var(--grid-paper))
 }
 .sample-value code{font:650 .9rem/1.25 var(--math);white-space:nowrap}
-/* Fit an eight-column truth table on the narrowest desktop. Long expressions
-   still set their own minimum width, and larger tables keep roomy targets. */
-.play-desk .case-picker table:has(th:nth-child(7)):not(:has(th:nth-child(10))){
-  & :is(td,th[scope=col]){padding-inline:1px}
-  & th[scope=row]{padding-right:5px}
+/* Fit short truth tables in narrow panels. Longer values keep their natural width. */
+.case-grid table:has(td:nth-child(7)):not(:has(td:nth-child(10))){
+  & td{padding-inline:1px}
   & .sample-value{min-width:23px;padding-inline:3px}
   & .sample-value code{font-size:.85rem}
 }
-.case-grid tbody tr+tr .sample-value{border-top:1px solid var(--grid-paper)}
-.case-grid tbody tr:last-child .sample-value{border-radius:0 0 7px 7px}
+.case-grid tr+tr .sample-value{border-top:1px solid var(--grid-paper)}
+.case-grid tr:first-child .sample-value{border-radius:7px 7px 0 0}
+.case-grid tr:last-child .sample-value{border-bottom-left-radius:7px;border-bottom-right-radius:7px}
 .sample-value.true-value{background:color-mix(in srgb,var(--play-link) 14%,var(--grid-paper))}
 .result-row .sample-value{color:var(--play-link);background:var(--play-mint)}
 .result-row .true-value{background:color-mix(in srgb,var(--play-link) 19%,var(--play-mint))}
 /* The entire column is a single target. Only its two ends have corners. */
-.case-picker :is(th[scope=col],td)::after{
+.case-picker td::after{
   content:"";position:absolute;inset:0 1px;pointer-events:none;
   border:2px solid var(--frame,transparent);border-block-width:0
 }
-.case-picker th[scope=col]::after{border-top-width:2px;border-radius:9px 9px 0 0}
-.case-picker tbody tr:last-child td::after{border-bottom-width:2px;border-radius:0 0 9px 9px}
+.case-picker tr:first-child td::after{border-top-width:2px;border-radius:9px 9px 0 0}
+.case-picker tr:last-child td::after{border-bottom-width:2px;border-bottom-left-radius:9px;border-bottom-right-radius:9px}
 .case-picker .hovered{--frame:color-mix(in srgb,var(--play-link) 50%,var(--grid-paper))}
 .case-picker :is(.reading,.current){--frame:var(--play-link);color:var(--play-link)}
-.case-picker th.current button{background:var(--play-mint)}
-#case-panel th button:focus-visible{outline:2px solid var(--play-ink);outline-offset:-4px}
+#case-panel .case-grid button:focus-visible{outline:2px solid var(--play-ink);outline-offset:-4px}
 @media(prefers-reduced-motion:no-preference){
-  .case-picker :is(th[scope=col],td)::after{transition:border-color .12s}
-  .case-picker th button{transition:background-color .12s}
+  .case-picker td::after{transition:border-color .12s}
 }
 .play-phone .case-picker~:is(.brief-text,.formula,.judgment){display:none}
 .play-phone .case-picker{margin:0;padding:0;border:0}

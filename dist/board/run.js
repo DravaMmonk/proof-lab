@@ -12,7 +12,7 @@ import {shelf} from '../ui/tray.js'
 import {focusCard} from './layout.js'
 import {syncReadings,paintTerms,labels,refresh} from './render.js'
 import {controls} from '../ui/toolbar.js'
-import {render,stopRun} from './board.js'
+import {render,stopRun,switchCase} from './board.js'
 import {summary} from '../ui/summary.js'
 
 // Walk only the submitted circuit, in dependency order. No stored solutions are needed.
@@ -76,7 +76,10 @@ function finish(){
   stopRun()
   session.checked=true
   if(!session.report.pass){
-    render()
+    // The checked examples stop just before the first failing input. Show
+    // that input and its own diagnostic instead of citing a column number.
+    if(workspace.casesOpen&&!hardMode()&&session.report.examples)switchCase(session.report.examples.length)
+    else render()
     if(hardMode()){
       $('announcement').textContent='未通过'
       cue('miss')

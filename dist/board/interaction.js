@@ -439,7 +439,7 @@ document.addEventListener('keydown',e=>{
     return
   }
   if(workspace.casesOpen&&e.target.closest('#case-panel,[data-do="cases"]')){
-    const buttons=all('#case-panel button[data-do^="sample:"]')
+    const buttons=all('#case-panel td button')
     const index={ArrowLeft:session.caseIndex-1,ArrowRight:session.caseIndex+1,Home:0,End:buttons.length-1}[e.key]
     if(Number.isInteger(index)&&buttons.length){
       e.preventDefault()

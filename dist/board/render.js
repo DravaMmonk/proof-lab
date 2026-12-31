@@ -284,7 +284,7 @@ function refresh(){
   if(workspace.phone&&workspace.port&&workspace.gesture?.type!=='wire'){
     selection.innerHTML='<div class="choice"><span>'+slotFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>'
   }else if(workspace.selectedCase){
-    selection.innerHTML=workspace.phone?'<div class="choice">'+caseActions(session.caseIndex)+'</div>':''
+    selection.innerHTML=workspace.phone?'<div class="choice">'+caseActions()+'</div>':''
   }else if(id){
     const node=session.board.nodes.find(n=>n.id===id)
     const inspect=textBtn('inspect','详情','info','')

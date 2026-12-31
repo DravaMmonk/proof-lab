@@ -22,7 +22,7 @@ export function caseDetail(labels){
     const detail=values.map(([id,value])=>esc(name(id))+' = '+code(value)).join('，')
     return '<li>'+(phase?'<b>'+phase+' '+code(text)+'</b>':'')+(detail?'<div>'+detail+'</div>':'')+'</li>'
   }).join('')
-  dialog('案例 '+(caseIndex+1)+' · 详情','<dl>'+sample+outputs+'</dl><h3>计算过程</h3><ol>'+steps+
+  dialog('案例详情','<dl>'+sample+outputs+'</dl><h3>计算过程</h3><ol>'+steps+
     '</ol><h3>全部读数</h3><dl>'+readings+'</dl>','reading case-detail'+(workspace.phone?' bottom-sheet':''))
 }
 

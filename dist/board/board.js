@@ -66,8 +66,6 @@ export function switchCase(index){
     workspace.termFocus=''
     render(true)
   }
-  const cells=all('td.current',$('case-panel'))
-  $('announcement').textContent='案例 '+(index+1)+'，共 '+count+' 组。'+cells.map(el=>el.innerText).join('，')
 }
 function resetPanels(fromMap=false){
   workspace.closed=false

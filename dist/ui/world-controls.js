@@ -3,7 +3,7 @@ import {dialog,primary,actionBar} from './dialogs.js'
 import {session} from '../course/session.js'
 import {icon} from '../assets/art.js'
 
-// Name the action for screen readers without overlaying the drawing with tips.
+// The accessible action name also supplies the hover and hold title.
 export const mapKey=(action,label,glyph)=>'<button type="button" class="world-key" data-do="'+action+
   '" aria-label="'+label+'">'+icon(glyph,21)+'</button>'
 
