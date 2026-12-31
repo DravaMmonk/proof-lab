@@ -26,7 +26,7 @@ export function mountWorld(enter){
   let tick,animation,cleanup,wheel,exit,fit=1
   let layer,pulse,lightTimer,introTimer,knownBeforeWin,traveling=false,waitingIntro=false
   let reveal=0,fadeTime
-  const atlas=mountAtlas({animate,interrupt,paint,play,refresh,signal,lockTravel,editorView,redraw})
+  const atlas=mountAtlas({animate,interrupt,paint,prepare,refresh,signal,lockTravel,editorView,redraw,introduce})
   const pan=workbenchPan({scene,animate,switchTo,refresh,hint})
   // A repeated tap on Continue must not act on the newly uncovered editor.
   function lockTravel(active){
@@ -174,12 +174,13 @@ export function mountWorld(enter){
     if(reduced.matches)show()
     else introTimer=setTimeout(show,120)
   }
-  function play(part){
+  function prepare(part){
     knownBeforeWin=null
-    lockTravel(true)
     enter(part.index,part.step,part.index===session.at?'task':'world')
-    redraw()
-    introduce()
+    // The opaque atlas still owns the screen. Measure the real editor
+    // before choosing the final zoom, including its panels and safe area.
+    scene()
+    map.repack()
   }
   function switchTo(target,mode,done){
     knownBeforeWin=null

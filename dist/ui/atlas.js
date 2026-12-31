@@ -6,12 +6,13 @@ import {bindMapGestures} from '../board/world-gestures.js'
 import {taskAtPoint,directTap,focusTarget,frameRoutes,nearestReady,mapScales,mapView,travelView,pauseGate} from '../board/world-camera.js'
 
 const centered=(t,z)=>({x:t.x,y:t.y,z})
-export function mountAtlas({animate,interrupt,paint,play,refresh,signal,lockTravel,editorView,redraw}){
+export function mountAtlas({animate,interrupt,paint,prepare,refresh,signal,lockTravel,editorView,redraw,introduce}){
   const panel=$('atlas'),canvas=$('proof-map'),light=$('proof-light')
   const hint=$('atlas-hint')
   const browsing=()=>!panel.hidden
   const gate=pauseGate(265,pending=>panel.classList.toggle('waiting',pending))
   let map,current,limits,view,branches,selected,accent,keyTarget
+  let pendingIntro=false
   function cancel(){
     gate.cancel()
     keyTarget=null
@@ -75,6 +76,7 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal,lockTrav
     panel.hidden=true
     $('game').inert=false
     $('board').prepend(canvas,light)
+    pendingIntro=false
     branches=map=selected=current=accent=null
     refresh()
   }
@@ -95,11 +97,25 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal,lockTrav
       return
     }
     lockTravel(true)
-    travel(part===current?editorView():centered(part,limits.focus),()=>{
-      const returning=part===current
+    if(part!==current){
+      const {x,y}=part
+      prepare(part)
+      current=part
+      pendingIntro=true
+      // The first measurement may widen the level. Keep the chosen task
+      // at the same screen point while the packed atlas changes underneath.
+      view={x:view.x+part.x-x,y:view.y+part.y-y,z:view.z}
+      limits=mapScales(map,panel.clientWidth,panel.clientHeight)
+      selected=null;accent=[]
+    }
+    travel(editorView(),()=>{
+      const show=pendingIntro
       hide()
-      if(returning)redraw()
-      else play(part)
+      redraw()
+      if(show){
+        lockTravel(true)
+        introduce()
+      }
     },480)
   }
   function settle(){
