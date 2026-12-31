@@ -4,7 +4,8 @@ import {session} from '../course/session.js'
 import {pushCards} from './flow.js'
 import {dragTo,rebound} from './drag.js'
 import {boardCards,cardBox,position,visibleArea} from './layout.js'
-import {draftGate,draw} from './render.js'
+import {draftGate} from './render.js'
+import {movePorts} from './wire-layer.js'
 
 // Only detached boxes move during a gesture. Save their last visible positions on drop.
 export function beginPreview(id,kind){
@@ -42,7 +43,7 @@ export function beginPreview(id,kind){
       c.el.style.left=c.x+'px'
       c.el.style.top=c.y+'px'
     }
-    draw()
+    movePorts(byId)
     workspace.map.preview(byId)
   }
   function tick(now){

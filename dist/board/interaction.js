@@ -6,7 +6,8 @@ import {workspace} from './workspace.js'
 import {header} from '../ui/map.js'
 import {positionTray,inspectPart,inspectTray} from '../ui/tray.js'
 import {boundY,position,boundX,applyView,canvasArea} from './layout.js'
-import {isIn,nodeOf,renderBoard,point,draw,refresh,zoom} from './render.js'
+import {isIn,nodeOf,renderBoard,refresh,zoom} from './render.js'
+import {point,draw} from './wire-layer.js'
 import {beginPreview} from './drop-preview.js'
 import {traySwipe,edgeSpeed} from './drag.js'
 import {history,pick,add,remove,move,stopRun} from './board.js'
@@ -29,16 +30,17 @@ function near(x,y,over=document.elementFromPoint(x,y)){
   if(!canDrop(over))return
   const socket=over.closest('.port')
   if(socket&&isIn(socket.dataset.port)===isIn(workspace.port))return
+  const [u,v]=localXY(x,y),{z}=workspace.camera
   let best=workspace.phone?37:26,target
-  for(const el of all('.port',$('ports'))){
+  for(const el of $('ports').children){
     if(isIn(el.dataset.port)===isIn(workspace.port))continue
     // An intentional drop on an incompatible socket still gives feedback.
     // A nearby incompatible socket should never pull the wire out of the air.
     if(el.classList.contains('unmatched')&&!el.contains(over))continue
-    const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2
-    const d=Math.hypot(x-cx,y-cy)
+    const [px,py]=point(el.dataset.port),dx=(px-u)*z,dy=(py-v)*z
+    const d=Math.hypot(dx,dy)
     // A socket behind a panel must not attract a wire at its edge.
-    if(d<best&&el.contains(document.elementFromPoint(cx,cy))){best=d;target=el.dataset.port}
+    if(d<best&&el.contains(document.elementFromPoint(x+dx,y+dy))){best=d;target=el.dataset.port}
   }
   return target
 }

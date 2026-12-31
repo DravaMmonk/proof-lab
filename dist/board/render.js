@@ -17,8 +17,8 @@ import {session,hardMode} from '../course/session.js'
 import {showTooltip,hideTooltip,setFormulaTip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
 import {terminalColumns} from './flow.js'
-import {handles} from './wire-shape.js'
-import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,applyView,deskSpace,maxZoom,boardBounds,shareGeometry} from './layout.js'
+import {mountWires,placePorts} from './wire-layer.js'
+import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,applyView,deskSpace,maxZoom,boardBounds} from './layout.js'
 
 function fit(reset=false){
   if(workspace.phone){
@@ -35,7 +35,7 @@ function fit(reset=false){
   }
   applyView()
   workspace.map.fitted(workspace.camera.z)
-  draw()
+  placePorts()
 }
 // Wheel and pinch all use the same bounds and reflow the same rows.
 export function zoom(factor,dx=0,dy=0,base=workspace.camera,startX=dx,startY=dy){
@@ -48,7 +48,7 @@ export function zoom(factor,dx=0,dy=0,base=workspace.camera,startX=dx,startY=dy)
     settleBoard()
   }
   applyView()
-  if(reflow)draw()
+  if(reflow)placePorts()
   workspace.map.zoom(base.z,factor)
 }
 const isIn=k=>k.includes('.')
@@ -227,6 +227,7 @@ function renderBoard(priority){
   markScopes()
   paintTerms()
   if(!settleBoard(priority))return false
+  mountWires(sockets,session.board.links,wireColor,artwork)
   workspace.map.invalidate()
   // Refit on a new viewport width. A retracting mobile browser bar must
   // preserve the reading position within a long vertical circuit.
@@ -281,79 +282,13 @@ function mountPorts(expected,invalid){
     anchor.setAttribute('aria-hidden','true')
     button.replaceWith(anchor)
     layer.append(button)
-    return {anchor,button,owner:anchor.closest('.node')}
+    return {anchor,button,key,owner:anchor.closest('.node')}
   })
-}
-function positionPorts(){
-  const origin=$('world').getBoundingClientRect()
-  const centers=new Map()
-  for(const {anchor,button} of sockets){
-    const r=anchor.getBoundingClientRect()
-    centers.set(button.dataset.port,[(r.left+r.width/2-origin.left)/workspace.camera.z,(r.top+r.height/2-origin.top)/workspace.camera.z])
-  }
-  for(const {button,owner} of sockets){
-    const [x,y]=centers.get(button.dataset.port)
-    button.classList.toggle('moving',owner.classList.contains('moving'))
-    button.style.left=x+'px'
-    button.style.top=y+'px'
-  }
-  shareGeometry(centers,artwork)
-  return centers
-}
-function point(k){
-  const el=portEl(k).getBoundingClientRect(),origin=$('world').getBoundingClientRect()
-  return [(el.left+el.width/2-origin.left)/workspace.camera.z,(el.top+el.height/2-origin.top)/workspace.camera.z]
-}
-function curve([x,y],[u,v]){
-  const [a,b,c,d]=handles(x,y,u,v,workspace.phone)
-  // Reverse wires bend past both sockets. Include the halo in the mask.
-  const left=Math.min(x,c)-6,top=Math.min(y,d)-6
-  const right=Math.max(u,a)+6,bottom=Math.max(v,b)+6
-  const bounds=`x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"`
-  return {d:'M'+x+' '+y+' C'+[a,b,c,d,u,v].join(' '),bounds}
 }
 const tone=id=>id[0]==='s'?(+id.slice(1)%6):(+id.slice(1)+3)%6
 function wireColor(id){
   const hue=scopePalette.byLocal.get(id)
   return hue==null?'var(--w'+tone(id)+')':'hsl('+hue+' 55% var(--scope-light))'
-}
-// Cut out only the 22px sockets this wire actually connects to.
-function maskedWire(index,[x,y],[u,v],bounds,content,snapped=true){
-  const id='wire-mask-'+index
-  const hole=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="black"/>`
-  return `<mask id="${id}" maskUnits="userSpaceOnUse" ${bounds}><rect ${bounds} fill="white"/>${hole(x,y)}${snapped?hole(u,v):''}</mask>`+
-    `<g mask="url(#${id})">${content}</g>`
-}
-function draw(ghost=null,hover=''){
-  const centers=positionPorts()
-  const svg=[],focus=[]
-  const lit=new Set()
-  const pairs=Object.entries(session.board.links)
-  for(const [input,output] of pairs){
-    const active=(!workspace.port&&workspace.sel&&(workspace.sel===output||workspace.sel===nodeOf(input)))||hover===output||hover===input||workspace.port===output||workspace.port===input
-    if(active){lit.add(input);lit.add(output)}
-    const start=centers.get(output),end=centers.get(input),{d,bounds}=curve(start,end)
-    const c=wireColor(output)
-    const line=`<g class="wire ${active?'lit':''}" style="color:${c}"><path class="halo" d="${d}"/><path class="lead" d="${d}"/></g>`
-    svg.push(maskedWire(svg.length,start,end,bounds,line))
-    if(active)focus.push(maskedWire('focus-'+focus.length,start,end,bounds,line))
-  }
-  if(ghost&&workspace.port){
-    const start=centers.get(workspace.port)
-    const {d,bounds}=isIn(workspace.port)?curve(ghost,start):curve(start,ghost)
-    focus.push(maskedWire('ghost',start,ghost,bounds,`<path class="ghost" d="${d}"/>`,!!hover))
-  }
-  $('wires').classList.toggle('focus-wires',lit.size>0)
-  $('wires').innerHTML=svg.join('')
-  $('wire-focus').innerHTML=focus.join('')
-  for(const el of all('.port',$('ports'))){
-    const k=el.dataset.port,src=isIn(k)?session.board.links[k]:k
-    el.style.setProperty('--wire',src?wireColor(src):'var(--w0)')
-    el.classList.toggle('connected',isIn(k)?!!src:pairs.some(([,s])=>s===k))
-    el.classList.toggle('armed',k===workspace.port)
-    el.classList.toggle('lit',lit.has(k)&&!el.classList.contains('unmatched'))
-    el.setAttribute('aria-pressed',String(k===workspace.port))
-  }
 }
 // Only the rim and letter receive pointer events. The middle of the
 // frame belongs to the card, so selection and dragging remain available.
@@ -395,7 +330,7 @@ function refresh(){
     button.classList.toggle('possible',possible)
     button.classList.toggle('unmatched',!!matches&&k!==selected&&!possible)
   }
-  draw()
+  placePorts()
   const id=workspace.sel
   if(workspace.moveTarget!==id)workspace.moveTarget=null
   $('board').classList.toggle('placing',!!workspace.moveTarget)
@@ -418,4 +353,4 @@ function refresh(){
   }else selection.replaceChildren()
 }
 
-export {alternatives,fit,isIn,nodeOf,portName,boardFormula,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,renderBoard,point,draw,refresh}
+export {alternatives,fit,isIn,nodeOf,portName,boardFormula,portFormula,terms,paintTerms,highlightTerms,labels,scopePalette,gateFace,renderBoard,refresh}
