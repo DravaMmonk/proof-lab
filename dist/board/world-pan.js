@@ -43,7 +43,7 @@ export function workbenchPan({scene,animate,switchTo,refresh,hint}){
     const {top,bottom}=canvasArea(),board=$('board').getBoundingClientRect()
     hint.style.top=top-board.top+26+'px'
     return {local,start:g.camera,offsetY:(top+bottom)/2-board.top-board.height/2,
-      height:bottom-top,width:board.width,free:!workspace.phone||$('page-jump').hidden}
+      height:bottom-top,width:board.width,scrollable:workspace.phone&&!$('page-jump').hidden,free:true}
   }
 
   // Preview the actual neighbor under the viewport. Entering a task
@@ -64,15 +64,19 @@ export function workbenchPan({scene,animate,switchTo,refresh,hint}){
       workspace.camera.y=d.start.y+dy
       applyView(d.start.y)
       const over=d.start.y+dy-workspace.camera.y
-      if(travel&&Math.abs(dx)>12)d.free=true
       // Track the finger immediately, but don't turn a fast scroll to the
       // end of a long proof into a level change.
-      if(!d.free&&Math.abs(over)>26){
-        timer??=setTimeout(()=>{
-          d.free=true
+      const edge=Math.abs(over)>26?Math.sign(over):0
+      if(d.edge!==edge){
+        clearTimeout(timer)
+        d.edge=edge
+        d.held=false
+        if(edge&&d.scrollable)timer=setTimeout(()=>{
+          d.held=d.free=true
           preview(d)
         },165)
-      }else{clearTimeout(timer);timer=null}
+      }
+      d.free=!d.scrollable||d.held||travel&&Math.abs(dx)>12
       offset(travel||Math.abs(dx)>36?dx:0,over)
     }else offset(dx,dy)
     preview(d)

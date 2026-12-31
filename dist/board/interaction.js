@@ -5,10 +5,10 @@ import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {header} from '../ui/map.js'
 import {positionTray,inspectPart,inspectTray} from '../ui/tray.js'
-import {boundY,position,boundX,applyView} from './layout.js'
+import {boundY,position,boundX,applyView,canvasArea} from './layout.js'
 import {isIn,nodeOf,renderBoard,point,draw,refresh,zoom} from './render.js'
 import {beginPreview} from './drop-preview.js'
-import {traySwipe} from './drag.js'
+import {traySwipe,edgeSpeed} from './drag.js'
 import {history,pick,add,remove,move,stopRun} from './board.js'
 import {controls} from '../ui/toolbar.js'
 import {submit} from './run.js'
@@ -27,6 +27,8 @@ const localXY=(x,y)=>{
 const canDrop=over=>!!over?.closest('#board')
 function near(x,y,over=document.elementFromPoint(x,y)){
   if(!canDrop(over))return
+  const socket=over.closest('.port')
+  if(socket&&isIn(socket.dataset.port)===isIn(workspace.port))return
   let best=workspace.phone?37:26,target
   for(const el of all('.port',$('ports'))){
     if(isIn(el.dataset.port)===isIn(workspace.port))continue
@@ -117,10 +119,15 @@ document.addEventListener('keydown',e=>{
 })
 
 function endGesture(g){
+  if(g.scroll)cancelAnimationFrame(g.scroll.frame)
   workspace.gesture=null
   points.clear()
   $('board').classList.remove('moving-part')
   if(g.resize)queueMicrotask(g.resize)
+}
+function restoreView(g){
+  workspace.camera=g.camera
+  if(!$('screen-notice').open)applyView(g.camera.y)
 }
 function stopDrag(){
   const g=workspace.gesture
@@ -133,7 +140,8 @@ function stopDrag(){
   $('floating')?.remove()
   if(g.type==='tray')positionTray(g.previous)
   else if(g.moved){
-    if(g.type==='wire')Object.assign(workspace,g.before)
+    if(g.before)Object.assign(workspace,g.before)
+    restoreView(g)
     if(!$('screen-notice').open)renderBoard()
   }
 }
@@ -164,7 +172,10 @@ document.addEventListener('pointerdown',e=>{
   points.set(e.pointerId,[x,y])
   if(points.size===2){
     workspace.map.cancel()
-    workspace.gesture={type:'pinch',...pinchState(),camera:{...workspace.camera},moved:true};workspace.port=null;renderBoard();return
+    workspace.gesture={type:'pinch',...pinchState(),camera:{...workspace.camera},before:{port:workspace.port},moved:true}
+    workspace.port=null
+    renderBoard()
+    return
   }
   const id=card?.dataset.id
   workspace.gesture={type,x,y,id,camera:{...workspace.camera},loc:id?[parseFloat(card.style.left),parseFloat(card.style.top)]:null,jack:jack?.dataset.port,
@@ -212,23 +223,53 @@ document.addEventListener('pointermove',e=>{
       refresh()
     }
   }
-  if(g.type==='pan'){
-    workspace.map.pan(g,dx,dy)
-  }else if(g.type==='move'){
+  if(g.type==='pan')workspace.map.pan(g,dx,dy)
+  else previewDrag(g,x,y)
+})
+function previewDrag(g,x,y){
+  const over=document.elementFromPoint(x,y),allowed=canDrop(over)
+  let snapped
+  if(g.type==='move'){
     const n=$('node-'+g.id)
+    const dx=x-g.x,dy=y-g.y+g.camera.y-workspace.camera.y
     const u=boundX(g.loc[0]+dx/workspace.camera.z,n.offsetWidth),v=boundY(g.loc[1]+dy/workspace.camera.z,n.offsetHeight)
     n.classList.add('moving')
-    const over=document.elementFromPoint(x,y)
     g.deleting=g.id.startsWith('p')&&!!over?.closest('#shelf')
     $('shelf').classList.toggle('drop',g.deleting&&session.lesson.deletable)
-    g.preview.show([u,v],canDrop(over))
+    g.preview.show([u,v],allowed)
   }else if(g.type==='add'){
-    g.preview.show(localXY(x,y),canDrop(document.elementFromPoint(x,y)))
+    g.preview.show(localXY(x,y),allowed)
   }else if(g.type==='wire'){
-    const k=near(x,y)
-    draw(k?point(k):localXY(x,y),k)
+    snapped=near(x,y,over)
+    draw(snapped?point(snapped):localXY(x,y),snapped)
   }
-})
+  if(workspace.phone)followEdge(g,x,y,allowed&&!snapped?edgeSpeed(y,canvasArea()):0)
+}
+// Scroll only the active page. A quick pass over the edge, a snapped wire
+// or a drop on the tray must never start navigation.
+function followEdge(g,x,y,speed){
+  if(g.scroll?.speed*speed>0){
+    Object.assign(g.scroll,{x,y,speed})
+    return
+  }
+  if(g.scroll)cancelAnimationFrame(g.scroll.frame)
+  g.scroll=null
+  if(!speed)return
+  const scroll=g.scroll={x,y,speed}
+  let last=performance.now()+180
+  function tick(now){
+    if(now>last){
+      const origin=workspace.camera.y
+      workspace.camera.y+=scroll.speed*Math.min(now-last,40)
+      applyView(origin)
+      if(workspace.camera.y===origin){g.scroll=null;return}
+      last=now
+      previewDrag(g,scroll.x,scroll.y)
+    }
+    if(g.scroll===scroll)scroll.frame=requestAnimationFrame(tick)
+  }
+  scroll.frame=requestAnimationFrame(tick)
+}
 document.addEventListener('pointerup',e=>{
   const g=workspace.gesture
   if(!g||!points.has(e.pointerId))return
@@ -236,7 +277,8 @@ document.addEventListener('pointerup',e=>{
   if(g.type==='pinch'){
     points.delete(e.pointerId)
     if(points.size)return
-    stopDrag()
+    workspace.ignoreClick=Infinity
+    endGesture(g)
     workspace.map.release()
     return
   }
@@ -254,18 +296,24 @@ document.addEventListener('pointerup',e=>{
     return
   }
   $('floating')?.remove();$('shelf').classList.remove('drop')
-  if(g.type==='move'){
-    if(g.deleting&&over?.closest('#shelf'))return remove(g.id)
-    if(!layout||!canDrop(over))return renderBoard()
-    move(g.id,{layout})
-  }else if(g.type==='wire'){
+  if(g.type==='wire'){
     const k=near(x,y,over)
-    if(k)pick(k)
+    if(!k){
+      Object.assign(workspace,g.before)
+      restoreView(g)
+      return refresh()
+    }
+    pick(k)
     if(workspace.port){workspace.port=null;refresh()}
-  }else if(g.type==='add'){
-    if(layout&&canDrop(over))add(g.kind,layout)
-    else renderBoard()
+    return
   }
+  if(g.deleting&&over?.closest('#shelf'))return remove(g.id)
+  if(!layout||!canDrop(over)){
+    restoreView(g)
+    return renderBoard()
+  }
+  if(g.type==='move')move(g.id,{layout})
+  else add(g.kind,layout)
 })
 function cancelGesture(){
   workspace.map.cancel()

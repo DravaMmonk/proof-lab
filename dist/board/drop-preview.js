@@ -36,7 +36,7 @@ export function beginPreview(id,kind){
     cards.push(cardBox(gate,id,0,0))
   }
   const moving=cards.find(c=>c.id===id)
-  let frame,last,active=false
+  let frame,last,active=false,cameraY=workspace.camera.y
   function paint(){
     for(const c of cards){
       c.el.style.left=c.x+'px'
@@ -58,6 +58,14 @@ export function beginPreview(id,kind){
     frame=null
   }
   function show(point,allowed){
+    const shift=(cameraY-workspace.camera.y)/z
+    if(shift){
+      for(const {view} of byId.values()){
+        view.top+=shift
+        view.bottom+=shift
+      }
+      cameraY=workspace.camera.y
+    }
     if(allowed){
       if(adding&&!active){
         moving.x=Math.round(point[0])

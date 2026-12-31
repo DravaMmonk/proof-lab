@@ -1,5 +1,13 @@
 import {spacing,terminalDirection} from './flow.js'
 
+// Camera pixels per millisecond. Keep a quiet middle even on a short canvas.
+export function edgeSpeed(y,{top,bottom}){
+  if(y<top||y>bottom||bottom<=top)return 0
+  const band=Math.min(48,(bottom-top)/4)
+  const depth=Math.min(y-top,bottom-y)
+  return depth>=band?0:(y-top<bottom-y?1:-1)*(.08+.34*(1-depth/band))
+}
+
 // The phone tray scrolls horizontally. Once a swipe starts, curving up
 // over the canvas must not pick up the part under the finger.
 export function traySwipe(dx,dy){

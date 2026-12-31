@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
-import {dragTo,rebound,traySwipe} from '../dist/board/drag.js'
+import {dragTo,rebound,traySwipe,edgeSpeed} from '../dist/board/drag.js'
 import {pushCards} from '../dist/board/flow.js'
+
+for(const area of [{top:12,bottom:610},{top:148,bottom:216}]){
+  const {top,bottom}=area
+  assert.equal(edgeSpeed(top-1,area),0)
+  assert.equal(edgeSpeed(bottom+1,area),0)
+  assert.equal(edgeSpeed((top+bottom)/2,area),0)
+  assert(edgeSpeed(top,area)>edgeSpeed(top+8,area))
+  assert(edgeSpeed(top+8,area)>0)
+  assert.equal(edgeSpeed(top+8,area),-edgeSpeed(bottom-8,area))
+}
 
 assert.equal(traySwipe(2,-9),'pending')
 assert.equal(traySwipe(0,20),'scroll')
