@@ -9,6 +9,18 @@ export function mapScales(map,width,height){
   return {full,near,enter:Math.min(near*1.56,focus*.7),focus,max:Math.max(focus*1.45,1.2),width,height}
 }
 
+// A finished branch may unlock nothing. Point to a nearby unfinished
+// task on the map without drawing a relationship or entering it.
+export function nearestReady(map,from){
+  let best=Infinity,nearest
+  for(const part of map.tasks){
+    if(part.status!=='ready')continue
+    const distance=Math.hypot(part.x-from.x,part.y-from.y)
+    if(distance<best){best=distance;nearest=part}
+  }
+  return nearest
+}
+
 // Reveal both endpoints and every bend, even for a distant new branch.
 export function frameRoutes(map,limits,origin,wires){
   let {left,right,top,bottom}=origin.extent

@@ -2,8 +2,8 @@
 // destinations that were genuinely inaccessible before this submission.
 export function destinations(from,known){
   const pending=from.tile.sections[from.step+1]
+  if(pending?.status==='ready')return {target:pending,paths:from.exits.filter(w=>w.to===pending)}
   const paths=from.exits.filter(w=>w.to.status==='ready'&&!known.has(w.to.key))
-  if(pending?.status==='ready')return {target:pending,paths:paths.filter(w=>w.to===pending)}
   return {paths,target:paths.length===1?paths[0].to:null}
 }
 

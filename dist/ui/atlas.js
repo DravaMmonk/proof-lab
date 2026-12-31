@@ -3,7 +3,7 @@ import {close,topDialog} from './dialogs.js'
 import {mapBar} from './world-controls.js'
 import {summary} from './summary.js'
 import {bindMapGestures} from '../board/world-gestures.js'
-import {taskAtPoint,focusTarget,frameRoutes,mapScales,mapView,travelView,pauseGate} from '../board/world-camera.js'
+import {taskAtPoint,focusTarget,frameRoutes,nearestReady,mapScales,mapView,travelView,pauseGate} from '../board/world-camera.js'
 
 const centered=(t,z)=>({x:t.x,y:t.y,z})
 export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
@@ -48,12 +48,19 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     panel.prepend(canvas,light)
     mapBar(map.phone)
     limits=mapScales(map,panel.clientWidth,panel.clientHeight)
-    branches=paths;selected=null;accent=[]
+    selected=null;accent=[]
     view=origin
     panel.focus({preventScroll:true})
-    if(paths){
+    if(paths?.length){
+      branches=paths
       const goal=frameRoutes(map,limits,current.tile,paths)
       travel(goal,()=>signal(paths,'cross',1080,()=>{branches=null;refresh()}),600)
+    }else if(paths){
+      const next=nearestReady(map,current)
+      travel(next?centered(next,limits.near):full(),()=>{
+        hint.textContent=next?'可继续探索 · '+next.number:'全部任务已完成'
+        hint.hidden=false
+      },600)
     }else travel(centered(current,limits.near))
   }
   function hide(){

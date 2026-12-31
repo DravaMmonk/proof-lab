@@ -43,11 +43,12 @@ function action(act,el){
   if(el.closest('.quick-tools'))close()
   switch(cmd){
     case 'close':close();break
+    case 'continue':
     case 'map':
-      closeAll()
       workspace.port=workspace.moveTarget=null
       refresh()
-      workspace.map.open()
+      if(cmd==='continue')workspace.map.proceed()
+      else{closeAll();workspace.map.open()}
       break
     case 'atlas':workspace.map.action(k);break
     case 'locate':locateLevel(el.closest('dialog'));break
@@ -91,7 +92,6 @@ function action(act,el){
     case 'task':
       if(lessons[session.at].tasks[i]&&taskStatus(data,lessons[session.at],i,true)!=='locked')workspace.map.task(i)
       break
-    case 'continue':workspace.map.proceed();break
     case 'nextTask':if(canAdvance())workspace.map.task(session.taskIndex+1);break
     case 'unlock':if(data.developer)manageProgress();break
     case 'apply-progress':if(data.developer)confirmProgress();break

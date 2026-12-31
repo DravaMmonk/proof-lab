@@ -11,7 +11,7 @@ import {sharedCards,followCards} from '../dist/board/world-wires.js'
 import {handles,bezier} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
 import {destinations,advance} from '../dist/board/world-pulse.js'
-import {mapScales,mapView,travelView,taskAtPoint,focusTarget,frameRoutes,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
+import {mapScales,mapView,travelView,taskAtPoint,focusTarget,frameRoutes,nearestReady,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
 
 const {lessons,sources}=course(route())
 const blank=()=>({done:[],taskDone:[],taskAt:{},grants:[],sets:{},notebook:{}})
@@ -197,12 +197,29 @@ test('a fork shows all the opened levels and keeps direct examples separate from
   assert.equal(b.status,'ready')
   assert(map.tiles[2].active===b)
   assert(destinations(a,new Set([a.key])).target===b)
+  assert.deepEqual(destinations(a,new Set([a.key,b.key])).paths.map(w=>w.to.key),[b.key])
   const s=neighborhood(map,b)
   const prior=s.links.find(w=>w.from.source===a)
   assert(prior.solid&&prior.end.arms[0].card.id==='s2')
   assert.equal(s.tiles.filter(t=>t.index===a.index).length,2)
   assert.deepEqual(sharedCards(a,b),[['t2','s2']])
   assert.equal(map.tiles[5].status,'locked')
+})
+
+test('finishing a branch points to an available task without inventing an exit',()=>{
+  const state=blank()
+  complete(state,0)
+  complete(state,3)
+  for(const phone of [false,true]){
+    const map=world(state,phone),from=map.tiles[3].sections[1]
+    assert.deepEqual(destinations(from,new Set()),{paths:[],target:null})
+    const next=nearestReady(map,from)
+    assert.equal(next.status,'ready')
+    assert([1,2].includes(next.index))
+    for(const t of map.tasks.filter(t=>t.status==='ready'))
+      assert(Math.hypot(next.x-from.x,next.y-from.y)<=Math.hypot(t.x-from.x,t.y-from.y))
+    assert.equal(nearestReady(world(solved,phone),from),undefined)
+  }
 })
 
 test('1-4.1 connects to the actual 1-4.2 board along the output axis and respects its lock',()=>{

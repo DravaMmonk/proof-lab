@@ -205,8 +205,11 @@ export function mountWorld(enter){
     closeAll()
     const s=scene(),from=current
     const {target,paths}=destinations(from,knownBeforeWin)
+    if(!paths.length){
+      knownBeforeWin=null
+      return open(paths)
+    }
     const outgoing=paths.map(p=>connection(s.center,p.to,p.edges,map.phone))
-    if(!outgoing.length)outgoing.push(connection(s.center,s.center,[],map.phone))
     const first=outgoing[0].start.arms[0]
     if(first)focusCard($('node-'+first.card.id),false)
     refresh()
