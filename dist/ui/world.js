@@ -139,6 +139,11 @@ export function mountWorld(enter){
     refresh()
   }
   function refresh(){tick??=requestAnimationFrame(draw)}
+  function panelsChanged(){
+    if(!local||atlas.browsing())return
+    local.frame=pan.windowAt(home??workspace.camera)
+    refresh()
+  }
   function redraw(){
     cancelAnimationFrame(tick)
     draw()
@@ -306,6 +311,6 @@ export function mountWorld(enter){
   return {get browsing(){return atlas.browsing()},action:atlas.action,keyboard:atlas.keyboard,
     get traveling(){return traveling},
     get canContinue(){return !!knownBeforeWin},proceed,
-    open,hide,record,sampleFor,preview,invalidate:refresh,cancel,pan:pan.move,release,zoom,snapshot,win,task,
+    open,hide,record,sampleFor,preview,invalidate:refresh,panelsChanged,cancel,pan:pan.move,release,zoom,snapshot,win,task,
     fitted(z){fit=z;home={...workspace.camera};local=null}}
 }

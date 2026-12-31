@@ -39,6 +39,9 @@ function trayArea(){
 }
 function positionTray(target,area=trayArea()){
   const tray=$('shelf')
+  // Stacking the actions and a docked tray can hide an entire row of ports.
+  if(area.actions&&!target)tray.style.setProperty('--selection-limit',Math.floor(area.actions.left-28)+'px')
+  else tray.style.removeProperty('--selection-limit')
   const {x,y}=trayLocation(area,tray.offsetWidth,tray.offsetHeight,target)
   workspace.trayPosition=target?{x,y}:null
   tray.style.setProperty('--tray-x',x+'px')
@@ -47,6 +50,7 @@ function positionTray(target,area=trayArea()){
 function fitTray(){
   if(workspace.phone||!$('palette'))return
   const tray=$('shelf'),items=$('palette'),area=trayArea()
+  tray.style.removeProperty('--selection-limit')
   tray.style.setProperty('--tray-limit',Math.floor(area.runLeft-28)+'px')
   tray.classList.remove('compact-parts')
   if(items.scrollWidth>items.clientWidth)tray.classList.add('compact-parts')

@@ -63,8 +63,15 @@ export function arrangedPositions(boxes=boardCards(),z=phoneMinZoom,opening=fals
 }
 export function canvasArea(){
   const board=$('board').getBoundingClientRect()
-  return {left:board.left,right:board.right,top:$('tools').getBoundingClientRect().bottom,
-    bottom:Math.min(lowerPanelsTop(),board.top+termsTop())}
+  let bottom=lowerPanelsTop()
+  if(workspace.phone){
+    for(const id of ['term-panel','selection']){
+      if(id==='selection'&&(!workspace.sel&&!workspace.port||$('board').classList.contains('moving-part')))continue
+      const r=$(id).getBoundingClientRect()
+      if(r.height)bottom=Math.min(bottom,r.top)
+    }
+  }
+  return {left:board.left,right:board.right,top:$('tools').getBoundingClientRect().bottom,bottom}
 }
 export function visibleArea(){
   const {left,right,top,bottom}=canvasArea()
@@ -186,14 +193,8 @@ function settleBoard(priority){
 function mountCards(cards,mode,priority){
   measured={board:session.board,task:session.task,mode,width:workspace.size.w,
     zoom:workspace.camera.z,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
-  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity,hasSource=false
-  for(const {id,el,x,y,w,h} of cards){
+  for(const {id,el,x,y} of cards){
     const [u,v]=settled.get(id)
-    left=Math.min(left,u-w/2)
-    right=Math.max(right,u+w/2)
-    top=Math.min(top,v-h/2)
-    bottom=Math.max(bottom,v+h/2)
-    if(el.classList.contains('is-source'))hasSource=true
     el.style.left=u+'px'
     el.style.top=v+'px'
     if(priority&&(priority instanceof Set||id===priority.insert||u!==x||v!==y)){
@@ -201,9 +202,21 @@ function mountCards(cards,mode,priority){
       positions[id]=[u,v]
     }
   }
-  measured.bounds={left,right,top,bottom,hasSource}
+  measured.hasSource=cards.some(c=>c.el.classList.contains('is-source'))
 }
-export const boardBounds=()=>measured?.bounds
+export function boardBounds(){
+  if(!measured)return
+  if(measured.bounds)return measured.bounds
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+  for(const [id,{w,h}] of measured.sizes){
+    const [x,y]=settled.get(id)
+    left=Math.min(left,x-w/2)
+    right=Math.max(right,x+w/2)
+    top=Math.min(top,y-h/2)
+    bottom=Math.max(bottom,y+h/2)
+  }
+  return measured.bounds={left,right,top,bottom,hasSource:measured.hasSource}
+}
 // Sample the settled layout, never a transient drag or a scaled DOM rect.
 // Socket offsets stay in board pixels as the camera changes.
 export function shareGeometry(centers,html){
@@ -253,7 +266,7 @@ export function revealAssumption(id){
   const left=Math.max(-side,Math.ceil((board.left-world.left)/z+w/2+8))
   const right=Math.min(side,Math.floor((board.right-world.left)/z-w/2-14))
   const top=Math.max(boundY(-4800,h),Math.ceil((upper-world.top)/z+h/2+22))
-  const bottom=Math.floor((lowerPanelsTop()-world.top)/z-h/2-18)
+  const bottom=Math.floor((canvasArea().bottom-world.top)/z-h/2-18)
   const occupied=[]
   for(const [key,[u,v]] of settled){
     if(key===id)continue
@@ -276,6 +289,7 @@ export function revealAssumption(id){
     setPosition(id,u,v)
     settled.set(id,point)
     measured.shared=false
+    measured.bounds=null
     el.style.left=u+'px'
     el.style.top=v+'px'
   }
@@ -317,7 +331,13 @@ function phoneRange(){
   const space=phoneSpace()
   return {top,height,space,overflow:Math.max(0,height*camera.z-space)}
 }
-export function updatePageJump(range=phoneRange()){
+export function syncScroll(){
+  const {camera}=workspace,range=phoneRange()
+  if(!workspace.gesture&&camera.y!==phoneScroll(camera.y,range.top,range.space,range.height,camera.z)){
+    applyView()
+  }else updatePageJump(range)
+}
+function updatePageJump(range){
   const button=$('page-jump')
   if(!button)return
   const {top,overflow}=range
@@ -347,18 +367,13 @@ function applyView(origin){
   $('board').style.backgroundPosition=x+'px '+y+'px'
   workspace.map.invalidate()
 }
-function termsTop(){
-  if(!workspace.phoneTermsOpen)return workspace.size.h
-  return $('term-panel').getBoundingClientRect().top-$('board').getBoundingClientRect().top
-}
-
 // Move only the camera. A readable, visible card should stay under the pointer.
 export function focusCard(el,force){
   const {camera,size,phone}=workspace
   const work=$('board').getBoundingClientRect()
   const {top,bottom}=phone?{
     top:$('tools').querySelector('.board-zoom').getBoundingClientRect().bottom-work.top+18,
-    bottom:Math.min(termsTop(),lowerPanelsTop()-work.top)-16
+    bottom:canvasArea().bottom-work.top-16
   }:deskSpace()
   const rect=el.getBoundingClientRect()
   if(!force&&rect.left>=work.left+10&&rect.right<=work.right-10&&

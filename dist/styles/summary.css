@@ -120,7 +120,8 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .play-phone .case-picker{margin:0;padding:0;border:0}
 .play-phone .play-mission:has(.case-picker){max-height:min(32dvh,220px)}
 .play-phone .mission-copy:has(.case-picker){padding:5px 7px}
-.play-phone .case-grid{max-height:min(32dvh - 16px,204px)}
+/* Keep the canvas scrollable even with observations and a tray on a short phone. */
+.play-phone .case-grid{max-height:min(32dvh - 16px,204px,max(86px,100dvh - 438px))}
 .outcomes .case-grid{margin-top:10px}
 .outcomes .case-grid th{background:var(--play-panel)}
 .map-prerequisite{display:block;margin-top:2px;font-size:.78rem;color:var(--play-link);font-weight:600}

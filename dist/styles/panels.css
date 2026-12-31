@@ -325,7 +325,7 @@
 
 /* Keep prescribed choices together, including the longer comparison labels. */
 .play-phone .fixed-tray .palette{justify-content:safe center}
-@media(max-width:740px){
+@media(max-width:740px) and (min-height:660px){
   .play-phone .fixed-tray .palette:has(>:nth-child(5)){
     display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px
   }

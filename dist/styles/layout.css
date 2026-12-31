@@ -114,7 +114,7 @@
   left: var(--tray-x, 16px);
   z-index: 6;
   width: max-content;
-  max-width: var(--tray-limit, calc(100% - 188px));
+  max-width: min(var(--selection-limit,100%),var(--tray-limit, calc(100% - 188px)));
   padding: 22px 8px 8px;
   display: flex;
   align-items: center;
@@ -166,7 +166,8 @@
 }
 .play-desk .play-shelf.compact-parts .assembly-label { font-size: 14px; }
 @container canvas (max-width: 990px) {
-  .play-desk #selection .choice { gap: 4px; }
+  .play-desk #selection .choice { gap: 4px; padding-inline: 4px; }
+  .play-desk #selection .choice :is(b,span) { display: none; }
   .play-desk .slots-toggle span { max-width: 80px; }
   .play-desk .play-shelf .palette { gap: 6px; }
   .game .play-desk .play-shelf .palette button[data-assembly-part=tray] { padding-inline: 7px; }

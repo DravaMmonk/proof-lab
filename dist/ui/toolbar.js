@@ -5,7 +5,7 @@ import {submission} from '../board/submission.js'
 import {workspace} from '../board/workspace.js'
 import {alignTools} from './mission.js'
 import {positionTray} from './tray.js'
-import {lowerPanelsTop,updatePageJump} from '../board/layout.js'
+import {lowerPanelsTop,syncScroll} from '../board/layout.js'
 
 function tools(){
   $('tools').innerHTML='<div class="board-corner">'+btn('slots','切换方案',null,'slots-toggle','aria-expanded="false" aria-controls="slot-menu"',icon('slots',18)+'<span>'+esc(slot().name)+'</span>'+icon('down',15))+
@@ -25,10 +25,11 @@ function alignSelection(){
   if(!run)return
   const anchor=run.getBoundingClientRect()
   const top=workspace.phone?lowerPanelsTop():anchor.top
-  if(workspace.phone)updatePageJump()
   pane.style.setProperty('--action-inset',Math.max(8,work.right-anchor.right)+'px')
   $('level').style.setProperty('--action-bottom',Math.ceil(work.bottom-top)+10+'px')
-  if(!workspace.phone&&$('palette'))positionTray(workspace.trayPosition)
+  if(workspace.phone)syncScroll()
+  else if($('palette'))positionTray(workspace.trayPosition)
+  workspace.map.panelsChanged()
 }
 const selectionInsets=new ResizeObserver(alignSelection)
 function panelButton(action,title,glyph,id,open){
@@ -45,7 +46,8 @@ function controls(){
   $('dock').innerHTML=mobileKeys+'<div class="task-controls">'+(workspace.phone?'':cases)+
     textBtn(state==='pass'?'summary':'submit',label,hardMode()&&state==='fail'?'close':icon,'play-action run-go is-'+state)+'</div>'
   selectionInsets.disconnect()
-  for(const el of [workspace.phone?$('shelf'):$('selection'),$('dock').querySelector('.task-controls'),$('board'),$('controls')])selectionInsets.observe(el)
+  for(const el of [$('selection'),$('dock').querySelector('.task-controls'),$('board'),$('controls')])selectionInsets.observe(el)
+  if(workspace.phone)for(const id of ['shelf','term-panel','mission'])selectionInsets.observe($(id))
 }
 function layoutPanels(){
   if(workspace.phone){

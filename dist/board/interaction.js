@@ -119,6 +119,7 @@ document.addEventListener('keydown',e=>{
 function endGesture(g){
   workspace.gesture=null
   points.clear()
+  $('board').classList.remove('moving-part')
   if(g.resize)queueMicrotask(g.resize)
 }
 function stopDrag(){
@@ -199,7 +200,10 @@ document.addEventListener('pointermove',e=>{
     if(!e.target.hasPointerCapture?.(e.pointerId)){
       try{(g.type==='pan'?$('board'):g.target).setPointerCapture(e.pointerId)}catch{}
     }
-    if(g.type==='move'||g.type==='add')g.preview=beginPreview(g.id,g.kind)
+    if(g.type==='move'||g.type==='add'){
+      $('board').classList.add('moving-part')
+      g.preview=beginPreview(g.id,g.kind)
+    }
     if(g.type==='wire'){
       const {port,sel,moveTarget}=workspace
       g.before={port,sel,moveTarget}
@@ -236,6 +240,8 @@ document.addEventListener('pointerup',e=>{
     workspace.map.release()
     return
   }
+  // Check the drop while the contextual actions are still out of the way.
+  const x=e.clientX,y=e.clientY,over=g.moved&&document.elementFromPoint(x,y)
   const layout=g.preview?.finish()
   endGesture(g)
   // At a scroll boundary the browser may still synthesize a click.
@@ -247,7 +253,6 @@ document.addEventListener('pointerup',e=>{
     positionTray({x:g.left+e.clientX-g.x,y:g.top+e.clientY-g.y})
     return
   }
-  const x=e.clientX,y=e.clientY,over=document.elementFromPoint(x,y)
   $('floating')?.remove();$('shelf').classList.remove('drop')
   if(g.type==='move'){
     if(g.deleting&&over?.closest('#shelf'))return remove(g.id)

@@ -152,6 +152,7 @@
 #selection{position:absolute;inset:auto var(--action-inset,16px) var(--action-bottom,12px) auto;z-index:6;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:none}
 #selection .choice{pointer-events:auto;margin:0}
 #selection:empty{display:none}
+#board.moving-part~#selection{visibility:hidden}
 .choice{position:static;gap:10px;padding:4px 6px 4px 13px;max-width:100%;font-size:.92rem}
 .choice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .choice button{height:42px;min-width:42px;border-radius:8px;padding:0 6px}
