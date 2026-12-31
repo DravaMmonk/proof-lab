@@ -1,6 +1,6 @@
 import {position} from './world-layout.js'
 import {partition,covers} from './world-regions.js'
-import {connection,installRoutes,sharedCards} from './world-wires.js'
+import {connection,installRoutes} from './world-wires.js'
 
 // A workbench is a one-hop projection of the atlas. Keep the scale and
 // port geometry; only the bearing and distance of a neighboring board change.
@@ -16,13 +16,6 @@ function place(part,x,y){
   position(part,x,y)
   const {index,number,status,tile:{frontier},left,right,top,bottom,w,h}=part
   return {index,number,status,frontier,x,y,w,h,left,right,top,bottom,sections:[part]}
-}
-
-function relatedTask(part,level){
-  const before=part.entries.filter(l=>l.from.tile===level)
-  const after=part.exits.filter(l=>l.to.tile===level)
-  return before.find(l=>l.solid)?.from||after.find(l=>l.solid)?.to||
-    before[0]?.from||after[0]?.to||level.active
 }
 
 // Give the selection 95% of the unobscured workbench. A long circuit can
@@ -69,33 +62,26 @@ export function neighborhood(world,current,view){
   const center=copyPart(current)
   if(view)frameSelection(center,view,phone)
   const anchor=place(center,0,0),tiles=[anchor],links=[]
-  // Reserve the incoming and outgoing axes for consecutive tasks before
-  // placing other neighbors. A local task has its own board and hit area.
-  const siblings=[...current.entries.map(w=>w.from),...current.exits.map(w=>w.to)]
-    .filter(p=>p.tile===current.tile)
-    .sort((a,b)=>Math.abs(a.step-current.step)-Math.abs(b.step-current.step))
-  const directions=siblings.map(source=>{
-    const forward=source.step>current.step
-    return {source,angle:phone?(forward?1:-1)*Math.PI/2:forward?0:Math.PI}
-  })
-  const others=[...current.tile.related].map(tile=>{
-    const source=relatedTask(current,tile)
+  // A level can supply different inputs to several tasks in another
+  // level. Project each actual endpoint, preserving its direction and pins.
+  const neighbors=[...current.entries,...current.exits].map(wire=>{
+    const source=wire.from===current?wire.to:wire.from
+    if(source.tile===current.tile){
+      const step=source.step-current.step
+      const angle=phone?Math.sign(step)*Math.PI/2:step>0?0:Math.PI
+      return {wire,source,angle,order:Math.abs(step),sibling:true}
+    }
     const dx=(source.x-current.x)/world.w,dy=(source.y-current.y)/world.h
-    return {source,angle:Math.atan2(dy,dx),distance:Math.hypot(dx,dy)}
+    return {wire,source,angle:Math.atan2(dy,dx),order:Math.hypot(dx,dy),sibling:false}
   })
-  directions.push(...others.sort((a,b)=>a.distance-b.distance))
-  for(const {source,angle} of directions){
+  // Consecutive tasks get the input and output axes first.
+  neighbors.sort((a,b)=>b.sibling-a.sibling||a.order-b.order)
+  for(const {source,angle,wire} of neighbors){
     const part=copyPart(source)
     const {x,y}=ringPosition(tiles,part,angle)
-    const neighbor=place(part,x,y)
-    const forward=center.index===part.index?center.step<part.step:center.index<part.index
-    const [from,to]=forward?[center,part]:[part,center]
-    // Keep one physical card in the workbench. The other circuit runs up
-    // to its socket, while the atlas retains both independent terminals.
-    for(const [,id] of sharedCards(current,source))part.diagram.byId.get(id).shared=true
-    const edges=to.inputs.filter(e=>e.from===from.source)
-    links.push(connection(from,to,edges,phone))
-    tiles.push(neighbor)
+    tiles.push(place(part,x,y))
+    const [from,to]=wire.from===current?[center,part]:[part,center]
+    links.push(connection(from,to,wire.edges,phone))
   }
   const seams=cutRing(tiles)
   const scene={phone,tiles,anchor,center,seams,frame:view,

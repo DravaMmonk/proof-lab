@@ -32,7 +32,6 @@ function circuit(ctx,part,c,z,phone,muted,opacity=1){
   ctx.strokeStyle=line
   ctx.lineWidth=Math.max(locked?1.6:2,(z<.17?.94:.63)/z)
   for(const card of cards){
-    if(card.shared)continue
     const {x,y,w,h,id}=card,target=id[0]==='t',source=id[0]==='s'
     ctx.beginPath()
     ctx.roundRect(x-w/2,y-h/2,w,h,Math.min(h*.2,15))
@@ -64,7 +63,6 @@ function circuit(ctx,part,c,z,phone,muted,opacity=1){
     ctx.strokeStyle=line
     ctx.lineWidth=Math.max(locked?1.6:2,.63/z)
     for(const card of cards){
-      if(card.shared)continue
       const r=Math.min(card.h*.104,5)
       for(let i=card.id[0]==='t'?0:-1;i<card.inputs;i++){
         disc(ctx,port(card,i,phone),r,locked?c.dim:muted?c.gray:card.id[0]==='s'?c.blue:c.panel)

@@ -1,10 +1,9 @@
-import {spoke,port} from './wire-shape.js'
+import {spoke} from './wire-shape.js'
 
 // Provenance belongs to a particular output, not to a title or to a pair
 // of visually similar formulas. A prerequisite never manufactures a proof.
 export function connectWorld(map,byTask){
   const groups=new Map()
-  for(const tile of map.tiles)tile.related.clear()
   for(const p of map.tasks){
     p.inputs=[];p.uses=[]
     p.exits=[];p.entries=[]
@@ -31,9 +30,6 @@ export function connectWorld(map,byTask){
   for(const [from,targets] of groups)for(const [to,edges] of targets){
     const wire=connection(from,to,edges,map.phone)
     from.exits.push(wire);to.entries.push(wire)
-    if(from.tile!==to.tile){
-      from.tile.related.add(to.tile);to.tile.related.add(from.tile)
-    }
     links.push(wire)
   }
   installRoutes(map,links)
@@ -63,8 +59,7 @@ function lead(part,card,joint,phone,out){
   const xy=(v,u)=>phone?[u,v]:[v,u]
   const across=phone?card.x:card.y,along=phone?card.y:card.x
   let pin
-  if(card.shared)pin=port(card,out?0:-1,phone)
-  else if(!out&&card.id[0]==='p'){
+  if(!out&&card.id[0]==='p'){
     const side=across>=(phone?part.x:part.y)?1:-1
     pin=xy(along,across+side*(phone?card.w:card.h)/2)
   }else pin=xy(along+(out?1:-1)*(phone?card.h:card.w)/2,across)

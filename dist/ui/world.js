@@ -150,7 +150,7 @@ export function mountWorld(enter){
     const from=current
     interrupt()
     const same=from.index===target.index
-    const n=local.tiles.find(t=>same?t.sections[0].source===target:t.index===target.index)
+    const n=local.tiles.find(t=>t.sections[0].source===target)
     const view=pan.camera(local.center)
     const dragging=mode==='drag'
     const step=Math.sign(target.step-from.step)

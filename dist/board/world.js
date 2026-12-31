@@ -13,7 +13,7 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
   for(const [index,level] of lessons.entries()){
     const available=canEnter(state,lessons,index)
     const tile={index,number:level.number,slot:level.config.location[+phone],
-      parents:level.requires.map(i=>tiles[i]),children:[],related:new Set()}
+      parents:level.requires.map(i=>tiles[i]),children:[]}
     for(const p of tile.parents)p.children.push(tile)
     tile.sections=level.tasks.map((task,step)=>{
       const key=taskKey(level,task)

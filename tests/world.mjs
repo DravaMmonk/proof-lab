@@ -8,7 +8,7 @@ import {resumeCourse} from '../dist/course/library.js'
 import {proofWorld} from '../dist/board/world.js'
 import {neighborhood,sliceAt} from '../dist/board/neighborhood.js'
 import {sharedCards,followCards} from '../dist/board/world-wires.js'
-import {handles,bezier,port} from '../dist/board/wire-shape.js'
+import {handles,bezier} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
 import {destinations,advance} from '../dist/board/world-pulse.js'
 import {mapScales,mapView,travelView,focusTarget,frameRoutes,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
@@ -236,10 +236,16 @@ test('the local canvas contains exactly the direct neighbors, without moving the
     for(const p of map.tasks){
       const s=neighborhood(map,p),[base,...neighbors]=s.tiles
       assert.equal(base.index,p.index)
-      const siblings=[...p.entries.map(w=>w.from),...p.exits.map(w=>w.to)].filter(t=>t.tile===p.tile)
-      assert.equal(s.links.length,p.tile.related.size+siblings.length)
-      assert.deepEqual(new Set(neighbors.filter(n=>n.index!==p.index).map(n=>n.index)),new Set([...p.tile.related].map(n=>n.index)))
-      assert.deepEqual(neighbors.filter(n=>n.index===p.index).map(n=>n.sections[0].key).sort(),siblings.map(t=>t.key).sort())
+      const wires=[...p.entries,...p.exits]
+      assert.equal(s.links.length,wires.length)
+      assert.deepEqual(neighbors.map(n=>n.sections[0].key).sort(),
+        wires.map(w=>w.from===p?w.to.key:w.from.key).sort())
+      for(const link of s.links){
+        const wire=wires.find(w=>w.from===link.from.source&&w.to===link.to.source)
+        assert(wire)
+        assert.equal(wire.edges,link.edges)
+        assert.equal(wire.solid,link.solid)
+      }
       checkRegions(s.tiles)
       for(const tile of neighbors){
         assert(sliceAt(s,tile.x,tile.y,360,620)===tile)
@@ -506,9 +512,8 @@ test('active frame, shared terminals and moving leads preserve unscaled card geo
     for(const key of ['w','h'])assert(Math.abs(s.anchor[key]-frame[key]*.95)<2)
     const edge=s.links.find(l=>l.to.index===2)
     const destination=edge.to.diagram.byId.get('s1')
-    assert(destination.shared)
-    assert(!m.tiles[2].active.diagram.byId.get('s1').shared)
-    assert.deepEqual(edge.end.arms[0].pin,port(destination,-1,phone))
+    assert.deepEqual(edge.end.arms[0].pin,phone?[destination.x,destination.y-destination.h/2]:
+      [destination.x-destination.w/2,destination.y])
     const start=edge.start.arms[0],old=[...start.pin]
     const card=start.card
     const change=new Map([[card.id,{x:card.dx+s.center.u+23,y:card.dy+s.center.v+17}]])
