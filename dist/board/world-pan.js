@@ -87,11 +87,7 @@ export function workbenchPan({scene,animate,switchTo,refresh,hint}){
   function release(){
     const target=drag?.candidate
     endDrag()
-    if(target&&target.status!=='locked'){
-      switchTo(target.sections[0].source,'drag')
-      offset(0,0)
-      return
-    }
+    if(target&&target.status!=='locked')return switchTo(target.sections[0].source,'drag')
     const x=extraX,y=extraY
     if(x||y)animate(280,k=>offset(x*(1-k)**3,y*(1-k)**3))
   }

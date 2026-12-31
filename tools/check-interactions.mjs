@@ -53,7 +53,7 @@ async function open(){
     const overlaps=[]
     document.addEventListener('beforetoggle',e=>{
       if(e.newState==='open'&&e.target.matches('dialog.preface')&&
-          (workspace.map.traveling||workspace.map.browsing||document.querySelector('.travel-layer')))overlaps.push(session.lesson.number)
+          (workspace.map.traveling||workspace.map.browsing||document.querySelector('.travel-layer,.travel-wiring')))overlaps.push(session.lesson.number)
     },true)
     window.lab={session,workspace,visit,position,preview,byId,overlaps}
   })
@@ -111,6 +111,35 @@ async function progression(){
   await intro()
   assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-3')
   await tap('close')
+  await page.evaluate(()=>{
+    const transfer=lab.transfer={frames:0,gap:0,duplicates:0}
+    const center=el=>{
+      const {x,y,width,height}=el.getBoundingClientRect()
+      return [x+width/2,y+height/2]
+    }
+    function check(){
+      const card=document.querySelector('.travel-card')
+      if(!card)return
+      if(!lab.byId('screen-notice').open){
+        const planes=document.querySelectorAll('.travel-wiring')
+        transfer.frames++
+        if(getComputedStyle(lab.byId('node-s2')).visibility!=='hidden')transfer.duplicates++
+        Array.from(card.children).forEach((face,i)=>{
+          const anchor=face.querySelector('.port-anchor')
+          const [x,y]=center(anchor)
+          const [u,v]=center(planes[i].querySelector('[data-port="'+anchor.dataset.socket+'"]'))
+          transfer.gap=Math.max(transfer.gap,Math.hypot(x-u,y-v))
+        })
+      }
+      requestAnimationFrame(check)
+    }
+    const observer=new MutationObserver(()=>{
+      if(!document.querySelector('.travel-card'))return
+      observer.disconnect()
+      check()
+    })
+    observer.observe(lab.byId('board'),{childList:true})
+  })
   await pass([[0,1],[1,2],[2,0]])
   await rotate(true)
   await frames()
@@ -118,11 +147,16 @@ async function progression(){
   assert.equal(await page.locator('dialog.preface[open]').count(),0)
   await rotate(false)
   await page.waitForFunction(()=>!!document.querySelector('.travel-layer'))
+  await page.setViewportSize({...phone,height:phone.height-56})
+  await frames()
+  await page.setViewportSize(phone)
   await rotate(true)
   await frames()
   assert(await page.evaluate(()=>lab.workspace.map.traveling))
   await rotate(false)
   await intro()
+  const transfer=await page.evaluate(()=>lab.transfer)
+  assert(transfer.frames>2&&transfer.gap<.5&&!transfer.duplicates,JSON.stringify(transfer))
   assert.equal(await page.evaluate(()=>lab.session.taskIndex),1)
   await tap('close')
 }
@@ -208,10 +242,19 @@ async function neighbors(){
     assert.equal(await page.locator(target+' :is([id],button,[tabindex])').count(),0)
     assert.equal(await page.evaluate(()=>lab.session.taskIndex),2)
     if(cancel)await page.keyboard.press('Escape')
+    else await page.evaluate(selector=>{
+      const observer=new MutationObserver(()=>{
+        if(!document.querySelector('.travel-layer'))return
+        observer.disconnect()
+        lab.stalePreview=!!lab.byId('neighbors').querySelector(selector)
+      })
+      observer.observe(lab.byId('board'),{childList:true})
+    },target)
     await page.mouse.up()
     if(cancel)assert.deepEqual(await state(),before)
   }
   await intro()
+  assert.equal(await page.evaluate(()=>lab.stalePreview),false)
   assert.equal(await page.evaluate(()=>lab.session.taskIndex),1)
   await tap('close')
 }

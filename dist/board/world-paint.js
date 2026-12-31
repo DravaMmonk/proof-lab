@@ -116,12 +116,16 @@ function serial(ctx,t,c,z,anchor){
     ctx.fillStyle=active||!anchor&&part.status==='ready'?c.key:locked?c.fog:c.gray
     ctx.fillText(...args)
   }
-  if(!anchor&&t.sections.length>1&&z>=taskLabelZoom){
+  if(anchor){
+    // Use the circuit's own corner. The surrounding free space changes
+    // owners when a gray preview becomes the active task.
+    label(t,t.left+size*.6,t.top+size*1.06,t.w)
+  }else if(t.sections.length>1&&z>=taskLabelZoom){
     for(const p of t.sections)label(p,p.left+size*.55,p.top+size,p.w)
   }else{
     const y=t.extent.top+size*1.06
     const {left,right}=t.strips.find(strip=>strip.bottom>y)
-    const inset=active?size*.6:Math.max(size*.86,Math.min(size*2.2,(t.left-left)*.65+size*.7))
+    const inset=Math.max(size*.86,Math.min(size*2.2,(t.left-left)*.65+size*.7))
     label(t,left+inset,y,right-left)
   }
   ctx.restore()

@@ -27,7 +27,7 @@ export function start(configs){
   }
 
   startSession(course,toast)
-  workspace.map=mountWorld((index,step,travel)=>go(index,false,step,travel))
+  workspace.map=mountWorld((index,step,travel)=>go(index,false,step,travel),resizeBoard)
 
   new ResizeObserver(fitHeader).observe($('header'))
   document.fonts.ready.then(fitHeader)
@@ -35,7 +35,7 @@ export function start(configs){
   syncDeveloper()
   bindSound()
   document.fonts.load('700 16px "QED Math"').then(()=>{
-    if(session.lesson&&!workspace.gesture&&!session.busy&&!$('screen-notice').open)renderBoard()
+    if(session.lesson&&!workspace.gesture&&!session.busy&&!workspace.map.traveling&&!$('screen-notice').open)renderBoard()
   }).catch(error=>console.warn('QED Math 加载失败，已使用系统字体。',error))
   // Do not enter a level, mark its preface as read, or measure a hidden board.
   watchLayout(layout=>{
@@ -63,7 +63,7 @@ export function start(configs){
     applyView()
   }
   function resizeBoard(){
-    if(document.hidden||!session.lesson||$('screen-notice').open)return
+    if(document.hidden||!session.lesson||$('screen-notice').open||workspace.map.traveling)return
     const {clientWidth:w,clientHeight:h}=$('board')
     if(!w||!h||(!workspace.needsRestore&&workspace.size.w===w&&workspace.size.h===h))return
     // Retracting browser chrome must not unmount the captured node mid-drag.

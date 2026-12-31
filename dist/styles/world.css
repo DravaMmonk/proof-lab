@@ -11,8 +11,12 @@
 #board .travel-paper{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;transform-origin:0 0}
 #board .travel-layer *{pointer-events:none}
 #board #proof-light{z-index:1}
-#board .travel-layer .board-wires{z-index:4}
-#board .travel-layer .travel-ports{position:absolute;inset:0}
+#board .travel-wiring{width:100px;z-index:10;pointer-events:none}
+#board .travel-wiring *{pointer-events:none}
+#board :is(.travel-layer,.travel-wiring)>.board-wires{z-index:4}
+#board .travel-ports{position:absolute;inset:0}
+#board .travel-ports .port{z-index:5}
+#board:has(.travel-wiring) :is(.travel-layer,#world)>:is(.board-wires,.travel-ports,#ports){visibility:hidden}
 #board .travel-card{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;z-index:9}
 #board .travel-card .node{transform:none}
 #board .travel-card *{pointer-events:none}

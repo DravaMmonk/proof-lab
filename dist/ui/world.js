@@ -18,7 +18,7 @@ import {handoff} from '../board/world-transition.js'
 import {pauseGate,zoomExit,zoomIntent} from '../board/world-camera.js'
 import {focusCard} from '../board/layout.js'
 
-export function mountWorld(enter){
+export function mountWorld(enter,resizeBoard){
   const canvas=$('proof-map'),hint=$('world-hint')
   const render=worldPainter(canvas,$('proof-light'))
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -34,6 +34,7 @@ export function mountWorld(enter){
     traveling=active
     $('game').inert=active||atlas.browsing()
     $('atlas').inert=active
+    if(!active)resizeBoard()
     if(!active&&atlas.browsing())$('atlas').focus({preventScroll:true})
   }
   function stopMotion(){
@@ -168,7 +169,12 @@ export function mountWorld(enter){
     if(!session.lesson||!workspace.size||unavailable())return
     // Keep the atlas under the same focus while the player resizes it.
     if(atlas.browsing())return atlas.draw()
-    if(viewport&&viewport!==sizeKey())build()
+    // A resize can precede the rotation notice by a frame. Keep the same
+    // task objects and measured samples until the editor can resize too.
+    if(viewport&&viewport!==sizeKey()){
+      if(traveling||workspace.gesture)return
+      build()
+    }
     const s=scene()
     paint(s,pan.camera(s.center))
   }
@@ -206,22 +212,24 @@ export function mountWorld(enter){
     const view=pan.camera(local.center)
     const dragging=mode==='drag'
     const step=Math.sign(target.step-from.step)
-    const x=(n?n.x:map.phone?0:step)-(dragging?view.x:0)
-    const y=(n?n.y:map.phone?step:0)-(dragging?view.y:0)
-    const distance=dragging?Math.min(view.z,workspace.size.w*.45/Math.abs(x),workspace.size.h*.45/Math.abs(y)):
-      76/Math.max(1,Math.hypot(x,y))
-    if(dragging)paint(local,view)
+    const {w,h}=workspace.size
+    const x=n?(n.x-view.x)*view.z:map.phone?0:step*w
+    const y=n?(n.y-view.y)*view.z:map.phone?step*h:0
+    // Bound travel across a long proof to a single screen.
+    const distance=Math.max(1,Math.abs(x)/w,Math.abs(y)/h)
+    paint(local,view)
     const finish=()=>{
       dispose()
       if(done)done()
       else introduce()
     }
-    transfer=handoff(from,target,x*distance,y*distance,()=>{
-      enter(target.index,target.step,same?'task':'world')
-      scene()
-      refresh()
-    },reduced.matches,mode,()=>whenVisible(finish))
-    if(reduced.matches)finish()
+    transfer=handoff({from,to:target,dx:x/distance,dy:y/distance,mode,redraw,reduced:reduced.matches,
+      change(){
+        if(dragging)pan.cancel()
+        enter(target.index,target.step,same?'task':'world')
+      }})
+    if(transfer)animate(transfer.duration,transfer.frame,finish)
+    else finish()
   }
   function task(step){
     if(atlas.browsing())atlas.hide()
@@ -318,11 +326,7 @@ export function mountWorld(enter){
   function visibility(){
     // Preserve a confirmed trip through rotation and backgrounding.
     // An unfinished gesture still cancels when the screen goes away.
-    if(unavailable()){
-      transfer?.pause()
-      return leave()
-    }
-    transfer?.resume()
+    if(unavailable())return leave()
     refresh()
     const next=pending
     pending=null

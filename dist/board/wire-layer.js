@@ -37,7 +37,11 @@ export function mountWires(ports,links,color,html){
   const layer=$('wires')
   edges=Object.entries(links).map(([input,output])=>({input,output,id:input.split('.')[0],color:color(output)}))
   layer.innerHTML=edges.map(()=>'<g></g>').join('')
-  edges.forEach((edge,i)=>edge.el=layer.children[i])
+  edges.forEach((edge,i)=>{
+    const {input,output}=edge
+    edge.el=layer.children[i]
+    Object.assign(edge.el.dataset,{input,output})
+  })
   const overlay=$('wire-focus')
   overlay.innerHTML='<g></g><g></g>'
   ;[focus,trail]=overlay.children
