@@ -11,7 +11,7 @@ import {sharedCards,followCards} from '../dist/board/world-wires.js'
 import {handles,bezier,port} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
 import {destinations,advance} from '../dist/board/world-pulse.js'
-import {mapScales,mapView,focusTarget,frameRoutes,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
+import {mapScales,mapView,travelView,focusTarget,frameRoutes,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
 
 const {lessons,sources}=course(route())
 const blank=()=>({done:[],taskDone:[],taskAt:{},grants:[],sets:{},notebook:{}})
@@ -360,6 +360,21 @@ test('the signal advances by arc length along corners',()=>{
   const path=[[0,0],[0,20],[80,20]]
   assert.deepEqual(advance(path,.5),[[0,0],[0,20],[30,20]])
   assert.deepEqual(advance(path,1),path)
+})
+
+test('map travel eases at both ends and keeps a zoom anchor fixed through the trip',()=>{
+  const from={x:0,y:0,z:1},to={x:75,y:150,z:4}
+  assert.deepEqual(travelView(from,to,0),from)
+  assert.deepEqual(travelView(from,to,1),to)
+  const mid=travelView(from,to,.5)
+  assert.equal(mid.z,2)
+  for(const p of [.01,.25,.5,.75,.99]){
+    const {x,y,z}=travelView(from,to,p)
+    assert(Math.abs((100-x)*z-100)<1e-8)
+    assert(Math.abs((200-y)*z-200)<1e-8)
+  }
+  const pan=p=>travelView(from,{x:100,y:0,z:1},p).x
+  assert(pan(.1)<5&&pan(.5)===50&&pan(.9)>95)
 })
 
 test('zoom stays anchored and only a close, unlocked, centered task can snap',()=>{

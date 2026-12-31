@@ -25,6 +25,16 @@ export function frameRoutes(map,limits,origin,wires){
   return {x:(left+right)/2,y:(top+bottom)/2,z:Math.max(z,limits.full)}
 }
 
+// Ease both ends of the trip. Interpolating zoom geometrically keeps the
+// perceived speed steady even when crossing several scales of the atlas.
+export function travelView(from,to,p){
+  if(p===0)return from
+  if(p===1)return to
+  const k=p*p*(3-2*p),ratio=Math.log(to.z/from.z)
+  const pan=ratio===0?k:Math.expm1(-ratio*k)/Math.expm1(-ratio)
+  return {x:from.x+(to.x-from.x)*pan,y:from.y+(to.y-from.y)*pan,z:from.z*Math.exp(ratio*k)}
+}
+
 // Camera coordinates denote the world point under the center of the screen.
 // Anchor both pan and pinch to the same point, including on pinch release.
 export function mapView(map,limits,base,zoom,dx=0,dy=0,startX=dx,startY=dy){

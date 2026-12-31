@@ -24,11 +24,16 @@ export function mountWorld(enter){
   const gate=pauseGate(265,waiting=>hint.hidden=!waiting)
   let samples,sampleSize,map,current,local,viewport,home
   let tick,animation,cleanup,wheel,exit,fit=1
-  let layer,pulse,lightTimer
+  let layer,pulse,lightTimer,introTimer,knownBeforeWin
   const atlas=mountAtlas({animate,interrupt,paint,play,refresh,signal})
-  const pan=workbenchPan({scene,animate,switchTo,introduce:()=>{if(!cleanup)introduce()},refresh})
-  function interrupt(){
+  const pan=workbenchPan({scene,animate,switchTo,introduce,refresh})
+  function stopMotion(){
+    clearTimeout(introTimer)
     cancelAnimationFrame(animation)
+    animation=null
+  }
+  function interrupt(){
+    stopMotion()
     dispose()
     if(pulse){pulse=null;illuminate()}
   }
@@ -37,14 +42,19 @@ export function mountWorld(enter){
     cleanup=null
   }
   function animate(duration,update,after){
-    cancelAnimationFrame(animation)
+    stopMotion()
     if(reduced.matches){update(1);after?.();return}
-    const start=performance.now()
+    let start
+    function finish(){
+      animation=null
+      after?.()
+    }
     function frame(now){
+      start??=now
       const progress=Math.min(1,Math.max(0,(now-start)/duration))
       update(progress)
       if(progress<1)animation=requestAnimationFrame(frame)
-      else after?.()
+      else animation=requestAnimationFrame(finish)
     }
     animation=requestAnimationFrame(frame)
   }
@@ -121,15 +131,22 @@ export function mountWorld(enter){
   }
 
   function introduce(){
-    if(current.status==='ready'&&!topDialog())preface()
+    // A drag can finish sliding before or after its cards finish moving.
+    if(cleanup||animation!=null||pan.active()||current.status!=='ready')return
+    const show=()=>{if(!atlas.browsing()&&!blocked())preface()}
+    clearTimeout(introTimer)
+    if(reduced.matches)show()
+    else introTimer=setTimeout(show,120)
   }
   function play(part){
+    knownBeforeWin=null
     enter(part.index,part.step,'world')
     scene()
     refresh()
     introduce()
   }
   function switchTo(target,mode,done){
+    knownBeforeWin=null
     scene()
     const from=current
     interrupt()
@@ -145,14 +162,14 @@ export function mountWorld(enter){
     if(dragging)paint(local,view)
     const finish=()=>{
       dispose()
-      if(mode!=='drag')done?done():introduce()
-      else if(!pan.active())introduce()
+      if(done)done()
+      else introduce()
     }
     cleanup=handoff(from,target,x*distance,y*distance,()=>{
       enter(target.index,target.step,same?'task':'world')
       scene()
       refresh()
-    },reduced.matches,mode!=='win',finish)
+    },reduced.matches,mode,finish)
     if(reduced.matches)finish()
   }
   function task(step){
@@ -172,30 +189,36 @@ export function mountWorld(enter){
   function hide(){
     cancel()
     atlas.hide()
-    map=current=local=null
+    map=current=local=knownBeforeWin=null
   }
 
-  // A step never visits the atlas. Only a fork of newly opened levels
-  // carries the same signal out onto the complete mathematical world.
+  // Retain the unlock boundary while the player reads or reopens the
+  // conclusion. Resolve fresh geometry only when they choose to leave.
   function win(before){
     build()
+    scene()
+    knownBeforeWin=before.first?before.known:null
+    if(before.first&&current===map.root.sections.at(-1))ending()
+    else summary()
+  }
+  function proceed(){
+    if(!knownBeforeWin||!topDialog())return
+    closeAll()
     const s=scene(),from=current
-    if(!before.first)return summary()
-    const {target,paths}=destinations(from,before.known)
+    const {target,paths}=destinations(from,knownBeforeWin)
     const outgoing=paths.map(p=>connection(s.center,p.to,p.edges,map.phone))
     if(!outgoing.length)outgoing.push(connection(s.center,s.center,[],map.phone))
     const first=outgoing[0].start.arms[0]
     if(first)focusCard($('node-'+first.card.id),false)
     refresh()
-    signal(outgoing,'depart',488,()=>{
+    signal(outgoing,'depart',580,()=>{
+      knownBeforeWin=null
       if(target){
         const edges=target.inputs.filter(e=>e.from===from)
         switchTo(target,'win',()=>{
-          signal([connection(from,local.center,edges,map.phone)],'arrive',272,introduce)
+          signal([connection(from,local.center,edges,map.phone)],'arrive',440,introduce)
         })
       }else if(paths.length>1)open(paths)
-      else if(from.tile===map.root)ending()
-      else summary()
     })
   }
 
@@ -235,6 +258,7 @@ export function mountWorld(enter){
   document.addEventListener('visibilitychange',()=>{cancel();if(!document.hidden)refresh()})
   document.addEventListener('pointerdown',cancel,true)
   return {get browsing(){return atlas.browsing()},action:atlas.action,keyboard:atlas.keyboard,
+    get canContinue(){return !!knownBeforeWin},proceed,
     open,hide,record,preview,invalidate:refresh,cancel,pan:pan.move,release,zoom,snapshot,win,task,
     fitted(z){fit=z;home={...workspace.camera};local=null}}
 }
