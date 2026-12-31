@@ -12,6 +12,7 @@ import {neighborhood} from '../board/neighborhood.js'
 import {connection,followCards} from '../board/world-wires.js'
 import {destinations} from '../board/world-pulse.js'
 import {worldPainter} from '../board/world-paint.js'
+import {sizeOpenings} from '../board/world-preview.js'
 import {workbenchPan} from '../board/world-pan.js'
 import {handoff} from '../board/world-transition.js'
 import {pauseGate,zoomExit,zoomIntent} from '../board/world-camera.js'
@@ -135,7 +136,11 @@ export function mountWorld(enter){
       map.update(current,session.board)
       local=null
     }
-    if(local?.center.source!==current)local=neighborhood(map,current,pan.windowAt(home??workspace.camera))
+    if(local?.center.source!==current){
+      const frame=pan.windowAt(home??workspace.camera)
+      local=neighborhood(map,current,frame)
+      if(map.phone&&sizeOpenings(map,local))local=neighborhood(map,current,frame)
+    }
     return local
   }
   function preview(cards){

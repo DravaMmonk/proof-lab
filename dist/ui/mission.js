@@ -17,21 +17,33 @@ import {workspace} from '../board/workspace.js'
 import {badge,levelTitle} from './map.js'
 import {dialog,actionBar,primary,fitActions} from './dialogs.js'
 
-const restriction=()=>session.lesson.restriction?'<span class="restriction">'+esc(session.lesson.restriction)+'</span>':''
-function taskSwitcher(){
-  const level=lessons[session.at]
+const restriction=(lesson=session.lesson)=>lesson.restriction?'<span class="restriction">'+esc(lesson.restriction)+'</span>':''
+function taskSwitcher(level,step){
   if(level.tasks.length===1){
     const status=taskStatus(data,level,0,true)
-    const label=taskCaption(session.lesson)+(status==='done'?' · 已通过':'')
-    return taskMark(session.lesson,status,' role="img" aria-label="'+label+'" title="'+label+'"')
+    const label=taskCaption(level.tasks[step])+(status==='done'?' · 已通过':'')
+    return taskMark(level.tasks[step],status,' role="img" aria-label="'+label+'" title="'+label+'"')
   }
   return '<div class="task-switcher" role="group" aria-label="切换任务">'+level.tasks.map((item,i)=>{
     const status=taskStatus(data,level,i,true),locked=status==='locked'
     const label='任务'+(i+1)+' · '+taskCaption(item)+(locked?' · 未解锁':status==='done'?' · 已通过':'')
     const skip=status==='ready'&&level.tasks.slice(0,i).some(prev=>!solved(data,level,prev))
     return btn('task:'+i,label,null,skip?'dev-control':status,
-      'aria-pressed="'+(i===session.taskIndex)+'"'+(locked?' disabled':' data-objective="'+esc(item.task)+'"'),taskMark(item,status))
+      'aria-pressed="'+(i===step)+'"'+(locked?' disabled':' data-objective="'+esc(item.task)+'"'),taskMark(item,status))
   }).join('')+'</div>'
+}
+export function briefText(index,step,lesson,task,full,returning){
+  const missing=lesson.tray.filter(k=>sources.has(k)&&lesson.blocked[k]&&!session.library.parts.has(k))
+  const cited=[...task.given,...Object.values(task.laws||{})].filter(g=>g.origins)
+  return '<div class="brief-text">'+taskSwitcher(lessons[index],step)+
+    '<p class="objective">'+(lesson.scope?'<b class="proof-scope">'+lesson.scope.label+'</b>':'')+formulaMarkup(full(lesson.task).replace(/ ↔ /g,'\u00a0↔\u00a0'))+restriction(lesson)+
+    missing.map(k=>{
+      const o=sources.get(k)
+      return textBtn('source:'+o.index+'/'+o.task+'/'+k,'补做「'+parts[k][0]+'」','flag','review-button')
+    }).join('')+
+    (cited.length?textBtn('sources',cited.some(g=>g.blocked)?'补做前置成果':'前置成果','book','review-button'):'')+
+    (returning?textBtn('return-source','返回原题','undo','review-button'):'')+
+    (task.assessment==='noChoice'?textBtn('dependencies','查看依赖','code','review-button'):'')+'</p></div>'
 }
 let caseLesson,caseScroll
 function mission(){
@@ -55,8 +67,6 @@ function mission(){
   formula.push(prefix+goals.join('、'))
   short.push(prefix+goals.map(compact).join('、'))
   const detail=short.join(' ')!==formula.join(' ')?' data-type-tip="'+esc(formula.join(' '))+'" tabindex="0"':''
-  const missing=session.lesson.tray.filter(k=>sources.has(k)&&session.lesson.blocked[k]&&!session.library.parts.has(k))
-  const cited=[...session.task.given,...Object.values(session.task.laws||{})].filter(g=>g.origins)
   if(workspace.casesOpen&&session.task.workshop){
     const count=caseCount(session.lesson,session.task,session.report)
     session.caseIndex=clamp(session.caseIndex,0,Math.max(0,count-1))
@@ -66,15 +76,7 @@ function mission(){
     (workspace.casesOpen?casePicker(session.lesson,session.task,
       session.caseIndex,session.report,session.checked&&session.report.pass,hardMode(),
       observationRows(session.lesson,session.board,session.task,session.report,workspace.watched)):'<div id="case-panel" hidden></div>')+
-    '<div class="brief-text">'+taskSwitcher()+
-    '<p class="objective">'+(session.lesson.scope?'<b class="proof-scope">'+session.lesson.scope.label+'</b>':'')+formulaMarkup(full(session.lesson.task).replace(/ ↔ /g,'\u00a0↔\u00a0'))+restriction()+
-    missing.map(k=>{
-      const o=sources.get(k)
-      return textBtn('source:'+o.index+'/'+o.task+'/'+k,'补做「'+parts[k][0]+'」','flag','review-button')
-    }).join('')+
-    (cited.length?textBtn('sources',cited.some(g=>g.blocked)?'补做前置成果':'前置成果','book','review-button'):'')+
-    (session.sourceTrail.length?textBtn('return-source','返回原题','undo','review-button'):'')+
-    (session.task.assessment==='noChoice'?textBtn('dependencies','查看依赖','code','review-button'):'')+'</p></div>'+
+    briefText(session.at,session.taskIndex,session.lesson,session.task,full,session.sourceTrail.length)+
     (diagram?'<div class="judgment"><span><b>'+esc(mathText(diagram.term))+'</b><small>项</small></span><em>:</em><span><b>'+esc(mathText(displayType(diagram.type)))+'</b><small>类型</small></span></div>':
     '<div class="formula'+(short.join(' ').length>48?' long':'')+'"'+detail+'>'+short.map(code).join(' ')+'</div>')+
     '</div>'

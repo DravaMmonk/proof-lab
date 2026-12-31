@@ -323,6 +323,32 @@ test('reloading untouched draft slots preserves the opening arrangement in both 
   }
 })
 
+test('resizing an unopened neighbor preserves its references and never replaces a measured save',()=>{
+  const samples=new WeakMap()
+  const map=world(solved,true,{width:320,height:520,samples})
+  const to=map.tasks.find(p=>p.inputs.length&&p.diagram.wires.length)
+  const board=structuredClone(to.board),wire=to.entries.find(w=>w.edges.length)
+  const edges=wire.edges.map(e=>e.card)
+  const boxes=new Map(to.diagram.cards.map((c,i)=>[c.id,{x:i*20,y:i*155,w:112,h:93,ports:{}}]))
+  map.sizePreview(to,{boxes})
+  assert.equal(samples.has(to.board),false)
+  assert.deepEqual(to.board,board)
+  assert(to.entries.includes(wire))
+  for(const [i,edge] of wire.edges.entries()){
+    assert.equal(edge.card,edges[i])
+    assert.equal(edge.card.h,93)
+  }
+  checkPaths(neighborhood(map,to))
+  map.repack()
+  checkPaths(map)
+  const measured={boxes:new Map(Array.from(boxes,([id,c])=>[id,{...c,h:101}]))}
+  samples.set(to.board,measured)
+  map.update(to,to.board)
+  map.sizePreview(to,{boxes})
+  assert.equal(to.sample,measured)
+  assert(to.diagram.cards.every(c=>c.h===101))
+})
+
 test('the active draft wins over old notebooks and layout changes do not edit it',()=>{
   const state=blank()
   complete(state,0)

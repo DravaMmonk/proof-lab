@@ -33,14 +33,13 @@ export function cardBox(el,id,x,y){
 export function boardCards(){
   return all('.node',$('pieces')).map(el=>cardBox(el,el.dataset.id))
 }
-function phoneSpace(){
-  return visibleArea().bottom-$('board').getBoundingClientRect().top-overlayHeight()
+function phoneSpace(bottom=visibleArea().bottom){
+  return bottom-$('board').getBoundingClientRect().top-overlayHeight()
 }
 // Measure the same question at the reference phone width even on a tablet.
 // The actual task panel keeps its full width for reading.
-function referenceMissionHeight(){
-  if(workspace.closed&&!workspace.casesOpen)return 0
-  const panel=$('mission')
+function referenceMissionHeight(panel){
+  if(panel===$('mission')&&workspace.closed&&!workspace.casesOpen)return 0
   if(workspace.size.w<=openingSize.phone.width)return panel.offsetHeight
   const previous=panel.style.maxWidth
   panel.classList.add('measure-phone')
@@ -50,13 +49,24 @@ function referenceMissionHeight(){
   panel.classList.remove('measure-phone')
   return height
 }
+export function phoneOpening(boxes,links,z,panel=$('mission'),tray=$('shelf').offsetHeight>0){
+  let space
+  if(panel===$('mission'))space=phoneSpace()
+  else{
+    // A preview opens with its own brief. Ignore the current selection
+    // and the height of any open case table.
+    const bottom=tray?lowerPanelsTop():$('dock').querySelector('.task-controls').getBoundingClientRect().top
+    const current=parseFloat($('level').style.getPropertyValue('--task-height'))
+    space=phoneSpace(bottom-20)+current-panel.offsetHeight-10
+  }
+  const limit=openingHeight(referenceMissionHeight(panel),tray)
+  return openingPortrait(boxes,links,workspace.size.w,mobileTop,Math.floor(space)-1,z,limit)
+}
 export function arrangedPositions(boxes=boardCards(),z=phoneMinZoom,opening=false){
   const {phone,size}=workspace
   if(phone){
-    const space=Math.floor(phoneSpace())-1
-    if(!opening)return portraitLayout(boxes,session.board.links,size.w,mobileTop,space,z)
-    const limit=openingHeight(referenceMissionHeight(),$('shelf').offsetHeight>0)
-    return openingPortrait(boxes,session.board.links,size.w,mobileTop,space,z,limit)
+    if(opening)return phoneOpening(boxes,session.board.links,z)
+    return portraitLayout(boxes,session.board.links,size.w,mobileTop,Math.floor(phoneSpace())-1,z)
   }
   const {width,top,bottom}=deskSpace()
   return flowLayout(boxes,session.board.links,false,size.w,0,width,bottom-top,opening?openingWidth:Infinity)

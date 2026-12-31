@@ -44,7 +44,7 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
     tiles.push(tile)
   }
   const root=tiles[lessons.findIndex(l=>l.id==='s9-5-line')]
-  const map={tiles,tasks,root,phone,neighbor,update,repack}
+  const map={tiles,tasks,root,phone,neighbor,update,sizePreview,repack}
   for(const task of tasks)connectTask(task,byTask)
   // The workbench only needs the edited diagram and its direct connections.
   // Keep the previous bearings until the atlas needs a new partition.
@@ -53,6 +53,14 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
     project(part,lessons[part.index].tasks[part.step],board,phone,sources,viewport)
     position(part,part.x,part.y)
     connectTask(part,byTask)
+    dirty=true
+  }
+  // A preview only supplies dimensions. Keep the same cards and evidence
+  // edges, and leave measured editor layouts scoped to the active save.
+  function sizePreview(part,sample){
+    if(part.sample||part.status==='locked'||part.diagram.cards.some(c=>!sample.boxes.has(c.id)))return
+    arrange(part,phone,viewport,sample)
+    position(part,part.x,part.y)
     dirty=true
   }
   function repack(){
@@ -71,7 +79,6 @@ function project(tile,task,board,phone,sources,screen){
   const opening=task.config.openingBoxes[+phone]
   // A restored opening is a clone. Its saved positions still take precedence.
   const starter=board===task.start||!sample&&sameCircuit(board,task.start)
-  tile.sample=sample
   const c=task.cases[0],locked=tile.status==='locked'
   if(!locked)tile.board=board
   const cards=[],byId=new Map(),wires=[]
@@ -99,9 +106,14 @@ function project(tile,task,board,phone,sources,screen){
     const [id,port]=pin.split('.')
     wires.push({from:byId.get(source),to:byId.get(id),port:+port})
   }
-  const box=arrangeCards(cards,board,phone,{...screen,opening,starter},sample)
-  for(const c of cards){c.dx=c.x-box.u;c.dy=c.y-box.v}
   tile.diagram={cards,byId,wires}
-  Object.assign(tile,box)
-  if(sample?.frame)frameSelection(tile,sample.frame,phone)
+  arrange(tile,phone,{...screen,opening,starter},sample,board)
+}
+function arrange(part,phone,screen,sample,board=part.board){
+  const {cards}=part.diagram
+  part.sample=sample
+  const box=arrangeCards(cards,board,phone,screen,sample)
+  for(const c of cards){c.dx=c.x-box.u;c.dy=c.y-box.v}
+  Object.assign(part,box)
+  if(sample?.frame)frameSelection(part,sample.frame,phone)
 }

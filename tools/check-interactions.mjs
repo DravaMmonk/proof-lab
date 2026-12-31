@@ -167,11 +167,26 @@ async function move(){
   assert.notDeepEqual(await page.evaluate(()=>lab.position('p0')),before)
 }
 async function neighbors(){
-  await visit('2-3',1)
   const shape=selector=>page.evaluate(selector=>{
     const nodes=Array.from(document.querySelectorAll(selector+' .node'))
     return nodes.map(n=>[n.innerText,n.offsetLeft-nodes[0].offsetLeft,n.offsetTop-nodes[0].offsetTop,n.offsetWidth,n.offsetHeight])
   },selector)
+  // Start with no measured cards for the destination in this viewport.
+  await page.setViewportSize({width:320,height:520})
+  for(const [number,from] of [['1-4',0],['2-3',2]]){
+    await visit(number,from)
+    await page.evaluate(dy=>{
+      const {map,camera}=lab.workspace
+      map.pan({camera:{...camera}},0,dy)
+    },from?254:-340)
+    await frames()
+    const preview=await shape('.map-preview[data-task="'+number+'.2"]')
+    await visit(number,1)
+    assert.deepEqual(preview,await shape('#pieces'))
+  }
+  await page.setViewportSize(phone)
+  await frames()
+  await visit('2-3',1)
   const expected=await shape('#pieces')
   const wires=await page.locator('#wires .lead').count()
   await visit('2-3',2)
