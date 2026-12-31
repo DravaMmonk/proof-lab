@@ -398,6 +398,9 @@ test('the overview still fits a legal draft longer than the editor coordinate ra
     const {cards,wires}=t.diagram
     assert.equal(wires.length,49)
     assert(cards.every(c=>Math.abs(c.x-t.x)<t.w/2&&Math.abs(c.y-t.y)<t.h/2))
+    const top=Math.min(...map.tiles.map(b=>b.extent.top))
+    const bottom=Math.max(...map.tiles.map(b=>b.extent.bottom))
+    assert(Math.abs((bottom+top)/2-map.root.y)<map.height*.03)
   }
 })
 
@@ -670,55 +673,57 @@ function touch(a,b){
     (p.top===q.bottom||q.top===p.bottom)&&Math.min(p.right,q.right)>Math.max(p.left,q.left)))
 }
 
-test('the centered oval is tiled exactly once, with empty corners and orthogonal cuts',()=>{
+test('the atlas is a centered cluster with a connected, uneven outline',()=>{
   for(const state of [blank(),solved])for(const phone of [false,true]){
     const m=world(state,phone)
-    const {sheet,width,height,root}=m
+    const {width,height,root}=m
     assert.equal(width>height,!phone)
     assert.equal(root.x,width/2)
     assert.equal(root.y,height/2)
-    assert(m.at(width/2,height/2)===root)
-    const edge=sheet.strips
-    assert.equal(edge[0].top,0)
-    assert.equal(edge.at(-1).bottom,height)
-    for(const [i,b] of edge.entries()){
-      assert.equal(b.left+b.right,width)
-      assert.equal(b.left,edge.at(-i-1).left)
-      assert.equal(b.top,height-edge.at(-i-1).bottom)
-      if(i)assert.equal(b.top,edge[i-1].bottom)
-      const y=(b.top+b.bottom)/2
-      const radius=Math.hypot(1-2*b.left/width,1-2*y/height)
-      assert(Math.abs(radius-1)<.02)
-      assert.equal(m.at(b.left-1,y),undefined)
-      assert.equal(m.at(b.right,y),undefined)
-      assert(m.at(b.left,y)&&m.at(b.right-1,y))
-    }
+    assert(m.at(root.x,root.y)===root)
     for(const x of [1,width-1])for(const y of [1,height-1]){
       assert.equal(taskAtPoint(m,x,y),undefined)
       assert.deepEqual(m.visible(x,y,1,1),[])
     }
-    const strips=m.tiles.flatMap(t=>t.strips)
-    let area=0
+    const connected=new Set([root])
+    for(const a of connected)for(const b of m.tiles)if(!connected.has(b)&&touch(a,b))connected.add(b)
+    assert.equal(connected.size,m.tiles.length)
+    // The actual occupied area should be balanced about the central proof.
+    // The individual edges need not be symmetric or fit a fixed curve.
+    let area=0,mx=0,my=0
+    const strips=[]
     for(const t of m.tiles)for(const [i,b] of t.strips.entries()){
       assert(b.right>b.left&&b.bottom>b.top)
+      assert(b.left>=0&&b.top>=0&&b.right<=width&&b.bottom<=height)
       if(i){
         const prev=t.strips[i-1]
         assert.equal(prev.bottom,b.top)
         assert(prev.right>b.left&&prev.left<b.right)
       }
-      area+=(b.right-b.left)*(b.bottom-b.top)
-      assert(m.at((b.left+b.right)/2,(b.top+b.bottom)/2)===t)
+      const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2
+      const size=(b.right-b.left)*(b.bottom-b.top)
+      area+=size;mx+=x*size;my+=y*size
+      assert(m.at(x,y)===t)
+      strips.push({...b,col:t.slot[0]})
     }
-    assert.equal(area,edge.reduce((a,b)=>a+(b.right-b.left)*(b.bottom-b.top),0))
-    assert(Math.abs(area/(width*height)-Math.PI/4)<.012)
+    assert(Math.abs(mx/area/width-.5)<.03&&Math.abs(my/area/height-.5)<.03)
+    assert(area>width*height*.65&&area<width*height*.86)
     const cuts=[...new Set(strips.flatMap(s=>[s.top,s.bottom]))].sort((a,b)=>a-b)
+    let inlets=0
     for(const y of cuts.slice(0,-1)){
       const row=strips.filter(p=>p.top<=y&&p.bottom>y).sort((a,b)=>a.left-b.left)
-      const rim=edge.find(p=>p.top<=y&&p.bottom>y)
-      assert.equal(row[0].left,rim.left)
-      for(let i=1;i<row.length;i++)assert.equal(row[i].left,row[i-1].right)
-      assert.equal(row.at(-1).right,rim.right)
+      assert.equal(m.at(row[0].left-1,y),undefined)
+      assert.equal(m.at(row.at(-1).right,y),undefined)
+      for(let i=1;i<row.length;i++){
+        const a=row[i-1],b=row[i]
+        assert(a.right<=b.left)
+        if(a.right===b.left)continue
+        assert(b.col>a.col+1)
+        assert.equal(taskAtPoint(m,(a.right+b.left)/2,y),undefined)
+        inlets++
+      }
     }
+    assert(inlets>0)
     const ends=new Map()
     for(const [[x,y],[u,v]] of m.seams){
       const axis=x===u?'v'+x:'h'+y,start=x===u?y:x,end=x===u?v:u
@@ -726,6 +731,18 @@ test('the centered oval is tiled exactly once, with empty corners and orthogonal
       ends.set(axis,end)
     }
     if(state!==solved)assert(m.tiles.filter(t=>t.parents.some(p=>touch(t,p))).length>=250)
+  }
+})
+
+test('the atlas camera can center every task along the uneven outer edge',()=>{
+  for(const state of [blank(),solved])for(const phone of [false,true]){
+    const m=world(state,phone),limits=mapScales(m,phone?390:1366,phone?844:768)
+    const z=limits.near,base={x:m.root.x,y:m.root.y,z}
+    for(const p of m.tasks){
+      const view=mapView(m,limits,base,z,(base.x-p.x)*z,(base.y-p.y)*z,0,0)
+      assert(Math.abs(view.x-p.x)<.01&&Math.abs(view.y-p.y)<.01,p.number)
+      assert(taskAtPoint(m,view.x,view.y)===p,p.number)
+    }
   }
 })
 

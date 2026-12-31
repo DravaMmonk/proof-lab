@@ -32,7 +32,7 @@ function cutRing(tiles){
     if(above)t.north=above===anchor?above.bottom:(above.bottom+t.top)/2
     if(below)t.south=below===anchor?below.top:(below.top+t.bottom)/2
   }
-  return partition(tiles)
+  return partition(tiles,{anchor})
 }
 
 const directions=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]]

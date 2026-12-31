@@ -68,13 +68,22 @@ export function mapView(map,limits,base,zoom,dx=0,dy=0,startX=dx,startY=dy){
   const z=clamp(zoom,limits.full,limits.max)
   const x=base.x+startX/base.z-dx/z,y=base.y+startY/base.z-dy/z
   if(map.anchor)return {x:clamp(x,limits.left,limits.right),y:clamp(y,limits.top,limits.bottom),z}
-  // Ease the camera back to the center at full extent. At close range the
-  // rim remains reachable, but the four empty corners cannot trap a pan.
+  // At full extent the view is centered. When zoomed in, allow every
+  // board to reach the center, including protrusions at the edge.
   const {x:cx,y:cy}=map.root
-  const radius=Math.hypot((x-cx)/cx,(y-cy)/cy)
-  const reach=Math.min(.999,z/limits.full-1)
-  if(radius<=reach)return {x,y,z}
-  return {x:cx+(x-cx)*reach/radius,y:cy+(y-cy)*reach/radius,z}
+  const reach=Math.min(1,z/limits.full-1)
+  const u=clamp(x,cx-cx*reach,cx+cx*reach),v=clamp(y,cy-cy*reach,cy+cy*reach)
+  if(map.at(u,v))return {x:u,y:v,z}
+  // Project an empty inlet or corner onto the nearest occupied strip.
+  let camera,best=Infinity
+  for(const tile of map.tiles)for(const b of tile.strips){
+    const px=clamp(u,b.left,b.right-.5),py=clamp(v,b.top,b.bottom-.5)
+    const distance=(px-u)**2+(py-v)**2
+    if(distance>=best)continue
+    best=distance
+    camera={x:px,y:py,z}
+  }
+  return camera
 }
 
 // Multiple tasks share one outline. Split their hit areas halfway

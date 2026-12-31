@@ -1,6 +1,5 @@
-// Cut a single sheet into orthogonal regions. The packing pass reserves
-// space for cards and routing. All the remaining space belongs to one of
-// the two neighbors, up to the shared cut between them.
+// Split space between adjacent circuits at their shared cut. At the edge
+// of the cluster, the last circuit ends its own orthogonal region.
 function band(tile,left,right,top,bottom){
   const prev=tile.strips.at(-1)
   if(prev&&prev.left===left&&prev.right===right)prev.bottom=bottom
@@ -19,23 +18,6 @@ function contour(t){
   t.border=a.concat(b.reverse())
   t.extent={left:Math.min(...a.map(p=>p[0])),right:Math.max(...b.map(p=>p[0])),
     top:t.strips[0].top,bottom:t.strips.at(-1).bottom}
-}
-
-// Sample equal angular steps so the stair treads also stay short at the
-// poles. Round outward to keep every reserved circuit inside the sheet.
-export function oval(rx,ry){
-  const sheet={strips:[]},steps=48
-  let y=0
-  for(let i=1;i<=steps;i++){
-    const angle=i*Math.PI/(2*steps)
-    const x=Math.ceil(rx*Math.sin(angle))
-    const end=ry-Math.floor(ry*Math.cos(angle))
-    band(sheet,rx-x,rx+x,y,end)
-    y=end
-  }
-  for(const b of sheet.strips.slice().reverse())band(sheet,b.left,b.right,2*ry-b.bottom,2*ry-b.top)
-  contour(sheet)
-  return sheet
 }
 
 // Merge collinear segments before stroking. A seam must not get darker
@@ -76,13 +58,12 @@ function seams(tiles,local){
 
 // Sweep only changes of ownership or circuit width. Contiguous bands with
 // the same sides merge, so tasks never leave a transverse line in a level.
-export function partition(tiles,sheet){
+export function partition(tiles,{anchor,pad=0}){
   const events=new Map()
   function event(y){
     if(!events.has(y))events.set(y,{start:[],end:[]})
     return events.get(y)
   }
-  if(sheet)for(const strip of sheet.strips)event(strip.top).strip=strip
   for(const t of tiles){
     t.strips=[]
     let top=t.north
@@ -96,25 +77,26 @@ export function partition(tiles,sheet){
     }
   }
   const active=new Set()
-  let top,strip
+  let top
   for(const [bottom,change] of [...events].sort(([a],[b])=>a-b)){
     const row=[...active].sort((a,b)=>a.p.x-b.p.x)
-    let left=strip?.left
+    // A missing column is open space above or below its last level.
+    // Stop on the outside of the circuit instead of stretching across it.
+    let left
     for(const [i,{t,p}] of row.entries()){
-      const next=row[i+1]?.p
-      const right=!next?strip?.right??p.right:
-        t===tiles[0]&&!sheet?p.right:row[i+1].t===tiles[0]&&!sheet?next.left:
-        (p.right+next.left)/2
-      band(t,left??p.left,right,top,bottom)
-      left=right
+      const next=row[i+1]
+      const joined=next&&(anchor||next.t.slot[0]===t.slot[0]+1||next.p.left-p.right<=2*pad)
+      const right=!joined?p.right+pad:t===anchor?p.right:
+        next.t===anchor?next.p.left:(p.right+next.p.left)/2
+      band(t,left??p.left-pad,right,top,bottom)
+      left=joined?right:undefined
     }
     top=bottom
-    if(change.strip)strip=change.strip
     for(const v of change.end)active.delete(v)
     for(const v of change.start)active.add(v)
   }
   for(const t of tiles)contour(t)
-  return seams(tiles,!sheet)
+  return seams(tiles,!!anchor)
 }
 
 export function covers(t,x,y,dx=0,dy=0){

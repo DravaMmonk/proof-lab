@@ -198,21 +198,30 @@ function locator(ctx,part,c,z){
   ctx.restore()
 }
 
+// A compound path follows the actual outside edges of the level regions.
+// Shared edges cancel, including on steps and inlets between columns.
 const paths=new WeakMap()
-function cuts(ctx,scene,c,z){
-  const local=!!scene.anchor
+function regionPaths({tiles,seams,anchor}){
+  if(!paths.has(seams)){
+    const cuts=new Path2D(),area=anchor?null:new Path2D()
+    for(const points of seams)trace(cuts,points)
+    if(area)for(const t of tiles){
+      trace(area,t.border)
+      area.closePath()
+    }
+    paths.set(seams,{cuts,area})
+  }
+  return paths.get(seams)
+}
+
+function drawCuts(ctx,path,c,z,local){
   const step=Math.max(8,3.6/z)
   ctx.save()
   ctx.setLineDash([step,step*.79])
   ctx.globalAlpha=local?.55:.46
   ctx.strokeStyle=c.gray
   ctx.lineWidth=Math.max(local?1.65:1.4,(local?1.32:.76)/z)
-  if(!paths.has(scene.seams)){
-    const path=new Path2D()
-    for(const points of scene.seams)trace(path,points)
-    paths.set(scene.seams,path)
-  }
-  ctx.stroke(paths.get(scene.seams))
+  ctx.stroke(path)
   ctx.restore()
 }
 
@@ -242,11 +251,9 @@ function ink(scene,w){
 
 function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
   const {x,y,z,dx,dy}=view
-  if(scene.sheet){
-    ctx.save()
-    border(ctx,scene.sheet)
-    ctx.clip()
-  }
+  // The paper already covers exactly the occupied regions. Composite
+  // leads onto it without clipping every stroke to the whole atlas.
+  if(!scene.anchor)ctx.globalCompositeOperation='source-atop'
   // A fine overview stroke keeps dense bundles distinct. Increase its
   // weight smoothly as individual sockets come into view.
   const weight=scene.anchor?1.32:Math.max(.9,Math.min(1.32,8*z))
@@ -296,7 +303,7 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
       ctx.restore()
     }
   }
-  if(scene.sheet)ctx.restore()
+  if(!scene.anchor)ctx.globalCompositeOperation='source-over'
   ctx.globalAlpha=1
 }
 
@@ -312,15 +319,15 @@ function frame(ctx,view,width,height,scale){
 
 function draw(ctx,scene,view,c,visible,accent,previews){
   const {z}=view,local=!!scene.anchor
-  if(!local){
-    border(ctx,scene.sheet)
+  const {cuts,area}=regionPaths(scene)
+  if(area){
     ctx.globalAlpha=.93
     ctx.fillStyle=c.paper
-    ctx.fill()
+    ctx.fill(area)
     ctx.globalAlpha=1
   }
   for(const t of visible)paper(ctx,t,c,t.index===scene.anchor?.index,local)
-  cuts(ctx,scene,c,z)
+  drawCuts(ctx,cuts,c,z,local)
   // At full extent the long leads cross many unrelated boards. Give the
   // circuits priority and keep the focused connection at full contrast.
   if(!local)lines(ctx,scene,scene.links,c,view,false,1,Math.min(1,.18+z*5))
@@ -370,9 +377,6 @@ export function worldPainter(canvas,light){
       if(accent.length)lines(ctx,scene,accent,c,camera,true)
     }else draw(ctx,scene,camera,c,visible,accent,previews)
     if(!scene.anchor){
-      border(ctx,scene.sheet)
-      ctx.strokeStyle=c.gray;ctx.lineWidth=Math.max(2,1.2/z)
-      ctx.globalAlpha=.68;ctx.stroke();ctx.globalAlpha=1
       if(visible.includes(scene.root))destination(ctx,scene,c,z)
       if(visible.includes(current.tile))locator(ctx,current,c,z)
     }

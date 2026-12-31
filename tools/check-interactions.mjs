@@ -99,7 +99,7 @@ async function onMap(view='local'){
     lab.workspace.map.browsing&&!lab.workspace.map.traveling,view)
   await frames()
 }
-async function checkOval(){
+async function checkAtlasFootprint(){
   const result=await page.evaluate(()=>{
     const canvas=lab.byId('proof-map'),ctx=canvas.getContext('2d')
     const {width:w,height:h}=canvas
@@ -143,7 +143,7 @@ async function pinchMaps(){
     await onMap(mode)
   }
   await cdp.detach()
-  await checkOval()
+  await checkAtlasFootprint()
   await tap('atlas:return')
   await onMap()
   await tap('atlas:return')
@@ -430,7 +430,7 @@ async function desktopMap(){
   assert.equal(await page.locator('#map-faces .map-preview').count(),9)
   await page.mouse.wheel(0,100)
   await onMap('world')
-  await checkOval()
+  await checkAtlasFootprint()
   assert.equal(await page.locator('#map-faces .node,.atlas-blend').count(),0)
   assert(await first('#atlas-hint').isHidden())
   await page.keyboard.press('Escape')
