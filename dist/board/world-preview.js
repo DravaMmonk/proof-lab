@@ -39,6 +39,7 @@ function preview(part,phone){
     el.removeAttribute('id')
     el.removeAttribute('tabindex')
     el.removeAttribute('data-id')
+    el.dataset.preview=c.id
     Object.assign(el.style,{left:c.dx+'px',top:c.dy+'px',width:c.w+'px',height:c.h+'px',
       minWidth:0,maxWidth:'none',minHeight:0})
     for(let i=c.id[0]==='t'?0:-1;i<c.inputs;i++){

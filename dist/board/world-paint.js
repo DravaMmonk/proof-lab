@@ -196,12 +196,13 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1){
     const locked=w.to.status==='locked'
     const group=strong&&!locked?4:w.from.status==='locked'?0:locked?1:w.to.status==='ready'?3:2
     const index=group*2+Number(w.solid)
-    if(!batches.has(index))batches.set(index,{path:new Path2D(),pins:new Map()})
-    const {path,pins}=batches.get(index)
+    if(!batches.has(index))batches.set(index,{path:new Path2D(),pins:new Map(),entries:new Map()})
+    const {path,pins,entries}=batches.get(index)
     path.addPath(line.path)
     if(z>.08)for(const p of line.pins)pins.set(p.join(','),p)
+    if(!w.end.arms.length&&reveal&&z>=.18)entries.set(w.to,w.end.joint)
   }
-  for(const [i,{path,pins}] of [...batches].sort(([a],[b])=>a-b)){
+  for(const [i,{path,pins,entries}] of [...batches].sort(([a],[b])=>a-b)){
     const solid=i%2===1,rank=i>>1
     const stroke=rank<2?c.gray:solid?c.bridge:c.key
     const full=Math.max(strong?5:rank<2?2.6:3.6,(strong?2.25:rank<2?.68:1.32)/z)
@@ -218,6 +219,20 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1){
       const radius=Math.max(5,1.9/z)*reveal+1.5/z*(1-reveal)
       if(reveal)disc(ctx,p,radius+Math.max(2,.75/z)*reveal,c.paper)
       disc(ctx,p,radius,stroke)
+    }
+    // An empty context has no premise to wire into. Mark the task entrance
+    // explicitly so its endpoint is distinct from a local variable.
+    for(const p of entries.values()){
+      const radius=Math.max(10,5/z)*reveal
+      disc(ctx,p,radius,stroke)
+      ctx.save()
+      ctx.translate(...p)
+      if(!scene.phone)ctx.rotate(-Math.PI/2)
+      ctx.scale(radius,radius)
+      ctx.beginPath()
+      trace(ctx,[[-.42,-.18],[0,.24],[.42,-.18]])
+      ctx.strokeStyle=c.paper;ctx.lineWidth=.24;ctx.stroke()
+      ctx.restore()
     }
   }
   ctx.globalAlpha=1
