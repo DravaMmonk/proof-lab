@@ -1,133 +1,133 @@
 <!doctype html>
-<html data-version="0.21.14" data-release="a66c3cd220afb0daf754" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.21.16" data-release="2b1947c0441084ec6d61" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
   <meta name="theme-color" content="#fff9e9">
   <title>证明完毕 · 项与类型</title>
   <meta name="description" content="从项和类型出发，用接线构造对象、定义函数、证明命题。">
-  <link rel="icon" href="builds/a66c3cd220afb0daf754/assets/icon.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="builds/a66c3cd220afb0daf754/assets/apple-touch-icon.png">
+  <link rel="icon" href="builds/2b1947c0441084ec6d61/assets/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="builds/2b1947c0441084ec6d61/assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="证明完毕">
   <template id="math-fonts">
-    <link rel="preload" href="builds/a66c3cd220afb0daf754/assets/fonts/QEDMath-Bold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="builds/a66c3cd220afb0daf754/assets/fonts/QEDMath-Medium.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="builds/2b1947c0441084ec6d61/assets/fonts/QEDMath-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="builds/2b1947c0441084ec6d61/assets/fonts/QEDMath-Medium.woff2" as="font" type="font/woff2" crossorigin>
   </template>
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/game.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/viewport.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/assets/scenery.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/assets/sound.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/course/lessons.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/interaction.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/proof.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/dom.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/theme.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/course/session.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/workspace.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/map.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/world.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/mission.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/tray.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/render.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/layout.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/toolbar.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/board.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/settings.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/release.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/computation.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/creations.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/proof-ir.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/components.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/assets/art.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/wire-layer.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/drop-preview.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/drag.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/run.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/dialogs.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/slots.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/actions.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/case-picker.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/tooltip.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/workshop/operators.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/workshop/experiment.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/signatures.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/type-text.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/lean-preview.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/fractions.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/math-text.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/course/profiles.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/course/progress.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/course/library.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/course/advanced.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/task-mark.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/case-replay.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/summary.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/world-controls.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/atlas.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world-layout.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/neighborhood.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world-wires.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world-pulse.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world-paint.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world-preview.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world-pan.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world-transition.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world-camera.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/experiment.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/intro-figure.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/notation-key.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/notation.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/flow.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/origins.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/part-catalog.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/port-pattern.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/port-glyphs.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/scope-colors.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/wire-shape.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/faces.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/port-display.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/port-state.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/term-index.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/face-layout.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/open-slot.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/tray-intent.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/submission.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/swap.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/course/merged-boards.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/workshop/contracts.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/assets/part-icons.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/notebook.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/proof-package.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/solutions.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/verification.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/dependencies.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/inspector.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/core/workshop/exact.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/course-symbols.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/course/result-inputs.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/course/solutions.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/proof-summary.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world-gestures.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/world-regions.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/circuit.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/assets/fonts/port-glyphs.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/board/replacements.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/course/replaced-tasks.js">
-  <link rel="modulepreload" href="builds/a66c3cd220afb0daf754/ui/reference-data.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/game.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/viewport.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/assets/scenery.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/assets/sound.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/course/lessons.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/interaction.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/proof.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/dom.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/theme.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/course/session.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/workspace.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/map.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/world.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/mission.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/tray.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/render.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/layout.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/toolbar.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/board.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/settings.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/release.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/computation.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/creations.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/proof-ir.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/components.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/assets/art.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/wire-layer.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/drop-preview.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/drag.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/run.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/dialogs.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/slots.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/actions.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/case-picker.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/tooltip.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/workshop/operators.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/workshop/experiment.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/signatures.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/type-text.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/lean-preview.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/fractions.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/math-text.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/course/profiles.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/course/progress.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/course/library.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/course/advanced.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/task-mark.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/case-replay.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/summary.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/world-controls.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/atlas.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world-layout.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/neighborhood.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world-wires.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world-pulse.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world-paint.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world-preview.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world-pan.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world-transition.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world-camera.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/experiment.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/intro-figure.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/notation-key.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/notation.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/flow.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/origins.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/part-catalog.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/port-pattern.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/port-glyphs.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/scope-colors.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/wire-shape.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/faces.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/port-display.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/port-state.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/term-index.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/face-layout.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/open-slot.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/tray-intent.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/submission.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/swap.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/course/merged-boards.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/workshop/contracts.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/assets/part-icons.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/notebook.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/proof-package.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/solutions.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/verification.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/dependencies.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/inspector.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/core/workshop/exact.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/course-symbols.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/course/result-inputs.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/course/solutions.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/proof-summary.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world-gestures.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/world-regions.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/circuit.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/assets/fonts/port-glyphs.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/board/replacements.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/course/replaced-tasks.js">
+  <link rel="modulepreload" href="builds/2b1947c0441084ec6d61/ui/reference-data.js">
   <template id="styles">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/workbench.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/assets/fonts/math.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/base.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/board.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/dialogs.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/layout.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/summary.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/panels.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/map.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/world.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/details.css">
-    <link rel="stylesheet" href="builds/a66c3cd220afb0daf754/styles/curriculum.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/workbench.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/assets/fonts/math.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/base.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/board.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/dialogs.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/layout.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/summary.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/panels.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/map.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/world.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/details.css">
+    <link rel="stylesheet" href="builds/2b1947c0441084ec6d61/styles/curriculum.css">
   </template>
   <style>
     #startup{--ink:#233f4d;--muted:#536875;--paper:#fffdf5;--grid:#e4ded0;--mint:#bdebdc;--live:#148173;--off:#9aabb2;
@@ -229,7 +229,7 @@
         <rect x="28" y="18" width="152" height="94" rx="12" fill="#91d9c7"/>
         <rect x="36" y="26" width="136" height="71" rx="6" fill="#fff9e9"/>
         <path d="M100 104h8"/>
-        <image href="builds/a66c3cd220afb0daf754/assets/icon.svg" x="58" y="28" width="92" height="66"/>
+        <image href="builds/2b1947c0441084ec6d61/assets/icon.svg" x="58" y="28" width="92" height="66"/>
       </g>
       <g class="rotate-art">
         <rect x="33" y="65" width="119" height="67" rx="13" fill="#e6ddff" stroke-dasharray="6 7"/>
@@ -237,7 +237,7 @@
         <rect x="89" y="9" width="73" height="127" rx="14" fill="#87cfbc"/>
         <rect x="95" y="15" width="61" height="115" rx="9" fill="#fff9e9" stroke-width="2"/>
         <path d="M118 22h15m-17 101h19" stroke-width="4"/>
-        <image href="builds/a66c3cd220afb0daf754/assets/icon.svg" x="95" y="41" width="61" height="59"/>
+        <image href="builds/2b1947c0441084ec6d61/assets/icon.svg" x="95" y="41" width="61" height="59"/>
       </g>
       <path fill="#ffd374" d="M180 27q2 12 12 14-10 2-12 14-2-12-12-14 10-2 12-14ZM29 84q1 10 11 12-10 2-11 12-2-10-11-12 9-2 11-12Z" stroke-width="2.5"/>
     </svg>
@@ -260,8 +260,9 @@
         <canvas id="proof-light" aria-hidden="true"></canvas>
         <div id="world" class="board-layer">
           <div id="neighbors" class="board-layer" aria-hidden="true" inert></div>
-          <svg id="wires" class="board-wires" aria-hidden="true"></svg>
           <div id="pieces" class="circuit"></div>
+          <svg id="wires" class="board-wires" aria-hidden="true"></svg>
+          <svg id="moving-wires" class="board-wires" aria-hidden="true"></svg>
           <svg id="wire-preview" class="board-wires" aria-hidden="true">
             <path class="halo"/><path class="ghost"/>
           </svg>
@@ -313,7 +314,7 @@ async function launchGame(){
   requestAnimationFrame(()=>{
     if(panel.isConnected)document.head.append(document.getElementById('math-fonts').content)
   })
-  const levels=fetch('./builds/a66c3cd220afb0daf754/generated/course.json').then(response=>{
+  const levels=fetch('./builds/2b1947c0441084ec6d61/generated/course.json').then(response=>{
     if(!response.ok)throw Error('无法读取关卡数据')
     return response.json()
   })
@@ -332,7 +333,7 @@ async function launchGame(){
     return result
   }
   try{
-    const [game,configs]=await Promise.all([import('./builds/a66c3cd220afb0daf754/game.js'),levels,Promise.all(ready)].map(track))
+    const [game,configs]=await Promise.all([import('./builds/2b1947c0441084ec6d61/game.js'),levels,Promise.all(ready)].map(track))
     // Changing link.media would request uncached styles a second time.
     for(const link of styles)link.sheet.media.mediaText='all'
     game.start(configs)
