@@ -137,7 +137,7 @@ function settleBoard(priority){
     (!workspace.phone||measured.zoom===workspace.camera.z)
   // A new example changes the text on the same sockets. Preserve their
   // layout even on an opening board with no saved positions.
-  if(!priority&&sameBoard&&measured.width===workspace.size.w&&measured.height===workspace.size.h&&
+  if(!priority&&sameBoard&&measured.width===workspace.size.w&&
       cards.length===settled.size&&cards.every(c=>settled.has(c.id))){
     if(measured.task!==session.task||!resizeAnchors(cards,measured.sizes)){
       mountCards(cards,mode)
@@ -173,7 +173,7 @@ function settleBoard(priority){
   return true
 }
 function mountCards(cards,mode,priority){
-  measured={board:session.board,task:session.task,mode,width:workspace.size.w,height:workspace.size.h,
+  measured={board:session.board,task:session.task,mode,width:workspace.size.w,
     zoom:workspace.camera.z,sizes:new Map(cards.map(({id,w,h})=>[id,{w,h}]))}
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity,hasSource=false
   for(const {id,el,x,y,w,h} of cards){

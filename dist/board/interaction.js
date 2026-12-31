@@ -116,14 +116,18 @@ document.addEventListener('keydown',e=>{
   }
 })
 
+function endGesture(g){
+  workspace.gesture=null
+  points.clear()
+  if(g.resize)queueMicrotask(g.resize)
+}
 function stopDrag(){
   const g=workspace.gesture
   clearHold()
   if(!g)return
   g.preview?.stop()
   workspace.ignoreClick=Infinity
-  workspace.gesture=null
-  points.clear()
+  endGesture(g)
   $('shelf').classList.remove('drop','dragging')
   $('floating')?.remove()
   if(g.type==='tray')positionTray(g.previous)
@@ -233,7 +237,7 @@ document.addEventListener('pointerup',e=>{
     return
   }
   const layout=g.preview?.finish()
-  points.delete(e.pointerId);workspace.gesture=null
+  endGesture(g)
   // At a scroll boundary the browser may still synthesize a click.
   if(g.moved||g.swipe)workspace.ignoreClick=performance.now()+300
   if(!g.moved)return

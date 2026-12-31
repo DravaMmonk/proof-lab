@@ -349,7 +349,10 @@ function renderBoard(priority){
   // Refit on a new viewport width. A retracting mobile browser bar must
   // preserve the reading position within a long vertical circuit.
   if(previousSize&&previousSize.w!==workspace.size.w&&!workspace.gesture)fit(true)
-  else if(previousSize?.h!==workspace.size.h)applyView()
+  else if(previousSize?.h!==workspace.size.h){
+    if(previousSize&&workspace.phone)workspace.camera.y+=previousSize.cy-workspace.size.cy
+    applyView()
+  }
   refresh()
   return true
 }

@@ -54,11 +54,20 @@ export function start(configs){
     }
   })
   new ResizeObserver(alignTools).observe($('mission'))
-  new ResizeObserver(()=>{
+  function resizeBoard(){
     if(!session.lesson||$('screen-notice').open)return
     if(workspace.size.w===$('board').clientWidth&&workspace.size.h===$('board').clientHeight)return
+    // Retracting browser chrome must not unmount the captured node mid-drag.
+    if(workspace.gesture){
+      if(workspace.size.w===$('board').clientWidth){
+        workspace.gesture.resize=resizeBoard
+        return
+      }
+      stopDrag()
+    }
     fitTray();renderBoard()
-  }).observe($('board'))
+  }
+  new ResizeObserver(resizeBoard).observe($('board'))
 
   watchRelease()
 }
