@@ -6,7 +6,7 @@ import {restoreBoard,taskKey,taskStatus,solved,selectPersonalSlot} from '../cour
 import {buildLibrary,savedSubmission,withLibrary} from '../course/library.js'
 import {escapesScope,localId,starter,assessTask,loop} from '../core/proof.js'
 import {cue} from '../assets/sound.js'
-import {$,all,clamp,toast} from '../ui/dom.js'
+import {$,all,toast} from '../ui/dom.js'
 import {lessons,data,hardMode,session,slot,save,unlocked,canPlace,hasTray} from '../course/session.js'
 import {workspace} from './workspace.js'
 import {header,locked} from '../ui/map.js'
@@ -105,7 +105,7 @@ function go(i,keep=false,requested,travel){
   if(!data.developer)selectPersonalSlot(session.group,session.lesson)
   restoreBoard(slot(),session.lesson)
   session.board=slot().board
-  session.undo=[];session.redo=[];workspace.sel=workspace.port=null;session.spot=null
+  session.undo=[];session.redo=[];workspace.sel=workspace.port=null
   const submitted=savedSubmission(data,level,session.lesson)
   const checked=slot().reference?solved(data,level,session.lesson):!!submitted&&sameCircuit(submitted.board,session.board)
   session.checked=checked&&assessTask(session.board,session.lesson).pass
@@ -195,9 +195,9 @@ function positionedBoard(layout=settled){
   for(const [key,point] of layout)positions[key]=[...point]
   return next
 }
-export function move(id,x,y,layout){
+export function move(id,{point,layout}){
   const next=positionedBoard(layout)
-  if(!layout)setPosition(id,x,y,next)
+  if(point)setPosition(id,...point,next)
   if(sameLayout(next.pos[workspace.phone?'phone':'desk'])){
     workspace.moveTarget=null
     return renderBoard()
@@ -240,19 +240,18 @@ export function pickPart(kind){
     cue('place')
   }
 }
-function add(kind,xy,layout){
+function add(kind,layout){
   if(!canPlace(kind))return
-  if(session.board.nodes.length>=48)return toast('工作台最多放 48 个元件。')
+  if(session.board.nodes.length>=48){
+    if(layout)renderBoard()
+    return toast('工作台最多放 48 个元件。')
+  }
   const id='p'+session.board.uid
   const next=positionedBoard(layout)
   next.uid++;next.nodes.push({kind,id})
-  const manual=!!xy||!!session.spot
-  const positions=next.pos[workspace.phone?'phone':'desk']
-  if(manual&&!layout)positions[id]=(xy||session.spot).map(n=>Math.round(clamp(n,-4800,4800)))
-  session.spot=null
-  if(manual)edit(next,false,id,{move:id})
+  if(layout)edit(next,false,id,{move:id})
   else edit(next,false,null,{insert:id,anchor:insertionAnchor(next)})
-  cue('place')
+  if(session.board===next)cue('place')
 }
 function remove(id){
   if(!id?.startsWith('p'))return

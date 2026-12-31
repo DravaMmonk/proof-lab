@@ -201,7 +201,7 @@ function action(act,el){
       if(!e)return
       const {next,reason,focus}=insertSketch(session.board,session.lesson,e,session.at)
       if(reason||unavailable(next))return toast(reason||'本关未解锁相应元件')
-      closeAll();session.spot=null;edit(next,false,focus);locateNode(focus,true);cue('place')
+      closeAll();edit(next,false,focus);locateNode(focus,true);cue('place')
       toast('已放入 '+e.shape.nodes.length+' 个元件，原题的输入和目标已断开。')
       break
     }

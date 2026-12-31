@@ -4,7 +4,12 @@
   outline-offset:-3px;
   background:color-mix(in srgb,#ef4b52 19%,var(--play-panel))
 }
-#floating{z-index:21;position:fixed;pointer-events:none}
+#shelf.drop .palette{visibility:hidden}
+#shelf.drop::after{
+  content:"松开删除元件";position:absolute;inset:0;display:grid;place-items:center;
+  color:var(--fail);font-weight:750;pointer-events:none
+}
+#floating{z-index:3;pointer-events:none}
 .stage-pane{overflow:hidden;position:relative;min-height:0;min-width:0}
 .kit-board{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--play-canvas);background-image:radial-gradient(circle,color-mix(in srgb,var(--rule) 56%,transparent) 1.05px,transparent 1.3px);background-size:23px 23px}
 [data-theme=night] .kit-board{background-image:radial-gradient(circle,#283134 1.1px,transparent 1.4px)}

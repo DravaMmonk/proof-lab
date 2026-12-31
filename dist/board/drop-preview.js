@@ -34,13 +34,11 @@ export function beginPreview(id,kind){
     id='p'+session.board.uid
     const gate=draftGate(kind,id)
     cards.push(cardBox(gate,id,0,0))
-    gate.style.transform='translate(-50%,-50%) scale('+workspace.camera.z+')'
   }
   const moving=cards.find(c=>c.id===id)
   let frame,last,active=false
   function paint(){
     for(const c of cards){
-      if(c===moving&&(adding||!active))continue
       c.el.style.left=c.x+'px'
       c.el.style.top=c.y+'px'
     }
@@ -59,8 +57,8 @@ export function beginPreview(id,kind){
     workspace.map.preview()
     frame=null
   }
-  function show(point,cursor){
-    if(point){
+  function show(point,allowed){
+    if(allowed){
       if(adding&&!active){
         moving.x=Math.round(point[0])
         moving.y=Math.round(point[1])
@@ -68,6 +66,7 @@ export function beginPreview(id,kind){
         if(layout)for(const c of cards)[c.x,c.y]=layout.get(c.id)
         active=!!layout
       }else{
+        if(!active)[moving.x,moving.y]=home.get(id)
         dragTo(cards,moving,point)
         active=true
       }
@@ -76,14 +75,10 @@ export function beginPreview(id,kind){
         frame=requestAnimationFrame(tick)
       }
     }else{
-      stop()
+      cancelAnimationFrame(frame)
+      frame=null
       active=false
-      for(const c of cards)if(home.has(c.id))[c.x,c.y]=home.get(c.id)
-    }
-    if(cursor){
-      const [x,y]=active?[moving.x,moving.y].map((v,i)=>cursor[i]+(v-point[i])*workspace.camera.z):cursor
-      moving.el.style.left=x+'px'
-      moving.el.style.top=y+'px'
+      for(const c of cards)[c.x,c.y]=c===moving?point:home.get(c.id)
     }
     paint()
   }

@@ -269,7 +269,7 @@ export function draftGate(kind,id){
   el.setAttribute('aria-hidden','true')
   el.style.setProperty('--wire',wireColor(id))
   el.innerHTML=gateFace(kind,name,id,undefined,true)
-  $('board').append(el)
+  $('world').append(el)
   if(!workspace.phone)drawPortFormulas(el)
   return el
 }

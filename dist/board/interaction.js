@@ -30,6 +30,9 @@ function near(x,y,over=document.elementFromPoint(x,y)){
   let best=workspace.phone?37:26,target
   for(const el of all('.port',$('ports'))){
     if(isIn(el.dataset.port)===isIn(workspace.port))continue
+    // An intentional drop on an incompatible socket still gives feedback.
+    // A nearby incompatible socket should never pull the wire out of the air.
+    if(el.classList.contains('unmatched')&&!el.contains(over))continue
     const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2
     const d=Math.hypot(x-cx,y-cy)
     // A socket behind a panel must not attract a wire at its edge.
@@ -114,20 +117,24 @@ document.addEventListener('keydown',e=>{
 })
 
 function stopDrag(){
-  workspace.gesture?.preview?.stop()
-  if(workspace.gesture)workspace.ignoreClick=Infinity
+  const g=workspace.gesture
   clearHold()
-  if(workspace.gesture?.type==='tray'){
-    $('shelf').classList.remove('dragging')
-    positionTray(workspace.gesture.previous)
-  }else if(workspace.gesture?.moved){
-    if(workspace.gesture.type==='wire')workspace.port=null
+  if(!g)return
+  g.preview?.stop()
+  workspace.ignoreClick=Infinity
+  workspace.gesture=null
+  points.clear()
+  $('shelf').classList.remove('drop','dragging')
+  $('floating')?.remove()
+  if(g.type==='tray')positionTray(g.previous)
+  else if(g.moved){
+    if(g.type==='wire')Object.assign(workspace,g.before)
     if(!$('screen-notice').open)renderBoard()
   }
-  workspace.gesture=null;points.clear();$('shelf').classList.remove('drop');$('floating')?.remove()
 }
 document.addEventListener('pointerdown',e=>{
-  workspace.ignoreClick=0
+  if(points.size>=2)return
+  if(!points.size)workspace.ignoreClick=0
   if(topDialog()||e.button>0||e.target.closest('.watch-frame'))return
   const t=e.target,card=t.closest('.node'),jack=t.closest('.port'),tray=t.closest('[data-piece]'),inside=t.closest('#board')
   if(workspace.gesture?.type==='tray')return
@@ -151,12 +158,9 @@ document.addEventListener('pointerdown',e=>{
   const x=e.clientX,y=e.clientY
   points.set(e.pointerId,[x,y])
   if(points.size===2){
-    workspace.gesture?.preview?.stop()
-    $('floating')?.remove()
-    $('shelf').classList.remove('drop')
+    workspace.map.cancel()
     workspace.gesture={type:'pinch',...pinchState(),camera:{...workspace.camera},moved:true};workspace.port=null;renderBoard();return
   }
-  if(points.size>2)return
   const id=card?.dataset.id
   workspace.gesture={type,x,y,id,camera:{...workspace.camera},loc:id?[parseFloat(card.style.left),parseFloat(card.style.top)]:null,jack:jack?.dataset.port,
     kind:tray?.dataset.piece,pointer:e.pointerId,target:t.closest('button,.node')||t}
@@ -186,23 +190,32 @@ document.addEventListener('pointermove',e=>{
   }
   if(!g.moved){
     g.moved=true
-    try{(g.type==='pan'?$('board'):g.target).setPointerCapture(e.pointerId)}catch{}
+    // Touch already captured the original label or SVG. Transferring its
+    // capture to the parent would fire lostpointercapture and cancel the drag.
+    if(!e.target.hasPointerCapture?.(e.pointerId)){
+      try{(g.type==='pan'?$('board'):g.target).setPointerCapture(e.pointerId)}catch{}
+    }
     if(g.type==='move'||g.type==='add')g.preview=beginPreview(g.id,g.kind)
-    if(g.type==='wire'){workspace.port=g.jack;workspace.sel=null;refresh()}
+    if(g.type==='wire'){
+      const {port,sel,moveTarget}=workspace
+      g.before={port,sel,moveTarget}
+      workspace.port=g.jack
+      workspace.sel=null
+      refresh()
+    }
   }
   if(g.type==='pan'){
     workspace.map.pan(g,dx,dy)
   }else if(g.type==='move'){
     const n=$('node-'+g.id)
     const u=boundX(g.loc[0]+dx/workspace.camera.z,n.offsetWidth),v=boundY(g.loc[1]+dy/workspace.camera.z,n.offsetHeight)
-    n.style.left=u+'px';n.style.top=v+'px'
     n.classList.add('moving')
     const over=document.elementFromPoint(x,y)
-    const deleting=g.id.startsWith('p')&&!!over?.closest('#shelf')
-    $('shelf').classList.toggle('drop',deleting&&session.lesson.deletable)
-    g.preview.show(canDrop(over)?[u,v]:null)
+    g.deleting=g.id.startsWith('p')&&!!over?.closest('#shelf')
+    $('shelf').classList.toggle('drop',g.deleting&&session.lesson.deletable)
+    g.preview.show([u,v],canDrop(over))
   }else if(g.type==='add'){
-    g.preview.show(canDrop(document.elementFromPoint(x,y))?localXY(x,y):null,[x,y])
+    g.preview.show(localXY(x,y),canDrop(document.elementFromPoint(x,y)))
   }else if(g.type==='wire'){
     const k=near(x,y)
     draw(k?point(k):localXY(x,y),k)
@@ -233,15 +246,15 @@ document.addEventListener('pointerup',e=>{
   const x=e.clientX,y=e.clientY,over=document.elementFromPoint(x,y)
   $('floating')?.remove();$('shelf').classList.remove('drop')
   if(g.type==='move'){
-    if(g.id.startsWith('p')&&over?.closest('#shelf'))return remove(g.id)
-    if(!canDrop(over))return renderBoard()
-    move(g.id,g.loc[0]+(x-g.x)/workspace.camera.z,g.loc[1]+(y-g.y)/workspace.camera.z,layout)
+    if(g.deleting&&over?.closest('#shelf'))return remove(g.id)
+    if(!layout||!canDrop(over))return renderBoard()
+    move(g.id,{layout})
   }else if(g.type==='wire'){
     const k=near(x,y,over)
     if(k)pick(k)
     if(workspace.port){workspace.port=null;refresh()}
   }else if(g.type==='add'){
-    if(canDrop(over))add(g.kind,localXY(x,y),layout)
+    if(layout&&canDrop(over))add(g.kind,layout)
     else renderBoard()
   }
 })
@@ -277,7 +290,7 @@ document.addEventListener('click',e=>{
     return
   }
   if(workspace.moveTarget&&workspace.sel===workspace.moveTarget&&t.closest('#board')){
-    move(workspace.sel,...localXY(e.clientX,e.clientY))
+    move(workspace.sel,{point:localXY(e.clientX,e.clientY)})
     return
   }
   if(card){
@@ -376,7 +389,7 @@ document.addEventListener('keydown',e=>{
     else if(moves[e.key]){
       e.preventDefault()
       const xy=position(id).map((v,i)=>v+moves[e.key][i]*(e.shiftKey?30:10))
-      move(id,...xy)
+      move(id,{point:xy})
       $('node-'+id).focus({preventScroll:true})
     }
   }

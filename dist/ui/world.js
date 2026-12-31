@@ -266,7 +266,7 @@ export function mountWorld(enter){
   }
   window.addEventListener('blur',cancel)
   document.addEventListener('visibilitychange',()=>{cancel();if(!document.hidden)refresh()})
-  document.addEventListener('pointerdown',cancel,true)
+  document.addEventListener('pointerdown',()=>{if(!workspace.gesture)cancel()},true)
   return {get browsing(){return atlas.browsing()},action:atlas.action,keyboard:atlas.keyboard,
     get canContinue(){return !!knownBeforeWin},proceed,
     open,hide,record,preview,invalidate:refresh,cancel,pan:pan.move,release,zoom,snapshot,win,task,
