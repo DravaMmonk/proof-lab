@@ -132,6 +132,14 @@ dialog.play-dialog.success[open] > div { animation: none; }
   color:var(--play-ink);background:color-mix(in srgb,var(--play-hair) 19%,var(--grid-paper))
 }
 .sample-value code{font:650 .9rem/1.25 var(--math);white-space:nowrap}
+/* Fit an eight-column truth table on the narrowest desktop. Long expressions
+   still set their own minimum width, and larger tables keep roomy targets. */
+.play-desk .case-picker table:has(th:nth-child(7)):not(:has(th:nth-child(10))){
+  & :is(td,th[scope=col]){padding-inline:1px}
+  & th[scope=row]{padding-right:5px}
+  & .sample-value{min-width:23px;padding-inline:3px}
+  & .sample-value code{font-size:.85rem}
+}
 .case-grid tbody tr+tr .sample-value{border-top:1px solid var(--grid-paper)}
 .case-grid tbody tr:last-child .sample-value{border-radius:0 0 7px 7px}
 .sample-value.true-value{background:color-mix(in srgb,var(--play-link) 14%,var(--grid-paper))}

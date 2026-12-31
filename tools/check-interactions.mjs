@@ -488,6 +488,7 @@ async function desktopCases(){
   await first('#node-p0 .node-head').click()
   await tap('observe')
   const grid=first('#case-panel .case-grid')
+  assert(await grid.evaluate(el=>el.querySelectorAll('th[scope=col]').length===8&&el.scrollWidth<=el.clientWidth))
   await visible('#node-p0 .watch-frame')
   await grid.locator('td[data-do="sample:2"]').last().click()
   await grid.locator('td[data-do="sample:3"]').last().hover()
