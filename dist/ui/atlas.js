@@ -11,7 +11,9 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
   const panel=$('atlas'),canvas=$('proof-map'),light=$('proof-light')
   const hint=$('atlas-hint'),art=$('atlas-art')
   const browsing=()=>!panel.hidden
-  const gate=pauseGate(265,pending=>panel.classList.toggle('waiting',pending))
+  const gate=pauseGate(265,pending=>{
+    canvas.style.cursor=pending?(middle&&zoomExit(view.z,limits.near)?'zoom-out':'zoom-in'):''
+  })
   let map,current,middle,limits,view,selected,accent,keyTarget,finishTrip,bookmark,blend
   const center=()=>taskAtPoint(map,view.x,view.y)
 
@@ -56,7 +58,7 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
       if(part!==middle.focus||!panel.dataset.focusTask){
         middle.focus=part
         panel.dataset.focusTask=part.number
-        panel.setAttribute('aria-label','中地图 · '+part.number+' '+(part.status==='locked'?'尚未解锁':part.title))
+        panel.setAttribute('aria-label',part.number+' '+(part.status==='locked'?'尚未解锁':part.title))
       }
     }else if(!blend){
       const part=view.z>=limits.near*.55?center():null
@@ -202,10 +204,7 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
       return
     }
     if(shrinking){
-      if(middle&&zoomExit(view.z,limits.near)){
-        message('正在打开大地图…')
-        gate.wait(()=>changeScale(false))
-      }
+      if(middle&&zoomExit(view.z,limits.near))gate.wait(()=>changeScale(false))
       return
     }
     if(!middle){

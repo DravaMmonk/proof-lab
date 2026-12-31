@@ -21,7 +21,7 @@ function tooltipTarget(target){
   const mark=target.closest?.('.task-marks [data-mark],.course-switch .brief-id')
   if(mark)return mark
   const button=target.closest?.('#game button[data-do][aria-label]:not([data-piece])')
-  if(!button||button.closest('dialog'))return
+  if(!button||button.closest('dialog,.world-key'))return
   if(button.closest('.play-stops,.task-switcher')||!button.innerText.trim())return button
 }
 function hideTooltip(){

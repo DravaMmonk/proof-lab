@@ -19,16 +19,16 @@ import {handoff} from '../board/world-transition.js'
 import {pauseGate,zoomExit,zoomIntent} from '../board/world-camera.js'
 
 export function mountWorld(enter,resizeBoard){
-  const canvas=$('proof-map'),hint=$('world-hint')
+  const canvas=$('proof-map')
   const render=worldPainter(canvas,$('proof-light'))
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  const gate=pauseGate(265,waiting=>hint.hidden=!waiting)
+  const gate=pauseGate(265,waiting=>$('board').classList.toggle('zooming-out',waiting))
   let samples,sampleSize,map,current,local,viewport,home
   let tick,animation,transfer,pending,wheel,exit,fit=1
   let layer,lightTimer,introTimer,knownBeforeWin,traveling=false
   let reveal=0,fadeTime
   const atlas=mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,editorView,redraw,introduce})
-  const pan=workbenchPan({scene,animate,switchTo,refresh,hint})
+  const pan=workbenchPan({scene,animate,switchTo,refresh,hint:$('world-hint')})
   // A repeated tap on Continue must not act on the newly uncovered editor.
   function lockTravel(active){
     traveling=active
@@ -271,12 +271,10 @@ export function mountWorld(enter,resizeBoard){
     atlas.cancel()
     pan.cancel()
     exit=wheel=null
-    hint.hidden=true
   }
   function release(){
     if(pan.active())return pan.release()
     if(!exit||blocked())return
-    hint.textContent='正在打开中地图…'
     gate.wait(()=>{
       exit=wheel=null
       if(!blocked())open()
@@ -286,12 +284,9 @@ export function mountWorld(enter,resizeBoard){
     if(atlas.browsing()||workspace.port||workspace.moveTarget||session.busy)return
     const intent=zoomIntent(base,factor,workspace.gesture?null:wheel)
     gate.cancel()
-    hint.hidden=true
     exit=null
     wheel=workspace.gesture?null:intent
     if(!intent||!zoomExit(intent.z,fit))return
-    hint.textContent='松开查看中地图'
-    hint.hidden=false
     exit=true
     if(!workspace.gesture)release()
     return true

@@ -120,6 +120,10 @@ async function onMap(view='local'){
   await page.waitForFunction(mode=>lab.byId('atlas').dataset.view===mode&&
     lab.workspace.map.browsing&&!lab.workspace.map.traveling,view)
   await frames()
+  assert.equal(await first('#atlas-tools').textContent(),'')
+  assert(await page.locator('#atlas-tools button,#tools [data-do="map"]').evaluateAll(keys=>
+    keys.length>=4&&keys.every(key=>key.getAttribute('aria-label')&&key.querySelector('svg')&&
+      !key.title&&!key.textContent)))
 }
 async function checkAtlasFootprint(){
   const result=await page.evaluate(()=>{
@@ -197,7 +201,9 @@ async function pinchMaps(){
   for(const mode of ['local','world']){
     await dispatch('Start',116)
     for(let i=1;i<=8;i++)await dispatch('Move',116-i*9)
+    assert(await first('#world-hint').isHidden())
     await dispatch('End',0)
+    assert(await first('#atlas-hint').isHidden())
     await onMap(mode)
   }
   await cdp.detach()
