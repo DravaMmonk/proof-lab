@@ -20,7 +20,6 @@ export function workbenchPan({scene,animate,switchTo,refresh,hint}){
     timer=null
     drag=null
     hint.hidden=true
-    hint.classList.remove('target')
     hint.style.top=''
   }
   function cancel(){
@@ -43,7 +42,6 @@ export function workbenchPan({scene,animate,switchTo,refresh,hint}){
     const local=scene()
     const {top,bottom}=canvasArea(),board=$('board').getBoundingClientRect()
     hint.style.top=(workspace.phone?31:top-board.top-$('tools').offsetHeight/2)+'px'
-    hint.classList.add('target')
     return {local,start:g.camera,offsetY:(top+bottom)/2-board.top-board.height/2,
       height:bottom-top,width:board.width,scrollable:workspace.phone&&!$('page-jump').hidden,free:true}
   }

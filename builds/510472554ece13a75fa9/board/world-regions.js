@@ -70,6 +70,7 @@ export function partition(tiles,{anchor,pad=0}){
     for(const [i,p] of t.sections.entries()){
       const next=t.sections[i+1]
       const end=next?(p.bottom+next.top)/2:t.south
+      if(!anchor)p.strips=[]
       const item={p,t}
       event(top).start.push(item)
       event(end).end.push(item)
@@ -88,14 +89,21 @@ export function partition(tiles,{anchor,pad=0}){
       const joined=next&&(anchor||next.t.slot[0]===t.slot[0]+1||next.p.left-p.right<=2*pad)
       const right=!joined?p.right+pad:t===anchor?p.right:
         next.t===anchor?next.p.left:(p.right+next.p.left)/2
-      band(t,left??p.left-pad,right,top,bottom)
+      const start=left??p.left-pad
+      band(t,start,right,top,bottom)
+      if(!anchor)band(p,start,right,top,bottom)
       left=joined?right:undefined
     }
     top=bottom
     for(const v of change.end)active.delete(v)
     for(const v of change.start)active.add(v)
   }
-  for(const t of tiles)contour(t)
+  // The atlas strokes the whole level. Only a focused task needs the
+  // closed contour of its own portion, including the cut at a sibling.
+  for(const t of tiles){
+    contour(t)
+    if(!anchor)for(const p of t.sections)contour(p)
+  }
   return seams(tiles,!!anchor)
 }
 

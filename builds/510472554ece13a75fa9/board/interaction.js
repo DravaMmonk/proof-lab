@@ -400,7 +400,7 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='volume')cue('connect')
 })
 document.addEventListener('keydown',e=>{
-  if(e.isComposing||e.keyCode===229)return
+  if(!workspace.map||e.isComposing||e.keyCode===229)return
   if(workspace.map.traveling){
     if(e.key==='Escape')workspace.map.cancel()
     if(!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault()

@@ -117,9 +117,9 @@ export function openingHeight(mission,tray){
 export function openingPortrait(cards,links,width,top,space,z,limit){
   const span=Math.min(space,limit)
   const pos=portraitLayout(cards,links,width,top,span,z)
-  if(!pos||space<=span)return pos
-  // Wrapped rows can already exceed the reference height. Never push
-  // their first row down when the page needs to scroll.
+  // Inputs start directly below the toolbar. Only a board without an
+  // input bank needs the spare space above it for building upstream.
+  if(!pos||space<=span||cards.some(c=>terminalDirection(c.id)<0))return pos
   const bottom=Math.max(top,...cards.map(c=>pos[c.id][1]+c.h/2))
   const offset=Math.max(0,Math.floor(Math.min((space-span)/phoneMinZoom,space/z-(bottom-top))/2))
   for(const xy of Object.values(pos))xy[1]+=offset

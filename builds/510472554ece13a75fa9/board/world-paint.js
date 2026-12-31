@@ -82,7 +82,7 @@ function clipOpen(ctx,t){
   if(end<=0)return
   const {left,top,right}=t.extent
   ctx.beginPath()
-  ctx.rect(left-100,top-100,right-left+200,(t.sections[end-1].bottom+t.sections[end].top)/2-top+100)
+  ctx.rect(left-100,top-100,right-left+200,t.sections[end].extent.top-top+100)
   ctx.clip()
 }
 
@@ -135,19 +135,31 @@ function serial(ctx,t,c,z,anchor){
 // would cover a card or a socket. Work in pixels so small boards stay legible.
 function localLabel(ctx,t,c,z,active,focus,cards){
   if(t.w*z<36||t.h*z<30)return
-  const part=t.sections[0],locked=t.status==='locked'
+  const locked=t.status==='locked'
   const size=Math.min(13,Math.max(10,t.w*z/19)),h=size+7
   ctx.save()
   ctx.scale(1/z,1/z)
   ctx.font='700 '+size+'px '+c.font
   ctx.textAlign='left'
-  const number=ctx.measureText(part.number).width
-  const left=t.left*z+4,right=t.right*z-4
-  for(const title of part.title&&t.w*z>145?[part.title,'']:['']){
+  const number=ctx.measureText(t.number).width
+  // On short screens the first sockets can sit closer to the cut than
+  // the height of the number. Let the tag straddle the edge in that case.
+  const top=t.extent.top*z
+  const first=Math.min(...t.diagram.cards.map(p=>p.y-p.h/2-18))*z
+  const y=Math.max(top-h*.6,Math.min(first-h-1,Math.max(top+4,t.top*z-h-4)))
+  let left=t.left*z+4,right=t.right*z-4
+  if(active){
+    // Use spare space in the cut for a title on a narrow phone.
+    const bands=t.strips.filter(b=>b.top*z<y+h&&b.bottom*z>y)
+    left=Math.max(...bands.map(b=>b.left))*z+5
+    right=Math.min(...bands.map(b=>b.right))*z-5
+  }
+  for(const title of t.title&&(active||t.w*z>145)?[t.title,'']:['']){
     const w=number+(title?ctx.measureText(title).width+8:0)+12
     if(w>right-left)continue
-    const y=t.top*z-h/2
-    const x=[left,(left+right-w)/2,right-w].find(x=>!cards.some(card=>
+    const mid=Math.max(left,Math.min(right-w,t.x*z-w/2))
+    const positions=active?[mid,left,right-w]:[left,mid,right-w]
+    const x=positions.find(x=>!cards.some(card=>
       (card.x+card.w/2+13)*z>x&&(card.x-card.w/2-13)*z<x+w&&
       (card.y+card.h/2+13)*z>y&&(card.y-card.h/2-18)*z<y+h))
     if(x==null)continue
@@ -156,13 +168,28 @@ function localLabel(ctx,t,c,z,active,focus,cards){
     ctx.fillStyle=active||focus?c.key:locked?c.haze:c.paper
     ctx.fill()
     ctx.fillStyle=active||focus?c.paper:locked?c.fog:c.key
-    ctx.fillText(part.number,x+6,y+h/2)
+    ctx.fillText(t.number,x+6,y+h/2)
     if(title){
       if(!active&&!focus)ctx.fillStyle=c.ink
       ctx.fillText(title,x+14+number,y+h/2)
     }
     break
   }
+  ctx.restore()
+}
+
+// The focused circuit owns exactly its hit area. A locked next step
+// of the same level must stay dim even while the first step is selected.
+function selection(ctx,part,c,z,hover){
+  ctx.save()
+  const locked=part.status==='locked'
+  border(ctx,part)
+  ctx.fillStyle=locked?c.dim:c.paper
+  ctx.globalAlpha=hover?.54:1
+  ctx.fill()
+  ctx.strokeStyle=locked?c.gray:c.key
+  ctx.lineWidth=(hover?1.6:2.4)/z
+  ctx.stroke()
   ctx.restore()
 }
 
@@ -201,7 +228,20 @@ function locator(ctx,part,c,z){
 // A compound path follows the actual outside edges of the level regions.
 // Shared edges cancel, including on steps and inlets between columns.
 const paths=new WeakMap()
-function regionPaths({tiles,seams,anchor}){
+function regionPaths({tiles,seams,anchor},view,visible){
+  // Dashing the entire atlas at close range is costly even outside the
+  // canvas. Preserve the original dash phase by keeping each segment whole.
+  if(view.detail||!anchor&&visible.length<tiles.length){
+    const {x,y,dx,dy}=view,cuts=new Path2D()
+    for(const line of seams){
+      const [a,b]=line
+      if(a[0]<=x+dx&&b[0]>=x-dx&&a[1]<=y+dy&&b[1]>=y-dy)trace(cuts,line)
+    }
+    if(view.detail)return {cuts}
+    const area=new Path2D()
+    for(const t of visible){trace(area,t.border);area.closePath()}
+    return {cuts,area}
+  }
   if(!paths.has(seams)){
     const cuts=new Path2D(),area=anchor?null:new Path2D()
     for(const points of seams)trace(cuts,points)
@@ -253,7 +293,8 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
   const {x,y,z,dx,dy}=view
   // The paper already covers exactly the occupied regions. Composite
   // leads onto it without clipping every stroke to the whole atlas.
-  if(!scene.anchor)ctx.globalCompositeOperation='source-atop'
+  const mask=!scene.anchor&&!view.detail
+  if(mask)ctx.globalCompositeOperation='source-atop'
   // A fine overview stroke keeps dense bundles distinct. Increase its
   // weight smoothly as individual sockets come into view.
   const weight=scene.anchor?1.32:Math.max(.9,Math.min(1.32,8*z))
@@ -263,7 +304,11 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
     if(line.left>x+dx||line.right<x-dx||line.top>y+dy||line.bottom<y-dy)continue
     const locked=w.to.status==='locked'
     const group=strong&&!locked?4:w.from.status==='locked'?0:locked?1:w.to.status==='ready'?3:2
-    const index=group*2+Number(w.solid)
+    // Long connections overlap many unrelated proofs. Keep their path
+    // legible behind short leads and restore the full ink on selection.
+    const distant=!strong&&!scene.anchor&&
+      Math.hypot((w.to.x-w.from.x)/scene.width,(w.to.y-w.from.y)/scene.height)>.32
+    const index=group*4+Number(w.solid)*2+Number(!distant)
     if(!batches.has(index))batches.set(index,{path:new Path2D(),pins:new Map(),entries:new Map()})
     const {path,pins,entries}=batches.get(index)
     path.addPath(line.path)
@@ -271,11 +316,11 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
     if(!w.end.arms.length&&reveal&&z>=.18)entries.set(w.to,w.end.joint)
   }
   for(const [i,{path,pins,entries}] of [...batches].sort(([a],[b])=>a-b)){
-    const solid=i%2===1,rank=i>>1
+    const solid=!!(i&2),rank=i>>2
     const stroke=rank<2?c.gray:solid?c.bridge:c.key
     const full=Math.max(strong?5:rank<2?2.6:3.6,(strong?2.25:rank<2?.68:weight)/z)
     const width=full*reveal+Math.min(.9/z,full)*(1-reveal)
-    ctx.globalAlpha=[.26,.57,.72,.92,1][rank]*(.2+.8*reveal)*opacity
+    ctx.globalAlpha=[.26,.57,.72,.92,1][rank]*(.2+.8*reveal)*opacity*(i&1?1:.38)
     if(rank>1&&z>.085&&reveal){
       ctx.strokeStyle=c.paper;ctx.lineWidth=width+Math.max(2,1.3/z)*reveal;ctx.stroke(path)
     }
@@ -303,7 +348,7 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
       ctx.restore()
     }
   }
-  if(!scene.anchor)ctx.globalCompositeOperation='source-over'
+  if(mask)ctx.globalCompositeOperation='source-over'
   ctx.globalAlpha=1
 }
 
@@ -317,9 +362,29 @@ function frame(ctx,view,width,height,scale){
   ctx.textAlign='center';ctx.textBaseline='middle'
 }
 
-function draw(ctx,scene,view,c,visible,accent,previews){
-  const {z}=view,local=!!scene.anchor
-  const {cuts,area}=regionPaths(scene)
+// Keep new routes traceable without bringing unrelated long-distance
+// crossings into the detailed view. Hover isolates a particular lead.
+function nearbyLines(ctx,scene,parts,middle,c,view){
+  const seen=new Set(parts),{focus,hover}=middle
+  const nearby=[],active=[],remote=[],pointed=[]
+  for(const w of scene.links){
+    const other=w.from===focus?w.to:w.to===focus?w.from:null
+    if(other){
+      if(other===hover&&other.status!=='locked')pointed.push(w)
+      else (seen.has(other)?active:remote).push(w)
+    }else if(seen.has(w.from)&&seen.has(w.to))nearby.push(w)
+  }
+  lines(ctx,scene,nearby,c,view,false,1,.27)
+  selection(ctx,focus,c,view.z,false)
+  if(hover&&hover!==focus)selection(ctx,hover,c,view.z,true)
+  if(remote.length)lines(ctx,scene,remote,c,view,false,1,Math.min(.32,1/remote.length))
+  lines(ctx,scene,active,c,view,false,1,pointed.length?.4:1)
+  if(pointed.length)lines(ctx,scene,pointed,c,view,true)
+}
+
+function draw(ctx,scene,view,c,visible,accent,previews,middle,parts){
+  const {z}=view,local=!!scene.anchor||!!middle
+  const {cuts,area}=regionPaths(scene,view,visible)
   if(area){
     ctx.globalAlpha=.93
     ctx.fillStyle=c.paper
@@ -328,10 +393,15 @@ function draw(ctx,scene,view,c,visible,accent,previews){
   }
   for(const t of visible)paper(ctx,t,c,t.index===scene.anchor?.index,local)
   drawCuts(ctx,cuts,c,z,local)
-  // At full extent the long leads cross many unrelated boards. Give the
-  // circuits priority and keep the focused connection at full contrast.
-  if(!local)lines(ctx,scene,scene.links,c,view,false,1,Math.min(1,.18+z*5))
-  for(const t of visible)if(t!==scene.anchor){
+  if(middle)nearbyLines(ctx,scene,parts,middle,c,view)
+  else if(!local){
+    const near=new Set(visible)
+    const links=visible===scene.tiles?scene.links:scene.links.filter(w=>near.has(w.from.tile)&&near.has(w.to.tile))
+    lines(ctx,scene,links,c,view,false,1,Math.min(.56,.18+z*5))
+  }
+  if(middle){
+    for(const p of parts)if(!previews.has(p))circuit(ctx,p,c,z,scene.phone,true)
+  }else for(const t of visible)if(t!==scene.anchor){
     for(const part of t.sections)if(!previews?.has(part))circuit(ctx,part,c,z,scene.phone,local)
   }
   if(accent.length)lines(ctx,scene,accent,c,view,true)
@@ -345,7 +415,7 @@ export function worldPainter(canvas,light){
   const bitmap=document.createElement('canvas')
   const neighbors=neighborViews()
   let cached,theme,c
-  function paint(scene,view,accent=[],middle,current){
+  function paint(scene,view,accent=[],middle,current,mix){
     const width=canvas.clientWidth,height=canvas.clientHeight,scale=Math.min(devicePixelRatio,2,Math.sqrt(4e6/(width*height)))
     if(!width||!height)return
     for(const el of [canvas,light]){
@@ -358,12 +428,20 @@ export function worldPainter(canvas,light){
     }
     frame(ctx,view,width,height,scale)
     const {x,y,z}=view
-    const camera={...view,dx:width/2/z+24,dy:height/2/z+24}
+    const blending=mix>0&&mix<1
+    const camera={...view,dx:width/2/z+24,dy:height/2/z+24,detail:!!middle&&!blending}
     const visible=scene.visible(x,y,camera.dx,camera.dy)
-    const previews=neighbors(scene,visible,view,middle)
+    // A level can run across many screens. Mount only the sections
+    // crossing the viewport, with a small margin for labels and ports.
+    const parts=middle?visible.flatMap(t=>t.sections).filter(p=>
+      Math.abs(p.x-x)<camera.dx+p.w/2+20/z&&Math.abs(p.y-y)<camera.dy+p.h/2+20/z):
+      scene.anchor?visible.map(t=>t.sections[0]):[]
+    const previews=neighbors(scene,parts,view,middle)
     const edge=Math.min(2560,Math.max(1536,1.5*Math.max(canvas.width,canvas.height)))
     const raster=scene.anchor?0:Math.min(.18,edge/Math.max(scene.width,scene.height))
-    if(z<=raster){
+    // Prepare the wide view before the camera starts moving. Building the
+    // first full bitmap at the crossover would stall the last few frames.
+    if(mix!=null||!middle&&z<=raster){
       if(cached!==scene.seams||bitmap.width!==Math.ceil(scene.width*raster)){
         bitmap.width=Math.ceil(scene.width*raster)
         bitmap.height=Math.ceil(scene.height*raster)
@@ -373,42 +451,44 @@ export function worldPainter(canvas,light){
         draw(off,scene,fit,c,scene.tiles,[])
         cached=scene.seams
       }
+    }
+    if(!middle&&z<=raster){
       ctx.drawImage(bitmap,0,0,scene.width,scene.height)
       if(accent.length)lines(ctx,scene,accent,c,camera,true)
-    }else draw(ctx,scene,camera,c,visible,accent,previews)
-    if(!scene.anchor){
+    }else if(blending)draw(ctx,scene,camera,c,visible,accent)
+    else draw(ctx,scene,camera,c,visible,accent,previews,middle,parts)
+    if(!scene.anchor&&!camera.detail){
       if(visible.includes(scene.root))destination(ctx,scene,c,z)
       if(visible.includes(current.tile))locator(ctx,current,c,z)
     }
-    const ready=scene.anchor&&!middle?[]:visible.filter(t=>t.status==='ready')
+    const ready=scene.anchor?[]:(middle?parts:visible).filter(t=>t.status==='ready'&&t!==middle?.focus)
     // Reveal the leads when a neighbor enters the usable window. Ordinary
     // scrolling within a long proof and slivers behind controls do not count.
-    const labels=middle?visible:scene.anchor?visible.filter(t=>t===scene.anchor||
+    const labels=scene.anchor?visible.filter(t=>t===scene.anchor||
       (t.right-x)*z>=50-width/2&&(t.left-x)*z<=width/2-50&&
       (t.bottom-y)*z>=scene.frame.top+50-height/2&&(t.top-y)*z<=scene.frame.bottom-50-height/2):[]
-    const cards=middle&&visible.flatMap(t=>t.sections[0].diagram.cards)
-    // A widely used proof can have a hundred exits. Follow the uses that
-    // are actually in view, and let a focused board pick out its own lead.
-    const ends=scene.anchor&&scene.tiles.length>scene.ring.length&&new Set(visible.map(t=>t.sections[0]))
+    const cards=middle&&parts.flatMap(p=>p.diagram.cards)
+    // A widely used proof can have a hundred exits. Only reveal the
+    // ones that reach a neighboring board in the workbench viewport.
+    const ends=scene.expanded&&new Set(visible.map(t=>t.sections[0]))
     const other=w=>w.from===scene.center?w.to:w.from
     const leads=ends?scene.links.filter(w=>ends.has(other(w))):scene.links
-    const highlighted=middle?.focus&&leads.find(w=>other(w)===middle.focus&&middle.focus.status!=='locked')
     function glow(phase,reveal){
       frame(fx,view,width,height,scale)
+      if(blending)draw(fx,scene,{...camera,detail:true},c,visible,[],previews,middle,parts)
       if(scene.anchor){
-        const opacity=highlighted ? .32 : 7/Math.max(7,leads.length)
+        const opacity=7/Math.max(7,leads.length)
         lines(fx,scene,leads,c,camera,false,reveal,opacity)
-        if(highlighted)lines(fx,scene,[highlighted],c,camera,true)
-        if(!middle)for(const t of labels)serial(fx,t,c,z,scene.anchor)
+        for(const t of labels)serial(fx,t,c,z,scene.anchor)
       }
       for(const t of ready){
         fx.save()
-        clipOpen(fx,t)
+        if(!middle)clipOpen(fx,t)
         border(fx,t)
-        fx.globalAlpha=.018+.095*phase
+        fx.globalAlpha=middle ? .012+.048*phase : .018+.095*phase
         fx.fillStyle=c.key;fx.fill()
         fx.strokeStyle=c.key
-        fx.lineWidth=(.86+phase*1.2)/z
+        fx.lineWidth=(.86+phase*(middle ? .68 : 1.2))/z
         const dash=Math.max(8,3.6/z)
         fx.setLineDash([dash,dash*.79])
         fx.globalAlpha=.35+.45*phase;fx.stroke()
@@ -417,19 +497,10 @@ export function worldPainter(canvas,light){
       fx.globalAlpha=1
       if(middle){
         if(middle.pulse)paintPulse(fx,scene,middle.pulse,z,c)
-        for(const t of labels){
-          const focus=middle.focus===t.sections[0]&&t.status!=='locked'
-          if(focus){
-            border(fx,t)
-            fx.strokeStyle=c.key
-            fx.lineWidth=2.3/z
-            fx.stroke()
-          }
-          localLabel(fx,t,c,z,t===scene.anchor,focus,cards)
-        }
+        for(const p of parts)localLabel(fx,p,c,z,p===middle.focus,p===middle.hover&&p.status!=='locked',cards)
       }
     }
-    return {glow,breathing:!!ready.length,exploring:!!middle||labels.some(t=>t!==scene.anchor)}
+    return {glow,breathing:!blending&&!!ready.length,exploring:labels.some(t=>t!==scene.anchor)}
   }
   return paint
 }

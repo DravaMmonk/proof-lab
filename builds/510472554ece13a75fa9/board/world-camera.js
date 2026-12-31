@@ -2,9 +2,11 @@ const clamp=(value,min,max)=>Math.min(max,Math.max(min,value))
 
 export function mapScales(map,width,height,topInset=71){
   const full=Math.min((width-24)/map.width,Math.max(64,height-topInset*2)/map.height)
-  const focus=Math.min((width-24)/map.w,(height-92)/map.h,1.2)
-  const near=Math.min(focus*.42,(width-24)/(map.w*2.8),(height-120)/(map.h*2.65))
-  return {full,near,enter:Math.min(near*1.56,focus*.7),focus,max:Math.max(focus*1.45,1.2),width,height}
+  // Both views use the same world. At the middle stop a few columns and
+  // several rows fill the screen, even before the neighboring tasks open.
+  const across=width/(map.w*(map.phone?2.4:3.25)),down=height/(map.h*(map.phone?2.55:2.4))
+  const near=clamp(Math.min(across,down),.17,.44)
+  return {full,near,enter:Math.max(.85,near*2),max:1.5,width,height}
 }
 
 // A finished branch may unlock nothing. Point to a nearby unfinished
@@ -19,34 +21,32 @@ export function nearestReady(map,from){
   return nearest
 }
 
-// Frame the first ring, keeping the active task near the center. A proof
-// used by dozens of tasks can still be explored beyond this opening view.
-export function localScales(scene,width,height,topInset=76){
-  const boxes=scene.tiles.map(t=>t.extent)
-  const left=Math.min(...boxes.map(b=>b.left)),right=Math.max(...boxes.map(b=>b.right))
-  const top=Math.min(...boxes.map(b=>b.top)),bottom=Math.max(...boxes.map(b=>b.bottom))
-  const space=Math.max(64,height-topInset-60)
-  function frame(low,high,size,pixels){
-    const a=Math.min(...scene.ring.map(t=>t[low])),b=Math.max(...scene.ring.map(t=>t[high]))
-    const mid=clamp((a+b)/2,-size*.26,size*.26)
-    return {mid,z:pixels/(2*Math.max(mid-a,b-mid))}
+// Apply the pull to the original pointer displacement on each frame. It
+// falls to zero before the next seam, so dragging back has no hysteresis.
+// At reading scale let a long board scroll past its own center.
+export function attract(part,view,limits,release=false){
+  const {x,y,z}=view
+  if(!part||z>limits.near*1.6)return view
+  const dx=part.x-x,dy=part.y-y
+  if(release){
+    if(Math.abs(dx*z)>limits.width*.42||Math.abs(dy*z)>limits.height*.42)return view
+    return {x:part.x,y:part.y,z}
   }
-  const {w,h}=scene.anchor
-  const x=frame('left','right',w,width-32),y=frame('top','bottom',h,space)
-  const minimum=Math.min(.2,(width-32)/w*.48,space/h*.48)
-  const near=Math.max(minimum,Math.min(.62,x.z,y.z))
-  const home={x:x.mid,y:y.mid-(topInset-60)/2/near,z:near}
-  return {left,right,top,bottom,home,width,height,near,full:near*.78,enter:Math.max(1,near*1.7),max:1.5}
+  const radius=Math.min(145,limits.width*.25,limits.height*.25)/z
+  const d=Math.hypot(dx/Math.min(radius,part.w/2),dy/Math.min(radius,part.h/2))
+  if(d>=1)return view
+  const pull=.64*(1-d*d)**2
+  return {x:x+dx*pull,y:y+dy*pull,z}
 }
 
-// Arrow keys follow the physical layout, including separate tasks of a level.
-export function localNeighbor(scene,part,dx,dy){
+// Follow the boards on screen, including separate tasks of one level.
+export function nextTask(map,part,dx,dy){
   let best=Infinity,next
-  for(const t of scene.tiles){
-    const x=(t.x-part.x)/scene.anchor.w,y=(t.y-part.y)/scene.anchor.h
+  for(const t of map.tasks){
+    const x=(t.x-part.x)/map.w,y=(t.y-part.y)/map.h
     const forward=dx*x+dy*y,side=Math.abs(dx*y-dy*x)
     if(forward<=0||side>forward||forward+side*2>=best)continue
-    next=t.sections[0]
+    next=t
     best=forward+side*2
   }
   return next
@@ -67,7 +67,6 @@ export function travelView(from,to,p){
 export function mapView(map,limits,base,zoom,dx=0,dy=0,startX=dx,startY=dy){
   const z=clamp(zoom,limits.full,limits.max)
   const x=base.x+startX/base.z-dx/z,y=base.y+startY/base.z-dy/z
-  if(map.anchor)return {x:clamp(x,limits.left,limits.right),y:clamp(y,limits.top,limits.bottom),z}
   // At full extent the view is centered. When zoomed in, allow every
   // board to reach the center, including protrusions at the edge.
   const {x:cx,y:cy}=map.root
@@ -89,21 +88,10 @@ export function mapView(map,limits,base,zoom,dx=0,dy=0,startX=dx,startY=dy){
 // Multiple tasks share one outline. Split their hit areas halfway
 // across each gap, matching the cutoff used for the locked overlay.
 export function taskAtPoint(map,x,y){
-  const tile=map.at(x,y)
-  if(!tile)return
-  const parts=tile.sections
-  for(let i=1;i<parts.length;i++)if(y<(parts[i-1].bottom+parts[i].top)/2)return parts[i-1]
-  return parts.at(-1)
+  return map.at(x,y)?.sections.find(p=>y<p.extent.bottom)
 }
 
-// A fork can fit just outside the usual near zoom even though its individual
-// tasks are labeled and large enough to tap. Keep distant empty strips for zoom.
 export const taskLabelZoom=.15
-export function directTap(part,limits,z,x,y){
-  if(z>=limits.near*.74)return true
-  return z>=taskLabelZoom&&Math.min(part.w,part.h)*z>=44&&
-    Math.abs(x-part.x)<=part.w/2&&Math.abs(y-part.y)<=part.h/2
-}
 
 export function focusTarget(map,limits,camera){
   const part=taskAtPoint(map,camera.x,camera.y)

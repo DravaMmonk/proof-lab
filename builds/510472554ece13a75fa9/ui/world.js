@@ -19,16 +19,16 @@ import {handoff} from '../board/world-transition.js'
 import {pauseGate,zoomExit,zoomIntent} from '../board/world-camera.js'
 
 export function mountWorld(enter,resizeBoard){
-  const canvas=$('proof-map'),hint=$('world-hint')
+  const canvas=$('proof-map')
   const render=worldPainter(canvas,$('proof-light'))
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  const gate=pauseGate(265,waiting=>hint.hidden=!waiting)
+  const gate=pauseGate(265,waiting=>$('board').classList.toggle('zooming-out',waiting))
   let samples,sampleSize,map,current,local,viewport,home
   let tick,animation,transfer,pending,wheel,exit,fit=1
   let layer,lightTimer,introTimer,knownBeforeWin,traveling=false
   let reveal=0,fadeTime
   const atlas=mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,editorView,redraw,introduce})
-  const pan=workbenchPan({scene,animate,switchTo,refresh,hint})
+  const pan=workbenchPan({scene,animate,switchTo,refresh,hint:$('world-hint')})
   // A repeated tap on Continue must not act on the newly uncovered editor.
   function lockTravel(active){
     traveling=active
@@ -163,7 +163,10 @@ export function mountWorld(enter,resizeBoard){
     if(viewport&&viewport!==sizeKey()){
       if(traveling||workspace.gesture)return
       build()
-      if(atlas.browsing())atlas.reframe(map,scene())
+      if(atlas.browsing()){
+        scene()
+        atlas.reframe(map,current)
+      }
     }
     if(atlas.browsing())return atlas.draw()
     const s=scene()
@@ -201,10 +204,19 @@ export function mountWorld(enter,resizeBoard){
     const n=local.tiles.find(t=>t.sections[0].source===target)
     const view=pan.camera(local.center)
     const dragging=mode==='drag'
-    const step=Math.sign(target.step-from.step)
     const {w,h}=workspace.size
-    const x=n?(n.x-view.x)*view.z:map.phone?0:step*w
-    const y=n?(n.y-view.y)*view.z:map.phone?step*h:0
+    let x,y
+    if(n){
+      x=(n.x-view.x)*view.z
+      y=(n.y-view.y)*view.z
+    }else if(same){
+      const step=Math.sign(target.step-from.step)
+      x=map.phone?0:step*w
+      y=map.phone?step*h:0
+    }else{
+      x=(target.x-from.x)*view.z
+      y=(target.y-from.y)*view.z
+    }
     // Bound travel across a long proof to a single screen.
     const distance=Math.max(1,Math.abs(x)/w,Math.abs(y)/h)
     paint(local,view)
@@ -235,8 +247,10 @@ export function mountWorld(enter,resizeBoard){
   function open(known){
     if(atlas.browsing()||blocked())return
     stopReplay()
-    const s=scene()
-    atlas.open(map,s,known&&destinations(s,known))
+    scene()
+    const next=known&&destinations(map,known)
+    if(next?.length===1)return switchTo(next[0],'task')
+    atlas.open(map,current,next)
   }
   function hide(){
     cancel()
@@ -268,12 +282,10 @@ export function mountWorld(enter,resizeBoard){
     atlas.cancel()
     pan.cancel()
     exit=wheel=null
-    hint.hidden=true
   }
   function release(){
     if(pan.active())return pan.release()
     if(!exit||blocked())return
-    hint.textContent='正在打开中地图…'
     gate.wait(()=>{
       exit=wheel=null
       if(!blocked())open()
@@ -283,12 +295,9 @@ export function mountWorld(enter,resizeBoard){
     if(atlas.browsing()||workspace.port||workspace.moveTarget||session.busy)return
     const intent=zoomIntent(base,factor,workspace.gesture?null:wheel)
     gate.cancel()
-    hint.hidden=true
     exit=null
     wheel=workspace.gesture?null:intent
     if(!intent||!zoomExit(intent.z,fit))return
-    hint.textContent='松开查看中地图'
-    hint.hidden=false
     exit=true
     if(!workspace.gesture)release()
     return true

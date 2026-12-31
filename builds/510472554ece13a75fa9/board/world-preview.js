@@ -151,33 +151,33 @@ function preview(part,phone,left,top,live){
 // the individual faces, and never replays the player's edits on each frame.
 export function neighborViews(){
   const mounted=new Map()
-  return (scene,visible,view,middle)=>{
+  return (scene,parts,view,middle)=>{
     const host=$(middle?'map-faces':'neighbors')
     const shown=new Set()
-    if(scene.anchor){
+    if(scene.anchor||middle){
       const {x,y,z}=view
       host.style.transform=middle?
         'translate('+(middle.width/2-x*z)+'px,'+(middle.height/2-y*z)+'px) scale('+z+')':
         'translate('+scene.center.u+'px,'+scene.center.v+'px)'
-      for(const t of visible)for(const part of t.sections){
-        if(!middle&&part===scene.center||part.status==='locked')continue
-        shown.add(part)
-      }
+      for(const part of parts)if(part!==scene.center&&part.status!=='locked')shown.add(part)
     }
     // A local edit creates a new ring of projections. Keep the neighboring
     // faces when only their distance from the editor has changed.
+    const visibleDiagrams=new Set()
     for(const part of shown){
-      const key=part.source.diagram
+      const key=middle?part.diagram:part.source.diagram
+      visibleDiagrams.add(key)
       const left=part.x-part.u,top=part.y-part.v
       let el=mounted.get(key)
       if(!el){
-        el=preview(part,scene.phone,left,top,part===scene.center&&middle.html)
+        el=preview(part,scene.phone,left,top,part===middle?.current&&middle.html)
         mounted.set(key,el)
       }
       if(el.parentElement!==host)host.append(el)
+      el.classList.toggle('focused',part===middle?.focus)
+      el.classList.toggle('hovered',part===middle?.hover)
       el.style.transform='translate('+left+'px,'+top+'px)'
     }
-    const visibleDiagrams=new Set(Array.from(shown,p=>p.source.diagram))
     for(const [key,el] of mounted)if(!visibleDiagrams.has(key)){
       el.remove()
       mounted.delete(key)

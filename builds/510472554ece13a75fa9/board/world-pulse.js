@@ -1,10 +1,7 @@
-// Complete the current level before leaving it. A fork contains only
-// destinations that were genuinely inaccessible before this submission.
-export function destinations(scene,known){
-  const from=scene.center.source
-  const pending=from.tile.sections[from.step+1]
-  return scene.links.filter(({to})=>to!==scene.center&&to.status==='ready'&&
-    (pending?.status==='ready'?to.source===pending:!known.has(to.key)))
+// Replaying saved work can open a task beyond the immediate exits.
+// Count actual newly playable tasks, independently of how many leads reach them.
+export function destinations(map,known){
+  return map.tasks.filter(t=>t.status==='ready'&&!known.has(t.key))
 }
 
 // Work in distance along the rendered polyline. The signal stays in

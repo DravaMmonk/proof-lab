@@ -1,44 +1,225 @@
 <!doctype html>
-<html data-version="0.21.7" data-release="7de830bad22842f79aa6" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.21.11" data-release="510472554ece13a75fa9" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
   <meta name="theme-color" content="#fff9e9">
   <title>证明完毕 · 项与类型</title>
   <meta name="description" content="从项和类型出发，用接线构造对象、定义函数、证明命题。">
-  <link rel="icon" href="builds/7de830bad22842f79aa6/assets/icon.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="builds/7de830bad22842f79aa6/assets/apple-touch-icon.png">
+  <link rel="icon" href="builds/510472554ece13a75fa9/assets/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="builds/510472554ece13a75fa9/assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="证明完毕">
-  <link rel="preload" href="builds/7de830bad22842f79aa6/assets/fonts/QEDMath-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <template id="math-fonts">
+    <link rel="preload" href="builds/510472554ece13a75fa9/assets/fonts/QEDMath-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="builds/510472554ece13a75fa9/assets/fonts/QEDMath-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  </template>
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/game.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/viewport.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/assets/scenery.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/assets/sound.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/course/lessons.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/interaction.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/proof.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/dom.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/theme.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/course/session.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/workspace.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/map.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/world.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/mission.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/tray.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/render.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/layout.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/toolbar.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/board.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/settings.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/release.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/computation.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/creations.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/proof-ir.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/components.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/assets/art.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/wire-layer.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/drop-preview.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/drag.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/run.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/dialogs.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/slots.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/actions.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/case-picker.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/tooltip.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/workshop/operators.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/workshop/experiment.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/signatures.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/type-text.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/lean-preview.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/fractions.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/math-text.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/course/profiles.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/course/progress.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/course/library.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/course/advanced.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/task-mark.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/case-replay.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/summary.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/world-controls.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/atlas.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world-layout.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/neighborhood.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world-wires.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world-pulse.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world-paint.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world-preview.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world-pan.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world-transition.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world-camera.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/experiment.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/intro-figure.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/notation-key.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/notation.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/flow.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/origins.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/part-catalog.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/port-pattern.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/port-glyphs.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/scope-colors.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/wire-shape.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/faces.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/port-display.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/port-state.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/term-index.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/face-layout.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/open-slot.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/tray-intent.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/submission.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/swap.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/course/merged-boards.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/workshop/contracts.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/assets/part-icons.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/notebook.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/proof-package.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/solutions.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/verification.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/dependencies.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/inspector.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/core/workshop/exact.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/course-symbols.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/course/result-inputs.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/course/solutions.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/proof-summary.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world-gestures.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/world-regions.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/circuit.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/assets/fonts/port-glyphs.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/board/replacements.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/course/replaced-tasks.js">
+  <link rel="modulepreload" href="builds/510472554ece13a75fa9/ui/reference-data.js">
   <template id="styles">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/workbench.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/assets/fonts/math.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/base.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/board.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/dialogs.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/layout.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/summary.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/panels.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/map.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/world.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/details.css">
-    <link rel="stylesheet" href="builds/7de830bad22842f79aa6/styles/curriculum.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/workbench.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/assets/fonts/math.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/base.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/board.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/dialogs.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/layout.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/summary.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/panels.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/map.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/world.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/details.css">
+    <link rel="stylesheet" href="builds/510472554ece13a75fa9/styles/curriculum.css">
   </template>
   <style>
-    #startup{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;
-      gap:14px;padding:24px;text-align:center;font:600 16px/1.5 system-ui,sans-serif;
-      background:var(--play-paper,#fff9e9);color:var(--play-ink,#233f4d)}
-    #startup button{background:#16796e;color:white;border:0;border-radius:12px;padding:12px 24px;font:inherit;cursor:pointer}
+    #startup{--ink:#233f4d;--muted:#536875;--paper:#fffdf5;--grid:#e4ded0;--mint:#bdebdc;--live:#148173;--off:#9aabb2;
+      position:fixed;inset:0;z-index:10000;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;
+      gap:clamp(16px,4vh,38px);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+      text-align:center;font:650 16px/1.4 ui-rounded,'PingFang SC',system-ui,sans-serif;color:var(--ink);
+      background:radial-gradient(var(--grid) 1px,transparent 1.2px) center / 20px 20px #fff9e9}
+    #startup *{box-sizing:border-box;flex:none;margin:0}
+    #startup h1{display:flex;align-items:center;gap:10px;font-size:clamp(30px,7vw,42px);letter-spacing:.06em;line-height:1.2}
+    #startup h1 svg{width:76px;height:54px}
+    #startup button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    #startup button:focus-visible{outline:3px solid var(--live);outline-offset:5px}
+    #startup-circuit{--in:var(--off);--out:var(--live);width:min(100%,504px);display:grid;align-items:center;
+      grid-template-columns:1fr .64fr 1fr .64fr 1fr;font-size:clamp(14px,4vw,17px);padding-block:12px}
+    #startup-circuit.on{--in:var(--live);--out:var(--off)}
+    #startup .terminal{display:grid;gap:4px;justify-items:center;align-content:center;position:relative;top:10px;
+      background:var(--paper);padding:10px 0;border:2px solid var(--ink);border-radius:16px;box-shadow:0 3px var(--ink)}
+    #startup .gate{background:var(--mint);top:-10px;padding-block:14px}
+    #startup .terminal::before,#startup .terminal::after{position:absolute;top:calc(50% - 6px);width:8px;height:8px;
+      border:2px solid var(--ink);border-radius:50%;background:var(--in)}
+    #startup :is(.gate,output)::before{content:"";left:-7px}
+    #startup :is(.gate,#startup-switch)::after{content:"";right:-7px}
+    #startup .gate::after,#startup output.terminal::before{background:var(--out)}
+    #startup .lead{width:100%;height:44px;stroke:var(--in);stroke-width:4;fill:none}
+    #startup .gate+.lead{stroke:var(--out);transform:scaleY(-1)}
+    #startup .track{display:flex;align-items:center;background:var(--in);width:52px;height:28px;border-radius:18px;
+      border:2px solid var(--ink);padding:3px;margin:6px 0}
+    #startup .track::before{content:"";width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #233f4d88}
+    #startup .on .track::before{transform:translateX(24px)}
+    #startup .on .bulb{fill:var(--grid)}
+    #startup .on .rays{opacity:0}
+    #startup #startup-switch:hover{border-color:var(--live)}
+    #startup #startup-switch:active{translate:0 2px;box-shadow:0 1px var(--ink)}
+    #startup figcaption{grid-column:1/-1;margin-top:36px}
+    #startup .loading{font-size:14px;color:var(--muted)}
+    #startup progress{display:block;appearance:none;width:168px;height:6px;margin:0 auto 10px;border:0;
+      border-radius:6px;overflow:hidden;background:var(--grid);accent-color:var(--live)}
+    #startup progress::-webkit-progress-bar{background:var(--grid)}
+    #startup progress::-webkit-progress-value{background:var(--live)}
+    #startup #startup-retry{background:var(--live);color:var(--paper);border:0;border-radius:12px;padding:12px 24px}
     #startup button[hidden]{display:none}
-    @media(prefers-color-scheme:dark){#startup{background:var(--play-paper,#0b0d0f);color:var(--play-ink,#f5f3ee)}}
+    @media(prefers-reduced-motion:no-preference){
+      #startup .track::before{transition:transform .16s ease-out}
+      #startup .track,#startup .bulb,#startup .rays,#startup .lead{transition:background .16s,fill .16s,opacity .16s,stroke .16s}
+    }
+    @media(max-height:440px){
+      #startup{gap:8px}#startup h1{font-size:24px}#startup h1 svg{height:36px;width:50px}#startup figcaption{margin-top:24px}
+    }
+    @media(prefers-color-scheme:dark){
+      #startup{--ink:#e0ebe9;--muted:#b7c7c7;--paper:#172022;--grid:#354044;--mint:#1b5049;--live:#6fdcc3;--off:#66757d;background-color:#0b0d0f}
+    }
   </style>
 </head>
 <body>
-<div id="startup" role="status">
-  <img src="builds/7de830bad22842f79aa6/assets/icon.svg" width="76" height="54" alt="">
-  <strong>正在启动《证明完毕》…</strong>
-  <button type="button" hidden>重新加载</button>
-</div>
+<section id="startup" aria-labelledby="startup-title">
+  <h1 id="startup-title"><svg xmlns="http://www.w3.org/2000/svg" viewBox="35 0 245 178" aria-hidden="true" stroke="#233f4d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path fill="#ce94e5" d="M82 128h150l12 23-24 9H83q-21-15-1-32Z"/><rect x="81" y="134" width="151" height="18" rx="9" fill="#fff6d6"/>
+<path d="M67 118q40-6 84 14 22-23 95-27l9 20q-50 1-96 21H145q-33-15-84-12Z" fill="#7355ba"/>
+<path d="M68 67q39-9 83 9 34-17 78-18l17 58q-45 2-95 21-44-15-82-12Z" fill="#e8c894"/>
+<path d="M69 61q44-12 82 15 26-28 75-25l14 56q-47 1-89 23-41-25-75-13Z" fill="#fff9dc"/>
+<path d="M151 77v53" fill="none"/><path d="m94 85 14-10 14 11m-31 16 37 4m-41-13 32 3m48 8 27-9" fill="none" stroke="#b38860"/>
+<path d="m104 118 4 31 9-7 10 9-6-29Z" fill="#ef7852"/>
+<path fill="#7f62c9" d="M180 92Q182 28 251 19l-11 21-18 5 11 5-13 15-13 2 4 9Z"/><path fill="#d1a1fe" stroke="none" d="M184 83q5-42 61-60Z"/><path d="M169 106q20-39 53-66" fill="none"/>
+<g transform="translate(126 40) scale(0.9)"><path fill="#ffe575" d="M0-15Q2-2 13 0 2 3 0 15-3 3-13 0-3-2 0-15Z"/></g><g transform="translate(151 25) scale(0.56)"><path fill="#ffe575" d="M0-15Q2-2 13 0 2 3 0 15-3 3-13 0-3-2 0-15Z"/></g><g transform="translate(95 44) scale(0.45)"><path fill="#ffe575" d="M0-15Q2-2 13 0 2 3 0 15-3 3-13 0-3-2 0-15Z"/></g></svg>证明完毕</h1>
+  <figure id="startup-circuit">
+    <button class="terminal" id="startup-switch" type="button" role="switch" aria-checked="false" aria-label="输入开关">
+      输入<span class="track"></span><b>假</b>
+    </button>
+    <svg class="lead" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32C58 32 42 12 100 12" vector-effect="non-scaling-stroke"/></svg>
+    <div class="terminal gate">
+      <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <path d="M2 16h7m26 0h7M9 4l19 12L9 28Z"/><circle cx="32" cy="16" r="4"/>
+      </svg>
+      取反
+    </div>
+    <svg class="lead" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32C58 32 42 12 100 12" vector-effect="non-scaling-stroke"/></svg>
+    <output class="terminal" for="startup-switch">
+      输出
+      <svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <path class="rays" d="M22 2v3M5 18h3m28 0h3M9 6l3 3m20 0 3-3" stroke="#e99c19"/>
+        <path class="bulb" fill="#ffd35f" d="M17 30c0-4-5-5-5-12a10 10 0 0 1 20 0c0 7-5 8-5 12Z"/>
+        <path d="M18 34h8m-6 4h4M19 18l3 3 3-3m-3 3v8"/>
+      </svg>
+      <b>真</b>
+    </output>
+    <figcaption>拨动输入开关，看看输出怎么变。</figcaption>
+  </figure>
+  <div class="loading">
+    <progress max="3" value="0" aria-label="启动进度"></progress>
+    <span role="status">正在准备工作台…</span>
+  </div>
+  <button id="startup-retry" type="button" hidden>重新加载</button>
+</section>
 <dialog id="screen-notice" aria-labelledby="screen-title" aria-describedby="screen-tip" closedby="none">
   <div>
     <svg aria-hidden="true" viewBox="0 0 208 148" fill="none" stroke="#233f4d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
@@ -48,7 +229,7 @@
         <rect x="28" y="18" width="152" height="94" rx="12" fill="#91d9c7"/>
         <rect x="36" y="26" width="136" height="71" rx="6" fill="#fff9e9"/>
         <path d="M100 104h8"/>
-        <image href="builds/7de830bad22842f79aa6/assets/icon.svg" x="58" y="28" width="92" height="66"/>
+        <image href="builds/510472554ece13a75fa9/assets/icon.svg" x="58" y="28" width="92" height="66"/>
       </g>
       <g class="rotate-art">
         <rect x="33" y="65" width="119" height="67" rx="13" fill="#e6ddff" stroke-dasharray="6 7"/>
@@ -56,7 +237,7 @@
         <rect x="89" y="9" width="73" height="127" rx="14" fill="#87cfbc"/>
         <rect x="95" y="15" width="61" height="115" rx="9" fill="#fff9e9" stroke-width="2"/>
         <path d="M118 22h15m-17 101h19" stroke-width="4"/>
-        <image href="builds/7de830bad22842f79aa6/assets/icon.svg" x="95" y="41" width="61" height="59"/>
+        <image href="builds/510472554ece13a75fa9/assets/icon.svg" x="95" y="41" width="61" height="59"/>
       </g>
       <path fill="#ffd374" d="M180 27q2 12 12 14-10 2-12 14-2-12-12-14 10-2 12-14ZM29 84q1 10 11 12-10 2-11 12-2-10-11-12 9-2 11-12Z" stroke-width="2.5"/>
     </svg>
@@ -88,7 +269,7 @@
       <div id="tools"></div>
       <div id="selection"></div>
       <div id="message" role="status"></div>
-      <div id="world-hint" hidden>松开查看中地图</div>
+      <div id="world-hint" hidden></div>
     </section>
     <section id="controls" class="play-console" aria-label="工作台操作">
       <div class="play-dock wb-rail" id="dock"></div>
@@ -104,10 +285,18 @@
 </section>
 <div id="announcement" class="sr-only" aria-live="polite"></div>
 <script>
-  // Keep recovery independent of the module graph and external styles.
+async function launchGame(){
+  // Both the circuit and retry must work before any external resource loads.
   const panel=document.getElementById('startup')
-  const statusText=panel.querySelector('strong')
-  const retry=panel.querySelector('button')
+  const toggle=panel.querySelector('#startup-switch')
+  toggle.onclick=()=>{
+    const on=panel.querySelector('figure').classList.toggle('on')
+    toggle.setAttribute('aria-checked',String(on))
+    toggle.querySelector('b').textContent=on?'真':'假'
+    panel.querySelector('output b').textContent=on?'假':'真'
+  }
+  const statusText=panel.querySelector('[role=status]')
+  const retry=panel.querySelector('#startup-retry')
   retry.onclick=()=>{
     const url=new URL(location.href)
     url.searchParams.set('retry',Date.now())
@@ -117,24 +306,42 @@
     statusText.textContent='加载时间较长，可以继续等待或重新加载。'
     retry.hidden=false
   },15000)
-  const styles=document.getElementById('styles').content
-  const ready=Array.from(styles.children,link=>new Promise((resolve,reject)=>{
-    link.onload=resolve
-    link.onerror=()=>reject(Error('样式加载失败'))
-  }))
-  document.head.append(styles)
-  const levels=fetch('./builds/7de830bad22842f79aa6/generated/course.json').then(response=>{
+  // The first screen only uses system fonts. Preloading math in the head
+  // would hold its first paint for up to 100 ms on a slow connection.
+  requestAnimationFrame(()=>{
+    if(panel.isConnected)document.head.append(document.getElementById('math-fonts').content)
+  })
+  const levels=fetch('./builds/510472554ece13a75fa9/generated/course.json').then(response=>{
     if(!response.ok)throw Error('无法读取关卡数据')
     return response.json()
   })
-  Promise.all([import('./builds/7de830bad22842f79aa6/game.js'),levels,...ready]).then(([game,configs])=>{
+  const styles=[...document.getElementById('styles').content.children]
+  // Keep the first frame interactive even while WebKit waits for a stylesheet.
+  const ready=styles.map(link=>new Promise((resolve,reject)=>{
+    link.media='not all'
+    link.onload=resolve
+    link.onerror=()=>reject(Error('样式加载失败'))
+  }))
+  document.head.append(...styles)
+  const progress=panel.querySelector('progress')
+  async function track(resource){
+    const result=await resource
+    progress.value++
+    return result
+  }
+  try{
+    const [game,configs]=await Promise.all([import('./builds/510472554ece13a75fa9/game.js'),levels,Promise.all(ready)].map(track))
+    // Changing link.media would request uncached styles a second time.
+    for(const link of styles)link.sheet.media.mediaText='all'
     game.start(configs)
     panel.remove()
-  }).catch(error=>{
+  }catch(error){
     console.error(error)
     statusText.textContent='游戏加载失败，请检查网络后重试。'
     retry.hidden=false
-  }).finally(()=>clearTimeout(slow))
+  }finally{clearTimeout(slow)}
+}
+launchGame()
 </script>
 </body>
 </html>
