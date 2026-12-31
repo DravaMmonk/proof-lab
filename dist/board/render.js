@@ -515,7 +515,7 @@ function refresh(){
   if(workspace.moveTarget!==id)workspace.moveTarget=null
   $('board').classList.toggle('placing',!!workspace.moveTarget)
   const selection=$('selection')
-  if(workspace.phone&&workspace.port){
+  if(workspace.phone&&workspace.port&&workspace.gesture?.type!=='wire'){
     selection.innerHTML='<div class="choice"><span>'+slotFormula(portEl(workspace.port).dataset.label)+'</span>'+textBtn('ports','选择另一端','wire','')+'</div>'
   }else if(workspace.selectedCase){
     selection.innerHTML='<div class="choice"><b>案例 '+(session.caseIndex+1)+'</b>'+

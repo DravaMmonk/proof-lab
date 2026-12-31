@@ -24,12 +24,16 @@ const localXY=(x,y)=>{
   const r=$('board').getBoundingClientRect()
   return [(x-r.left-workspace.size.cx-workspace.camera.x)/workspace.camera.z,(y-r.top-workspace.size.cy-workspace.camera.y)/workspace.camera.z]
 }
-function near(x,y){
+const canDrop=over=>!!over?.closest('#board')
+function near(x,y,over=document.elementFromPoint(x,y)){
+  if(!canDrop(over))return
   let best=workspace.phone?37:26,target
   for(const el of all('.port',$('ports'))){
     if(isIn(el.dataset.port)===isIn(workspace.port))continue
-    const r=el.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)
-    if(d<best){best=d;target=el.dataset.port}
+    const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2
+    const d=Math.hypot(x-cx,y-cy)
+    // A socket behind a panel must not attract a wire at its edge.
+    if(d<best&&el.contains(document.elementFromPoint(cx,cy))){best=d;target=el.dataset.port}
   }
   return target
 }
@@ -109,7 +113,6 @@ document.addEventListener('keydown',e=>{
   }
 })
 
-const canDrop=over=>!over?.closest('#shelf')&&over?.closest(workspace.phone?'.stage-pane, #mission':'.stage-pane')
 function stopDrag(){
   workspace.gesture?.preview?.stop()
   if(workspace.gesture)workspace.ignoreClick=Infinity
@@ -197,7 +200,7 @@ document.addEventListener('pointermove',e=>{
     const over=document.elementFromPoint(x,y)
     const deleting=g.id.startsWith('p')&&!!over?.closest('#shelf')
     $('shelf').classList.toggle('drop',deleting&&session.lesson.deletable)
-    g.preview.show(!deleting&&(workspace.phone||!over?.closest('#sidebar'))?[u,v]:null)
+    g.preview.show(canDrop(over)?[u,v]:null)
   }else if(g.type==='add'){
     g.preview.show(canDrop(document.elementFromPoint(x,y))?localXY(x,y):null,[x,y])
   }else if(g.type==='wire'){
@@ -230,11 +233,11 @@ document.addEventListener('pointerup',e=>{
   const x=e.clientX,y=e.clientY,over=document.elementFromPoint(x,y)
   $('floating')?.remove();$('shelf').classList.remove('drop')
   if(g.type==='move'){
-    if(!workspace.phone&&over?.closest('#sidebar'))return renderBoard()
     if(g.id.startsWith('p')&&over?.closest('#shelf'))return remove(g.id)
+    if(!canDrop(over))return renderBoard()
     move(g.id,g.loc[0]+(x-g.x)/workspace.camera.z,g.loc[1]+(y-g.y)/workspace.camera.z,layout)
   }else if(g.type==='wire'){
-    const k=near(x,y)
+    const k=near(x,y,over)
     if(k)pick(k)
     if(workspace.port){workspace.port=null;refresh()}
   }else if(g.type==='add'){
