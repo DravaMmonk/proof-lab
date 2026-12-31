@@ -116,8 +116,10 @@ async function openingCards(){
     const bounds=selector=>document.querySelector(selector).getBoundingClientRect()
     const input=bounds('#node-s0'),output=bounds('#node-t0')
     // Short screens may fit the whole circuit at a different zoom.
-    const span=lab.workspace.phone?output.top-input.top:output.left-input.left
-    return {clearance:input.top-bounds('#tools .board-zoom').bottom,span:span/lab.workspace.camera.z}
+    const {phone,camera}=lab.workspace
+    const span=phone?output.top-input.top:output.left-input.left
+    const clearance=phone?input.top-bounds('#tools .board-zoom').bottom:input.left-bounds('#board').left
+    return {phone,clearance,top:input.top,span:span/camera.z}
   })
   const original=page.viewportSize()
   const start=await placement()
@@ -125,9 +127,11 @@ async function openingCards(){
   await frames()
   await visit('1-1')
   const tall=await placement()
-  for(const {clearance} of [start,tall]){
-    assert(clearance>=18&&clearance<35,'Unexpected space under the toolbar '+clearance)
+  for(const {phone,clearance} of [start,tall]){
+    if(phone)assert(clearance>=18&&clearance<35,'Unexpected space under the toolbar '+clearance)
+    else assert(Math.abs(clearance-42)<1,'Unexpected left margin '+clearance)
   }
+  if(!start.phone)assert(tall.top>start.top+60)
   assert(Math.abs(tall.span-start.span)<1)
   await page.setViewportSize(original)
   await frames()

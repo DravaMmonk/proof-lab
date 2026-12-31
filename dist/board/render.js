@@ -31,10 +31,10 @@ function fit(reset=false){
     // Without premises, keep the empty input side in the fitted frame.
     if(!hasSource)x1=Math.min(x1,-Math.min(width/2,x2))
     const z=clamp(Math.min(width/(x2-x1),(bottom-top)/(y2-y1),reset?1:1.15),.08,2)
-    // Move the whole opening, leaving the gaps and the fitted zoom intact.
+    // Anchor fresh inputs to the left edge. Keep saved layouts centered.
     const opening=reset&&hasSource&&!session.board.pos.desk
-    const inset=opening?0:(bottom-top-(y2-y1)*z)/2
-    workspace.camera={x:-(x1+x2)*z/2,y:top+inset-workspace.size.cy-y1*z,z}
+    const x=opening?-width/2-x1*z:-(x1+x2)*z/2
+    workspace.camera={x,y:(top+bottom)/2-workspace.size.cy-(y1+y2)*z/2,z}
   }
   applyView()
   workspace.map.fitted(workspace.camera.z)
