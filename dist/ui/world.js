@@ -204,10 +204,19 @@ export function mountWorld(enter,resizeBoard){
     const n=local.tiles.find(t=>t.sections[0].source===target)
     const view=pan.camera(local.center)
     const dragging=mode==='drag'
-    const step=Math.sign(target.step-from.step)
     const {w,h}=workspace.size
-    const x=n?(n.x-view.x)*view.z:map.phone?0:step*w
-    const y=n?(n.y-view.y)*view.z:map.phone?step*h:0
+    let x,y
+    if(n){
+      x=(n.x-view.x)*view.z
+      y=(n.y-view.y)*view.z
+    }else if(same){
+      const step=Math.sign(target.step-from.step)
+      x=map.phone?0:step*w
+      y=map.phone?step*h:0
+    }else{
+      x=(target.x-from.x)*view.z
+      y=(target.y-from.y)*view.z
+    }
     // Bound travel across a long proof to a single screen.
     const distance=Math.max(1,Math.abs(x)/w,Math.abs(y)/h)
     paint(local,view)
@@ -239,7 +248,9 @@ export function mountWorld(enter,resizeBoard){
     if(atlas.browsing()||blocked())return
     stopReplay()
     scene()
-    atlas.open(map,current,known&&destinations(current,known))
+    const next=known&&destinations(map,known)
+    if(next?.length===1)return switchTo(next[0],'task')
+    atlas.open(map,current,next)
   }
   function hide(){
     cancel()

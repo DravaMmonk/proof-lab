@@ -121,15 +121,16 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
     map.repack()
     current=part
   }
-  function open(atlas,part,wires){
+  function open(atlas,part,unlocked){
     setWorld(atlas,part)
     panel.hidden=false
     panel.prepend(canvas,light)
     project(true)
     view=editorView(current)
+    const wires=unlocked&&part.exits.filter(w=>unlocked.includes(w.to))
     travel(centered(current,limits.near),{trip:'open',wires,after(skipped){
-      if(!wires||skipped)return
-      const next=wires.map(w=>w.to.number)
+      if(!unlocked||skipped)return
+      const next=unlocked.map(t=>t.number)
       if(next.length>3)message('新开放 '+next.length+' 个任务')
       else if(next.length)message('新开放 · '+next.join('、'))
       else{

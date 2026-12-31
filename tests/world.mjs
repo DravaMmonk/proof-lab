@@ -17,6 +17,7 @@ import {mapScales,mapView,travelView,taskAtPoint,attract,focusTarget,nextTask,ne
 const {lessons,sources}=course(route())
 const blank=()=>({done:[],taskDone:[],taskAt:{},grants:[],sets:{},notebook:{}})
 const world=(state,phone=false,screen)=>proofWorld(lessons,sources,state,phone,screen)
+const known=map=>new Set(map.tasks.filter(t=>t.status!=='locked').map(t=>t.key))
 function complete(state,i){
   const l=lessons[i]
   for(const t of l.tasks)recordTask(state,l,i,t,t.config.referenceAnswer,'Circuit')
@@ -206,13 +207,11 @@ test('a fork shows all the opened levels and keeps direct examples separate from
     const [first,type,proof,letters]=map.tiles
     assert.equal(proof.sections[1].status,'locked')
     const origin=first.active
-    const fork=destinations(origin,new Set([origin.key]))
-    assert.deepEqual(fork.map(w=>w.to.index).sort(),[1,2,3])
-    assert(fork.every(w=>map.links.includes(w)))
-    const single=destinations(origin,new Set([proof.active.key,letters.active.key]))
-    assert.equal(single.length,1)
-    assert(single[0].to===type.active)
-    assert.equal(destinations(origin,new Set(map.tasks.map(t=>t.key))).length,0)
+    const fork=destinations(map,new Set([origin.key]))
+    assert.deepEqual(fork.map(t=>t.index),[1,2,3])
+    const single=destinations(map,new Set([proof.active.key,letters.active.key]))
+    assert.deepEqual(single,[type.active])
+    assert.equal(destinations(map,known(map)).length,0)
     const references=part=>part.inputs.filter(e=>e.from===origin).map(e=>[e.goal,e.card.id])
     assert.deepEqual(references(type.active),[['t2','s1']])
     assert.deepEqual(references(proof.active),[['t0','s1']])
@@ -222,29 +221,44 @@ test('a fork shows all the opened levels and keeps direct examples separate from
     assert.equal(link.start.arms.length,3)
     assert.equal(link.end.arms.length,3)
     const limits=mapScales(map,phone?320:1024,phone?520:600)
-    for(const wire of fork){
-      const t=wire.to
-      assert(wire.from===origin)
+    for(const t of fork){
+      assert(origin.exits.some(w=>w.to===t&&map.links.includes(w)))
       assert(taskAtPoint(map,t.x,t.y)===t)
       assert((Math.abs(origin.x-t.x)+t.w/2)*limits.near<limits.width/2)
       assert((Math.abs(origin.y-t.y)+t.h/2)*limits.near<limits.height/2-60)
     }
     assert(nextTask(map,origin,phone?0:1,phone?1:0)===proof.active)
   }
-  const level=lessons[2],task=level.tasks[0]
+  const before=known(world(state)),level=lessons[2],task=level.tasks[0]
   recordTask(state,level,2,task,task.config.referenceAnswer,'First')
   const map=world(state)
   const [a,b]=map.tiles[2].sections
   assert.equal(b.status,'ready')
   assert(map.tiles[2].active===b)
-  assert(destinations(a,new Set([a.key]))[0].to===b)
-  assert.deepEqual(destinations(a,new Set([a.key,b.key])).map(w=>w.to.key),[b.key])
+  assert.deepEqual(destinations(map,before),[b])
+  assert.deepEqual(destinations(map,known(map)),[])
   const s=neighborhood(map,b)
   const prior=s.links.find(w=>w.from.source===a)
   assert(prior.solid&&prior.end.arms[0].card.id==='s2')
   assert.equal(s.tiles.filter(t=>t.index===a.index).length,2)
   assert.deepEqual(prior.edges.map(e=>[e.goal,e.card.id]),[['t2','s2']])
   assert.equal(map.tiles[5].status,'locked')
+})
+
+test('a single newly available level wins over already playable branches',()=>{
+  const state=blank()
+  const i=lessons.findIndex(l=>l.number==='3-1')
+  for(const j of lessons[i].ancestors)complete(state,j)
+  const before=known(world(state))
+  complete(state,i)
+  for(const phone of [false,true]){
+    const map=world(state,phone)
+    assert(map.tasks.filter(t=>t.status==='ready').length>1)
+    const next=destinations(map,before)
+    assert.deepEqual(next.map(t=>t.tile.number),['14-1'])
+    const local=neighborhood(map,map.tiles[i].active)
+    assert(local.tiles.some(t=>t.sections[0].source===next[0]))
+  }
 })
 
 test('the middle camera pulls toward a task while dragging and settles without entering it',()=>{
@@ -273,10 +287,11 @@ test('the middle camera pulls toward a task while dragging and settles without e
 test('finishing a branch points to an available task without inventing an exit',()=>{
   const state=blank()
   complete(state,0)
+  const before=known(world(state))
   complete(state,3)
   for(const phone of [false,true]){
     const map=world(state,phone),from=map.tiles[3].sections[1]
-    assert.deepEqual(destinations(from,new Set()),[])
+    assert.deepEqual(destinations(map,before),[])
     const next=nearestReady(map,from)
     assert.equal(next.status,'ready')
     assert([1,2].includes(next.index))
