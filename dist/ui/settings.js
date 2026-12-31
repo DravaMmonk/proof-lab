@@ -1,4 +1,5 @@
 import {applyTheme} from './theme.js'
+import {fitInputSheet} from './viewport.js'
 import {actions,targets,applyProgress,aboutGesture,routeProgress} from '../course/progress.js'
 import {retiredBoards} from '../course/merged-boards.js'
 import {icon} from '../assets/art.js'
@@ -116,6 +117,7 @@ function editProfile(id){
   while(archive.profiles.some(p=>p.name==='档案 '+n))n++
   const d=dialog(entry?'重命名档案':'新建档案','<label>档案名称<input id="name" maxlength="20" value="'+esc(entry?.name??'档案 '+n)+'"></label>'+
     '<p class="form-error" role="alert"></p>'+actionBar(textBtn('close','取消','close'),primary(entry?'saveProfile:'+id:'createProfile',entry?'保存':'创建并开始',entry?'save':'plus')),'bottom-sheet')
+  fitInputSheet(d)
   d.querySelector('input').select()
 }
 function updateProfile(action,id,name){

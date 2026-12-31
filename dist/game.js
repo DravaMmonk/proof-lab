@@ -20,7 +20,6 @@ import {watchRelease} from './ui/release.js'
 
 export function start(configs){
   applyTheme(restorePreferences().theme)
-  const onLayout=watchLayout()
   const course=compileCourse(configs)
   for(const level of course.lessons)for(const lesson of level.tasks){
     if(!validate(lesson.start,lesson))throw Error('开局接线无效 · '+lesson.id)
@@ -43,7 +42,7 @@ export function start(configs){
     if(session.lesson&&!workspace.gesture&&!session.busy&&!$('screen-notice').open)renderBoard()
   }).catch(error=>console.warn('QED Math 加载失败，已使用系统字体。',error))
   // Do not enter a level, mark its preface as read, or measure a hidden board.
-  onLayout(layout=>{
+  watchLayout(layout=>{
     if($('screen-notice').open){
       workspace.map.cancel()
       stopDrag();stopRun()
