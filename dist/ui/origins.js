@@ -33,7 +33,7 @@ export function origin(kind,context=session.task){
   }
   const k=kind.replace(/^bind\d+$/,'bind')
   if(Object.hasOwn(primitives,k)){
-    const level=lessons.find((l,i)=>i<=session.at&&l.unlock.includes(k)&&(i===session.at||lessons[session.at].ancestors.includes(i)))
+    const level=lessons.find((l,i)=>i<=session.at&&l.unlock.includes(k)&&(i===session.at||lessons[session.at].proofAncestors.includes(i)))
     return '<p class="origin">'+primitives[k]+(level?' · '+esc(level.number+' '+level.name):'')+'</p>'
   }
   const {index,task:id}=sources.get(k)

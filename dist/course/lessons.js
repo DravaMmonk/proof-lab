@@ -149,12 +149,22 @@ export function course(configs){
     ids.add(l.id)
     // Inserting practice before a lesson must not make that practice compulsory.
     const requirements=l.config.requires??(lastTutorial?[lastTutorial]:[])
-    if(!Array.isArray(requirements)||requirements.some(k=>!byId.has(k)))throw Error('前置关卡缺失或顺序错误 '+l.id)
+    const proofs=l.config.proofRequires??requirements
+    if([requirements,proofs].some(list=>!Array.isArray(list)||list.some(k=>!byId.has(k))))throw Error('前置关卡缺失或顺序错误 '+l.id)
     l.requires=requirements.map(k=>byId.get(k))
-    const deps=l.requires.map(j=>lessons[j])
-    if(!l.optional&&deps.some(d=>d.optional))throw Error('基础教学关不能依赖选做关 '+l.id)
+    l.proofRequires=proofs.map(k=>byId.get(k))
+    const deps=l.proofRequires.map(j=>lessons[j])
+    if(!l.optional&&l.requires.some(j=>lessons[j].optional))throw Error('基础教学关不能依赖选做关 '+l.id)
     if(!l.optional)lastTutorial=l.id
-    l.ancestors=[...new Set(deps.flatMap(d=>[...d.ancestors,byId.get(d.id)]))]
+    l.ancestors=[...new Set(l.requires.flatMap(j=>[...lessons[j].ancestors,j]))]
+    if(l.config.after){
+      l.after=byId.get(l.config.after)
+      if(!l.optional||!l.requires.includes(l.after))throw Error('练习顺序错误 '+l.id)
+    }
+    // The route orders practice. Only the original concepts and producers
+    // supply rules and evidence when checking a submission.
+    l.proofAncestors=[...new Set(l.proofRequires.flatMap(j=>[...lessons[j].proofAncestors,j]))]
+    if(l.proofRequires.some(j=>!l.ancestors.includes(j)))throw Error('缺少成果来源 '+l.id)
     const inherited=[...new Set(deps.flatMap(d=>[...d.known,...d.rewards]))]
     if(l.tasks.some(t=>t.config.proves)||l.unlock.some(k=>!Object.hasOwn(primitives,k)))throw Error('仅基础元件可直接引入 '+l.id)
     l.rewards=l.tasks.flatMap(t=>t.products)
@@ -187,7 +197,7 @@ export function course(configs){
           if(!g.constant)continue
           for(const name of g.sampleResult?[g.sampleResult]:citedResults(g.term)){
             const source=declarations.get(name)
-            if(!source||source.index!==i&&!l.ancestors.includes(source.index))
+            if(!source||source.index!==i&&!l.proofAncestors.includes(source.index))
               throw Error('引用未完成的前置成果 '+l.id+' / '+name)
             const producer=lessons[source.index].tasks.find(item=>item.taskId===source.task)
             if(g.sampleResult&&(producer.taskKind!=='construction'||producer.cases.length!==t.cases.length||

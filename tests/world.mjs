@@ -108,9 +108,9 @@ test('the staggered atlas keeps long prerequisite and reuse routes uncommon in b
     const {tiles,links,width,height}=world(state,phone)
     const far=(p,t)=>Math.hypot((p.x-t.x)/width,(p.y-t.y)/height)>.5
     const routes=tiles.flatMap(t=>t.parents.map(p=>[p,t]))
-    assert.equal(routes.length,685)
+    assert.equal(routes.length,659)
     assert(routes.filter(([p,t])=>far(p,t)).length<=25)
-    assert(links.filter(w=>far(w.from,w.to)).length<=(state===solved?75:25))
+    assert(links.filter(w=>far(w.from,w.to)).length<=25)
     for(const axis of ['x','y'])assert(new Set(tiles.map(t=>t[axis])).size>tiles.length*.75)
     assert(tiles.filter(t=>t.parents.some(p=>touch(t,p))).length>=(phone?270:300))
   }
@@ -192,9 +192,34 @@ test('every prerequisite and step connects its terminals directly across the map
         count++
       }
     }
-    assert.equal(count,844)
-    assert.equal(map.links.length,state===solved?1300:844)
+    assert.equal(count,818)
+    assert.equal(map.links.length,count)
     checkPaths(map)
+  }
+})
+
+test('the conjunction practice route stays together and opens one step at a time',()=>{
+  const ids=['5-7','5-8','5-9','5-10'].map(number=>lessons.findIndex(l=>l.number===number))
+  for(const phone of [false,true]){
+    for(const state of [blank(),solved]){
+      const {tiles}=world(state,phone)
+      const axis=phone?'y':'x'
+      for(const [j,i] of ids.entries())if(j){
+        const before=tiles[ids[j-1]]
+        assert(touch(tiles[i],before)&&tiles[i][axis]>before[axis],tiles[i].number)
+      }
+    }
+    const state=blank()
+    for(const i of lessons[ids[1]].ancestors)complete(state,i)
+    let map=world(state,phone)
+    for(const i of ids.slice(1,3)){
+      const before=known(map)
+      complete(state,i)
+      map=world(state,phone)
+      const next=map.tiles[i+1].active
+      assert.deepEqual(destinations(map,before),[next])
+      assert.deepEqual(next.entries.map(w=>w.from.index),[i])
+    }
   }
 })
 
@@ -450,7 +475,8 @@ test('all checked origins and fan-out preserve their exact output indices',()=>{
     const inputs=map.tasks.flatMap(p=>p.inputs)
     assert.equal(inputs.length,873)
     assert.equal(inputs.filter(e=>e.card.id[0]==='s').length,48)
-    assert.equal(map.links.filter(l=>l.solid).length,691)
+    assert.equal(map.tasks.reduce((n,p)=>n+new Set(p.inputs.map(e=>e.from)).size,0),691)
+    assert.equal(map.links.filter(l=>l.solid).length,169)
     assert.equal(map.tasks.flatMap(t=>t.diagram.cards).length,4849)
     assert.equal(map.tasks.flatMap(t=>t.diagram.wires).length,4708)
     for(const p of map.tasks){
@@ -459,7 +485,9 @@ test('all checked origins and fan-out preserve their exact output indices',()=>{
       for(const e of p.inputs){
         assert(e.from.uses.includes(e))
         assert(e.from.diagram.byId.has(e.goal)&&p.diagram.cards.includes(e.card))
-        assert(e.from.exits.some(l=>l.edges.includes(e)))
+        const direct=p.step?e.from===p.tile.sections[p.step-1]:
+          p.tile.parents.includes(e.from.tile)&&e.from===e.from.tile.sections.at(-1)
+        assert.equal(e.from.exits.some(l=>l.edges.includes(e)),direct,p.key)
       }
     }
     const final=map.root.sections.at(-1)
@@ -470,11 +498,45 @@ test('all checked origins and fan-out preserve their exact output indices',()=>{
   assert.deepEqual(solved,before)
 })
 
+test('an independent solution can still draw a lead from an optional branch',()=>{
+  const map=world(solved)
+  const exchange=map.tiles.find(t=>t.number==='5-9').active
+  const target=map.tiles.find(t=>t.number==='6-3').sections[2]
+  const task=lessons[target.index].tasks[target.step]
+  const imports=()=>target.entries.filter(w=>w.from===exchange)
+  assert(!target.tile.ancestors.includes(exchange.index))
+  assert.equal(imports().length,0)
+  map.update(target,task.config.alternativeAnswer)
+  map.repack()
+  assert.equal(imports().length,1)
+  const [lead]=imports()
+  assert(lead.solid&&map.links.includes(lead)&&exchange.exits.includes(lead))
+  assert(lead.edges.every(e=>target.inputs.includes(e)&&exchange.uses.includes(e)))
+  map.update(target,task.config.referenceAnswer)
+  map.repack()
+  assert.equal(imports().length,0)
+  assert(!exchange.uses.some(e=>e.to===target))
+})
+
+test('an indirect import stays traceable through edits without adding a shortcut',()=>{
+  const map=world(solved)
+  const edge=map.tasks.flatMap(p=>p.inputs).find(e=>e.card.id[0]==='p'&&e.from.index!==e.to.index&&
+    !e.to.tile.parents.includes(e.from.tile))
+  const {from,to}=edge
+  const uses=from.uses.length
+  assert(!from.exits.some(w=>w.to===to))
+  map.update(to,{nodes:[],links:{},pos:{}})
+  assert(!from.uses.includes(edge))
+  map.update(to,solved.notebook[to.key].board)
+  assert.equal(from.uses.length,uses)
+  assert(from.uses.some(e=>e.to===to&&e.card.id===edge.card.id&&to.inputs.includes(e)))
+  assert(!from.exits.some(w=>w.to===to))
+})
+
 test('local edits immediately detach and restore earned leads before packing the atlas',()=>{
   for(const phone of [false,true]){
     const map=world(solved,phone)
-    const part=map.tasks.find(p=>p.inputs.some(e=>e.card.id.startsWith('p')))
-    const {from,card}=part.inputs.find(e=>e.card.id.startsWith('p'))
+    const {from,to:part,card}=map.links.flatMap(l=>l.edges).find(e=>e.card.id.startsWith('p'))
     const board=solved.notebook[part.key].board
     const uses=from.uses.length,links=map.links.length
     const original=map.links

@@ -3,27 +3,26 @@ import {spoke} from './wire-shape.js'
 // Provenance belongs to a particular output, not to a title or to a pair
 // of visually similar formulas. A prerequisite never manufactures a proof.
 export function connectTask(to,byTask){
-  for(const {from} of to.entries){
-    from.uses=from.uses.filter(e=>e.to!==to)
-    from.exits=from.exits.filter(w=>w.to!==to)
-  }
+  for(const from of new Set(to.inputs.map(e=>e.from)))from.uses=from.uses.filter(e=>e.to!==to)
+  for(const {from} of to.entries)from.exits=from.exits.filter(w=>w.to!==to)
   to.inputs=[]
   to.entries=[]
-  const groups=new Map()
-  function group(from){
-    if(!groups.has(from))groups.set(from,[])
-    return groups.get(from)
-  }
+  const parents=to.step?[to.tile.sections[to.step-1]]:to.tile.parents.map(p=>p.sections.at(-1))
+  const groups=new Map(parents.map(from=>[from,[]]))
   for(const card of to.diagram.cards)for(const origin of card.origins){
     const from=byTask.get(origin.level+'@'+origin.task)
     if(from.status!=='done')continue
     const edge={from,to,goal:'t'+(origin.goal??0),card}
     from.uses.push(edge)
     to.inputs.push(edge)
-    group(from).push(edge)
+    // Keep every use traceable. Draw an extra lead only for an independent
+    // source, never a shortcut over stops already on the route.
+    if(!groups.has(from)){
+      if(from.tile===to.tile||to.tile.ancestors.includes(from.index))continue
+      groups.set(from,[])
+    }
+    groups.get(from).push(edge)
   }
-  if(to.step)group(to.tile.sections[to.step-1])
-  else for(const parent of to.tile.parents)group(parent.sections.at(-1))
   for(const [from,edges] of groups){
     const wire={from,to,edges,solid:edges.length>0}
     from.exits.push(wire)

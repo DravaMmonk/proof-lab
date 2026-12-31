@@ -105,8 +105,11 @@ function taskMarks(l,i){
     return taskMark(t,status,' data-mark="任务'+(j+1)+' · '+taskCaption(t)+' · '+labels[status]+'"')
   }).join('')+'</span>'
 }
-function missingResults(l){
-  return l.requires.filter(i=>!data.done.includes(i)&&!data.waived?.includes(lessons[i].id))
+function pendingSteps(l){
+  const missing=i=>!data.done.includes(i)&&!data.waived?.includes(lessons[i].id)
+  const stops=l.requires.filter(missing)
+  // An earlier submission can predate the practice route that now leads here.
+  return stops.length?stops:l.proofRequires.filter(missing)
 }
 function mapRows({number:ordinal,start,count,title}){
   return '<details class="chapter" open><summary><span class="ordinal">'+ordinal+'</span><strong>'+esc(title)+'</strong>'+routeCounts(routeProgress(data,lessons.slice(start,start+count)))+icon('down',17)+'</summary><div class="maplist">'+
@@ -114,8 +117,8 @@ function mapRows({number:ordinal,start,count,title}){
       const i=start+k
       const scope=l.tasks.find(t=>t.scope)?.scope
       const tag=scope?'<b class="proof-scope">'+scope.label+'</b>':''
-      const pending=missingResults(l)
-      const prerequisite=pending.length&&!unlocked(i)?
+      const pending=unlocked(i)?[]:pendingSteps(l)
+      const prerequisite=pending.length?
         '<small class="map-prerequisite">需完成 '+pending.map(number).join('、')+'</small>':''
       return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+tag+prerequisite+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
@@ -161,8 +164,9 @@ function locked(i){
   const previous=missingPrerequisite(data,lessons,i)
   if(previous===undefined)return
   const source=lessons[previous]
-  const pending=missingResults(lessons[i])
-  const needs=pending.length?'本关需要 '+pending.map(number).join('、')+' 的成果。':''
+  const pending=pendingSteps(lessons[i])
+  const showSteps=pending.length>1||pending.length===1&&pending[0]!==previous
+  const needs=showSteps?'需先完成 '+pending.map(number).join('、')+'。':''
   const name=number(previous)+'「'+esc(source.name)+'」'
   const reason=source.optional?'可以从 '+name+' 开始，也可以先做其他题。':'请先完成主线 '+name+'。'
   dialog(esc(lessons[i].name)+' · 尚未解锁','<p>'+needs+reason+'</p>'+

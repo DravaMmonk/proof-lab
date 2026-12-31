@@ -151,6 +151,77 @@ test('new concepts branch immediately and rejoin only at actual prerequisites',(
   assert(state.done.includes(index('02-01')))
 })
 
+test('practice branches have at least three levels and no route skips over a parent',()=>{
+  const next=new Map(),children=lessons.map(()=>[])
+  for(const [i,l] of lessons.entries()){
+    assert.equal(new Set(l.requires).size,l.requires.length,l.number)
+    for(const j of l.requires){
+      assert(!l.requires.some(k=>lessons[k].ancestors.includes(j)),l.number+' repeats '+lessons[j].number)
+      children[j].push(i)
+    }
+    if(l.after===undefined)continue
+    assert(l.optional&&l.requires.includes(l.after),l.number)
+    assert(!next.has(l.after),l.number)
+    next.set(l.after,i)
+    assert(!canEnter({...blank(),done:l.ancestors.filter(j=>j!==l.after)},lessons,i),l.number)
+  }
+  const visited=new Set(),depth=[]
+  for(const [i,l] of lessons.entries()){
+    if(l.optional&&!lessons[l.after]?.optional){
+      let size=0
+      for(let j=i;j!==undefined;j=next.get(j)){
+        assert(!visited.has(j),l.number)
+        visited.add(j)
+        size++
+      }
+      assert(size>=3,l.number)
+    }
+    // A shared producer can join two branches. Every tip must still end
+    // in a run of at least three levels with no fork along that run.
+    depth[i]=1+Math.max(0,...l.requires.filter(j=>children[j].length===1).map(j=>depth[j]))
+    if(!children[i].length)assert(depth[i]>=3,l.number)
+  }
+  assert.equal(visited.size,lessons.length-main.length)
+  assert.equal(children.filter(list=>!list.length).length,53)
+})
+
+test('5-8 through 5-10 open in order and earlier checked work keeps its place',()=>{
+  const [start,a,b,c]=['03-02','03-neg','03-03','03-06'].map(index)
+  assert.deepEqual(lessons[a].requires,[index('lab-denial'),start])
+  assert.deepEqual(lessons[b].requires,[a])
+  assert.deepEqual(lessons[c].requires,[b])
+  function pass(state,i){
+    for(const t of lessons[i].tasks)recordTask(state,lessons[i],i,t,solution(t),'Personal')
+  }
+  const fresh=blank()
+  for(const i of lessons[start].ancestors)pass(fresh,i)
+  const old=structuredClone(fresh)
+  pass(fresh,start)
+  assert(!canEnter(fresh,lessons,a))
+  for(const i of lessons[a].ancestors)if(!fresh.done.includes(i))pass(fresh,i)
+  for(const i of [a,b,c]){
+    assert(canEnter(fresh,lessons,i))
+    if(i<c)assert(!canEnter(fresh,lessons,i+1))
+    pass(fresh,i)
+  }
+
+  const key=taskKey(lessons[b],lessons[b].tasks[0])
+  old.taskAt[lessons[b].id]='1'
+  old.sets[key]={index:0,saves:[{board:solution(lessons[b].tasks[0])}]}
+  old.taskDone.push(key)
+  assert(!canEnter(old,lessons,b))
+  resumeCourse(old,lessons)
+  assert(!canEnter(old,lessons,b)&&!canEnter(old,lessons,c))
+  pass(old,b)
+  resumeCourse(old,lessons)
+  assert(old.done.includes(b)&&!old.done.includes(a)&&!old.done.includes(start))
+  assert(canEnter(old,lessons,b)&&canEnter(old,lessons,c))
+  delete old.notebook['03-project']
+  resumeCourse(old,lessons)
+  assert(!old.done.includes(b)&&!canEnter(old,lessons,c))
+  assert(old.notebook[key])
+})
+
 test('a journal containing only the path to a single goal can solve it',()=>{
   for(const [i,l] of lessons.entries()){
     const state=blank()

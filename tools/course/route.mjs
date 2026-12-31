@@ -118,11 +118,23 @@ function prerequisites(level,concepts,providers,results){
   return [...needed]
 }
 
+// Reduce each graph separately. A practice stop can shorten a route on
+// the map without becoming a new premise of an already checked proof.
+function direct(id,parents,ancestors){
+  const inherited=new Set()
+  for(const parent of parents){
+    if(!ancestors.has(parent))throw Error('Missing prerequisite '+parent+' for '+id)
+    for(const prior of ancestors.get(parent))inherited.add(prior)
+  }
+  ancestors.set(id,new Set([...inherited,...parents]))
+  return parents.filter(p=>!inherited.has(p))
+}
+
 export function curriculumRoute(raw=bank()){
   const all=assemble(raw)
   const remaining=new Map(all.map(l=>[l.id,l]))
   const result=[],main=new Set(),known=new Set(),providers=new Map(),results=new Map()
-  const ancestors=new Map()
+  const knowledge=new Map(),routes=new Map()
   // The map numbers chapters within each series independently of the bank.
   let series,chapterId
   for(const {title,steps} of curriculum){
@@ -134,7 +146,7 @@ export function curriculumRoute(raw=bank()){
       chapterId=0
     }
     const chapter={id:++chapterId,title:title??source.title}
-    for(const {id,topic,applies,requires,phase} of steps){
+    for(const {id,topic,applies,requires,phase,after} of steps){
       const l=remaining.get(id)
       if(!l||l.series.id!==series||l.chapter.id!==source.id)throw Error('Invalid course position '+id)
       l.chapter=chapter
@@ -183,12 +195,11 @@ export function curriculumRoute(raw=bank()){
         task.components.recommended=shelf(task)
         if(task.creates)known.add(task.creates)
       }
-      const parents=prerequisites(l,topic?requires:applies,providers,results)
-      // Only direct dependencies belong on the map. The checked ancestors
-      // of another parent already cover any earlier steps on that branch.
-      const inherited=new Set(parents.flatMap(p=>[...ancestors.get(p)]))
-      l.requires=parents.filter(p=>!inherited.has(p))
-      ancestors.set(id,new Set([...inherited,...parents]))
+      const parents=direct(id,prerequisites(l,topic?requires:applies,providers,results),knowledge)
+      if(after)l.after=after
+      const entrances=after&&!parents.includes(after)?[...parents,after]:parents
+      l.requires=direct(id,entrances,routes)
+      if(l.requires.length!==parents.length||parents.some(p=>!l.requires.includes(p)))l.proofRequires=parents
       result.push(l)
     }
   }

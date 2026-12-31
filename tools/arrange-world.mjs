@@ -7,8 +7,8 @@ import {course} from '../dist/course/lessons.js'
 
 const levels=curriculumRoute()
 const ids=new Map(levels.map((l,i)=>[l.id,i]))
-// Widely reused parts produce many more routes after the player has solved
-// a chapter. Use their authors as nearby landmarks, never as extra gates.
+// Keep widely reused parts near their consumers even when a longer path
+// already reaches the producer and the map omits the shortcut.
 const {lessons,sources}=course(levels)
 function citations(level){
   const cited=new Set()
@@ -30,13 +30,14 @@ nodes.forEach(({parents,cites,origin},i)=>{
   for(const j of new Set([...parents,...cites,origin]))if(j!=null)affected[j].push(i)
 })
 
-// The first three exits face three different sides. The application fork
-// rejoins at composition, and the first return trip sits beside its source.
+// The first three exits face different sides. The first practice trail
+// runs along one side of the application fork, which rejoins at composition.
 const opening=[
   [-1,0,'01-02'],[0,0,'01-01'],[1,0,'01-letters'],
-  [0,1,'01-03'],[-1,1,'lab-ledger'],[1,1,'lab-claims'],
+  [0,1,'01-03'],[1,1,'lab-ledger'],
   [0,2,'01-04'],[1,2,'02-06'],[-1,3,'02-01'],[1,3,'lab-watch'],
-  [0,4,'02-03'],[1,4,'lab-again-twice']
+  [0,4,'02-03'],[1,4,'lab-again-twice'],
+  [4,4,'03-02'],[4,5,'03-neg'],[4,6,'03-03'],[4,7,'03-06']
 ]
 const center=[
   [0,0,'s9-5-line'],[0,-1,'s9-5-transfer'],[1,-1,'s9-5-gap'],
@@ -95,25 +96,29 @@ function arrange(phone){
   // diagonal of one cell inside the same contact radius in both plans.
   const dist=Array.from({length:width*height},(_,k)=>21*Math.hypot(cx(k)/width,cy(k)/height))
   const distance=(i,j)=>dist[Math.abs(xs[i]-xs[j])+Math.abs(ys[i]-ys[j])*width]
+  let weights={trail:104,recent:69,other:42,turn:21,corner:11,isolated:238}
   function cost(i,contact){
     const {parents,origin,cites}=nodes[i]
     let value=0,best=100
     for(const j of parents){
       const d=distance(i,j)
       best=Math.min(best,d)
-      // The last prerequisite in the taught order often opens this puzzle.
-      const next=j===parents[parents.length-1]
+      // Favor shared sides along practice trails, then the parent most
+      // likely to unlock a puzzle in the taught order.
+      const next=j===parents[parents.length-1],continuation=j===lessons[i].after
       const ahead=phone?ys[i]-ys[j]:xs[i]-xs[j]
       // The quadratic tail makes a route spanning half the map more
       // expensive than several short detours across a single branch.
-      if(d>1.5)value+=(next?45:32)*contact+1.3*d+.14*d*d+1.1*Math.max(d-7,0)**2
-      else value+=(d>1.2?6*contact:0)+(ahead<0?2:ahead===0 ? .65 : 0)
+      if(d>1.5)value+=(continuation?weights.trail:next?weights.recent:weights.other)*contact+1.6*d+.21*d*d+
+        2*Math.max(d-7,0)**2+7*Math.max(d-9,0)**2
+      else if(d>1.2)value+=(continuation?weights.turn:weights.corner)*contact
+      if(ahead<=0)value+=(continuation?(ahead<0?21:5):ahead<0?3:1)*contact
     }
     for(const j of cites){
       const d=distance(i,j)
       value+=.055*d*d+.26*Math.max(d-8,0)**2
     }
-    if(parents.length)value+=best*1.8+(best>1.5?92*contact:0)
+    if(parents.length)value+=best*1.8+(best>1.5?weights.isolated*contact:0)
     if(origin!=null)value+=distance(i,origin)*6
     return value
   }
@@ -147,7 +152,7 @@ function arrange(phone){
     }
     return extra
   }
-  let seed=phone?904:907
+  let seed=phone?1263:1269
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const choose=a=>a[Math.floor(rand()*a.length)]
   const movable=new Set(list)
@@ -174,8 +179,7 @@ function arrange(phone){
   // Finish with local cycles so three neighbors can trade places without
   // temporarily splitting a topic or moving the opening forks.
   const nearby=i=>at[choose(neighbors[slots[i]])]
-  for(const [rounds,heat,penalty,strength,local] of [[1250000,85,0,.33],[440000,21,0,.68],
-      [430000,28,92,.9],[270000,22,680,1.35],[850000,82,1200,2.6,true]]){
+  function improve(rounds,heat,penalty,strength,local=false){
     for(let n=0;n<rounds;n++){
       const a=choose(list)
       const b=rand()>=.34?nearby(a):local?nearby(choose(nodes[a].parents)):choose(list)
@@ -200,6 +204,15 @@ function arrange(phone){
       }
     }
   }
+  improve(1250000,95,0,.25)
+  improve(440000,27,24,.5)
+  improve(430000,34,169,.85)
+  improve(270000,35,880,1.3)
+  improve(850000,79,2200,2.3,true)
+  // Tune shared sides independently once the large regions have settled.
+  seed=phone?13:79
+  weights={trail:132,recent:102,other:77,turn:33,corner:18,isolated:258}
+  improve(205000,163,4700,2.35,true)
   for(const [name,g] of groups)assert.equal(fragments(g,false),0,name)
   const rows=Array.from({length:height},()=>Array(width).fill('.'))
   for(const [k,id] of fixed)rows[cy(k)][cx(k)]=id

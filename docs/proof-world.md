@@ -28,11 +28,11 @@ During a [task switch](../dist/board/world-transition.js) a single camera moves 
 
 ## Unlocks and evidence
 
-The [curriculum](../tools/course/curriculum.mjs) gives each main lesson its concept prerequisites. Side lessons name the concepts they apply. [Route construction](../tools/course/route.mjs) adds the providers required by starter nodes, the primary solution and explicit citations in every case and rule. It removes redundant transitive edges. A new level opens when its prerequisites are complete. Steps in a single lesson keep their authored order.
+The [curriculum](../tools/course/curriculum.mjs) gives each main lesson its concept prerequisites. Side lessons name the concepts they apply and form trails of at least three levels. [Route construction](../tools/course/route.mjs) adds the providers required by starter nodes, the primary solution and explicit citations in every case and rule. It reduces the knowledge graph and the navigation graph separately. For example, 5-9 follows 5-8, which already leads back to 5-5. The map draws only the immediate step. Journal replay still checks the source at 5-5, preserving existing submissions when the practice order changes.
 
 A tool from another branch can become available when earned. The library checks the player's actual submission before a reusable part can be used. Optional shortcuts do not become entrance requirements. The tests replay a separate journal for each destination containing only its ancestors and the destination itself.
 
-Dashed leads show prerequisites. Solid violet leads run from a checked output to its actual use. Multiple pins join at a common junction. The [world model](../dist/board/world.js) reads explicit origins on premises, the producers of reusable parts and local rule citations. A checked construction example must match both the value and type. The first matching puzzle supplies examples used in two of its neighbors. A zero-argument theorem can become an input, while parameterized rules keep their argument sockets. The submitted board, its assumptions and downstream checks remain available through the library.
+Dashed leads show prerequisites. A direct use of a checked output makes its lead solid violet. A solution using an independent source adds its own lead. The [world model](../dist/board/world.js) records all origins and uses even when an earlier source is already reachable along the route. Multiple pins join at a common junction. A checked construction example must match both the value and type. The first matching puzzle supplies examples used in two of its neighbors. A zero-argument theorem can become an input, while parameterized rules keep their argument sockets. The submitted board, its assumptions and downstream checks remain available through the library.
 
 ## Revisiting a puzzle
 
@@ -73,7 +73,7 @@ The topic registry assigns ten tasks directly to RH and the other 509 tasks to 3
 
 Give each task one home and one save key. A second tree can display a reference to a shared producer, with the same circuit and a return path. The registry uses stable level IDs. Adding a level without a home or assigning it twice fails the audit. Chapters determine neither neighborhood nor terminal status.
 
-The offline [placement pass](../tools/arrange-world.mjs) pins the opening forks and the final convergence. The search favors contact with prerequisites and penalizes long routes in proportion to their squared length. It also considers the sources of parts and premises in the reference circuits. These are placement hints only. Live links still come from the player’s work. The [desktop and phone plans](../tools/course/atlas-plan.json) place 326 and 327 of the 359 noninitial levels, respectively, next to at least one prerequisite, including diagonals. Stamping reads both plans without rerunning the search.
+The offline [placement pass](../tools/arrange-world.mjs) pins the opening forks, the conjunction trail and the final convergence. The search favors shared sides along practice trails and penalizes long routes more steeply as they approach half the map. It also considers the sources of parts and premises in the reference circuits. These are placement hints only. Live links still come from the player’s work. Of the 359 noninitial levels, 328 in the [desktop plan and 326 in the portrait plan](../tools/course/atlas-plan.json) sit next to at least one prerequisite, including diagonals. Stamping reads both plans without rerunning the search.
 
 ## One leaf, many destinations
 

@@ -26,7 +26,9 @@ Allocate 30–40% of the tasks in each series to introducing concepts. The four 
 
 ### Branch prerequisites and map placement
 
-In `tools/course/curriculum.mjs`, pass the prerequisite concept IDs after the topic in `main(id, topic, ...requires)`. Use `side(id, ...applies)` for a branch. The builder adds required parts and cited results, then removes redundant parents. Completing the direct prerequisites opens a level. Earlier independent branches can supply permitted alternatives after completion. Use `finale` for the last synthesis and `revisit` for a new puzzle near an earlier one. A return trip has its own stable key, never overwrites the original submission and stays optional.
+In `tools/course/curriculum.mjs`, pass the prerequisite concept IDs after the topic in `main(id, topic, ...requires)`. Start a practice branch with `side(id, ...applies)` and continue it with `follow(id, previous, ...applies)`. Keep at least three distinct practice levels together. A trail may cross a chapter boundary. Keep the main path independent of practice. Use `finale` for the last synthesis and `revisit` for a new puzzle near an earlier one. A return trip has its own stable key and stays optional.
+
+The builder adds the parts and cited results each task needs. It reduces the prerequisites twice, first for proof checking and then with practice order included. The map and directory use the resulting direct `requires`. Where these differ, `proofRequires` lists the direct sources of knowledge for tools, citations and journal replay. A checked first task preserves access after a route change. A draft cannot skip a practice stop.
 
 Assign every level to one topic in `tools/proof-world-layout.mjs`. After changing the level set, adjust the two silhouettes and fixed cells in `tools/arrange-world.mjs`, then run `node tools/arrange-world.mjs` to regenerate `tools/course/atlas-plan.json`. The two cells in each level's `location` give desktop and portrait column and row indices. Every task in that level shares the same region. Unlocks follow checked prerequisites.
 

@@ -31,7 +31,7 @@ export function restoreLevelIds(state,lessons){
   const added=new Set(['07-and','07-or','07-twice','07-toggle','s2-1-unit','s2-1-pred','s2-1-stride',
     's2-2-mul','s2-2-power','s2-2-machine','s2-3-minimum','s2-6-prefix'])
   for(const l of lessons)if(!added.has(l.id)&&known.has(l.id))
-    for(const i of l.ancestors)if(added.has(lessons[i].id)&&!done.has(lessons[i].id))waived.add(lessons[i].id)
+    for(const i of l.proofAncestors)if(added.has(lessons[i].id)&&!done.has(lessons[i].id))waived.add(lessons[i].id)
   for(const [later,earlier] of [
     ['07-bool','07-fare'],['07-select','07-fare'],['08-dne','08-conflict'],['08-dne','08-branch'],
     ['08-em','08-conflict'],['08-em','08-branch'],
@@ -126,8 +126,16 @@ export function missingPrerequisite(state,lessons,i){
   if(hasGrant(state,l))return
   // Only these optional detours originally preceded the second task of their prerequisite.
   const early=l.id==='06-embed'?'06-inj':l.id==='s2-2-mulEq'?'s2-2-product':null
-  return l.ancestors.find(j=>!state.done.includes(j)&&!state.waived?.includes(lessons[j].id)&&
-    !(lessons[j].id===early&&state.retained?.includes(early)&&state.taskDone.includes(early)))
+  const missing=j=>!state.done.includes(j)&&!state.waived?.includes(lessons[j].id)&&
+    !(lessons[j].id===early&&state.retained?.includes(early)&&state.taskDone.includes(early))
+  const prior=l.proofAncestors.find(missing)
+  if(prior!==undefined)return prior
+  // A checked first task keeps an existing branch open after a change
+  // of practice order. A draft or a cursor never skips a stop.
+  if(l.after===undefined||!missing(l.after))return
+  const first=taskKey(l,l.tasks[0])
+  if(state.notebook?.[first]&&state.taskDone?.includes(first))return
+  return missingPrerequisite(state,lessons,l.after)??l.after
 }
 export function canEnter(state,lessons,i){
   return !!lessons[i]&&missingPrerequisite(state,lessons,i)===undefined

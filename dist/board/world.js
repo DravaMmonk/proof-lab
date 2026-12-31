@@ -14,14 +14,14 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
   const tiles=[],tasks=[],byTask=new Map(),slots=new Map()
   for(const [index,level] of lessons.entries()){
     const available=canEnter(state,lessons,index)
-    const tile={index,number:level.number,slot:level.config.location[+phone],
+    const tile={index,number:level.number,slot:level.config.location[+phone],ancestors:level.ancestors,
       parents:level.requires.map(i=>tiles[i]),children:[]}
     for(const p of tile.parents)p.children.push(tile)
     tile.sections=level.tasks.map((task,step)=>{
       const key=taskKey(level,task)
       const status=available?taskStatus(state,level,step,true):'locked'
       const number=level.tasks.length>1?level.number+'.'+(step+1):level.number
-      const part={index,step,status,key,tile,number,uses:[],entries:[],exits:[]}
+      const part={index,step,status,key,tile,number,inputs:[],uses:[],entries:[],exits:[]}
       // Fog never inspects the player's draft, including after a prerequisite
       // is lost. A reference solution is never used as an unopened circuit.
       let board=task.start

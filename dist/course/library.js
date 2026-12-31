@@ -217,7 +217,7 @@ export function submitSolution(state,lessons,index,task,board,name){
   if(!replacing){
     // A task moved to the front can temporarily hide a valid later answer.
     const waiting=level.tasks.some(t=>!solved(state,level,t)&&state.notebook?.[taskKey(level,t)])
-    if(!waiting&&(!state.done.includes(index)||!lessons.some((l,i)=>l.requires.includes(index)&&
+    if(!waiting&&(!state.done.includes(index)||!lessons.some((l,i)=>l.proofRequires.includes(index)&&
       !state.done.includes(i)&&state.notebook?.[taskKey(l,l.tasks[0])])))return []
   }else if(!repair&&!task.products.length&&!task.citedBy)return []
   const before=state.done
@@ -229,7 +229,7 @@ export function buildLibrary(lessons,state,limit=lessons.length-1,journal){
   const library={parts:new Map(),results:new Map()}
   for(let index=0;index<=limit;index++){
     const level=lessons[index]
-    if(journal&&level.requires.some(i=>!state.done.includes(i)))continue
+    if(journal&&level.proofRequires.some(i=>!state.done.includes(i)))continue
     for(const base of level.tasks){
       const {products}=base
       if(journal){
