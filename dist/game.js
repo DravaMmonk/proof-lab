@@ -13,6 +13,7 @@ import {mountWorld} from './ui/world.js'
 import {alignTools} from './ui/mission.js'
 import {fitTray} from './ui/tray.js'
 import {renderBoard} from './board/render.js'
+import {applyView} from './board/layout.js'
 import {layoutPanels} from './ui/toolbar.js'
 import {render,resetPanels,go,stopRun} from './board/board.js'
 import {syncDeveloper} from './ui/settings.js'
@@ -51,23 +52,33 @@ export function start(configs){
     else{
       if(!sameLayout)resetPanels()
       render(true,!sameLayout)
+      restoreCamera()
     }
   })
   new ResizeObserver(alignTools).observe($('mission'))
+  function restoreCamera(){
+    if(!workspace.needsRestore)return
+    workspace.needsRestore=false
+    applyView()
+  }
   function resizeBoard(){
-    if(!session.lesson||$('screen-notice').open)return
-    if(workspace.size.w===$('board').clientWidth&&workspace.size.h===$('board').clientHeight)return
+    if(document.hidden||!session.lesson||$('screen-notice').open)return
+    const {clientWidth:w,clientHeight:h}=$('board')
+    if(!w||!h||(!workspace.needsRestore&&workspace.size.w===w&&workspace.size.h===h))return
     // Retracting browser chrome must not unmount the captured node mid-drag.
     if(workspace.gesture){
-      if(workspace.size.w===$('board').clientWidth){
+      if(workspace.size.w===w){
         workspace.gesture.resize=resizeBoard
         return
       }
       stopDrag()
     }
     fitTray();renderBoard()
+    restoreCamera()
   }
   new ResizeObserver(resizeBoard).observe($('board'))
+  window.addEventListener('pageshow',resizeBoard)
+  document.addEventListener('visibilitychange',resizeBoard)
 
   watchRelease()
 }

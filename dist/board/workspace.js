@@ -1,7 +1,7 @@
 // Transient workbench state is never serialized into a player profile.
 export const workspace={
   phone:undefined,casesOpen:false,closed:false,moveTarget:null,trayOpen:false,trayPosition:null,
-  camera:{x:0,y:0,z:1},size:null,gesture:null,ignoreClick:0,map:null,
+  camera:{x:0,y:0,z:1},size:null,gesture:null,needsRestore:false,ignoreClick:0,map:null,
   // A case and a card share a single selection. The active input stays in session.caseIndex.
   get selectedCase(){return this.sel==='case'},
   get selectedPart(){return this.sel?.startsWith('p')?this.sel:null},

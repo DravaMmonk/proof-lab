@@ -188,6 +188,50 @@ async function neighbors(){
   assert.equal(await page.evaluate(()=>lab.session.taskIndex),1)
   await tap('close')
 }
+async function recovery(){
+  await visit('1-1',0)
+  await page.evaluate(async()=>{
+    const {edit}=await import('./board/board.js')
+    const {settled}=await import('./board/layout.js')
+    const next=structuredClone(lab.session.board)
+    next.pos.phone=Object.fromEntries(Array.from(settled,([id,[x,y]])=>[id,[x,id.startsWith('t')?y+650:y]]))
+    edit(next,false,null,{move:'t0'})
+  })
+  await frames()
+  const bottom=await page.evaluate(async()=>(await import('./board/layout.js')).canvasArea().bottom)
+  const state=()=>page.evaluate(()=>[lab.workspace.camera,lab.byId('world').style.transform,
+    lab.byId('port-s1').getBoundingClientRect().top,lab.session.undo.length])
+  const before=await state()
+  for(const rotate of [true,false]){
+    const {x,y}=await center('#node-s1')
+    await page.mouse.move(x,y)
+    await page.mouse.down()
+    await page.mouse.move(24,bottom-9,{steps:8})
+    await page.waitForFunction(y=>lab.workspace.camera.y<y-28,before[0].y)
+    if(rotate){
+      await page.setViewportSize({width:phone.height,height:phone.width})
+      await visible('#screen-notice')
+      await page.mouse.up()
+      await page.setViewportSize(phone)
+      await first('#screen-notice').waitFor({state:'hidden'})
+    }else{
+      await page.evaluate(()=>{
+        Object.defineProperty(document,'hidden',{configurable:true,value:true})
+        lab.byId('board').style.display='none'
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      await page.mouse.up()
+      await page.evaluate(()=>{
+        delete document.hidden
+        lab.byId('board').style.display=''
+        document.dispatchEvent(new Event('visibilitychange'))
+        window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
+      })
+    }
+    await frames()
+    assert.deepEqual(await state(),before)
+  }
+}
 async function cases(){
   await visit('lab-fibres',1)
   await tap('cases')
@@ -209,10 +253,11 @@ try{
   await profile()
   await progression()
   await neighbors()
+  await recovery()
   await cases()
   assert.deepEqual(await page.evaluate(()=>lab.overlaps),[])
   assert.deepEqual(errors,[])
-  console.log(engine+' passed profile, progression, drag, neighboring board and case checks.')
+  console.log(engine+' passed profile, progression, drag, neighboring board, recovery and case checks.')
 }finally{
   await browser.close()
   server.close()

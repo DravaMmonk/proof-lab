@@ -144,8 +144,13 @@ function stopDrag(){
   if(g.type==='tray')positionTray(g.previous)
   else if(g.moved){
     if(g.before)Object.assign(workspace,g.before)
+    if(document.hidden||$('screen-notice').open||!$('board').clientWidth||!$('board').clientHeight){
+      workspace.camera=g.camera
+      workspace.needsRestore=true
+      return
+    }
     restoreView(g)
-    if(!$('screen-notice').open)renderBoard()
+    renderBoard()
   }
 }
 document.addEventListener('pointerdown',e=>{
