@@ -36,13 +36,27 @@
     var(--fog)
 }
 #atlas #proof-map{cursor:grab}
+#atlas[data-view=local]{background-color:var(--play-canvas)}
+#atlas .game,#atlas .game>div,#atlas .kit-board{
+  position:absolute;inset:0;display:block;background:none;pointer-events:none
+}
+#atlas .map-preview{filter:none;opacity:1}
+#atlas .map-preview .port{--port-mark:var(--play-ink)}
+#atlas :is(#proof-map,#atlas-art,#proof-light){opacity:var(--map-ink,1)}
+#atlas #atlas-art{z-index:2}
+#atlas #proof-light{z-index:1}
+#atlas .atlas-blend{position:absolute;inset:0;z-index:3;pointer-events:none;transform-origin:0 0}
+#atlas .travel-paper{width:100%;height:100%;display:block}
+#atlas #proof-map.pointing{cursor:pointer}
 #atlas #proof-map.panning{cursor:grabbing}
 #atlas-tools{
-  position:absolute;display:flex;gap:4px;align-items:center;
+  position:absolute;display:flex;gap:4px;align-items:center;z-index:6;
   left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));
   background:var(--play-paper);border:var(--thin);border-radius:15px;
   padding:3px;box-shadow:var(--play-shadow)
 }
+#atlas-tools b{border-left:var(--thin);padding:0 10px;font-size:.95rem;color:var(--play-ink)}
+#atlas-tools .btn{color:var(--play-link)}
 #atlas-tools .btn{
   min-height:44px;background:transparent;box-shadow:none;border:none;
   font-size:.94rem;border-radius:10px
@@ -51,3 +65,12 @@
 #atlas-tools .world-key{width:44px;padding:0}
 #atlas-tools .world-key svg{width:21px;height:21px}
 #atlas.waiting #proof-map{cursor:zoom-in}
+@media(max-width:480px){
+  #atlas-tools{gap:0;left:max(8px,env(safe-area-inset-left))}
+  #atlas-tools .btn{padding-inline:9px;font-size:.88rem}
+  #atlas-tools b{padding-inline:9px;font-size:.88rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  #atlas-tools{animation:map-tools-in .22s ease-out}
+  @keyframes map-tools-in{from{opacity:0;transform:translateY(-5px)}}
+}

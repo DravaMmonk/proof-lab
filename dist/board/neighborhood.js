@@ -94,7 +94,8 @@ export function neighborhood(world,current,view){
     links.push(connection(from,to,wire.edges,phone))
   }
   const seams=cutRing(tiles)
-  const scene={phone,tiles,anchor,center,seams,frame:view,
+  const scene={phone,tiles,anchor,center,seams,frame:view,ring:tiles.slice(0,directions.length+1),
+    at:(x,y)=>tiles.find(t=>covers(t,x,y)),
     visible:(x,y,dx,dy)=>tiles.filter(t=>covers(t,x,y,dx,dy))}
   installRoutes(scene,links)
   return scene

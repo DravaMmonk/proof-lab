@@ -433,6 +433,11 @@ document.addEventListener('keydown',e=>{
     return
   }
   const mod=e.ctrlKey||e.metaKey
+  if(!mod&&!e.altKey&&e.key==='-'){
+    e.preventDefault()
+    if(!e.repeat)workspace.map.open()
+    return
+  }
   if(workspace.casesOpen&&e.target.closest('#case-panel,[data-do="cases"]')){
     const buttons=all('#case-panel button[data-do^="sample:"]')
     const index={ArrowLeft:session.caseIndex-1,ArrowRight:session.caseIndex+1,Home:0,End:buttons.length-1}[e.key]

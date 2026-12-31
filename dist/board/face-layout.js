@@ -3,6 +3,14 @@ import {readings,constructionReports} from '../ui/experiment.js'
 import {terminalColumns} from './flow.js'
 import {circuitFaces} from './faces.js'
 
+export function showReadings(root,lesson,report,index){
+  const active=index==null?null:readings(lesson,report)[index]?.current
+  for(const stack of all('.reading-space',root)){
+    const value=active?.get(stack.closest('.node').dataset.id)
+    for(const item of stack.children)item.classList.toggle('card-reading',item.dataset.value===value)
+  }
+}
+
 export function socketAnchor(button){
   const anchor=document.createElement('span')
   anchor.className=button.className+' port-anchor'

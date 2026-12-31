@@ -1,14 +1,14 @@
 // Complete the current level before leaving it. A fork contains only
 // destinations that were genuinely inaccessible before this submission.
-export function destinations(from,known){
+export function destinations(scene,known){
+  const from=scene.center.source
   const pending=from.tile.sections[from.step+1]
-  if(pending?.status==='ready')return {target:pending,paths:from.exits.filter(w=>w.to===pending)}
-  const paths=from.exits.filter(w=>w.to.status==='ready'&&!known.has(w.to.key))
-  return {paths,target:paths.length===1?paths[0].to:null}
+  return scene.links.filter(({to})=>to!==scene.center&&to.status==='ready'&&
+    (pending?.status==='ready'?to.source===pending:!known.has(to.key)))
 }
 
-// Work in distance along the rendered polyline. The workbench owns the
-// signal up to its rim; a fork continues from that exact rim on the atlas.
+// Work in distance along the rendered polyline. The signal stays in
+// the same local coordinates throughout the camera move.
 export function advance(points,progress){
   const lengths=[]
   let length=0
@@ -27,7 +27,7 @@ export function advance(points,progress){
   return points
 }
 
-export function paintPulse(ctx,scene,{wires,stage,progress},z,c){
+export function paintPulse(ctx,scene,{wires,progress},z,c){
   function light(points,p){
     if(p<0)return
     const trail=advance(points,p)
@@ -43,20 +43,13 @@ export function paintPulse(ctx,scene,{wires,stage,progress},z,c){
     ctx.fillStyle=c.gold;ctx.fill()
     ctx.strokeStyle=c.paper;ctx.lineWidth=width*.6;ctx.stroke()
   }
-  function arrive(end,p){
-    light([end.rim,end.joint],p*4)
-    for(const arm of end.arms)light([...arm.line].reverse(),(p-.25)/.75)
-  }
+  ctx.save()
+  ctx.globalAlpha=Math.min(1,(1-progress)*6)
   for(const wire of wires){
     const {start,end}=wire
-    if(stage==='depart'){
-      for(const arm of start.arms)light(arm.line,progress/.73)
-      light([start.joint,start.rim],(progress-.73)/.27)
-    }else if(stage==='arrive')arrive(end,progress)
-    else{
-      scene.route(wire)
-      light(wire.cross,progress/.78)
-      if(progress>.78)arrive(end,(progress-.78)/.22)
-    }
+    for(const arm of start.arms)light(arm.line,progress/.24)
+    light(scene.route(wire),(progress-.24)/.47)
+    for(const arm of end.arms)light([...arm.line].reverse(),(progress-.71)/.22)
   }
+  ctx.restore()
 }

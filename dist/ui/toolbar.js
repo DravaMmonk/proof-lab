@@ -10,7 +10,7 @@ import {lowerPanelsTop,syncScroll} from '../board/layout.js'
 function tools(){
   $('tools').innerHTML='<div class="board-corner">'+btn('slots','切换方案',null,'slots-toggle','aria-expanded="false" aria-controls="slot-menu"',icon('slots',18)+'<span>'+esc(slot().name)+'</span>'+icon('down',15))+
     '<div id="slot-menu" role="group" aria-label="我的方案" hidden></div></div>'+
-    '<div class="board-zoom">'+textBtn('map','大地图','map','world-open')+'<i class="sep"></i>'+
+    '<div class="board-zoom">'+textBtn('map','中地图','map','world-open')+'<i class="sep"></i>'+
     textBtn('confirm-restart','恢复开局','reset','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',session.undo.length?'':'disabled')+
     textBtn('redo','重做','redo','',session.redo.length?'':'disabled')+
     '<i class="sep"></i>'+btn('arrange','整理接线','arrange','arrange')+
@@ -50,6 +50,9 @@ function controls(){
   if(workspace.phone)for(const id of ['shelf','term-panel','mission'])selectionInsets.observe($(id))
 }
 function layoutPanels(){
+  // The old selection bar has the previous layout's insets. Refresh will
+  // recreate it after the new tray and camera have been fitted.
+  $('selection').replaceChildren()
   if(workspace.phone){
     $('sidebar').after($('shelf'))
     $('selection').before($('term-panel'))

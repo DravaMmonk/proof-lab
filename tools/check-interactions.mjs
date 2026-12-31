@@ -10,10 +10,8 @@ const playwright=createRequire(import.meta.url)('playwright')
 const browser=await playwright[engine].launch({executablePath:process.env.PROOF_BROWSER_PATH})
 const server=createServer(handle)
 const phone={width:440,height:956}
-const page=await browser.newPage({viewport:phone,screen:phone,hasTouch:true,isMobile:true,deviceScaleFactor:3})
-page.setDefaultTimeout(20000)
+let page
 const errors=[]
-page.on('pageerror',error=>errors.push(error.message))
 const first=selector=>page.locator(selector).first()
 const tap=command=>first('[data-do="'+command+'"]').tap()
 const visible=selector=>first(selector).waitFor({state:'visible'})
@@ -23,8 +21,12 @@ async function center(selector){
   const {x,y,width,height}=await first(selector).boundingBox()
   return {x:x+width/2,y:y+height/2}
 }
-async function open(){
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+async function open(mobile){
+  const viewport=mobile?phone:{width:1024,height:600}
+  page=await browser.newPage({viewport,screen:viewport,hasTouch:true,isMobile:mobile,deviceScaleFactor:mobile?3:1})
+  page.setDefaultTimeout(15000)
+  page.on('pageerror',error=>errors.push(error.message))
+  if(!server.listening)await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
   await page.route('**/*.css',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace(/env\(safe-area-inset-top[^)]*\)/g,'62px')
@@ -92,22 +94,47 @@ async function pass(links){
   await tap('continue')
   await page.keyboard.press('Enter')
 }
+async function onMap(view='local'){
+  await page.waitForFunction(mode=>lab.byId('atlas').dataset.view===mode&&
+    lab.workspace.map.browsing&&!lab.workspace.map.traveling,view)
+  await frames()
+}
+async function inEditor(){
+  await page.waitForFunction(()=>!lab.workspace.map.browsing&&!lab.workspace.map.traveling)
+  await frames()
+}
+async function enterPreview(number){
+  const {x,y}=await center('#map-faces [data-task="'+number+'"] .node')
+  await page.touchscreen.tap(x,y)
+}
+async function pinchMaps(){
+  // Playwright's touchscreen only supports taps. Chromium's touch
+  // dispatcher lets the editor and map each own one complete pinch.
+  const cdp=await page.context().newCDPSession(page)
+  const dispatch=(type,d)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:d?
+    [{x:220-d,y:492,id:1},{x:220+d,y:492,id:2}]:[]})
+  const before=await page.evaluate(()=>lab.workspace.camera)
+  for(const mode of ['local','world']){
+    await dispatch('Start',116)
+    for(let i=1;i<=8;i++)await dispatch('Move',116-i*9)
+    await dispatch('End',0)
+    await onMap(mode)
+  }
+  await cdp.detach()
+  await tap('atlas:return')
+  await onMap()
+  await tap('atlas:return')
+  await inEditor()
+  assert.deepEqual(await page.evaluate(()=>lab.workspace.camera),before)
+}
 async function progression(){
-  // Locate the actual label painted on the atlas, without hardcoded screen coordinates.
-  await page.evaluate(()=>{
-    const ctx=lab.byId('proof-map').getContext('2d'),write=ctx.fillText
-    ctx.fillText=function(text,x,y,...args){
-      if(text==='1-3.1'&&lab.workspace.map.browsing){
-        const {a,d,e,f}=this.getTransform(),scale=this.canvas.clientWidth/this.canvas.width
-        lab.branch=[(a*x+e)*scale,(d*y+f)*scale]
-      }
-      return write.call(this,text,x,y,...args)
-    }
-  })
   await pass([[1,0],[2,2]])
-  await page.waitForFunction(()=>lab.branch&&lab.workspace.map.browsing&&!lab.workspace.map.traveling)
-  const [x,y]=await page.evaluate(()=>lab.branch)
-  await page.touchscreen.tap(x+22,y+28)
+  await onMap()
+  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-1')
+  assert.equal(await page.locator('#map-faces .map-preview').count(),4)
+  assert.equal(await page.locator('#map-faces :is([id],button,[tabindex],[data-do])').count(),0)
+  assert.match(await first('#atlas-hint').innerText(),/1-3\.1/)
+  await enterPreview('1-3.1')
   await intro()
   assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-3')
   await tap('close')
@@ -146,6 +173,14 @@ async function progression(){
   assert(await page.evaluate(()=>lab.workspace.map.traveling))
   assert.equal(await page.locator('dialog.preface[open]').count(),0)
   await rotate(false)
+  await onMap()
+  assert.equal(await page.evaluate(()=>lab.session.taskIndex),0)
+  assert.match(await first('#atlas-hint').innerText(),/1-3\.2/)
+  await enterPreview('1-3.2')
+  await intro()
+  assert.equal(await page.evaluate(()=>lab.session.taskIndex),1)
+  await tap('close')
+  await tap('task:0')
   await page.waitForFunction(()=>!!document.querySelector('.travel-layer'))
   await page.setViewportSize({...phone,height:phone.height-56})
   await frames()
@@ -154,11 +189,10 @@ async function progression(){
   await frames()
   assert(await page.evaluate(()=>lab.workspace.map.traveling))
   await rotate(false)
-  await intro()
+  await inEditor()
   const transfer=await page.evaluate(()=>lab.transfer)
   assert(transfer.frames>2&&transfer.gap<.5&&!transfer.duplicates,JSON.stringify(transfer))
-  assert.equal(await page.evaluate(()=>lab.session.taskIndex),1)
-  await tap('close')
+  assert.equal(await page.evaluate(()=>lab.session.taskIndex),0)
 }
 async function visit(number,step){
   await page.evaluate(([number,step])=>lab.visit(number,step),[number,step])
@@ -354,8 +388,66 @@ async function cases(){
   await tap('cases')
   assert.deepEqual(await grid.evaluate(scroll),position)
 }
-async function desktopCases(){
+async function desktopMap(){
+  const state=()=>page.evaluate(()=>({
+    level:lab.session.lesson.number,step:lab.session.taskIndex,index:lab.session.caseIndex,
+    board:lab.session.board,undo:lab.session.undo.length,observed:Array.from(lab.workspace.watched),
+    camera:lab.workspace.camera
+  }))
+  const before=await state()
+  const readout=async selector=>page.locator(selector+' .card-reading').allTextContents()
+  const readings=await readout('#pieces')
+  const {x,y}=await center('#board')
+  await page.mouse.move(x,y)
+  await page.mouse.wheel(0,100)
+  await onMap()
+  const panel='#map-faces [data-task="3-1"]'
+  assert.deepEqual(await readout(panel),readings)
+  await visible(panel+' .watch-label')
+  assert.equal(await page.locator('#map-faces .map-preview').count(),9)
+  await page.mouse.wheel(0,100)
+  await onMap('world')
+  assert.equal(await page.locator('#map-faces .node,.atlas-blend').count(),0)
+  assert(await first('#atlas-hint').isHidden())
+  await page.keyboard.press('Escape')
+  await onMap()
+  await page.keyboard.press('Escape')
+  await inEditor()
+  assert.deepEqual(await state(),before)
+  // One continuous wheel gesture cannot skip the neighborhood. An
+  // immediate reversal keeps the user on the current map.
+  await page.evaluate(()=>{
+    for(let i=0;i<8;i++)lab.byId('board').dispatchEvent(new WheelEvent('wheel',{deltaY:120}))
+  })
+  await onMap()
+  await page.evaluate(()=>{
+    for(const deltaY of [120,-120])lab.byId('proof-map').dispatchEvent(new WheelEvent('wheel',{deltaY,clientX:512,clientY:300}))
+  })
+  await page.waitForTimeout(340)
+  assert.equal(await first('#atlas').getAttribute('data-view'),'local')
+  assert(!await page.evaluate(()=>lab.workspace.map.traveling))
+  await tap('atlas:return')
+  await inEditor()
+  assert.deepEqual(await state(),before)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  for(const mode of ['local','world']){
+    await page.keyboard.press('-')
+    await onMap(mode)
+  }
+  await tap('atlas:return')
+  await onMap()
+  await page.setViewportSize(phone)
+  await visible('#atlas-layout.play-phone .node')
   await page.setViewportSize({width:1024,height:600})
+  await visible('#atlas-layout.play-desk .node')
+  await tap('atlas:return')
+  await inEditor()
+  assert.deepEqual(await state(),before)
+  assert.equal(await page.locator('.atlas-blend,.travel-layer,.travel-paper').count(),0)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+}
+async function desktopCases(){
+  await tap('close')
   await page.waitForFunction(()=>!lab.workspace.phone)
   for(const [number,steps] of [['1-1',1],['1-2',1],['1-3',2],['1-4',2],['1-5',1]]){
     for(let step=0;step<steps;step++){
@@ -385,18 +477,23 @@ async function desktopCases(){
   await tap('case-replay')
   await visible('.case-bubble')
   await tap('case-replay')
+  await desktopMap()
   await page.setViewportSize(phone)
   await page.waitForFunction(()=>lab.workspace.phone)
   await visit('1-1')
   assert.equal(await page.locator('[data-do=cases],#case-panel,#pieces .reading-space').count(),0)
 }
 try{
-  await open()
+  await open(true)
   await profile()
+  if(engine==='chromium')await pinchMaps()
   await progression()
   await neighbors()
   await recovery()
   await cases()
+  assert.deepEqual(await page.evaluate(()=>lab.overlaps),[])
+  await page.close()
+  await open(false)
   await desktopCases()
   assert.deepEqual(await page.evaluate(()=>lab.overlaps),[])
   assert.deepEqual(errors,[])

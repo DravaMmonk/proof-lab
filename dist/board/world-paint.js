@@ -27,10 +27,10 @@ function border(ctx,t){
   ctx.beginPath();trace(ctx,t.border);ctx.closePath()
 }
 
-function circuit(ctx,part,c,z,phone,muted,opacity=1){
+function circuit(ctx,part,c,z,phone,muted){
   const {cards,wires}=part.diagram,locked=part.status==='locked'
   const line=locked?c.fog:muted?c.gray:c.ink
-  ctx.globalAlpha=opacity*(locked?(muted?.6:z<.17?.79:.56):muted?.65:1)
+  ctx.globalAlpha=(locked?(muted?.6:z<.17?.79:.56):muted?.65:1)
   ctx.strokeStyle=line
   ctx.lineWidth=Math.max(locked?1.6:2,(z<.17?.94:.63)/z)
   for(const card of cards){
@@ -131,6 +131,41 @@ function serial(ctx,t,c,z,anchor){
   ctx.restore()
 }
 
+// Prefer the upper cut, and shorten to the number when the full title
+// would cover a card or a socket. Work in pixels so small boards stay legible.
+function localLabel(ctx,t,c,z,active,focus,cards){
+  if(t.w*z<36||t.h*z<30)return
+  const part=t.sections[0],locked=t.status==='locked'
+  const size=Math.min(13,Math.max(10,t.w*z/19)),h=size+7
+  ctx.save()
+  ctx.scale(1/z,1/z)
+  ctx.font='700 '+size+'px '+c.font
+  ctx.textAlign='left'
+  const number=ctx.measureText(part.number).width
+  const left=t.left*z+4,right=t.right*z-4
+  for(const title of part.title&&t.w*z>145?[part.title,'']:['']){
+    const w=number+(title?ctx.measureText(title).width+8:0)+12
+    if(w>right-left)continue
+    const y=t.top*z-h/2
+    const x=[left,(left+right-w)/2,right-w].find(x=>!cards.some(card=>
+      (card.x+card.w/2+13)*z>x&&(card.x-card.w/2-13)*z<x+w&&
+      (card.y+card.h/2+13)*z>y&&(card.y-card.h/2-18)*z<y+h))
+    if(x==null)continue
+    ctx.beginPath()
+    ctx.roundRect(x,y,w,h,5)
+    ctx.fillStyle=active||focus?c.key:locked?c.haze:c.paper
+    ctx.fill()
+    ctx.fillStyle=active||focus?c.paper:locked?c.fog:c.key
+    ctx.fillText(part.number,x+6,y+h/2)
+    if(title){
+      if(!active&&!focus)ctx.fillStyle=c.ink
+      ctx.fillText(title,x+14+number,y+h/2)
+    }
+    break
+  }
+  ctx.restore()
+}
+
 // At world scale the final output is still identifiable by its double rim.
 // It keeps the same neutral ink as other locked cards until it opens.
 function destination(ctx,scene,c,z){
@@ -191,7 +226,7 @@ function ink(scene,w){
   return w.ink={path,pins,left,right,top,bottom}
 }
 
-function lines(ctx,scene,links,c,view,strong=false,reveal=1){
+function lines(ctx,scene,links,c,view,strong=false,reveal=1,opacity=1){
   const {x,y,z,dx,dy}=view
   const batches=new Map()
   for(const w of links){
@@ -211,7 +246,7 @@ function lines(ctx,scene,links,c,view,strong=false,reveal=1){
     const stroke=rank<2?c.gray:solid?c.bridge:c.key
     const full=Math.max(strong?5:rank<2?2.6:3.6,(strong?2.25:rank<2?.68:1.32)/z)
     const width=full*reveal+Math.min(.9/z,full)*(1-reveal)
-    ctx.globalAlpha=[.26,.57,.72,.92,1][rank]*(.2+.8*reveal)
+    ctx.globalAlpha=[.26,.57,.72,.92,1][rank]*(.2+.8*reveal)*opacity
     if(rank>1&&z>.085&&reveal){
       ctx.strokeStyle=c.paper;ctx.lineWidth=width+Math.max(2,1.3/z)*reveal;ctx.stroke(path)
     }
@@ -271,7 +306,7 @@ export function worldPainter(canvas,light){
   const bitmap=document.createElement('canvas')
   const neighbors=neighborViews()
   let cached,theme,c
-  function paint(scene,view,accent=[],branches){
+  function paint(scene,view,accent=[],middle){
     const width=canvas.clientWidth,height=canvas.clientHeight,scale=Math.min(devicePixelRatio,2,Math.sqrt(4e6/(width*height)))
     if(!width||!height)return
     for(const el of [canvas,light]){
@@ -286,7 +321,7 @@ export function worldPainter(canvas,light){
     const {x,y,z}=view
     const camera={...view,dx:width/2/z+24,dy:height/2/z+24}
     const visible=scene.visible(x,y,camera.dx,camera.dy)
-    const previews=neighbors(scene,visible,z)
+    const previews=neighbors(scene,visible,view,middle)
     const raster=scene.anchor?0:Math.min(.18,3328/Math.max(scene.width,scene.height))
     if(z<=raster){
       if(cached!==scene.seams){
@@ -302,17 +337,26 @@ export function worldPainter(canvas,light){
       if(accent.length)lines(ctx,scene,accent,c,camera,true)
     }else draw(ctx,scene,camera,c,visible,accent,previews)
     if(!scene.anchor&&visible.includes(scene.root))destination(ctx,scene,c,z)
-    const ready=scene.anchor?[]:visible.filter(t=>t.status==='ready')
+    const ready=scene.anchor&&!middle?[]:visible.filter(t=>t.status==='ready')
     // Reveal the leads when a neighbor enters the usable window. Ordinary
     // scrolling within a long proof and slivers behind controls do not count.
-    const labels=scene.anchor?visible.filter(t=>t===scene.anchor||
+    const labels=middle?visible:scene.anchor?visible.filter(t=>t===scene.anchor||
       (t.right-x)*z>=50-width/2&&(t.left-x)*z<=width/2-50&&
       (t.bottom-y)*z>=scene.frame.top+50-height/2&&(t.top-y)*z<=scene.frame.bottom-50-height/2):[]
-    function glow(phase,pulse,reveal){
+    const cards=middle&&visible.flatMap(t=>t.sections[0].diagram.cards)
+    // A widely used proof can have a hundred exits. Follow the uses that
+    // are actually in view, and let a focused board pick out its own lead.
+    const ends=scene.anchor&&scene.tiles.length>scene.ring.length&&new Set(visible.map(t=>t.sections[0]))
+    const other=w=>w.from===scene.center?w.to:w.from
+    const leads=ends?scene.links.filter(w=>ends.has(other(w))):scene.links
+    const highlighted=middle?.focus&&leads.find(w=>other(w)===middle.focus&&middle.focus.status!=='locked')
+    function glow(phase,reveal){
       frame(fx,view,width,height,scale)
       if(scene.anchor){
-        lines(fx,scene,scene.links,c,camera,false,reveal)
-        for(const t of labels)serial(fx,t,c,z,scene.anchor)
+        const opacity=highlighted ? .32 : 7/Math.max(7,leads.length)
+        lines(fx,scene,leads,c,camera,false,reveal,opacity)
+        if(highlighted)lines(fx,scene,[highlighted],c,camera,true)
+        if(!middle)for(const t of labels)serial(fx,t,c,z,scene.anchor)
       }
       for(const t of ready){
         fx.save()
@@ -327,27 +371,22 @@ export function worldPainter(canvas,light){
         fx.globalAlpha=.35+.45*phase;fx.stroke()
         fx.restore()
       }
-      // The cut never moves. As the light reaches a branch, its fixed
-      // grey outlines take on the colors of the newly playable circuit.
-      if(branches){
-        const alpha=Math.min(1,(1-(pulse?.progress||0))*2.9)
-        for(const {to} of branches){
-          const t=to.tile
-          fx.save()
-          clipOpen(fx,t)
-          border(fx,t)
-          fx.globalAlpha=alpha*.95
-          fx.fillStyle=c.haze;fx.fill()
-          fx.clip()
-          circuit(fx,{...to,status:'locked'},c,z,scene.phone,false,alpha)
-          fx.restore()
-          serial(fx,t,c,z)
+      fx.globalAlpha=1
+      if(middle){
+        if(middle.pulse)paintPulse(fx,scene,middle.pulse,z,c)
+        for(const t of labels){
+          const focus=middle.focus===t.sections[0]&&t.status!=='locked'
+          if(focus){
+            border(fx,t)
+            fx.strokeStyle=c.key
+            fx.lineWidth=2.3/z
+            fx.stroke()
+          }
+          localLabel(fx,t,c,z,t===scene.anchor,focus,cards)
         }
       }
-      fx.globalAlpha=1
-      if(pulse)paintPulse(fx,scene,pulse,z,c)
     }
-    return {glow,breathing:!!ready.length,exploring:labels.some(t=>t!==scene.anchor)}
+    return {glow,breathing:!!ready.length,exploring:!!middle||labels.some(t=>t!==scene.anchor)}
   }
   return paint
 }

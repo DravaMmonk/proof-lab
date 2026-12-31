@@ -79,7 +79,10 @@ function project(tile,task,board,phone,sources,screen){
   // A restored opening is a clone. Its saved positions still take precedence.
   const starter=board===task.start||!sample&&sameCircuit(board,task.start)
   const c=task.cases[0],locked=tile.status==='locked'
-  if(!locked)tile.board=board
+  if(!locked){
+    tile.board=board
+    tile.title=task.name
+  }
   const cards=[],byId=new Map(),wires=[]
   function add(id,label,inputs,origins=[]){
     const card={id,label:locked?'':label,origins:locked?[]:origins,inputs}

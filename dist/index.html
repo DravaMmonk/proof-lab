@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-version="0.20.38" data-release="cd7b4455acac45b3dab0" lang="zh-CN" data-theme="cartoon">
+<html data-version="0.21.1" data-release="4de465b2b3cdf8956784" lang="zh-CN" data-theme="cartoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -88,7 +88,7 @@
       <div id="tools"></div>
       <div id="selection"></div>
       <div id="message" role="status"></div>
-      <div id="world-hint" hidden>松开浏览地图</div>
+      <div id="world-hint" hidden>松开查看中地图</div>
     </section>
     <section id="controls" class="play-console" aria-label="工作台操作">
       <div class="play-dock wb-rail" id="dock"></div>
@@ -96,6 +96,9 @@
   </main>
 </div>
 <section id="atlas" aria-label="证明地图" tabindex="-1" hidden>
+  <div class="game" id="atlas-art" aria-hidden="true" inert>
+    <div id="atlas-layout"><div class="kit-board"><div class="board-layer" id="map-faces"></div></div></div>
+  </div>
   <div id="atlas-hint" role="status" hidden></div>
   <nav id="atlas-tools" aria-label="地图视图"></nav>
 </section>

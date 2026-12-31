@@ -1,6 +1,7 @@
 import {$} from './dom.js'
 import {topDialog,closeAll} from './dialogs.js'
 import {preface} from './mission.js'
+import {stopReplay} from './case-replay.js'
 import {summary} from './summary.js'
 import {ending} from './world-controls.js'
 import {mountAtlas} from './atlas.js'
@@ -9,14 +10,13 @@ import {workspace} from '../board/workspace.js'
 import {proofWorld} from '../board/world.js'
 import {sameGeometry} from '../board/world-layout.js'
 import {neighborhood} from '../board/neighborhood.js'
-import {connection,followCards} from '../board/world-wires.js'
+import {followCards} from '../board/world-wires.js'
 import {destinations} from '../board/world-pulse.js'
 import {worldPainter} from '../board/world-paint.js'
 import {sizeNeighbors} from '../board/world-preview.js'
 import {workbenchPan} from '../board/world-pan.js'
 import {handoff} from '../board/world-transition.js'
 import {pauseGate,zoomExit,zoomIntent} from '../board/world-camera.js'
-import {focusCard} from '../board/layout.js'
 
 export function mountWorld(enter,resizeBoard){
   const canvas=$('proof-map'),hint=$('world-hint')
@@ -25,9 +25,9 @@ export function mountWorld(enter,resizeBoard){
   const gate=pauseGate(265,waiting=>hint.hidden=!waiting)
   let samples,sampleSize,map,current,local,viewport,home
   let tick,animation,transfer,pending,wheel,exit,fit=1
-  let layer,pulse,lightTimer,introTimer,knownBeforeWin,traveling=false
+  let layer,lightTimer,introTimer,knownBeforeWin,traveling=false
   let reveal=0,fadeTime
-  const atlas=mountAtlas({animate,interrupt,paint,prepare,refresh,signal,lockTravel,editorView,redraw,introduce})
+  const atlas=mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,editorView,redraw,introduce})
   const pan=workbenchPan({scene,animate,switchTo,refresh,hint})
   // A repeated tap on Continue must not act on the newly uncovered editor.
   function lockTravel(active){
@@ -35,7 +35,10 @@ export function mountWorld(enter,resizeBoard){
     $('game').inert=active||atlas.browsing()
     $('atlas').inert=active
     if(!active)resizeBoard()
-    if(!active&&atlas.browsing())$('atlas').focus({preventScroll:true})
+    if(!active&&atlas.browsing()){
+      $('atlas').focus({preventScroll:true})
+      refresh()
+    }
   }
   function stopMotion(){
     clearTimeout(introTimer)
@@ -47,7 +50,6 @@ export function mountWorld(enter,resizeBoard){
     stopMotion()
     dispose()
     if(traveling)lockTravel(false)
-    if(pulse){pulse=null;illuminate()}
   }
   function dispose(){
     transfer?.dispose()
@@ -90,20 +92,9 @@ export function mountWorld(enter,resizeBoard){
     reveal=target?Math.min(1,reveal+step):Math.max(0,reveal-step)
     fadeTime=reveal===target?null:now
     const breathe=layer.breathing&&!reduced.matches
-    layer.glow(breathe?.5-.5*Math.cos(now*.0031):.72,pulse,reveal*reveal*(3-2*reveal))
+    layer.glow(breathe?.5-.5*Math.cos(now*.0031):.72,reveal*reveal*(3-2*reveal))
     if(fadeTime!=null)lightTimer=setTimeout(illuminate,16)
-    else if(breathe&&!pulse)lightTimer=setTimeout(illuminate,42)
-  }
-  function signal(wires,stage,duration,after){
-    if(reduced.matches){after?.();return}
-    animate(duration,progress=>{
-      pulse={wires,stage,progress}
-      illuminate()
-    },()=>{
-      pulse=null
-      if(stage!=='cross')illuminate()
-      after?.()
-    })
+    else if(breathe)lightTimer=setTimeout(illuminate,42)
   }
   function paint(...args){
     layer=render(...args)
@@ -167,14 +158,14 @@ export function mountWorld(enter,resizeBoard){
   function draw(){
     tick=null
     if(!session.lesson||!workspace.size||unavailable())return
-    // Keep the atlas under the same focus while the player resizes it.
-    if(atlas.browsing())return atlas.draw()
     // A resize can precede the rotation notice by a frame. Keep the same
     // task objects and measured samples until the editor can resize too.
     if(viewport&&viewport!==sizeKey()){
       if(traveling||workspace.gesture)return
       build()
+      if(atlas.browsing())atlas.reframe(map,scene())
     }
+    if(atlas.browsing())return atlas.draw()
     const s=scene()
     paint(s,pan.camera(s.center))
   }
@@ -199,9 +190,8 @@ export function mountWorld(enter,resizeBoard){
     // The opaque atlas still owns the screen. Measure the real editor
     // before choosing the final zoom, including its panels and safe area.
     scene()
-    map.repack()
   }
-  function switchTo(target,mode,done){
+  function switchTo(target,mode){
     knownBeforeWin=null
     scene()
     const from=current
@@ -220,8 +210,7 @@ export function mountWorld(enter,resizeBoard){
     paint(local,view)
     const finish=()=>{
       dispose()
-      if(done)done()
-      else introduce()
+      introduce()
     }
     transfer=handoff({to:target,dx:x/distance,dy:y/distance,mode,redraw,reduced:reduced.matches,
       change(){
@@ -238,17 +227,16 @@ export function mountWorld(enter,resizeBoard){
     const to=current.tile.sections[step]
     if(to&&to!==current&&to.status!=='locked')switchTo(to,'task')
   }
-  function editorView(){
+  function editorView(part){
     const {size,camera:{x,y,z}}=workspace,r=$('board').getBoundingClientRect()
-    return {x:current.x-current.u+(document.body.clientWidth/2-r.left-size.cx-x)/z,
-      y:current.y-current.v+(document.body.clientHeight/2-r.top-size.cy-y)/z,z}
+    return {x:part.x-part.u+(document.body.clientWidth/2-r.left-size.cx-x)/z,
+      y:part.y-part.v+(document.body.clientHeight/2-r.top-size.cy-y)/z,z}
   }
-  function open(paths){
+  function open(known){
     if(atlas.browsing()||blocked())return
-    scene()
-    map.repack()
-    local=null
-    atlas.open(map,current,paths)
+    stopReplay()
+    const s=scene()
+    atlas.open(map,s,known&&destinations(s,known))
   }
   function hide(){
     cancel()
@@ -268,26 +256,8 @@ export function mountWorld(enter,resizeBoard){
   function proceed(){
     if(traveling||!knownBeforeWin||!topDialog())return
     closeAll()
-    lockTravel(true)
-    const s=scene(),from=current
-    const {target,paths}=destinations(from,knownBeforeWin)
-    if(!paths.length){
-      knownBeforeWin=null
-      return open(paths)
-    }
-    const outgoing=paths.map(p=>connection(s.center,p.to,p.edges,map.phone))
-    const first=outgoing[0].start.arms[0]
-    if(first)focusCard($('node-'+first.card.id),false)
-    refresh()
-    signal(outgoing,'depart',580,()=>{
-      knownBeforeWin=null
-      if(target){
-        const edges=target.inputs.filter(e=>e.from===from)
-        switchTo(target,'win',()=>{
-          signal([connection(from,local.center,edges,map.phone)],'arrive',440,introduce)
-        })
-      }else if(paths.length>1)open(paths)
-    })
+    open(knownBeforeWin)
+    knownBeforeWin=null
   }
 
   function blocked(){
@@ -303,7 +273,7 @@ export function mountWorld(enter,resizeBoard){
   function release(){
     if(pan.active())return pan.release()
     if(!exit||blocked())return
-    hint.textContent='正在打开地图…'
+    hint.textContent='正在打开中地图…'
     gate.wait(()=>{
       exit=wheel=null
       if(!blocked())open()
@@ -317,10 +287,11 @@ export function mountWorld(enter,resizeBoard){
     exit=null
     wheel=workspace.gesture?null:intent
     if(!intent||!zoomExit(intent.z,fit))return
-    hint.textContent='松开浏览地图'
+    hint.textContent='松开查看中地图'
     hint.hidden=false
     exit=true
     if(!workspace.gesture)release()
+    return true
   }
   function leave(){if(!traveling)cancel()}
   function visibility(){

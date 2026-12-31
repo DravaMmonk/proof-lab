@@ -1,3 +1,8 @@
+export function wirePaint(id,hue){
+  const tone=id.startsWith('s')?+id.slice(1)%6:(+id.slice(1)+3)%6
+  return hue==null?'var(--w'+tone+')':'hsl('+hue+' 55% var(--scope-light))'
+}
+
 export function port(c,i,phone){
   const measured=c.ports?.[i]
   if(measured)return [c.x+measured[0],c.y+measured[1]]

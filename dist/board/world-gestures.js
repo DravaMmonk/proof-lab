@@ -40,7 +40,7 @@ export function bindMapGestures(canvas,controller){
     if(!points.delete(e.pointerId))return
     if(points.size){start();return}
     canvas.classList.remove('panning')
-    if(moved){if(!shrinking)controller.settle()}
+    if(moved)controller.settle(shrinking)
     else controller.tap(origin.x,origin.y)
   })
   canvas.addEventListener('lostpointercapture',e=>{if(points.has(e.pointerId))cancel()})
@@ -48,11 +48,11 @@ export function bindMapGestures(canvas,controller){
   canvas.addEventListener('wheel',e=>{
     if(!controller.browsing)return
     e.preventDefault()
-    if(points.size)return
+    if(points.size||!e.deltaY)return
     const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?canvas.clientHeight:1)
     const factor=Math.exp(-Math.max(-200,Math.min(200,delta))*.0024)
     controller.change(controller.start(),factor,e.clientX-canvas.clientWidth/2,e.clientY-canvas.clientHeight/2)
-    if(factor>1)controller.settle()
+    controller.settle(factor<1)
   },{passive:false})
   return cancel
 }

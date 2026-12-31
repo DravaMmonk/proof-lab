@@ -21,20 +21,37 @@ export function nearestReady(map,from){
   return nearest
 }
 
-// Reveal both endpoints and every bend, even for a distant new branch.
-export function frameRoutes(map,limits,origin,wires){
-  let {left,right,top,bottom}=origin.extent
-  for(const wire of wires){
-    const t=wire.to.tile.extent
-    left=Math.min(left,t.left);right=Math.max(right,t.right)
-    top=Math.min(top,t.top);bottom=Math.max(bottom,t.bottom)
-    for(const [x,y] of map.route(wire)){
-      left=Math.min(x,left);right=Math.max(x,right)
-      top=Math.min(y,top);bottom=Math.max(y,bottom)
-    }
+// Frame the first ring, keeping the active task near the center. A proof
+// used by dozens of tasks can still be explored beyond this opening view.
+export function localScales(scene,width,height,topInset=76){
+  const boxes=scene.tiles.map(t=>t.extent)
+  const left=Math.min(...boxes.map(b=>b.left)),right=Math.max(...boxes.map(b=>b.right))
+  const top=Math.min(...boxes.map(b=>b.top)),bottom=Math.max(...boxes.map(b=>b.bottom))
+  const space=Math.max(64,height-topInset-60)
+  function frame(low,high,size,pixels){
+    const a=Math.min(...scene.ring.map(t=>t[low])),b=Math.max(...scene.ring.map(t=>t[high]))
+    const mid=clamp((a+b)/2,-size*.26,size*.26)
+    return {mid,z:pixels/(2*Math.max(mid-a,b-mid))}
   }
-  const z=Math.min((limits.width-38)/(right-left),(limits.height-154)/(bottom-top),limits.enter*.86)
-  return {x:(left+right)/2,y:(top+bottom)/2,z:Math.max(z,limits.full)}
+  const {w,h}=scene.anchor
+  const x=frame('left','right',w,width-32),y=frame('top','bottom',h,space)
+  const minimum=Math.min(.2,(width-32)/w*.48,space/h*.48)
+  const near=Math.max(minimum,Math.min(.62,x.z,y.z))
+  const home={x:x.mid,y:y.mid-(topInset-60)/2/near,z:near}
+  return {left,right,top,bottom,home,width,height,near,full:near*.78,enter:Math.max(1,near*1.7),max:1.5}
+}
+
+// Arrow keys follow the physical layout, including separate tasks of a level.
+export function localNeighbor(scene,part,dx,dy){
+  let best=Infinity,next
+  for(const t of scene.tiles){
+    const x=(t.x-part.x)/scene.anchor.w,y=(t.y-part.y)/scene.anchor.h
+    const forward=dx*x+dy*y,side=Math.abs(dx*y-dy*x)
+    if(forward<=0||side>forward||forward+side*2>=best)continue
+    next=t.sections[0]
+    best=forward+side*2
+  }
+  return next
 }
 
 // Ease both ends of the trip. Interpolating zoom geometrically keeps the
@@ -52,7 +69,8 @@ export function travelView(from,to,p){
 export function mapView(map,limits,base,zoom,dx=0,dy=0,startX=dx,startY=dy){
   const z=clamp(zoom,limits.full,limits.max)
   const x=base.x+startX/base.z-dx/z,y=base.y+startY/base.z-dy/z
-  return {x:clamp(x,0,map.width),y:clamp(y,0,map.height),z}
+  return {x:clamp(x,limits.left??0,limits.right??map.width),
+    y:clamp(y,limits.top??0,limits.bottom??map.height),z}
 }
 
 // Multiple tasks share one outline. Split their hit areas halfway
@@ -88,7 +106,7 @@ export function zoomIntent(base,factor,previous,at=performance.now()){
   const start=previous&&at-previous.at<220?Math.min(base,previous.z):base
   return {z:start*factor,at}
 }
-export const zoomExit=(requested,fit)=>requested<fit*.71
+export const zoomExit=(requested,fit)=>requested<fit*.86
 
 // The callback must still be valid at the end of the pause. Discarding a
 // gesture, changing direction or starting a new edit cancels both stages.

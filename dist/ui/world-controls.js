@@ -4,10 +4,16 @@ import {session} from '../course/session.js'
 
 const key=(action,label,icon)=>btn('atlas:'+action,label,icon,'btn world-key')
 
-export function mapBar(phone){
-  $('atlas-tools').innerHTML=textBtn('atlas:return','返回','back')+
+export function mapBar(phone,local){
+  const title=local?'中地图':'大地图'
+  $('atlas').setAttribute('aria-label',title)
+  $('atlas').dataset.view=local?'local':'world'
+  $('atlas-layout').className=phone?'play-phone':'play-desk'
+  $('atlas-tools').innerHTML=textBtn('atlas:return',local?'关卡':'中地图','back')+
+    '<b>'+title+'</b>'+
     (phone?'':key('minus','缩小','minus')+key('plus','放大','plus'))+
-    key('full','全图','fit')+key('current','定位当前关','flag')
+    (local?key('current','查看周围关卡','fit')+textBtn('atlas:full','大地图','map'):
+      key('full','全图','fit')+key('current','定位当前关','flag'))
 }
 
 export function ending(){

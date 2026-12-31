@@ -4,7 +4,7 @@ import {drawPortFormulas} from './port-glyphs.js'
 import {scopeColors} from './scope-colors.js'
 import {markCase,caseActions} from '../ui/case-picker.js'
 import {stopReplay} from '../ui/case-replay.js'
-import {readings} from '../ui/experiment.js'
+import {wirePaint} from './wire-shape.js'
 import {alternatives,formatChoice,gateMarkup,portFormula,shownSymbols} from './faces.js'
 import {portDetail,pendingTerm} from './port-display.js'
 import {matchingPorts,stateLabels} from './port-state.js'
@@ -16,7 +16,7 @@ import {$,all,esc,slotFormula,clamp,textBtn,sidebarHeading} from '../ui/dom.js'
 import {session,hardMode} from '../course/session.js'
 import {showTooltip,hideTooltip,setFormulaTip} from '../ui/tooltip.js'
 import {workspace} from './workspace.js'
-import {mountFaces,socketAnchor} from './face-layout.js'
+import {mountFaces,socketAnchor,showReadings} from './face-layout.js'
 import {mountWires,placePorts} from './wire-layer.js'
 import {measure,mobileTop,minZoom,overlayHeight,settleBoard,cards,applyView,deskSpace,maxZoom,boardBounds} from './layout.js'
 
@@ -39,6 +39,9 @@ function fit(reset=false){
 }
 // Wheel and pinch all use the same bounds and reflow the same rows.
 export function zoom(factor,dx=0,dy=0,base=workspace.camera,startX=dx,startY=dy){
+  // A step that leaves the editor belongs to the map camera. Returning
+  // to work should not apply that last wheel notch a second time.
+  if(workspace.map.zoom(base.z,factor))return
   const z=clamp(base.z*factor,minZoom(),maxZoom())
   const previous=workspace.camera
   const reflow=workspace.phone&&z!==previous.z
@@ -49,7 +52,6 @@ export function zoom(factor,dx=0,dy=0,base=workspace.camera,startX=dx,startY=dy)
   }
   applyView()
   if(reflow)placePorts()
-  workspace.map.zoom(base.z,factor)
 }
 const isIn=k=>k.includes('.')
 const nodeOf=k=>k.split('.')[0]
@@ -112,11 +114,7 @@ export function syncReadings(){
 export function paintReadings(){
   const {lesson,task,report,caseIndex}=session
   const index=task.workshop||lesson.taskKind==='definition'?caseIndex:0
-  const active=workspace.casesOpen?readings(lesson,report)[index]?.current:null
-  for(const stack of all('.reading-space',$('pieces'))){
-    const value=active?.get(stack.closest('.node').dataset.id)
-    for(const item of stack.children)item.classList.toggle('card-reading',item.dataset.value===value)
-  }
+  showReadings($('pieces'),lesson,report,workspace.casesOpen?index:null)
 }
 let labels,scopePalette={byOwner:new Map(),byLocal:new Map()}
 function markScopes(){
@@ -232,10 +230,8 @@ function mountPorts(expected,invalid){
     return {anchor,button,key,owner:anchor.closest('.node')}
   })
 }
-const tone=id=>id[0]==='s'?(+id.slice(1)%6):(+id.slice(1)+3)%6
 function wireColor(id){
-  const hue=scopePalette.byLocal.get(id)
-  return hue==null?'var(--w'+tone(id)+')':'hsl('+hue+' 55% var(--scope-light))'
+  return wirePaint(id,scopePalette.byLocal.get(id))
 }
 // Only the rim and letter receive pointer events. The middle of the
 // frame belongs to the card, so selection and dragging remain available.

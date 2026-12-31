@@ -21,7 +21,7 @@ function copy(el){
 
 // Keep the outgoing seams, leads and neighbors in the same camera as
 // their cards until the new region takes over. The dots stay on the board.
-export function snapshot(layers){
+function snapshot(layers){
   const canvas=document.createElement('canvas')
   canvas.className='travel-paper'
   canvas.setAttribute('aria-hidden','true')
@@ -30,6 +30,35 @@ export function snapshot(layers){
   const ctx=canvas.getContext('2d')
   for(const layer of layers)ctx.drawImage(layer,0,0)
   return canvas
+}
+
+// The two maps arrange distant boards differently. Keep the selected
+// circuit registered while the surrounding paper changes under the camera.
+export function mapBlend(panel,from,inward){
+  const layer=document.createElement('div')
+  const sheet=snapshot([$('proof-map'),$('proof-light')])
+  const width=panel.clientWidth,height=panel.clientHeight
+  layer.className='atlas-blend'
+  layer.append(sheet)
+  if(!inward)layer.append(copy($('atlas-art')))
+  panel.append(layer)
+  return {
+    frame(view,p){
+      const z=view.z/from.z
+      const x=width/2*(1-z)+(from.x-view.x)*view.z
+      const y=height/2*(1-z)+(from.y-view.y)*view.z
+      const k=Math.min(1,Math.max(0,(p-(inward?.54:.08))/.38))
+      const opacity=k*k*(3-2*k)
+      layer.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
+      layer.style.opacity=1-opacity
+      panel.style.setProperty('--map-ink',opacity)
+    },
+    dispose(){
+      layer.remove()
+      sheet.width=0
+      panel.style.removeProperty('--map-ink')
+    }
+  }
 }
 
 function midpoint(el){

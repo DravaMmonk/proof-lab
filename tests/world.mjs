@@ -12,7 +12,7 @@ import {followCards} from '../dist/board/world-wires.js'
 import {handles,bezier} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
 import {destinations,advance} from '../dist/board/world-pulse.js'
-import {mapScales,mapView,travelView,taskAtPoint,directTap,focusTarget,frameRoutes,nearestReady,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
+import {mapScales,mapView,travelView,taskAtPoint,directTap,focusTarget,localScales,localNeighbor,nearestReady,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
 
 const {lessons,sources}=course(route())
 const blank=()=>({done:[],taskDone:[],taskAt:{},grants:[],sets:{},notebook:{}})
@@ -185,13 +185,14 @@ test('a fork shows all the opened levels and keeps direct examples separate from
     const [first,type,proof,letters]=map.tiles
     assert.equal(proof.sections[1].status,'locked')
     const origin=first.active
-    const fork=destinations(origin,new Set([origin.key]))
-    assert.deepEqual(fork.paths.map(w=>w.to.index).sort(),[1,2,3])
-    assert.equal(fork.target,null)
-    const single=destinations(origin,new Set([proof.active.key,letters.active.key]))
-    assert(single.target===type.active)
-    assert.equal(single.paths.length,1)
-    assert.equal(destinations(origin,new Set(map.tasks.map(t=>t.key))).paths.length,0)
+    const local=neighborhood(map,origin)
+    const fork=destinations(local,new Set([origin.key]))
+    assert.deepEqual(fork.map(w=>w.to.index).sort(),[1,2,3])
+    assert(fork.every(w=>local.links.includes(w)))
+    const single=destinations(local,new Set([proof.active.key,letters.active.key]))
+    assert.equal(single.length,1)
+    assert(single[0].to.source===type.active)
+    assert.equal(destinations(local,new Set(map.tasks.map(t=>t.key))).length,0)
     const references=part=>part.inputs.filter(e=>e.from===origin).map(e=>[e.goal,e.card.id])
     assert.deepEqual(references(type.active),[['t2','s1']])
     assert.deepEqual(references(proof.active),[['t0','s1']])
@@ -200,12 +201,17 @@ test('a fork shows all the opened levels and keeps direct examples separate from
     assert(!link.solid)
     assert.equal(link.start.arms.length,3)
     assert.equal(link.end.arms.length,3)
-    const limits=mapScales(map,phone?320:1024,phone?520:600)
-    const camera=frameRoutes(map,limits,first,origin.exits)
-    for(const t of [first,type,proof,letters]){
+    const limits=localScales(local,phone?320:1024,phone?520:600)
+    const camera=limits.home
+    for(const t of local.tiles){
       assert((Math.abs(camera.x-t.x)+t.w/2)*camera.z<limits.width/2)
-      assert((Math.abs(camera.y-t.y)+t.h/2)*camera.z<limits.height/2-66)
+      assert((Math.abs(camera.y-t.y)+t.h/2)*camera.z<=limits.height/2-60+.001)
     }
+    for(const wire of fork){
+      assert(wire.from===local.center)
+      assert(taskAtPoint(local,wire.to.x,wire.to.y)===wire.to)
+    }
+    assert(localNeighbor(local,local.center,phone?0:1,phone?1:0).source===proof.active)
   }
   const level=lessons[2],task=level.tasks[0]
   recordTask(state,level,2,task,task.config.referenceAnswer,'First')
@@ -213,8 +219,9 @@ test('a fork shows all the opened levels and keeps direct examples separate from
   const [a,b]=map.tiles[2].sections
   assert.equal(b.status,'ready')
   assert(map.tiles[2].active===b)
-  assert(destinations(a,new Set([a.key])).target===b)
-  assert.deepEqual(destinations(a,new Set([a.key,b.key])).paths.map(w=>w.to.key),[b.key])
+  const first=neighborhood(map,a)
+  assert(destinations(first,new Set([a.key]))[0].to.source===b)
+  assert.deepEqual(destinations(first,new Set([a.key,b.key])).map(w=>w.to.key),[b.key])
   const s=neighborhood(map,b)
   const prior=s.links.find(w=>w.from.source===a)
   assert(prior.solid&&prior.end.arms[0].card.id==='s2')
@@ -223,18 +230,18 @@ test('a fork shows all the opened levels and keeps direct examples separate from
   assert.equal(map.tiles[5].status,'locked')
 })
 
-test('a labeled opening branch takes one tap while an overview tap zooms first',()=>{
+test('the atlas zooms into a distant level before accepting a direct tap',()=>{
   const state=blank()
   complete(state,0)
   for(const [width,height] of [[320,520],[440,956],[1024,600],[1440,900]]){
     const map=world(state,width<1024,{width,height})
     const limits=mapScales(map,width,height)
     const first=map.tiles[0]
-    const {z}=frameRoutes(map,limits,first,first.active.exits)
+    const z=limits.near
     for(const {to} of first.active.exits){
       assert(directTap(to,limits,z,to.x,to.y),to.number+' at '+width)
       assert(!directTap(to,limits,limits.full,to.x,to.y))
-      if(z<limits.near*.74)assert(!directTap(to,limits,z,to.right+10,to.y))
+      if(.15<limits.near*.74)assert(!directTap(to,limits,.15,to.right+10,to.y))
     }
   }
 })
@@ -245,7 +252,7 @@ test('finishing a branch points to an available task without inventing an exit',
   complete(state,3)
   for(const phone of [false,true]){
     const map=world(state,phone),from=map.tiles[3].sections[1]
-    assert.deepEqual(destinations(from,new Set()),{paths:[],target:null})
+    assert.deepEqual(destinations(neighborhood(map,from),new Set()),[])
     const next=nearestReady(map,from)
     assert.equal(next.status,'ready')
     assert([1,2].includes(next.index))
@@ -606,11 +613,31 @@ test('the full map and focus thresholds fit both screen orientations',()=>{
   }
 })
 
+test('the middle scale keeps the editor in focus and lets the camera reach distant uses',()=>{
+  for(const state of [blank(),solved])for(const phone of [false,true]){
+    const map=world(state,phone)
+    for(const p of map.tasks){
+      const scene=neighborhood(map,p)
+      const limits=localScales(scene,phone?390:1366,phone?844:768)
+      const {home,near,full,enter}=limits
+      assert.equal(home.z,near)
+      assert(full<near&&near<enter)
+      assert(taskAtPoint(scene,home.x,home.y)===scene.center,p.key)
+      assert(Math.min(p.w,p.h)*near>=38,p.key)
+      for(const t of scene.tiles){
+        const view=mapView(scene,limits,home,near,(home.x-t.x)*near,(home.y-t.y)*near,0,0)
+        assert(taskAtPoint(scene,view.x,view.y)===t.sections[0],t.number)
+      }
+    }
+  }
+})
+
 test('wheel motion continues at the editor zoom floor and reversals cancel even below the threshold',()=>{
   for(const floor of [.08,.85]){
     let intent
-    for(let i=0;i<3;i++)intent=zoomIntent(floor,.9,intent,i*50)
+    intent=zoomIntent(floor,.9,intent,0)
     assert(!zoomExit(intent.z,floor))
+    assert(zoomExit(floor*Math.exp(-100*.0016),floor))
     intent=zoomIntent(floor,.9,intent,150)
     assert(zoomExit(intent.z,floor))
     assert(!zoomExit(zoomIntent(floor,.9,intent,500).z,floor))
