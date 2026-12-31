@@ -53,7 +53,7 @@ async function open(){
     const overlaps=[]
     document.addEventListener('beforetoggle',e=>{
       if(e.newState==='open'&&e.target.matches('dialog.preface')&&
-          (workspace.map.traveling||workspace.map.browsing||document.querySelector('.travel-layer,.travel-wiring')))overlaps.push(session.lesson.number)
+          (workspace.map.traveling||workspace.map.browsing||document.querySelector('.travel-layer,.travel-paper')))overlaps.push(session.lesson.number)
     },true)
     window.lab={session,workspace,visit,position,preview,byId,overlaps}
   })
@@ -118,23 +118,23 @@ async function progression(){
       return [x+width/2,y+height/2]
     }
     function check(){
-      const card=document.querySelector('.travel-card')
-      if(!card)return
+      const old=document.querySelector('.travel-layer')
+      if(!old)return
       if(!lab.byId('screen-notice').open){
-        const planes=document.querySelectorAll('.travel-wiring')
         transfer.frames++
-        if(getComputedStyle(lab.byId('node-s2')).visibility!=='hidden')transfer.duplicates++
-        Array.from(card.children).forEach((face,i)=>{
-          const anchor=face.querySelector('.port-anchor')
-          const [x,y]=center(anchor)
-          const [u,v]=center(planes[i].querySelector('[data-port="'+anchor.dataset.socket+'"]'))
-          transfer.gap=Math.max(transfer.gap,Math.hypot(x-u,y-v))
-        })
+        if(document.querySelector('.travel-card,.travel-wiring,.travel-layer [id]'))transfer.duplicates++
+        for(const layer of [old,lab.byId('world')]){
+          for(const anchor of layer.querySelectorAll('.port-anchor')){
+            const [x,y]=center(anchor)
+            const [u,v]=center(layer.querySelector('[data-port="'+anchor.dataset.socket+'"]'))
+            transfer.gap=Math.max(transfer.gap,Math.hypot(x-u,y-v))
+          }
+        }
       }
       requestAnimationFrame(check)
     }
     const observer=new MutationObserver(()=>{
-      if(!document.querySelector('.travel-card'))return
+      if(!document.querySelector('.travel-layer'))return
       observer.disconnect()
       check()
     })

@@ -223,7 +223,7 @@ export function mountWorld(enter,resizeBoard){
       if(done)done()
       else introduce()
     }
-    transfer=handoff({from,to:target,dx:x/distance,dy:y/distance,mode,redraw,reduced:reduced.matches,
+    transfer=handoff({to:target,dx:x/distance,dy:y/distance,mode,redraw,reduced:reduced.matches,
       change(){
         if(dragging)pan.cancel()
         enter(target.index,target.step,same?'task':'world')

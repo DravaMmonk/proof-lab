@@ -8,7 +8,7 @@ import {resumeCourse,withLibrary,buildLibrary} from '../dist/course/library.js'
 import {circuitFaces} from '../dist/board/faces.js'
 import {proofWorld} from '../dist/board/world.js'
 import {neighborhood,sliceAt} from '../dist/board/neighborhood.js'
-import {sharedCards,followCards} from '../dist/board/world-wires.js'
+import {followCards} from '../dist/board/world-wires.js'
 import {handles,bezier} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
 import {destinations,advance} from '../dist/board/world-pulse.js'
@@ -192,10 +192,10 @@ test('a fork shows all the opened levels and keeps direct examples separate from
     assert(single.target===type.active)
     assert.equal(single.paths.length,1)
     assert.equal(destinations(origin,new Set(map.tasks.map(t=>t.key))).paths.length,0)
-    assert.deepEqual(sharedCards(origin,type.active),[['t2','s1']])
-    assert.deepEqual(sharedCards(origin,proof.active),[['t0','s1']])
-    assert.deepEqual(sharedCards(proof.active,origin),[['s1','t0']])
-    assert.deepEqual(sharedCards(origin,letters.active),[])
+    const references=part=>part.inputs.filter(e=>e.from===origin).map(e=>[e.goal,e.card.id])
+    assert.deepEqual(references(type.active),[['t2','s1']])
+    assert.deepEqual(references(proof.active),[['t0','s1']])
+    assert.deepEqual(references(letters.active),[])
     const link=origin.exits.find(l=>l.to.tile===letters)
     assert(!link.solid)
     assert.equal(link.start.arms.length,3)
@@ -219,7 +219,7 @@ test('a fork shows all the opened levels and keeps direct examples separate from
   const prior=s.links.find(w=>w.from.source===a)
   assert(prior.solid&&prior.end.arms[0].card.id==='s2')
   assert.equal(s.tiles.filter(t=>t.index===a.index).length,2)
-  assert.deepEqual(sharedCards(a,b),[['t2','s2']])
+  assert.deepEqual(prior.edges.map(e=>[e.goal,e.card.id]),[['t2','s2']])
   assert.equal(map.tiles[5].status,'locked')
 })
 
@@ -279,7 +279,7 @@ test('1-4.1 connects to the actual 1-4.2 board along the output axis and respect
   }
 })
 
-test('the local canvas contains exactly the direct neighbors, without moving their atlas cards',()=>{
+test('direct tasks keep their wires and adjacent levels fill only vacant positions on the local canvas',()=>{
   for(const phone of [false,true]){
     const map=world(solved,phone)
     const positions=map.tasks.flatMap(t=>t.diagram.cards.map(c=>[c.x,c.y]))
@@ -288,8 +288,14 @@ test('the local canvas contains exactly the direct neighbors, without moving the
       assert.equal(base.index,p.index)
       const wires=[...p.entries,...p.exits]
       assert.equal(s.links.length,wires.length)
-      assert.deepEqual(neighbors.map(n=>n.sections[0].key).sort(),
-        wires.map(w=>w.from===p?w.to.key:w.from.key).sort())
+      const direct=new Set(wires.map(w=>w.from===p?w.to:w.from))
+      const levels=new Set(Array.from(direct,q=>q.tile))
+      const nearby=map.tiles.filter(t=>t!==p.tile&&!levels.has(t)&&adjacent(t,p.tile))
+      const parts=new Set(neighbors.map(n=>n.sections[0].source))
+      assert.equal(parts.size,neighbors.length)
+      for(const q of direct)assert(parts.delete(q))
+      assert.equal(parts.size,Math.min(nearby.length,Math.max(0,8-direct.size)))
+      for(const q of parts)assert(nearby.includes(q.tile)&&q===q.tile.active)
       for(const link of s.links){
         const wire=wires.find(w=>w.from===link.from.source&&w.to===link.to.source)
         assert(wire)
@@ -306,6 +312,13 @@ test('the local canvas contains exactly the direct neighbors, without moving the
     assert.deepEqual(map.tasks.flatMap(t=>t.diagram.cards.map(c=>[c.x,c.y])),positions)
     const locked=world(blank(),phone)
     const s=neighborhood(locked,locked.tasks[0])
+    assert.equal(s.tiles.length,9)
+    assert.equal(s.links.length,3)
+    for(const t of s.tiles.slice(1)){
+      const {source}=t.sections[0]
+      const [dx,dy]=source.tile.slot.map((v,i)=>v-locked.tiles[0].slot[i])
+      assert.deepEqual([Math.sign(t.x),Math.sign(t.y)],[dx,dy])
+    }
     assert(!sliceAt(s,0,0,390,844))
     for(const t of s.tiles.slice(1))assert.equal(sliceAt(s,t.x,t.y,390,844).status,'locked')
   }

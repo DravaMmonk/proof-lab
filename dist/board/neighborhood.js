@@ -2,8 +2,7 @@ import {position,frameSelection} from './world-layout.js'
 import {partition,covers} from './world-regions.js'
 import {connection,installRoutes} from './world-wires.js'
 
-// A workbench is a one-hop projection of the atlas. Keep the scale and
-// port geometry; only the bearing and distance of a neighboring board change.
+// Keep the scale and port geometry of each board in the local projection.
 function copyPart(source){
   const cards=source.diagram.cards.map(c=>({...c}))
   const byId=new Map(cards.map(c=>[c.id,c]))
@@ -36,6 +35,37 @@ function cutRing(tiles){
   return partition(tiles)
 }
 
+const directions=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]]
+
+// Reserve bearings for real connections first. A nearby level occupies
+// at most one remaining slot and never contributes a prerequisite wire.
+function fillRing(world,current,neighbors){
+  const slots=directions.map(([x,y])=>({x,y,angle:Math.atan2(y,x)}))
+  const free=[...slots]
+  function take(item){
+    const best=free.reduce((a,b)=>Math.cos(item.angle-a.angle)>=Math.cos(item.angle-b.angle)?a:b)
+    free.splice(free.indexOf(best),1)
+    best.item={...item,angle:best.angle}
+  }
+  for(const item of neighbors.slice(0,slots.length))take(item)
+  const included=new Set(neighbors.map(n=>n.source.tile))
+  const spare=[]
+  // Keep the original direction wherever possible, then use spare
+  // neighbors to cover bearings claimed by distant dependencies.
+  for(const slot of slots){
+    if(!free.length)break
+    const tile=world.neighbor(current.tile,slot.x,slot.y)
+    if(!tile||included.has(tile))continue
+    const item={source:tile.active,angle:slot.angle}
+    if(slot.item)spare.push(item)
+    else take(item)
+  }
+  for(const item of spare.slice(0,free.length))take(item)
+  // Pack the sides before the corners. Additional direct dependencies
+  // extend the ring beyond its first eight slots.
+  return slots.map(slot=>slot.item).filter(Boolean).concat(neighbors.slice(slots.length))
+}
+
 export function neighborhood(world,current,view){
   const {phone}=world
   const center=copyPart(current)
@@ -55,10 +85,11 @@ export function neighborhood(world,current,view){
   })
   // Consecutive tasks get the input and output axes first.
   neighbors.sort((a,b)=>b.sibling-a.sibling||a.order-b.order)
-  for(const {source,angle,wire} of neighbors){
+  for(const {source,angle,wire} of fillRing(world,current,neighbors)){
     const part=copyPart(source)
     const {x,y}=ringPosition(tiles,part,angle)
     tiles.push(place(part,x,y))
+    if(!wire)continue
     const [from,to]=wire.from===current?[center,part]:[part,center]
     links.push(connection(from,to,wire.edges,phone))
   }

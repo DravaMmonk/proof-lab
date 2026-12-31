@@ -119,17 +119,3 @@ export function installRoutes(map,links){
     return wire.line
   }
 }
-
-// A reusable rule still has its own argument sockets. Only an explicit
-// result input can take the physical place of the producing output card.
-export function sharedCards(a,b){
-  const forward=b.inputs.filter(e=>e.from===a&&e.card.id[0]==='s').map(e=>[e.goal,e.card.id])
-  const reverse=a.inputs.filter(e=>e.from===b&&e.card.id[0]==='s').map(e=>[e.card.id,e.goal])
-  const pairs=[],used=new Set()
-  for(const [before,after] of [...forward,...reverse]){
-    if(used.has(before)||pairs.some(p=>p[1]===after))continue
-    used.add(before)
-    pairs.push([before,after])
-  }
-  return pairs
-}

@@ -8,8 +8,7 @@ import {sameCircuit} from './submission.js'
 import {portState} from './port-state.js'
 import {visibleLocals} from './term-index.js'
 
-// Each level owns one region. Tasks keep their own saved boards and
-// evidence addresses even when a transition shares a card between them.
+// Each level owns one region. Every task keeps its own circuit and evidence.
 export function proofWorld(lessons,sources,state,phone,screen={}){
   const viewport={width:phone?390:1366,height:phone?844:768,hard:state.difficulty==='hard',...screen}
   const tiles=[],tasks=[],byTask=new Map(),slots=new Map()
@@ -46,7 +45,7 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
   const root=tiles[lessons.findIndex(l=>l.id==='s9-5-line')]
   const map={tiles,tasks,root,phone,neighbor,update,sizePreview,repack}
   for(const task of tasks)connectTask(task,byTask)
-  // The workbench only needs the edited diagram and its direct connections.
+  // The workbench projects a small neighborhood around the edited diagram.
   // Keep the previous bearings until the atlas needs a new partition.
   let dirty=true
   function update(part,board){
