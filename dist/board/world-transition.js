@@ -129,12 +129,16 @@ export function handoff(from,to,dx,dy,change,reduced,mode,finish){
   }
   const arrival=animations.at(-1)
   arrival.onfinish=finish
-  return ()=>{
-    arrival.onfinish=null
-    for(const a of animations)a.cancel()
-    sheet.remove()
-    sheet.width=0
-    old.remove()
-    for(const {el,layer} of carry){el.style.visibility='';layer.remove()}
+  return {
+    pause(){for(const a of animations)if(a.playState==='running')a.pause()},
+    resume(){for(const a of animations)if(a.playState==='paused')a.play()},
+    dispose(){
+      arrival.onfinish=null
+      for(const a of animations)a.cancel()
+      sheet.remove()
+      sheet.width=0
+      old.remove()
+      for(const {el,layer} of carry){el.style.visibility='';layer.remove()}
+    }
   }
 }

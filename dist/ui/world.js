@@ -23,8 +23,8 @@ export function mountWorld(enter){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const gate=pauseGate(265,waiting=>hint.hidden=!waiting)
   let samples,sampleSize,map,current,local,viewport,home
-  let tick,animation,cleanup,wheel,exit,fit=1
-  let layer,pulse,lightTimer,introTimer,knownBeforeWin,traveling=false,waitingIntro=false
+  let tick,animation,transfer,pending,wheel,exit,fit=1
+  let layer,pulse,lightTimer,introTimer,knownBeforeWin,traveling=false
   let reveal=0,fadeTime
   const atlas=mountAtlas({animate,interrupt,paint,prepare,refresh,signal,lockTravel,editorView,redraw,introduce})
   const pan=workbenchPan({scene,animate,switchTo,refresh,hint})
@@ -37,7 +37,7 @@ export function mountWorld(enter){
   }
   function stopMotion(){
     clearTimeout(introTimer)
-    waitingIntro=false
+    pending=null
     cancelAnimationFrame(animation)
     animation=null
   }
@@ -48,8 +48,13 @@ export function mountWorld(enter){
     if(pulse){pulse=null;illuminate()}
   }
   function dispose(){
-    cleanup?.()
-    cleanup=null
+    transfer?.dispose()
+    transfer=null
+  }
+  const unavailable=()=>document.hidden||$('screen-notice').open
+  function whenVisible(next){
+    if(unavailable())pending=next
+    else next?.()
   }
   function animate(duration,update,after){
     stopMotion()
@@ -57,9 +62,14 @@ export function mountWorld(enter){
     let previous,elapsed=0
     function finish(){
       animation=null
-      after?.()
+      whenVisible(after)
     }
     function frame(now){
+      if(unavailable()){
+        previous=undefined
+        pending=()=>{animation=requestAnimationFrame(frame)}
+        return
+      }
       // Do not jump across an entire leg when the tab resumes.
       elapsed+=Math.min(64,Math.max(0,now-(previous??now)))
       previous=now
@@ -72,7 +82,7 @@ export function mountWorld(enter){
   }
   function illuminate(){
     clearTimeout(lightTimer)
-    if(!layer||document.hidden)return
+    if(!layer||unavailable())return
     const now=performance.now(),target=Number(layer.exploring)
     const step=reduced.matches?1:(now-(fadeTime??now))/240
     reveal=target?Math.min(1,reveal+step):Math.max(0,reveal-step)
@@ -150,7 +160,7 @@ export function mountWorld(enter){
   }
   function draw(){
     tick=null
-    if(!session.lesson||!workspace.size||$('screen-notice').open)return
+    if(!session.lesson||!workspace.size||unavailable())return
     // Keep the atlas under the same focus while the player resizes it.
     if(atlas.browsing())return atlas.draw()
     if(viewport&&viewport!==sizeKey())build()
@@ -165,14 +175,12 @@ export function mountWorld(enter){
   function introduce(){
     if(current.status!=='ready')return lockTravel(false)
     const show=()=>{
-      if(document.hidden){waitingIntro=true;return}
-      waitingIntro=false
       lockTravel(false)
       if(!atlas.browsing()&&!blocked())preface()
     }
     clearTimeout(introTimer)
-    if(reduced.matches)show()
-    else introTimer=setTimeout(show,120)
+    if(reduced.matches)whenVisible(show)
+    else introTimer=setTimeout(()=>whenVisible(show),120)
   }
   function prepare(part){
     knownBeforeWin=null
@@ -203,11 +211,11 @@ export function mountWorld(enter){
       if(done)done()
       else introduce()
     }
-    cleanup=handoff(from,target,x*distance,y*distance,()=>{
+    transfer=handoff(from,target,x*distance,y*distance,()=>{
       enter(target.index,target.step,same?'task':'world')
       scene()
       refresh()
-    },reduced.matches,mode,finish)
+    },reduced.matches,mode,()=>whenVisible(finish))
     if(reduced.matches)finish()
   }
   function task(step){
@@ -302,16 +310,25 @@ export function mountWorld(enter){
     if(!workspace.gesture)release()
   }
   function leave(){if(!traveling)cancel()}
-  window.addEventListener('blur',leave)
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)return leave()
+  function visibility(){
+    // Preserve a confirmed trip through rotation and backgrounding.
+    // An unfinished gesture still cancels when the screen goes away.
+    if(unavailable()){
+      transfer?.pause()
+      return leave()
+    }
+    transfer?.resume()
     refresh()
-    if(waitingIntro)introduce()
-  })
+    const next=pending
+    pending=null
+    next?.()
+  }
+  window.addEventListener('blur',leave)
+  document.addEventListener('visibilitychange',visibility)
   document.addEventListener('pointerdown',()=>{if(!workspace.gesture)leave()},true)
   return {get browsing(){return atlas.browsing()},action:atlas.action,keyboard:atlas.keyboard,
     get traveling(){return traveling},
     get canContinue(){return !!knownBeforeWin},proceed,
-    open,hide,record,sampleFor,preview,invalidate:refresh,panelsChanged,cancel,pan:pan.move,release,zoom,snapshot,win,task,
+    open,hide,record,sampleFor,preview,invalidate:refresh,panelsChanged,cancel,visibility,pan:pan.move,release,zoom,snapshot,win,task,
     fitted(z){fit=z;home={...workspace.camera};local=null}}
 }

@@ -40,7 +40,7 @@ export function start(configs){
   // Do not enter a level, mark its preface as read, or measure a hidden board.
   watchLayout(layout=>{
     if($('screen-notice').open){
-      workspace.map.cancel()
+      workspace.map.visibility()
       stopDrag();stopRun()
       return
     }
@@ -51,8 +51,9 @@ export function start(configs){
     if(!session.lesson)go(session.at)
     else{
       if(!sameLayout)resetPanels()
-      render(true,!sameLayout)
+      if(!sameLayout||!workspace.map.traveling)render(true,!sameLayout)
       restoreCamera()
+      workspace.map.visibility()
     }
   })
   new ResizeObserver(alignTools).observe($('mission'))

@@ -58,6 +58,10 @@ async function open(){
     window.lab={session,workspace,visit,position,preview,byId,overlaps}
   })
 }
+async function rotate(landscape){
+  await page.setViewportSize(landscape?{width:phone.height,height:phone.width}:phone)
+  await first('#screen-notice').waitFor({state:landscape?'visible':'hidden'})
+}
 async function profile(){
   await tap('close')
   const camera=await page.evaluate(()=>lab.workspace.camera)
@@ -72,10 +76,8 @@ async function profile(){
   await page.setViewportSize(phone)
   await intro()
   await tap('close')
-  await page.setViewportSize({width:phone.height,height:phone.width})
-  await visible('#screen-notice')
-  await page.setViewportSize(phone)
-  await first('#screen-notice').waitFor({state:'hidden'})
+  await rotate(true)
+  await rotate(false)
   await frames()
   assert.deepEqual(await page.evaluate(()=>lab.workspace.camera),camera)
 }
@@ -110,6 +112,16 @@ async function progression(){
   assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-3')
   await tap('close')
   await pass([[0,1],[1,2],[2,0]])
+  await rotate(true)
+  await frames()
+  assert(await page.evaluate(()=>lab.workspace.map.traveling))
+  assert.equal(await page.locator('dialog.preface[open]').count(),0)
+  await rotate(false)
+  await page.waitForFunction(()=>!!document.querySelector('.travel-layer'))
+  await rotate(true)
+  await frames()
+  assert(await page.evaluate(()=>lab.workspace.map.traveling))
+  await rotate(false)
   await intro()
   assert.equal(await page.evaluate(()=>lab.session.taskIndex),1)
   await tap('close')
@@ -202,18 +214,16 @@ async function recovery(){
   const state=()=>page.evaluate(()=>[lab.workspace.camera,lab.byId('world').style.transform,
     lab.byId('port-s1').getBoundingClientRect().top,lab.session.undo.length])
   const before=await state()
-  for(const rotate of [true,false]){
+  for(const rotating of [true,false]){
     const {x,y}=await center('#node-s1')
     await page.mouse.move(x,y)
     await page.mouse.down()
     await page.mouse.move(24,bottom-9,{steps:8})
     await page.waitForFunction(y=>lab.workspace.camera.y<y-28,before[0].y)
-    if(rotate){
-      await page.setViewportSize({width:phone.height,height:phone.width})
-      await visible('#screen-notice')
+    if(rotating){
+      await rotate(true)
       await page.mouse.up()
-      await page.setViewportSize(phone)
-      await first('#screen-notice').waitFor({state:'hidden'})
+      await rotate(false)
     }else{
       await page.evaluate(()=>{
         Object.defineProperty(document,'hidden',{configurable:true,value:true})
