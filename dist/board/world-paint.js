@@ -185,7 +185,7 @@ function ink(scene,w){
   return w.ink={path,pins,left,right,top,bottom}
 }
 
-function lines(ctx,scene,links,c,view,strong=false){
+function lines(ctx,scene,links,c,view,strong=false,reveal=1){
   const {x,y,z,dx,dy}=view
   const batches=new Map()
   for(const w of links){
@@ -202,18 +202,19 @@ function lines(ctx,scene,links,c,view,strong=false){
   for(const [i,{path,pins}] of [...batches].sort(([a],[b])=>a-b)){
     const solid=i%2===1,rank=i>>1
     const stroke=rank<2?c.gray:solid?c.bridge:c.key
-    const width=Math.max(strong?5:rank<2?2.6:3.6,(strong?2.25:rank<2?.68:1.32)/z)
-    ctx.globalAlpha=[.26,.57,.72,.92,1][rank]
-    if(rank>1&&z>.085){
-      ctx.strokeStyle=c.paper;ctx.lineWidth=width+Math.max(2,1.3/z);ctx.stroke(path)
+    const full=Math.max(strong?5:rank<2?2.6:3.6,(strong?2.25:rank<2?.68:1.32)/z)
+    const width=full*reveal+Math.min(.9/z,full)*(1-reveal)
+    ctx.globalAlpha=[.26,.57,.72,.92,1][rank]*(.2+.8*reveal)
+    if(rank>1&&z>.085&&reveal){
+      ctx.strokeStyle=c.paper;ctx.lineWidth=width+Math.max(2,1.3/z)*reveal;ctx.stroke(path)
     }
     const step=Math.max(10,4/z)
     ctx.setLineDash(solid?[]:[step*1.24,step*.76])
     ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(path)
     ctx.setLineDash([])
     for(const p of pins.values()){
-      const radius=Math.max(5,1.9/z)
-      disc(ctx,p,radius+Math.max(2,.75/z),c.paper)
+      const radius=Math.max(5,1.9/z)*reveal+1.5/z*(1-reveal)
+      if(reveal)disc(ctx,p,radius+Math.max(2,.75/z)*reveal,c.paper)
       disc(ctx,p,radius,stroke)
     }
   }
@@ -279,18 +280,16 @@ export function worldPainter(canvas,light){
     }else draw(ctx,scene,camera,c,visible,accent)
     if(!scene.anchor&&visible.includes(scene.root))destination(ctx,scene,c,z)
     const ready=scene.anchor?[]:visible.filter(t=>t.status==='ready')
-    function glow(phase,pulse){
+    // Reveal the leads when a neighbor enters the usable window. Ordinary
+    // scrolling within a long proof and slivers behind controls do not count.
+    const labels=scene.anchor?visible.filter(t=>t===scene.anchor||
+      (t.right-x)*z>=50-width/2&&(t.left-x)*z<=width/2-50&&
+      (t.bottom-y)*z>=scene.frame.top+50-height/2&&(t.top-y)*z<=scene.frame.bottom-50-height/2):[]
+    function glow(phase,pulse,reveal){
       frame(fx,view,width,height,scale)
       if(scene.anchor){
-        lines(fx,scene,scene.links,c,camera)
-        // Count only the area between the toolbar and the tray. Keep the
-        // narrow strips at rest free of numbers from neighboring regions.
-        const {top,bottom}=scene.frame
-        for(const t of visible){
-          if(t!==scene.anchor&&((t.right-x)*z<50-width/2||(t.left-x)*z>width/2-50||
-            (t.bottom-y)*z<top+50-height/2||(t.top-y)*z>bottom-50-height/2))continue
-          serial(fx,t,c,z,scene.anchor)
-        }
+        lines(fx,scene,scene.links,c,camera,false,reveal)
+        for(const t of labels)serial(fx,t,c,z,scene.anchor)
       }
       for(const t of ready){
         fx.save()
@@ -325,7 +324,7 @@ export function worldPainter(canvas,light){
       fx.globalAlpha=1
       if(pulse)paintPulse(fx,scene,pulse,z,c)
     }
-    return {glow,breathing:!!ready.length}
+    return {glow,breathing:!!ready.length,exploring:labels.some(t=>t!==scene.anchor)}
   }
   return paint
 }

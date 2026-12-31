@@ -25,6 +25,7 @@ export function mountWorld(enter){
   let samples,sampleSize,map,current,local,viewport,home
   let tick,animation,cleanup,wheel,exit,fit=1
   let layer,pulse,lightTimer,introTimer,knownBeforeWin
+  let reveal=0,fadeTime
   const atlas=mountAtlas({animate,interrupt,paint,play,refresh,signal})
   const pan=workbenchPan({scene,animate,switchTo,refresh,hint})
   function stopMotion(){
@@ -61,9 +62,14 @@ export function mountWorld(enter){
   function illuminate(){
     clearTimeout(lightTimer)
     if(!layer||document.hidden)return
+    const now=performance.now(),target=Number(layer.exploring)
+    const step=reduced.matches?1:(now-(fadeTime??now))/240
+    reveal=target?Math.min(1,reveal+step):Math.max(0,reveal-step)
+    fadeTime=reveal===target?null:now
     const breathe=layer.breathing&&!reduced.matches
-    layer.glow(breathe?.5-.5*Math.cos(performance.now()*.0031):.72,pulse)
-    if(breathe&&!pulse)lightTimer=setTimeout(illuminate,42)
+    layer.glow(breathe?.5-.5*Math.cos(now*.0031):.72,pulse,reveal*reveal*(3-2*reveal))
+    if(fadeTime!=null)lightTimer=setTimeout(illuminate,16)
+    else if(breathe&&!pulse)lightTimer=setTimeout(illuminate,42)
   }
   function signal(wires,stage,duration,after){
     if(reduced.matches){after?.();return}
