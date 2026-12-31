@@ -18,7 +18,8 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
     tile.sections=level.tasks.map((task,step)=>{
       const key=taskKey(level,task)
       const status=available?taskStatus(state,level,step,true):'locked'
-      const part={index,step,status,key,tile}
+      const number=level.tasks.length>1?level.number+'.'+(step+1):level.number
+      const part={index,step,status,key,tile,number}
       // Fog never inspects the player's draft, including after a prerequisite
       // is lost. A reference solution is never used as an unopened circuit.
       let board=task.start

@@ -99,20 +99,29 @@ function paper(ctx,t,c,active,local){
 
 function serial(ctx,t,c,z,anchor){
   if(t.w*z<38||t.h*z<32)return
-  const size=Math.min(40,Math.max(13,11/z)),y=t.extent.top+size*1.06
-  const {left,right}=t.strips.find(strip=>strip.bottom>y),active=t===anchor
-  const inset=active?size*.6:Math.max(size*.86,Math.min(size*2.2,(t.left-left)*.65+size*.7))
-  const label=[t.number,left+inset,y,(right-left)*.32]
-  const locked=t.status==='locked'
+  const size=Math.min(40,Math.max(13,11/z)),active=t===anchor
   ctx.save()
   ctx.font='700 '+size+'px '+c.font
   ctx.textAlign='left'
-  ctx.strokeStyle=locked?c.haze:c.paper
   ctx.lineWidth=size*.32
-  ctx.strokeText(...label)
-  ctx.globalAlpha=locked?t.frontier?.9:.68:anchor&&!active?.78:.94
-  ctx.fillStyle=active||!anchor&&t.status==='ready'?c.key:locked?c.fog:c.gray
-  ctx.fillText(...label)
+  function label(part,left,y,width){
+    const locked=part.status==='locked'
+    const args=[part.number,left,y,width*.38]
+    ctx.globalAlpha=1
+    ctx.strokeStyle=locked?c.haze:c.paper
+    ctx.strokeText(...args)
+    ctx.globalAlpha=locked?t.frontier?.9:.68:anchor&&!active?.78:.94
+    ctx.fillStyle=active||!anchor&&part.status==='ready'?c.key:locked?c.fog:c.gray
+    ctx.fillText(...args)
+  }
+  if(!anchor&&t.sections.length>1&&z>=.15){
+    for(const p of t.sections)label(p,p.left+size*.55,p.top+size,p.w)
+  }else{
+    const y=t.extent.top+size*1.06
+    const {left,right}=t.strips.find(strip=>strip.bottom>y)
+    const inset=active?size*.6:Math.max(size*.86,Math.min(size*2.2,(t.left-left)*.65+size*.7))
+    label(t,left+inset,y,right-left)
+  }
   ctx.restore()
 }
 

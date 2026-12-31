@@ -26,12 +26,7 @@ export function start(configs){
   }
 
   startSession(course,toast)
-  workspace.map=mountWorld((index,step,travel)=>{
-    if(index===session.at&&step===session.taskIndex){
-      resetPanels(true)
-      render(true,true)
-    }else go(index,false,step,travel)
-  })
+  workspace.map=mountWorld((index,step,travel)=>go(index,false,step,travel))
 
   new ResizeObserver(fitHeader).observe($('header'))
   document.fonts.ready.then(fitHeader)

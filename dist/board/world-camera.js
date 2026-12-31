@@ -43,11 +43,21 @@ export function mapView(map,limits,base,zoom,dx=0,dy=0,startX=dx,startY=dy){
   return {x:clamp(x,0,map.width),y:clamp(y,0,map.height),z}
 }
 
+// Multiple tasks share one outline. Split their hit areas halfway
+// across each gap, matching the cutoff used for the locked overlay.
+export function taskAtPoint(map,x,y){
+  const tile=map.at(x,y)
+  if(!tile)return
+  const parts=tile.sections
+  for(let i=1;i<parts.length;i++)if(y<(parts[i-1].bottom+parts[i].top)/2)return parts[i-1]
+  return parts.at(-1)
+}
+
 export function focusTarget(map,limits,camera){
-  const tile=map.at(camera.x,camera.y)
-  if(!tile||tile.status==='locked'||camera.z<limits.enter)return
+  const part=taskAtPoint(map,camera.x,camera.y)
+  if(!part||part.status==='locked'||camera.z<limits.enter)return
   // A seam is deliberately neutral. The camera must come to rest inside a task.
-  if(Math.abs(tile.x-camera.x)<tile.w*.43&&Math.abs(tile.y-camera.y)<tile.h*.43)return tile
+  if(Math.abs(part.x-camera.x)<part.w*.43&&Math.abs(part.y-camera.y)<part.h*.43)return part
 }
 
 // Small wheel steps can continue past the editor's minimum zoom. A pinch

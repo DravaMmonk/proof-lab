@@ -3,30 +3,28 @@ import {close,topDialog} from './dialogs.js'
 import {mapBar} from './world-controls.js'
 import {summary} from './summary.js'
 import {bindMapGestures} from '../board/world-gestures.js'
-import {focusTarget,frameRoutes,mapScales,mapView,travelView,pauseGate} from '../board/world-camera.js'
+import {taskAtPoint,focusTarget,frameRoutes,mapScales,mapView,travelView,pauseGate} from '../board/world-camera.js'
 
 const centered=(t,z)=>({x:t.x,y:t.y,z})
 export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
   const panel=$('atlas'),canvas=$('proof-map'),light=$('proof-light')
+  const hint=$('atlas-hint')
   const browsing=()=>!panel.hidden
   const gate=pauseGate(265,pending=>panel.classList.toggle('waiting',pending))
-  let map,current,limits,view,branches,selected,accent
+  let map,current,limits,view,branches,selected,accent,keyTarget
   function cancel(){
     gate.cancel()
+    keyTarget=null
+    hint.hidden=true
     if(branches){branches=null;refresh()}
     interrupt()
   }
-  function manual(){
-    cancel()
-    selected=null
-  }
   function full(){return centered(map.root,limits.full)}
   function draw(){
-    const tile=map.at(view.x,view.y)
-    const focus=view.z>=limits.near*.74?tile:null
+    const focus=view.z>=limits.near*.74?taskAtPoint(map,view.x,view.y):null
     if(focus!==selected){
       selected=focus
-      accent=focus?map.links.filter(w=>w.from.tile===focus||w.to.tile===focus):[]
+      accent=focus?[...focus.entries,...focus.exits]:[]
     }
     const grid=23*view.z*2**Math.max(0,Math.ceil(Math.log2(.62/view.z)))
     panel.style.backgroundSize=grid+'px '+grid+'px'
@@ -56,7 +54,7 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     if(paths){
       const goal=frameRoutes(map,limits,current.tile,paths)
       travel(goal,()=>signal(paths,'cross',1080,()=>{branches=null;refresh()}),600)
-    }else travel(centered(current.tile,limits.near))
+    }else travel(centered(current,limits.near))
   }
   function hide(){
     reset()
@@ -77,29 +75,33 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     view=view.z<=old.full+.001?full():mapView(map,limits,view,view.z*limits.near/old.near)
     refresh()
   }
-  function enter(tile){
-    const part=tile===current.tile?current:tile.active
-    if(part.status==='locked')return
+  function enter(part){
+    if(part.status==='locked'){
+      hint.textContent=part.number+' 尚未解锁'
+      hint.hidden=false
+      return
+    }
     travel(centered(part,limits.focus),()=>{
+      const returning=part===current
       hide()
-      play(part)
+      if(!returning)play(part)
     },480)
   }
   function settle(){
-    const tile=focusTarget(map,limits,view)
-    if(tile)gate.wait(()=>{
-      if(browsing()&&!topDialog()&&tile===focusTarget(map,limits,view))enter(tile)
+    const part=focusTarget(map,limits,view)
+    if(part)gate.wait(()=>{
+      if(browsing()&&!topDialog()&&part===focusTarget(map,limits,view))enter(part)
     })
   }
   function tap(x,y){
-    const t=map.at(view.x+x/view.z,view.y+y/view.z)
-    if(!t)return
-    if(view.z<limits.near*.73||t.status==='locked')travel(centered(t,Math.max(view.z,limits.near)))
-    else enter(t)
+    const part=taskAtPoint(map,view.x+x/view.z,view.y+y/view.z)
+    if(!part)return
+    if(view.z<limits.near*.74)travel(centered(part,limits.near))
+    else enter(part)
   }
   const reset=bindMapGestures(canvas,{
     get browsing(){return browsing()},
-    start(){manual();return view},
+    start(){cancel();return view},
     change(base,factor,dx,dy,sx,sy){
       view=mapView(map,limits,base,base.z*factor,dx,dy,sx,sy)
       refresh()
@@ -108,10 +110,10 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
   function action(key){
     if(key==='recap'){close();summary();return}
     if(!browsing())return
-    manual()
+    cancel()
     switch(key){
       case 'return':if(topDialog())close();hide();break
-      case 'current':travel(centered(current.tile,limits.near));break
+      case 'current':travel(centered(current,limits.near));break
       case 'full':travel(full());break
       case 'minus':travel(mapView(map,limits,view,view.z/1.55));break
       case 'plus':travel(mapView(map,limits,view,view.z*1.55),settle);break
@@ -121,14 +123,24 @@ export function mountAtlas({animate,interrupt,paint,play,refresh,signal}){
     if(topDialog()||e.ctrlKey||e.metaKey||e.altKey)return
     const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]
     const key={Escape:'return',Home:'current','+':'plus','=':'plus','-':'minus',End:'full'}[e.key]
-    const t=map.at(view.x,view.y)
+    // Consecutive keystrokes act on the requested task even while the
+    // camera is still crossing the previous one.
+    const part=keyTarget??taskAtPoint(map,view.x,view.y)
     if(delta){
-      manual()
+      panel.focus({preventScroll:true})
       const [dx,dy]=delta
-      const n=t?map.neighbor(t,dx,dy):map.at(view.x+dx*map.w,view.y+dy*map.h)
-      if(n)travel(centered(n,Math.max(limits.near,view.z)),settle)
+      const sibling=dy&&part?.tile.sections[part.step+dy]
+      const next=sibling||(part?map.neighbor(part.tile,dx,dy):map.at(view.x+dx*map.w,view.y+dy*map.h))?.active
+      if(next){
+        cancel()
+        keyTarget=next
+        travel(centered(next,Math.max(limits.near,view.z)),()=>{
+          keyTarget=null
+          settle()
+        })
+      }
     }else if(key)action(key)
-    else if(e.key==='Enter'&&!e.target.closest('button')&&t){manual();enter(t)}
+    else if(e.key==='Enter'&&!e.target.closest('button')&&part){cancel();enter(part)}
     else return
     e.preventDefault()
   }

@@ -11,7 +11,7 @@ import {sharedCards,followCards} from '../dist/board/world-wires.js'
 import {handles,bezier} from '../dist/board/wire-shape.js'
 import {sameGeometry} from '../dist/board/world-layout.js'
 import {destinations,advance} from '../dist/board/world-pulse.js'
-import {mapScales,mapView,travelView,focusTarget,frameRoutes,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
+import {mapScales,mapView,travelView,taskAtPoint,focusTarget,frameRoutes,zoomExit,zoomIntent,pauseGate} from '../dist/board/world-camera.js'
 
 const {lessons,sources}=course(route())
 const blank=()=>({done:[],taskDone:[],taskAt:{},grants:[],sets:{},notebook:{}})
@@ -395,11 +395,31 @@ test('zoom stays anchored and only a close, unlocked, centered task can snap',()
     assert.equal(pinch.x,view.x)
     assert.equal(pinch.y,view.y)
     assert.equal(focusTarget(map,limits,view),undefined)
-    assert.equal(focusTarget(map,limits,pinch),tile)
+    assert.equal(focusTarget(map,limits,pinch),tile.active)
     assert.equal(focusTarget(map,limits,{...pinch,x:tile.x+.46*tile.w}),undefined)
     assert.equal(focusTarget(map,limits,{...pinch,x:tile.x+tile.w}),undefined)
     assert.equal(mapView(map,limits,view,1e-6).z,limits.full)
     assert.equal(mapView(map,limits,view,1e6).z,limits.max)
+  }
+})
+
+test('atlas hit testing and focus follow the actual task and never enter a locked sibling',()=>{
+  const state=blank()
+  complete(state,0)
+  for(const phone of [false,true]){
+    for(const progress of [state,solved]){
+      const map=world(progress,phone)
+      const limits=mapScales(map,phone?440:1366,phone?956:768)
+      for(const p of map.tasks){
+        for(const c of p.diagram.cards)assert(taskAtPoint(map,c.x,c.y)===p,p.key)
+        assert(focusTarget(map,limits,{x:p.x,y:p.y,z:limits.focus})===(p.status==='locked'?undefined:p),p.key)
+        if(!p.step)continue
+        const previous=p.tile.sections[p.step-1],y=(previous.bottom+p.top)/2
+        assert(taskAtPoint(map,p.x,y-1)===previous)
+        assert(taskAtPoint(map,p.x,y+1)===p)
+        assert.equal(focusTarget(map,limits,{x:p.x,y,z:limits.focus}),undefined)
+      }
+    }
   }
 })
 

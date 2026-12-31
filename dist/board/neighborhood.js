@@ -8,8 +8,7 @@ function copyPart(source){
   const cards=source.diagram.cards.map(c=>({...c}))
   const byId=new Map(cards.map(c=>[c.id,c]))
   const wires=source.diagram.wires.map(({from,to,port})=>({from:byId.get(from.id),to:byId.get(to.id),port}))
-  const number=source.tile.number+(source.tile.sections.length>1?'.'+(source.step+1):'')
-  return {...source,source,number,diagram:{cards,byId,wires}}
+  return {...source,source,diagram:{cards,byId,wires}}
 }
 
 function place(part,x,y){

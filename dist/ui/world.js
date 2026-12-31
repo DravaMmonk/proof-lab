@@ -139,7 +139,7 @@ export function mountWorld(enter){
   }
   function play(part){
     knownBeforeWin=null
-    enter(part.index,part.step,'world')
+    enter(part.index,part.step,part.index===session.at?'task':'world')
     scene()
     refresh()
     introduce()

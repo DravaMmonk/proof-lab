@@ -2,7 +2,7 @@
 
 ## Exploring the map
 
-The atlas contains 360 regions for 519 tasks. All the tasks of a level share one outline and one number. Solve the first matching puzzle to open three adjacent exits. They lead to type universes, propositions and another matching exercise. All three are immediately playable.
+The atlas contains 360 regions for 519 tasks. All the tasks of a level share one outline. Zoom in to see the individual task numbers. Solve the first matching puzzle to open three adjacent exits. They lead to type universes, propositions and another matching exercise. All three are immediately playable.
 
 | Action | Desktop | Portrait |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The atlas contains 360 regions for 519 tasks. All the tasks of a level share one
 | Change tasks | Drag along a task connection or use the task buttons. | Drag vertically across a task boundary or tap the task buttons. |
 | Open the whole map | Zoom out or click the map button. | Pinch inward or tap the map button. |
 | Explore the atlas | Drag, scroll to zoom, or use arrows and plus/minus keys. | Pan with one finger and pinch with two. |
-| Enter a level | Click, press Enter or zoom toward a playable region and pause. | Tap a nearby region or spread two fingers and pause. |
+| Enter a level | Click a task, press Enter or zoom toward a playable task and pause. | Tap a task or spread two fingers and pause. |
 | Return | Press Escape or click Return. | Tap Return. |
 
 The [camera](../dist/board/world-camera.js) waits for 265 ms of quiet input at the zoom threshold. Reversing direction cancels the switch. Workbench panning stays in a [local view](../dist/board/neighborhood.js) with only the incoming and outgoing connections of the active task. A single neighboring level may contribute multiple distinct task boards. Task numbers distinguish local boards such as 1-4.1 and 1-4.2 within the same atlas region. Its editable center initially takes 95% of the width and height between the controls. A long proof extends beyond that window. Only the center accepts edits. The [pan handler](../dist/board/world-pan.js) previews the destination until release. Reversing or canceling a drag leaves the editor, selected case, observation list and undo history untouched.
