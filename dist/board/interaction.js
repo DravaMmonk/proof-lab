@@ -100,7 +100,8 @@ document.addEventListener('pointerdown',e=>{
   hold={pointer:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
     clearHold()
     if(!el.isConnected||workspace.gesture?.moved||(topDialog()&&topDialog()!==el.closest('dialog')))return
-    if(!tip)stopDrag()
+    // A phone tooltip is passive. The same finger can still start a drag.
+    if(!tip&&!card)stopDrag()
     workspace.ignoreClick=Infinity
     if(card){showCardTypes(card);return}
     if(tip){showTooltip(el);return}
@@ -208,6 +209,7 @@ document.addEventListener('pointermove',e=>{
   }
   if(!g.moved){
     g.moved=true
+    hideTooltip()
     // Touch already captured the original label or SVG. Transferring its
     // capture to the parent would fire lostpointercapture and cancel the drag.
     if(!e.target.hasPointerCapture?.(e.pointerId)){

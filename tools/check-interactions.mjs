@@ -1,0 +1,220 @@
+// Optional browser regression run. Use a new, isolated client and a loopback preview.
+import assert from 'node:assert/strict'
+import {createServer} from 'node:http'
+import {createRequire} from 'node:module'
+import {handle} from './preview/preview.mjs'
+
+const engine=process.argv[2]||'chromium'
+assert(['chromium','webkit'].includes(engine))
+const playwright=createRequire(import.meta.url)('playwright')
+const browser=await playwright[engine].launch({executablePath:process.env.PROOF_BROWSER_PATH})
+const server=createServer(handle)
+const phone={width:440,height:956}
+const page=await browser.newPage({viewport:phone,screen:phone,hasTouch:true,isMobile:true,deviceScaleFactor:3})
+page.setDefaultTimeout(20000)
+const errors=[]
+page.on('pageerror',error=>errors.push(error.message))
+const first=selector=>page.locator(selector).first()
+const tap=command=>first('[data-do="'+command+'"]').tap()
+const visible=selector=>first(selector).waitFor({state:'visible'})
+const intro=()=>visible('dialog.preface[open]')
+const frames=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+async function center(selector){
+  const {x,y,width,height}=await first(selector).boundingBox()
+  return {x:x+width/2,y:y+height/2}
+}
+async function open(){
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  await page.route('**/*.css',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace(/env\(safe-area-inset-top[^)]*\)/g,'62px')
+      .replace(/env\(safe-area-inset-bottom[^)]*\)/g,'34px')
+    await route.fulfill({response,body})
+  })
+  await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}))
+  await page.goto('http://127.0.0.1:'+server.address().port+'/desk/')
+  await intro()
+  await page.evaluate(async()=>{
+    await document.fonts.ready
+    const course=await import('./course/session.js')
+    const {session,lessons}=course
+    const {workspace}=await import('./board/workspace.js')
+    const {go}=await import('./board/board.js')
+    const {position}=await import('./board/layout.js')
+    const {closeAll}=await import('./ui/dialogs.js')
+    const byId=id=>document.getElementById(id)
+    const visit=(number,step)=>{
+      course.data.developer=course.data.open=true
+      go(lessons.findIndex(l=>l.number===number||l.id===number),false,step)
+      if(session.lesson.number!==number&&session.lesson.id!==number)throw Error('Could not load '+number)
+      closeAll()
+    }
+    const preview=()=>['left','top'].map(key=>parseFloat(byId('node-p0').style[key]))
+    const overlaps=[]
+    document.addEventListener('beforetoggle',e=>{
+      if(e.newState==='open'&&e.target.matches('dialog.preface')&&
+          (workspace.map.traveling||workspace.map.browsing||document.querySelector('.travel-layer')))overlaps.push(session.lesson.number)
+    },true)
+    window.lab={session,workspace,visit,position,preview,byId,overlaps}
+  })
+}
+async function profile(){
+  await tap('close')
+  const camera=await page.evaluate(()=>lab.workspace.camera)
+  for(const action of ['settings','profiles','newProfile'])await tap(action)
+  await page.fill('#name','新玩家')
+  await page.setViewportSize({width:phone.width,height:480})
+  await frames()
+  await page.evaluate(()=>lab.byId('name').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true})))
+  assert(await first('#name').isVisible())
+  assert(!await first('#screen-notice').isVisible())
+  await page.keyboard.press('Enter')
+  await page.setViewportSize(phone)
+  await intro()
+  await tap('close')
+  await page.setViewportSize({width:phone.height,height:phone.width})
+  await visible('#screen-notice')
+  await page.setViewportSize(phone)
+  await first('#screen-notice').waitFor({state:'hidden'})
+  await frames()
+  assert.deepEqual(await page.evaluate(()=>lab.workspace.camera),camera)
+}
+async function pass(links){
+  for(const [from,to] of links){
+    await first('[data-port="s'+from+'"]').tap()
+    await first('[data-port="t'+to+'.0"]').tap()
+  }
+  await tap('submit')
+  await visible('dialog.success[open]')
+  assert(!await page.evaluate(()=>lab.workspace.map.traveling||lab.workspace.map.browsing))
+  await tap('continue')
+  await page.keyboard.press('Enter')
+}
+async function progression(){
+  // Locate the actual label painted on the atlas, without hardcoded screen coordinates.
+  await page.evaluate(()=>{
+    const ctx=lab.byId('proof-map').getContext('2d'),write=ctx.fillText
+    ctx.fillText=function(text,x,y,...args){
+      if(text==='1-3.1'&&lab.workspace.map.browsing){
+        const {a,d,e,f}=this.getTransform(),scale=this.canvas.clientWidth/this.canvas.width
+        lab.branch=[(a*x+e)*scale,(d*y+f)*scale]
+      }
+      return write.call(this,text,x,y,...args)
+    }
+  })
+  await pass([[1,0],[2,2]])
+  await page.waitForFunction(()=>lab.branch&&lab.workspace.map.browsing&&!lab.workspace.map.traveling)
+  const [x,y]=await page.evaluate(()=>lab.branch)
+  await page.touchscreen.tap(x+22,y+28)
+  await intro()
+  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-3')
+  await tap('close')
+  await pass([[0,1],[1,2],[2,0]])
+  await intro()
+  assert.equal(await page.evaluate(()=>lab.session.taskIndex),1)
+  await tap('close')
+}
+async function visit(number,step){
+  await page.evaluate(([number,step])=>lab.visit(number,step),[number,step])
+  await frames()
+}
+async function move(){
+  const cdp=engine==='chromium'&&await page.context().newCDPSession(page)
+  const pointer=async(type,x,y)=>{
+    if(cdp)return cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:x==null?[]:[{x,y,id:1}]})
+    if(x!=null)await page.mouse.move(x,y)
+    if(type==='Start')await page.mouse.down()
+    if(type==='Cancel')await page.keyboard.press('Escape')
+    if(x==null)await page.mouse.up()
+  }
+  const before=await page.evaluate(()=>lab.position('p0'))
+  for(const cancel of [true,false]){
+    const {x,y}=await center('#node-p0 .node-head')
+    await pointer('Start',x,y)
+    if(!cancel)await visible('.type-row')
+    await pointer('Move',x+46,y+16)
+    await page.waitForFunction(()=>lab.workspace.gesture?.moved)
+    assert.equal(await page.locator('.type-row').count(),0)
+    await page.setViewportSize({...phone,height:phone.height-(cancel?56:0)})
+    await frames()
+    const firstX=await page.evaluate(()=>lab.preview()[0])
+    await pointer('Move',x+60,y+32)
+    await page.waitForFunction(firstX=>lab.preview()[0]!==firstX,firstX)
+    const preview=await page.evaluate(()=>lab.preview())
+    assert.deepEqual(await page.evaluate(()=>lab.position('p0')),before)
+    assert.notDeepEqual(preview,before)
+    await pointer(cancel?'Cancel':'End')
+    await page.waitForFunction(()=>!lab.workspace.gesture)
+    await frames()
+    assert.deepEqual(await page.evaluate(()=>lab.position('p0')),cancel?before:preview)
+    assert.equal(await page.evaluate(()=>lab.session.undo.length),cancel?0:1)
+  }
+  await tap('undo')
+  assert.deepEqual(await page.evaluate(()=>lab.position('p0')),before)
+  await tap('redo')
+  assert.notDeepEqual(await page.evaluate(()=>lab.position('p0')),before)
+}
+async function neighbors(){
+  await visit('2-3',1)
+  const shape=selector=>page.evaluate(selector=>{
+    const nodes=Array.from(document.querySelectorAll(selector+' .node'))
+    return nodes.map(n=>[n.innerText,n.offsetLeft-nodes[0].offsetLeft,n.offsetTop-nodes[0].offsetTop,n.offsetWidth,n.offsetHeight])
+  },selector)
+  const expected=await shape('#pieces')
+  const wires=await page.locator('#wires .lead').count()
+  await visit('2-3',2)
+  await move()
+  const state=()=>page.evaluate(()=>[lab.session.taskIndex,lab.session.board,lab.session.undo.length,lab.workspace.camera])
+  const before=await state()
+  for(const cancel of [true,false]){
+    const [x,y]=await page.evaluate(()=>{
+      const board=lab.byId('board')
+      for(let y=320;y<=460;y+=25)for(let x=14;x<=140;x+=20)if(document.elementFromPoint(x,y)===board)return [x,y]
+    })
+    await page.mouse.move(x,y)
+    await page.mouse.down()
+    await page.mouse.move(x,y+460,{steps:8})
+    await visible('#world-hint')
+    const target='.map-preview[data-task="2-3.2"]'
+    assert.deepEqual(await shape(target),expected)
+    assert.equal(await page.locator(target+' .lead').count(),wires)
+    assert.equal(await page.locator(target+' :is([id],button,[tabindex])').count(),0)
+    assert.equal(await page.evaluate(()=>lab.session.taskIndex),2)
+    if(cancel)await page.keyboard.press('Escape')
+    await page.mouse.up()
+    if(cancel)assert.deepEqual(await state(),before)
+  }
+  await intro()
+  assert.equal(await page.evaluate(()=>lab.session.taskIndex),1)
+  await tap('close')
+}
+async function cases(){
+  await visit('lab-fibres',1)
+  await tap('cases')
+  const grid=first('#case-panel .case-grid')
+  assert.equal(await grid.evaluate(el=>el.querySelector('tr').cells.length),129)
+  await grid.locator('button[tabindex="0"]').press('End')
+  assert.equal(await page.evaluate(()=>lab.session.caseIndex),127)
+  assert(await grid.evaluate(el=>Array.from(el.querySelectorAll('tr')).every(row=>row.querySelector('td.current'))))
+  const scroll=el=>[el.scrollLeft,el.scrollTop]
+  await grid.evaluate(el=>{el.scrollLeft=el.scrollWidth*.45;el.scrollTop=el.scrollHeight})
+  const position=await grid.evaluate(scroll)
+  assert(position[0]>0)
+  await tap('cases')
+  await tap('cases')
+  assert.deepEqual(await grid.evaluate(scroll),position)
+}
+try{
+  await open()
+  await profile()
+  await progression()
+  await neighbors()
+  await cases()
+  assert.deepEqual(await page.evaluate(()=>lab.overlaps),[])
+  assert.deepEqual(errors,[])
+  console.log(engine+' passed profile, progression, drag, neighboring board and case checks.')
+}finally{
+  await browser.close()
+  server.close()
+  server.closeAllConnections()
+}

@@ -27,6 +27,7 @@ Run commands from the repository root with Node.js 22.12 or later.
 - The remote launcher requires `cloudflared`, `qrencode` and a private tunnel token at `~/.cloudflared/proof-lab-preview.token` (mode 600). Never commit the token. The `proof-lab-preview` Worker uses `tools/preview/worker.mjs` with a `PREVIEW` VPC service binding to `127.0.0.1:8963` through the named tunnel. The QR display on port 8962 stays local. Deploy Worker changes separately from the static site.
 - Both preview launchers reload the game after changes in `dist/`. Reload waits for gestures and validation to finish and pauses if saving progress fails. The published site still asks before refreshing.
 - Run `node --test tests/*.mjs test-versions.mjs` for the full suite. The release workflow also calls `node test-versions.mjs` independently.
+- With the optional `playwright` package and browser binaries installed, run `node tools/check-interactions.mjs chromium` and `node tools/check-interactions.mjs webkit`. Each run starts a loopback preview and an isolated player profile. Set `PROOF_BROWSER_PATH` to use a local browser executable.
 
 ## Runtime
 
