@@ -64,6 +64,28 @@ async function rotate(landscape){
   await page.setViewportSize(landscape?{width:phone.height,height:phone.width}:phone)
   await first('#screen-notice').waitFor({state:landscape?'visible':'hidden'})
 }
+async function openingCards(){
+  const placement=()=>page.evaluate(()=>{
+    const bounds=selector=>document.querySelector(selector).getBoundingClientRect()
+    const input=bounds('#node-s0'),output=bounds('#node-t0')
+    // Short screens may fit the whole circuit at a different zoom.
+    const span=lab.workspace.phone?output.top-input.top:output.left-input.left
+    return {clearance:input.top-bounds('#tools .board-zoom').bottom,span:span/lab.workspace.camera.z}
+  })
+  const original=page.viewportSize()
+  const start=await placement()
+  await page.setViewportSize({...original,height:original.height+180})
+  await frames()
+  await visit('1-1')
+  const tall=await placement()
+  for(const {clearance} of [start,tall]){
+    assert(clearance>=18&&clearance<35,'Unexpected space under the toolbar '+clearance)
+  }
+  assert(Math.abs(tall.span-start.span)<1)
+  await page.setViewportSize(original)
+  await frames()
+  await visit('1-1')
+}
 async function profile(){
   await tap('close')
   const camera=await page.evaluate(()=>lab.workspace.camera)
@@ -536,6 +558,7 @@ async function desktopMap(){
 async function desktopCases(){
   await tap('close')
   await page.waitForFunction(()=>!lab.workspace.phone)
+  await openingCards()
   for(const [number,steps] of [['1-1',1],['1-2',1],['1-3',2],['1-4',2],['1-5',1]]){
     for(let step=0;step<steps;step++){
       await visit(number,step)
@@ -569,6 +592,7 @@ async function desktopCases(){
   await page.setViewportSize(phone)
   await page.waitForFunction(()=>lab.workspace.phone)
   await visit('1-1')
+  await openingCards()
   assert.equal(await page.locator('[data-do=cases],#case-panel,#pieces .reading-space').count(),0)
 }
 try{

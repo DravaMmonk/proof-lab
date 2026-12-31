@@ -529,7 +529,7 @@ for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
   assert.equal(pan(-240,600),20)
 }
 
-// Opening lanes use the minimum viewport, with surplus on both sides.
+// Opening inputs keep their distance from both the toolbar and the goals.
 {
   const cards=['s0','t0'].map(id=>({id,w:82,h:62}))
   const limit=openingHeight(68,true)
@@ -539,9 +539,12 @@ for(const [id,sign] of [['s0',-1],['l0',-1],['t0',1]]){
   assert.deepEqual(start,portraitLayout(cards,{},390,0,limit))
   for(const [w,h] of [[390,448],[430,531],[768,631]]){
     const pos=layout(w,h)
-    assert.equal(pos.t0[1]-pos.s0[1],start.t0[1]-start.s0[1])
-    assert(Math.abs((pos.s0[1]-start.s0[1])*phoneMinZoom-(h-limit)/2)<1)
+    assert.deepEqual(pos,start)
   }
+  const local=[{...cards[0],id:'l0'},cards[1]]
+  assert.equal(openingPortrait(local,{},390,0,448,phoneMinZoom,limit).l0[1],start.s0[1])
+  const single=height=>openingPortrait([cards[1]],{},390,0,height,phoneMinZoom,limit)
+  assert(single(448).t0[1]>single(limit).t0[1])
   const long=Array.from({length:16},(_,i)=>({id:'s'+i,w:140,h:70}))
   assert.deepEqual(openingPortrait(long,{},390,0,448,phoneMinZoom,limit),
     portraitLayout(long,{},390,0,448))
