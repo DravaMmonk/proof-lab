@@ -314,7 +314,8 @@ export function mountWorld(enter,resizeBoard){
   }
   window.addEventListener('blur',leave)
   document.addEventListener('visibilitychange',visibility)
-  document.addEventListener('pointerdown',()=>{if(!workspace.gesture)leave()},true)
+  // Keep the branch buttons mounted until their click reaches the atlas.
+  document.addEventListener('pointerdown',e=>{if(!workspace.gesture&&!e.target.closest?.('#atlas-hint button'))leave()},true)
   return {get browsing(){return atlas.browsing()},action:atlas.action,keyboard:atlas.keyboard,
     get traveling(){return traveling},
     get canContinue(){return !!knownBeforeWin},proceed,

@@ -171,9 +171,9 @@ async function onMap(view='local'){
   await page.waitForFunction(mode=>lab.byId('atlas').dataset.view===mode&&
     lab.workspace.map.browsing&&!lab.workspace.map.traveling,view)
   await frames()
-  assert.equal(await first('#atlas-tools').textContent(),'')
+  assert.match(await first('#atlas-tools').textContent(),/^通关 \d+\/406★ 摘星 \d+\/52$/)
   assert(await page.locator('#atlas-tools button,#tools [data-do="map"]').evaluateAll(keys=>
-    keys.length>=4&&keys.every(key=>key.getAttribute('aria-label')&&key.querySelector('svg')&&
+    keys.length>=3&&keys.every(key=>key.getAttribute('aria-label')&&key.querySelector('svg')&&
       !key.title&&!key.textContent)))
 }
 async function checkAtlasFootprint(){
@@ -237,9 +237,15 @@ async function dragMiddle(number){
     await send('End')
     await cdp.detach()
   }else await page.mouse.up()
-  await page.waitForTimeout(340)
-  const settled=await position()
-  assert(Math.hypot(settled.x-width/2,settled.y-height/2)<2)
+  // Snapping is an interruptible pan. Only transitions into another
+  // view set map.traveling, so wait for the visible circuit itself.
+  const end=Date.now()+5000
+  let settled
+  do{
+    await frames()
+    settled=await position()
+  }while(Math.hypot(settled.x-width/2,settled.y-height/2)>=2&&Date.now()<end)
+  assert(Math.hypot(settled.x-width/2,settled.y-height/2)<2,number+' settled at '+JSON.stringify(settled))
   assert(await page.evaluate(()=>lab.workspace.map.browsing&&!lab.workspace.map.traveling))
 }
 async function pinchMaps(){
@@ -261,7 +267,7 @@ async function pinchMaps(){
   await checkAtlasFootprint()
   await page.touchscreen.tap(phone.width/2,phone.height/2)
   await onMap()
-  assert.match(await first('#atlas').getAttribute('data-focus-task'),/^73-7\./)
+  assert.match(await first('#atlas').getAttribute('data-focus-task'),/^57-7\./)
   await page.touchscreen.tap(phone.width/2,phone.height/2)
   assert.match(await first('#atlas-hint').innerText(),/尚未解锁/)
   assert.equal(await page.locator('#map-faces .node').count(),0)
@@ -271,23 +277,16 @@ async function pinchMaps(){
   assert.deepEqual(await page.evaluate(()=>lab.workspace.camera),before)
 }
 async function progression(){
-  await pass([[1,0],[2,2]])
-  await onMap()
-  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-1')
-  assert.equal(await page.locator('#map-faces .map-preview').count(),4)
-  assert.equal(await page.locator('#map-faces :is([id],button,[tabindex],[data-do])').count(),0)
-  assert.match(await first('#atlas-hint').innerText(),/1-3\.1/)
-  await dragMiddle('1-3.1')
-  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-1')
-  await tap('atlas:full')
-  await onMap('world')
-  await tap('atlas:return')
-  await onMap()
-  assert.equal(await first('#atlas').getAttribute('data-focus-task'),'1-3.1')
-  await enterPreview('1-3.1')
-  await intro()
-  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-3')
-  await tap('close')
+  // The first fork now follows both tasks about propositions and proofs.
+  for(const [links,number,step] of [
+    [[[1,0],[2,2]],'1-2',0],
+    [[[0,2],[1,0],[2,1]],'1-3',0]
+  ]){
+    await pass(links)
+    await intro()
+    assert.deepEqual(await page.evaluate(()=>[lab.session.lesson.number,lab.session.taskIndex]),[number,step])
+    await tap('close')
+  }
   await page.evaluate(()=>{
     const transfer=lab.transfer={frames:0,gap:0,duplicates:0}
     const center=el=>{
@@ -341,13 +340,77 @@ async function progression(){
   const transfer=await page.evaluate(()=>lab.transfer)
   assert(transfer.frames>2&&transfer.gap<.5&&!transfer.duplicates,JSON.stringify(transfer))
   assert.equal(await page.evaluate(()=>lab.session.taskIndex),0)
+  await tap('task:1')
+  await intro()
+  await tap('close')
+  await pass([[1,0],[0,1]])
+  await onMap()
+  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-3')
+  assert.equal(await page.locator('#map-faces :is([id],button,[tabindex],[data-do])').count(),0)
+  const options=page.locator('#atlas-hint button')
+  assert.deepEqual(await options.allTextContents(),['主线 2-1.1函数应用与推理','支线 1-4字母与数值的类型'])
+  assert(await options.evaluateAll(buttons=>buttons.every(b=>b.clientHeight>=44&&b.clientWidth>=100)))
+  await tap('atlas:side')
+  await intro()
+  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-4')
+  await tap('close')
+  // Return to the same junction to check pan, zoom and direct entry.
+  await page.evaluate(async()=>{
+    const {lessons}=await import('./course/session.js')
+    const {go}=await import('./board/board.js')
+    const {closeAll}=await import('./ui/dialogs.js')
+    go(lessons.findIndex(l=>l.number==='1-3'),false,1)
+    closeAll()
+  })
+  await frames()
+  await page.evaluate(()=>lab.workspace.map.open())
+  await onMap()
+  for(const target of ['1-4','2-1.1'])await visible('#map-faces [data-task="'+target+'"] .node')
+  await dragMiddle('2-1.1')
+  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-3')
+  await tap('atlas:full')
+  await onMap('world')
+  await tap('atlas:return')
+  await onMap()
+  assert.equal(await first('#atlas').getAttribute('data-focus-task'),'2-1.1')
+  await enterPreview('2-1.1')
+  await intro()
+  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'2-1')
+  await tap('close')
 }
 async function visit(number,step){
   await page.evaluate(([number,step])=>lab.visit(number,step),[number,step])
   await frames()
 }
+async function sources(){
+  await visit('lab-drop')
+  await page.evaluate(async()=>{
+    const {showSource}=await import('./ui/origins.js')
+    const {index,task}=lab.session.library.parts.get('halfRoot')
+    showSource(index+'/'+task.taskId+'/halfRoot')
+  })
+  const dialog=first('dialog.source-sheet[open]')
+  const panel=dialog.locator('.origin-index')
+  await panel.locator('summary').tap()
+  const rows=panel.locator(':scope > ol > li')
+  assert(await rows.count()>=10)
+  const link=rows.first().locator('.origin-cite').first()
+  assert.match(await link.innerText(),/^#2 .+/)
+  await link.tap()
+  await frames()
+  assert(await rows.nth(1).evaluate(el=>el===document.activeElement))
+  assert(await dialog.locator('section').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+  await rows.nth(1).locator('[data-do^="source:"]').tap()
+  await visible('dialog.source-sheet[open] ~ dialog.source-sheet[open]')
+  const sheets=page.locator('dialog.source-sheet[open]')
+  assert.match(await sheets.last().locator('.sub').first().innerText(),/37-5/)
+  await sheets.last().locator('.dialog-back').tap()
+  await dialog.locator('.dialog-back').tap()
+  assert.equal(await sheets.count(),0)
+  assert.equal(await page.evaluate(()=>lab.session.lesson.id),'lab-drop')
+}
 async function singleLevel(){
-  // Solving 3-1 with only its prerequisites complete opens just 14-1.
+  // Solving 3-1 with only its prerequisites complete opens just 3-2.
   await page.evaluate(async()=>{
     const {lessons,data}=await import('./course/session.js')
     const {recordTask}=await import('./course/progress.js')
@@ -368,11 +431,11 @@ async function singleLevel(){
   await tap('continue')
   assert(await page.evaluate(()=>!lab.workspace.map.browsing&&!!document.querySelector('.travel-layer')))
   await intro()
-  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'14-1')
+  assert.equal(await page.evaluate(()=>lab.session.lesson.number),'3-2')
   assert(await first('#atlas').isHidden())
   await page.reload()
   await intro()
-  assert.match(await first('dialog.preface h2').innerText(),/14-1/)
+  assert.match(await first('dialog.preface h2').innerText(),/3-2/)
 }
 async function move(){
   const cdp=engine==='chromium'&&await page.context().newCDPSession(page)
@@ -422,7 +485,7 @@ async function neighbors(){
   },selector)
   // Start with no measured cards for the destination in this viewport.
   await page.setViewportSize({width:320,height:520})
-  for(const [number,from] of [['1-4',0],['2-3',2]]){
+  for(const [number,from] of [['1-5',0],['2-5',2]]){
     await visit(number,from)
     await page.evaluate(dy=>{
       const {map,camera}=lab.workspace
@@ -443,12 +506,12 @@ async function neighbors(){
   await page.mouse.move(gate.x+62,gate.y-12,{steps:6})
   await page.mouse.up()
   assert.equal(await page.evaluate(()=>lab.session.undo.length),1)
-  await first('[data-port="l0"]').tap()
+  await first('[data-port="l1"]').tap()
   await first('[data-port="p1.0"]').tap()
   const expected=await shape('#pieces')
   const wires=await page.locator('#wires .lead').count()
   assert.equal(wires,3)
-  await visit('2-3',2)
+  await visit('2-3',0)
   await move()
   const state=()=>page.evaluate(()=>[lab.session.taskIndex,lab.session.board,lab.session.undo.length,lab.workspace.camera])
   const before=await state()
@@ -459,7 +522,7 @@ async function neighbors(){
     })
     await page.mouse.move(x,y)
     await page.mouse.down()
-    await page.mouse.move(x,y+460,{steps:8})
+    await page.mouse.move(x,y-298,{steps:8})
     await visible('#world-hint')
     await page.waitForFunction(()=>['tools','mission','shelf','controls'].every(id=>getComputedStyle(lab.byId(id)).visibility==='hidden'))
     assert(await page.evaluate(()=>lab.byId('world-hint').getBoundingClientRect().bottom<lab.byId('board').getBoundingClientRect().top+60))
@@ -467,7 +530,7 @@ async function neighbors(){
     assert.deepEqual(await shape(target),expected)
     assert.equal(await page.locator(target+' .lead').count(),wires)
     assert.equal(await page.locator(target+' :is([id],button,[tabindex])').count(),0)
-    assert.equal(await page.evaluate(()=>lab.session.taskIndex),2)
+    assert.equal(await page.evaluate(()=>lab.session.taskIndex),0)
     if(cancel)await page.keyboard.press('Escape')
     else await page.evaluate(selector=>{
       const observer=new MutationObserver(()=>{
@@ -614,6 +677,21 @@ async function wireLayers(){
   assert.equal(await page.locator('#wire-preview [d],#ports .snapped,#ports .armed').count(),0)
 }
 async function cases(){
+  await visit('lab-negative-price')
+  await page.evaluate(async()=>{
+    const {preface}=await import('./ui/mission.js')
+    preface()
+  })
+  const conditions=first('dialog.preface[open] .goal-conditions')
+  await conditions.locator('summary').tap()
+  assert.match(await conditions.innerText(),/倍率 < −1[\s\S]*倍率 × 倒数 = 1/)
+  assert(await conditions.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+  await tap('close')
+  await visit('lab-timer',1)
+  await tap('cases')
+  assert.deepEqual(await page.locator('#case-panel tr:last-child td').evaluateAll(cells=>
+    cells.slice(0,7).map(cell=>cell.innerText.trim())),['2','1','0','2','1','0','2'])
+  await tap('cases')
   await visit('s2-1-pred')
   await page.evaluate(async()=>{
     const {edit}=await import('./board/board.js')
@@ -717,7 +795,7 @@ async function desktopMap(){
     return [.05,.5,.95].every(x=>[.05,.5,.95].every(y=>
       ctx.getImageData(Math.floor(x*canvas.width),Math.floor(y*canvas.height),1,1).data[3]>0))
   }))
-  await dragMiddle('2-1.2')
+  await dragMiddle('2-2.2')
   await page.mouse.wheel(0,100)
   await onMap('world')
   await checkAtlasFootprint()
@@ -751,7 +829,7 @@ async function desktopMap(){
   await page.mouse.click(512,300)
   await onMap()
   const focus=await first('#atlas').getAttribute('data-focus-task')
-  assert.match(focus,/^73-7\./)
+  assert.match(focus,/^57-7\./)
   await page.setViewportSize(phone)
   await visible('#atlas-layout.play-phone .node')
   assert.equal(await first('#atlas').getAttribute('data-focus-task'),focus)
@@ -771,7 +849,7 @@ async function desktopCases(){
   await tap('close')
   await page.waitForFunction(()=>!lab.workspace.phone)
   await openingCards()
-  for(const [number,steps] of [['1-1',1],['1-2',1],['1-3',2],['1-4',2],['1-5',1]]){
+  for(const [number,steps] of [['1-1',1],['1-2',1],['1-3',2],['1-4',1],['1-5',2],['1-6',1]]){
     for(let step=0;step<steps;step++){
       await visit(number,step)
       await first('#node-s0').click()
@@ -833,6 +911,7 @@ try{
   await neighbors()
   await recovery()
   await cases()
+  await sources()
   assert.deepEqual(await page.evaluate(()=>lab.overlaps),[])
   await page.close()
   await open(false)
@@ -842,7 +921,7 @@ try{
   await open(false)
   await singleLevel()
   assert.deepEqual(errors,[])
-  console.log(engine+' passed startup, profile, single and branching unlocks, drag, neighboring board, recovery and case checks.')
+  console.log(engine+' passed startup, profile, single and branching unlocks, drag, neighboring board, recovery, case and source index checks.')
 }finally{
   await browser.close()
   server.close()

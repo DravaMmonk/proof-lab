@@ -10,7 +10,7 @@ export const B='Bool',P='Prop',N='Nat',I='Int',Q='Rat',S='Bool → Prop'
 export const F='Bool → Bool',R='Bool → Bool → Prop'
 export function A(f,...xs){
   const op=Array.isArray(f)&&ops[f[0]]
-  if(op?.theorem&&op.inputs.length)f=[f[0],...xs.splice(0,op.inputs.length)]
+  if(op?.theorem&&op.inputs.length&&f.length===1)f=[f[0],...xs.splice(0,op.inputs.length)]
   return xs.reduce((v,x)=>['app',v,x],f)
 }
 export const same=(expected,msg='这条线路没有满足约定。',actual='$0')=>claim(['same',actual,expected],msg)
@@ -52,7 +52,7 @@ export function task(objective,given,goals,answers,workshop,options={}){
   if(outputs.length!==answers.length)throw Error('Bad goal count '+objective)
   return {
     objective,taskKind,context,inputs,outputs,additionalCases:[],...(creates?{creates}:{}),...(workshop?{workshop}:{}),
-    ...(options.formerLevel?{formerLevel:options.formerLevel}:{}),
+    ...(options.taskId?{taskId:options.taskId}:{}),...(options.formerLevel?{formerLevel:options.formerLevel}:{}),
     components:{unlock,recommended:[],...(only?{only}:{}),...(disabled?{disabled}:{})},
     presentation:{mode:workshop?'build':'proof',layout:'auto',showTerms:!hideTerms,symbols:symbols||{}},
     intro,...(options.introPages?{introPages:options.introPages}:{}),hints,outro,initialBoard:start?wire(keys,start):blank(),referenceAnswer:wire(keys,answers),
@@ -61,7 +61,8 @@ export function task(objective,given,goals,answers,workshop,options={}){
 }
 export const make=(key,objective,answer,options={})=>{
   const {inputs,out,title}=ops[key]
-  const rec=!!contract(key).recurrence
+  const {recurrence}=contract(key)
+  const rec=recurrence&&!recurrence.higher
   const domains=rec?inputs.slice(0,-1):inputs
   return task(objective,Object.fromEntries(domains.map((type,i)=>['ab'[i],type])),
     {[title]:rec?inputs.at(-1)+' → '+out:out},[answer],contract(key),{...options,creates:key})
@@ -82,7 +83,7 @@ export function lesson(id,title,phase,formula,idea,...tasks){
     id:'lab-'+id,title,phase,version:2,proofWorkspace:'workshop',
     encyclopedia:{title,formula,definition:idea},
     tasks:tasks.map((t,i)=>({
-      ...t,taskId:String(i+1),introHeading:master?'独立完成':title,
+      ...t,taskId:t.taskId??String(i+1),introHeading:master?'独立完成':title,
       intro:t.intro??(master?'从空白画布开始。你可以查阅自己的元件，先用案例检查想法，再提交完整线路。':idea),
       hints:master?[]:t.hints,
       // A chapter conclusion can contain the insight needed for task two.

@@ -6,20 +6,34 @@ import {resultInputs} from './result-inputs.js'
 // Keep the original key for boards, notebook entries and completed tasks.
 export const taskKey=(level,task)=>task.config?.formerLevel??(task.taskId==='1'?level.id:level.id+'@'+task.taskId)
 
+// A chapter can absorb a whole level, or split several of its tasks into
+// distinct levels. Match the original cursor once, before changing any ID.
+export function restoreCursor(state,lessons){
+  const at=state.at,selected=state.taskAt[at]??'1'
+  if(at==='s2-1-stride')state.at='lab-timer'
+  for(const level of lessons)for(const task of level.tasks){
+    const previous=task.config.formerLevel
+    if(!previous)continue
+    const [id,step='1']=previous.split('@')
+    if(at===previous&&previous.includes('@')||at===id&&selected===step){
+      state.at=level.id
+      state.taskAt[level.id]=task.taskId
+    }else if(state.taskAt[id]===step)state.taskAt[level.id]??=task.taskId
+    if(id!==level.id&&state.taskAt[id]===step)delete state.taskAt[id]
+  }
+}
+
 export function restoreLevelIds(state,lessons){
   state.taskDone??=[...state.done]
   state.taskAt??={}
   restoreJointGoals(state,lessons)
+  restoreCursor(state,lessons)
   if(state.at==='09-chain')state.at='09-final'
   if(state.at==='s2-1-recur')state.at='s2-1-all'
   const done=new Set(state.done)
   for(const level of lessons)for(const task of level.tasks){
     const previous=task.config.formerLevel
     if(!previous)continue
-    if(state.at===previous){
-      state.at=level.id
-      state.taskAt[level.id]=task.taskId
-    }
     if(state.grants.includes(previous)&&!state.grants.includes(level.id))state.grants.push(level.id)
     if(done.has(level.id)&&!state.taskDone.includes(previous)&&state.taskAt[level.id]==null)
       state.taskAt[level.id]=task.taskId
@@ -129,14 +143,17 @@ export function missingPrerequisite(state,lessons,i){
   const early=l.id==='06-embed'?'06-inj':l.id==='s2-2-mulEq'?'s2-2-product':null
   const missing=j=>!state.done.includes(j)&&!state.waived?.includes(lessons[j].id)&&
     !(lessons[j].id===early&&state.retained?.includes(early)&&state.taskDone.includes(early))
-  const prior=l.proofAncestors.find(missing)
-  if(prior!==undefined)return prior
-  // A checked first task keeps an existing branch open after a change
-  // of practice order. A draft or a cursor never skips a stop.
-  if(l.after===undefined||!missing(l.after))return
+  // Course travel has exactly one door. Reordering an exercise must
+  // neither open a shortcut to a distant chapter nor trap a checked board.
   const first=taskKey(l,l.tasks[0])
-  if(state.notebook?.[first]&&state.taskDone?.includes(first))return
-  return missingPrerequisite(state,lessons,l.after)??l.after
+  const checked=state.taskDone?.includes(first)&&state.notebook?.[first]
+  if(!checked){
+    const stop=l.requires.find(missing)
+    if(stop!==undefined)return stop
+  }
+  // Replayed journals can have gaps. A retained path never awards a
+  // missing definition. The player can return to its producing exercise.
+  return l.proofAncestors.find(missing)
 }
 export function canEnter(state,lessons,i){
   return !!lessons[i]&&missingPrerequisite(state,lessons,i)===undefined

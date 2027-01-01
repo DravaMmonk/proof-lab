@@ -1,5 +1,6 @@
 // Capture the opening layouts offline. The published game never mounts a
 // second editor or inspects the reference solution to draw an unopened task.
+import {createRequire} from 'node:module'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {createServer} from 'node:http'
@@ -46,18 +47,35 @@ async function run(...args){
     ['--session=measure-'+process.pid,'--raw',...args],{cwd:temp,maxBuffer:4000000})
   return stdout
 }
+// Use the same browser as the interaction checks when explicitly supplied.
+let browser,page
+async function capture(width,height){
+  if(page){
+    await page.setViewportSize({width,height})
+    await page.waitForSelector('#pieces .node')
+    await page.waitForTimeout(250)
+    return page.evaluate(measure)
+  }
+  await run('resize',String(width),String(height))
+  const result=await run('run-code',`async page=>{
+    await page.waitForSelector('#pieces .node')
+    await page.waitForTimeout(250)
+    return page.evaluate(${measure})
+  }`)
+  if(!result.startsWith('['))throw Error(result.slice(0,800))
+  return JSON.parse(result)
+}
 try{
-  await run('open',url)
+  if(process.env.PROOF_BROWSER_PATH){
+    const {chromium}=createRequire(import.meta.url)('playwright')
+    browser=await chromium.launch({executablePath:process.env.PROOF_BROWSER_PATH})
+    page=await browser.newPage({viewport:{width:1366,height:768}})
+    page.on('pageerror',console.error)
+    await page.goto(url)
+  }else await run('open',url)
   const sizes=new Map()
   for(const [w,h] of [[1366,768],[390,844]]){
-    await run('resize',String(w),String(h))
-    const result=await run('run-code',`async page=>{
-      await page.waitForSelector('#pieces .node')
-      await page.waitForTimeout(250)
-      return page.evaluate(${measure})
-    }`)
-    if(!result.startsWith('['))throw Error(result.slice(0,800))
-    const rows=JSON.parse(result)
+    const rows=await capture(w,h)
     console.log(w,h,rows.length,'opening layouts')
     for(const [id,boxes] of rows){
       if(!sizes.has(id))sizes.set(id,[])
@@ -68,6 +86,7 @@ try{
   await writeFile(new URL('./course/atlas-boxes.json',import.meta.url),'{\n'+records.join(',\n')+'\n}\n')
 }finally{
   preview.close()
-  await run('close')
+  if(browser)await browser.close()
+  else if(!process.env.PROOF_BROWSER_PATH)await run('close')
   await rm(temp,{recursive:true})
 }

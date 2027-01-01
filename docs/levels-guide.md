@@ -2,7 +2,7 @@
 
 下载包中每个 JSON 文件包含一关。按 `levels/index.json` 的顺序读取它们，得到本版可玩路线。题库中已退役的关卡不会出现在下载包中。
 
-仓库中，`tools/course/route.mjs` 从 `dist/levels/` 选取已有证明练习，结合 `tools/course/foundations.mjs` 和 `tools/course/arithmetic.mjs` 编排前两个系列。九个系列的主支线、教学重点和先后顺序由 `tools/course/curriculum.mjs` 统一编排。`tools/course/pacing.mjs` 调整关内顺序和预接线，保留题库里的任务编号。运行 `node stamp.mjs` 生成完整的 `dist/generated/course.json`，再运行 `python3 -B tools/content/bundle.py` 重新打包。
+在仓库中，`tools/course/route.mjs` 从 `dist/levels/` 选取证明练习。`foundations.mjs`、`arithmetic.mjs` 和 `applications.mjs` 分别提供基础、算术和跨主题应用。`curriculum.mjs` 编排九个系列的主支线。`pacing.mjs` 筛选任务、调整顺序和预接线，`paired.mjs` 把需要对照或共享证据的题合成一张画布。这些文件都在 `tools/course/` 中。运行 `node stamp.mjs` 生成 `dist/generated/course.json`，再运行 `python3 -B tools/content/bundle.py` 打包。
 
 ## 版本 2
 
@@ -19,20 +19,19 @@
 - `build` 制作能复用的值、函数或定理。每个新元件都需要后续用途。
 - `master` 是可以跳过的独立挑战，在地图上标星。开局没有预放元件或连线，也不预先筛选正确类型的另一端。玩家接好以后仍可读出类型冲突。提示关闭，百科和结论等到整关完成才显示。要求玩家面对新的条件、用途或表示方法。不要只换题目中的字母。
 - `practice` 是选做练习。跳过不授予成果。后续系列继续沿用阶段挑战和元件拓展两类星标。星标关都属于支线。
+- `apply` 让玩家把刚获得的元件用到新的主线情景，`finale` 用于最后四关的综合证明。`revisit` 在支线重新考察已见过的知识。
 
-Allocate 30–40% of the tasks in each series to introducing concepts. The four final synthesis levels also belong to the main path.
+主线用 `tutorial` 标明本关的教学重点，支线用 `applies` 列出运用的主线关卡。每个系列有 30%–40% 的任务用于引入概念。主线还包含应用与综合。安排同关任务时先做具体实例，再做一般情形。审查难度时，沿实际解锁顺序比较需要作出的新选择，结合判题条件和预接线检查操作量，避免在长证明之后插入机械接线。
 
-主线用 `tutorial` 指定本关唯一的新知识点。支线用 `applies` 列出要应用的主线关卡 id。先教新概念，再练习迁移、组合与独立证明。安排同关任务时先做具体实例，再做一般情形，避免在长证明后插入简单的接线练习。
+### 安排路径与位置
 
-### Branch prerequisites and map placement
+在 `tools/course/curriculum.mjs` 按顺序写 `main(id, topic, ...requires)`、`applied(...)` 和 `finale(...)`。用 `trail('id1 id2 id3', ...topics)` 从当前主线关开出一条选做路径，或用 `side`、`follow` 分别指定各关要练习的知识。每个分岔各有一个主线和支线出口。练习按自己的教学目的向前延伸，主线始终能独立走完。
 
-In `tools/course/curriculum.mjs`, pass the prerequisite concept IDs after the topic in `main(id, topic, ...requires)`. Start a practice branch with `side(id, ...applies)` and continue it with `follow(id, previous, ...applies)`. Keep at least three distinct practice levels together. A trail may cross a chapter boundary. Keep the main path independent of practice. Use `finale` for the last synthesis and `revisit` for a new puzzle near an earlier one. A return trip has its own stable key and stays optional.
+生成器把相邻解锁写入 `requires`，每关最多一个直接前置。知识来源另存为 `proofRequires`。它合并教学概念、起始画布、参考解和引用中的前置要求，去掉已能传递获得的项。若必需的成果不在通往本关的路径上，生成会失败。其他可行解可以使用玩家自己完成的选做成果。元件源头索引按个人线路回溯，引用不增加地图出口。
 
-The builder adds the parts and cited results each task needs. It reduces the prerequisites twice, first for proof checking and then with practice order included. The map and directory use the resulting direct `requires`. Where these differ, `proofRequires` lists the direct sources of knowledge for tools, citations and journal replay. A checked first task preserves access after a route change. A draft cannot skip a practice stop.
+改动路线后，运行 `node tools/arrange-world.mjs` 重新生成 `tools/course/atlas-plan.json`。每个 `location` 依次给出横屏和竖屏的格点，同关任务共用一个外框。以黎曼猜想为中心，九个阶段挑战分布在周围。解锁圆点必须落在相邻区域的公共边上，不能拉线到画布端口。
 
-Assign every level to one topic in `tools/proof-world-layout.mjs`. After changing the level set, adjust the two silhouettes and fixed cells in `tools/arrange-world.mjs`, then run `node tools/arrange-world.mjs` to regenerate `tools/course/atlas-plan.json`. The two cells in each level's `location` give desktop and portrait column and row indices. Every task in that level shares the same region. Unlocks follow checked prerequisites.
-
-After changing a starter circuit, task list or card dimensions, run `node tools/measure-world.mjs` with Playwright CLI available on the path or set `PLAYWRIGHT_CLI` to the executable. Commit the refreshed `tools/course/atlas-boxes.json`. The desktop and phone layouts use unscaled workbench coordinates. Run `node stamp.mjs` and then `node --test tests/world.mjs tests/curriculum.mjs` to check both layouts.
+改动起始线路、任务或卡片尺寸后，用 Playwright 运行 `node tools/measure-world.mjs`，可通过 `PROOF_BROWSER_PATH` 指向本地 Chromium。提交更新后的 `tools/course/atlas-boxes.json`。运行 `node stamp.mjs` 和 `node --test tests/world.mjs tests/curriculum.mjs` 复查布局和路线。
 
 Use `copyOf` on an input to reuse a specific checked construction example. Name the source level and task by stable ID, plus the zero-based goal. Declare it on the corresponding entry in the task's main `inputs` list. The two tasks must have the same number of examples in matching order. Keep the term and type identical to the corresponding checked output in every example. The library rechecks the producer on journal replay. A checked closed theorem can supply a premise directly. A rule that needs arguments retains its own sockets.
 
@@ -48,11 +47,13 @@ Use `copyOf` on an input to reuse a specific checked construction example. Name 
 - `creates` 所得元件必须符合固定的类型和数学规格。定义见 `dist/core/workshop/operators.js` 和 `contracts.js`。题目本身不能降低可复用元件的验收要求。检查器处理的表达式范围有限。新增任务时必须同时提供参考线路、数学规格与 Lean 核验。
 - 通用定理的对象参数可以直接作为元件输入。留给玩家决定实例化的对象。其余条件需要再接证明。将以前的结论用作前提时，`term` 引用原声明。不要给出恰好等于目标的专用实例。
 
+数学条件由公开的 `rules` 和 `recurrence` 生成。多个答案都可行时，案例栏给出一组合格示例，通过后显示玩家自己的结果。定义题和独立挑战在通过后才展开条件，困难模式不显示。16-6 的倒计时先展示从 2 开始的两个循环，再观察起点为 0 的边界。
+
 ## 依赖与存档
 
 `requires` 列出直接前置关的稳定 id，`teaches` 沿依赖传递能力。主线无需选做奖励。`components.unlock` 只用于基础规则。自制元件等整关完成才可使用，同关较早的提交可以作为后续任务的具名前提。
 
-本次重构使用独立档案 `qed.profiles.v2`。游戏不会迁移或擦除旧档案。玩家档案与开发者演示分开保存。载入时按依赖重放笔记本里的通过线路，草稿与完成标记都不能单独授予元件。重交一个改变后续结果的定义时，受影响的进度重新检验，保留原有线路。
+沿用 `qed.profiles.v2`，玩家档案与开发者演示分开保存。载入时按知识来源重放笔记本里的通过线路，草稿、参考预览与完成标记都不能单独授予元件。重交一个改变后续结果的定义时，受影响的进度重新检验，保留原有线路。新题需要单独完成。重新通过前置关后，仍有效的旧提交会自动恢复。
 
 ## 画布上的数学语言
 
@@ -116,9 +117,11 @@ Set presentation.compareTerms to true for independent matching goals or a single
 | hints | 从浅到深的提示列表 |
 | outro | 可选的知识总结、拓展或百科阅读建议 |
 
-### Merging levels
+### 移动和合并任务
 
-When moving a single-task level into another level, set the moved task’s `formerLevel` to its old level ID and give it a unique `taskId` within the new level. The old ID remains its save key. Keep its prerequisites available before the merged level. When splitting a multi-task lesson, keep the complete old save key (for example `lab-memory@2`) in `formerLevel`. This preserves the draft, submitted solution and cursor across a move.
+用 `formerLevel` 保留旧存档键，第一段用旧关卡 id，其他段用 `旧关卡id@旧任务id`。新关卡内的 `taskId` 与全课程的存档键都必须唯一。重排任务时保留原编号。退役题在 `dist/course/replaced-tasks.js` 记录旧端口含义，以便导出原线路。
+
+两个证明合并时，`pair` 保留旧键、起始画布和输入映射。映射里的 `null` 表示原来引用第一道题的结论，现在由玩家直接复用第一个目标的来线。后续题仍可引用合并证明的任一个目标。只有两份旧提交合成后通过本地重验才能恢复通关。未完成的部分以可编辑草稿保留。
 
 ### Term display
 
@@ -126,7 +129,7 @@ Set `presentation.showTerms` to `true` when the task distinguishes concrete obje
 
 ## 元件和连线
 
-unlock 列出本任务开始引入的语言规则、构造器与消去器。同一关后续任务引入的元件不会向前开放。本关及其前置依赖提供基础解法所需的元件。玩家在更早的选做关中取得的成果可用于其他解法，仍须遵守本关的元件限制。recommended 只决定快捷托盘的内容和顺序。函数抽象统一使用 bind。接线确定输入类型后，画布显示对应的局部变量。
+基础元件以 `dist/core/components.js` 中的 `primitives` 为准。当前有 39 种基础接口和 103 种由玩家取得的元件。只有前者能写入 `unlock`。其中包括语言规则、构造与消去、结构投影、标准库定义、排中律，以及只能检验题设实例的 `probe`。同一关后续任务引入的元件不会向前开放。本关及其前置依赖提供基础解法所需的元件。玩家在更早的选做关中取得的成果可用于其他解法，仍须遵守本关的元件限制。recommended 只决定快捷托盘的内容和顺序。函数抽象统一使用 bind。接线确定输入类型后，画布显示对应的局部变量。
 
 特殊关卡可选填 only（仅允许的元件数组）、disabled（禁用的元件数组）、canAdd 和 canDelete（默认均为 true）。显式指定 only 的任务按清单顺序展示全部已解锁且可用的元件，不开放「全部元件」。题面写「用给定的元件……」并说明目标即可。课程自动生成的 dataOnly 只限制目录范围，仍保留「全部元件」。only 和 disabled 使用元件类别名，如 bind。普通关卡无需声明限制。
 
@@ -143,6 +146,10 @@ unlock 列出本任务开始引入的语言规则、构造器与消去器。同�
 | unpack | 使用见证 |
 | absurd | 爆炸定理 |
 | dne | 双重否定律 |
+| forkImp、mapAnd | 同一份输入产生两份结论、分别变换合取的两项 |
+| intCases | 对形如 `Int.ofNat n`、`Int.negSucc n` 的两类整数分别处理 |
+| ratio、topQ、denQ | 用 `Rat.divInt` 构造有理数，或取分子、分母 |
+| listRec | 空表给初值，非空表使用表头、尾表和尾表结果 |
 
 输入从 s0 开始编号，目标从 t0 开始编号，元件从 p0 开始编号。initialBoard.links 以目标端口为键，来源为值。例如第一关 t1.0 对应 s0，表示第一个项已经接到第二个目标。initialBoard.pos 可分别存放 desk 和 phone 两套坐标。没有坐标的元件由工作台自动安排。
 
@@ -161,7 +168,7 @@ Player grading uses assessTask. Legacy behavior constructions run the same circu
 
 ## 系列二与 Lean 核验
 
-数学基础共 15 章，算术从第 16 章开始。「命题逻辑 I–IV」依次讲蕴含与否定、合取、析取、等价。「归纳 I–II」在数学基础中介绍分类、递归与数学归纳法。「归纳 III–IV」放在有理数之后，学习列表递归、强归纳与无穷递降，最后证明 √2 的无理性。
+数学基础共 15 章，算术从第 16 章开始。「命题逻辑 I–IV」依次讲蕴含与否定、合取、析取、等价。「归纳 I–II」在数学基础中介绍分类、递归与数学归纳法。第 25–27 章从列表递归进到强归纳、无穷递降和带记录的递归。第 37 章在实数引入后，用奇偶性和无穷递降证明 √2 的无理性，再把结论移到实数中。
 
 在 `tools/course/curriculum.mjs` 中按知识点安排章节和支线。同一系列内的章节编号按出现顺序生成，题库原章号只用于核对来源。超过 10 关时，优先在知识点之间分章，避免拆开同一证明的连续步骤。分章用简短的主题名加罗马数字，同一主题可以跨系列续编。同步更新 `dist/developer/curriculum.js` 的中英文标题和知识点。地图编号随顺序改变，跨关引用和存档使用稳定的关卡与任务 id。
 

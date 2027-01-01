@@ -54,14 +54,8 @@ termination_by n
 
 def mod2 (n : Nat) := n % 2
 theorem halfLt (n : Nat) (h : 0 < n) : n / 2 < n := Nat.div_lt_self h (by decide)
-theorem squareRem (x : Nat) : mod2 (x * x) = x % 2 := by
-  unfold mod2
-  rw [Nat.mul_mod]
-  have h : x % 2 = 0 ∨ x % 2 = 1 := by omega
-  cases h with
-  | inl h => rw [h]
-  | inr h => rw [h]
-
+theorem factorRem (x : Nat) : mod2 (x*x) = mod2 (x%2 * (x%2)) := Nat.mul_mod x x 2
+theorem parity (x : Nat) : x % 2 = 0 ∨ x % 2 = 1 := by omega
 theorem doubleRem (n : Nat) : mod2 (2 * n) = 0 := by unfold mod2; omega
 theorem divTwo (n : Nat) : 2 * (n / 2) + n % 2 = n := Nat.div_add_mod n 2
 theorem scale (n : Nat) : 2 * n * (2 * n) = 2 * (2 * (n * n)) := by grind
@@ -79,6 +73,27 @@ theorem squareLt (u v : Nat) (h : u * u < v * v) : u < v := by
   by_cases h' : v ≤ u
   · exact False.elim (Nat.not_le_of_lt h (Nat.mul_le_mul h' h'))
   · omega
+
+-- Integer induction with a reversible successor step. The two directions
+-- are separate premises: forward induction alone cannot reach -1.
+theorem walkZ (P : Int → Prop) (base : P 0)
+    (up : ∀ b, P b → P (b + 1)) (down : ∀ b, P (b + 1) → P b) (z : Int) : P z := by
+  cases z with
+  | ofNat n =>
+    induction n with
+    | zero => exact base
+    | succ n ih => exact up n ih
+  | negSucc n =>
+    induction n with
+    | zero => exact down (-1) (by simpa using base)
+    | succ n ih =>
+      apply down
+      rw [show Int.negSucc (n+1) + 1 = Int.negSucc n by omega]
+      exact ih
+
+theorem mulStep (a b : Int) : a * (b+1) = a*b+a := by rw [Int.mul_add, Int.mul_one]
+theorem stepMul (b a : Int) : (b+1) * a = b*a+a := by rw [Int.add_mul, Int.one_mul]
+theorem eraseLast (a b c : Int) (e : a+c = b+c) : a=b := by omega
 
 abbrev frac (n d : Int) := Rat.divInt n d
 abbrev den (a : Rat) := (a.den : Int)

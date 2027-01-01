@@ -16,15 +16,15 @@ const blank=()=>({done:[],taskDone:[],taskAt:{},notebook:{},sets:{},grants:[]})
 const solution=t=>t.config.referenceAnswer
 
 test('each series spends 30–40% of its tasks introducing new topics',()=>{
-  assert.equal(chapters.length,73)
-  assert.equal(keys.length,519)
+  assert.equal(chapters.length,57)
+  assert.equal(keys.length,556)
   assert.equal(new Set(keys).size,keys.length)
   assert.equal(new Set(main.map(l=>l.config.tutorial)).size,main.length)
   const ids=new Set(chapters.map(c=>c.series.id))
   assert.equal(ids.size,9)
   for(const id of ids){
     const group=lessons.filter(l=>l.config.series.id===id)
-    const teaching=group.filter(l=>!l.optional&&l.config.phase!=='finale')
+    const teaching=group.filter(l=>!l.optional&&!['apply','finale'].includes(l.config.phase))
     const ratio=teaching.flatMap(l=>l.tasks).length/group.flatMap(l=>l.tasks).length
     assert(ratio>=.3&&ratio<=.4,'series '+id+' '+ratio)
   }
@@ -51,22 +51,22 @@ test('each series spends 30–40% of its tasks introducing new topics',()=>{
 test('related lessons stay together when a topic spans chapters or series',()=>{
   for(const ids of [
     ['02-01','02-nested','02-05'],['lab-watch','02-03','lab-callbacks'],
-    ['lab-both','03-01','03-elim','03-project','03-03'],
+    ['lab-both','03-elim','03-project','03-03','lab-fan','lab-dispatch'],
     ['lab-either','03-04','03-cases','03-mirror','03-morgan'],
-    ['lab-iff-directions','lab-fault','lab-equiv','03-iff'],
+    ['lab-iff-directions','lab-bridge','lab-equiv','03-iff'],
     ['05-subst','05-trans','05-symm'],['05-congr','05-chain','lab-retract'],
     ['lab-outside','lab-included','lab-image'],['09-relation','09-quot','09-final'],
     ['07-and','07-or','lab-different','lab-carry'],['07-induct','lab-principle','lab-mutual'],
-    ['lab-left-zero','lab-shift','lab-swap','lab-cancel','lab-repairs'],
+    ['lab-left-zero','lab-shift','lab-swap','lab-through','lab-nest'],['lab-peel','lab-cancel','lab-suffix','lab-repairs'],
     ['s2-2-mul','s2-2-power','lab-power-tiles'],
-    ['lab-unit-sides','lab-left-inverse','lab-unique','lab-identify'],
-    ['lab-divide','lab-inside','lab-refine'],['lab-lists','lab-total','lab-inventory'],
+    ['lab-unit-sides','lab-left-inverse','lab-undo-pair','lab-unique','lab-identify'],
+    ['lab-divide','lab-inside','lab-refine'],['lab-lists','lab-fold','lab-length','lab-total','lab-inventory'],
     ['s2-6-prefix','lab-descent','lab-least'],['lab-digits','lab-overflow','lab-bit-depth'],
-    ['lab-square-sign','lab-square-even','lab-split-even','lab-smaller','lab-scale-down','lab-drop','s2-6-sqrt']
+    ['lab-square-sign','lab-square-even','lab-split-even','lab-smaller','lab-scale-down','lab-half-root','lab-seed','lab-drop','s2-6-sqrt']
   ])assert.equal(new Set(ids.map(id=>level(id).chapter)).size,1,ids.join(', '))
-  assert.equal(level('s2-6-strong').tasks[0].config.introFigure.items[0].description,'归纳 III')
+  assert.equal(level('s2-6-strong').tasks[0].config.introFigure.items[0].description,'强归纳与递降')
   assert.deepEqual(chapters.filter(c=>c.title.startsWith('归纳')).map(c=>[c.series.id,c.title]),
-    [[1,'归纳 I'],[1,'归纳 II'],[2,'归纳 III'],[2,'归纳 IV']])
+    [[1,'归纳 I'],[1,'归纳 II']])
 })
 
 test('both modes can advance along the entire main path without visiting a side',()=>{
@@ -80,7 +80,7 @@ test('both modes can advance along the entire main path without visiting a side'
     }
     assert.equal(current,-1)
     const progress=routeProgress(state,lessons)
-    assert.deepEqual(progress,{main:{done:138,total:138},side:{done:0,total:222},stars:{done:0,total:43}})
+    assert.deepEqual(progress,{main:{done:164,total:164},side:{done:0,total:242},stars:{done:0,total:52}})
   }
 })
 
@@ -118,15 +118,15 @@ test('the optional directory can still follow every open level in order',()=>{
 })
 
 test('skipping a side bypasses only locked stops and never loops back',()=>{
-  const at=index('lab-outside')
+  const at=index('06-inj')
   const state={...blank(),done:[...lessons[at].ancestors]}
   assert.equal(canEnter(state,lessons,at+1),false)
-  assert.equal(canEnter(state,lessons,index('09-relation')),false)
-  assert.equal(nextUnfinished(state,lessons,at),index('07-fare'))
+  assert.equal(canEnter(state,lessons,index('09-relation')),true)
+  assert.equal(nextUnfinished(state,lessons,at),index('09-relation'))
   assert.equal(nextUnfinished(blank(),lessons,0),0)
 })
 
-test('new concepts branch immediately and rejoin only at actual prerequisites',()=>{
+test('only adjacent doors open, including after losing an earlier proof',()=>{
   const state=blank()
   const open=()=>lessons.filter((l,i)=>!state.done.includes(i)&&canEnter(state,lessons,i)).map(l=>l.id)
   const pass=id=>{
@@ -135,26 +135,32 @@ test('new concepts branch immediately and rejoin only at actual prerequisites',(
   }
   assert.deepEqual(open(),['01-01'])
   pass('01-01')
-  assert.deepEqual(open(),['01-02','01-03','01-letters'])
+  assert.deepEqual(open(),['01-02'])
+  pass('01-02')
+  assert.deepEqual(open(),['01-03'])
   pass('01-03')
-  assert(open().includes('01-04')&&open().includes('lab-claims'))
+  assert.deepEqual(open(),['01-letters','01-04'])
   pass('01-04')
-  assert(open().includes('lab-watch')&&!open().includes('02-03'))
+  assert.deepEqual(open(),['01-letters','02-01'])
   pass('02-01')
-  assert(!open().includes('02-03'))
+  assert.deepEqual(open(),['01-letters','02-nested','lab-watch'])
   pass('lab-watch')
   resumeCourse(state,lessons)
-  assert(open().includes('02-03')&&open().includes('01-02'))
+  assert.deepEqual(open(),['01-letters','02-nested','02-03'])
   delete state.notebook['lab-watch']
   resumeCourse(state,lessons)
-  assert(!open().includes('02-03')&&open().includes('lab-claims'))
+  assert.deepEqual(open(),['01-letters','02-nested','lab-watch'])
   assert(state.done.includes(index('02-01')))
 })
 
 test('practice branches have at least three levels and no route skips over a parent',()=>{
   const next=new Map(),children=lessons.map(()=>[])
   for(const [i,l] of lessons.entries()){
-    assert.equal(new Set(l.requires).size,l.requires.length,l.number)
+    assert.equal(l.requires.length,i===0?0:1,l.number)
+    assert(l.proofRequires.every(j=>l.ancestors.includes(j)),l.number)
+    for(const j of l.proofRequires)
+      assert(!l.proofRequires.some(k=>lessons[k].proofAncestors.includes(j)),l.number+' redundant proof '+j)
+    assert.equal(l.ancestors.length,l.requires.length?lessons[l.requires[0]].ancestors.length+1:0)
     for(const j of l.requires){
       assert(!l.requires.some(k=>lessons[k].ancestors.includes(j)),l.number+' repeats '+lessons[j].number)
       children[j].push(i)
@@ -176,49 +182,60 @@ test('practice branches have at least three levels and no route skips over a par
       }
       assert(size>=3,l.number)
     }
-    // A shared producer can join two branches. Every tip must still end
-    // in a run of at least three levels with no fork along that run.
+    assert(children[i].length<=(l.optional?1:2),l.id)
+    if(children[i].length===2)assert.equal(children[i].filter(j=>lessons[j].optional).length,1,l.id)
     depth[i]=1+Math.max(0,...l.requires.filter(j=>children[j].length===1).map(j=>depth[j]))
     if(!children[i].length)assert(depth[i]>=3,l.number)
   }
   assert.equal(visited.size,lessons.length-main.length)
-  assert.equal(children.filter(list=>!list.length).length,53)
+  assert.equal(children.filter(list=>!list.length).length,57)
+  assert.equal(main.length,164)
+  assert.equal(main.at(-1).id,'s9-5-line')
+  assert.deepEqual(main.at(-1).ancestors,main.slice(0,-1).map(l=>index(l.id)))
 })
 
-test('5-8 through 5-10 open in order and earlier checked work keeps its place',()=>{
-  const [start,a,b,c]=['03-02','03-neg','03-03','03-06'].map(index)
-  assert.deepEqual(lessons[a].requires,[index('lab-denial'),start])
-  assert.deepEqual(lessons[b].requires,[a])
-  assert.deepEqual(lessons[c].requires,[b])
-  function pass(state,i){
+test('chapter five grows from projections to reusable paired proofs, then splits once',()=>{
+  const ids=['03-project','03-02','03-neg','03-03','lab-fan','lab-dispatch','lab-negative-chain','03-06']
+  const [start,a,b,c,fan,branch]=ids.map(index)
+  assert.equal(lessons[a].number,'5-4')
+  assert.equal(lessons[fan].number,'5-7')
+  assert.deepEqual(lessons[fan].tasks.map(t=>t.config.creates),['forkImp','mapAnd'])
+  for(const part of lessons[fan].rewards)
+    assert(lessons[branch].tasks.some(t=>solution(t).nodes.some(n=>n.kind===part)),part)
+  const pass=(state,i)=>{
     for(const t of lessons[i].tasks)recordTask(state,lessons[i],i,t,solution(t),'Personal')
   }
   const fresh=blank()
-  for(const i of lessons[start].ancestors)pass(fresh,i)
+  for(const i of [...lessons[start].ancestors,start])pass(fresh,i)
   const old=structuredClone(fresh)
-  pass(fresh,start)
-  assert(!canEnter(fresh,lessons,a))
-  for(const i of lessons[a].ancestors)if(!fresh.done.includes(i))pass(fresh,i)
-  for(const i of [a,b,c]){
+  for(const i of [a,b,c,fan]){
     assert(canEnter(fresh,lessons,i))
-    if(i<c)assert(!canEnter(fresh,lessons,i+1))
+    assert(!canEnter(fresh,lessons,i+1))
+    assert(!canEnter(fresh,lessons,index('lab-either')))
+    pass(fresh,i)
+  }
+  assert(canEnter(fresh,lessons,index('lab-either')))
+  for(const id of ids.slice(5)){
+    const i=index(id)
+    assert(canEnter(fresh,lessons,i))
+    if(id!=='03-06')assert(!canEnter(fresh,lessons,i+1))
     pass(fresh,i)
   }
 
-  const key=taskKey(lessons[b],lessons[b].tasks[0])
-  old.taskAt[lessons[b].id]='1'
-  old.sets[key]={index:0,saves:[{board:solution(lessons[b].tasks[0])}]}
+  // A draft or pass flag is not a proof. A rechecked submission is
+  // retained even if a new exercise was inserted before its old location.
+  const key=taskKey(lessons[c],lessons[c].tasks[0])
+  old.sets[key]={index:0,saves:[{board:solution(lessons[c].tasks[0])}]}
   old.taskDone.push(key)
-  assert(!canEnter(old,lessons,b))
   resumeCourse(old,lessons)
-  assert(!canEnter(old,lessons,b)&&!canEnter(old,lessons,c))
-  pass(old,b)
+  assert(!canEnter(old,lessons,c)&&!canEnter(old,lessons,fan))
+  pass(old,c)
   resumeCourse(old,lessons)
-  assert(old.done.includes(b)&&!old.done.includes(a)&&!old.done.includes(start))
-  assert(canEnter(old,lessons,b)&&canEnter(old,lessons,c))
+  assert(old.done.includes(c)&&!old.done.includes(b)&&!old.done.includes(a))
+  assert(canEnter(old,lessons,c)&&canEnter(old,lessons,fan))
   delete old.notebook['03-project']
   resumeCourse(old,lessons)
-  assert(!old.done.includes(b)&&!canEnter(old,lessons,c))
+  assert(!old.done.includes(c)&&!canEnter(old,lessons,fan))
   assert(old.notebook[key])
 })
 
@@ -280,25 +297,20 @@ test('long proofs do not lead straight into short wiring drills on a guided rout
   // placed gate and wire once, allowing for the initial scaffold.
   const size=b=>b.nodes.length+Object.keys(b.links).length
   const work=t=>Math.min(...[solution(t),t.config.alternativeAnswer].filter(Boolean).map(size))-size(t.start)
-  const trails=lessons.filter(l=>l.optional&&!l.config.revisit)
-  const paths=[main,...chapters.map(c=>trails.filter(l=>l.chapter===c))]
-  for(const path of paths){
-    const tasks=path.flatMap(l=>l.tasks)
-    for(const [i,t] of tasks.entries()){
-      const previous=tasks[i-1]
-      if(!previous||work(previous)<18)continue
-      // A chapter boundary only continues a trail if the next puzzle uses it.
-      const current=level(t.id),prior=level(previous.id)
-      if(current.chapter===prior.chapter||current.requires.includes(index(prior.id)))
-        assert(work(t)>8,previous.id+' → '+t.id+'@'+t.taskId)
-    }
+  // Check the actual entrance to both branches, including return visits.
+  for(const l of lessons)for(const [i,t] of l.tasks.entries()){
+    const previous=i?l.tasks[i-1]:lessons[l.requires[0]]?.tasks.at(-1)
+    const id=t.id+'@'+t.taskId,count=work(t)
+    assert(count<=30,id)
+    if(!['02-nested@2','s9-4-audit@2'].includes(id))assert(count>0,id)
+    if(previous&&work(previous)>=18)assert(count>8,previous.id+' → '+id)
   }
   for(const [id,ids] of Object.entries({
     '03-morgan':['2','1'],'09-quot':['2','warmup','1'],'lab-fibres':['3','1','2'],
-    's2-1-stride':['back','1'],'s3-1-cancel':['2','1'],'s6-5-identity':['1','islands']
+    'lab-timer':['1','2'],'s3-1-cancel':['2','1'],'s6-5-identity':['1','islands']
   }))assert.deepEqual(level(id).tasks.map(t=>t.taskId),ids)
   assert(index('lab-reduce')<index('lab-digits'))
-  assert(index('lab-strict')<index('lab-meet-order')&&index('lab-meet-order')<index('lab-strict-chain'))
+  assert(index('lab-meet-order')<index('lab-strict')&&index('lab-strict')<index('lab-strict-chain'))
   assert(!level('lab-memory').optional&&level('lab-mutual').optional)
 })
 

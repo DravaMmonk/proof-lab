@@ -15,7 +15,7 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
   const tiles=[],tasks=[],byTask=new Map(),slots=new Map()
   for(const [index,level] of lessons.entries()){
     const available=canEnter(state,lessons,index)
-    const tile={index,starred:starred(level),number:level.number,slot:level.config.location[+phone],ancestors:level.ancestors,
+    const tile={index,landmark:level.config.landmark,starred:starred(level),optional:level.optional,number:level.number,slot:level.config.location[+phone],ancestors:level.ancestors,
       parents:level.requires.map(i=>tiles[i]),children:[]}
     for(const p of tile.parents)p.children.push(tile)
     tile.sections=level.tasks.map((task,step)=>{
@@ -76,9 +76,12 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
 
 function project(tile,task,board,phone,sources,screen){
   const sample=screen.samples?.get(board)
-  const opening=task.config.openingBoxes[+phone]
+  // New puzzles can be opened in the authoring preview before their first
+  // measurement. Use the ordinary draft layout until the boxes are saved.
+  const opening=task.config.openingBoxes?.[+phone]??{}
   // A restored opening is a clone. Its saved positions still take precedence.
-  const starter=board===task.start||!sample&&sameCircuit(board,task.start)
+  const starter=(board===task.start||!sample&&sameCircuit(board,task.start))&&
+    board.nodes.every(n=>opening[n.id])&&task.cases[0].given.every((_,i)=>opening['s'+i])&&!!opening.t0
   const c=task.cases[0],locked=tile.status==='locked'
   if(!locked){
     tile.board=board

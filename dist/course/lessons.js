@@ -3,6 +3,7 @@ import {displayType} from '../core/proof.js'
 import {checkCreation,program,products} from '../core/creations.js'
 import {lower} from '../core/proof-ir.js'
 import {parts,primitives,derived,component} from '../core/components.js'
+import {taskKey} from './progress.js'
 export const taskLabels={construction:'构造',definition:'定义',proof:'证明'}
 const proofScopes={
   reduction:{label:'证明归约',result:'归约完成',note:'本题核验从一个陈述到另一个陈述的推导。要得到结论，还需提供起点的证明。'},
@@ -136,13 +137,16 @@ export function playableTask(task,done,parts){
     tools,tray:task.fixedTray?allowedTray(task,tools):[...task.tray,...additional.filter(k=>alternative&&alternative.some(n=>n.kind===k))]}
 }
 export const resultName=(level,task,example,goal)=>'q_'+level.replaceAll('-','_')+'_'+task+'_'+example+'_'+goal
+// Two goals on one board can be checked as separate declarations in the bank.
+export const resultAt=(level,task,example,goal)=>task.pair?
+  resultName(level,task.pair[goal].taskId,example,0):resultName(level,task.taskId,example,goal)
 export function* citedResults(term){
   for(const [,name] of term.matchAll(/\b(q_\w+_\d+_\d+)(?:_law\d+)?\b/g))yield name
 }
 export function course(configs){
   const bonuses=[],skills=[],sources=new Map(),declarations=new Map(),programs={}
   const lessons=configs.map(compile)
-  const chapters=[],ids=new Set(),byId=new Map()
+  const chapters=[],ids=new Set(),byId=new Map(),saveKeys=new Set()
   let lastTutorial
   for(const [i,l] of lessons.entries()){
     if(ids.has(l.id))throw Error('重复关卡 '+l.id)
@@ -173,6 +177,9 @@ export function course(configs){
     for(const name of l.config.teaches||[])features[name]=true
     const introduced=new Set(inherited)
     for(const t of l.tasks){
+      const key=taskKey(l,t)
+      if(saveKeys.has(key))throw Error('重复的任务存档标识 '+key)
+      saveKeys.add(key)
       for(const k of t.unlock)introduced.add(k)
       t.features=features
       t.skills=skills.filter(b=>!features[b.name])
@@ -214,7 +221,8 @@ export function course(configs){
       }
       const origin={level:l.id,task:t.taskId,index:i}
       t.cases.forEach((c,j)=>c.goals.forEach((_,goal)=>{
-        const name=resultName(l.id,t.taskId,j,goal)
+        const name=resultAt(l.id,t.config,j,goal)
+        if(declarations.has(name))throw Error('重复的证明名称 '+name)
         declarations.set(name,{...origin,goal,case:j})
       }))
       for(const kind of t.products){

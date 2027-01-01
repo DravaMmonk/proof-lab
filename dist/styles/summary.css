@@ -186,6 +186,21 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .source-sheet .review-button,.origin .review-button{white-space:normal;line-height:1.5;text-align:left}
 .source-sheet .proof-path{margin:14px 0;overflow-wrap:anywhere}
 .source-sheet .dialog-actions:empty{display:none}
+.lean-form{display:block;margin-top:3px;font-size:.9em;overflow-wrap:anywhere;white-space:normal;color:var(--play-link)}
+.origin-index{overflow-wrap:anywhere}
+.origin-index :is(ol,ul){list-style:none;padding:0;margin:0}
+.origin-index>ol>li,.origin-index>ul>li{padding:10px 0;border-top:var(--thin)}
+.origin-index>ol>li>div{display:flex;align-items:center;gap:8px}
+.origin-index>ol>li:focus{outline:2px solid var(--play-link);outline-offset:-2px;border-radius:8px}
+.origin-index>ol>li{scroll-margin-top:5px}
+.origin-index>ol b{color:var(--play-link)}
+.origin-index>ol .review-button{min-width:0}
+.origin-index :is(small,li p,ul){display:block;margin:5px 0 0;font-size:.9rem;line-height:1.5}
+.origin-index li .origin-links{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.origin-cite{border:var(--thin);border-radius:7px;min-height:32px;padding:4px 7px;text-align:left;white-space:normal;color:var(--play-link);font-weight:600}
+.origin-cite:is(:hover,:focus-visible){background:var(--play-mint)}
+.origin-index ol ul{padding-left:10px;border-left:3px solid var(--play-mint)}
+.origin-index li code{overflow-wrap:anywhere}
 .trace-diagram{display:block;max-width:390px;width:100%;margin:0 auto 12px;background:var(--play-canvas);border:var(--thin);border-radius:12px;color:var(--play-ink)}
 .trace-diagram path{fill:none;stroke-width:2}
 .trace-diagram rect{fill:var(--play-panel);stroke:currentColor;stroke-width:1.3}
@@ -211,6 +226,9 @@ dialog.play-dialog.success[open] > div { animation: none; }
 /* Read an actual run of a data circuit. Long rows pan inside the dialog. */
 .lab-question,.checked-law{padding:.65rem .8rem;border-radius:12px;background:var(--play-mint);color:var(--play-link);font-weight:650;overflow-wrap:anywhere}
 .lab-question{margin:10px 0;font-family:var(--math)}
+.goal-conditions{margin:10px 0;padding:0 12px;border:var(--thin);border-radius:12px;overflow-wrap:anywhere}
+.goal-conditions summary{cursor:pointer;font-weight:700;color:var(--play-link);padding:10px 0}
+.goal-conditions code{display:block;padding:0 0 8px;white-space:normal;line-height:1.45}
 
 .case-detail dl{margin:8px 0}
 .case-detail dl>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:var(--thin)}

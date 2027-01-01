@@ -25,16 +25,26 @@ export function givenName(given,named){
 // The goal card shows the map. Its case row shows the value at the chosen argument.
 const expressions={
   截断减法:'max(a−n,0)',折半:'⌊n/2⌋',计数器:'2 ∣ n',二进制位数:'ℓ₂(n)',
+  判零:'n = 0',编号相等:'a = b',自然数小于:'a < b',次序:'a ≤ b',
+  整数差:'a−b',整数分母:'↑分母(a)',
   列表长度:'|xs|',列表总和:'∑(xs)',集合差:'a ∖ b',包含:'a ⊆ b',
   绝对值:'|a|',相反数:'−a',整数距离:'|a−b|',两倍:'2a',异或:'a ⊕ b',
   自然数不超过:'a ≤ b',较小值:'min(a,b)',较大值:'max(a,b)',
   整数加法:'a+b',整数乘法:'a×b',有理数加法:'a+b',有理数乘法:'a×b',有理数除法:'a/b',
   有理数取反:'−a',倒数:'a⁻¹',有理数一:'1',否定:'¬a',等价:'a ⇔ b'
 }
+function goalExpression(task,i){
+  const term=task.goalTerms[i]
+  // The same name may also be a free choice coupled to a different
+  // output (e.g. a scale and its reciprocal), with no given a at all.
+  if(task.goals.length===1)return expressions[term]
+  if(term==='退进')return 'S(pred(n))'
+  if(term==='进退')return 'pred(S(n))'
+}
 export function caseExpression(task,i){
   const term=task.goalTerms[i]
   if(term==='集合差')return '(a ∖ b)(x)'
-  return expressions[term]??term
+  return goalExpression(task,i)??term
 }
 
 export function notation(task,report){
@@ -218,11 +228,12 @@ export function notation(task,report){
     const type=full(displayType(goals[index]))
     let term=task.showTerms&&task.goalTerms?.[index]
     if(term&&task.workshop){
-      if(task.workshop.recurrence&&expressions[term]){
+      const expr=goalExpression(task,index)
+      if(task.workshop.recurrence&&expr){
         const arg=task.workshop.recurrence.shape==='list'?'xs':'n'
-        return '('+arg+' ↦ '+expressions[term]+') : '+type
+        return '('+arg+' ↦ '+expr+') : '+type
       }
-      if(expressions[term])return expressions[term]+' : '+type
+      if(expr)return expr+' : '+type
     }
     return term?full(term.replace(identifier,n=>params.get(n)??n))+' : '+type:type
   }

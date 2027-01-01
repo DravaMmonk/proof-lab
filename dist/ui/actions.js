@@ -180,6 +180,12 @@ function action(act,el){
     case 'add':pickPart(k);break
     case 'notebook':notebook();break
     case 'source':showSource(k);break
+    case 'source-cite':{
+      const row=el.closest('.origin-index')?.querySelectorAll(':scope > ol > li')[i]
+      row?.focus({preventScroll:true})
+      row?.scrollIntoView({block:'start'})
+      break
+    }
     case 'sources':showInputs();break
     case 'source-level':{
       const [index,id]=k.split('/'),level=lessons[index]

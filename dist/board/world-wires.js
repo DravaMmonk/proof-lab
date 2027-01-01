@@ -1,121 +1,97 @@
-import {spoke} from './wire-shape.js'
-
-// Provenance belongs to a particular output, not to a title or to a pair
-// of visually similar formulas. A prerequisite never manufactures a proof.
+// Evidence is indexed by the exact submitted task and output. It is never
+// promoted to a travel edge, even for an optional solution on another trail.
 export function connectTask(to,byTask){
   for(const from of new Set(to.inputs.map(e=>e.from)))from.uses=from.uses.filter(e=>e.to!==to)
   for(const {from} of to.entries)from.exits=from.exits.filter(w=>w.to!==to)
   to.inputs=[]
   to.entries=[]
   const parents=to.step?[to.tile.sections[to.step-1]]:to.tile.parents.map(p=>p.sections.at(-1))
-  const groups=new Map(parents.map(from=>[from,[]]))
   for(const card of to.diagram.cards)for(const origin of card.origins){
     const from=byTask.get(origin.level+'@'+origin.task)
     if(from.status!=='done')continue
     const edge={from,to,goal:'t'+(origin.goal??0),card}
     from.uses.push(edge)
     to.inputs.push(edge)
-    // Keep every use traceable. Draw an extra lead only for an independent
-    // source, never a shortcut over stops already on the route.
-    if(!groups.has(from)){
-      if(from.tile===to.tile||to.tile.ancestors.includes(from.index))continue
-      groups.set(from,[])
-    }
-    groups.get(from).push(edge)
   }
-  for(const [from,edges] of groups){
-    const wire={from,to,edges,solid:edges.length>0}
+  for(const from of parents){
+    const wire=connection(from,to,to.inputs.filter(e=>e.from===from))
     from.exits.push(wire)
     to.entries.push(wire)
   }
 }
 
-// Preserve the identities used by a pending fork while updating its geometry.
+export function connection(from,to,edges){
+  return {from,to,edges,solid:!!edges.length}
+}
+
+// A corner is not an entrance. Find a real shared length of the two
+// contours, even if a tall proof made their common side a staircase.
+export function doorway(a,b){
+  let best
+  // Facing sides are aligned by packWorld and by the local projection.
+  // A long return along a staircase may have only a pixel of room behind
+  // it. It is not a door to the next column.
+  const normal=a.x===b.x?1:0
+  const toward=Math.sign(normal?b.y-a.y:b.x-a.x)
+  for(const [i,p] of a.border.entries()){
+    const q=a.border.at(i-1)
+    const axis=p[0]===q[0]?0:1,along=1-axis
+    const sign=Math.sign(p[along]-q[along])*(axis?1:-1)
+    if(axis!==normal||sign!==toward)continue
+    const min=Math.min(p[along],q[along]),max=Math.max(p[along],q[along])
+    for(const [j,r] of b.border.entries()){
+      const s=b.border.at(j-1)
+      if(p[axis]!==r[axis]||p[axis]!==s[axis])continue
+      let lo=Math.max(min,Math.min(r[along],s[along]))
+      let hi=Math.min(max,Math.max(r[along],s[along]))
+      if(hi-lo<2||hi-lo<=(best?.span??0))continue
+      // A horizontal ledge can extend far beyond the lane for just a
+      // few pixels. Intersect the strips on both sides of the cut, so
+      // a chevron never points into a third region at a nearby step.
+      if(axis===1){
+        for(const tile of [a,b])for(const strip of tile.strips){
+          if(strip.top>=p[1]+32||strip.bottom<=p[1]-32)continue
+          lo=Math.max(lo,strip.left)
+          hi=Math.min(hi,strip.right)
+        }
+        if(hi-lo<2||hi-lo<=(best?.span??0))continue
+      }
+      // The contour follows the left side down, then the right side up.
+      // Use the outward normal, including on an inset step of the outline.
+      const mid=(lo+hi)/2
+      best={span:hi-lo,knot:axis?[mid,p[1]]:[p[0],mid],direction:axis?[0,sign]:[sign,0]}
+    }
+  }
+  return best
+}
+
 export function routeWorld(map){
-  const links=map.tasks.flatMap(p=>p.exits)
-  for(const w of links){
-    Object.assign(w,connection(w.from,w.to,w.edges,map.phone))
-    w.line=w.cross=w.ink=null
+  installRoutes(map,map.tasks.flatMap(p=>p.exits))
+}
+export function installRoutes(scene,links){
+  scene.links=links
+  for(const wire of links){
+    const {from,to}=wire
+    const level=from.tile!==to.tile
+    const edge=doorway(from.region??(level?from.tile:from),to.region??(level?to.tile:to))
+    // Custom legacy previews can contain non-neighbors. Never fall back to
+    // a straight line through an unrelated proof in that case.
+    Object.assign(wire,{level,knot:null,direction:null,span:0},edge)
   }
-  installRoutes(map,links)
 }
 
-// Each end fans into one knot before crossing the boundary. Empty-context
-// tasks have an entry socket, never a fabricated input or a link to a goal.
-function fan(part,ids,out,phone){
-  const side=out?1:-1
-  const through=phone?part.x:part.y
-  const rim=phone?(out?part.bottom:part.top):(out?part.right:part.left)
-  const gap=Math.min(...part.diagram.cards.map(c=>phone?side*(rim-c.y)-c.h/2:side*(rim-c.x)-c.w/2))
-  const axis=rim-side*Math.min(25,Math.max(6,gap*.36))
-  const xy=(v,u)=>phone?[u,v]:[v,u]
-  const joint=xy(axis,through)
-  const arms=[]
-  for(const id of new Set(ids)){
-    const card=part.diagram.byId.get(id)
-    arms.push(lead(part,card,joint,phone,out))
-  }
-  return {arms,joint,rim:xy(rim,through)}
-}
-
-// Borrowed rules keep their argument sockets. Their provenance connects
-// to the side of the card, with the same direct curve as every other lead.
-function lead(part,card,joint,phone,out){
-  const xy=(v,u)=>phone?[u,v]:[v,u]
-  const across=phone?card.x:card.y,along=phone?card.y:card.x
-  let pin
-  if(!out&&card.id[0]==='p'){
-    const side=across>=(phone?part.x:part.y)?1:-1
-    pin=xy(along,across+side*(phone?card.w:card.h)/2)
-  }else pin=xy(along+(out?1:-1)*(phone?card.h:card.w)/2,across)
-  return {card,pin,line:spoke(pin,joint,phone,out)}
-}
-
-// Only leads attached to the moving cards need new control points.
+// Dragging a component only changes its own circuit. The entrance stays
+// fixed on the region boundary until the next atlas layout.
 export function followCards(scene,positions){
-  const {center,phone}=scene
-  const changed=new Set()
+  const {center}=scene
+  let changed=false
   for(const card of center.diagram.cards){
     const point=positions?.get(card.id)
     const x=point?point.x-center.u:card.dx,y=point?point.y-center.v:card.dy
     if(x===card.x&&y===card.y)continue
     card.x=x;card.y=y
-    changed.add(card)
+    changed=true
   }
-  if(!changed.size)return false
-  center.diagram.ink=null
-  for(const w of scene.links){
-    const out=w.from===center,fan=out?w.start:w.end
-    for(const [i,{card}] of fan.arms.entries())if(changed.has(card)){
-      fan.arms[i]=lead(center,card,fan.joint,phone,out)
-      w.ink=null
-    }
-  }
-  return true
-}
-
-export function connection(from,to,edges,phone){
-  const solid=edges.length>0
-  const sources=solid?edges.map(e=>e.goal):from.diagram.cards.filter(c=>c.id[0]==='t').map(c=>c.id)
-  const inputs=solid?edges.map(e=>e.card.id):to.diagram.cards.filter(c=>c.id[0]==='s'&&!c.origins.length).map(c=>c.id)
-  const start=fan(from,sources,true,phone),end=fan(to,inputs,false,phone)
-  return {from,to,solid,edges,start,end}
-}
-
-export function installRoutes(map,links){
-  map.links=links
-  const joints=new Map()
-  for(const w of links)for(const fan of [w.start,w.end]){
-    const key=fan.joint.join(',')
-    if(joints.has(key))joints.get(key).shared=fan.shared=true
-    else joints.set(key,fan)
-  }
-  map.route=wire=>{
-    if(!wire.line){
-      const {start,end}=wire
-      wire.cross=spoke(start.rim,end.rim,map.phone,true)
-      wire.line=[start.joint,...wire.cross,end.joint]
-    }
-    return wire.line
-  }
+  if(changed)center.diagram.ink=null
+  return changed
 }

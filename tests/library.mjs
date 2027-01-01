@@ -291,13 +291,13 @@ test('composition shortens the first contraposition exercise but does not finish
 
 test('a second route needs distinct checked work and survives a profile reload',()=>{
   const {lessons}=course(route()),state=blank()
-  const index=lessons.findIndex(l=>l.id==='01-04'),level=lessons[index]
+  const index=lessons.findIndex(l=>l.id==='02-pass-id'),level=lessons[index]
   for(const i of level.ancestors)for(const t of lessons[i].tasks)
     recordTask(state,lessons[i],i,t,t.config.referenceAnswer,'Earlier')
-  const task=level.tasks.at(-1),key=taskKey(level,task)
+  const task=level.tasks[0],key=taskKey(level,task)
   for(const t of level.tasks)recordTask(state,level,index,t,t.config.referenceAnswer,'First')
-  const moved={nodes:[{id:'p8',kind:'app'},{id:'p3',kind:'app'}],
-    links:{'t0.0':'p8','p8.0':'s0','p8.1':'s2'},pos:{desk:{p8:[3,5]}},uid:9}
+  const moved={nodes:[{id:'p8',kind:'app'},{id:'p3',kind:'identity'}],
+    links:{'t0.0':'p8','p8.0':'s0','p8.1':'p3'},pos:{desk:{p8:[3,5]}},uid:9}
   assert.equal(solutionShape(moved),solutionShape(task.config.referenceAnswer))
   submitSolution(state,lessons,index,task,moved,'Moved')
   assert(!state.notebook[key].other)
@@ -332,7 +332,7 @@ test('all authored alternatives are reachable and make different diagrams',()=>{
     }
     count++
   }
-  assert.equal(count,64)
+  assert.equal(count,75)
 })
 
 test('all parts are made, earned and used, including on the main route without optional rewards',()=>{
@@ -398,12 +398,14 @@ test('all parts are made, earned and used, including on the main route without o
   const refine=lessons.indexOf(level('lab-refine'))
   assert(!canEnter(branch,lessons,refine))
   assert(!main.library.parts.has('betweenQ'))
-  for(const id of ['lab-divide','lab-inside']){
+  for(const id of ['lab-divide','lab-inside','lab-affine','lab-hole']){
     const index=lessons.indexOf(level(id))
     assert(canEnter(branch,lessons,index))
-    const t=task(id)
-    assert(assessTask(ref(t),withLibrary(t,branch,buildLibrary(lessons,branch))).pass)
-    submitSolution(branch,lessons,index,t,ref(t),'个人线路')
+    assert(!canEnter(branch,lessons,refine))
+    for(const t of level(id).tasks){
+      assert(assessTask(ref(t),withLibrary(t,branch,buildLibrary(lessons,branch))).pass)
+      submitSolution(branch,lessons,index,t,ref(t),'个人线路')
+    }
   }
   assert(canEnter(branch,lessons,refine))
   assert.deepEqual(outputs(branch,buildLibrary(lessons,branch)),['a = 0，b = 1','1/2','3/4'])
@@ -474,7 +476,7 @@ test('checked results become input terminals, including old submissions and save
     state.sets[key]={index:0,saves:[{name:'draft',board:structuredClone(board)}]}
     recordTask(state,level,i,task,board,'solution')
   }
-  assert.deepEqual({imports,cross,used},{imports:48,cross:27,used:46})
+  assert.deepEqual({imports,cross,used},{imports:49,cross:32,used:48})
   state.done=state.done.map(i=>lessons[i].id)
   resumeCourse(state,lessons)
   assert.equal(state.done.length,lessons.length)

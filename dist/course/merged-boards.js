@@ -26,14 +26,15 @@ export function retiredBoards(state){
   })
 }
 
-// Each old board proved one goal. Keep its local binders and substitutions
-// intact when moving it into a board with shared input cards.
-function combine(parts,inputs){
+// Each old board proved one goal. Keep local binders and substitution sites.
+// A null input was the previous theorem. Reuse the very wire proving t0,
+// leaving its consumers open if the player has not built that proof yet.
+export function combine(parts,inputs){
   const result={nodes:[],links:{},uid:0,pos:{}}
   for(const [i,slot] of parts.entries()){
     if(!slot)continue
     const {nodes,links}=slot.board
-    const names=new Map(inputs[i].map((n,j)=>['s'+j,'s'+n]))
+    const names=new Map(inputs[i].map((n,j)=>['s'+j,n===null?result.links['t0.0']:'s'+n]))
     names.set('t0','t'+i)
     for(const node of nodes){
       const id=result.uid++
@@ -43,10 +44,62 @@ function combine(parts,inputs){
     }
     for(const [key,value] of Object.entries(links)){
       const [id,port]=key.split('.')
+      if(names.has(value)&&!names.get(value))continue
       result.links[names.get(id)+'.'+port]=names.get(value)
     }
   }
   return result
+}
+
+// Keep the original slots for export. Only two personal submissions can
+// supply a new journal entry. A partial solution becomes an editable draft.
+export function restorePairedProof(state,task,key){
+  const pair=task.config.pair
+  if(!pair||state.pairedProofs?.includes(key))return
+  // An earlier release already moved some tasks while retaining their
+  // original save keys. A cursor can use either address.
+  const moved=pair.some(({taskId})=>state.taskAt[task.id]===taskId)
+  const visiting=pair.some(({key:old})=>{
+    const [id,step='1']=old.split('@')
+    return state.at===id&&(state.taskAt[id]??'1')===step||old.includes('@')&&state.at===old
+  })
+  if(!moved&&!visiting&&!pair.some(p=>state.sets?.[p.key]||state.notebook[p.key]))return
+  if(visiting)state.at=task.id
+  if(visiting||moved)state.taskAt[task.id]=task.taskId
+  state.pairedProofs??=[]
+  state.pairedProofs.push(key)
+  const inputs=pair.map(p=>p.inputs)
+  function merged(slots){
+    if(slots.some(s=>!Array.isArray(s.board?.nodes)||s.board.nodes.some(n=>!n?.id)||!s.board.links))return
+    const board=combine(slots,inputs)
+    if(validate(board,task))return board
+  }
+  const notes=pair.map(p=>state.notebook[p.key]).map(n=>n&&!n.reference?n:null)
+  if(!state.notebook[key]&&notes.every(Boolean)){
+    const board=merged(notes)
+    if(board&&assess(board,task.cases[0]).pass)
+      state.notebook[key]={name:notes[0].name,board}
+  }
+  if(state.sets?.[key])return
+  const groups=pair.map(p=>state.sets?.[p.key]).map(g=>Array.isArray(g?.saves)?g:null)
+  const active=groups.map((group,i)=>{
+    const slot=group?.saves?.[group.index]
+    return slot&&!slot.reference?slot:notes[i]||group?.saves.find(s=>s&&!s.reference)
+  })
+  if(!active.some(Boolean))return
+  const slots=active.map((s,i)=>s||{board:pair[i].start})
+  const saves=[]
+  function add(parts,name){
+    const board=merged(parts)
+    if(!board)return
+    let label=name,n=2
+    while(saves.some(s=>s.name===label))label=name+' '+n++
+    saves.push({name:label,board})
+  }
+  add(slots,active.find(Boolean).name)
+  for(const [i,g] of groups.entries())for(const slot of g?.saves||[])
+    if(slot&&!slot.reference&&slot!==active[i])add(slots.with(i,slot),slot.name)
+  if(saves.length)(state.sets??={})[key]={index:0,saves}
 }
 
 // Keep each alternative once alongside the selected solutions to the other goals.

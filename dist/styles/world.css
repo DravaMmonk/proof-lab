@@ -20,6 +20,14 @@
   color:var(--play-link);font-weight:700;box-shadow:var(--play-shadow);z-index:7
 }
 #atlas-hint{top:auto;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%)}
+#atlas-hint:has(button){display:flex;gap:4px;padding:3px;border-radius:17px;width:min(384px,calc(100% - 24px))}
+#atlas-hint button{
+  display:block;flex:1;min-width:0;min-height:48px;padding:4px 6px;pointer-events:auto;
+  border-radius:12px;line-height:20px;color:var(--play-link);font-size:14px
+}
+#atlas-hint button:first-of-type{background:var(--play-mint)}
+#atlas-hint button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--play-ink);font-size:13px}
+#atlas-hint button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px var(--play-link)}
 .play-phone:has(#world-hint:not([hidden])) :is(#tools,#mission,#shelf,#selection,#term-panel,#controls){
   opacity:0;visibility:hidden;transition-property:opacity,visibility
 }

@@ -41,6 +41,7 @@ function casePanel(report,row,level,source){
   const heading='任务 '+(i+1)+(task.cases.length>1?' · 案例 '+row.case:'')
   const unpacked=task.config.bankForm==='expanded'||row.workspace!=='workshop'&&task.lawKeys.length
   const body=(note?'<p>'+esc(note)+'</p>':'')+(premises?'<p>给定前提</p><pre>'+esc(premises)+'</pre>':'')+
+    (source&&task.config.pair?'<p class="sub">两个目标按画布顺序分别核验。第二个证明可以直接引用第一个结论。</p>':'')+
     (source&&unpacked?'<p class="sub">这里展示元件展开后的 Lean 写法。同一条规则在接线图里可以只占一张卡。</p>':'')+groups
   if(source&&task.cases.length===1)return body
   return detail((source?'':level.number+' '+level.name+' · ')+heading+' · '+leanVersion(project),body,!!source&&row.case===session.caseIndex+1)

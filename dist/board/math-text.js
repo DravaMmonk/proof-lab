@@ -47,7 +47,10 @@ function elementary(text){
   return text
     .replace(/\b(?:List\.)?cons head tail/g,'(a) ⧺ s')
     .replace(/\bchoose (\w+) (\w+)/g,'(𝟘 ↦ $1, 𝟙 ↦ $2)')
-    .replace(/(?:递归|迭代)\(([^,]+), ([^)]+)\)/g,(m,a,f)=>m.startsWith('迭代')?'(n ↦ '+f+'^{∘n}('+a+'))':'(u₀ = '+a+', uₙ₊₁ = '+f+'(n,uₙ))')
+    .replaceAll('∷','::')
+    // A named goal like 向前递归(n) is already an expression. Never
+    // take the comma from a different application on the same line.
+    .replace(/(?<!\p{Script=Han})(?:递归|迭代)\(([^(),]+), ([^()]+)\)/gu,(m,a,f)=>m.startsWith('迭代')?'(n ↦ '+f+'^{∘n}('+a+'))':'(u₀ = '+a+', uₙ₊₁ = '+f+'(n,uₙ))')
     .replace(/\b(?:Function\.)?Injective (\w+)\b/g,'($1 : A ↪ B)')
     .replace(/(?:共轭|\bconj)\((\w+)\)/g,'κ($1)')
     .replaceAll('其中 / 表示整除','其中分数取整数商')

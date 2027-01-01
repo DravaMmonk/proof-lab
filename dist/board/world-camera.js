@@ -5,8 +5,24 @@ export function mapScales(map,width,height,topInset=71){
   // Both views use the same world. At the middle stop a few columns and
   // several rows fill the screen, even before the neighboring tasks open.
   const across=width/(map.w*(map.phone?2.4:3.25)),down=height/(map.h*(map.phone?2.55:2.4))
-  const near=clamp(Math.min(across,down),.17,.44)
+  const near=clamp(Math.min(across,down),full*2.1,.44)
   return {full,near,enter:Math.max(.85,near*2),max:1.5,width,height}
+}
+
+// A fork can sit beside a very tall level. Keep the centers of the two
+// choices inside the screen and clear of the tool bar and unlock message.
+export function forkScale(current,{width,height,full,near},topInset=71){
+  const exits=current.exits.filter(w=>w.to.status==='ready')
+  if(exits.length<2)return near
+  let scale=near
+  for(const {to} of exits){
+    const dx=Math.abs(to.x-current.x),dy=to.y-current.y
+    if(dx)scale=Math.min(scale,(width/2-36)/dx)
+    if(dy)scale=Math.min(scale,(height/2-(dy<0?topInset:78)-34)/Math.abs(dy))
+  }
+  // Keep an exceptionally large custom draft from zooming out to the
+  // entire atlas. The adjacent threshold is still visible in that case.
+  return Math.max(full*2.1,scale)
 }
 
 // A finished branch may unlock nothing. Point to a nearby unfinished
@@ -41,6 +57,13 @@ export function attract(part,view,limits,release=false){
 
 // Follow the boards on screen, including separate tasks of one level.
 export function nextTask(map,part,dx,dy){
+  // A neighboring board in the direction of a door wins over a closer
+  // corner of another (occasionally very long) proof.
+  const facing=(w,sign)=>w.direction?.[0]===sign*dx&&w.direction[1]===sign*dy
+  const exit=part.exits.find(w=>facing(w,1))
+  if(exit)return exit.to
+  const entry=part.entries.find(w=>facing(w,-1))
+  if(entry)return entry.from
   let best=Infinity,next
   for(const t of map.tasks){
     const x=(t.x-part.x)/map.w,y=(t.y-part.y)/map.h

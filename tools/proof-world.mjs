@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {route} from './course/route.mjs'
 import {course} from '../dist/course/lessons.js'
-import {advanced} from '../dist/course/advanced.js'
+import {advanced,starred} from '../dist/course/advanced.js'
 import {assessTask} from '../dist/core/proof.js'
 import {parts} from '../dist/core/components.js'
 import {groves,homes,order,worldLayouts} from './proof-world-layout.mjs'
@@ -54,7 +54,7 @@ for(const level of lessons){
     const inputs=ir.given.filter(g=>ir.used.includes(g.id)).flatMap(g=>g.origins??[])
     const rules=ir.rules.flatMap(op=>sources.has(op)?[sources.get(op)]:ir.laws?.[op]?.origins??[])
     const from=[...new Set([...inputs,...rules].map(key))]
-    const challenge=advanced(level)?.kind==='stage'
+    const challenge=starred(level)&&advanced(level)?.kind!=='extension'
     assert(!nodes.has(id),id)
     nodes.set(id,{id,...homes.get(level.id),challenge,from,uses:[]})
     for(const source of from){
@@ -78,10 +78,17 @@ const other=[...nodes.values()].filter(n=>n.id!==root&&!n.uses.length)
 const challenges=other.filter(n=>n.challenge)
 const reachable=list=>list.filter(n=>shared.has(n.id)).length
 const summary={
+  levels:lessons.length,
+  main:lessons.filter(l=>!l.optional).length,
+  optional:lessons.filter(l=>l.optional).length,
+  stars:lessons.filter(starred).length,
+  depth:Math.max(...lessons.map(l=>l.ancestors.length))+1,
+  maxExits:Math.max(...lessons.map((_,i)=>lessons.filter(l=>l.requires.includes(i)).length)),
   groves:groves.length-1,
   smallTrees:groves.slice(0,-1).reduce((n,[,trees])=>n+trees.length,0),
   tasks:nodes.size,
   reference:trunk.size,
+  referenceEdges:[...trunk].reduce((total,id)=>total+nodes.get(id).from.length,0),
   directUses:[...shared].filter(id=>nodes.get(id).from.some(source=>trunk.has(source))).length,
   downstream:shared.size,
   otherTerminals:other.length,

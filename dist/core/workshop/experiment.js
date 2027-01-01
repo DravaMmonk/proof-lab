@@ -32,12 +32,37 @@ function tables(n){
     return f
   }))
 }
+// An arbitrary function gives the same value on equal arguments. Unrelated
+// calls stay independent indeterminates, including two different histories.
+function opaque(name){
+  const calls=[]
+  return (...xs)=>{
+    const prior=calls.find(({args})=>args.every((x,i)=>x===xs[i]||
+      (x?.p&&xs[i]?.p&&M.identical(x,xs[i]))))
+    if(prior)return prior.value
+    const value=M.variable(name+calls.length,'~')
+    calls.push({args:xs,value})
+    return value
+  }
+}
+const label=(label,fn)=>Object.assign(fn,{label})
 function values(name,type,sample){
   if(type==='Prop'||type==='Bool')return bool
   // Length and total are arbitrary nonnegative variables. The overestimate
   // is sound even though an empty list must have total zero.
   if(type==='List Nat')return sample?sampleLists:[{list:name,count:M.variable('L'+name,'~'),total:M.variable('S'+name,'~')}]
   if(type.startsWith('Bool → '))return tables(type.split(' → ').length-1)
+  if(type==='Nat → Nat → Nat'){
+    if(sample)return [label('加法',x=>y=>M.add(x,y)),label('取表头',x=>()=>x),label('取较大值',x=>y=>M.max(x,y))]
+    const call=opaque('β')
+    return [x=>y=>call(x,y)]
+  }
+  if(type==='Nat → (Nat → Nat) → Nat'){
+    if(sample)return [label('前一格加一',n=>h=>M.add(one,h(M.sub(n,one)))),
+      label('首格加编号',n=>h=>M.add(h(zero),n)),label('折半处加一',n=>h=>M.add(one,h(half(n))))]
+    const call=opaque('β')
+    return [Object.assign(n=>h=>call(n,h),{cell:opaque('τ')})]
+  }
   if(sample){
     const positive=type.endsWith('+'),nonzero=type.endsWith('!')
     const natural=type.startsWith('Nat'),rational=type.startsWith('Rat')||type==='fraction'
@@ -71,7 +96,8 @@ const operations={
   },
   half,sumList:totalOf,length:lengthOf,succ:a=>M.add(a,one),not:a=>!a,and:(a,b)=>a&&b,or:(a,b)=>a||b,imp:(a,b)=>!a||b,
   iff:(a,b)=>a===b,apply:(f,...args)=>args.reduce((g,x)=>g(x),f),
-  int:a=>a,rat:a=>a,nat:a=>M.max(zero,a),bit:a=>a,holds:a=>a
+  int:a=>a,rat:a=>a,nat:a=>M.max(zero,a),bit:a=>a,holds:a=>a,beq:M.equal,
+  den:a=>M.quotientParts(a)[1],cell:(a,b,n,j)=>b.cell(a,n,j)
 }
 export function evaluate(tree,env){
   if(typeof tree==='number')return num(tree)
@@ -96,14 +122,17 @@ function constant(s){
 const standard={
   predNat:a=>operations.cut(a,one),addNat:M.add,mulNat:M.mul,powNat:M.power,twice:a=>M.add(a,a),
   halfN:half,lengthL:lengthOf,sumL:totalOf,
+  isZeroB:x=>M.equal(x,zero),sameB:M.equal,lessN:M.lt,
+  balance:M.sub,credit:a=>M.max(zero,a),debt:a=>M.max(zero,M.neg(a)),bottomQ:operations.den,
   subN:operations.cut,evenB:M.even,atMost:M.le,minN:M.min,maxN:M.max,negI:M.neg,plusI:M.add,timesI:M.mul,
   absI:M.abs,distI:(a,b)=>M.abs(M.sub(a,b)),oneQ:()=>one,plusQ:M.add,timesQ:M.mul,negQ:M.neg,invQ:a=>M.div(one,a),divQ:M.div
 }
 const builtins={
-  emptyL:()=>[],pushL:appendHead,testWire:a=>a,low:()=>false,high:()=>true,pFalse:()=>false,pAnd:operations.and,pOr:operations.or,pIf:operations.imp,
+  emptyL:()=>[],pushL:appendHead,low:()=>false,high:()=>true,pFalse:()=>false,pAnd:operations.and,pOr:operations.or,pIf:operations.imp,
   eqBit:M.equal,eachBit:f=>bool.every(x=>f(x)),someBit:f=>bool.some(x=>f(x)),zero:()=>zero,succ:operations.succ,
-  lessN:M.lt,equalN:M.equal,balance:M.sub,credit:a=>M.max(zero,a),debt:a=>M.max(zero,M.neg(a)),
-  ratio:M.div,topQ:a=>M.quotientParts(a)[0],bottomQ:a=>M.quotientParts(a)[1]
+  equalN:M.equal,ofNatI:x=>x,negSuccI:x=>M.neg(M.add(x,one)),
+  intCases:(pos,neg)=>x=>M.lt(x,zero)?neg(M.sub(M.neg(x),one)):pos(x),
+  ratio:M.div,topQ:a=>M.quotientParts(a)[0],denQ:operations.den
 }
 const cached=new WeakMap()
 function nodesOf(body){
@@ -118,15 +147,16 @@ function machine(task,params,abstract,budget,trace,events){
       // local readings together, including steps that ignore the head.
       const call=events&&id?{id,items:xs.map(print),base:print(base),steps:[]}:null
       if(call)events.push(call)
-      return xs.reduceRight((r,x)=>{
+      return xs.reduceRight((r,x,i)=>{
         spend()
         const start=events?.length
-        const result=step(x)(r)
+        const result=step(x)(xs.slice(i+1))(r)
         if(call)call.steps.push({value:print(result),readings:events.splice(start)})
         return result
       },base)
     }
-    fn.equations={shape:'list',base,step}
+    const tail=values('xs','List Nat',false)[0]
+    fn.equations={shape:'list',base,step:x=>step(x)(tail)}
     return fn
   }
   function decreasing(base,step){
@@ -184,12 +214,16 @@ function machine(task,params,abstract,budget,trace,events){
       if(op==='app')return arg(0)(arg(1))
       if(op==='choose')return b=>arg(b?1:0)
       if(op==='recur')return rec(arg(0),arg(1))
-      if(op==='foldL')return fold(arg(0),arg(1),body===task?id:null)
-      if(op==='earlier')return decreasing(arg(0),arg(1))
+      if(op==='listRec')return fold(arg(0),arg(1),body===task?id:null)
       const xs=args.map((_,i)=>arg(i))
       if(Object.hasOwn(builtins,op))return builtins[op](...xs)
       const def=task.programs?.[op]
       if(!def)throw Error('请先完成这个元件的来源任务。')
+      // Only installed definitions can use their verified equations. Keep
+      // the caller's step on the visible board for per-iteration readings.
+      if(op==='foldL')return fold(xs[0],x=>()=>xs[1](x),body===task?id:null)
+      if(op==='earlier')return decreasing(...xs)
+      if(op==='historyN'&&abstract)return n=>j=>operations.cell(...xs,n,j)
       if(standard[op]&&(abstract||xs.some(x=>x?.p&&(M.literal(x)===undefined||M.literal(x)>12n))))return standard[op](...xs)
       const ps=def.inputs.map(t=>t===null?xs.shift():constant(t))
       return xs.reduce((v,x)=>v(x),execute(def,def.root,ps))
@@ -211,6 +245,22 @@ function evaluateCase(task,model,env,sample,budget,trace,events){
 }
 const unsupported='这里的线路不能按目标的数学规则计算，请检查函数与实参。'
 const reason=e=>e instanceof TypeError||e instanceof RangeError?unsupported:e.message
+// A history is a function. Partition ALL pairs of time i and cell j by
+// j < i+1, j = i+1 and j > i+1. Neither a sample prefix nor a history full
+// of zeroes would detect overwriting old records or reading the wrong cell.
+function checkHistory(eq,{a,b}){
+  if(!eq||eq.shape||typeof eq.base!=='function')throw Error('用自然数递归构造一张可以按编号查询的记录表。')
+  const x=M.variable('x','~'),d=M.variable('d','~'),next=M.add(x,one)
+  if(!M.identical(eq.base(zero),a)||!M.identical(eq.base(next),zero))
+    return {error:'初始时只有第零格写着初值，所有正编号都应为零。'}
+  for(const [i,j,newCell] of [[M.add(x,d),x,false],[x,next,true],[x,M.add(next,M.add(d,one)),false]]){
+    const old=opaque('η')
+    const actual=eq.step(i)(old)(j)
+    const expected=newCell?b(next)(old):old(j)
+    if(!M.identical(actual,expected))return {error:newCell?'新格要把自己的编号和完整旧表交给递推函数。':'只更新新格，其他编号必须从原表读取。'}
+  }
+  return {work:'初始表正确，任意一步只改写新格，保留其余所有格子'}
+}
 function judge(task,model,env,sample,budget){
   const {run,names,input}=evaluateCase(task,model,env,sample,budget)
   const {rules,recurrence}=task.workshop
@@ -218,6 +268,7 @@ function judge(task,model,env,sample,budget){
   outputs.forEach((v,i)=>names['$'+i]=v)
   if(recurrence){
     const fn=outputs[0],eq=fn.equations
+    if(recurrence.shape==='history')return checkHistory(eq,names)
     if(!eq||eq.shape!==recurrence.shape)throw Error('这里要交付一个递归或迭代器，让零步和任意下一步都能单独验证。')
     const prev=recurrence.type==='Bool'?bool:[zero,M.add(one,M.variable('r','~'))]
     if(!M.equal(eq.base,evaluate(recurrence.base,names)))return {error:(recurrence.shape==='list'?'空表':'零步')+'的返回值不符合要求。'}
@@ -278,6 +329,9 @@ function judge(task,model,env,sample,budget){
 function models(task){
   return task.workshop.models||[{vars:Object.fromEntries(task.given.filter(g=>!g.constant).map(g=>[g.term,g.type]))}]
 }
+// Follow one initial value past zero and through a full reset before
+// varying it. This sequence only controls the order of visible examples.
+const timeSeries=[...Array.from({length:7},(_,n)=>[2,n]),...naturalPairs]
 // Concrete inspection is deliberately separate from the proof path. At most a
 // few calls are made per model. The symbolic pass below still has to succeed.
 function* instances(task,limit,extra={}){
@@ -286,14 +340,15 @@ function* instances(task,limit,extra={}){
     const lists=vars.map(([s,t])=>values(s,t,true))
     const size=lists.reduce((a,b)=>a*b.length,1)
     const paired=vars.length===2&&vars.every(([,type])=>type==='Nat')
-    return {m,vars,lists,size,paired}
+    const pairs=paired&&(task.workshop.recurrence&&extra.n==='Nat'?timeSeries:naturalPairs)
+    return {m,vars,lists,size,pairs}
   })
   // Interleave boundary cases. For a small finite truth table visit every
   // combination in reading order, with the rightmost input changing fastest.
-  for(let i=0;i<limit;i++)for(const {m,vars,lists,size,paired} of groups){
+  for(let i=0;i<limit;i++)for(const {m,vars,lists,size,pairs} of groups){
     if(i>=size)continue
-    if(paired&&i<naturalPairs.length){
-      yield [m,Object.fromEntries(vars.map(([k],j)=>[k,num(naturalPairs[i][j])]))]
+    if(pairs&&i<pairs.length){
+      yield [m,Object.fromEntries(vars.map(([k],j)=>[k,num(pairs[i][j])]))]
       continue
     }
     let k=i
@@ -353,7 +408,7 @@ function callInputs(ir){
   for(let type=ir.types[goal?.type];type?.op==='→';type=ir.types[type.right]){
     const domain=ir.types[type.left]
     const name=domain.op==='pred'&&ir.types[domain.left].text==='List'?'List Nat':domain.text
-    const key=available.shift()??(name==='List Nat'?'xs':domain.text==='Nat'?'n':args.length?'y':'x')
+    const key=available.shift()??(name==='List Nat'?'xs':domain.text==='Nat'?(args.length?'j':'n'):args.length?'y':'x')
     if(!Object.hasOwn(model.vars,key))extra[key]=name
     args.push(key)
   }

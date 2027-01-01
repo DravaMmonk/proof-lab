@@ -1,9 +1,9 @@
-import {$} from './dom.js'
+import {$,esc} from './dom.js'
 import {close,topDialog} from './dialogs.js'
 import {mapBar} from './world-controls.js'
 import {summary} from './summary.js'
 import {bindMapGestures} from '../board/world-gestures.js'
-import {taskAtPoint,attract,focusTarget,nearestReady,mapScales,nextTask,
+import {taskAtPoint,attract,focusTarget,nearestReady,mapScales,forkScale,nextTask,
   mapView,travelView,pauseGate,zoomExit} from '../board/world-camera.js'
 
 const centered=(t,z)=>({x:t.x,y:t.y,z})
@@ -20,6 +20,15 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
   function message(text){
     hint.textContent=text
     hint.hidden=!text
+  }
+  // On a small screen the two boards can be too small to tap comfortably.
+  // Only offer doors that are open on the current boundary.
+  function choices(wires){
+    const buttons=wires.map(w=>w.to).sort((a,b)=>Number(a.tile.optional)-Number(b.tile.optional))
+    hint.innerHTML='<span class="sr-only">新开放</span>'+buttons.map(t=>
+      '<button type="button" data-do="atlas:'+(t.tile.optional?'side':'main')+'"><b>'+
+      (t.tile.optional?'支线':'主线')+' '+esc(t.number)+'</b><span>'+esc(t.title)+'</span></button>').join('')
+    hint.hidden=false
   }
   function hover(part){
     if(!middle||middle.hover===part)return
@@ -40,8 +49,10 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
   function bounds(){
     const width=panel.clientWidth,height=panel.clientHeight
     const bar=$('atlas-tools'),bottom=bar.offsetTop+bar.offsetHeight
-    if(middle)Object.assign(middle,{width,height})
-    return mapScales(map,width,height,bottom+10)
+    if(middle)Object.assign(middle,{width,height,tools:bar.getBoundingClientRect()})
+    const scales=mapScales(map,width,height,bottom+10)
+    if(middle)scales.near=forkScale(current,scales,bottom+10)
+    return scales
   }
   function project(detail){
     middle=detail?{html:$('pieces').innerHTML,current}:null
@@ -130,6 +141,7 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
     const wires=unlocked&&part.exits.filter(w=>unlocked.includes(w.to))
     travel(centered(current,limits.near),{trip:'open',wires,after(skipped){
       if(!unlocked||skipped)return
+      if(wires.length===2&&unlocked.length===2)return choices(wires)
       const next=unlocked.map(t=>t.number)
       if(next.length>3)message('新开放 '+next.length+' 个任务')
       else if(next.length)message('新开放 · '+next.join('、'))
@@ -242,6 +254,12 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
     if(!browsing()||panel.inert)return
     cancel()
     switch(key){
+      case 'main':
+      case 'side':{
+        const door=current.exits.find(({to})=>to.status==='ready'&&!!to.tile.optional===(key==='side'))
+        if(door&&middle)enter(door.to)
+        break
+      }
       case 'return':
         if(topDialog())close()
         if(middle)enter(current)

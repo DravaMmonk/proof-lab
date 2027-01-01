@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {bank,route} from '../tools/course/route.mjs'
-import {course,findEntries,inventory,playableTask} from '../dist/course/lessons.js'
+import {course,findEntries,inventory,playableTask,resultName} from '../dist/course/lessons.js'
 import {buildLibrary,withLibrary} from '../dist/course/library.js'
 import {recordTask} from '../dist/course/progress.js'
 import {component} from '../dist/core/components.js'
@@ -60,20 +60,21 @@ test('the iff abbreviation keeps direction, scope and both obligations',()=>{
   assert(!attempt(make,['pair',reverse,forward]).pass)
   assert(attempt(make,['pair',forward,reverse]).pass)
   assert(!make.tools.includes('iffChain'))
-  const transfer=task('lab-fault',3)
+  const transfer=task('lab-bridge')
   assert(!attempt(transfer,['iffChain','h','k']).pass)
   assert.deepEqual(ref(transfer).nodes.map(n=>n.kind),['iffChain','andSwap'])
   assert.equal(assessTask(ref(transfer),transfer).ir.goals[0].statement,'(P → R) ∧ (R → P)')
 })
 
 test('a closed proposition, a proof of that proposition and a Boolean have separate ports',()=>{
-  const producer=task('lab-fixed-truth',1),proof=task('03-false')
+  const producer=task('lab-fixed-truth',1),proof=task('lab-both',2)
   assert.deepEqual(producer.products,['pTrue'])
   assert(!producer.tools.includes('pTrue'))
   assert(!attempt(producer,['pFalse']).pass)
   assert(attempt(producer,['pIf',['pFalse'],['pFalse']]).pass)
-  assert(!attempt(proof,['pair','h',['pTrue']]).pass)
-  // A player can reach truth introduction without learning Boolean signals.
+  const withTruth=playableTask(proof,[lessons.indexOf(level(producer.id))])
+  assert(!attempt(withTruth,['pair','h',['pTrue']]).pass)
+  // Neither optional signal can supply the evidence for True.
   assert(!proof.tools.includes('high'))
   const withSignals=playableTask(proof,[lessons.indexOf(level('lab-watch'))])
   assert(!attempt(withSignals,['pair','h',['high']]).pass)
@@ -82,7 +83,7 @@ test('a closed proposition, a proof of that proposition and a Boolean have separ
   for(const t of l.tasks)recordTask(state,l,index,t,ref(t),'自己制作')
   const library=buildLibrary(lessons,state,index)
   assert(library.parts.get('pTrue').program)
-  const use=task('lab-fault')
+  const use=task('lab-reverse-promise')
   assert(ref(use).nodes.some(n=>n.kind==='pTrue'))
   assert(assessTask(ref(use),withLibrary(use,state,library)).pass)
   state.notebook={}
@@ -98,7 +99,7 @@ test('packaged rules are preferred after construction, including earlier solutio
     ['s2-2-count',0,'iterate'],['s2-2-mul',0,'iterate'],['s2-2-power',0,'iterate'],
     ['lab-included',0,'setDiff'],['lab-fibres',1,'pIff'],['lab-fibres',0,'subsetB'],
     ['lab-order',0,'subN'],['lab-upper',0,'minN'],['lab-lists',0,'twice'],
-    ['lab-left-inverse',0,'cancelFrac'],['lab-drop',0,'squareBound']
+    ['lab-left-inverse',0,'cancelFrac'],['lab-seed',0,'squareBound'],['lab-seed',0,'halfRoot']
   ]){
     const t=task(id,i)
     assert(sources.get(k).index<lessons.indexOf(level(id)),k)
@@ -192,10 +193,10 @@ test('scope, search and type feedback are preserved for each problem-specific th
 
 test('local theorem cards cannot bypass missing submissions or an axiom restriction',()=>{
   const state=empty(),library=buildLibrary(lessons,state)
-  const dependent=task('s2-6-sqrt',1)
+  const dependent=task('s2-6-sqrt',2)
   const t=withLibrary(dependent,state,library)
   assert(t.lawKeys.some(k=>t.blocked[k]))
-  const foreign=task('lab-fault')
+  const foreign=task('lab-reverse-promise')
   assert(!validate({...foreign.start,nodes:[{id:'p0',kind:t.lawKeys[0]}],uid:1},foreign))
   const audit=task('s9-4-audit',1),c=audit.cases[0]
   const blocked=assessTask(audit.start,audit)
@@ -251,6 +252,29 @@ test('unpacking every bank diagram recovers its verified proof, including the se
     if(l.config.proofWorkspace==='workshop')continue
     const archived=original.find(earlier=>earlier.id===l.id)
     for(const t of l.tasks){
+      if(t.config.pair){
+        const [a,b]=t.config.pair.map(p=>archived.tasks.find(a=>a.taskId===p.taskId))
+        for(const [i,c] of t.cases.entries())for(const alt of [false,true]){
+          if(alt&&!t.config.alternativeAnswer)continue
+          const [first]=expanded(a.cases[i],alt?(t.config.bankForm?ref(a):a.config.alternativeAnswer):ref(a))
+          const [second]=expanded(b.cases[i],ref(b))
+          // Inline only the closed proof of the earlier theorem, never a
+          // same-typed hypothesis or a free variable under a local binder.
+          const name=resultName(l.id,a.taskId,i,0)
+          function inline(term){
+            if(!Array.isArray(term))return term
+            if(term[0]===name){
+              assert.equal(term[1],first[0])
+              assert.equal(a.cases[i].context,'')
+              return first[1]
+            }
+            return term.map(inline)
+          }
+          const board=alt?t.config.alternativeAnswer:ref(t)
+          assert.deepEqual(expanded(c,board),[first,inline(second)],l.id+' joint case '+i+' alternate '+alt)
+        }
+        continue
+      }
       const source=archived.tasks.find(a=>a.taskId===t.taskId)
       const selected=t.config.bankForm==='alternative'?source.config.alternativeAnswer:ref(source)
       for(const [i,c] of t.cases.entries()){

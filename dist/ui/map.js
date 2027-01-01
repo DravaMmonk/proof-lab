@@ -164,8 +164,10 @@ function locateLevel(d){
   current.focus({preventScroll:true})
 }
 function locked(i){
-  const previous=missingPrerequisite(data,lessons,i)
+  let previous=missingPrerequisite(data,lessons,i)
   if(previous===undefined)return
+  // Show both the adjacent door and the first playable stop on the way.
+  for(let k;(k=missingPrerequisite(data,lessons,previous))!==undefined;)previous=k
   const source=lessons[previous]
   const pending=pendingSteps(lessons[i])
   const showSteps=pending.length>1||pending.length===1&&pending[0]!==previous

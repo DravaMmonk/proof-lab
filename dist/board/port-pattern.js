@@ -50,10 +50,14 @@ for(const s of Object.values(ops))if(!s.theorem)calculations[s.key]=(...xs)=>s.i
   infix(s.mark)(...xs):
   xs.length?s.mark+'('+xs[0]+')':s.mark
 Object.assign(calculations,{
-  emptyL:()=>'[]',pushL:infix('∷'),foldL:(a,b)=>'(u([]) = '+a+', u(x∷s) = '+operand(b)+'(x,u(s)))',
+  emptyL:()=>'[]',pushL:infix('∷'),listRec:(a,b)=>'(u([]) = '+a+', u(x∷s) = '+operand(b)+'(x,s,u(s)))',
+  foldL:(a,b)=>'(u([]) = '+a+', u(x∷s) = '+operand(b)+'(x,u(s)))',
   earlier:(a,b)=>'(u₀ = '+a+', uₙ₊₁ = '+operand(b)+'(n+1,k ↦ uₖ))',
   lengthL:x=>'|'+x+'|',sumL:x=>'∑('+x+')',
-  testWire:x=>x,pTrue:()=>'⊤',pFalse:()=>'⊥',zero:()=>'0',oneQ:()=>'1',
+  pTrue:()=>'⊤',pFalse:()=>'⊥',zero:()=>'0',oneQ:()=>'1',
+  ofNatI:x=>'↑'+operand(x),negSuccI:x=>'−('+x+'+1)',intCases:(a,b)=>'(f(↑n) = '+operand(a)+'(n), f(−(n+1)) = '+operand(b)+'(n))',
+  isZeroB:x=>operand(x)+' = 0',sameB:infix('='),denQ:x=>'分母('+x+')',
+  historyN:(a,b)=>'(T₀(0) = '+a+', Tₙ₊₁(n+1) = '+operand(b)+'(n+1,Tₙ))',
   pIf:infix('⇒'),eqBit:infix('='),equalN:infix('='),subN:(a,b)=>'max('+operand(a)+'−'+operand(b)+',0)',
   setDiff:infix('∖'),subsetB:infix('⊆'),balance:infix('−'),ratio:infix('/'),
   distI:(a,b)=>'|'+operand(a)+'−'+operand(b)+'|',minN:(a,b)=>'min('+a+','+b+')',
@@ -106,9 +110,10 @@ export function wireTerms(ir,limit=120,sources={},labels){
         if(value.length<=limit)chains.set(n.id,chain)
         return value
       }
-      case 'recur':case 'iterate':case 'foldL':case 'earlier':{
+      case 'recur':case 'iterate':case 'listRec':case 'foldL':case 'earlier':{
         // A nested recursion must not acquire the outer step's index.
         const step=(...xs)=>expand&&!/uₙ|u\(|…|「/.test(b)?apply(n.args[1],b,xs):call(b,xs.join(','))
+        if(n.op==='listRec')return '(u([]) = '+a+', u(x∷s) = '+step('x','s','u(s)')+')'
         if(n.op==='foldL')return '(u([]) = '+a+', u(x∷s) = '+step('x','u(s)')+')'
         if(n.op==='earlier')return '(u(0) = '+a+', u(n) = '+step('n','u')+' (n > 0))'
         const next=n.op==='iterate'?step('uₙ'):step('n','uₙ')

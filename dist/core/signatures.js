@@ -3,7 +3,7 @@ import {ops} from './workshop/operators.js'
 // Slots are scoped to one instance. Reusing a slot across ports shares its constraint.
 const slot=(sort,index,domain)=>({op:'slot',sort,index,domain})
 const A=slot('type',1),B=slot('type',2)
-const P=slot('prop',1),Q=slot('prop',2),R=slot('prop',3)
+const P=slot('prop',1),Q=slot('prop',2),R=slot('prop',3),S=slot('prop',4)
 const term=(index,domain=A)=>slot('term',index,domain)
 const atom=text=>({op:'atom',text})
 const binary=op=>(left,right)=>({op,left,right})
@@ -111,6 +111,8 @@ function specialize(statement,inputs){
 for(const {key,out,inputs,theorem} of Object.values(ops)){
   if(ops[key].law)rules[key]=lawSignature(ops[key].law)
   else if(key==='iffChain')rules[key]=rule(iff(P,R),input('前段等价',iff(P,Q)),input('后段等价',iff(Q,R)))
+  else if(key==='forkImp')rules[key]=rule(arrow(P,and(Q,R)),input('第一条规则',arrow(P,Q)),input('第二条规则',arrow(P,R)))
+  else if(key==='mapAnd')rules[key]=rule(arrow(and(P,Q),and(R,S)),input('左侧规则',arrow(P,R)),input('右侧规则',arrow(Q,S)))
   else if(theorem&&inputs.length)rules[key]=specialize(out,inputs)
   else rules[key]=rule(theorem?atom(out):concrete(out),...inputs.map((s,i)=>input(inputs.length===1?'输入':i?'右项':'左项',concrete(s))))
 }

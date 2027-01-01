@@ -5,7 +5,10 @@ import {course} from '../dist/course/lessons.js'
 import {buildLibrary,withLibrary} from '../dist/course/library.js'
 import {assessTask} from '../dist/core/proof.js'
 import {icon} from '../dist/assets/art.js'
-import {casePicker,caseCount,verifiedCases} from '../dist/ui/case-picker.js'
+import {casePicker,caseRows,caseCount,verifiedCases,conditionPanel} from '../dist/ui/case-picker.js'
+import {conditions,exampleOutput} from '../dist/board/conditions.js'
+import {glyphs} from '../dist/assets/fonts/port-glyphs.js'
+import {notation,caseExpression} from '../dist/board/notation.js'
 import {toggleWatch} from '../dist/board/workspace.js'
 import {submission} from '../dist/board/submission.js'
 import {readings,observationRows,caseObservation} from '../dist/ui/experiment.js'
@@ -22,7 +25,7 @@ const task=(id,behavior)=>tasks.find(t=>t.id===id&&(!behavior||t.config.behavior
 
 test('the opening chapter checks the displayed wiring alone, including its challenge',()=>{
   const opening=lessons.filter(l=>l.chapterIndex===0).flatMap(l=>l.tasks)
-  assert.equal(opening.length,7)
+  assert.equal(opening.length,8)
   for(const lesson of opening){
     assert.equal(lesson.hasCases,false)
     assert.equal(lesson.cases.length,1)
@@ -263,6 +266,25 @@ test('recursion uses the requested call even when the step has other local param
   assert.doesNotMatch(casePicker(t,c,0,report,true,true),/max\(|截断减法|result-row/)
 })
 
+test('the timer repeats after showing zero, with the reset value held outside the local step',()=>{
+  const [tick,timer]=tasks.filter(t=>t.id==='lab-timer')
+  for(const t of [tick,timer]){
+    const board=t.config.referenceAnswer,report=assessTask(board,t)
+    assert(report.pass)
+    const rows=readings(t,report)
+    if(t===timer)assert.deepEqual(rows.slice(0,7).map(r=>r.outputs[0]),['2','1','0','2','1','0','2'])
+    for(const {label,outputs} of rows){
+      const [,a,n]=label.match(/^a = (\d+)，n = (\d+)$/).map(Number)
+      const value=t===tick?n===0?a:n-1:a-n%(a+1)
+      assert.deepEqual(outputs,[String(value)])
+    }
+    const bad=structuredClone(board)
+    const test=bad.nodes.find(n=>n.kind==='isZeroB')
+    bad.links[test.id+'.0']='s0'
+    assert(!assessTask(bad,t).pass)
+  }
+})
+
 test('finite inputs include every combination even beyond the previous column limit',()=>{
   const t=tasks.find(t=>t.cases[0].goalTerms[0]==='集合'&&t.cases[0].workshop)
   const samples=readings(t,assessTask(t.config.referenceAnswer,t))
@@ -351,7 +373,42 @@ test('input and output watches show actual values while the flags keep their tar
   assert.equal(casePicker(t,c,0,open,false),casePicker(t,c,0,expected,true))
   const multi=task('lab-collapse')
   const html=casePicker(multi,multi.cases[0],0,assessTask(multi.start,multi),false)
-  for(const name of ['读数','甲','乙'])assert(html.includes('aria-label="预期结果 · '+name+'">'+icon('flag',16)+'</th>'))
+  for(const name of ['读数','甲','乙'])assert(html.includes('aria-label="合格示例 · '+name+'">'+icon('flag',16)+'</th>'))
+})
+
+test('mathematical conditions follow the public goals without disclosing a solution in a challenge',()=>{
+  for(const t of tasks)for(const c of t.cases)if(c.workshop){
+    const rows=conditions(c)
+    assert(rows.length&&rows.every(v=>v&&!/\$[0-9]|undefined|NaN|\bq_/.test(v)),t.id)
+    for(const row of rows)for(const ch of mathText(row)){
+      if(!/[\s\p{Script=Han}\u3000-\u303f\uff00-\uffef]/u.test(ch))
+        assert(Object.hasOwn(glyphs,ch),t.id+' '+ch)
+    }
+    assert(!conditionPanel(c,true)&&!conditionPanel(c,true,true))
+    assert.equal(!!conditionPanel(c,false),!c.independent&&exampleOutput(c),t.id)
+    assert(conditionPanel(c,false,true))
+  }
+  const price=task('lab-negative-price').cases[0]
+  assert.match(notation(price).goalLabel(1),/^倒数 : /)
+  assert.equal(caseExpression(price,1),'倒数')
+  assert(conditions(price).includes('倍率 × 倒数 = 1'))
+  assert.deepEqual(conditions(task('lab-fixed-truth').cases[0]),['恒真 ⇔ 真','¬恒假'])
+  assert.deepEqual(conditions(task('lab-fraction').cases[0]),['0 < 内点 < 1'])
+  assert.deepEqual(conditions(task('lab-total').cases[0]),['u([]) = 0','u(x∷s) = x + u(s)'])
+  assert.equal(mathText(conditions(task('lab-total').cases[0])[1]),'u(x::s) = x + u(s)')
+  assert.equal(mathText(conditions(task('lab-earlier').cases[0])[0]),'向前递归(n) = T(a, b, n, n)')
+})
+
+test('a different valid result replaces the example with the submitted values in the case picker',()=>{
+  const t=task('lab-inside'),c=t.cases[0]
+  const report=assessTask(t.config.alternativeAnswer,t)
+  assert(report.pass&&exampleOutput(c))
+  const before=caseRows(t,c,report,false,false).at(-1)
+  const after=caseRows(t,c,report,true,false).at(-1)
+  assert.match(before.name,/合格示例/)
+  assert.match(after.name,/^结果/)
+  assert.notDeepEqual(before.values,after.values)
+  assert.deepEqual(after.values,readings(t,report).map(s=>s.outputs[0]))
 })
 
 test('case replay expands the selected list and returns through the actual step circuit',()=>{

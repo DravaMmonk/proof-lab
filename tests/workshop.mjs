@@ -100,7 +100,7 @@ test('introductory topics keep their independent challenges off the main path',(
       }
     }
   }
-  assert.equal(seen.size,19)
+  assert.equal(seen.size,22)
   for(const l of lessons.filter(l=>!l.optional))for(const k of seen)assert(!l.ancestors.includes(k),l.id)
   const t=task('lab-ledger'),c=t.cases[0]
   const candidates=c.given.map((_,i)=>'s'+i)
@@ -113,14 +113,16 @@ test('the route teaches implication and assumptions before either compound conne
   assert.deepEqual(chapters.slice(3,8).map(c=>c.title),['命题逻辑 I','命题逻辑 II','命题逻辑 III','命题逻辑 IV','谓词与量词'])
   assert.equal(chapters.find(c=>c.series.id===2).number,16)
   assert.deepEqual(lessons.filter(l=>l.chapter.title==='命题逻辑 I').map(l=>l.id),[
-    'lab-claims','lab-fixed-truth','lab-denial','lab-apply-evidence','lab-assume','lab-deny-proof','lab-broken-promise'
+    'lab-claims','lab-fixed-truth','lab-denial','lab-absurd','lab-deny-proof',
+    'lab-reverse-promise','lab-apply-evidence','lab-assume','lab-broken-promise'
   ])
   for(const [part,firstUse] of [['pIf','lab-claims'],['pFalse','lab-fixed-truth'],['pAnd','lab-both'],['pOr','lab-either']])
     assert.equal(lessons.find(l=>l.tasks.some(t=>t.tools.includes(part))).id,firstUse)
-  assert(level('03-01').ancestors.includes(lessons.indexOf(level('lab-both'))))
+  assert.deepEqual(level('lab-both').tasks.map(t=>taskKey(level('lab-both'),t)),['lab-both','03-01','03-false'])
+  assert.deepEqual(level('lab-both').tasks.map(t=>t.unlock),[['pAnd'],['pair'],['truthIntro']])
   assert(level('03-04').ancestors.includes(lessons.indexOf(level('lab-either'))))
   assert.equal(task('lab-denial').config.creates,'pNot')
-  assert.deepEqual(task('lab-fault',2).tools.toSorted(),['pFalse','pIf'])
+  assert.deepEqual(task('lab-encode-or').tools.toSorted(),['pFalse','pIf'])
   for(const id of ['lab-claims','lab-apply-evidence','lab-assume','lab-fixed-truth','lab-denial','lab-both','lab-either'])
     assert(task(id).config.introPages.length)
   const truth=id=>observe(assessTask(ref(task(id)),task(id)).ir).map(row=>row.slice(1).join(''))
@@ -135,8 +137,9 @@ test('old door and observation circuits survive a chapter split without skipping
   const state=blank(),door=lessons.indexOf(level('lab-access'))
   for(const [i,l] of lessons.entries()){
     if(i===door)break
-    if(l.id==='lab-both'||l.optional)continue
-    for(const t of l.tasks)state.notebook[taskKey(l,t)]={name:l.id,board:structuredClone(ref(t))}
+    if(l.optional)continue
+    for(const t of l.tasks)if(taskKey(l,t)!=='lab-both')
+      state.notebook[taskKey(l,t)]={name:l.id,board:structuredClone(ref(t))}
   }
   const watch=state.notebook['lab-watch'].board
   const first=watch.links['p0.1']
@@ -399,6 +402,16 @@ test('published problems, current Lean source, case lookup and exact checksums a
   const report=verifiedCourse(lessons,bank,lab)
   assert.equal(report.rows.length,lessons.flatMap(l=>l.tasks.flatMap(t=>t.cases)).length)
   assert(report.rows.filter(r=>r.level==='s2-6-sqrt').every(r=>r.workspace==='workshop'))
+  for(const t of lessons.flatMap(l=>l.tasks).filter(t=>t.config.pair)){
+    const rows=report.rows.filter(r=>r.level===t.id&&r.task===t.taskId)
+    assert.equal(rows.length,t.cases.length)
+    for(const row of rows){
+      const parts=t.config.pair.map(p=>bank.rows.find(r=>r.level===t.id&&r.task===p.taskId&&r.case===row.case))
+      assert.deepEqual(row.targets,parts.flatMap(p=>p.targets))
+      assert.deepEqual(row.checks,parts.flatMap(p=>p.checks))
+      assert(row.checks.every(k=>Array.isArray(report.axioms[k])))
+    }
+  }
   for(const t of lessons.flatMap(l=>l.tasks).filter(t=>t.config.bankForm==='alternative')){
     const match=r=>r.level===t.id&&r.task===t.taskId
     const original=bank.rows.filter(match),shown=report.rows.filter(match)

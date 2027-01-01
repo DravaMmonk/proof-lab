@@ -121,7 +121,6 @@ function objectTerm(kind,id,args){
   if(kind==='pNot')return join('→',x,parse('False'))
   if(kind==='twice')return x.text==='1'?parse('2'):join('+',x,x)
   if(kind==='halfN')return join('/',x,parse('2'))
-  if(kind==='testWire')return x
   if(kind==='app')return application(x,y)
   // Keep opaque values distinct when there is no first-order notation.
   return {op:'atom',text:'⟨'+id+'⟩'}
@@ -358,7 +357,7 @@ function solve(task,conflictsOnly){
     const body=deref(type)
     // A wired universal goal fixes *all* occurrences of its index. Inferring
     // a motive backwards from a zero case would incorrectly bind every zero.
-    if(from!=='0'&&['=','→'].includes(body.op)&&dependsOn(body,from))
+    if(from!=='0'&&['=','→','∀'].includes(body.op)&&dependsOn(body,from))
       return substitute(body,from,to,env)
     if(body.op==='∧'){
       const left=indexedFamily(body.left,from,to),right=indexedFamily(body.right,from,to)

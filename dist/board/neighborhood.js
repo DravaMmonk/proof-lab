@@ -13,7 +13,9 @@ function copyPart(source){
 function place(part,x,y){
   position(part,x,y)
   const {index,number,status,tile:{frontier},left,right,top,bottom,w,h}=part
-  return {index,number,status,frontier,x,y,w,h,left,right,top,bottom,sections:[part]}
+  const region={index,number,status,frontier,starred:part.tile.starred,x,y,w,h,left,right,top,bottom,sections:[part]}
+  part.region=region
+  return region
 }
 
 // A neighboring region extends up to the active cut. A pair of neighbors
@@ -42,12 +44,13 @@ const directions=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]]
 function fillRing(world,current,neighbors){
   const slots=directions.map(([x,y])=>({x,y,angle:Math.atan2(y,x)}))
   const free=[...slots]
-  function take(item){
-    const best=free.reduce((a,b)=>Math.cos(item.angle-a.angle)>=Math.cos(item.angle-b.angle)?a:b)
+  function take(item,direct=false){
+    const choices=direct&&free.some(s=>!s.x||!s.y)?free.filter(s=>!s.x||!s.y):free
+    const best=choices.reduce((a,b)=>Math.cos(item.angle-a.angle)>=Math.cos(item.angle-b.angle)?a:b)
     free.splice(free.indexOf(best),1)
-    best.item={...item,angle:best.angle}
+    best.item={...item,x:best.x,y:best.y}
   }
-  for(const item of neighbors.slice(0,slots.length))take(item)
+  for(const item of neighbors.slice(0,slots.length))take(item,true)
   const included=new Set(neighbors.map(n=>n.source.tile))
   const spare=[]
   // Keep the original direction wherever possible, then use spare
@@ -61,9 +64,7 @@ function fillRing(world,current,neighbors){
     else take(item)
   }
   for(const item of spare.slice(0,free.length))take(item)
-  // Pack the sides before the corners. Additional direct dependencies
-  // extend the ring beyond its first eight slots.
-  return slots.map(slot=>slot.item).filter(Boolean).concat(neighbors.slice(slots.length))
+  return slots.map(slot=>slot.item).filter(Boolean)
 }
 
 export function neighborhood(world,current,view){
@@ -71,8 +72,7 @@ export function neighborhood(world,current,view){
   const center=copyPart(current)
   if(view&&!current.sample?.frame)frameSelection(center,view,phone)
   const anchor=place(center,0,0),tiles=[anchor],links=[]
-  // A level can supply different inputs to several tasks in another
-  // level. Project each actual endpoint, preserving its direction and pins.
+  // Reserve the four shared sides for the previous and next steps.
   const neighbors=[...current.entries,...current.exits].map(wire=>{
     const source=wire.from===current?wire.to:wire.from
     if(source.tile===current.tile){
@@ -90,49 +90,25 @@ export function neighborhood(world,current,view){
   })
   // Consecutive tasks get the input and output axes first.
   neighbors.sort((a,b)=>b.sibling-a.sibling||a.order-b.order)
-  for(const {source,angle,wire} of fillRing(world,current,neighbors)){
+  const slots=fillRing(world,current,neighbors)
+  // Keep the column through the editor clear. Even a large neighboring
+  // draft can then touch the editor without pushing an exit to a corner.
+  const gap=52
+  const middle=Math.max(center.w,...slots.filter(s=>s.x===0).map(s=>s.source.w))
+  for(const {source,x,y,wire} of slots){
     const part=copyPart(source)
-    const {x,y}=ringPosition(tiles,part,angle)
-    tiles.push(place(part,x,y))
+    const sibling=slots.find(t=>t.x===x&&t.y===0)?.source
+    const h=x&&sibling?sibling.h:center.h
+    tiles.push(place(part,x*((middle+part.w)/2+gap),y*((h+part.h)/2+gap)))
     if(!wire)continue
     const [from,to]=wire.from===current?[center,part]:[part,center]
-    links.push(connection(from,to,wire.edges,phone))
+    links.push(connection(from,to,wire.edges))
   }
   const seams=cutRing(tiles)
   const scene={phone,tiles,anchor,center,seams,frame:view,expanded:neighbors.length>directions.length,
     visible:(x,y,dx,dy)=>tiles.filter(t=>covers(t,x,y,dx,dy))}
   installRoutes(scene,links)
   return scene
-}
-
-// Pack a rectangular ring. Try the preferred ray, then the edges of
-// occupied slots. High fan-out boards can grow along any of the four sides.
-function ringPosition(tiles,part,angle){
-  const gap=52,base=tiles[0]
-  const w=(base.w+part.w)/2+gap,h=(base.h+part.h)/2+gap
-  const dx=Math.cos(angle),dy=Math.sin(angle)
-  const length=1/Math.max(Math.abs(dx),Math.abs(dy))
-  let best=Infinity,slot
-  function offer(x,y){
-    x=Math.round(x);y=Math.round(y)
-    const u=x/w,v=y/h,d=Math.hypot(u,v)
-    const direction=(dx*u+dy*v)/d
-    if(direction<=0)return
-    const cost=d+(1-direction)*7
-    if(cost>=best)return
-    if(tiles.some(t=>Math.abs(t.x-x)<(t.w+part.w)/2+gap&&Math.abs(t.y-y)<(t.h+part.h)/2+gap))return
-    if(!tiles.some(t=>Math.abs(t.x-x)<(t.w+part.w)/2-24||Math.abs(t.y-y)<(t.h+part.h)/2-24))return
-    best=cost;slot={x,y}
-  }
-  for(const s of [-1,1]){
-    offer(s*w,dy*length*(h-gap-70));offer(dx*length*(w-gap-70),s*h)
-    offer(s*w,0);offer(0,s*h)
-    for(const t of tiles)for(const k of [-1,1]){
-      offer(s*w,t.y+k*((t.h+part.h)/2+gap))
-      offer(t.x+k*((t.w+part.w)/2+gap),s*h)
-    }
-  }
-  return slot
 }
 
 // The focus must penetrate the neighboring contour. Large or very tall

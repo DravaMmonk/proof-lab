@@ -2,14 +2,18 @@ import {session,hardMode} from '../course/session.js'
 import {workspace} from '../board/workspace.js'
 import {$,esc,code} from './dom.js'
 import {dialog} from './dialogs.js'
-import {caseRows} from './case-picker.js'
+import {caseRows,conditionPanel} from './case-picker.js'
+import {exampleOutput} from '../board/conditions.js'
 import {caseObservation} from './experiment.js'
 
 export function caseDetail(labels){
   stopReplay()
   const {lesson,task,caseIndex,report,checked}=session
   const {current,frames}=caseObservation(session)
-  const rows=caseRows(lesson,task,report,checked&&report.pass,hardMode())
+  const passed=checked&&report.pass,hard=hardMode()
+  const rows=caseRows(lesson,task,report,passed,hard)
+  const note=!hard&&!passed&&exampleOutput(task)?
+    '<p>旗帜标出一组符合条件的示例。你的线路只要满足全部条件就能通过。</p>':''
   const name=id=>{
     const letter=workspace.watched.get(id)
     return (letter?letter+' · ':'')+(labels.get(id)??id)
@@ -22,7 +26,7 @@ export function caseDetail(labels){
     const detail=values.map(([id,value])=>esc(name(id))+' = '+code(value)).join('，')
     return '<li>'+(phase?'<b>'+phase+' '+code(text)+'</b>':'')+(detail?'<div>'+detail+'</div>':'')+'</li>'
   }).join('')
-  dialog('案例详情','<dl>'+sample+outputs+'</dl><h3>计算过程</h3><ol>'+steps+
+  dialog('案例详情','<dl>'+sample+outputs+'</dl>'+note+conditionPanel(task,hard,passed)+'<h3>计算过程</h3><ol>'+steps+
     '</ol><h3>全部读数</h3><dl>'+readings+'</dl>','reading case-detail'+(workspace.phone?' bottom-sheet':''))
 }
 

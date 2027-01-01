@@ -9,7 +9,8 @@ import {component,parts} from '../core/components.js'
 import {displayType,localId} from '../core/proof.js'
 import {partArt,icon} from '../assets/art.js'
 import {esc,code,rewriteMarkup,textBtn} from './dom.js'
-import {lessons,data,session,canPlace,save} from '../course/session.js'
+import {lessons,data,session,canPlace,save,hardMode} from '../course/session.js'
+import {conditionPanel} from './case-picker.js'
 import {readings} from './experiment.js'
 import {workspace} from '../board/workspace.js'
 import {labels,terms,formulas,boardFormula,choiceFormula,ruleFormula} from '../board/render.js'
@@ -106,7 +107,7 @@ function terminalDetail(id){
     connection=(local?'来自 '+sourceLink(local.owner)+'　':'')+(count?'已接到 '+count+' 个端口。':'尚未接出。')
   }
   return '<div class="form-part">'+icon(output?'flag':'wire')+'<code>'+boardFormula(formula,false,id)+'</code></div>'+
-    '<p>'+connection+'</p>'+currentReading(id)
+    '<p>'+connection+'</p>'+currentReading(id)+(output?conditionPanel(task,hardMode(),session.checked&&session.report.pass):'')
 }
 function partDetail(k){
   const d=component(k,session.task),v=session.report.values[workspace.sel]
@@ -119,7 +120,8 @@ function partDetail(k){
   const id=workspace.sel,{expected,links,states}=workspace.wiring
   const roles={
     应用条件:['条件句','前提'],代入特例:['全称命题','代入对象'],导出矛盾:['否定','被否定的命题'],
-    foldL:['空表的结果','递推规则'],earlier:['零对应的结果','递推规则']
+    foldL:['空表的结果','递推规则'],listRec:['空表的结果','递推规则'],earlier:['零对应的结果','递推规则'],
+    intCases:['非负分支','负数分支'],historyN:['第零格的值','新格的计算规则']
   }[k==='app'?v.rule:k]??d[3]
   const premises=session.lesson.presentation.mode==='match'?'':roles.map((role,i)=>{
     const key=id+'.'+i,p=expected.ports[key],source=links[key]
@@ -139,6 +141,9 @@ function partDetail(k){
     recur:'u₀ 是初值。计算 uₙ₊₁ 时，把位置 n 和上一步的结果 uₙ 交给递推规则。',
     iterate:'u₀ 是初值。每一步都把上一步的结果 uₙ 传给同一个函数。',
     foldL:'[] 是空表。x 是第一项，s 是剩余的列表，u(s) 是处理剩余列表得到的结果。',
+    listRec:'非空分支可以同时用到表头 x、尾表 s 和处理尾表的结果 u(s)。',
+    intCases:'读入 −1 时，负数分支收到 0。读入 −2 时，负数分支收到 1。',
+    historyN:'Tₙ 是写完第 n 格的整张表。起初除第零格外全为零。每一步只写入下一格。',
     earlier:'u(0) 是初值。计算正数 n 对应的结果时，可以使用更小位置上的结果。',
     constant:'下划线 _ 表示忽略这次传入的值。'
   }[k]

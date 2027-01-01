@@ -121,13 +121,3 @@ export function diagramWires({cards,wires},phone,left=0,top=0){
   })
   return {pins,paths}
 }
-
-// Spokes and moving lights use the same sampled centerline. The arrival
-// end faces the input bank, so it is the reverse of a forward cubic.
-export function spoke(pin,joint,phone,out){
-  const [a,b]=out?[pin,joint]:[joint,pin]
-  const h=handles(...a,...b,phone)
-  const count=Math.min(64,Math.max(10,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/10)))
-  const points=Array.from({length:count+1},(_,i)=>bezier(a,h,b,i/count))
-  return out?points:points.reverse()
-}

@@ -36,19 +36,32 @@ export function verifiedCourse(lessons,...reports){
   for(const level of lessons)for(const t of level.tasks){
     tasks++
     const workspace=t.config.proofWorkspace??'course'
-    for(let i=1;i<=t.cases.length;i++){
-      const found=lookup.get(key(workspace,t.id,t.taskId,i))
-      if(!found)throw Error('缺少核验记录 '+t.id+' / '+t.taskId)
+    function checked(task,i){
+      const found=lookup.get(key(workspace,t.id,task,i))
+      if(!found)throw Error('缺少核验记录 '+t.id+' / '+task)
       const {row,report}=found
-      if(!row.checks.length||row.targets.some(k=>!row.checks.includes(k)))throw Error('核验目标不完整')
+      if(!row.checks.length||[...row.targets,...row.alternatives||[]].some(k=>!row.checks.includes(k)))
+        throw Error('核验目标不完整')
       for(const k of row.checks){
         if(!Array.isArray(report.axioms[k])||Object.hasOwn(axioms,k))throw Error('缺少或重复的公理检查 '+k)
         axioms[k]=report.axioms[k]
       }
+      return row
+    }
+    for(let i=1;i<=t.cases.length;i++){
+      if(t.config.pair){
+        const proof=t.config.pair.map(p=>checked(p.taskId,i))
+        if(proof.length!==t.cases[i-1].goals.length||proof.some(r=>r.kind!=='proof'||r.scope||r.targets.length!==1))
+          throw Error('联合证明与目标不符 '+t.id)
+        rows.push({...proof[0],task:t.taskId,targets:proof.flatMap(r=>r.targets),
+          checks:proof.flatMap(r=>r.checks),alternatives:proof.flatMap(r=>r.alternatives||[])})
+        continue
+      }
+      const row=checked(t.taskId,i)
       // The archived proof bank retains its original order. The playable
       // route can feature a different, already checked solution first.
       if(t.config.bankForm==='alternative'){
-        if(!row.alternatives?.length||row.alternatives.some(k=>!row.checks.includes(k)))
+        if(!row.alternatives?.length)
           throw Error('缺少对应的备选证明 '+t.id)
         rows.push({...row,targets:row.alternatives,alternatives:row.targets})
       }else rows.push(row)

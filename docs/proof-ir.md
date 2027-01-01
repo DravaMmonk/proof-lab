@@ -23,6 +23,12 @@ For computation, `programs` holds the circuits invoked by a graph, including nes
 - goals 的 statement 是原始目标，root 指向结果。事实表 facts 按引用编号保存类型、前提类型、自由局部变量和替换动机。types 的下标从 0 起。量词使用 name、dom、body，二元构造使用 left、right，原子和未决变量保留 text。rules 仅统计从目标可达的规则。
 - verification.local 反映所有目标的本地检查，含函数行为要求。展开子目标可以让 exercisePassed 为真，同时 local 仍为假。verification.lean 固定为 unchecked。
 
+### 个人元件与归纳
+
+`dist/course/origin-index.js` 从当前个人解法的所有目标向前追溯。只有出现在 `ir.used` 中的输入与 `ir.rules` 中的规则才计入。题设规则的 `origins` 可指向同关前一段、另一关的提交或多目标证明中的指定目标。同一份提交只列一次，保留所有引用它的入口。没有个人来源的前提和直接使用的基础操作分列显示。
+
+自然数归纳可以使用含有全称量词的归纳命题，如 `∀ n, ∀ m, P n m`。检验初值和后继步时只代换自由出现的归纳变量，内层量词的局部变量保持作用域。另一种方式是把两份归纳命题合取，同时推进。
+
 ## 新课程的接线与验证
 
 `workshop` 保存课程定义的数学条件。`rules` 里的 `$0`、`$1` 等指向实际目标端口收到的值。`models` 覆盖所有输入，`recurrence` 则指定零步或空表，以及对任意先前结果都要成立的一般步骤。`independent` 关闭挑战中的类型预选与代换建议。所有这些字段都从本地课程读取。玩家提交的文件只能提供画布。

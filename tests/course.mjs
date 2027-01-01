@@ -149,7 +149,7 @@ for(const level of live.lessons)for(const task of level.tasks){
   }
 }
 const sections=planPages(live.lessons)
-assert.deepEqual(syllabus.map(s=>s.chapters.length),[15,9,7,8,8,7,5,9,5])
+assert.deepEqual(syllabus.map(s=>s.chapters.length),[15,12,4,4,6,4,3,5,4])
 assert(syllabus.every(s=>s.chapters.every(c=>c.en&&c.title&&c.topics.length>=3)))
 assert.deepEqual(live.chapters.map(c=>[c.series.id,c.series.title,c.id,c.title]),
   syllabus.flatMap(s=>s.chapters.map((c,i)=>[s.id,s.title,i+1,c.title])))
@@ -161,10 +161,10 @@ for(const [i,c] of live.chapters.entries()){
   assert(sections[c.series.id][1].includes('<b>'+String(i+1).padStart(2,'0')+'</b><span>'+c.title))
 }
 assert.equal(sections.length,27)
-assert.equal(sections[10][1].match(/class="plan-step"/g).length,19)
+assert.equal(sections[10][1].match(/class="plan-step"/g).length,23)
 assert.equal(sections[13][1].match(/<small>/g).length,11)
 assert.equal(sections[1][1].match(/class="live"/g).length,15)
-assert(sections[0][1].includes('73 个章节'))
+assert(sections[0][1].includes('57 个章节'))
 assert(sections[9][1].includes('单侧估计')&&!sections[9][1].includes('开放研究目标'))
 const milestones=stages.map(([id])=>live.lessons.findIndex(l=>l.id===id))
 assert(milestones.every((index,i)=>index>=0&&(!i||milestones[i-1]<index)))
@@ -173,17 +173,18 @@ for(const i of milestones){
   assert(sections[10][1].includes('data-page="'+l.config.series.id+'" data-chapter="'+l.chapter.id+'">'+l.number))
 }
 assert(live.lessons.every(l=>sections[l.config.series.id][1].includes(l.number+' '+l.name)))
-console.log('Curriculum: 9 series, 73 chapters, 19 milestones, 11 extensions and live lesson counts passed.')
+for(const l of live.lessons.filter(l=>l.config.landmark))assert(stages.some(([id])=>id===l.id))
+console.log('Curriculum: 9 series, 57 chapters, 23 milestones, 11 extensions and live lesson counts passed.')
 
 assert.deepEqual(sections.slice(14,18).map(([name])=>name),['语言与教学','元件来源','自动化路线','00　证明工坊'])
-assert.equal(sections[10][1].match(/<small>/g).length,19)
+assert.equal(sections[10][1].match(/<small>/g).length,stages.length)
 assert.equal(sections[16][1].match(/查看系列/g).length,9)
 assert(sections[12][1].includes('所有支线都可以跳过'))
 assert(!sections.some(([,html])=>html.includes('独立挑战')))
-assert(sections[0][1].includes('189 个主线任务 · 330 个支线任务'))
-assert(sections[1][1].includes('应用 1-1 项的类型'))
+assert(sections[0][1].includes('217 个主线任务 · 339 个支线任务'))
+assert(sections[1][1].includes('应用 1-3 命题作为证明的类型'))
 assert(sections[12][1].includes('★ 阶段挑战')&&sections[12][1].includes('★ 元件拓展'))
-assert(sections[1][1].includes('存在消去')&&sections[1][1].includes('归纳 II')&&sections[2][1].includes('归纳 III')&&!sections[1][1].includes('定义与复用'))
+assert(sections[1][1].includes('存在消去')&&sections[1][1].includes('归纳 II')&&sections[2][1].includes('强归纳与递降')&&!sections[1][1].includes('定义与复用'))
 assert(sections[17][1].includes('不计入九个数学系列'))
 const links=sections.flatMap(([,html])=>Array.from(html.matchAll(/data-page="(.*?)"/g),m=>m[1]))
 assert(links.every(id=>id==='series'||sections[+id]||+id===sections.length))

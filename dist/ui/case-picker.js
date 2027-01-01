@@ -3,6 +3,7 @@ import {definitionExamples} from '../core/computation.js'
 import {measurements} from './experiment.js'
 import {icon} from '../assets/art.js'
 import {caseExpression} from '../board/notation.js'
+import {conditions,exampleOutput} from '../board/conditions.js'
 import {btn,code,esc} from './dom.js'
 
 // Describe the requested result using only public inputs and the task contract.
@@ -48,8 +49,9 @@ function sampleRows(lesson,task,report,hard,verified=false){
     name:value==null?'输入':name,values:inputs.map(list=>list[i]?.at(-1)??'—')
   }))
   if(hard)return rows
+  const result=verified?'结果':exampleOutput(task)?'合格示例':'预期结果'
   for(const [i] of task.goals.entries())rows.push({
-    name:(verified?'结果':'预期结果')+' · '+(caseExpression(task,i)||task.goalTerms[i]||'y'+(i+1)),
+    name:result+' · '+(caseExpression(task,i)||task.goalTerms[i]||'y'+(i+1)),
     result:true,values:samples.map(s=>s.outputs[i])
   })
   return rows
@@ -109,7 +111,16 @@ export function caseActions(){
 }
 
 export function caseRows(lesson,task,report,checked,hard){
-  return task.workshop?sampleRows(lesson,task,report,hard):exampleRows(lesson,task,report,checked,hard)
+  return task.workshop?sampleRows(lesson,task,report,hard,checked&&exampleOutput(task)):exampleRows(lesson,task,report,checked,hard)
+}
+
+// Before a successful submission show only relations between the requested
+// values. Keep definitions and independent challenges for the debrief.
+export function conditionPanel(task,hard,passed=false){
+  if(!task.workshop||hard||!passed&&(task.independent||!exampleOutput(task)))return ''
+  const rows=conditions(task)
+  return '<details class="goal-conditions"><summary>查看数学条件</summary>'+
+    rows.map(code).join('')+'</details>'
 }
 
 export function casePicker(lesson,task,index,report,checked,hard=false,watches=[]){
@@ -233,5 +244,5 @@ export function bindCases(root){
 export function verifiedCases(lesson,task,report){
   if(!lesson.hasCases)return ''
   const rows=task.workshop?sampleRows(lesson,task,report,false,true):exampleRows(lesson,task,report,true)
-  return matrix(rows,null)
+  return matrix(rows,null)+conditionPanel(task,false,true)
 }

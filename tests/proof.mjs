@@ -44,6 +44,23 @@ const foundationsTask=id=>lessons.flatMap(l=>l.tasks).find(t=>(t.config.formerLe
     assert(!assess(answer,{...task,goals:[goal]}).pass)
 }
 
+// The index may be outside another universal quantifier. Its witness has
+// to work for every inner variable, including after renaming a binder.
+{
+  const c=targetCase('9-8')
+  const proof=puzzle(['induction'],{'p0.0':'s0','p0.1':'s1','t0.0':'p0'})
+  const base='∀ x : Nat, F 0 x'
+  const step='∀ n : Nat, (∀ x : Nat, F n x) → (∀ y : Nat, F (Nat.succ n) y)'
+  const task={...c,context:'(F : Nat → Nat → Prop)',
+    given:c.given.slice(0,2).map((g,i)=>({...g,type:i?step:base})),goals:['∀ i : Nat, ∀ x : Nat, F i x']}
+  const result=assess(proof,task)
+  assert(result.pass&&checkGraph(result.ir).pass)
+  for(const goal of ['∀ i : Nat, ∀ x : Nat, F x i','∀ i : Nat, ∀ x : Nat, F (Nat.succ i) x',
+    '∀ i : Nat, ∀ i : Nat, F i i'])assert(!assess(proof,{...task,goals:[goal]}).pass,goal)
+  const captured={...task.given[1],type:step.replace('F (Nat.succ n) y','F (Nat.succ y) y')}
+  assert(!assess(proof,{...task,given:[task.given[0],captured]}).pass)
+}
+
 // Finish all three reflexivity tasks before moving on to substitution.
 {
   const level=atNumber('5-1'),next=atNumber('5-2')

@@ -4,6 +4,7 @@ import {displayType} from '../core/proof.js'
 import {notation} from '../board/notation.js'
 import {icon,partArt} from '../assets/art.js'
 import {findResult} from '../course/library.js'
+import {originIndex,primitiveForm} from '../course/origin-index.js'
 import {lessons,sources,session,canPlace,data} from '../course/session.js'
 import {solved} from '../course/progress.js'
 import {esc,code,textBtn} from './dom.js'
@@ -16,6 +17,33 @@ const category={construction:'构造',definition:'定义',proof:'定理'}
 const resultType=task=>task.scope?.label||category[task.taskKind]
 const location=(level,task)=>level.number+' '+level.name+(level.tasks.length>1?' · 任务 '+(level.tasks.indexOf(task)+1):'')
 const sourceLink=(index,task,label,kind)=>textBtn('source:'+index+'/'+task.taskId+(kind?'/'+kind:''),label,'book','review-button')
+const leanForm=k=>'<code class="lean-form">'+esc(primitiveForm(k))+'</code>'
+
+function sourceIndex(entry){
+  const {rows,basic}=originIndex(entry,session.library)
+  const steps=rows.map(({entry,depth,uses,via,inputs,rules,missing},i)=>{
+    const {index,task,level,reference}=entry
+    const title=location(level,task)
+    const {full}=notation(entry.check.ir,entry.check)
+    const cited=uses.map(j=>textBtn('source-cite:'+j,'#'+(j+1)+' '+[...via.get(j)].join('、'),null,'origin-cite')).join('')
+    const cases=inputs.map(g=>{
+      const label=g.label||g.term
+      const role=g.trial?'实例':g.constant?'本题规则':'题设'
+      return '<li>'+role+' · '+esc(label)+'　'+code(full(displayType(g.type)))+
+        (g.trial?'　'+code(full(displayType(g.trial.type))):'')+'</li>'
+    }).join('')
+    const terms=rules.map(k=>parts[k][0]).join('、')
+    return '<li tabindex="-1"><div><b>#'+(i+1)+'</b> '+(i?sourceLink(index,task,title):esc(title))+'</div>'+
+      '<small>'+(reference?'开发者参考':esc(entry.slot.name))+(depth?' · 第 '+depth+' 层来源':' · 当前解法')+
+      (entry.classical?' · 依赖选择公理':'')+'</small>'+
+      (cited?'<p class="origin-links">引用 '+cited+'</p>':'')+(terms?'<p>基础元件　'+esc(terms)+'</p>':'')+
+      (cases?'<ul>'+cases+'</ul>':'')+(missing.length?'<p>缺少来源　'+esc(missing.join('、'))+'</p>':'')+'</li>'
+  }).join('')
+  const forms=basic.map(k=>'<li><b>'+esc(parts[k][0])+'</b> · '+primitives[k]+leanForm(k)+'</li>').join('')
+  return '<details class="origin-index"><summary>元件源头索引'+icon('down',16)+'</summary>'+
+    '<p class="sub">只列出接到目标的元件和题设。点编号查引用，点关卡名看原接线。</p>'+
+    '<ol>'+steps+'</ol>'+(forms?'<h3>基础元件与 Lean 写法</h3><ul>'+forms+'</ul>':'')+'</details>'
+}
 function references(g){
   return g.origins.map(o=>{
     const level=lessons[o.index],task=level.tasks.find(t=>t.taskId===o.task)
@@ -34,7 +62,7 @@ export function origin(kind,context=session.task){
   const k=kind.replace(/^bind\d+$/,'bind')
   if(Object.hasOwn(primitives,k)){
     const level=lessons.find((l,i)=>i<=session.at&&l.unlock.includes(k)&&(i===session.at||lessons[session.at].proofAncestors.includes(i)))
-    return '<p class="origin">'+primitives[k]+(level?' · '+esc(level.number+' '+level.name):'')+'</p>'
+    return '<p class="origin">'+primitives[k]+(level?' · '+esc(level.number+' '+level.name):'')+leanForm(k)+'</p>'
   }
   const {index,task:id}=sources.get(k)
   const task=lessons[index].tasks.find(t=>t.taskId===id)
@@ -85,7 +113,7 @@ export function showSource(key){
       const item={index:+index,shape:sketch(entry.slot.board,task)}
       if(!insertSketch(session.board,session.lesson,item,session.at).reason)reusable=item
     }
-    body+='<details'+(ir.used.length<=12?' open':'')+'><summary>内部接线'+icon('down',16)+'</summary>'+
+    body+=sourceIndex(entry)+'<details'+(ir.used.length<=12?' open':'')+'><summary>内部接线'+icon('down',16)+'</summary>'+
       circuitDiagram(check)+'</details>'+pathPanel(check)
     const dependencies=ir.rules.map(k=>{
       const part=component(k,ir)

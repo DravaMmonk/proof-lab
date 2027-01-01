@@ -2,9 +2,10 @@ import {assessTask,validate,choiceSource} from '../core/proof.js'
 import {program} from '../core/creations.js'
 import {parts,derived} from '../core/components.js'
 import {playableTask} from './lessons.js'
-import {recordTask,taskKey,solved} from './progress.js'
+import {recordTask,taskKey,solved,restoreCursor} from './progress.js'
 import {keepOtherSolution} from './solutions.js'
 import {resultInputs} from './result-inputs.js'
+import {restorePairedProof} from './merged-boards.js'
 
 // Rebuild from submitted boards in course order. A completion flag or an
 // unlocked chapter cannot stand in for an implementation.
@@ -17,11 +18,11 @@ export function usesPreview(ir,library){
 
 // Add numeric practice cases to the player's circuit without renumbering
 // the archived Lean declarations, or changing the source of a saved part.
-function practiceCases({id,taskId,taskKind,cases}){
+function practiceCases({id,taskKind,cases}){
   if(taskKind!=='construction')return cases
   const {behavior}=cases[0],pack=behavior==='pack',power=id==='s2-2-machine'
   const single={apply:[1,1],chain:[0,2],passConst:[1,0],passBoth:[0,5]}[behavior]
-  if(!single&&!pack&&!power&&behavior!=='partial'&&behavior!=='one'&&id!=='s2-1-stride')return cases
+  if(!single&&!pack&&!power&&behavior!=='partial'&&behavior!=='one')return cases
   const template=pack?cases.find(c=>c.given[0].type==='Nat'):cases.find(c=>c.sample)
   if(!template)return cases
   const key=c=>c.given.map(g=>g.term).join(',')
@@ -48,8 +49,7 @@ function practiceCases({id,taskId,taskKind,cases}){
       c.sample={label:'a = '+a+'，n = '+n,expected:[a**n+1]}
     }else{
       given.at(-1).term=String(i)
-      const value=behavior==='one'?1:taskId==='back'?Math.max(0,i-1):2*i+1
-      c.sample={label:'n = '+i,expected:[value]}
+      c.sample={label:'n = '+i,expected:[1]}
     }
     if(seen.has(key(c)))continue
     seen.add(key(c))
@@ -134,10 +134,57 @@ function removeProbes(board){
   }
   board.nodes=board.nodes.filter(n=>!probes.has(n?.id))
 }
+// Before 0.22, the first order exercise supplied < alongside =. Now it
+// produces ≤, which is later used to build <. An old proof of ≤ by cases
+// must not borrow its own descendant. Expand just the former primitive:
+// x < y iff ¬(y ∸ x = 0). Preserve its consumers and the player's operands.
+function expandOldComparison(slot){
+  const board=slot?.board
+  if(!Array.isArray(board?.nodes)||!board.links||!Number.isSafeInteger(board.uid))return
+  const count=board.nodes.filter(n=>n?.kind==='lessN').length
+  if(!count||board.nodes.length+2*count+1>48||board.uid+2*count+1>100000)return
+  const updated=structuredClone(board),{nodes,links}=updated
+  function add(kind){
+    const id='p'+updated.uid++
+    nodes.push({id,kind})
+    return id
+  }
+  const zero=add('zero')
+  for(const n of nodes.filter(n=>n?.kind==='lessN')){
+    const x=links[n.id+'.0'],y=links[n.id+'.1']
+    const sub=add('subN'),eq=add('equalN')
+    if(y)links[sub+'.0']=y
+    if(x)links[sub+'.1']=x
+    links[eq+'.0']=sub
+    links[eq+'.1']=zero
+    n.kind='pNot'
+    links[n.id+'.0']=eq
+    delete links[n.id+'.1']
+  }
+  // The additional cards need room. Keep the original positions in the
+  // recoverable copy and let the editor lay out the expanded proof once.
+  updated.pos={}
+  slot.legacyBoard??=board
+  slot.board=updated
+}
 function upgradeLogicBoards(state){
-  for(const slot of Object.values(state.notebook))removeProbes(slot?.board)
-  for(const set of Object.values(state.sets||{})){
-    if(Array.isArray(set?.saves))for(const slot of set.saves)removeProbes(slot?.board)
+  const earlyOrder=new Set(['lab-order','lab-lower','lab-upper','lab-reconcile'])
+  function upgrade(key,slot){
+    const board=slot?.board
+    removeProbes(board)
+    if(earlyOrder.has(key))expandOldComparison(slot)
+    // Right identity is now proved immediately before the two-sided
+    // theorem. The old unary card has exactly the same type and sockets.
+    if(key==='lab-unit-sides'&&Array.isArray(board?.nodes)){
+      for(const n of board.nodes)if(n?.kind==='unitRightQ')n.kind='law_lab_unit_sides_1_s0'
+    }
+  }
+  for(const [key,slot] of Object.entries(state.notebook)){
+    upgrade(key,slot)
+    upgrade(key,slot?.other)
+  }
+  for(const [key,set] of Object.entries(state.sets||{})){
+    if(Array.isArray(set?.saves))for(const slot of set.saves)upgrade(key,slot)
   }
   // The original second promise exercise is now the first door exercise.
   const oldDoor='lab-claims@2',door='lab-access'
@@ -162,23 +209,15 @@ export function resumeCourse(state,lessons){
   state.notebook??={}
   state.taskDone??=[]
   if(lessons.some(l=>l.id==='lab-access'))upgradeLogicBoards(state)
-  // A split task keeps its old notebook/draft key. Move only the cursor.
+  restoreCursor(state,lessons)
   for(const level of lessons)for(const task of level.tasks){
+    if(task.config.pair)restorePairedProof(state,task,taskKey(level,task))
     const inputs=task.config.inputs
     if(inputs?.some(g=>g.priorRule)){
       const key=taskKey(level,task),entry=state.notebook[key]
       for(const slot of [entry,entry?.other,...state.sets?.[key]?.saves||[]])
         if(slot?.board)slot.board=resultInputs(slot.board,inputs)
     }
-    const previous=task.config.formerLevel
-    if(!previous?.includes('@'))continue
-    const [id,step]=previous.split('@')
-    if(state.taskAt[id]!==step)continue
-    if(state.at===id){
-      state.at=level.id
-      state.taskAt[level.id]=task.taskId
-    }else state.taskAt[level.id]??=task.taskId
-    delete state.taskAt[id]
   }
   if(state.developer){
     const passed=new Set(state.done)
@@ -217,8 +256,10 @@ export function submitSolution(state,lessons,index,task,board,name){
   if(!replacing){
     // A task moved to the front can temporarily hide a valid later answer.
     const waiting=level.tasks.some(t=>!solved(state,level,t)&&state.notebook?.[taskKey(level,t)])
-    if(!waiting&&(!state.done.includes(index)||!lessons.some((l,i)=>l.proofRequires.includes(index)&&
-      !state.done.includes(i)&&state.notebook?.[taskKey(l,l.tasks[0])])))return []
+    // A player may have used a side reward in a later solution even
+    // though the author supplied a route that does not require it.
+    if(!waiting&&(!state.done.includes(index)||!lessons.some((l,i)=>i>index&&
+      !state.done.includes(i)&&l.tasks.some(t=>!solved(state,l,t)&&state.notebook?.[taskKey(l,t)]))))return []
   }else if(!repair&&!task.products.length&&!task.citedBy)return []
   const before=state.done
   replayJournal(state,lessons)

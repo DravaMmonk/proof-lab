@@ -5,111 +5,95 @@ import {guidePages,guideKeys,projection,syncReview} from './design-guide.js'
 // Series header, goal, milestones, then bilingual chapters and their topics.
 export const series=`数学基础|Foundations
 掌握形式化语言的基本规则，建立数学推理的基础。
-德摩根定律（De Morgan’s Laws）|经典逻辑基本原理的等价性
+德摩根定律|逻辑等价的传递与替换|双轨归纳
 类型与项|Types and Terms|类型、项与类型判断|自然数、整数与字符串|类型名与变量|类型宇宙 Type 与 Type 1|类型检查与类型推断|命题即类型，证明即项|同一命题的不同证明
 函数 I|Functions I|函数应用与条件推理|恒等函数与常值函数|函数抽象与嵌套假设|复用同一个前提
 函数 II|Functions II|函数的输入与输出|复合函数|分步传参|把函数作为参数和返回值
 命题逻辑 I|Propositional Logic I|命题与证明|蕴含与假设|真值常量|否定的定义 ¬P ≡ P → ⊥|逆否推理
-命题逻辑 II|Propositional Logic II|合取的真值|合取的引入与消去|从目标反向推理|合取投影|由矛盾推出结论
+命题逻辑 II|Propositional Logic II|合取的真值|合取的引入与消去|从目标反向推理|投影与交换|从一份前提构造两份结果|同时变换两条证据
 命题逻辑 III|Propositional Logic III|析取的真值|析取引入|析取消去与分类讨论|德摩根定律
-命题逻辑 IV|Propositional Logic IV|等价的两个方向|等价的传递性|定义逻辑等价|证明两个命题等价
+命题逻辑 IV|Propositional Logic IV|等价的两个方向|等价的传递性|从两条单向规则构造等价|合取中的等价替换
 谓词与量词|Predicates and Quantifiers|谓词与依赖函数类型|全称引入、全称消去与局部作用域|存在引入与见证构造|主线 · 存在消去与局部见证的使用范围|主线 · 嵌套全称量词与同类量词交换|支线 · ¬(∃ x, P x) ↔ ∀ x, ¬P x|挑战 · 量词顺序与反例，区分 ∀ x, ∃ y 和 ∃ y, ∀ x
 等式 I|Equality I|等量代换与替换位置|传递性与对称性|自反性|定义等价与命题等式
 等式 II|Equality II|函数保等|跨类型的等式链|由输出恢复输入
 经典逻辑|Classical Logic|双重否定引入与构造性推理|排中律与双重否定消去|反证法与构造性否定证明|构造主义与经典逻辑的区别|公理依赖与证明审查|挑战 · 从 ¬(P ∧ Q) 推出 ¬P ∨ ¬Q，标明所用经典原理
-集合与关系 I|Sets and Relations I|成员与包含关系|映射与单射|交集与差集|集合的像
+集合与关系 I|Sets and Relations I|成员与包含关系|单射、满射与双射|交集与差集|集合的像
 集合与关系 II|Sets and Relations II|等价关系|等价类与代表元|映射与等价类
-归纳 I|Induction I|布尔值分类|布尔选择函数|取反、合取与析取|可选值与分类讨论
-归纳 II|Induction II|递归与迭代|数学归纳法|奇偶性的递推|不变量与交替归纳
+归纳 I|Induction I|布尔值分类|布尔选择函数|取反、合取、析取与半加器|可选值与分类讨论
+归纳 II|Induction II|递归与迭代|数学归纳法|奇偶性的递推|不变量、交替归纳与同步归纳
 
 算术|Arithmetic
-从归纳类型出发，构建基本数字系统及其运算规则。
-自然数算术基本性质|有理数运算与逆元唯一性|√2 的无理性
-自然数|Natural Numbers|零与后继（Zero 与 Successor）|构造一，定义前驱，复用迭代|Peano 算术|自然数递归|数学归纳法
-算术运算 I|Arithmetic Operations I|加法与二倍|零与后继|交换律与结合律|消去律
-算术运算 II|Arithmetic Operations II|截断减法|乘法与乘方|乘法保等|计算增长量
-序关系|Order|严格比较与非严格比较|由最小值证明反对称性和传递性|区间投影|中位数
-整数|Integers|收支与整数的表示|正部与负部|加法逆元|展开两项差的乘积|绝对值、距离与反射
-有理数 I|Rational Numbers I|等值分数|倒数与相反数|单位元与乘法|逆元的存在条件与唯一性
-有理数 II|Rational Numbers II|通分加法|除法与非零条件|平移和缩放|有理数的稠密性
-归纳 III|Induction III|列表递归|从普通归纳推出强归纳|折半与商余分解|无穷递降与最小元
-归纳 IV|Induction IV|二进制位数与递归终止|平方的奇偶性|构造更小的候选分母|√2 的无理性
+用自己定义的运算比较、组合和还原数值，再把递归推广到列表和有界记录。
+加法交换律与消去律|有理数逆元的唯一性|强归纳与最小元原理
+自然数|Natural Numbers|零和后继|前驱与零点判定|循环倒计时|两步归纳
+加减与等式|Addition, Subtraction and Equality|迭代加法与二倍|截断减法|零与后继的等式|加法交换律与结合律
+相同的部分怎样消去|Cancellation|后继的单射性|加法消去|选择等式方向|从错误的消去中找出缺少的前提
+乘法与幂|Products and Powers|乘法与乘方的递推|乘法保等|比较增长量|方格与分层计数
+序关系|Ordering|相等判定与大小关系|严格和非严格比较|上下界与区间投影|传递性与反对称性
+整数|Integers|自然数之差|正部与负部|相反数与绝对值|整数加法与反射
+从整数到分数|From Integers to Fractions|乘积与符号|分子与分母|同一个数的不同表示|非零条件与倒数
+乘法与逆元|Multiplication and Inverses|分数乘法|结合律与交换律|左右单位元|约分、逆元与唯一性
+通分与仿射变换|Common Denominators and Affine Maps|通分加法与除法|有理数的稠密性|可逆的平移和缩放|常值映射的反例
+列表与折叠|Lists and Folds|空表与首项|列表递归与左折叠|长度与总和|由两个统计量重构清单
+强归纳与递降|Strong Induction and Descent|用前缀建立强归纳|对更小的下标递归|无穷递降|最小元原理
+记录与递归|Tabulation and Recursion|单步读写|已知值与未写入位置|二进制位数|位数上界和溢出
 
 初等数论|Number Theory
-研究整数、素数及其分布规律，为解析数论建立基础。
-素数无穷定理（Euclid’s Theorem）|算术基本定理（Fundamental Theorem of Arithmetic）|中国剩余定理（Chinese Remainder Theorem）|Bertrand 猜想（Bertrand’s Postulate）|二次互反律（Quadratic Reciprocity）
-整除|Divisibility|整除关系|最大公约数与最小公倍数|欧几里得算法（Euclidean Algorithm）|Bézout 恒等式|Euclid 引理
-素数|Prime Numbers|素数与合数|素数判定|素因子存在性|素数无穷性
-因子分解|Factorization|素因子分解|分解存在性|分解唯一性|算术基本定理
-模运算|Modular Arithmetic|同余关系|剩余类|模逆元|Fermat 小定理|Euler 定理|中国剩余定理
-丢番图方程|Diophantine Equations|整数解|线性丢番图方程|勾股数（Pythagorean Triples）|无穷递降法|费马大定理的特殊情形
-初等素数分布|Elementary Prime Distribution|素数计数函数|Eratosthenes 筛法|素数间隔|素数数量的初等估计
-二次互反律|Quadratic Reciprocity|二次剩余|Legendre 符号|Euler 判别准则|二次互反律
+从整除见证出发，研究整数分解、同余和素数间隔。
+素数无穷定理|算术基本定理|中国剩余定理|二次互反律|Bertrand 猜想
+从整除到无穷多素数|From Divisibility to Infinitely Many Primes|整除见证与试除|欧几里得算法与互素消去|最大公约数与最小公倍数|构造超出上界的素数
+分解与整数方程|Factorization and Integer Equations|素因子的重数|线性丢番图方程与勾股数|无穷递降|素因子分解的唯一性
+同余与二次剩余|Congruences and Quadratic Residues|同余类与模逆元|Euler 判别准则|中国剩余定理|二次互反律
+从筛法到素数间隔|Sieving and Prime Gaps|筛法的起点|连续合数|素数计数上界|区间内的素数
 
 抽象代数|Algebra
-将具体数学对象抽象为可复用的代数结构。
-Lagrange 定理|群同态基本定理|Galois 理论基本定理|Abel–Ruffini 定理（五次方程挑战）
-集合与映射的代数应用|Sets and Maps in Algebra|复用集合与关系|有限集合与基数|映射的复合与逆|等价关系与商集上的运算
-群|Groups|半群与幺半群|群与阿贝尔群|子群|群同态|正规子群与商群
-环|Rings|环与交换环|整环|理想|商环|环同态
-域|Fields|域的基本性质|有限域|有序域|域同态
-多项式|Polynomials|多项式构造与运算|多项式求值|根与因子|不可约多项式|形式导数
-线性代数|Linear Algebra|向量空间|线性映射|基与维数|矩阵|行列式|特征值与特征向量
-特征标|Characters|群特征标|有限阿贝尔群的对偶|特征标正交关系|Dirichlet 特征标
-域扩张|Field Extensions|代数扩张|超越扩张|分裂域|Galois 群|Galois 对应
+从可逆操作过渡到代数结构，辨别引理依赖的条件。
+Lagrange 定理|群同态基本定理|Galois 对应|根式解的障碍
+从可逆映射到群|From Invertible Maps to Groups|有限集与可逆映射|置换和商集|群同态与核|子群的阶
+从环到域|From Rings to Fields|零因子与整环|域中的逆元|有限域的乘法群|有序域与特征
+多项式与线性变换|Polynomials and Linear Maps|求值与公共因子|重根与导数|核与维数|可逆矩阵和特征向量
+对称性与方程的根|Symmetry and Roots|特征标与正交关系|分裂域|Galois 对应|根式可解性
 
 实分析|Real Analysis
-建立描述连续性、无限过程和极限的严格数学语言。
-调和级数发散|Bolzano–Weierstrass 定理|微积分基本定理|巴塞尔问题（第七系列的 Fourier 级数挑战）|Cantor 不可数性定理（扩展挑战）
-实数|Real Numbers|实数的构造|有序域|完备性|上确界与下确界|Archimedean 性质
-数列与极限|Sequences and Limits|数列|ε-N 定义|极限运算|单调收敛|Cauchy 数列
-无穷级数|Infinite Series|部分和|收敛与发散|绝对收敛|条件收敛|收敛判别法|无穷乘积
-拓扑与度量空间|Topology and Metric Spaces|距离与度量|开集与闭集|邻域|紧致性|完备度量空间
-连续性|Continuity|ε-δ 定义|连续函数|一致连续性|介值定理|极值定理
-微分|Differentiation|导数|微分运算|链式法则|中值定理|Taylor 定理
-积分|Integration|Riemann 积分|积分性质|微积分基本定理|反常积分|测度与 Lebesgue 积分基础
-幂级数|Power Series|收敛半径|逐项微分与积分|指数函数|对数函数|三角函数
+把误差、邻域和极限写成可逐个检验的条件，再讨论实数中的运算和逼近。
+√2 的无理性|Bolzano–Weierstrass 定理|微积分基本定理|调和级数发散
+实数与极限|Real Numbers and Limits|完备性与上下确界|误差和起点的量词顺序|极限唯一性|Cauchy 列
+平方根与无穷递降|Square Roots and Descent|平方的奇偶性|缩小候选分母|最小反例|有理数嵌入与实平方根
+开集、闭集与对角线|Open Sets, Closed Sets and Diagonalization|开球与闭集|聚点与收敛子列|对角线构造|不可数性
+连续与微分|Continuity and Differentiation|误差与邻域|导数与链式法则|介值定理与 Rolle 定理|Taylor 余项
+积分与原函数|Integration and Antiderivatives|面积与区间|积分的可加性|反常积分|微积分基本定理
+从收敛到逐项运算|Convergence and Termwise Operations|调和级数与交错级数|收敛半径与边界|一致收敛|逐项积分与求导
 
 复分析|Complex Analysis
-将分析理论扩展至复平面，为研究 ζ 函数建立核心工具。
-Euler 公式|Cauchy 积分定理|Liouville 定理|代数基本定理（Fundamental Theorem of Algebra）|留数定理（Residue Theorem）
-复数|Complex Numbers|复数构造|实部与虚部|复共轭|模与辐角|极坐标表示
-复函数|Complex Functions|复指数函数|复对数函数|复三角函数|多值函数与分支
-全纯函数|Holomorphic Functions|复可微性|Cauchy–Riemann 方程|全纯性|解析性
-路径积分|Contour Integration|复平面上的路径|路径积分|Cauchy 积分定理|Cauchy 积分公式
-解析函数|Analytic Functions|Taylor 展开|恒等定理与断开区域的反例|最大模原理|Liouville 定理
-奇点与留数|Singularities and Residues|Laurent 级数|可去奇点|极点|本性奇点|留数计算|留数定理
-解析延拓|Analytic Continuation|解析延拓的唯一性|亚纯函数|函数零点|辐角原理|Rouché 定理
+比较一点复可微与邻域全纯，用解析性、积分与奇点研究零点。
+恒等定理|代数基本定理|留数定理|Rouché 定理
+复平面与复指数|The Complex Plane and Exponential|实部、虚部与共轭|模与辐角|指数的周期性|对数主值
+从复可微到路径积分|From Differentiability to Contour Integration|方向导数与复线性|在一点复可微与邻域全纯|路径积分与区域中的洞|Cauchy 积分公式
+恒等定理与多项式的根|The Identity Theorem and Polynomial Roots|局部展开与连通性|Liouville 定理|代数基本定理|最大模原理
+从奇点到零点计数|From Singularities to Counting Zeros|可去奇点|Laurent 展开与留数|重数和零点计数|边界扰动
 
 调和分析|Harmonic Analysis
-通过频率分解和积分变换建立研究特殊函数的工具。
-Parseval 恒等式|Fourier 反演定理|Poisson 求和公式|Jacobi Theta 变换公式
-周期函数|Periodic Functions|周期性|正交函数|函数内积|三角函数系统
-Fourier 级数|Fourier Series|Fourier 系数|正交展开|Fourier 级数收敛|Parseval 恒等式
-Fourier 变换|Fourier Transform|积分变换|Fourier 逆变换|卷积|Gaussian 函数的 Fourier 变换
-Poisson 求和|Poisson Summation|周期化|离散求和与连续积分|Poisson 求和公式|Theta 函数变换
-特殊函数|Special Functions|Gamma 函数|Beta 函数|Mellin 变换|Jacobi Theta 函数
+将信号分解为不同频率，比较采样信息和连续变换。
+Fourier 反演|Poisson 求和公式|Theta 变换
+频率与重建|Frequencies and Reconstruction|周期与平移|正交性与系数|重建与采样混叠|能量与相位
+傅里叶变换与反演|Fourier Transform and Inversion|积分变换|卷积与滤波|高斯函数|反演的可积性条件
+格点和与特殊函数|Lattice Sums and Special Functions|Poisson 求和公式|高斯格点和与 Jacobi 函数|Mellin 变换|Gamma 函数
 
 解析数论|Analytic Number Theory
-汇合数论、代数与分析理论，建立研究素数分布的完整数学框架。
-素数倒数之和发散|Euler 乘积公式|Dirichlet 算术级数素数定理|黎曼 ζ 函数的函数方程|素数定理（Prime Number Theorem）|von Mangoldt 显式公式|Hardy 定理
-算术函数|Arithmetic Functions|Euler φ 函数|Möbius 函数|von Mangoldt 函数|乘法函数|Dirichlet 卷积|Möbius 反演
-Dirichlet 级数|Dirichlet Series|Dirichlet 级数定义|收敛区域|绝对收敛|级数乘积
-Euler 乘积|Euler Products|素因子分解与无穷乘积|乘法函数的 Euler 乘积|ζ 函数的 Euler 乘积
-黎曼 ζ 函数|Riemann Zeta Function|ζ 函数定义|收敛半平面|解析延拓|极点|特殊值
-Dirichlet L 函数|Dirichlet L-functions|Dirichlet 特征标|L 函数的构造|Euler 乘积|非消失性|算术级数中的素数
-函数方程|Functional Equations|Theta 函数与 ζ 函数|完备 ζ 函数|黎曼 ξ 函数|函数方程|零点对称性
-素数定理|Prime Number Theorem|素数计数函数|Chebyshev 函数|渐近等价|ζ 函数零点排除|素数定理的解析证明
-显式公式|Explicit Formulae|Perron 公式|von Mangoldt 的平滑显式公式|非平滑公式所需的轮廓估计|素数分布与 ζ 函数零点|素数计数误差项
-零点分布|Zero Distribution|平凡零点与非平凡零点|临界带与临界线|Riemann–von Mangoldt 零点计数公式与右连续性|Hardy 定理|零点密度估计|无零点区域
+把算术函数编码成级数，研究乘积、极点和零点如何影响素数计数。
+Euler 乘积公式|巴塞尔问题|ζ 函数的函数方程|Dirichlet 算术级数素数定理|素数定理
+算术函数与反演|Arithmetic Functions and Inversion|积性与完全积性|Möbius 函数|素数幂权重|约数和与反演
+从级数到素数乘积|From Series to Prime Products|Dirichlet 级数|绝对收敛及边界|Euler 乘积|平方倒数和与 ζ(2)
+极点、特征标与函数方程|Poles, Characters and Functional Equations|解析延拓与极点|特征标和 L 函数|函数方程与零点反射|极点消去
+从素数计数到显式公式|From Prime Counting to Explicit Formulae|带权计数|Ikehara 定理与分部求和|Perron 反演|平滑和与零点贡献
+零点分布|Distribution of Zeros|平凡零点与非平凡零点|位置与重数|统一的计数上界|Riemann–von Mangoldt 公式
 
 数学前沿|The Frontier
-比较等价判据和研究路线，审查证明草稿的前提，最后从公开定理构造黎曼猜想的证明项。
-黎曼猜想（Riemann Hypothesis） · 由公开单侧估计和无零点判据推导
-临界带|The Critical Strip|非平凡零点的分布范围|临界带边界的零点排除|临界线上的零点|零点对称性
-等价命题|Equivalent Formulations|黎曼猜想的标准陈述|素数分布误差界|Li 判别准则|其他等价命题
-现代研究方法|Modern Approaches|现代解析数论|谱理论|代数数论|随机矩阵理论|不同证明路线的探索
-AI 辅助数学发现|AI-assisted Discovery|AI 生成的数学证明|非形式化证明与形式化证明|证明依赖分析|核心引理重构|公理依赖审查|独立证明验证
+辨别有限证据、条件归约和完整证明的范围，追踪终章用到的每条结论。
+Hardy 定理|Weil 判据|黎曼猜想的形式化证明
+临界线与对称反例|Critical Line and Symmetry|零点反射与实部界|Hardy 定理|对称性不足以推出全部零点的位置
+判据与有限检验|Criteria and Finite Checks|等价判据与循环推理|误差项|公理依赖审查|有限样本的局限
+零点的谱解释|Spectral Interpretations|谱模型的覆盖条件|理想与零点|平移不变的间距|条件推导的范围
 黎曼猜想的形式化证明|A Formal Proof of the Riemann Hypothesis|误差界与单侧判据|剩余类和加权求和|为任意素数构造统一的估计规则|从无零点判据到 ζ 的右界|函数方程与非平凡零点|闭合证明项与独立复核`.split('\n\n').map((block,i)=>{
   const [header,goal,awards,...rows]=block.split('\n')
   const [title,en]=header.split('|')
@@ -158,11 +142,11 @@ const language=blocks([
 ])
 const origins=blocks([
   ['元件来源','除了基础规则，玩家能取用的每个元件都来自自己完成的任务。每件作品都有明确的输入和输出，都能追溯到原来的接线。'],
-  ['01　基础规则','直接引入语言操作、构造器和消去规则。排中律标为经典原则，检验实例只核对指定对象。题目提供的假设、外部引理和数据仅供当前任务使用。'],
+  ['01　基础规则','直接引入语言操作、标准构造器、投影和消去规则。排中律标为经典原则，检验实例只核对指定对象。题目提供的假设、外部引理和数据仅供当前任务使用。'],
   ['02　构造','从零取一次后继，就得到可以独立取用的常量一。依赖某组输入的构造只保留为解法，换题时要重新接入输入。'],
   ['03　定义','给出参数与计算要求。布尔函数检查全部分支，递归函数检查起点和递推式。后面调用时，具体输入会经过档案中保存的线路。'],
   ['04　定理','完整证明可以封装为推理规则。取左、取右、等式对称性和强归纳都先有证明，再有元件。条件推导、归约与未完成的子目标保留原有范围。'],
-  ['05　带到下一题','完整通关后，元件进入后续允许使用它的关卡。只在特定题面中引用的结果会作为「成果」卡片出现，同一关也可以逐步引用。点击「前置成果」能看到自己的原解法。'],
+  ['05　带到下一题','完整通关后，元件进入后续允许使用它的关卡。只在特定题面中引用的结果会作为「成果」卡片出现，同一关也可以逐步引用。展开「元件源头索引」可从当前解法查到实际用过的元件、题设和基础规则。'],
   ['公理单独标记','排中律、选择公理等需要显示实际来源。若某个结论由已有公理推导，展示推导链。证明详情同时列出直接和间接使用的公理。'],
   ['封装示例 · 交换合取','证明 (P ∧ Q) → (Q ∧ P) 后，将 P、Q 抽象为参数。后续可直接输入合取证据得到交换后的结论，也可展开原证明。'],
   ['定义示例 · 单射','对 f ∶ A → B，定义 Injective(f) ≔ ∀ x y ∶ A, f(x) = f(y) → x = y。证明恒等函数是单射时，展开定义后即可看出所需的条件句。']
@@ -196,10 +180,10 @@ const progression=blocks([
     ['★ 元件拓展','让玩家把熟悉的元件用在新情境中。换一组数、重复接线或单纯增加步数都不加星。'],
     ['里程碑与研究','里程碑记录重要数学成果。选定一条证明路线后，可从地图找到所需成果的来源。']
   ].map(x=>row(...x)).join('')],
-  ['按知识依赖解锁','章节顺序给出建议路线。只要求已学的基础教学和实际用到的成果。多任务关卡按顺序逐段验证，完成全部任务才算通关。'],
-  ['支线与多解','走主线时，所有支线都可以跳过。完成前置任务后，可以沿地图分支自由探索。暂时离开会保留接线和任务进度，其他支线可能需要这里的成果。'],
+  ['沿相邻关卡前进','同关的任务逐一完成，最后一题通过才算通关。边界上的结点指向下一关。一个出口继续主线，另一个出口可通往运用这组知识的支线。'],
+  ['支线与多解','走主线时，所有支线都可以跳过。支线依次推进，随时可以回到主线。用选做元件解决别处的题目时，解法会记下所用的元件和来源。'],
   ['验收与参考答案','允许任何满足限制的正确证明。同一套接线要通过全部条件。观察只显示实例，提交还会检查所有有限输入、符号恒等式或一般递推步骤。证明任务验证题面上的推导，附加案例供参考答案核验。展开子目标的练习单独标明，不能当作完整定理。'],
-  ['示例 · 两种合法证明','从 P ∧ Q 证明 Q ∨ R，可以直接取右再用「补充右支」，也可以先交换合取、取左再用「补充右支」。第二种解法使用支线奖励，第一种始终可用。'],
+  ['示例 · 复用与分工','先从 P ∧ Q 取出 P 和 Q，再把同一个前提交给两条规则。做出同时处理合取两侧的元件后，在支线上用它把两份结果变成一张回执。'],
   ['教学文案','引言介绍知识背景，任务只说明当前题面的目标。解题步骤放在分级提示里，结语用于总结、拓展或指向百科，没有新增内容时可省略。']
 ])
 
@@ -239,11 +223,12 @@ export function pages(lessons){
   const count=series.reduce((n,s)=>n+s.chapters.length,0)
   const byId=new Map(lessons.map(l=>[l.id,l]))
   const tasks=optional=>lessons.reduce((n,l)=>n+(l.optional===optional?l.tasks.length:0),0)
-  const ranks=lessons.map(advanced).filter(Boolean)
-  const stagesCount=ranks.filter(r=>r.kind==='stage').length
+  const ranks=lessons.filter(starred)
+  const stagesCount=ranks.filter(l=>advanced(l)?.kind!=='extension').length
+  const stops=stages.filter(([id])=>byId.has(id))
   const live=new Set(lessons.map(l=>(l.config.series?.id??1)+'/'+l.chapter.id))
   const overview=group('从公理到发现',`<div class="plan-lead"><b>From Axioms to Discovery</b><p>从区分一个命题和它的证明开始，把小证明组成函数，用反例找出缺少的条件，最后审查并重建一条研究证明的关键步骤。</p>
-    <div class="plan-stats">${jump('series',series.length+' 个系列')}${jump(allChapters,count+' 个章节')}${jump(10,stages.length+' 个里程碑')}</div></div>`)+
+    <div class="plan-stats">${jump('series',series.length+' 个系列')}${jump(allChapters,count+' 个章节')}${jump(10,stops.length+' 个里程碑')}</div></div>`)+
     group('首条主线 · 黎曼猜想',research)+
     group('课程范围',row('当前版本',live.size+' 章 · '+lessons.length+' 关 · '+tasks(false)+' 个主线任务 · '+tasks(true)+' 个支线任务。星标包括 '+stagesCount+' 个阶段挑战和 '+(ranks.length-stagesCount)+' 个元件拓展。')+
       row('内容深度','有的关卡从定义开始构造，有的调用已核验的数学库定理，练习它的适用条件和推论。里程碑列出每一步实际要做的事。')+
@@ -252,14 +237,14 @@ export function pages(lessons){
     group('专题规划',topics.map(([title],i)=>jump(14+i,title+'　›')).join(''))+
     group('主线系列',series.map(s=>jump(s.id,pad(s.id)+'　'+s.title+'　·　'+s.chapters.length+' 章')).join(''))
   const milestones=group('课程里程碑','<p>按实际关卡顺序列出。点击关卡编号，查看它在系列中的位置和需要的知识。</p>')+
-    stages.map(([key,title,goal],i)=>{
+    stops.map(([key,title,goal],i)=>{
       const l=lessons.find(l=>l.id===key)
       return '<article class="plan-step"><b>'+pad(i+1)+'</b><div><strong>'+title+'</strong><small>'+
         (levelTags(l))+' · '+l.name+'</small><p>'+goal+'</p></div><button type="button" data-page="'+
         l.config.series.id+'" data-chapter="'+l.chapter.id+'">'+l.number+' ›</button></article>'
     }).join('')+group('终章的证明来源',research)
-  const design=group('系列依赖','<p>系列和章节组织教学。实际解锁取决于用到的定义、定理和工具，允许不同领域交叉推进。</p>')+
-    [ ['共同基础','数学基础支撑所有系列，算术建立在数学基础之上。'],['并行推进','初等数论、抽象代数和实分析可以交叉学习。'],['复分析','主要依赖抽象代数和实分析。'],['调和分析','主要依赖实分析，与复分析交叉。'],['解析数论','汇合初等数论、抽象代数、实分析、复分析和调和分析。'],['数学前沿','依赖解析数论及所选现代证明路线需要的高级理论。'] ].map(x=>group(...x)).join('')
+  const design=group('系列路径','<p>主线逐步走向地图中心的黎曼猜想。沿途可以转入支线。远处关卡用到的结论可从解法里的元件源头索引查阅。</p>')+
+    [ ['数学基础','先做出函数与逻辑元件，再处理量词、等式和归纳。'],['算术','从递归做出运算，沿比较、分数与列表练习定义和证明。'],['初等数论与抽象代数','把整除、等价关系和可逆性用于素数、群与多项式。'],['实分析与复分析','从实数的完备性出发，回访平方根，再研究极限、可微性和零点。'],['调和分析与解析数论','把频率与重建、级数和乘积一起用于素数计数。'],['数学前沿','先检验判据和反例，再将单侧估计与反射对称性合成两侧界。'] ].map(x=>group(...x)).join('')
   const rules=group('内容组织',[
     ['主线战役 · Campaign','围绕重大数学问题展开跨领域路线。'],['系列 · Series','一个相对独立的数学领域。'],['章节 · Chapter','领域中的具体理论专题。'],['关卡 · Level','定义、构造、证明或编程任务。'],['里程碑 · Milestone','具有数学史意义的重大定理或猜想。'],['数学库 · Library','全局共享的定义、定理、证明和自动化工具。']].map(x=>row(...x)).join(''))+
     group('章节教学循环','引入概念 → 构造定义 → 证明性质 → 应用定理 → 建立自动化工具 → 完成章节挑战<p>Introduce → Define → Prove → Apply → Automate → Challenge</p>')+
@@ -268,8 +253,14 @@ export function pages(lessons){
     group('成长与复用','玩家的成长体现在数学知识、抽象能力与证明自动化能力的积累。已证明的定理、构造的对象和编写的工具将进入数学库，在后续系列和章节中复用。选做奖励可提供其他解法，主线始终保留无需这些奖励的通关路径。')
   return [['课程总览',overview],...series.map(s=>{
     const head=group(pad(s.id)+'　'+s.title+' <small>'+s.en+'</small>',s.goal+(s.id===9?'<p>'+research+'</p>':''))
-    const chapters=s.chapters.map((c,i)=>{
-      const levels=lessons.filter(l=>(l.config.series?.id??1)===s.id&&l.chapter.id===i+1)
+    const groups=new Map()
+    for(const l of lessons)if((l.config.series?.id??1)===s.id){
+      if(!groups.has(l.chapter.id))groups.set(l.chapter.id,[])
+      groups.get(l.chapter.id).push(l)
+    }
+    const chapters=[...groups.values()].map(levels=>{
+      const {title}=levels[0].chapter
+      const c=s.chapters.find(item=>item.title===title)??{title,en:'',topics:levels.map(l=>l.name)}
       const stars=levels.filter(starred).length
       const badge=levels.length+' 关'+(stars?' · ★ '+stars:'')
       return '<article><details><summary><b>'+pad(levels[0]?.chapter.number??'—')+'</b><span>'+c.title+'<small>'+c.en+'</small></span><em class="live">'+badge+'</em></summary>'+
@@ -280,11 +271,11 @@ export function pages(lessons){
             return source.number+' '+source.config.tutorial
           }).join('、'):l.config.tutorial
           const notes=[focus,rank?.focus].filter(Boolean).map(text=>'<small>'+text+'</small>').join('')
-          return '<li>'+l.number+' '+l.name+(rank?' ★':'')+(tags?' · '+tags:'')+notes+'</li>'
+          return '<li>'+l.number+' '+l.name+(starred(l)?' ★':'')+(tags?' · '+tags:'')+notes+'</li>'
         }).join('')+'</ol><strong class="plan-label">知识要点</strong>'+list(c.topics)+'</details></article>'
     }).join('')
     return [pad(s.id)+'　'+s.title,head+chapters+group('系列里程碑',list(s.awards))]
-  }),['课程里程碑',milestones],['系列依赖',design],['关卡与课程结构',rules+progression],['扩展系列',group('后续扩展','以下专题独立于黎曼猜想主线，可用于后续战役。开放问题或尚未核验的证明声明只作为研究挑战。')+extensions.map(([cn,en,text])=>group(cn+' <small>'+en+'</small>',text)).join('')],...topics,...guidePages(lessons)]
+  }),['课程里程碑',milestones],['系列路径',design],['关卡与课程结构',rules+progression],['扩展系列',group('后续扩展','以下专题独立于黎曼猜想主线，可用于后续战役。开放问题或尚未核验的证明声明只作为研究挑战。')+extensions.map(([cn,en,text])=>group(cn+' <small>'+en+'</small>',text)).join('')],...topics,...guidePages(lessons)]
 }
 export function mountPlan(d,lessons){
   const root=d.querySelector('section'),book=pages(lessons)

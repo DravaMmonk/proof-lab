@@ -25,13 +25,18 @@ def bundle():
     # Archive the playable course, including the new exercises and restrictions.
     # The source bank contains retired tasks and has its own verification order.
     course = json.loads((generated / 'course.json').read_text())
-    original = {Path(name).stem: name for name in files[1:]}
+    # Group by the playable series. An older proof can move to a different
+    # subject, and new player-built tasks can occur anywhere on the route.
+    folders = {}
+    for name in files[1:]:
+        item = json.loads((levels / name).read_text())
+        series = item['series']['id']
+        folder = Path(name).parent
+        if folders.setdefault(series, folder) != folder:
+            raise ValueError(f'Inconsistent source folders for series {series}')
+
     def filename(level):
-        item = level['id']
-        if item in original:
-            return original[item]
-        folder = {1: 'foundations', 2: 'arithmetic'}[level['series']['id']]
-        return f'{folder}/{item}.json'
+        return (folders[level['series']['id']] / (level['id'] + '.json')).as_posix()
 
     def encode(value):
         return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode()

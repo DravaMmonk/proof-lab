@@ -17,7 +17,6 @@ const answers={
   '03-project@1':['split','h',p=>fixed(p)],
   '03-project@right':['split','h',fixed(id())],
   '03-mirror@1':['either',id(),id()],
-  '08-branch@branches':A(['either',id(),q=>['absurd',A('hnn',A('hq',q))]],'casesPQ'),
   '08-dne@1':A(['either',id(),np=>['absurd',A('nn',np)]],['em']),
   '09-member@subset':x=>compose(A('st',x),A('tu',x)),
   '09-meet@distribute':x=>['either',h=>['left',h],h=>['right',h]],

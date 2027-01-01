@@ -1,19 +1,47 @@
 {
   "projects": {
     "workshop": {
-      "version": "Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
+      "version": "Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)",
       "module": "Workshop",
-      "declarations": 393,
-      "sourceSHA256": "7ac1bc2d58f4d9a5724c81e4d66c607d347db829c61f0f98bec0021af4ea9ab9"
+      "declarations": 572,
+      "sourceSHA256": "f8c0ba43cf8618c10100c4e6b3d4d47aecb73fcf6b273fd6eaacaf4f79acd66e"
     }
   },
-  "inputsSHA256": "3250d701408012c8311207dbddb41f1435a59473085629c6775c56a6d8f5ca22",
-  "referencesSHA256": "23fd1751560631e4c92ea5c4762271e0760ea33da2f2feb7c653964b2ba3dbd1",
-  "levels": 100,
-  "tasks": 136,
-  "cases": 136,
-  "declarations": 393,
+  "inputsSHA256": "b1fc628734e9b63ca621bf0e8fb2eb4e5763672467008a70e0387b720df11eaa",
+  "referencesSHA256": "02096a8193ac2ef9b59657bde45438626d8843415a2e47decaea80c3ada7da38",
+  "levels": 151,
+  "tasks": 202,
+  "cases": 202,
+  "declarations": 572,
   "rows": [
+    {
+      "level": "lab-boarding",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_boarding_1_0_0"
+      ],
+      "checks": [
+        "q_lab_boarding_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-boarding",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_boarding_2_0_0",
+        "q_lab_boarding_2_0_1"
+      ],
+      "checks": [
+        "q_lab_boarding_2_0_0",
+        "q_lab_boarding_2_0_1"
+      ],
+      "workspace": "workshop"
+    },
     {
       "level": "lab-ledger",
       "task": "1",
@@ -53,6 +81,59 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-again-twice",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_again_twice_1_0_0"
+      ],
+      "checks": [
+        "q_lab_again_twice_1_0_0",
+        "q_lab_again_twice_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-round-trip",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_round_trip_1_0_0",
+        "q_lab_round_trip_1_0_1"
+      ],
+      "checks": [
+        "q_lab_round_trip_1_0_0",
+        "q_lab_round_trip_1_0_1",
+        "q_lab_round_trip_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-round-trip",
+      "task": "2",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_round_trip_2_0_0",
+        "q_lab_round_trip_2_0_1"
+      ],
+      "alternatives": [
+        "q_lab_round_trip_2_0_alt_0",
+        "q_lab_round_trip_2_0_alt_1"
+      ],
+      "checks": [
+        "q_lab_round_trip_2_0_0",
+        "q_lab_round_trip_2_0_1",
+        "q_lab_round_trip_2_0_0_contract",
+        "q_lab_round_trip_2_0_alt_0",
+        "q_lab_round_trip_2_0_alt_1",
+        "q_lab_round_trip_2_0_alt_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-callbacks",
       "task": "1",
       "case": 1,
@@ -82,20 +163,6 @@
       "checks": [
         "q_lab_callbacks_2_0_0",
         "q_lab_callbacks_2_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-again-twice",
-      "task": "1",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_again_twice_1_0_0"
-      ],
-      "checks": [
-        "q_lab_again_twice_1_0_0",
-        "q_lab_again_twice_1_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -165,30 +232,28 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-apply-evidence",
+      "level": "lab-absurd",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_lab_apply_evidence_1_0_0",
-        "q_lab_apply_evidence_1_0_1"
+        "q_lab_absurd_1_0_0"
       ],
       "checks": [
-        "q_lab_apply_evidence_1_0_0",
-        "q_lab_apply_evidence_1_0_1"
+        "q_lab_absurd_1_0_0"
       ],
       "workspace": "workshop"
     },
     {
-      "level": "lab-assume",
-      "task": "1",
+      "level": "lab-absurd",
+      "task": "2",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_lab_assume_1_0_0"
+        "q_lab_absurd_2_0_0"
       ],
       "checks": [
-        "q_lab_assume_1_0_0"
+        "q_lab_absurd_2_0_0"
       ],
       "workspace": "workshop"
     },
@@ -219,6 +284,57 @@
       ],
       "checks": [
         "q_lab_deny_proof_2_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-reverse-promise",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_reverse_promise_1_0_0",
+        "q_lab_reverse_promise_1_0_1"
+      ],
+      "alternatives": [
+        "q_lab_reverse_promise_1_0_alt_0",
+        "q_lab_reverse_promise_1_0_alt_1"
+      ],
+      "checks": [
+        "q_lab_reverse_promise_1_0_0",
+        "q_lab_reverse_promise_1_0_1",
+        "q_lab_reverse_promise_1_0_0_contract",
+        "q_lab_reverse_promise_1_0_alt_0",
+        "q_lab_reverse_promise_1_0_alt_1",
+        "q_lab_reverse_promise_1_0_alt_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-apply-evidence",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_apply_evidence_1_0_0",
+        "q_lab_apply_evidence_1_0_1"
+      ],
+      "checks": [
+        "q_lab_apply_evidence_1_0_0",
+        "q_lab_apply_evidence_1_0_1"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-assume",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_assume_1_0_0"
+      ],
+      "checks": [
+        "q_lab_assume_1_0_0"
       ],
       "workspace": "workshop"
     },
@@ -264,46 +380,84 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-either",
-      "task": "1",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_either_1_0_0",
-        "q_lab_either_1_0_1"
-      ],
-      "checks": [
-        "q_lab_either_1_0_0",
-        "q_lab_either_1_0_1",
-        "q_lab_either_1_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-access",
-      "task": "1",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_access_1_0_0"
-      ],
-      "checks": [
-        "q_lab_access_1_0_0",
-        "q_lab_access_1_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-access",
+      "level": "lab-both",
       "task": "2",
       "case": 1,
-      "kind": "construction",
+      "kind": "proof",
       "targets": [
-        "q_lab_access_2_0_0"
+        "q_lab_both_2_0_0"
       ],
       "checks": [
-        "q_lab_access_2_0_0",
-        "q_lab_access_2_0_0_contract"
+        "q_lab_both_2_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-both",
+      "task": "3",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_both_3_0_0"
+      ],
+      "checks": [
+        "q_lab_both_3_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-fan",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_fan_1_0_0"
+      ],
+      "checks": [
+        "q_lab_fan_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-fan",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_fan_2_0_0"
+      ],
+      "checks": [
+        "q_lab_fan_2_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-dispatch",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_dispatch_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_dispatch_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_dispatch_1_0_0",
+        "q_lab_dispatch_1_0_alt_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-dispatch",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_dispatch_2_0_0"
+      ],
+      "checks": [
+        "q_lab_dispatch_2_0_0"
       ],
       "workspace": "workshop"
     },
@@ -342,6 +496,35 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-negative-chain",
+      "task": "3",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_negative_chain_3_0_0"
+      ],
+      "checks": [
+        "q_lab_negative_chain_3_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-either",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_either_1_0_0",
+        "q_lab_either_1_0_1"
+      ],
+      "checks": [
+        "q_lab_either_1_0_0",
+        "q_lab_either_1_0_1",
+        "q_lab_either_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-again-promise",
       "task": "1",
       "case": 1,
@@ -352,6 +535,98 @@
       "checks": [
         "q_lab_again_promise_1_0_0",
         "q_lab_again_promise_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-access",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_access_1_0_0"
+      ],
+      "checks": [
+        "q_lab_access_1_0_0",
+        "q_lab_access_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-access",
+      "task": "2",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_access_2_0_0"
+      ],
+      "checks": [
+        "q_lab_access_2_0_0",
+        "q_lab_access_2_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-encode-or",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_encode_or_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_encode_or_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_encode_or_1_0_0",
+        "q_lab_encode_or_1_0_0_contract",
+        "q_lab_encode_or_1_0_alt_0",
+        "q_lab_encode_or_1_0_alt_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-two-doors",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_two_doors_1_0_0"
+      ],
+      "checks": [
+        "q_lab_two_doors_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-two-doors",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_two_doors_2_0_0"
+      ],
+      "checks": [
+        "q_lab_two_doors_2_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-equiv",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_equiv_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_equiv_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_equiv_1_0_0",
+        "q_lab_equiv_1_0_0_contract",
+        "q_lab_equiv_1_0_alt_0",
+        "q_lab_equiv_1_0_alt_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -386,89 +661,54 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-fault",
+      "level": "lab-bridge",
       "task": "1",
       "case": 1,
-      "kind": "construction",
+      "kind": "proof",
       "targets": [
-        "q_lab_fault_1_0_0",
-        "q_lab_fault_1_0_1"
-      ],
-      "alternatives": [
-        "q_lab_fault_1_0_alt_0",
-        "q_lab_fault_1_0_alt_1"
+        "q_lab_bridge_1_0_0"
       ],
       "checks": [
-        "q_lab_fault_1_0_0",
-        "q_lab_fault_1_0_1",
-        "q_lab_fault_1_0_0_contract",
-        "q_lab_fault_1_0_alt_0",
-        "q_lab_fault_1_0_alt_1",
-        "q_lab_fault_1_0_alt_0_contract"
+        "q_lab_bridge_1_0_0"
       ],
       "workspace": "workshop"
     },
     {
-      "level": "lab-fault",
+      "level": "lab-bridge",
       "task": "2",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_lab_fault_2_0_0"
+        "q_lab_bridge_2_0_0"
       ],
       "checks": [
-        "q_lab_fault_2_0_0"
+        "q_lab_bridge_2_0_0"
       ],
       "workspace": "workshop"
     },
     {
-      "level": "lab-fault",
-      "task": "3",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_fault_3_0_0"
-      ],
-      "alternatives": [
-        "q_lab_fault_3_0_alt_0"
-      ],
-      "checks": [
-        "q_lab_fault_3_0_0",
-        "q_lab_fault_3_0_0_contract",
-        "q_lab_fault_3_0_alt_0",
-        "q_lab_fault_3_0_alt_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-fault",
-      "task": "4",
+      "level": "lab-twin",
+      "task": "1",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_lab_fault_4_0_0"
+        "q_lab_twin_1_0_0"
       ],
       "checks": [
-        "q_lab_fault_4_0_0"
+        "q_lab_twin_1_0_0"
       ],
       "workspace": "workshop"
     },
     {
-      "level": "lab-equiv",
-      "task": "1",
+      "level": "lab-twin",
+      "task": "2",
       "case": 1,
-      "kind": "definition",
+      "kind": "proof",
       "targets": [
-        "q_lab_equiv_1_0_0"
-      ],
-      "alternatives": [
-        "q_lab_equiv_1_0_alt_0"
+        "q_lab_twin_2_0_0"
       ],
       "checks": [
-        "q_lab_equiv_1_0_0",
-        "q_lab_equiv_1_0_0_contract",
-        "q_lab_equiv_1_0_alt_0",
-        "q_lab_equiv_1_0_alt_0_contract"
+        "q_lab_twin_2_0_0"
       ],
       "workspace": "workshop"
     },
@@ -532,6 +772,23 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-again-reading",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_again_reading_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_again_reading_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_again_reading_1_0_0",
+        "q_lab_again_reading_1_0_alt_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-retract",
       "task": "1",
       "case": 1,
@@ -562,23 +819,6 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-again-reading",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_again_reading_1_0_0"
-      ],
-      "alternatives": [
-        "q_lab_again_reading_1_0_alt_0"
-      ],
-      "checks": [
-        "q_lab_again_reading_1_0_0",
-        "q_lab_again_reading_1_0_alt_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
       "level": "lab-logic-boundary",
       "task": "1",
       "case": 1,
@@ -604,6 +844,19 @@
       ],
       "checks": [
         "q_lab_logic_boundary_2_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-pivot",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_pivot_1_0_0"
+      ],
+      "checks": [
+        "q_lab_pivot_1_0_0"
       ],
       "workspace": "workshop"
     },
@@ -820,6 +1073,19 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-lockstep",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_lockstep_1_0_0"
+      ],
+      "checks": [
+        "q_lab_lockstep_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-mutual",
       "task": "1",
       "case": 1,
@@ -831,8 +1097,32 @@
         "q_lab_mutual_1_0_alt_0"
       ],
       "checks": [
+        "q_lab_mutual_1_0_law_lab_mutual_1_s8",
         "q_lab_mutual_1_0_0",
         "q_lab_mutual_1_0_alt_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-is-zero",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_is_zero_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_is_zero_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_is_zero_1_0_0",
+        "q_lab_is_zero_1_0_0_start",
+        "q_lab_is_zero_1_0_0_step",
+        "q_lab_is_zero_1_0_0_contract",
+        "q_lab_is_zero_1_0_alt_0",
+        "q_lab_is_zero_1_0_alt_0_start",
+        "q_lab_is_zero_1_0_alt_0_step",
+        "q_lab_is_zero_1_0_alt_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -867,6 +1157,36 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-timer",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_timer_1_0_0"
+      ],
+      "checks": [
+        "q_lab_timer_1_0_0",
+        "q_lab_timer_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-timer",
+      "task": "2",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_timer_2_0_0"
+      ],
+      "checks": [
+        "q_lab_timer_2_0_0",
+        "q_lab_timer_2_0_0_start",
+        "q_lab_timer_2_0_0_step",
+        "q_lab_timer_2_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-staircase",
       "task": "1",
       "case": 1,
@@ -897,35 +1217,6 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-successor",
-      "task": "1",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_successor_1_0_0"
-      ],
-      "checks": [
-        "q_lab_successor_1_0_s0",
-        "q_lab_successor_1_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-successor",
-      "task": "2",
-      "case": 1,
-      "kind": "proof",
-      "targets": [
-        "q_lab_successor_2_0_0"
-      ],
-      "checks": [
-        "q_lab_successor_2_0_law_lab_successor_2_s0",
-        "q_lab_successor_2_0_law_lab_successor_2_s1",
-        "q_lab_successor_2_0_0"
-      ],
-      "workspace": "workshop"
-    },
-    {
       "level": "lab-join",
       "task": "1",
       "case": 1,
@@ -936,6 +1227,29 @@
       "checks": [
         "q_lab_join_1_0_0",
         "q_lab_join_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-cut",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_cut_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_cut_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_cut_1_0_0",
+        "q_lab_cut_1_0_0_start",
+        "q_lab_cut_1_0_0_step",
+        "q_lab_cut_1_0_0_contract",
+        "q_lab_cut_1_0_alt_0",
+        "q_lab_cut_1_0_alt_0_start",
+        "q_lab_cut_1_0_alt_0_step",
+        "q_lab_cut_1_0_alt_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -982,15 +1296,15 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-cancel",
+      "level": "lab-through",
       "task": "1",
       "case": 1,
       "kind": "proof",
       "targets": [
-        "q_lab_cancel_1_0_0"
+        "q_lab_through_1_0_0"
       ],
       "checks": [
-        "q_lab_cancel_1_0_0"
+        "q_lab_through_1_0_0"
       ],
       "workspace": "workshop"
     },
@@ -1022,6 +1336,74 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-successor",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_successor_1_0_0"
+      ],
+      "checks": [
+        "q_lab_successor_1_0_s0",
+        "q_lab_successor_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-successor",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_successor_2_0_0"
+      ],
+      "checks": [
+        "q_lab_successor_2_0_law_lab_successor_2_s0",
+        "q_lab_successor_2_0_law_lab_successor_2_s1",
+        "q_lab_successor_2_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-peel",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_peel_1_0_0"
+      ],
+      "checks": [
+        "q_lab_peel_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-cancel",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_cancel_1_0_0"
+      ],
+      "checks": [
+        "q_lab_cancel_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-suffix",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_suffix_1_0_0"
+      ],
+      "checks": [
+        "q_lab_suffix_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-repairs",
       "task": "1",
       "case": 1,
@@ -1029,31 +1411,44 @@
       "targets": [
         "q_lab_repairs_1_0_0"
       ],
+      "alternatives": [
+        "q_lab_repairs_1_0_alt_0"
+      ],
       "checks": [
-        "q_lab_repairs_1_0_0"
+        "q_lab_repairs_1_0_0",
+        "q_lab_repairs_1_0_alt_0"
       ],
       "workspace": "workshop"
     },
     {
-      "level": "lab-cut",
-      "task": "1",
+      "level": "lab-repairs",
+      "task": "cross",
       "case": 1,
-      "kind": "definition",
+      "kind": "proof",
       "targets": [
-        "q_lab_cut_1_0_0"
-      ],
-      "alternatives": [
-        "q_lab_cut_1_0_alt_0"
+        "q_lab_repairs_cross_0_0"
       ],
       "checks": [
-        "q_lab_cut_1_0_0",
-        "q_lab_cut_1_0_0_start",
-        "q_lab_cut_1_0_0_step",
-        "q_lab_cut_1_0_0_contract",
-        "q_lab_cut_1_0_alt_0",
-        "q_lab_cut_1_0_alt_0_start",
-        "q_lab_cut_1_0_alt_0_step",
-        "q_lab_cut_1_0_alt_0_contract"
+        "q_lab_repairs_cross_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-again-double",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_again_double_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_again_double_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_again_double_1_0_0",
+        "q_lab_again_double_1_0_0_contract",
+        "q_lab_again_double_1_0_alt_0",
+        "q_lab_again_double_1_0_alt_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1143,21 +1538,21 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-again-double",
+      "level": "lab-same",
       "task": "1",
       "case": 1,
-      "kind": "construction",
+      "kind": "definition",
       "targets": [
-        "q_lab_again_double_1_0_0"
+        "q_lab_same_1_0_0"
       ],
       "alternatives": [
-        "q_lab_again_double_1_0_alt_0"
+        "q_lab_same_1_0_alt_0"
       ],
       "checks": [
-        "q_lab_again_double_1_0_0",
-        "q_lab_again_double_1_0_0_contract",
-        "q_lab_again_double_1_0_alt_0",
-        "q_lab_again_double_1_0_alt_0_contract"
+        "q_lab_same_1_0_0",
+        "q_lab_same_1_0_0_contract",
+        "q_lab_same_1_0_alt_0",
+        "q_lab_same_1_0_alt_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1177,39 +1572,6 @@
         "q_lab_order_1_0_0_contract",
         "q_lab_order_1_0_alt_0",
         "q_lab_order_1_0_alt_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-pay",
-      "task": "1",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_pay_1_0_0"
-      ],
-      "checks": [
-        "q_lab_pay_1_0_0",
-        "q_lab_pay_1_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-strict",
-      "task": "1",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_strict_1_0_0"
-      ],
-      "alternatives": [
-        "q_lab_strict_1_0_alt_0"
-      ],
-      "checks": [
-        "q_lab_strict_1_0_0",
-        "q_lab_strict_1_0_0_contract",
-        "q_lab_strict_1_0_alt_0",
-        "q_lab_strict_1_0_alt_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1248,58 +1610,6 @@
         "q_lab_upper_1_0_0_contract",
         "q_lab_upper_1_0_alt_0",
         "q_lab_upper_1_0_alt_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-clamp",
-      "task": "1",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_clamp_1_0_0"
-      ],
-      "alternatives": [
-        "q_lab_clamp_1_0_alt_0"
-      ],
-      "checks": [
-        "q_lab_clamp_1_0_0",
-        "q_lab_clamp_1_0_0_contract",
-        "q_lab_clamp_1_0_alt_0",
-        "q_lab_clamp_1_0_alt_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-clamp",
-      "task": "2",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_clamp_2_0_0"
-      ],
-      "checks": [
-        "q_lab_clamp_2_0_0",
-        "q_lab_clamp_2_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-clamp",
-      "task": "3",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_clamp_3_0_0"
-      ],
-      "alternatives": [
-        "q_lab_clamp_3_0_alt_0"
-      ],
-      "checks": [
-        "q_lab_clamp_3_0_0",
-        "q_lab_clamp_3_0_0_contract",
-        "q_lab_clamp_3_0_alt_0",
-        "q_lab_clamp_3_0_alt_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1354,6 +1664,100 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-reconcile",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_reconcile_1_0_0",
+        "q_lab_reconcile_1_0_1",
+        "q_lab_reconcile_1_0_2"
+      ],
+      "checks": [
+        "q_lab_reconcile_1_0_0",
+        "q_lab_reconcile_1_0_1",
+        "q_lab_reconcile_1_0_2",
+        "q_lab_reconcile_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-strict",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_strict_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_strict_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_strict_1_0_0",
+        "q_lab_strict_1_0_0_contract",
+        "q_lab_strict_1_0_alt_0",
+        "q_lab_strict_1_0_alt_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-clamp",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_clamp_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_clamp_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_clamp_1_0_0",
+        "q_lab_clamp_1_0_0_contract",
+        "q_lab_clamp_1_0_alt_0",
+        "q_lab_clamp_1_0_alt_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-clamp",
+      "task": "2",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_clamp_2_0_0"
+      ],
+      "alternatives": [
+        "q_lab_clamp_2_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_clamp_2_0_0",
+        "q_lab_clamp_2_0_0_contract",
+        "q_lab_clamp_2_0_alt_0",
+        "q_lab_clamp_2_0_alt_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-clamp",
+      "task": "3",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_clamp_3_0_0"
+      ],
+      "alternatives": [
+        "q_lab_clamp_3_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_clamp_3_0_0",
+        "q_lab_clamp_3_0_0_contract",
+        "q_lab_clamp_3_0_alt_0",
+        "q_lab_clamp_3_0_alt_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-bounds",
       "task": "1",
       "case": 1,
@@ -1380,38 +1784,81 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-overdraft",
-      "task": "2",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_overdraft_2_0_0",
-        "q_lab_overdraft_2_0_1"
-      ],
-      "checks": [
-        "q_lab_overdraft_2_0_0",
-        "q_lab_overdraft_2_0_1",
-        "q_lab_overdraft_2_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-overdraft",
+      "level": "lab-signed",
       "task": "1",
       "case": 1,
       "kind": "construction",
       "targets": [
-        "q_lab_overdraft_1_0_0",
-        "q_lab_overdraft_1_0_1",
-        "q_lab_overdraft_1_0_2",
-        "q_lab_overdraft_1_0_3"
+        "q_lab_signed_1_0_0",
+        "q_lab_signed_1_0_1"
       ],
       "checks": [
-        "q_lab_overdraft_1_0_0",
-        "q_lab_overdraft_1_0_1",
-        "q_lab_overdraft_1_0_2",
-        "q_lab_overdraft_1_0_3",
-        "q_lab_overdraft_1_0_0_contract"
+        "q_lab_signed_1_0_0",
+        "q_lab_signed_1_0_1",
+        "q_lab_signed_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-signed",
+      "task": "2",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_signed_2_0_0",
+        "q_lab_signed_2_0_1"
+      ],
+      "checks": [
+        "q_lab_signed_2_0_0",
+        "q_lab_signed_2_0_1",
+        "q_lab_signed_2_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-int-parts",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_int_parts_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_int_parts_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_int_parts_1_0_0",
+        "q_lab_int_parts_1_0_0_contract",
+        "q_lab_int_parts_1_0_alt_0",
+        "q_lab_int_parts_1_0_alt_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-int-parts",
+      "task": "2",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_int_parts_2_0_0"
+      ],
+      "checks": [
+        "q_lab_int_parts_2_0_0",
+        "q_lab_int_parts_2_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-balance",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_balance_1_0_0"
+      ],
+      "checks": [
+        "q_lab_balance_1_0_0",
+        "q_lab_balance_1_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1463,17 +1910,38 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-cross",
-      "task": "1",
+      "level": "lab-overdraft",
+      "task": "2",
       "case": 1,
-      "kind": "definition",
+      "kind": "construction",
       "targets": [
-        "q_lab_cross_1_0_0"
+        "q_lab_overdraft_2_0_0",
+        "q_lab_overdraft_2_0_1"
       ],
       "checks": [
-        "q_lab_cross_1_0_0",
-        "q_lab_cross_1_0_0_contract",
-        "q_lab_cross_1_0_0_law1"
+        "q_lab_overdraft_2_0_0",
+        "q_lab_overdraft_2_0_1",
+        "q_lab_overdraft_2_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-overdraft",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_overdraft_1_0_0",
+        "q_lab_overdraft_1_0_1",
+        "q_lab_overdraft_1_0_2",
+        "q_lab_overdraft_1_0_3"
+      ],
+      "checks": [
+        "q_lab_overdraft_1_0_0",
+        "q_lab_overdraft_1_0_1",
+        "q_lab_overdraft_1_0_2",
+        "q_lab_overdraft_1_0_3",
+        "q_lab_overdraft_1_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1531,6 +1999,69 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-cross",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_cross_1_0_0"
+      ],
+      "checks": [
+        "q_lab_cross_1_0_0",
+        "q_lab_cross_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-factor-step",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_factor_step_1_0_0"
+      ],
+      "checks": [
+        "q_lab_factor_step_1_0_law_lab_factor_step_1_s0",
+        "q_lab_factor_step_1_0_law_lab_factor_step_1_s1",
+        "q_lab_factor_step_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-factor-step",
+      "task": "2",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_factor_step_2_0_0"
+      ],
+      "checks": [
+        "q_lab_factor_step_2_0_law_lab_factor_step_2_s0",
+        "q_lab_factor_step_2_0_law_lab_factor_step_2_s1",
+        "q_lab_factor_step_2_0_law_lab_factor_step_2_s2",
+        "q_lab_factor_step_2_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-turn",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_turn_1_0_0"
+      ],
+      "checks": [
+        "q_lab_turn_1_0_s0",
+        "q_lab_turn_1_0_s1",
+        "q_lab_turn_1_0_law_lab_turn_1_s0",
+        "q_lab_turn_1_0_law_lab_turn_1_s1",
+        "q_lab_turn_1_0_law_lab_turn_1_s4",
+        "q_lab_turn_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-fraction",
       "task": "2",
       "case": 1,
@@ -1541,6 +2072,20 @@
       "checks": [
         "q_lab_fraction_2_0_0",
         "q_lab_fraction_2_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-fraction",
+      "task": "3",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_fraction_3_0_0"
+      ],
+      "checks": [
+        "q_lab_fraction_3_0_0",
+        "q_lab_fraction_3_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1563,6 +2108,20 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-unit",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_unit_1_0_0"
+      ],
+      "checks": [
+        "q_lab_unit_1_0_0",
+        "q_lab_unit_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-reciprocal",
       "task": "1",
       "case": 1,
@@ -1578,31 +2137,60 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-opposite",
-      "task": "1",
-      "case": 1,
-      "kind": "definition",
-      "targets": [
-        "q_lab_opposite_1_0_0"
-      ],
-      "checks": [
-        "q_lab_opposite_1_0_0",
-        "q_lab_opposite_1_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-unit",
+      "level": "lab-rescale",
       "task": "1",
       "case": 1,
       "kind": "construction",
       "targets": [
-        "q_lab_unit_1_0_0"
+        "q_lab_rescale_1_0_0",
+        "q_lab_rescale_1_0_1",
+        "q_lab_rescale_1_0_2",
+        "q_lab_rescale_1_0_3"
       ],
       "checks": [
-        "q_lab_unit_1_0_0",
-        "q_lab_unit_1_0_0_contract",
-        "q_lab_unit_1_0_0_law1"
+        "q_lab_rescale_1_0_0",
+        "q_lab_rescale_1_0_1",
+        "q_lab_rescale_1_0_2",
+        "q_lab_rescale_1_0_3",
+        "q_lab_rescale_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-negative-price",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_negative_price_1_0_0",
+        "q_lab_negative_price_1_0_1",
+        "q_lab_negative_price_1_0_2"
+      ],
+      "checks": [
+        "q_lab_negative_price_1_0_0",
+        "q_lab_negative_price_1_0_1",
+        "q_lab_negative_price_1_0_2",
+        "q_lab_negative_price_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-price-pair",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_price_pair_1_0_0",
+        "q_lab_price_pair_1_0_1",
+        "q_lab_price_pair_1_0_2",
+        "q_lab_price_pair_1_0_3"
+      ],
+      "checks": [
+        "q_lab_price_pair_1_0_0",
+        "q_lab_price_pair_1_0_1",
+        "q_lab_price_pair_1_0_2",
+        "q_lab_price_pair_1_0_3",
+        "q_lab_price_pair_1_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1617,9 +2205,68 @@
       "checks": [
         "q_lab_product_1_0_0",
         "q_lab_product_1_0_0_contract",
-        "q_lab_product_1_0_0_law1",
-        "q_lab_product_1_0_0_law2",
         "q_lab_product_1_0_0_law3"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-normal",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_normal_1_0_0"
+      ],
+      "checks": [
+        "q_lab_normal_1_0_law_lab_normal_1_s0",
+        "q_lab_normal_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-rat-turn",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_rat_turn_1_0_0"
+      ],
+      "checks": [
+        "q_lab_rat_turn_1_0_law_lab_rat_turn_1_s0",
+        "q_lab_rat_turn_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-rat-group",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_rat_group_1_0_0"
+      ],
+      "checks": [
+        "q_lab_rat_group_1_0_law_lab_rat_group_1_s0",
+        "q_lab_rat_group_1_0_law_lab_rat_group_1_s1",
+        "q_lab_rat_group_1_0_law_lab_rat_group_1_s2",
+        "q_lab_rat_group_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-unit-sides",
+      "task": "right",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_unit_sides_right_0_0"
+      ],
+      "checks": [
+        "q_lab_unit_sides_right_0_law_lab_unit_sides_right_s0",
+        "q_lab_unit_sides_right_0_law_lab_unit_sides_right_s1",
+        "q_lab_unit_sides_right_0_law_lab_unit_sides_right_s2",
+        "q_lab_unit_sides_right_0_law_lab_unit_sides_right_s3",
+        "q_lab_unit_sides_right_0_0"
       ],
       "workspace": "workshop"
     },
@@ -1632,6 +2279,7 @@
         "q_lab_unit_sides_1_0_0"
       ],
       "checks": [
+        "q_lab_unit_sides_1_0_law_lab_unit_sides_1_s0",
         "q_lab_unit_sides_1_0_0"
       ],
       "workspace": "workshop"
@@ -1668,6 +2316,19 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-undo-pair",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_undo_pair_1_0_0"
+      ],
+      "checks": [
+        "q_lab_undo_pair_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-unique",
       "task": "1",
       "case": 1,
@@ -1675,8 +2336,12 @@
       "targets": [
         "q_lab_unique_1_0_0"
       ],
+      "alternatives": [
+        "q_lab_unique_1_0_alt_0"
+      ],
       "checks": [
-        "q_lab_unique_1_0_0"
+        "q_lab_unique_1_0_0",
+        "q_lab_unique_1_0_alt_0"
       ],
       "workspace": "workshop"
     },
@@ -1690,6 +2355,20 @@
       ],
       "checks": [
         "q_lab_identify_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-opposite",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_opposite_1_0_0"
+      ],
+      "checks": [
+        "q_lab_opposite_1_0_0",
+        "q_lab_opposite_1_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1856,18 +2535,41 @@
       "workspace": "workshop"
     },
     {
-      "level": "lab-lists",
-      "task": "2",
+      "level": "lab-fold",
+      "task": "1",
       "case": 1,
       "kind": "definition",
       "targets": [
-        "q_lab_lists_2_0_0"
+        "q_lab_fold_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_fold_1_0_alt_0"
       ],
       "checks": [
-        "q_lab_lists_2_0_0",
-        "q_lab_lists_2_0_0_start",
-        "q_lab_lists_2_0_0_step",
-        "q_lab_lists_2_0_0_contract"
+        "q_lab_fold_1_0_0",
+        "q_lab_fold_1_0_0_start",
+        "q_lab_fold_1_0_0_step",
+        "q_lab_fold_1_0_0_contract",
+        "q_lab_fold_1_0_alt_0",
+        "q_lab_fold_1_0_alt_0_start",
+        "q_lab_fold_1_0_alt_0_step",
+        "q_lab_fold_1_0_alt_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-length",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_length_1_0_0"
+      ],
+      "checks": [
+        "q_lab_length_1_0_0",
+        "q_lab_length_1_0_0_start",
+        "q_lab_length_1_0_0_step",
+        "q_lab_length_1_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1923,6 +2625,40 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-parcel",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_parcel_1_0_0",
+        "q_lab_parcel_1_0_1"
+      ],
+      "checks": [
+        "q_lab_parcel_1_0_0",
+        "q_lab_parcel_1_0_1",
+        "q_lab_parcel_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-freight",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_freight_1_0_0",
+        "q_lab_freight_1_0_1",
+        "q_lab_freight_1_0_2"
+      ],
+      "checks": [
+        "q_lab_freight_1_0_0",
+        "q_lab_freight_1_0_1",
+        "q_lab_freight_1_0_2",
+        "q_lab_freight_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-halves",
       "task": "1",
       "case": 1,
@@ -1970,6 +2706,19 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-no-first",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_no_first_1_0_0"
+      ],
+      "checks": [
+        "q_lab_no_first_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-least",
       "task": "1",
       "case": 1,
@@ -1978,7 +2727,38 @@
         "q_lab_least_1_0_0"
       ],
       "checks": [
+        "q_lab_least_1_0_law_lab_least_1_s2",
         "q_lab_least_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-table",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_table_1_0_0"
+      ],
+      "checks": [
+        "q_lab_table_1_0_0",
+        "q_lab_table_1_0_0_start",
+        "q_lab_table_1_0_0_step",
+        "q_lab_table_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-earlier",
+      "task": "1",
+      "case": 1,
+      "kind": "definition",
+      "targets": [
+        "q_lab_earlier_1_0_0"
+      ],
+      "checks": [
+        "q_lab_earlier_1_0_0",
+        "q_lab_earlier_1_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -1995,37 +2775,6 @@
         "q_lab_digits_1_0_0_start",
         "q_lab_digits_1_0_0_step",
         "q_lab_digits_1_0_0_contract"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-square-sign",
-      "task": "2",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_square_sign_2_0_0"
-      ],
-      "checks": [
-        "q_lab_square_sign_2_0_0",
-        "q_lab_square_sign_2_0_0_contract",
-        "q_lab_square_sign_2_0_0_law1"
-      ],
-      "workspace": "workshop"
-    },
-    {
-      "level": "lab-square-sign",
-      "task": "1",
-      "case": 1,
-      "kind": "construction",
-      "targets": [
-        "q_lab_square_sign_1_0_0",
-        "q_lab_square_sign_1_0_1"
-      ],
-      "checks": [
-        "q_lab_square_sign_1_0_0",
-        "q_lab_square_sign_1_0_1",
-        "q_lab_square_sign_1_0_0_contract"
       ],
       "workspace": "workshop"
     },
@@ -2050,6 +2799,26 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-bit-pair",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_bit_pair_1_0_0",
+        "q_lab_bit_pair_1_0_1",
+        "q_lab_bit_pair_1_0_2",
+        "q_lab_bit_pair_1_0_3"
+      ],
+      "checks": [
+        "q_lab_bit_pair_1_0_0",
+        "q_lab_bit_pair_1_0_1",
+        "q_lab_bit_pair_1_0_2",
+        "q_lab_bit_pair_1_0_3",
+        "q_lab_bit_pair_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-bit-depth",
       "task": "1",
       "case": 1,
@@ -2060,6 +2829,88 @@
       "checks": [
         "q_lab_bit_depth_1_0_law_lab_bit_depth_1_s2",
         "q_lab_bit_depth_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-add-witness",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_add_witness_1_0_0"
+      ],
+      "checks": [
+        "q_lab_add_witness_1_0_law_lab_add_witness_1_s7",
+        "q_lab_add_witness_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-add-divides",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_add_divides_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_add_divides_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_add_divides_1_0_s5",
+        "q_lab_add_divides_1_0_0",
+        "q_lab_add_divides_1_0_alt_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-inverse-map",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_inverse_map_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_inverse_map_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_inverse_map_1_0_0",
+        "q_lab_inverse_map_1_0_alt_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-square-sign",
+      "task": "1",
+      "case": 1,
+      "kind": "construction",
+      "targets": [
+        "q_lab_square_sign_1_0_0",
+        "q_lab_square_sign_1_0_1"
+      ],
+      "checks": [
+        "q_lab_square_sign_1_0_0",
+        "q_lab_square_sign_1_0_1",
+        "q_lab_square_sign_1_0_0_contract"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-square-sign",
+      "task": "parity",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_square_sign_parity_0_0"
+      ],
+      "checks": [
+        "q_lab_square_sign_parity_0_law_lab_square_sign_parity_s0",
+        "q_lab_square_sign_parity_0_law_lab_square_sign_parity_s1",
+        "q_lab_square_sign_parity_0_law_lab_square_sign_parity_s2",
+        "q_lab_square_sign_parity_0_law_lab_square_sign_parity_s3",
+        "q_lab_square_sign_parity_0_0"
       ],
       "workspace": "workshop"
     },
@@ -2125,6 +2976,33 @@
       "workspace": "workshop"
     },
     {
+      "level": "lab-half-root",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_half_root_1_0_0"
+      ],
+      "checks": [
+        "q_lab_half_root_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-seed",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_seed_1_0_0"
+      ],
+      "checks": [
+        "q_lab_seed_1_0_law_lab_seed_1_s3",
+        "q_lab_seed_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
       "level": "lab-drop",
       "task": "1",
       "case": 1,
@@ -2132,10 +3010,15 @@
       "targets": [
         "q_lab_drop_1_0_0"
       ],
+      "alternatives": [
+        "q_lab_drop_1_0_alt_0"
+      ],
       "checks": [
+        "q_lab_drop_1_0_s0",
         "q_lab_drop_1_0_law_lab_drop_1_s0",
         "q_lab_drop_1_0_law_lab_drop_1_s1",
-        "q_lab_drop_1_0_0"
+        "q_lab_drop_1_0_0",
+        "q_lab_drop_1_0_alt_0"
       ],
       "workspace": "workshop"
     },
@@ -2155,11 +3038,29 @@
     },
     {
       "level": "s2-6-sqrt",
+      "task": "clear",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_s2_6_sqrt_clear_0_0"
+      ],
+      "checks": [
+        "q_s2_6_sqrt_clear_0_law_s2_6_sqrt_clear_s0",
+        "q_s2_6_sqrt_clear_0_law_s2_6_sqrt_clear_s1",
+        "q_s2_6_sqrt_clear_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "s2-6-sqrt",
       "task": "2",
       "case": 1,
       "kind": "proof",
       "targets": [
         "q_s2_6_sqrt_2_0_0"
+      ],
+      "alternatives": [
+        "q_s2_6_sqrt_2_0_alt_0"
       ],
       "checks": [
         "q_s2_6_sqrt_2_0_s1",
@@ -2169,12 +3070,149 @@
         "q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s5",
         "q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s6",
         "q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s7",
-        "q_s2_6_sqrt_2_0_0"
+        "q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s8",
+        "q_s2_6_sqrt_2_0_0",
+        "q_s2_6_sqrt_2_0_alt_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-flip-diagonal",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_flip_diagonal_1_0_0"
+      ],
+      "checks": [
+        "q_lab_flip_diagonal_1_0_law_lab_flip_diagonal_1_s0",
+        "q_lab_flip_diagonal_1_0_law_lab_flip_diagonal_1_s1",
+        "q_lab_flip_diagonal_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-diagonal",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_diagonal_1_0_0"
+      ],
+      "checks": [
+        "q_lab_diagonal_1_0_law_lab_diagonal_1_s2",
+        "q_lab_diagonal_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-invert-at-zero",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_invert_at_zero_1_0_0"
+      ],
+      "checks": [
+        "q_lab_invert_at_zero_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-period-sum",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_period_sum_1_0_0"
+      ],
+      "alternatives": [
+        "q_lab_period_sum_1_0_alt_0"
+      ],
+      "checks": [
+        "q_lab_period_sum_1_0_law_lab_period_sum_1_s5",
+        "q_lab_period_sum_1_0_0",
+        "q_lab_period_sum_1_0_alt_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-many-periods",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_many_periods_1_0_0"
+      ],
+      "checks": [
+        "q_lab_many_periods_1_0_s3",
+        "q_lab_many_periods_1_0_law_lab_many_periods_1_s3",
+        "q_lab_many_periods_1_0_law_lab_many_periods_1_s4",
+        "q_lab_many_periods_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-two-windows",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_two_windows_1_0_0"
+      ],
+      "checks": [
+        "q_lab_two_windows_1_0_law_lab_two_windows_1_s4",
+        "q_lab_two_windows_1_0_law_lab_two_windows_1_s5",
+        "q_lab_two_windows_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-uniform-window",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_uniform_window_1_0_0"
+      ],
+      "checks": [
+        "q_lab_uniform_window_1_0_law_lab_uniform_window_1_s4",
+        "q_lab_uniform_window_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-reflect-bound",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_reflect_bound_1_0_0"
+      ],
+      "checks": [
+        "q_lab_reflect_bound_1_0_0"
+      ],
+      "workspace": "workshop"
+    },
+    {
+      "level": "lab-translate-gaps",
+      "task": "1",
+      "case": 1,
+      "kind": "proof",
+      "targets": [
+        "q_lab_translate_gaps_1_0_0"
+      ],
+      "checks": [
+        "q_lab_translate_gaps_1_0_law_lab_translate_gaps_1_s10",
+        "q_lab_translate_gaps_1_0_0"
       ],
       "workspace": "workshop"
     }
   ],
   "axioms": {
+    "q_lab_boarding_1_0_0": [],
+    "q_lab_boarding_2_0_0": [],
+    "q_lab_boarding_2_0_1": [],
     "q_lab_ledger_1_0_s0": [],
     "q_lab_ledger_1_0_s1": [],
     "q_lab_ledger_1_0_s2": [],
@@ -2189,6 +3227,25 @@
     "q_lab_watch_1_0_0_contract": [
       "propext"
     ],
+    "q_lab_again_twice_1_0_0": [],
+    "q_lab_again_twice_1_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_round_trip_1_0_0": [],
+    "q_lab_round_trip_1_0_1": [],
+    "q_lab_round_trip_1_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_round_trip_2_0_0": [],
+    "q_lab_round_trip_2_0_1": [],
+    "q_lab_round_trip_2_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_round_trip_2_0_alt_0": [],
+    "q_lab_round_trip_2_0_alt_1": [],
+    "q_lab_round_trip_2_0_alt_0_contract": [
+      "propext"
+    ],
     "q_lab_callbacks_1_0_0": [],
     "q_lab_callbacks_1_0_0_contract": [
       "propext"
@@ -2199,10 +3256,6 @@
     ],
     "q_lab_callbacks_2_0_0": [],
     "q_lab_callbacks_2_0_0_contract": [
-      "propext"
-    ],
-    "q_lab_again_twice_1_0_0": [],
-    "q_lab_again_twice_1_0_0_contract": [
       "propext"
     ],
     "q_lab_claims_1_0_0": [],
@@ -2225,12 +3278,20 @@
     "q_lab_denial_1_0_0_contract": [
       "propext"
     ],
-    "q_lab_apply_evidence_1_0_0": [],
-    "q_lab_apply_evidence_1_0_1": [],
-    "q_lab_assume_1_0_0": [],
+    "q_lab_absurd_1_0_0": [],
+    "q_lab_absurd_2_0_0": [],
     "q_lab_deny_proof_1_0_0": [],
     "q_lab_deny_proof_1_0_alt_0": [],
     "q_lab_deny_proof_2_0_0": [],
+    "q_lab_reverse_promise_1_0_0": [],
+    "q_lab_reverse_promise_1_0_1": [],
+    "q_lab_reverse_promise_1_0_0_contract": [],
+    "q_lab_reverse_promise_1_0_alt_0": [],
+    "q_lab_reverse_promise_1_0_alt_1": [],
+    "q_lab_reverse_promise_1_0_alt_0_contract": [],
+    "q_lab_apply_evidence_1_0_0": [],
+    "q_lab_apply_evidence_1_0_1": [],
+    "q_lab_assume_1_0_0": [],
     "q_lab_broken_promise_1_0_0": [],
     "q_lab_broken_promise_1_0_0_contract": [
       "propext",
@@ -2242,10 +3303,28 @@
     "q_lab_both_1_0_0_contract": [
       "propext"
     ],
+    "q_lab_both_2_0_0": [],
+    "q_lab_both_3_0_0": [],
+    "q_lab_fan_1_0_0": [],
+    "q_lab_fan_2_0_0": [],
+    "q_lab_dispatch_1_0_0": [],
+    "q_lab_dispatch_1_0_alt_0": [],
+    "q_lab_dispatch_2_0_0": [],
+    "q_lab_negative_chain_1_0_0": [],
+    "q_lab_negative_chain_1_0_alt_0": [],
+    "q_lab_negative_chain_2_0_0": [],
+    "q_lab_negative_chain_2_0_alt_0": [],
+    "q_lab_negative_chain_3_0_0": [],
     "q_lab_either_1_0_0": [],
     "q_lab_either_1_0_1": [],
     "q_lab_either_1_0_0_contract": [
       "propext"
+    ],
+    "q_lab_again_promise_1_0_0": [],
+    "q_lab_again_promise_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ],
     "q_lab_access_1_0_0": [],
     "q_lab_access_1_0_0_contract": [
@@ -2255,39 +3334,20 @@
     "q_lab_access_2_0_0_contract": [
       "propext"
     ],
-    "q_lab_negative_chain_1_0_0": [],
-    "q_lab_negative_chain_1_0_alt_0": [],
-    "q_lab_negative_chain_2_0_0": [],
-    "q_lab_negative_chain_2_0_alt_0": [],
-    "q_lab_again_promise_1_0_0": [],
-    "q_lab_again_promise_1_0_0_contract": [
+    "q_lab_encode_or_1_0_0": [],
+    "q_lab_encode_or_1_0_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_iff_directions_1_0_0": [],
-    "q_lab_iff_directions_2_0_0": [],
-    "q_lab_iff_directions_2_0_alt_0": [],
-    "q_lab_fault_1_0_0": [],
-    "q_lab_fault_1_0_1": [],
-    "q_lab_fault_1_0_0_contract": [],
-    "q_lab_fault_1_0_alt_0": [],
-    "q_lab_fault_1_0_alt_1": [],
-    "q_lab_fault_1_0_alt_0_contract": [],
-    "q_lab_fault_2_0_0": [],
-    "q_lab_fault_3_0_0": [],
-    "q_lab_fault_3_0_0_contract": [
+    "q_lab_encode_or_1_0_alt_0": [],
+    "q_lab_encode_or_1_0_alt_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_fault_3_0_alt_0": [],
-    "q_lab_fault_3_0_alt_0_contract": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_fault_4_0_0": [],
+    "q_lab_two_doors_1_0_0": [],
+    "q_lab_two_doors_2_0_0": [],
     "q_lab_equiv_1_0_0": [],
     "q_lab_equiv_1_0_0_contract": [
       "propext",
@@ -2300,6 +3360,13 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_lab_iff_directions_1_0_0": [],
+    "q_lab_iff_directions_2_0_0": [],
+    "q_lab_iff_directions_2_0_alt_0": [],
+    "q_lab_bridge_1_0_0": [],
+    "q_lab_bridge_2_0_0": [],
+    "q_lab_twin_1_0_0": [],
+    "q_lab_twin_2_0_0": [],
     "q_lab_ranges_1_0_0": [],
     "q_lab_ranges_1_0_0_contract": [
       "propext",
@@ -2313,11 +3380,11 @@
     "q_lab_collapse_1_0_1": [],
     "q_lab_collapse_1_0_2": [],
     "q_lab_collapse_1_0_0_contract": [],
+    "q_lab_again_reading_1_0_0": [],
+    "q_lab_again_reading_1_0_alt_0": [],
     "q_lab_retract_1_0_0": [],
     "q_lab_retract_2_0_0": [],
     "q_lab_retract_2_0_alt_0": [],
-    "q_lab_again_reading_1_0_0": [],
-    "q_lab_again_reading_1_0_alt_0": [],
     "q_lab_logic_boundary_1_0_0": [],
     "q_lab_logic_boundary_1_0_1": [],
     "q_lab_logic_boundary_1_0_0_contract": [
@@ -2326,6 +3393,11 @@
       "Quot.sound"
     ],
     "q_lab_logic_boundary_2_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_pivot_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -2416,14 +3488,33 @@
       "Quot.sound"
     ],
     "q_lab_principle_1_0_0": [],
+    "q_lab_lockstep_1_0_0": [],
+    "q_lab_mutual_1_0_law_lab_mutual_1_s8": [],
     "q_lab_mutual_1_0_0": [],
     "q_lab_mutual_1_0_alt_0": [],
+    "q_lab_is_zero_1_0_0": [],
+    "q_lab_is_zero_1_0_0_start": [],
+    "q_lab_is_zero_1_0_0_step": [],
+    "q_lab_is_zero_1_0_0_contract": [],
+    "q_lab_is_zero_1_0_alt_0": [],
+    "q_lab_is_zero_1_0_alt_0_start": [],
+    "q_lab_is_zero_1_0_alt_0_step": [],
+    "q_lab_is_zero_1_0_alt_0_contract": [],
     "q_lab_edge_2_0_0": [],
     "q_lab_edge_2_0_0_contract": [],
     "q_lab_edge_1_0_0": [],
     "q_lab_edge_1_0_1": [],
     "q_lab_edge_1_0_0_contract": [
       "propext"
+    ],
+    "q_lab_timer_1_0_0": [],
+    "q_lab_timer_1_0_0_contract": [],
+    "q_lab_timer_2_0_0": [],
+    "q_lab_timer_2_0_0_start": [],
+    "q_lab_timer_2_0_0_step": [],
+    "q_lab_timer_2_0_0_contract": [
+      "propext",
+      "Quot.sound"
     ],
     "q_lab_staircase_1_0_0": [],
     "q_lab_staircase_1_0_0_start": [],
@@ -2438,32 +3529,12 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_successor_1_0_s0": [],
-    "q_lab_successor_1_0_0": [],
-    "q_lab_successor_2_0_law_lab_successor_2_s0": [],
-    "q_lab_successor_2_0_law_lab_successor_2_s1": [
-      "propext"
-    ],
-    "q_lab_successor_2_0_0": [
-      "propext"
-    ],
     "q_lab_join_1_0_0": [],
     "q_lab_join_1_0_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_left_zero_1_0_s0": [],
-    "q_lab_left_zero_1_0_0": [],
-    "q_lab_shift_1_0_s0": [],
-    "q_lab_shift_1_0_0": [],
-    "q_lab_swap_1_0_s0": [],
-    "q_lab_swap_1_0_0": [],
-    "q_lab_cancel_1_0_0": [],
-    "q_lab_nest_1_0_s0": [],
-    "q_lab_nest_1_0_0": [],
-    "q_lab_rewire_1_0_0": [],
-    "q_lab_repairs_1_0_0": [],
     "q_lab_cut_1_0_0": [],
     "q_lab_cut_1_0_0_start": [],
     "q_lab_cut_1_0_0_step": [],
@@ -2476,6 +3547,43 @@
     "q_lab_cut_1_0_alt_0_step": [],
     "q_lab_cut_1_0_alt_0_contract": [
       "propext",
+      "Quot.sound"
+    ],
+    "q_lab_left_zero_1_0_s0": [],
+    "q_lab_left_zero_1_0_0": [],
+    "q_lab_shift_1_0_s0": [],
+    "q_lab_shift_1_0_0": [],
+    "q_lab_swap_1_0_s0": [],
+    "q_lab_swap_1_0_0": [],
+    "q_lab_through_1_0_0": [],
+    "q_lab_nest_1_0_s0": [],
+    "q_lab_nest_1_0_0": [],
+    "q_lab_rewire_1_0_0": [],
+    "q_lab_successor_1_0_s0": [],
+    "q_lab_successor_1_0_0": [],
+    "q_lab_successor_2_0_law_lab_successor_2_s0": [],
+    "q_lab_successor_2_0_law_lab_successor_2_s1": [
+      "propext"
+    ],
+    "q_lab_successor_2_0_0": [
+      "propext"
+    ],
+    "q_lab_peel_1_0_0": [],
+    "q_lab_cancel_1_0_0": [],
+    "q_lab_suffix_1_0_0": [],
+    "q_lab_repairs_1_0_0": [],
+    "q_lab_repairs_1_0_alt_0": [],
+    "q_lab_repairs_cross_0_0": [],
+    "q_lab_again_double_1_0_0": [],
+    "q_lab_again_double_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_again_double_1_0_alt_0": [],
+    "q_lab_again_double_1_0_alt_0_contract": [
+      "propext",
+      "Classical.choice",
       "Quot.sound"
     ],
     "q_lab_loss_1_0_0": [],
@@ -2511,14 +3619,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_again_double_1_0_0": [],
-    "q_lab_again_double_1_0_0_contract": [
+    "q_lab_same_1_0_0": [],
+    "q_lab_same_1_0_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_again_double_1_0_alt_0": [],
-    "q_lab_again_double_1_0_alt_0_contract": [
+    "q_lab_same_1_0_alt_0": [],
+    "q_lab_same_1_0_alt_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -2531,23 +3639,6 @@
     ],
     "q_lab_order_1_0_alt_0": [],
     "q_lab_order_1_0_alt_0_contract": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_pay_1_0_0": [],
-    "q_lab_pay_1_0_0_contract": [
-      "propext",
-      "Quot.sound"
-    ],
-    "q_lab_strict_1_0_0": [],
-    "q_lab_strict_1_0_0_contract": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_strict_1_0_alt_0": [],
-    "q_lab_strict_1_0_alt_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -2569,32 +3660,6 @@
     ],
     "q_lab_upper_1_0_alt_0": [],
     "q_lab_upper_1_0_alt_0_contract": [
-      "propext",
-      "Quot.sound"
-    ],
-    "q_lab_clamp_1_0_0": [],
-    "q_lab_clamp_1_0_0_contract": [
-      "propext",
-      "Quot.sound"
-    ],
-    "q_lab_clamp_1_0_alt_0": [],
-    "q_lab_clamp_1_0_alt_0_contract": [
-      "propext",
-      "Quot.sound"
-    ],
-    "q_lab_clamp_2_0_0": [],
-    "q_lab_clamp_2_0_0_contract": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_clamp_3_0_0": [],
-    "q_lab_clamp_3_0_0_contract": [
-      "propext",
-      "Quot.sound"
-    ],
-    "q_lab_clamp_3_0_alt_0": [],
-    "q_lab_clamp_3_0_alt_0_contract": [
       "propext",
       "Quot.sound"
     ],
@@ -2631,20 +3696,83 @@
     "q_lab_meet_order_3_0_0": [
       "propext"
     ],
-    "q_lab_bounds_1_0_0": [],
-    "q_lab_strict_chain_1_0_0": [],
-    "q_lab_overdraft_2_0_0": [],
-    "q_lab_overdraft_2_0_1": [],
-    "q_lab_overdraft_2_0_0_contract": [
+    "q_lab_reconcile_1_0_0": [],
+    "q_lab_reconcile_1_0_1": [],
+    "q_lab_reconcile_1_0_2": [],
+    "q_lab_reconcile_1_0_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_overdraft_1_0_0": [],
-    "q_lab_overdraft_1_0_1": [],
-    "q_lab_overdraft_1_0_2": [],
-    "q_lab_overdraft_1_0_3": [],
-    "q_lab_overdraft_1_0_0_contract": [],
+    "q_lab_strict_1_0_0": [],
+    "q_lab_strict_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_strict_1_0_alt_0": [],
+    "q_lab_strict_1_0_alt_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_clamp_1_0_0": [],
+    "q_lab_clamp_1_0_0_contract": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_clamp_1_0_alt_0": [],
+    "q_lab_clamp_1_0_alt_0_contract": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_clamp_2_0_0": [],
+    "q_lab_clamp_2_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_clamp_2_0_alt_0": [],
+    "q_lab_clamp_2_0_alt_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_clamp_3_0_0": [],
+    "q_lab_clamp_3_0_0_contract": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_clamp_3_0_alt_0": [],
+    "q_lab_clamp_3_0_alt_0_contract": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_bounds_1_0_0": [
+      "propext"
+    ],
+    "q_lab_strict_chain_1_0_0": [
+      "propext"
+    ],
+    "q_lab_signed_1_0_0": [],
+    "q_lab_signed_1_0_1": [],
+    "q_lab_signed_1_0_0_contract": [],
+    "q_lab_signed_2_0_0": [],
+    "q_lab_signed_2_0_1": [],
+    "q_lab_signed_2_0_0_contract": [],
+    "q_lab_int_parts_1_0_0": [],
+    "q_lab_int_parts_1_0_0_contract": [],
+    "q_lab_int_parts_1_0_alt_0": [],
+    "q_lab_int_parts_1_0_alt_0_contract": [],
+    "q_lab_int_parts_2_0_0": [],
+    "q_lab_int_parts_2_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_balance_1_0_0": [],
+    "q_lab_balance_1_0_0_contract": [
+      "propext",
+      "Quot.sound"
+    ],
     "q_lab_mirror_1_0_0": [],
     "q_lab_mirror_1_0_0_contract": [
       "propext",
@@ -2669,17 +3797,18 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_cross_1_0_0": [],
-    "q_lab_cross_1_0_0_contract": [
+    "q_lab_overdraft_2_0_0": [],
+    "q_lab_overdraft_2_0_1": [],
+    "q_lab_overdraft_2_0_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_cross_1_0_0_law1": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
+    "q_lab_overdraft_1_0_0": [],
+    "q_lab_overdraft_1_0_1": [],
+    "q_lab_overdraft_1_0_2": [],
+    "q_lab_overdraft_1_0_3": [],
+    "q_lab_overdraft_1_0_0_contract": [],
     "q_lab_separation_1_0_0": [],
     "q_lab_separation_1_0_0_contract": [
       "propext",
@@ -2703,6 +3832,54 @@
     "q_lab_symmetry_2_0_1": [],
     "q_lab_symmetry_2_0_2": [],
     "q_lab_symmetry_2_0_0_contract": [],
+    "q_lab_cross_1_0_0": [],
+    "q_lab_cross_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_factor_step_1_0_law_lab_factor_step_1_s0": [
+      "propext"
+    ],
+    "q_lab_factor_step_1_0_law_lab_factor_step_1_s1": [
+      "propext"
+    ],
+    "q_lab_factor_step_1_0_0": [
+      "propext"
+    ],
+    "q_lab_factor_step_2_0_law_lab_factor_step_2_s0": [
+      "propext"
+    ],
+    "q_lab_factor_step_2_0_law_lab_factor_step_2_s1": [
+      "propext"
+    ],
+    "q_lab_factor_step_2_0_law_lab_factor_step_2_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_factor_step_2_0_0": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_turn_1_0_s0": [
+      "propext"
+    ],
+    "q_lab_turn_1_0_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_turn_1_0_law_lab_turn_1_s0": [],
+    "q_lab_turn_1_0_law_lab_turn_1_s1": [
+      "propext"
+    ],
+    "q_lab_turn_1_0_law_lab_turn_1_s4": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_turn_1_0_0": [
+      "propext",
+      "Quot.sound"
+    ],
     "q_lab_fraction_2_0_0": [
       "propext",
       "Classical.choice",
@@ -2713,10 +3890,22 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_lab_fraction_3_0_0": [],
+    "q_lab_fraction_3_0_0_contract": [],
     "q_lab_fraction_1_0_0": [],
     "q_lab_fraction_1_0_1": [],
     "q_lab_fraction_1_0_2": [],
     "q_lab_fraction_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_unit_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_unit_1_0_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -2736,27 +3925,52 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_opposite_1_0_0": [
+    "q_lab_rescale_1_0_0": [],
+    "q_lab_rescale_1_0_1": [],
+    "q_lab_rescale_1_0_2": [],
+    "q_lab_rescale_1_0_3": [],
+    "q_lab_rescale_1_0_0_contract": [],
+    "q_lab_negative_price_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_opposite_1_0_0_contract": [
+    "q_lab_negative_price_1_0_1": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_unit_1_0_0": [
+    "q_lab_negative_price_1_0_2": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_unit_1_0_0_contract": [
+    "q_lab_negative_price_1_0_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_unit_1_0_0_law1": [
+    "q_lab_price_pair_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_price_pair_1_0_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_price_pair_1_0_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_price_pair_1_0_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_price_pair_1_0_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -2771,17 +3985,73 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_product_1_0_0_law1": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "q_lab_product_1_0_0_law2": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
     "q_lab_product_1_0_0_law3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_normal_1_0_law_lab_normal_1_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_normal_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_rat_turn_1_0_law_lab_rat_turn_1_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_rat_turn_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_rat_group_1_0_law_lab_rat_group_1_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_rat_group_1_0_law_lab_rat_group_1_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_rat_group_1_0_law_lab_rat_group_1_s2": [
+      "propext"
+    ],
+    "q_lab_rat_group_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_unit_sides_right_0_law_lab_unit_sides_right_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_unit_sides_right_0_law_lab_unit_sides_right_s1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_unit_sides_right_0_law_lab_unit_sides_right_s2": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_unit_sides_right_0_law_lab_unit_sides_right_s3": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_unit_sides_right_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_unit_sides_1_0_law_lab_unit_sides_1_s0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -2823,12 +4093,32 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_lab_undo_pair_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_lab_unique_1_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_lab_unique_1_0_alt_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_lab_identify_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_opposite_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_opposite_1_0_0_contract": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -2963,10 +4253,22 @@
     "q_lab_lists_1_0_0_contract": [],
     "q_lab_lists_1_0_alt_0": [],
     "q_lab_lists_1_0_alt_0_contract": [],
-    "q_lab_lists_2_0_0": [],
-    "q_lab_lists_2_0_0_start": [],
-    "q_lab_lists_2_0_0_step": [],
-    "q_lab_lists_2_0_0_contract": [
+    "q_lab_fold_1_0_0": [],
+    "q_lab_fold_1_0_0_start": [],
+    "q_lab_fold_1_0_0_step": [],
+    "q_lab_fold_1_0_0_contract": [
+      "propext"
+    ],
+    "q_lab_fold_1_0_alt_0": [],
+    "q_lab_fold_1_0_alt_0_start": [],
+    "q_lab_fold_1_0_alt_0_step": [],
+    "q_lab_fold_1_0_alt_0_contract": [
+      "propext"
+    ],
+    "q_lab_length_1_0_0": [],
+    "q_lab_length_1_0_0_start": [],
+    "q_lab_length_1_0_0_step": [],
+    "q_lab_length_1_0_0_contract": [
       "propext"
     ],
     "q_lab_total_1_0_0": [],
@@ -2987,6 +4289,16 @@
     ],
     "q_lab_inventory_1_0_0": [],
     "q_lab_inventory_1_0_0_contract": [],
+    "q_lab_parcel_1_0_0": [],
+    "q_lab_parcel_1_0_1": [],
+    "q_lab_parcel_1_0_0_contract": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_freight_1_0_0": [],
+    "q_lab_freight_1_0_1": [],
+    "q_lab_freight_1_0_2": [],
+    "q_lab_freight_1_0_0_contract": [],
     "q_lab_halves_1_0_0": [],
     "q_lab_halves_1_0_0_start": [],
     "q_lab_halves_1_0_0_step": [],
@@ -3007,12 +4319,39 @@
       "Quot.sound"
     ],
     "q_lab_reduce_1_0_0_law2": [
-      "propext"
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ],
     "q_lab_descent_1_0_0": [],
+    "q_lab_no_first_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_least_1_0_law_lab_least_1_s2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_lab_least_1_0_0": [
       "propext",
       "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_table_1_0_0": [],
+    "q_lab_table_1_0_0_start": [],
+    "q_lab_table_1_0_0_step": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_table_1_0_0_contract": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_earlier_1_0_0": [],
+    "q_lab_earlier_1_0_0_contract": [
+      "propext",
       "Quot.sound"
     ],
     "q_lab_digits_1_0_0": [],
@@ -3030,22 +4369,6 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "q_lab_square_sign_2_0_0": [],
-    "q_lab_square_sign_2_0_0_contract": [
-      "propext",
-      "Quot.sound"
-    ],
-    "q_lab_square_sign_2_0_0_law1": [
-      "propext",
-      "Quot.sound"
-    ],
-    "q_lab_square_sign_1_0_0": [],
-    "q_lab_square_sign_1_0_1": [],
-    "q_lab_square_sign_1_0_0_contract": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
     "q_lab_overflow_1_0_0": [],
     "q_lab_overflow_1_0_1": [],
     "q_lab_overflow_1_0_2": [],
@@ -3054,10 +4377,45 @@
       "propext",
       "Quot.sound"
     ],
+    "q_lab_bit_pair_1_0_0": [],
+    "q_lab_bit_pair_1_0_1": [],
+    "q_lab_bit_pair_1_0_2": [],
+    "q_lab_bit_pair_1_0_3": [],
+    "q_lab_bit_pair_1_0_0_contract": [
+      "propext",
+      "Quot.sound"
+    ],
     "q_lab_bit_depth_1_0_law_lab_bit_depth_1_s2": [],
     "q_lab_bit_depth_1_0_0": [
       "propext",
       "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_add_witness_1_0_law_lab_add_witness_1_s7": [],
+    "q_lab_add_witness_1_0_0": [],
+    "q_lab_add_divides_1_0_s5": [],
+    "q_lab_add_divides_1_0_0": [],
+    "q_lab_add_divides_1_0_alt_0": [],
+    "q_lab_inverse_map_1_0_0": [],
+    "q_lab_inverse_map_1_0_alt_0": [],
+    "q_lab_square_sign_1_0_0": [],
+    "q_lab_square_sign_1_0_1": [],
+    "q_lab_square_sign_1_0_0_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_square_sign_parity_0_law_lab_square_sign_parity_s0": [
+      "propext"
+    ],
+    "q_lab_square_sign_parity_0_law_lab_square_sign_parity_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_square_sign_parity_0_law_lab_square_sign_parity_s2": [],
+    "q_lab_square_sign_parity_0_law_lab_square_sign_parity_s3": [],
+    "q_lab_square_sign_parity_0_0": [
+      "propext",
       "Quot.sound"
     ],
     "q_lab_square_even_1_0_s0": [],
@@ -3070,7 +4428,9 @@
       "Quot.sound"
     ],
     "q_lab_split_even_1_0_0": [
-      "propext"
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ],
     "q_lab_smaller_1_0_law_lab_smaller_1_s0": [],
     "q_lab_smaller_1_0_law_lab_smaller_1_s1": [
@@ -3106,6 +4466,22 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_lab_half_root_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_seed_1_0_law_lab_seed_1_s3": [],
+    "q_lab_seed_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_drop_1_0_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_lab_drop_1_0_law_lab_drop_1_s0": [],
     "q_lab_drop_1_0_law_lab_drop_1_s1": [],
     "q_lab_drop_1_0_0": [
@@ -3113,8 +4489,27 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_lab_drop_1_0_alt_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_s2_6_sqrt_1_0_s0": [],
     "q_s2_6_sqrt_1_0_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_6_sqrt_clear_0_law_s2_6_sqrt_clear_s0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_6_sqrt_clear_0_law_s2_6_sqrt_clear_s1": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_s2_6_sqrt_clear_0_0": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -3137,9 +4532,60 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "q_s2_6_sqrt_2_0_law_s2_6_sqrt_2_s8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "q_s2_6_sqrt_2_0_0": [
       "propext",
       "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_s2_6_sqrt_2_0_alt_0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "q_lab_flip_diagonal_1_0_law_lab_flip_diagonal_1_s0": [],
+    "q_lab_flip_diagonal_1_0_law_lab_flip_diagonal_1_s1": [],
+    "q_lab_flip_diagonal_1_0_0": [],
+    "q_lab_diagonal_1_0_law_lab_diagonal_1_s2": [],
+    "q_lab_diagonal_1_0_0": [],
+    "q_lab_invert_at_zero_1_0_0": [],
+    "q_lab_period_sum_1_0_law_lab_period_sum_1_s5": [],
+    "q_lab_period_sum_1_0_0": [],
+    "q_lab_period_sum_1_0_alt_0": [],
+    "q_lab_many_periods_1_0_s3": [],
+    "q_lab_many_periods_1_0_law_lab_many_periods_1_s3": [
+      "propext"
+    ],
+    "q_lab_many_periods_1_0_law_lab_many_periods_1_s4": [],
+    "q_lab_many_periods_1_0_0": [
+      "propext"
+    ],
+    "q_lab_two_windows_1_0_law_lab_two_windows_1_s4": [
+      "propext"
+    ],
+    "q_lab_two_windows_1_0_law_lab_two_windows_1_s5": [
+      "propext"
+    ],
+    "q_lab_two_windows_1_0_0": [
+      "propext"
+    ],
+    "q_lab_uniform_window_1_0_law_lab_uniform_window_1_s4": [
+      "propext"
+    ],
+    "q_lab_uniform_window_1_0_0": [
+      "propext"
+    ],
+    "q_lab_reflect_bound_1_0_0": [],
+    "q_lab_translate_gaps_1_0_law_lab_translate_gaps_1_s10": [
+      "propext",
+      "Quot.sound"
+    ],
+    "q_lab_translate_gaps_1_0_0": [
+      "propext",
       "Quot.sound"
     ]
   }

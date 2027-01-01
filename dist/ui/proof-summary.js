@@ -51,6 +51,8 @@ function reasoning(node,values,local,output,ir){
   const [a,b]=node.args.map(id=>values[id])
   if(node.op==='truthIntro')return line`真命题 ${goal} 总是成立，可以直接给出它的证明。`
   if(node.op==='iffChain')return line`将 ${a.type} 和 ${b.type} 的正向蕴含依次复合，再按相反顺序复合两个反向蕴含，得到 ${goal}。`
+  if(node.op==='forkImp')return line`把同一份前提交给 ${a.type} 和 ${b.type}，合并两个结论，得到 ${goal}。`
+  if(node.op==='mapAnd')return line`把 ${a.type} 用在左项、${b.type} 用在右项，得到 ${goal}。`
   const statement=ir.laws?.[node.op]?.type||ops[node.op]?.law?.type
   if(statement){
     if(!node.args.length)return line`直接引用已验证的结论 ${goal}。`

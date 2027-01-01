@@ -45,11 +45,12 @@ export function checkCreation(task){
   const {creates:kind,behavior,assessment,scope}=task.config
   const law=ops[kind]?.law
   if(law&&(law.lawNumber||law.level!==task.id||law.task!==task.taskId))throw Error('定理来源不匹配 '+kind)
-  if(kind==='iffChain'){
+  if(['iffChain','forkImp','mapAnd'].includes(kind)){
     const c=task.cases[0],spec=ops[kind]
-    if(c.context!=='(P Q R : Prop)'||task.scope||task.taskKind!=='proof'||c.assessment!=='proof'||
+    const context=kind==='mapAnd'?'(P Q R S : Prop)':'(P Q R : Prop)'
+    if(c.context!==context||task.scope||task.taskKind!=='proof'||c.assessment!=='proof'||
         c.given.some(g=>g.local||g.constant)||JSON.stringify(c.given.map(g=>g.type))!==JSON.stringify(spec.inputs)||
-        c.goals.length!==1||c.goals[0]!==spec.out)throw Error('等价传递需要两个方向的完整证明')
+        c.goals.length!==1||c.goals[0]!==spec.out)throw Error(spec.title+'需要两条规则和完整的证明')
     return 0
   }
   if(ops[kind]?.theorem||closed[kind]&&task.config.proofWorkspace==='workshop'){

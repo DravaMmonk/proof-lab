@@ -1,10 +1,12 @@
 import {readFileSync} from 'node:fs'
 import {foundations} from './foundations.mjs'
+import {applications} from './applications.mjs'
 import {arithmetic} from './arithmetic.mjs'
 import {parts} from '../../dist/core/components.js'
-import {curriculum} from './curriculum.mjs'
+import {curriculum,landmarks} from './curriculum.mjs'
 import {pace,prepareBoard} from './pacing.mjs'
-import {resultName,citedResults} from '../../dist/course/lessons.js'
+import {pairProofs} from './paired.mjs'
+import {resultAt,citedResults} from '../../dist/course/lessons.js'
 import {installRules} from './rules.mjs'
 import {ops} from '../../dist/core/workshop/operators.js'
 import {placeTasks} from '../proof-world-layout.mjs'
@@ -69,6 +71,9 @@ function assemble(raw){
         // of a truth table or a fully specialized congruence proof.
         if(['07-and','s2-2-mulEq'].includes(l.id))l.tasks=l.tasks.slice(0,1)
         if(l.id==='03-neg')l.tasks=l.tasks.slice(-1)
+        if(l.id==='03-elim')l.teaches=['backward']
+        if(l.id==='01-04')l.tasks=l.tasks.filter(t=>t.taskId!=='routes')
+        if(l.id==='02-nested')l.tasks=l.tasks.filter(t=>t.taskId!=='choose')
         if(l.id==='05-refl')l.tasks=l.tasks.slice(1)
         if(l.chapter&&(l.chapter.id!==bankId||l.series.id!==s))throw Error(l.id)
         Object.assign(l,{chapter,series})
@@ -79,10 +84,8 @@ function assemble(raw){
   // The general final theorem has the same interface as the square-root
   // lemma consumed by real analysis. Resolve the proof to the new producer.
   const end=result.at(-1)
-  if(end.id==='lab-sqrt'){
-    end.id='s2-6-sqrt'
-    end.tasks[1].inputs.at(-1).term='q_s2_6_sqrt_1_0_0'
-  }
+  if(end.id==='lab-sqrt')end.id='s2-6-sqrt'
+  for(const item of applications)result.push({...structuredClone(item),chapter:{title:item.title}})
   for(const l of raw.filter(l=>l.series.id>=3)){
     const copy=structuredClone(l)
     // The archive still has theorem inputs. The playable route presents
@@ -113,7 +116,7 @@ function prerequisites(level,concepts,providers,results){
       for(const name of citedResults(input.term))require(results.get(name))
     }
     for(const kind of [...task.components.unlock,task.creates,...task.consequences||[]])if(kind)providers.set(kind,level.id)
-    cases.forEach((c,i)=>c.outputs.forEach((_,j)=>results.set(resultName(level.id,task.taskId,i,j),level.id)))
+    cases.forEach((c,i)=>c.outputs.forEach((_,j)=>results.set(resultAt(level.id,task,i,j),level.id)))
   }
   return [...needed]
 }
@@ -134,22 +137,26 @@ export function curriculumRoute(raw=bank()){
   const all=assemble(raw)
   const remaining=new Map(all.map(l=>[l.id,l]))
   const result=[],main=new Set(),known=new Set(),providers=new Map(),results=new Map()
-  const knowledge=new Map(),routes=new Map()
+  const knowledge=new Map(),routes=new Map(),forks=new Set()
+  const seriesById=new Map(raw.map(l=>[l.series.id,l.series]))
   // The map numbers chapters within each series independently of the bank.
-  let series,chapterId
-  for(const {title,steps} of curriculum){
+  let series,chapterId,spine
+  for(const {title,steps,series:section} of curriculum){
     const first=remaining.get(steps[0].id)
     if(!first)throw Error('Missing chapter start '+steps[0].id)
     const source=first.chapter
-    if(series!==first.series.id){
-      series=first.series.id
+    if(series!==(section??first.series.id)){
+      series=section??first.series.id
       chapterId=0
     }
     const chapter={id:++chapterId,title:title??source.title}
     for(const {id,topic,applies,requires,phase,after} of steps){
       const l=remaining.get(id)
-      if(!l||l.series.id!==series||l.chapter.id!==source.id)throw Error('Invalid course position '+id)
+      if(!l)throw Error('Invalid course position '+id)
+      const oldTitle=l.chapter.title
+      l.series=seriesById.get(series)
       l.chapter=chapter
+      if(landmarks[id])l.landmark=landmarks[id]
       remaining.delete(id)
       pace(l)
       if(topic){
@@ -171,7 +178,7 @@ export function curriculumRoute(raw=bank()){
         }
         // Some archived diagrams use the original chapter title as their caption.
         for(const item of task.introFigure?.items||[]){
-          if(item.description===source.title)item.description=chapter.title
+          if(item.description===oldTitle)item.description=chapter.title
         }
         const c=task.components
         c.unlock??=c.recommended
@@ -190,16 +197,25 @@ export function curriculumRoute(raw=bank()){
         if(l.phase==='master')task.hints=[]
       }
       installRules(l)
+      for(const task of l.tasks)prepareBoard(l.id,task)
+      pairProofs(l)
       for(const task of l.tasks){
-        prepareBoard(l.id,task)
         task.components.recommended=shelf(task)
         if(task.creates)known.add(task.creates)
       }
       const parents=direct(id,prerequisites(l,topic?requires:applies,providers,results),knowledge)
-      if(after)l.after=after
-      const entrances=after&&!parents.includes(after)?[...parents,after]:parents
-      l.requires=direct(id,entrances,routes)
-      if(l.requires.length!==parents.length||parents.some(p=>!l.requires.includes(p)))l.proofRequires=parents
+      // Only the previous stop opens a door. A cited theorem, a familiar
+      // concept or the other end of a revisit cannot add a shortcut.
+      const parent=after??spine
+      if(topic)spine=id
+      else if(after)l.after=after
+      else{
+        if(forks.has(parent))throw Error('Two practice trails at '+parent)
+        forks.add(parent)
+      }
+      l.requires=direct(id,parent?[parent]:[],routes)
+      for(const p of parents)if(!routes.get(id).has(p))throw Error(id+' needs off-path work from '+p)
+      l.proofRequires=parents
       result.push(l)
     }
   }

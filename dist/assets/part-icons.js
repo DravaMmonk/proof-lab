@@ -50,6 +50,7 @@ const marks={
   addEq:[equal,plus],
   mulEq:[equal,'M8 3l8 8M16 3l-8 8'],
   succ:[minusOne,'M7.5 7.5v9'],
+  ofNatI:['M3 20V9l7 11V9','M17 19V3m-5 5 5-5 5 5'],
   predNat:[minusOne],
   leChain:['M10 4L3 9l7 5M3 18h7','M21 4l-7 5 7 5M14 18h7'],
   leAnti:[equal,'M9 3L3 7l6 4M15 3l6 4-6 4'],
