@@ -104,7 +104,8 @@ function arrow(op,at,text){
   if(/\/∼_/.test(left))return op
   if(/^(?:[+−]?∞|0)(?=[ )，。;]|$)(?! [=≠≤≥<>∣∤∈∉])/.test(text.slice(at+3)))return op
   if(/[↪↠]/.test(left))return ' ⇒ '
-  if(/ : [^,]*$/.test(left)&&!/[()]/.test(left))return op
+  // Equalities in a recurrence precede the colon, outside its function type.
+  if(/ : [^,()]*$/.test(left))return op
   return /(?:^|[ (,.])(?:[PQR]|RH|(?:Sol|[A-Z])\([^)]*\)|◇\d+)\)*$|[∧∨⊥⊤¬=≠≤≥<>∣∤∈∉⊆≡≢∼≅≈↗↘]/u.test(left)?' ⇒ ':op
 }
 export function mathText(value){

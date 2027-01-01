@@ -1,6 +1,7 @@
 import {ops} from '../core/workshop/operators.js'
 import {signature} from '../core/signatures.js'
 import {wireTerms} from '../board/port-pattern.js'
+import {componentLabels} from '../course/lessons.js'
 import {parts} from '../core/components.js'
 import {assess} from '../core/proof.js'
 
@@ -46,6 +47,7 @@ function line(words,...math){
 
 function reasoning(node,values,local,output,ir){
   const result=values[node.id],goal=result.type
+  const expression=ir.behavior||ir.workshop?result.term:goal
   const [a,b]=node.args.map(id=>values[id])
   if(node.op==='truthIntro')return line`真命题 ${goal} 总是成立，可以直接给出它的证明。`
   if(node.op==='iffChain')return line`将 ${a.type} 和 ${b.type} 的正向蕴含依次复合，再按相反顺序复合两个反向蕴含，得到 ${goal}。`
@@ -67,7 +69,7 @@ function reasoning(node,values,local,output,ir){
   switch(node.op){
     case 'probe':return line`检验 ${a.term} 得到 ${goal}。${result.detail}`
     case 'app':
-      if(output!==undefined)return line`把 ${b.term} 传给类型为 ${a.type} 的函数，这组输入得到 ${output}。`
+      if(output!==undefined)return line`把 ${b.term} 传给 ${a.term}，这组输入得到 ${output}。`
       if(result.rule==='代入特例')return line`在 ${a.type} 中取 ${b.term}，得到 ${goal}。`
       if(result.rule==='导出矛盾')return line`把 ${a.type} 的证明当作函数，传入 ${b.type} 的证明，得到矛盾 ${goal}。`
       if(result.rule==='应用条件')return line`我们有 ${a.type}，又已得到 ${b.type}，因此可推出 ${goal}。`
@@ -75,15 +77,15 @@ function reasoning(node,values,local,output,ir){
     case 'bind':
       if(local.role==='assumption')return line`在假设 ${local.type} 下，我们得到了 ${a.type}。解除这个假设，就证明了 ${goal}。`
       if(local.role==='arbitrary')return line`已经证明 ${a.type}。由于 ${local.name} 是任取的，这就证明了 ${goal}。`
-      return line`让输入 ${local.name} 对应到刚构造的 ${a.type} 类型的结果，得到类型为 ${goal} 的函数。`
-    case 'identity':return line`让每个输入原样返回，得到恒等函数 ${goal}。`
+      return line`让输入 ${local.name} 对应到 ${a.term}，得到函数 ${expression}。`
+    case 'identity':return line`让每个输入原样返回，得到恒等函数 ${expression}。`
     case 'constant':return line`无论输入是什么，都返回 ${a.term}。这个常值函数的类型是 ${goal}。`
-    case 'compose':return line`先用 ${a.term}，再把输出交给 ${b.term}，复合得到 ${goal}。`
+    case 'compose':return line`先用 ${a.term}，再把输出交给 ${b.term}，复合得到 ${expression}。`
     case 'flip':return line`将开关 ${a.term} 取反，得到 ${result.term}。`
     case 'boolAnd':return line`检查 ${a.term} 和 ${b.term} 是否同时为真，得到 ${result.term}。`
     case 'boolOr':return line`检查 ${a.term} 和 ${b.term} 中是否至少一个为真，得到 ${result.term}。`
     case 'flipTwice':return line`把开关 ${a.term} 代入两次取反的定理，得到 ${goal}。`
-    case 'iterate':return line`从 ${a.term} 开始，每一步应用 ${b.term}，得到以步数为输入的函数 ${goal}。`
+    case 'iterate':return line`从 ${a.term} 开始，每一步应用 ${b.term}，得到 ${expression}。`
     case 'one':return line`取出先前从零构造的常量 ${result.term}。`
     case 'addNat':return line`从 ${a.term} 开始取 ${b.term} 次后继，得到 ${result.term}。`
     case 'mulNat':return line`从零开始，把 ${a.term} 累加 ${b.term} 次，得到 ${result.term}。`
@@ -112,11 +114,27 @@ function reasoning(node,values,local,output,ir){
     case 'dne':return line`已有双重否定 ${a.type}。在经典逻辑中消去两层否定，得到 ${goal}。`
     case 'succ':case 'predNat':return line`取自然数 ${a.term} 的${node.op==='succ'?'后继':'前驱'}，得到 ${result.term}，类型为 ${goal}。`
     case 'choose':return line`输入为 false 时返回 ${a.term}，为 true 时返回 ${b.term}。这覆盖了全部布尔值，得到 ${goal}。`
-    case 'recur':return line`从初值 ${a.term} 开始，每一步用 ${b.type} 根据前一个数和已有结果计算下一项，构造出 ${goal}。`
+    case 'recur':return line`从初值 ${a.term} 开始，把位置和上一项交给 ${b.term}，得到 ${expression}。`
     case 'induction':return line`基础情形 ${a.type} 已成立。归纳步骤 ${b.type} 将结论从任意自然数推进到后继，故 ${goal}。`
     case 'strong':return line`利用 ${a.type}，对任意自然数都能从所有更小情形推出当前情形。由强归纳得 ${goal}。`
     default:return line`由${parts[node.op][0]}得到 ${goal}。`
   }
+}
+
+function localInput({locals,values},key){
+  return key&&(locals[key]||{name:values[key].term,type:values[key].type})
+}
+
+// The inspector may be opened on a single finished step in an unfinished
+// proof. Never present the expected type of an open port as a conclusion.
+export function explainStep(report,id,formulas={}){
+  const {ir,values}=report,node=ir.nodes.find(n=>n.id===id)
+  if(!node||ir.assessment==='subgoals'||report.judgments)return
+  const ready=key=>ir.facts[key]?.valid&&!values[key].empty&&!/[?…]/.test(values[key].type)
+  if(!ready(id)||!node.args.every(ready))return
+  const inputs={...values}
+  for(const key of [id,...node.args])if(formulas[key])inputs[key]={...values[key],term:formulas[key]}
+  return reasoning(node,inputs,localInput(report,node.binds),undefined,ir)
 }
 
 // Follow the submitted roots only. Introduce each local before its body,
@@ -124,8 +142,9 @@ function reasoning(node,values,local,output,ir){
 export function proofPath({ir,values,locals,judgments,results}){
   const nodes=new Map(ir.nodes.map(n=>[n.id,n]))
   const outputs=new Map(ir.goals.map((g,i)=>[g.root,results[i].output]))
-  if(ir.workshop){
-    const term=wireTerms(ir)
+  if(ir.workshop||ir.behavior){
+    const labels=componentLabels(ir.nodes.map(({op,id})=>({kind:op,id})),ir)
+    const term=wireTerms(ir,72,{},labels)
     values=Object.fromEntries(Object.entries(values).map(([id,v])=>[id,{...v,term:term(id)}]))
   }
   const steps=[],numbers=new Map(),used=new Set()
@@ -139,7 +158,7 @@ export function proofPath({ir,values,locals,judgments,results}){
     const node=nodes.get(id)
     if(!node){used.add(id);return}
     const key=node.binds
-    const local=key&&(locals[key]||{name:values[key].term,type:values[key].type})
+    const local=localInput({locals,values},key)
     if(local&&!numbers.has(key)){
       if(local.role==='assumption')add(key,'引入假设',line`先假设 ${local.type} 成立，记它的证明为 ${local.name}。`)
       else if(local.role==='arbitrary')add(key,'任取对象',line`任取 ${local.name}，其类型为 ${local.type}。接下来的推理不能依赖它的特殊性质。`)

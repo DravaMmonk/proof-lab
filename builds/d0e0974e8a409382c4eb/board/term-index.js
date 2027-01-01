@@ -1,4 +1,5 @@
-import {portGlyph} from './port-pattern.js'
+import {componentLabels} from '../course/lessons.js'
+import {portGlyph,wireTerms} from './port-pattern.js'
 import {givenName,notation} from './notation.js'
 import {displayType} from '../core/proof.js'
 // Display names only. Neither the proof graph nor the Lean printer uses them.
@@ -30,9 +31,9 @@ export function visibleLocals(report,links){
     return from.op!=='meta'||to.op!=='meta'||from.text===to.text
   })
 }
-export function termIndex(task,board,res,visible,locals=visibleLocals(res,board.links),view=notation(task,res)){
+export function termIndex(task,board,res,visible,locals=visibleLocals(res,board.links),view=notation(task,res),labels=componentLabels(board.nodes,task)){
   visible??=view.visible
-  const rows=new Map(),names={},aliases=new Map()
+  const rows=new Map(),names={},formulas={}
   const add=(term,type,port,local=false,full=term)=>{
     type=displayType(type)
     const key=JSON.stringify([term,type])
@@ -46,27 +47,25 @@ export function termIndex(task,board,res,visible,locals=visibleLocals(res,board.
   task.given.forEach((g,i)=>{
     const id='s'+i
     names[id]=view.proofs.get(id)??givenName(g,visible.has(id))
+    if(visible.has(id))formulas[id]=names[id]
     add(names[id],res.values[id].type,id,g.local,g.term)
   })
   for(const [id,l] of locals){
     names[id]=view.proofs.get(id)??l.name
+    if(visible.has(id))formulas[id]=names[id]
     add(names[id],l.type,id,true)
   }
   let serial=0
   const hole=()=>'?'+sub(++serial)
+  const read=visible.size&&wireTerms(res.ir,72,names,labels)
   const binders=new Set(res.ir.nodes.filter(n=>n.binds).map(n=>n.id))
   for(const {id} of board.nodes){
     const v=res.values[id],term=v.term
-    const key=term&&term!=='…'?term+' : '+v.type:id
     if(view.proofs.has(id))names[id]=view.proofs.get(id)
-    else{
-      if(!aliases.has(key)){
-        const compact=term?.replace(/^fun \(([^ ]+) : .+?\) => /,'λ $1. ')
-        aliases.set(key,!term?hole():compact.length<=12&&term!=='…'?compact:'t'+sub(++serial))
-      }
-      names[id]=aliases.get(key)
-    }
-    if(!v.msg||v.empty)add(names[id],v.type,id,v.scope.size>0,term||names[id])
+    else if(visible.has(id)&&term&&!v.msg)names[id]=formulas[id]=read(id)
+    else if(!term)names[id]=hole()
+    else names[id]=term.length<=12&&term!=='…'?term:labels.get(id)
+    if(!v.msg||v.empty)add(names[id],v.type,id,v.scope.size>0,formulas[id]||term||names[id])
   }
   for(const [id,p] of Object.entries(res.ports)){
     const src=board.links[id],v=res.values[src]
@@ -100,5 +99,5 @@ export function termIndex(task,board,res,visible,locals=visibleLocals(res,board.
   }
   const slots=slotIndex(new Map(),roles)
   for(const row of rows.values())slots(row.term+' : '+row.type)
-  return {names,slots,rows:[...rows.values()].sort((a,b)=>Number(a.local)-Number(b.local))}
+  return {names,formulas,slots,rows:[...rows.values()].sort((a,b)=>Number(a.local)-Number(b.local))}
 }

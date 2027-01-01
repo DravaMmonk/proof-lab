@@ -1,7 +1,7 @@
 import {$} from '../ui/dom.js'
 import {session} from '../course/session.js'
 import {workspace} from './workspace.js'
-import {applyView,canvasArea,overlayHeight,mobileTop} from './layout.js'
+import {applyView,canvasArea,overlayHeight,mobileTop,phoneScrollable} from './layout.js'
 import {sliceAt} from './neighborhood.js'
 
 // A vertical phone pan belongs to the page first. Only the part beyond its
@@ -43,7 +43,7 @@ export function workbenchPan({scene,animate,switchTo,refresh,hint}){
     const {top,bottom}=canvasArea(),board=$('board').getBoundingClientRect()
     hint.style.top=(workspace.phone?31:top-board.top-$('tools').offsetHeight/2)+'px'
     return {local,start:g.camera,offsetY:(top+bottom)/2-board.top-board.height/2,
-      height:bottom-top,width:board.width,scrollable:workspace.phone&&!$('page-jump').hidden,free:true}
+      height:bottom-top,width:board.width,scrollable:workspace.phone&&phoneScrollable(),free:true}
   }
 
   // Preview the actual neighbor under the viewport. Entering a task

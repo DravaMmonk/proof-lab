@@ -72,21 +72,11 @@ function circuit(ctx,part,c,z,phone,muted){
   ctx.globalAlpha=1
 }
 
-// Use the same cut for the washed-out locked area, breathing and reveal.
-// A later task in a partially finished region stays in the fog.
-function clipOpen(ctx,t){
-  const end=t.sections.findIndex(p=>p.status==='locked')
-  if(end<=0)return
-  const {left,top,right}=t.extent
-  ctx.beginPath()
-  ctx.rect(left-100,top-100,right-left+200,t.sections[end].extent.top-top+100)
-  ctx.clip()
-}
+const mapNumber=t=>t.number+((t.tile??t).starred?' ★':'')
 
 function paper(ctx,t,c,active,local){
   const locked=t.status==='locked',ready=!local&&t.status==='ready'
   ctx.save()
-  if(ready)clipOpen(ctx,t)
   if(!active){
     border(ctx,t)
     ctx.globalAlpha=ready?.057:locked?.07:local?.11:.38
@@ -105,7 +95,7 @@ function serial(ctx,t,c,z,anchor){
   ctx.lineWidth=size*.32
   function label(part,left,y,width){
     const locked=part.status==='locked'
-    const args=[part.number,left,y,width*.38]
+    const args=[anchor?part.number:mapNumber(part),left,y,width*.38]
     ctx.globalAlpha=1
     ctx.strokeStyle=locked?c.haze:c.paper
     ctx.strokeText(...args)
@@ -138,7 +128,7 @@ function localLabel(ctx,t,c,z,active,focus,cards){
   ctx.scale(1/z,1/z)
   ctx.font='700 '+size+'px '+c.font
   ctx.textAlign='left'
-  const number=ctx.measureText(t.number).width
+  const label=mapNumber(t),number=ctx.measureText(label).width
   // On short screens the first sockets can sit closer to the cut than
   // the height of the number. Let the tag straddle the edge in that case.
   const top=t.extent.top*z
@@ -165,7 +155,7 @@ function localLabel(ctx,t,c,z,active,focus,cards){
     ctx.fillStyle=active||focus?c.key:locked?c.haze:c.paper
     ctx.fill()
     ctx.fillStyle=active||focus?c.paper:locked?c.fog:c.key
-    ctx.fillText(t.number,x+6,y+h/2)
+    ctx.fillText(label,x+6,y+h/2)
     if(title){
       if(!active&&!focus)ctx.fillStyle=c.ink
       ctx.fillText(title,x+14+number,y+h/2)
@@ -458,7 +448,7 @@ export function worldPainter(canvas,light){
       if(visible.includes(scene.root))destination(ctx,scene,c,z)
       if(visible.includes(current.tile))locator(ctx,current,c,z)
     }
-    const ready=scene.anchor?[]:(middle?parts:visible).filter(t=>t.status==='ready'&&t!==middle?.focus)
+    const ready=scene.anchor?[]:visible.filter(t=>t.status==='ready')
     // Reveal the leads when a neighbor enters the usable window. Ordinary
     // scrolling within a long proof and slivers behind controls do not count.
     const labels=scene.anchor?visible.filter(t=>t===scene.anchor||
@@ -480,7 +470,6 @@ export function worldPainter(canvas,light){
       }
       for(const t of ready){
         fx.save()
-        if(!middle)clipOpen(fx,t)
         border(fx,t)
         fx.globalAlpha=middle ? .012+.048*phase : .018+.095*phase
         fx.fillStyle=c.key;fx.fill()

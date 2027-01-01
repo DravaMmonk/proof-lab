@@ -34,8 +34,7 @@ const expressions={
 export function caseExpression(task,i){
   const term=task.goalTerms[i]
   if(term==='集合差')return '(a ∖ b)(x)'
-  if(task.goals[i].includes('→')&&!expressions[term])return 'φ'
-  return expressions[term]
+  return expressions[term]??term
 }
 
 export function notation(task,report){
@@ -197,10 +196,10 @@ export function notation(task,report){
       return names.get(token)??token
     })
   }
-  // The author selects one policy for the entire task. Proof terms
-  // remain hidden even when data and functions are named.
+  // Once names are introduced, executable exercises can show the live
+  // computation even when their goal only prescribes a type.
   const visible=new Set()
-  if(task.showTerms){
+  if(task.showTerms||task.features?.named&&task.behavior){
     const data=type=>!/^[∀∃]/.test(type)&&objectType(type.split(' → ').at(-1))
     task.given.forEach(({type},i)=>{if(data(type))visible.add('s'+i)})
     if(report)for(const [key,v] of Object.entries({...report.values,...report.ports})){
@@ -219,13 +218,11 @@ export function notation(task,report){
     const type=full(displayType(goals[index]))
     let term=task.showTerms&&task.goalTerms?.[index]
     if(term&&task.workshop){
-      if(task.workshop.recurrence){
+      if(task.workshop.recurrence&&expressions[term]){
         const arg=task.workshop.recurrence.shape==='list'?'xs':'n'
-        const value=expressions[term]??'φ('+arg+')'
-        return '('+arg+' ↦ '+value+') : '+type
+        return '('+arg+' ↦ '+expressions[term]+') : '+type
       }
       if(expressions[term])return expressions[term]+' : '+type
-      if(goals[index].includes('→'))term='φ'
     }
     return term?full(term.replace(identifier,n=>params.get(n)??n))+' : '+type:type
   }

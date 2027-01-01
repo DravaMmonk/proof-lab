@@ -35,8 +35,17 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .proof-steps li { position: relative; display: grid; grid-template-columns: 26px minmax(0,1fr); gap: 10px; padding-bottom: 15px; }
 .proof-steps li:not(:last-child)::before { content: ''; position: absolute; inset: 26px auto 0 12px; width: 2px; background: var(--play-hair); }
 .proof-ordinal { display: grid; place-items: center; height: 26px; background: var(--play-mint); color: var(--play-link); border-radius: 50%; font-weight: 800; font-size: .9rem; }
-.proof-steps .step-link{display:inline-flex;align-items:center;gap:5px;min-height:30px;color:var(--play-link);font-size:inherit;font-weight:750;border-radius:5px}
-.proof-steps .step-link:hover,.proof-steps .step-link:focus-visible{background:var(--play-mint);text-decoration:underline}
+.step-link{display:inline-flex;align-items:center;gap:5px;min-height:30px;color:var(--play-link);font-size:inherit;font-weight:750;border-radius:5px}
+.step-link:hover,.step-link:focus-visible{background:var(--play-mint);text-decoration:underline}
+.part-detail .step-link{max-width:100%;min-height:36px;text-align:left}
+.part-detail .step-link svg{flex:none;width:16px;height:16px}
+.part-detail :is(code,.step-link span){overflow-wrap:anywhere}
+.step-result{padding:10px 14px;margin-bottom:12px;background:var(--play-mint);border-radius:12px}
+.step-result>code{display:block;color:var(--play-link);font-weight:750}
+.step-input,.step-rule{border-top:var(--thin);margin-top:10px;padding-top:8px}
+.step-input>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.92rem}
+.step-rule summary{cursor:pointer;font-weight:700;padding:6px 0}
+.step-rule+.origin{margin-top:8px}
 .proof-steps small { margin-left: 10px; color: var(--muted); }
 .proof-steps p { margin-top: 2px; line-height: 1.65; }
 .proof-path .origin { border-top: var(--thin); }
@@ -155,6 +164,11 @@ dialog.play-dialog.success[open] > div { animation: none; }
 .play-phone .case-picker~:is(.brief-text,.formula,.judgment){display:none}
 .play-phone .case-picker{margin:0;padding:0;border:0}
 .play-phone .play-mission:has(.case-picker){max-height:min(32dvh,220px)}
+/* Keep the scaled cards, neighboring previews and animated map out of the
+   case strip, including during replay. Map navigation hides the strip. */
+.play-phone:has(#mission .case-picker) #board:has(~#world-hint[hidden]){
+  clip-path:inset(var(--task-height) 0 0)
+}
 .play-phone .mission-copy:has(.case-picker){padding:5px 7px}
 /* Keep the canvas scrollable even with observations and a tray on a short phone. */
 .play-phone .case-grid{--cell-height:27px;max-height:min(32dvh - 16px,204px,max(86px,100dvh - 438px))}

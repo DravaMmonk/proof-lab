@@ -68,6 +68,7 @@ export function ruleFormula(kind){
   const [out,...inputs]=shownSymbols(session.task,view,kind)
   return '<code>'+slotFormula((inputs.length?inputs.join('，')+' ⊢ ':'')+out)+'</code>'
 }
+export let formulas
 let terms,faces,choices,view
 function paintTerms(){
   const pane=$('term-panel')
@@ -167,7 +168,7 @@ function renderBoard(priority){
   measure()
   $('pieces').classList.toggle('intro',session.lesson.presentation.mode==='match')
   const model=mountFaces($('pieces'),session,{hard:hardMode(),compact:compactReadings()&&!workspace.casesOpen})
-  ;({terms,faces,choices,view,labels}=model)
+  ;({terms,formulas,faces,choices,view,labels}=model)
   workspace.wiring=model.wiring
   cards.localEntries=model.locals
   paintReadings()
@@ -213,7 +214,10 @@ function mountPorts(expected,invalid){
       const type=key.startsWith('t')?session.task.goals[+nodeOf(key).slice(1)]:port.type
       const src=isIn(key)?session.board.links[key]:key
       const value=invalid.has(key)?null:expected.values[src]
-      const {text,negation}=portDetail(value,type,expected.ports[key],text=>text===value?.term&&view.proofs.has(src)?view.proofs.get(src):view.full(text,key),slots,faces[key],portGlyph(expected.ir,...key.split('.')))
+      const describe=text=>text===value?.term
+        ?view.proofs.get(src)??view.full(formulas[src]??text,key)
+        :view.full(text,key)
+      const {text,negation}=portDetail(value,type,expected.ports[key],describe,slots,faces[key],portGlyph(expected.ir,...key.split('.')))
       const status=stateLabels[state]||(port?.suggestions?'代换预览':'')
       const prefix=status?status+' · ':''
       const explanation=prefix+text

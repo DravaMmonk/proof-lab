@@ -68,9 +68,14 @@ function fitHeader(){
   if(tools.getBoundingClientRect().left<boundary)tools.classList.add('icons-only')
   while(extras.length&&tools.getBoundingClientRect().left<boundary)extras.pop().hidden=true
 }
+function progressSummary(){
+  const {main,side,stars}=routeProgress(data,lessons)
+  return '<div class="course-progress"><span>通关 '+(main.done+side.done)+'/'+(main.total+side.total)+'</span>'+
+    '<span>'+star+' 摘星 '+stars.done+'/'+stars.total+'</span></div>'
+}
 function routeCounts({main,side}){
-  return '<span class="route-count"><span aria-label="主线任务 '+main.done+'/'+main.total+'">'+circle+main.done+'/'+main.total+'</span>'+
-    '<span aria-label="支线任务 '+side.done+'/'+side.total+'">'+branch+side.done+'/'+side.total+'</span></span>'
+  return '<span class="route-count"><span aria-label="主线关卡 '+main.done+'/'+main.total+'">'+circle+main.done+'/'+main.total+'</span>'+
+    '<span aria-label="支线关卡 '+side.done+'/'+side.total+'">'+branch+side.done+'/'+side.total+'</span></span>'
 }
 function seriesNavigation(d,groups){
   const area=d.querySelector('section')
@@ -112,7 +117,7 @@ function pendingSteps(l){
   return stops.length?stops:l.proofRequires.filter(missing)
 }
 function mapRows({number:ordinal,start,count,title}){
-  return '<details class="chapter" open><summary><span class="ordinal">'+ordinal+'</span><strong>'+esc(title)+'</strong>'+routeCounts(routeProgress(data,lessons.slice(start,start+count)))+icon('down',17)+'</summary><div class="maplist">'+
+  return '<details class="chapter" open><summary><span class="ordinal">'+ordinal+'</span><strong>'+esc(title)+'</strong>'+routeCounts(routeProgress(data,lessons,start,count))+icon('down',17)+'</summary><div class="maplist">'+
     lessons.slice(start,start+count).map((l,k)=>{
       const i=start+k
       const scope=l.tasks.find(t=>t.scope)?.scope
@@ -120,13 +125,11 @@ function mapRows({number:ordinal,start,count,title}){
       const pending=unlocked(i)?[]:pendingSteps(l)
       const prerequisite=pending.length?
         '<small class="map-prerequisite">需完成 '+pending.map(number).join('、')+'</small>':''
-      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+levelTitle(l)+tag+prerequisite+'</span>'+taskMarks(l,i))
+      return navBtn(i,'maprow'+(data.done.includes(i)?' solved':''),badge(i)+'<span>'+(starred(l)?star+' ':'')+esc(l.name)+tag+prerequisite+'</span>'+taskMarks(l,i))
     }).join('')+'</div></details>'
 }
 function showDirectory(){
-  const {main,side}=routeProgress(data,lessons)
-  const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3><p>'+
-    (main.done+side.done)+' / '+(main.total+side.total)+' 个任务</p>'+
+  const hero='<div class="hero">'+scenery('detach')+'<div><h3>证明完毕</h3>'+progressSummary()+
     primary('map','地图','map')+'</div></div>'
   const groups=[]
   for(const chapter of chapters){
@@ -137,15 +140,15 @@ function showDirectory(){
   }
   const series=groups.map(({id,title,count,chapters})=>{
     const start=chapters[0].start
-    const counts=routeProgress(data,lessons.slice(start,start+count))
+    const counts=routeProgress(data,lessons,start,count)
     const {main,side}=counts
     return '<div class="series" id="series-'+id+'" data-series="'+id+'"><b>'+String(id).padStart(2,'0')+' '+esc(title)+'</b>'+routeCounts(counts)+'</div>'+
-      '<progress aria-label="'+esc(title)+'任务进度" max="'+(main.total+side.total)+'" value="'+(main.done+side.done)+'"></progress>'+
+      '<progress aria-label="'+esc(title)+'关卡进度" max="'+(main.total+side.total)+'" value="'+(main.done+side.done)+'"></progress>'+
       '<div class="chapters">'+chapters.map(mapRows).join('')+'</div>'
   }).join('')
   const kinds='<div class="route-key task-key">'+Object.entries(taskLabels).map(([kind,label])=>
     '<span class="ready">'+taskSymbol(kind)+label+'</span>').join('')+'</div>'
-  const key='<div class="route-key"><span>'+star+'挑战或元件拓展</span><span>✓ 已通关</span></div>'
+  const key='<div class="route-key"><span>'+star+'综合挑战或拓展</span><span>✓ 已通关</span></div>'
   const d=dialog('关卡目录',hero+kinds+key+series,'atlas',
     actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
   d.querySelector('h2').insertAdjacentHTML('afterend',textBtn('locate','定位 '+number(session.at),'flag','locate'))
@@ -173,4 +176,4 @@ function locked(i){
     actionBar(textBtn('close','返回','back'),primary('map','地图','map')))
 }
 
-export {levelTitle,routeCounts,badge,art,header,fitHeader,showDirectory,locateLevel,locked}
+export {progressSummary,levelTitle,routeCounts,badge,art,header,fitHeader,showDirectory,locateLevel,locked}

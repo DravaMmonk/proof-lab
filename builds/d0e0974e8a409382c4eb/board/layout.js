@@ -348,31 +348,14 @@ export function syncScroll(){
   const {camera}=workspace,range=phoneRange()
   if(!workspace.gesture&&camera.y!==phoneScroll(camera.y,range.top,range.space,range.height,camera.z)){
     applyView()
-  }else updatePageJump(range)
+  }
 }
-function updatePageJump(range){
-  const button=$('page-jump')
-  if(!button)return
-  const {top,overflow}=range
-  const up=top-workspace.camera.y>=overflow-12
-  const label=up?'回到画布上端':'跳到画布下端'
-  if(button.hidden!==(overflow<=12))button.hidden=overflow<=12
-  if(button.title===label)return
-  button.title=label
-  button.setAttribute('aria-label',label)
-  button.classList.toggle('up',up)
-}
-export function jumpPage(){
-  const {top,overflow}=phoneRange()
-  workspace.camera.y=$('page-jump').classList.contains('up')?top:top-overflow
-  applyView()
-}
+export const phoneScrollable=()=>phoneRange().overflow>12
 function applyView(origin){
   if(workspace.phone){
     const {camera}=workspace,range=phoneRange()
     camera.x=0
     camera.y=phoneScroll(camera.y,range.top,range.space,range.height,camera.z,origin)
-    updatePageJump(range)
   }
   const {x,y,z}=workspace.camera
   $('world').style.transform='translate('+(workspace.size.cx+x)+'px,'+(workspace.size.cy+y)+'px) scale('+z+')'

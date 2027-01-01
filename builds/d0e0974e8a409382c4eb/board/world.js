@@ -1,3 +1,4 @@
+import {starred} from '../course/advanced.js'
 import {component} from '../core/components.js'
 import {localId,validate} from '../core/proof.js'
 import {playableTask} from '../course/lessons.js'
@@ -14,7 +15,7 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
   const tiles=[],tasks=[],byTask=new Map(),slots=new Map()
   for(const [index,level] of lessons.entries()){
     const available=canEnter(state,lessons,index)
-    const tile={index,number:level.number,slot:level.config.location[+phone],ancestors:level.ancestors,
+    const tile={index,starred:starred(level),number:level.number,slot:level.config.location[+phone],ancestors:level.ancestors,
       parents:level.requires.map(i=>tiles[i]),children:[]}
     for(const p of tile.parents)p.children.push(tile)
     tile.sections=level.tasks.map((task,step)=>{
@@ -37,7 +38,7 @@ export function proofWorld(lessons,sources,state,phone,screen={}){
     const ready=tile.sections.find(t=>t.status==='ready')
     const last=tile.sections.find((t,i)=>level.tasks[i].taskId===state.taskAt[level.id]&&t.status!=='locked')
     tile.active=ready||last||tile.sections[0]
-    tile.status=tile.active.status
+    tile.status=!available?'locked':state.done.includes(index)?'done':'ready'
     tile.frontier=tile.status==='locked'&&tile.parents.some(p=>p.status!=='locked')
     slots.set(tile.slot.join(','),tile)
     tiles.push(tile)

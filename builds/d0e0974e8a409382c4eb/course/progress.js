@@ -1,3 +1,4 @@
+import {starred} from './advanced.js'
 import {validate,assess} from '../core/proof.js'
 import {restoreJointGoals} from './merged-boards.js'
 import {resultInputs} from './result-inputs.js'
@@ -148,16 +149,20 @@ export function tutorialProgress(state,lessons){
   const done=state.done.filter(i=>lessons[i]&&!lessons[i].optional).length
   return {done,total}
 }
-// Count individual tasks, including the completed part of a multi-task level.
-export function routeProgress(state,lessons){
-  const passed=new Set(state.taskDone)
-  const main={done:0,total:0},side={done:0,total:0}
-  for(const level of lessons){
-    const route=level.optional?side:main
-    route.total+=level.tasks.length
-    for(const t of level.tasks)if(passed.has(taskKey(level,t)))route.done++
+// Completion is recorded once, after every task in the level has passed.
+export function routeProgress(state,lessons,start=0,count=lessons.length-start){
+  const passed=new Set(state.done)
+  const main={done:0,total:0},side={done:0,total:0},stars={done:0,total:0}
+  for(let i=start;i<start+count;i++){
+    const level=lessons[i],route=level.optional?side:main
+    route.total++
+    if(passed.has(i))route.done++
+    if(starred(level)){
+      stars.total++
+      if(passed.has(i))stars.done++
+    }
   }
-  return {main,side}
+  return {main,side,stars}
 }
 // The directory is a suggested itinerary. Exploration follows the spatial
 // paths and available prerequisites instead of imposing a chapter order.

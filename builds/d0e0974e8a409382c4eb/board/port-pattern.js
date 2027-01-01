@@ -1,3 +1,4 @@
+import {available,identifier} from './course-symbols.js'
 import {ops} from '../core/workshop/operators.js'
 import {signature} from '../core/signatures.js'
 import {show} from '../core/type-text.js'
@@ -64,30 +65,77 @@ Object.assign(calculations,{
   eachBit:x=>'∀('+x+')',someBit:x=>'∃('+x+')',evenB:x=>'2 ∣ '+operand(x)
 })
 
-// Keep the diagram and the observation table in the same mathematical notation.
-// A display abbreviation has no effect on the circuit being checked.
-export function wireTerms(ir,limit=120){
+// Every displayed expression follows the player's wires. A compact expression
+// can name an upstream card instead of copying the same subgraph many times.
+export function wireTerms(ir,limit=120,sources={},labels){
   const nodes=new Map(ir.nodes.map(node=>[node.id,node]))
-  const names=new Map()
-  function term(id){
+  const names=new Map(),chains=new Map()
+  const source=id=>sources[id]??ir.facts[id].name
+  const symbol=id=>nodes.has(id)&&labels?.has(id)?'「'+labels.get(id)+'」':source(id)
+  const call=(fn,x)=>operand(fn)+'('+x+')'
+  const run=(fns,x)=>fns.reduce((value,fn)=>call(fn,value),x)
+  // Only apply actual abstractions. Bind by socket ID in a separate cache,
+  // so the step card and any other consumers keep their original parameters.
+  function apply(id,fn,inputs){
+    if(chains.has(id)&&inputs.length===1)return run(chains.get(id),inputs[0])
+    const local=new Map()
+    for(const [i,input] of inputs.entries()){
+      const node=nodes.get(id)
+      if(node?.binds)local.set(node.binds,input)
+      else if(node?.op==='identity')return inputs.slice(i+1).reduce(call,input)
+      else if(node?.op!=='constant')return call(i?term(id,local):fn,inputs.slice(i).join(','))
+      id=node.args[0]
+    }
+    return term(id,local)
+  }
+  function write(n,args,expand){
+    const [a,b]=args
+    if(n.binds){
+      const body=nodes.get(n.args[0])
+      return source(n.binds)+' ↦ '+(body?.binds||body?.op==='choose'||body?.op==='constant'?operand(a):a)
+    }
+    switch(n.op){
+      case 'identity':return 'x ↦ x'
+      case 'constant':return '_ ↦ '+a
+      case 'app':return expand&&chains.has(n.args[0])?run(chains.get(n.args[0]),b):call(a,b)
+      case 'compose':{
+        if(!expand)return operand(b)+' ∘ '+operand(a)
+        const chain=n.args.flatMap((id,i)=>chains.get(id)??[args[i]])
+        const x=available('xyz',new Set(chain.join(' ').match(identifier)))
+        const value=x+' ↦ '+run(chain,x)
+        if(value.length<=limit)chains.set(n.id,chain)
+        return value
+      }
+      case 'recur':case 'iterate':case 'foldL':case 'earlier':{
+        // A nested recursion must not acquire the outer step's index.
+        const step=(...xs)=>expand&&!/uₙ|u\(|…|「/.test(b)?apply(n.args[1],b,xs):call(b,xs.join(','))
+        if(n.op==='foldL')return '(u([]) = '+a+', u(x∷s) = '+step('x','u(s)')+')'
+        if(n.op==='earlier')return '(u(0) = '+a+', u(n) = '+step('n','u')+' (n > 0))'
+        const next=n.op==='iterate'?step('uₙ'):step('n','uₙ')
+        return '(u₀ = '+a+', uₙ₊₁ = '+next+')'
+      }
+      default:return calculations[n.op]?.(...args)
+    }
+  }
+  function term(id,cache=names){
     if(!id||!ir.facts[id]?.valid)return '…'
-    if(names.has(id))return names.get(id)
+    if(cache.has(id))return cache.get(id)
     const n=nodes.get(id)
-    if(!n)return ir.facts[id].name
-    const args=n.args.map(term),[a,b]=args
-    let value=calculations[n.op]?.(...args)
-    if(n.binds)value=ir.facts[n.binds].name+' ↦ '+a
-    if(n.op==='app')value=operand(a)+'('+b+')'
-    if(n.op==='iterate')value='(n ↦ '+operand(b)+'^{∘n}('+a+'))'
-    if(n.op==='recur')value='(u₀ = '+a+', uₙ₊₁ = '+operand(b)+'(n,uₙ))'
-    if(n.op==='identity')value='(x ↦ x)'
-    if(n.op==='constant')value='(_ ↦ '+a+')'
-    if(n.op==='compose')value=operand(b)+' ∘ '+operand(a)
-    if(!value||value.length>limit)value='〔'+(ops[n.op]?.title||n.op)+'…〕'
-    names.set(id,value)
+    if(!n)return source(id)
+    const args=n.args.map(src=>term(src,cache))
+    let value=write(n,args,cache===names)
+    // A name inside a substituted body could hide a dependence on n or
+    // the previous result. Fall back to calling the entire step by name.
+    if(cache!==names&&(!value||value.length>limit))value='…'
+    if(labels&&cache===names&&(!value||value.length>limit||value.includes('…'))){
+      const inputs=n.args.map(symbol)
+      value=write(n,inputs,false)??symbol(id)
+    }
+    if(!value||value.length>limit)value=labels?symbol(id):'〔'+(ops[n.op]?.title||n.op)+'…〕'
+    cache.set(id,value)
     return value
   }
-  return term
+  return id=>term(id)
 }
 export function portSymbols(kind,task){
   const types=portTypes(kind,task),compute=calculations[kind]

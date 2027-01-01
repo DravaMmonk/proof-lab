@@ -13,7 +13,7 @@ import {workspace,toggleWatch} from '../board/workspace.js'
 import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {render,arrange,switchCase,go,edit,history,pick,pickPart,add,remove,stopRun} from '../board/board.js'
-import {overlayHeight,revealFirstRow,revealCard,applyView,jumpPage} from '../board/layout.js'
+import {overlayHeight,revealFirstRow,revealCard,applyView} from '../board/layout.js'
 import {matchingPorts} from '../board/port-state.js'
 import {alternatives,terms,paintTerms,highlightTerms,syncReadings,renderBoard,refresh,labels} from '../board/render.js'
 import {locateNode,submit} from '../board/run.js'
@@ -157,7 +157,7 @@ function action(act,el){
     case 'copy':copyText();break
     case 'find-input':case 'proof-step':{
       const node=$('node-'+k)
-      if(!node||!el.closest('dialog.success,dialog.dependencies'))return
+      if(!node||!el.closest('dialog.success,dialog.dependencies,dialog.part-detail'))return
       closeAll()
       if(workspace.map.browsing)workspace.map.hide()
       workspace.port=workspace.moveTarget=null
@@ -177,7 +177,6 @@ function action(act,el){
     case 'undo':history(true);break
     case 'redo':history(false);break
     case 'arrange':arrange();break
-    case 'page-jump':jumpPage();break
     case 'add':pickPart(k);break
     case 'notebook':notebook();break
     case 'source':showSource(k);break

@@ -116,13 +116,6 @@ export function circuitFaces(lesson,board,task,report,checked,hard){
   const {expected,links}=wiring
   const view=notation(task,expected)
   const locals=visibleLocals(expected,board.links)
-  const terms=lesson.features.named?termIndex(task,{...board,links},expected,view.visible,locals,view):null
-  const choices={}
-  const faces=socketLabels(expected,view.full,view.visible,terms?.names,choices)
-  for(const [key,port] of Object.entries(expected.ports)){
-    if(task.showTerms||port.itemIndex&&portGlyph(expected.ir,...key.split('.'))==='◎')
-      faces[key]=inputLabel(expected,key,faces[key],view.full)
-  }
   const labels=componentLabels(board.nodes,task)
   for(const [,l] of locals){
     if(l.role!=='parameter')labels.set(l.owner,(l.role==='assumption'?'假设 ':'任取 ')+view.full(l.name))
@@ -134,6 +127,14 @@ export function circuitFaces(lesson,board,task,report,checked,hard){
     grouped.get(name).push(id)
   }
   for(const [name,ids] of grouped)ids.forEach((id,i)=>labels.set(id,ids.length>1?name+' '+(i+1):name))
+  const index=lesson.features.named||view.visible.size?termIndex(task,{...board,links},expected,view.visible,locals,view,labels):null
+  const terms=lesson.features.named?index:null
+  const choices={}
+  const faces=socketLabels(expected,view.full,view.visible,index?.names,choices)
+  for(const [key,port] of Object.entries(expected.ports)){
+    if(task.showTerms||port.itemIndex&&portGlyph(expected.ir,...key.split('.'))==='◎')
+      faces[key]=inputLabel(expected,key,faces[key],view.full)
+  }
   const localCards=locals.map(([id,l])=>{
     const desc=slotIndex()(view.full(l.name+' : '+displayType(l.type))),tag=localTag(l)
     labels.set(id,tag+' '+view.full(l.name))
@@ -142,5 +143,5 @@ export function circuitFaces(lesson,board,task,report,checked,hard){
   }).join('')
   const model={task,board,lesson,view,terms,choices,faces,labels,wiring}
   const html=terminals(model,report||expected,checked,hard)+localCards+board.nodes.map(n=>unit(model,n)).join('')
-  return {html,locals,view,terms,choices,faces,labels,wiring}
+  return {html,locals,view,terms,formulas:index?.formulas??{},choices,faces,labels,wiring}
 }
