@@ -157,7 +157,7 @@ function action(act,el){
     case 'copy':copyText();break
     case 'find-input':case 'proof-step':{
       const node=$('node-'+k)
-      if(!node||!el.closest('dialog.success,dialog.dependencies'))return
+      if(!node||!el.closest('dialog.success,dialog.dependencies,dialog.part-detail'))return
       closeAll()
       if(workspace.map.browsing)workspace.map.hide()
       workspace.port=workspace.moveTarget=null

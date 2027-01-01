@@ -96,9 +96,7 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
   for(const id of visible){
     const v=report.values[id]
     if(!v?.term||v.msg)continue
-    const value=readTerm?readTerm(id):v.term
-    const compact=id.startsWith('s')||value.length>24||/^\(?fun /.test(value)
-    expressions.set(id,rename(compact&&names[id]?names[id]:value))
+    expressions.set(id,rename(names[id]??(readTerm?readTerm(id):v.term)))
   }
   for(const [id,local] of Object.entries(report.locals))
     if(local.role==='parameter'&&expressions.has(id))labels[id]=expressions.get(id)+' : '+labels[id]
@@ -167,6 +165,9 @@ export function socketLabels(report,rename=text=>text,visible=new Set(),names={}
     let term
     if(calculations[op]&&inputs.every(Boolean))term=calculations[op](...inputs)
     else if(op==='app'&&fn&&arg)term=(fn.includes('↦')?'('+fn+')':fn)+' '+operand(arg)
+    else if(node.binds&&fn)term=rename(report.ir.facts[node.binds].name)+' ↦ '+(fn.includes('↦')?operand(fn):fn)
+    else if(op==='constant'&&fn)term='_ ↦ '+fn
+    else if(op==='compose'&&fn&&arg)term=operand(arg)+' ∘ '+operand(fn)
     // Shared subgraphs can otherwise double the preview at every step.
     if(!term||term.length>160)term=portGlyph(report.ir,id)+(++next)
     expressions.set(id,term)

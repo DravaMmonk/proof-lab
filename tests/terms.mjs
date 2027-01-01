@@ -251,7 +251,7 @@ for(const [source,label] of [['l0','a : A'],['l1','b : A']]){
   assert.equal(inputLabel(r,'p2.1',face,view.full),label)
   assert.equal(inputLabel(r,'p2.1','B',view.full),'B')
 }
-assert.equal(notation(example).givenLabel(1,'A'),'A')
+assert.equal(notation(example).givenLabel(1,'A'),'a : A')
 for(const [id,label] of [['05-congr','f : A → B'],['05-chain','f : A → B'],['06-embed','g : B → A'],['09-final','k : B → C']]){
   const task=lessons.find(l=>l.id===id).cases[0]
   assert.equal(notation(task).givenLabel(0,task.given[0].type),label)
@@ -357,7 +357,7 @@ assert.equal(referenceLabels('04-01').p0,'P b')
 
 // Exercises in the same level can switch from evidence to a concrete witness.
 for(const [id,step,i,expected] of [
-  ['01-04',0,0,'A → B'],['05-refl',2,1,'f : A → B'],
+  ['01-04',0,0,'f : A → B'],['05-refl',2,1,'f : A → B'],
   ['07-option',0,1,'Option.some : A → Option A'],
   ['s2-2-addEq',0,2,'a + c : A'],['s2-2-mulEq',0,2,'a * c : A'],
   ['s2-2-frame',0,2,'(a + b) * (c + d) : Nat'],

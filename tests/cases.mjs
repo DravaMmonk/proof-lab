@@ -10,6 +10,10 @@ import {toggleWatch} from '../dist/board/workspace.js'
 import {submission} from '../dist/board/submission.js'
 import {readings,observationRows,caseObservation} from '../dist/ui/experiment.js'
 import {matchingPorts,portState} from '../dist/board/port-state.js'
+import {circuitFaces} from '../dist/board/faces.js'
+import {mathText} from '../dist/board/math-text.js'
+import {wireTerms} from '../dist/board/port-pattern.js'
+import {explainStep,proofPath} from '../dist/ui/proof-summary.js'
 import {readArchive,writePlayer,loadPlayer} from '../dist/course/profiles.js'
 
 const {lessons}=course(route())
@@ -151,6 +155,88 @@ test('the first input names the whole case with a single tab stop and no extra h
   }
 })
 
+test('every finished card displays a computation or explains a proof in the current course',()=>{
+  for(const t of tasks){
+    const c=t.cases[0],board=t.config.referenceAnswer,report=assessTask(board,t)
+    const {view,faces,formulas,terms}=circuitFaces(t,board,c,report,false,false)
+    if(c.workshop)c.goals.forEach((_,i)=>assert.doesNotMatch(view.goalLabel(i),/^φ |↦ φ\(/u))
+    for(const {id} of board.nodes){
+      const label=t.id+' '+id
+      if(view.proofs.has(id)){
+        const step=explainStep(report,id,formulas)
+        if(report.judgments){assert.equal(step,undefined);continue}
+        assert(step?.some(piece=>piece.math===report.values[id].type),label)
+        continue
+      }
+      assert(formulas[id],label)
+      assert.doesNotMatch(mathText(faces[id]),/\bq_|\bfun |undefined|…|^t[₀-₉]/u,label)
+      if(terms)assert.equal(terms.names[id],formulas[id],label)
+    }
+  }
+})
+
+test('function application, composition and recursive steps show the actual operands',()=>{
+  for(const [id,expected] of [
+    ['01-04','f(a)'],['lab-callbacks','x ↦ f(g(f(x)))'],
+    ['lab-staircase','(u₀ = 1, uₙ₊₁ = S(S(uₙ)))'],
+    ['lab-total','(u([]) = 0, u(x∷s) = x + u(s))'],
+    ['lab-digits','(u(0) = 0, u(n) = S(u(⌊n/2⌋)) (n > 0))']
+  ]){
+    const t=task(id),board=t.config.referenceAnswer,report=assessTask(board,t)
+    const {formulas,view}=circuitFaces(t,board,t.cases[0],report,false,false)
+    const root=board.links['t0.0']
+    assert.equal(view.full(formulas[root]),expected,id)
+    if(id!=='01-04')assert(proofPath(report).steps.find(s=>s.id===root).text.some(p=>p.math===formulas[root]),id)
+  }
+  const t=tasks.find(t=>t.id==='01-04'&&t.taskKind==='proof')
+  const board=structuredClone(t.config.referenceAnswer)
+  assert.deepEqual(explainStep(assessTask(board,t),'p0').filter(e=>e.math).map(e=>e.math),['P → Q','P','Q'])
+  delete board.links['p0.1']
+  assert.equal(explainStep(assessTask(board,t),'p0'),undefined)
+})
+
+test('shared data expressions stay bounded and refer to the upstream cards by name',()=>{
+  const ir={nodes:[],facts:{s0:{name:'a',valid:true}}},labels=new Map()
+  let previous='s0'
+  for(let i=1;i<=80;i++){
+    const id='p'+i
+    ir.facts[id]={valid:true}
+    ir.nodes.push({id,op:'addNat',args:[previous,previous]})
+    labels.set(id,'自然数加法 '+i)
+    previous=id
+  }
+  const read=wireTerms(ir,72,{},labels)
+  assert.match(read(previous),/「自然数加法 \d+」/)
+  for(const {id} of ir.nodes){
+    assert(read(id).length<=72)
+    assert.doesNotMatch(read(id),/…|undefined/)
+  }
+})
+
+test('recursion formulas follow the wired step, including unused and swapped inputs',()=>{
+  const t=task('s2-1-pred'),board=structuredClone(t.config.referenceAnswer)
+  function check(step,next){
+    const report=assessTask(board,t)
+    const {faces,terms,view}=circuitFaces(t,board,t.cases[0],report,false,false)
+    const recurrence='(u₀ = 0, uₙ₊₁ = '+next+')'
+    assert.equal(mathText(faces.p0),recurrence+' : ℕ → ℕ')
+    assert.equal(mathText(faces['p0.0']),'0 : ℕ')
+    assert.equal(faces['p0.1'],faces.p1)
+    assert.equal(mathText(faces.p1),step+' : ℕ → ℕ → ℕ')
+    assert.equal(view.full(terms.names.p1),step)
+    assert(terms.rows.some(row=>row.term===recurrence&&row.ports.has('t0.0')))
+    return readings(t,report)[6].current.get('t0')
+  }
+  assert.equal(check('x ↦ (_ ↦ x)','n'),'5')
+  board.nodes.find(n=>n.id==='p2').kind='bind'
+  assert.equal(check('x ↦ (y ↦ x)','n'),'5')
+  board.links['p2.0']='l2'
+  assert.equal(check('x ↦ (y ↦ y)','uₙ'),'0')
+  delete board.links['p2.0']
+  const {faces}=circuitFaces(t,board,t.cases[0],assessTask(board,t),false,false)
+  assert.doesNotMatch(faces.p0,/uₙ₊₁ = n/)
+})
+
 test('recursion uses the requested call even when the step has other local parameters',()=>{
   for(const t of tasks.filter(t=>t.cases[0].workshop?.recurrence)){
     const load=board=>readings(t,assessTask(board,t))
@@ -265,7 +351,7 @@ test('input and output watches show actual values while the flags keep their tar
   assert.equal(casePicker(t,c,0,open,false),casePicker(t,c,0,expected,true))
   const multi=task('lab-collapse')
   const html=casePicker(multi,multi.cases[0],0,assessTask(multi.start,multi),false)
-  for(const name of ['φ','甲','乙'])assert(html.includes('aria-label="预期结果 · '+name+'">'+icon('flag',16)+'</th>'))
+  for(const name of ['读数','甲','乙'])assert(html.includes('aria-label="预期结果 · '+name+'">'+icon('flag',16)+'</th>'))
 })
 
 test('case replay expands the selected list and returns through the actual step circuit',()=>{

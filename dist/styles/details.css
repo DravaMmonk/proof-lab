@@ -51,7 +51,7 @@
 .kit-board .premise b{color:var(--play-ink);font:650 .82rem/1.3 var(--math);overflow-wrap:anywhere}
 .game .play-phone .kit-board .dynamic .labels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
 .game .play-phone .kit-board .dynamic .premise{justify-content:center;padding:0 3px;text-align:center;min-width:0}
-.play-phone .kit-board .dynamic .premise b{font-size:.76rem}
+.play-phone .kit-board .dynamic .premise b{font-size:.76rem;text-wrap:balance}
 .game .play-desk .kit-board .dynamic .premise{padding-inline:20px 2px}
 .kit-board{--scope-light:43%;--scope-ink:white}
 [data-theme=night] .kit-board{--scope-light:72%;--scope-ink:#14151a}

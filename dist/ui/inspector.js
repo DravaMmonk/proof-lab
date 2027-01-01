@@ -2,16 +2,17 @@ import {replacementSites,replacementLine,replacementPage} from '../board/replace
 import {stateLabels} from '../board/port-state.js'
 import {givenName,notation} from '../board/notation.js'
 import {pathPanel} from './summary.js'
+import {explainStep} from './proof-summary.js'
 import {circuitDiagram} from './circuit.js'
 import {entries,insertSketch} from './notebook.js'
 import {component,parts} from '../core/components.js'
 import {displayType,localId} from '../core/proof.js'
 import {partArt,icon} from '../assets/art.js'
-import {esc,code,rewriteMarkup} from './dom.js'
+import {esc,code,rewriteMarkup,textBtn} from './dom.js'
 import {lessons,data,session,canPlace,save} from '../course/session.js'
 import {readings} from './experiment.js'
 import {workspace} from '../board/workspace.js'
-import {labels,boardFormula,choiceFormula,ruleFormula} from '../board/render.js'
+import {labels,terms,formulas,boardFormula,choiceFormula,ruleFormula} from '../board/render.js'
 import {edit} from '../board/board.js'
 import {dialog,actionBar,primary} from './dialogs.js'
 import {origin} from './origins.js'
@@ -71,8 +72,21 @@ function choosePositions(){
   }
   update()
 }
+function currentReading(id){
+  if(!workspace.casesOpen)return ''
+  const {task,lesson,report,caseIndex}=session
+  const sample=task.workshop||lesson.taskKind==='definition'?caseIndex:0
+  const row=readings(lesson,report)[sample],value=row?.current.get(id)
+  if(!value||value==='—')return ''
+  const fields=report.results[0]?.calls?.[sample]?.fields
+  const input=fields?Object.entries(fields).map(([name,v])=>name+' = '+v).join('，'):row.label
+  return '<p>当前案例　'+(input?code(input)+'　读数　':'')+code(value)+'</p>'
+}
+function sourceLink(id){
+  return labels.has(id)?textBtn('proof-step:'+id,labels.get(id),'fit','step-link'):''
+}
 function terminalDetail(id){
-  const {task,lesson,board,report,caseIndex}=session
+  const {task,lesson,board}=session
   const {expected}=workspace.wiring
   const index=Number(id.slice(1)),output=id.startsWith('t'),local=expected.locals[id]
   const view=notation(task,expected)
@@ -80,17 +94,19 @@ function terminalDetail(id){
   if(output){
     formula=view.goalLabel(index)
     const source=board.links[id+'.0']
-    connection=source?'已接入「'+labels.get(source)+'」。':'尚未接入。'
+    connection=source?'已接入 '+sourceLink(source):'尚未接入。'
+    if(lesson.presentation.mode!=='match'&&source&&workspace.wiring.links[id+'.0']===source){
+      const term=formulas[source]
+      if(term&&!expected.values[source].msg)connection+='　<code>'+boardFormula(term)+'</code>'
+    }
   }else{
     const name=local?.name??view.proofs.get(id)??givenName(task.given[index],true)
     formula=name+' : '+displayType(local?.type??expected.values[id].type)
     const count=Object.values(board.links).filter(source=>source===id).length
-    connection=(local?'来自「'+labels.get(local.owner)+'」。':'')+(count?'已接到 '+count+' 个端口。':'尚未接出。')
+    connection=(local?'来自 '+sourceLink(local.owner)+'　':'')+(count?'已接到 '+count+' 个端口。':'尚未接出。')
   }
-  const sample=task.workshop||lesson.taskKind==='definition'?caseIndex:0
-  const value=workspace.casesOpen&&readings(lesson,report)[sample]?.current.get(id)
   return '<div class="form-part">'+icon(output?'flag':'wire')+'<code>'+boardFormula(formula,false,id)+'</code></div>'+
-    '<p>'+esc(connection)+'</p>'+(value?'<p>当前案例　'+code(value)+'</p>':'')
+    '<p>'+connection+'</p>'+currentReading(id)
 }
 function partDetail(k){
   const d=component(k,session.task),v=session.report.values[workspace.sel]
@@ -100,14 +116,35 @@ function partDetail(k){
     v.rule==='导出矛盾'?'否定是一种函数。把它所否定的命题的证明作为参数，就得到矛盾 ⊥。这里用的仍是函数应用。':
     v.rule==='应用条件'?'前提成立时，可以使用条件句得到结论。这与函数应用共用一个元件。':
     v.rule==='代入特例'?'把一个具体对象代入已知的全称命题，得到关于它的结论。':d[4]
-  const premises=session.lesson.features.named?d[3].map((role,i)=>{
-    const key=workspace.sel+'.'+i,p=workspace.wiring.expected.ports[key]
+  const id=workspace.sel,{expected,links,states}=workspace.wiring
+  const roles={
+    应用条件:['条件句','前提'],代入特例:['全称命题','代入对象'],导出矛盾:['否定','被否定的命题'],
+    foldL:['空表的结果','递推规则'],earlier:['零对应的结果','递推规则']
+  }[k==='app'?v.rule:k]??d[3]
+  const premises=session.lesson.presentation.mode==='match'?'':roles.map((role,i)=>{
+    const key=id+'.'+i,p=expected.ports[key],source=links[key]
+    const input=formulas[source]??(session.lesson.features.backward?terms?.names[key]:null)
     const formula=p.suggestions?choiceFormula(key):
-      boardFormula((session.lesson.features.backward?p.name+' : ':'')+displayType(p.type),false,key)
-    return '<p>'+esc(role)+' · '+stateLabels[workspace.wiring.states[key]]+' <code>'+formula+'</code></p>'
-  }).join(''):''
-  return '<div class="form-part">'+partArt(d)+ruleFormula(k)+'</div><p>'+boardFormula(reading)+'</p>'+
-    origin(k)+premises+(v&&!v.msg?'<pre>'+boardFormula(displayType(v.type),false,workspace.sel)+'</pre>':'')
+      boardFormula((input?input+' : ':'')+displayType(p.type),false,key)
+    return '<div class="step-input"><div>'+esc(role)+' · '+stateLabels[states[key]]+' '+sourceLink(source)+'</div><code>'+formula+'</code></div>'
+  }).join('')
+  const rule='<div class="form-part">'+partArt(d)+ruleFormula(k)+'</div><p>'+boardFormula(reading)+'</p>'
+  const output=!v.msg&&formulas[id]
+  const proof=session.lesson.taskKind==='proof'&&!output
+  const explanation=proof&&explainStep(session.report,id,formulas)
+  const result=output||explanation?'<div class="step-result"><b>'+(proof?'这一步的结论':'当前输出')+'</b>'+
+    '<code>'+boardFormula((output?output+' : ':'')+displayType(v.type),false,id)+'</code>'+currentReading(id)+'</div>':''
+  if(!result)return rule+origin(k)+premises
+  const hint={
+    recur:'u₀ 是初值。计算 uₙ₊₁ 时，把位置 n 和上一步的结果 uₙ 交给递推规则。',
+    iterate:'u₀ 是初值。每一步都把上一步的结果 uₙ 传给同一个函数。',
+    foldL:'[] 是空表。x 是第一项，s 是剩余的列表，u(s) 是处理剩余列表得到的结果。',
+    earlier:'u(0) 是初值。计算正数 n 对应的结果时，可以使用更小位置上的结果。',
+    constant:'下划线 _ 表示忽略这次传入的值。'
+  }[k]
+  const reason=explanation?'<p>'+explanation.map(piece=>typeof piece==='string'?esc(piece):'<code>'+boardFormula(displayType(piece.math))+'</code>').join('')+'</p>':
+    hint?'<p>'+hint+'</p>':''
+  return result+reason+premises+'<details class="step-rule"><summary>元件规则'+icon('down',17)+'</summary>'+rule+'</details>'+origin(k)
 }
 function detail(){
   const id=workspace.sel,node=session.board.nodes.find(n=>n.id===id)
