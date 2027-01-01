@@ -1,10 +1,11 @@
 import {$,esc,textBtn} from './dom.js'
 import {dialog,primary,actionBar} from './dialogs.js'
+import {progressSummary} from './map.js'
 import {session} from '../course/session.js'
 import {icon} from '../assets/art.js'
 
 // The accessible action name also supplies the hover and hold title.
-export const mapKey=(action,label,glyph)=>'<button type="button" class="world-key" data-do="'+action+
+const mapKey=(action,label,glyph)=>'<button type="button" class="world-key" data-do="'+action+
   '" aria-label="'+label+'">'+icon(glyph,21)+'</button>'
 
 export function mapBar(phone,local){
@@ -14,7 +15,7 @@ export function mapBar(phone,local){
   $('atlas-tools').innerHTML=mapKey('atlas:return',local?'返回关卡':'返回浏览位置','back')+
     '<i class="sep"></i>'+
     (phone?'':mapKey('atlas:minus','缩小','minus')+mapKey('atlas:plus','放大','plus'))+
-    mapKey('atlas:current','定位当前关','flag')+mapKey('atlas:full','查看全部关卡',local?'map':'fit')
+    mapKey('atlas:current','定位当前关','flag')+mapKey('atlas:full','查看全部关卡',local?'map':'fit')+progressSummary()
 }
 
 export function ending(){

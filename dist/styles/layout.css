@@ -213,12 +213,6 @@
  .play-phone .board-zoom,.play-phone .slots-toggle{pointer-events:auto;position:static;min-height:44px}
  .board-zoom{gap:0;padding:0 2px;flex:none}
  .board-zoom button{width:clamp(40px,10.3vw,44px);height:44px}
- #page-jump{color:var(--play-link);background:var(--play-mint)}
- #page-jump[hidden]{display:none}
- #page-jump.up svg{transform:rotate(180deg)}
- @media(max-width:354px){
-   #tools:has(#page-jump:not([hidden])) .slots-toggle span{display:none}
- }
  .board-zoom .sep{margin:0}
  .play-phone .board-corner{min-width:0}
  .slots-toggle{max-width:100%;padding:0 8px;gap:4px}

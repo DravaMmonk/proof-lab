@@ -80,7 +80,7 @@ test('both modes can advance along the entire main path without visiting a side'
     }
     assert.equal(current,-1)
     const progress=routeProgress(state,lessons)
-    assert.deepEqual(progress,{main:{done:189,total:189},side:{done:0,total:330}})
+    assert.deepEqual(progress,{main:{done:138,total:138},side:{done:0,total:222},stars:{done:0,total:43}})
   }
 })
 
@@ -338,5 +338,18 @@ test('a previously solved task that moved later is replayed once the new first t
   submitSolution(state,lessons,i,live,solution(first),'新第一题')
   assert.equal(taskStatus(state,l,1,true),'done')
   assert(state.done.includes(i))
-  assert.deepEqual(routeProgress(state,[l]).side,{done:2,total:2})
+  assert.deepEqual(routeProgress(state,lessons,i,1).side,{done:1,total:1})
+})
+
+test('a multi-task challenge counts once, only after its last task passes',()=>{
+  const state=blank(),i=index('lab-callbacks'),l=lessons[i]
+  assert(l.tasks.length>1&&starred(l))
+  const progress=()=>routeProgress(state,lessons,i,1)
+  for(const task of l.tasks.slice(0,-1))recordTask(state,l,i,task)
+  assert.deepEqual(progress().side,{done:0,total:1})
+  assert.deepEqual(progress().stars,{done:0,total:1})
+  recordTask(state,l,i,l.tasks.at(-1))
+  recordTask(state,l,i,l.tasks.at(-1))
+  assert.deepEqual(progress().side,{done:1,total:1})
+  assert.deepEqual(progress().stars,{done:1,total:1})
 })

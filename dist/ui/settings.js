@@ -6,7 +6,7 @@ import {icon} from '../assets/art.js'
 import {soundSettings,audible} from '../assets/sound.js'
 import {all,esc,btn,textBtn} from './dom.js'
 import {lessons,number,archive,profileId,data,locate,session,persist,save,unlocked,nextOpen,activatePlayer,playerProgress} from '../course/session.js'
-import {levelTitle,routeCounts,art,showDirectory} from './map.js'
+import {progressSummary,levelTitle,routeCounts,art,showDirectory} from './map.js'
 import {render,go} from '../board/board.js'
 import {workspace} from '../board/workspace.js'
 import {dialog,topDialog,close,closeAll,actionBar,primary} from './dialogs.js'
@@ -179,7 +179,7 @@ function confirmProgress(){
 }
 function settings(){
   const audio=soundSettings.read()
-  dialog('设置','<div class="quick-tools">'+(session.lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+textBtn('map','地图','map')+'</div>'+
+  dialog('设置',progressSummary()+'<div class="quick-tools">'+(session.lesson.hints.length?textBtn('hint','提示','hint'):'')+textBtn('book','百科','book')+textBtn('guide','操作指南','guide')+textBtn('map','地图','map')+'</div>'+
     '<h3>难度</h3><div class="play-themes difficulty" role="group" aria-label="难度">'+
     ['normal','hard'].map((id,i)=>textBtn('difficulty:'+id,i?'困难':'普通',i?'lock':'eye','','aria-pressed="'+(data.difficulty===id)+'"')).join('')+
     '</div><h3>主题</h3><div class="play-themes">'+['cartoon','paper','night'].map((id,i)=>

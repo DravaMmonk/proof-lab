@@ -88,7 +88,7 @@ test('introductory topics keep their independent challenges off the main path',(
     for(const l of group){
       if(!mastery(l))continue
       assert(l.optional)
-      assert(!starred(l))
+      assert(starred(l))
       assert.match(levelTags(l),/^(支线|选做)$/)
       seen.add(lessons.indexOf(l))
       for(const t of l.tasks){

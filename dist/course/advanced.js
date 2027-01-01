@@ -65,7 +65,7 @@ export const advancedLevels=new Map(Object.entries({
 export const phaseTitle={learn:'学习',explore:'探索',build:'制作',practice:'练习',revisit:'重访',finale:'终章'}
 export const mastery=level=>level.config?.phase==='master'
 export const advanced=level=>level.config?.phase?undefined:advancedLevels.get(level.id)
-export const starred=level=>!!advanced(level)
+export const starred=level=>mastery(level)||!!advanced(level)
 export function levelTags(level){
   const path=level.optional?(level.config?.applies?'支线':'选做'):'主线'
   if(level.config?.phase)return [phaseTitle[level.config.phase],path].filter(Boolean).join(' · ')

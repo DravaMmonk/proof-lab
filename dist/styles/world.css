@@ -61,3 +61,12 @@
   #atlas .map-preview{transition:filter .14s,opacity .14s}
   @keyframes map-tools-in{from{opacity:0;transform:translateY(-5px)}}
 }
+.course-progress{
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;margin:0 0 14px;
+  font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.course-progress .level-star{color:var(--play-gold);-webkit-text-stroke:1px var(--play-outline)}
+#atlas-tools .course-progress{margin:0 10px 0 4px;padding-left:12px;border-left:var(--thin)}
+@media(max-width:540px){
+  #atlas-tools .course-progress{flex-direction:column;align-items:flex-end;gap:1px;font-size:12px;line-height:18px}
+}

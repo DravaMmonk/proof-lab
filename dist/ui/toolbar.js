@@ -4,18 +4,16 @@ import {session,hardMode,slot,hasTray} from '../course/session.js'
 import {submission} from '../board/submission.js'
 import {workspace} from '../board/workspace.js'
 import {alignTools} from './mission.js'
-import {mapKey} from './world-controls.js'
 import {positionTray} from './tray.js'
 import {lowerPanelsTop,syncScroll} from '../board/layout.js'
 
 function tools(){
   $('tools').innerHTML='<div class="board-corner">'+btn('slots','切换方案',null,'slots-toggle','aria-expanded="false" aria-controls="slot-menu"',icon('slots',18)+'<span>'+esc(slot().name)+'</span>'+icon('down',15))+
     '<div id="slot-menu" role="group" aria-label="我的方案" hidden></div></div>'+
-    '<div class="board-zoom">'+mapKey('map','查看地图','map')+'<i class="sep"></i>'+
+    '<div class="board-zoom">'+
     textBtn('confirm-restart','恢复开局','reset','')+'<i class="sep"></i>'+textBtn('undo','撤销','undo','',session.undo.length?'':'disabled')+
     textBtn('redo','重做','redo','',session.redo.length?'':'disabled')+
-    '<i class="sep"></i>'+btn('arrange','整理接线','arrange','arrange')+
-    (workspace.phone?btn('page-jump','跳到画布下端','down','','id="page-jump" hidden'):'')+'</div>'
+    '<i class="sep"></i>'+btn('arrange','整理接线','arrange','arrange')+'</div>'
   alignTools()
 }
 function alignSelection(){

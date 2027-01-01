@@ -13,7 +13,7 @@ import {workspace,toggleWatch} from '../board/workspace.js'
 import {mission,introduction,preface,book,hint} from './mission.js'
 import {tools,controls} from './toolbar.js'
 import {render,arrange,switchCase,go,edit,history,pick,pickPart,add,remove,stopRun} from '../board/board.js'
-import {overlayHeight,revealFirstRow,revealCard,applyView,jumpPage} from '../board/layout.js'
+import {overlayHeight,revealFirstRow,revealCard,applyView} from '../board/layout.js'
 import {matchingPorts} from '../board/port-state.js'
 import {alternatives,terms,paintTerms,highlightTerms,syncReadings,renderBoard,refresh,labels} from '../board/render.js'
 import {locateNode,submit} from '../board/run.js'
@@ -177,7 +177,6 @@ function action(act,el){
     case 'undo':history(true);break
     case 'redo':history(false);break
     case 'arrange':arrange();break
-    case 'page-jump':jumpPage();break
     case 'add':pickPart(k);break
     case 'notebook':notebook();break
     case 'source':showSource(k);break
