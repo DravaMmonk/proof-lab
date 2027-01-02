@@ -98,8 +98,8 @@ export function partition(tiles,{anchor,pad=0}){
     for(const v of change.end)active.delete(v)
     for(const v of change.start)active.add(v)
   }
-  // The atlas strokes the whole level. Only a focused task needs the
-  // closed contour of its own portion, including the cut at a sibling.
+  // The atlas selects and strokes the whole level. Keep each section's
+  // contour for computing the workbench crossings between tasks.
   for(const t of tiles){
     contour(t)
     if(!anchor)for(const p of t.sections)contour(p)

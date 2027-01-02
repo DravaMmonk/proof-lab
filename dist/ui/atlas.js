@@ -1,9 +1,9 @@
-import {$,esc} from './dom.js'
+import {$} from './dom.js'
 import {close,topDialog} from './dialogs.js'
 import {mapBar} from './world-controls.js'
 import {summary} from './summary.js'
 import {bindMapGestures} from '../board/world-gestures.js'
-import {taskAtPoint,attract,focusTarget,nearestReady,mapScales,forkScale,nextTask,
+import {attract,focusTarget,nearestReady,mapScales,forkScale,nextLevel,
   mapView,travelView,pauseGate,zoomExit} from '../board/world-camera.js'
 
 const centered=(t,z)=>({x:t.x,y:t.y,z})
@@ -14,26 +14,22 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
   const gate=pauseGate(265,pending=>{
     canvas.style.cursor=pending?(middle&&zoomExit(view.z,limits.near)?'zoom-out':'zoom-in'):''
   })
-  let map,current,middle,limits,view,selected,accent,keyTarget,finishTrip,bookmark,blend
-  const center=()=>taskAtPoint(map,view.x,view.y)
+  let map,current,edited,middle,limits,view,hovered,keyTarget,finishTrip,bookmark,blend
+  const center=()=>map.at(view.x,view.y)
 
   function message(text){
+    if(!text&&hint.hidden)return
     hint.textContent=text
     hint.hidden=!text
+    if(!middle)return
+    middle.hint=hint.hidden?null:hint.getBoundingClientRect()
+    refresh()
   }
-  // On a small screen the two boards can be too small to tap comfortably.
-  // Only offer doors that are open on the current boundary.
-  function choices(wires){
-    const buttons=wires.map(w=>w.to).sort((a,b)=>Number(a.tile.optional)-Number(b.tile.optional))
-    hint.innerHTML='<span class="sr-only">新开放</span>'+buttons.map(t=>
-      '<button type="button" data-do="atlas:'+(t.tile.optional?'side':'main')+'"><b>'+
-      (t.tile.optional?'支线':'主线')+' '+esc(t.number)+'</b><span>'+esc(t.title)+'</span></button>').join('')
-    hint.hidden=false
-  }
-  function hover(part){
-    if(!middle||middle.hover===part)return
-    middle.hover=part
-    canvas.classList.toggle('pointing',!!part&&part.status!=='locked')
+  function hover(tile){
+    if(hovered===tile)return
+    hovered=tile
+    if(middle)middle.hover=tile
+    canvas.classList.toggle('pointing',!!tile&&(!middle||tile.status!=='locked'))
     refresh()
   }
   function cancel(){
@@ -55,27 +51,20 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
     return scales
   }
   function project(detail){
-    middle=detail?{html:$('pieces').innerHTML,current}:null
+    middle=detail?{html:$('pieces').innerHTML,current:edited}:null
     mapBar(map.phone,detail)
     limits=bounds()
-    selected=null
-    accent=[]
+    hovered=null
     canvas.classList.remove('pointing')
-    delete panel.dataset.focusTask
+    delete panel.dataset.focusLevel
   }
   function draw(){
     if(middle&&!blend){
-      const part=keyTarget??center()??current
-      if(part!==middle.focus||!panel.dataset.focusTask){
-        middle.focus=part
-        panel.dataset.focusTask=part.number
-        panel.setAttribute('aria-label',part.number+' '+(part.status==='locked'?'尚未解锁':part.title))
-      }
-    }else if(!blend){
-      const part=view.z>=limits.near*.55?center():null
-      if(part!==selected){
-        selected=part
-        accent=part?[...part.entries,...part.exits]:[]
+      const tile=keyTarget??center()??current
+      if(tile!==middle.focus||!panel.dataset.focusLevel){
+        middle.focus=tile
+        panel.dataset.focusLevel=tile.number
+        panel.setAttribute('aria-label',tile.number+' '+(tile.status==='locked'?'尚未解锁':tile.title))
       }
     }
     const grid=23*view.z*2**Math.max(0,Math.ceil(Math.log2(.62/view.z)))
@@ -88,8 +77,11 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
       const k=t*t*(3-2*t)
       canvas.style.opacity=k===1?'':1-k
       light.style.opacity=art.style.opacity=k===0?'':k
-      paint(map,view,accent,k?blend.detail:null,current,k)
-    }else paint(map,view,accent,middle,current)
+      paint(map,view,null,k?blend.detail:null,current,k)
+    }else{
+      const selected=middle?null:hovered??(view.z>=limits.near*.55?center():null)
+      paint(map,view,selected,middle,current)
+    }
   }
 
   // One clock controls the zoom, the detail blend and the unlock signal.
@@ -130,24 +122,32 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
   function setWorld(atlas,part){
     map=atlas
     map.repack()
-    current=part
+    edited=part
+    current=part.tile
   }
   function open(atlas,part,unlocked){
     setWorld(atlas,part)
     panel.hidden=false
     panel.prepend(canvas,light)
     project(true)
-    view=editorView(current)
-    const wires=unlocked&&part.exits.filter(w=>unlocked.includes(w.to))
+    view=editorView(edited)
+    const opened=new Set(unlocked?.map(p=>p.tile))
+    const wires=current.exits.filter(w=>opened.has(w.to))
     travel(centered(current,limits.near),{trip:'open',wires,after(skipped){
       if(!unlocked||skipped)return
-      if(wires.length===2&&unlocked.length===2)return choices(wires)
-      const next=unlocked.map(t=>t.number)
-      if(next.length>3)message('新开放 '+next.length+' 个任务')
+      if(wires.length===2&&opened.size===2){
+        // The two highlighted regions are the choices. Describe the
+        // same bearings to players navigating the map with arrow keys.
+        $('announcement').textContent='新开放，'+wires.map(({to,direction:[x,y]})=>
+          (x?x<0?'向左':'向右':y<0?'向上':'向下')+(to.optional?'支线 ':'主线 ')+to.number+' '+to.title).join('，')
+        return
+      }
+      const next=Array.from(opened,t=>t.number)
+      if(next.length>3)message('新开放 '+next.length+' 个关卡')
       else if(next.length)message('新开放 · '+next.join('、'))
       else{
         const ready=nearestReady(map,current)
-        message(ready?'可继续探索 · '+ready.number:'全部任务已完成')
+        message(ready?'可继续探索 · '+ready.number:'全部关卡已完成')
       }
     }})
   }
@@ -167,18 +167,18 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
     reset()
     $('game').inert=false
     $('board').prepend(canvas,light)
-    middle=map=selected=current=accent=bookmark=null
-    delete panel.dataset.focusTask
+    middle=map=hovered=current=edited=bookmark=null
+    delete panel.dataset.focusLevel
     refresh()
   }
   // A change of orientation replaces all positions. Keep each chosen
-  // task by address, independently of the editor's current board.
+  // level by address, independently of the editor's current board.
   function reframe(atlas,part){
     const target=center(),full=!middle&&view.z<=limits.full+.001
     const scale=view.z/limits.near
     reset()
     setWorld(atlas,part)
-    const locate=p=>map.tiles[p.index].sections[p.step]
+    const locate=p=>map.tiles[p.index]
     if(bookmark)bookmark=locate(bookmark)
     project(!!middle)
     view=full?overview():centered(target?locate(target):current,Math.min(limits.max,limits.near*scale))
@@ -194,10 +194,12 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
     }
     refresh()
   }
-  function enter(part){
-    if(!middle)return changeScale(true,part)
-    if(part.status==='locked')return message(part.number+' 尚未解锁')
-    const changed=part!==current
+  function enter(tile){
+    if(!middle)return changeScale(true,tile)
+    if(tile.status==='locked')return message(tile.number+' 尚未解锁')
+    // A map gesture never changes tasks within the current level.
+    const changed=tile!==current
+    const part=changed?tile.active:edited
     if(changed)prepare(part)
     travel(editorView(part),{trip:'enter',after(skipped){
       hide()
@@ -224,14 +226,14 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
       if(view.z>=limits.near*.85)gate.wait(()=>changeScale(true,center()))
       return
     }
-    const part=focusTarget(map,limits,view)
-    if(part)gate.wait(()=>{
-      if(browsing()&&!topDialog()&&part===focusTarget(map,limits,view))enter(part)
+    const tile=focusTarget(map,limits,view)
+    if(tile)gate.wait(()=>{
+      if(browsing()&&!topDialog()&&tile===focusTarget(map,limits,view))enter(tile)
     })
   }
   function tap(x,y){
-    const part=taskAtPoint(map,view.x+x/view.z,view.y+y/view.z)
-    if(part)enter(part)
+    const tile=map.at(view.x+x/view.z,view.y+y/view.z)
+    if(tile)enter(tile)
   }
   const reset=bindMapGestures(canvas,{
     get browsing(){return browsing()&&!panel.inert},
@@ -244,8 +246,8 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
     },tap,settle,cancel
   })
   canvas.addEventListener('pointermove',e=>{
-    if(!middle||panel.inert||e.pointerType==='touch'||e.buttons)return
-    hover(taskAtPoint(map,view.x+(e.clientX-limits.width/2)/view.z,view.y+(e.clientY-limits.height/2)/view.z))
+    if(!browsing()||panel.inert||e.pointerType==='touch'||e.buttons)return
+    hover(map.at(view.x+(e.clientX-limits.width/2)/view.z,view.y+(e.clientY-limits.height/2)/view.z))
   })
   canvas.addEventListener('pointerleave',()=>hover(null))
 
@@ -254,12 +256,6 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
     if(!browsing()||panel.inert)return
     cancel()
     switch(key){
-      case 'main':
-      case 'side':{
-        const door=current.exits.find(({to})=>to.status==='ready'&&!!to.tile.optional===(key==='side'))
-        if(door&&middle)enter(door.to)
-        break
-      }
       case 'return':
         if(topDialog())close()
         if(middle)enter(current)
@@ -284,10 +280,10 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
     if(topDialog()||e.ctrlKey||e.metaKey||e.altKey)return
     const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]
     const key={Escape:'return',Home:'current','+':'plus','=':'plus','-':'minus',End:'full'}[e.key]
-    const part=keyTarget??center()
+    const tile=keyTarget??center()
     if(delta){
       panel.focus({preventScroll:true})
-      const next=nextTask(map,part??current,...delta)
+      const next=nextLevel(map,tile??current,...delta)
       if(next){
         cancel()
         if(!middle)changeScale(true,next)
@@ -297,7 +293,7 @@ export function mountAtlas({animate,interrupt,paint,prepare,refresh,lockTravel,e
         }
       }
     }else if(key){if(!e.repeat)action(key)}
-    else if(e.key==='Enter'&&!e.repeat&&!e.target.closest('button')&&part){cancel();enter(part)}
+    else if(e.key==='Enter'&&!e.repeat&&!e.target.closest('button')&&tile){cancel();enter(tile)}
     else return
     e.preventDefault()
   }

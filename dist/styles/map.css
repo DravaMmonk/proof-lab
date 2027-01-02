@@ -42,6 +42,10 @@
  .series-nav button{flex-direction:row;min-height:40px;gap:6px;font-size:.89rem}
  .series-nav small{font-size:.78rem}
 }
+@media(max-width:380px){
+ .series-nav button{font-size:12px;gap:3px;padding-inline:1px}
+ .series-nav small{font-size:11px}
+}
 /* A CSS dashed border collapses to two strokes on a small route marker.
    Keep the fill continuous and draw the rounded segments inside it. */
 .route-circle,.badge-outline{fill:none;stroke:currentColor;stroke-linecap:round;pointer-events:none}
@@ -88,6 +92,10 @@
 .maprow.branch:not(:last-child):after{background:repeating-linear-gradient(var(--rule) 0 3px,transparent 3px 6px)}
 .maprow.solved:after{background:var(--play-key-top)}
 .maprow.solved{background:var(--play-mint);color:var(--play-link)}
+.maprow:not(.solved,[aria-disabled],[aria-current]){
+  border-color:var(--play-link);box-shadow:0 2px var(--play-link),inset 0 0 0 1px var(--play-link)
+}
+.maprow:not(.solved,[aria-disabled],[aria-current]) .brief-id{background:var(--play-mint);color:var(--play-link)}
 .maprow[aria-disabled]{color:var(--muted);box-shadow:0 1px var(--play-hair);border-color:var(--play-hair)}
 .maprow:hover{border-color:var(--play-link)}
 .maprow[aria-current]{background:var(--play-gold);color:var(--play-on-gold)}
@@ -109,7 +117,7 @@
  .hero>div{display:block}
  .hero h3{font-size:1.15rem}
  .hero p{font-size:.81rem;margin:3px 0 8px;text-wrap:balance}
- .hero button{width:100%}
+ .hero .btn{width:100%}
  .route-key{justify-content:space-around;gap:4px 8px;margin:12px 0;font-size:.83rem}
  .route-count{gap:9px;font-size:.85rem}
  .chapter{padding:2px 9px}

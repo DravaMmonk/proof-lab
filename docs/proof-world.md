@@ -2,7 +2,9 @@
 
 ## Exploring the map
 
-The atlas places 406 levels in one compact cluster. Each level has a single outline, even when it contains several of the 556 tasks. Start with terms, universes and propositions. At 1-3 the first fork opens a short practice route through 1-4 and the next main lesson on function application at 2-1. Pick an adjacent board or use the two buttons at the bottom. When a single new task opens, Continue takes the player there directly.
+The atlas places 406 levels in one compact cluster. Each level has one outline, label and selection target, even when it contains several of the 556 tasks. Every preview inside that outline leads to the same destination. Returning to the current level preserves the edited task. A different level opens at the first unfinished task or, once completed, at the last visited task.
+
+Start with terms, universes and propositions. At 1-3 the first fork opens a short practice route through 1-4 and the next main lesson on function application at 2-1. Choose a highlighted region directly on the map. Colored entrance markers point ahead. A faint gray chevron without a background marks the way in to the focused level. When a single new task opens, Continue takes the player there directly.
 
 | Action | Desktop | Portrait |
 | --- | --- | --- |
@@ -10,13 +12,16 @@ The atlas places 406 levels in one compact cluster. Each level has a single outl
 | Undo a crossing | Pull back before releasing to cancel. Release an incomplete pan to recenter. | The same gesture works after crossing the scroll limit. Ordinary scrolling keeps its reading position. |
 | Change tasks | Drag along a task connection or use the task buttons. | Drag vertically across a task boundary or tap the task buttons. |
 | Open the neighborhood | Zoom out, press minus or click the map button. | Pinch inward or tap the map button. |
-| Browse the neighborhood | Drag to focus a task. Release to center it, then click or press Enter to play. | Drag with one finger, release to center a task and tap to play. |
+| Browse the neighborhood | Drag to focus a level. Release to center it, then click or press Enter to play. | Drag with one finger, release to center a level and tap to play. |
 | Open the whole map | Zoom out again or select the atlas button. | Pinch inward again or tap the atlas button. |
 | Explore the atlas | Drag, scroll to zoom, or use arrows and plus/minus keys. | Pan with one finger and pinch with two. |
-| Zoom back in | Click a region in the atlas to see its neighborhood. Click an unlocked task or zoom toward it and pause to enter. | Tap a region to focus its neighborhood. Tap a task or spread two fingers and pause to enter. |
+| Zoom back in | Click a region in the atlas to see its neighborhood. Click an unlocked level or zoom toward it and pause to enter. | Tap a region to focus its neighborhood. Tap an unlocked level or spread two fingers and pause to enter. |
+| Read progress | Hover over a check or star counter, or focus it with Tab. | Tap or hold either counter. |
 | Return one view at a time | Press Escape or click the back arrow. | Tap the back arrow. |
 
-A [quiet period](../dist/board/world-camera.js) of 265 ms at the zoom threshold separates the three scales. Reversing the gesture cancels the change. Only the active editor accepts edits. A canceled drag preserves the draft, case, observation list and undo history. In the neighborhood, Home returns to the edited task. The two branches of a fork fit between the toolbar and the choice buttons.
+A [quiet period](../dist/board/world-camera.js) of 265 ms at the zoom threshold separates the three scales. Reversing the gesture cancels the change. Only the active editor accepts edits. A canceled drag preserves the draft, case, observation list and undo history. In the neighborhood, Home centers the current level. At a fork, the camera keeps both adjacent targets within reach and clear of the toolbar.
+
+The full map shows 405 paths, one per direct unlock. Each path passes through the shared boundary and meets the next path at the level center. The destination determines its color. Gray indicates a locked level, gold leads to a playable level and teal marks a completed one. Hover over a level to trace its immediate connections. Playable levels also have a mint background and a solid rim. The progress counters count each completed level and each star once.
 
 ## Laying out a course
 
@@ -24,7 +29,7 @@ The [curriculum](../tools/course/curriculum.mjs) orders the main path and one op
 
 Run `node tools/arrange-world.mjs` after editing the route. The generator builds the main path from its central end, places trails next to their parent, and writes both orientations to [atlas-plan.json](../tools/course/atlas-plan.json). Check the output with `node tools/proof-world.mjs`. After a change to initial boards, run `node tools/measure-world.mjs` with Chromium available and then `node stamp.mjs`. The [layout](../dist/board/world-layout.js) fits the actual card dimensions to those positions. The [workbench](../dist/board/neighborhood.js) uses the same relative bearings. An unopened task can show a silhouette of its starter. It must never expose an old draft or a reference circuit.
 
-Each new level has one immediate parent. Consecutive tasks of one level also share a boundary. A [knot](../dist/board/world-wires.js) sits on a straight segment of that boundary, with clearance on either side. Its arrow and unlock pulse point into the new region. No wire runs from this knot into input or goal cards. A tile can have at most two exits. Nearby unrelated tiles never acquire an entrance just by touching.
+Each new level has one immediate parent. A [knot](../dist/board/world-wires.js) sits on a straight segment of the shared boundary, with clearance on either side. Its arrow and unlock pulse point into the new region. No wire runs from this knot into input or goal cards. A tile can have at most two exits. Nearby unrelated tiles never acquire an entrance just by touching. The workbench also shows crossings between consecutive tasks. These stay inside the level.
 
 ## What a player has learned
 

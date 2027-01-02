@@ -143,7 +143,17 @@ function preview(part,phone,left,top,live){
 // Keep only nearby artwork mounted. A pan moves the parent transform, never
 // the individual faces, and never replays the player's edits on each frame.
 export function neighborViews(){
-  const mounted=new Map()
+  const mounted=new Map(),groups=new Map()
+  function levelGroup(host,tile){
+    if(!groups.has(tile)){
+      const group=document.createElement('div')
+      group.className='map-level'
+      group.dataset.level=tile.number
+      host.append(group)
+      groups.set(tile,group)
+    }
+    return groups.get(tile)
+  }
   return (scene,parts,view,middle)=>{
     const host=$(middle?'map-faces':'neighbors')
     const shown=new Set()
@@ -166,14 +176,23 @@ export function neighborViews(){
         el=preview(part,scene.phone,left,top,part===middle?.current&&middle.html)
         mounted.set(key,el)
       }
-      if(el.parentElement!==host)host.append(el)
-      el.classList.toggle('focused',part===middle?.focus)
-      el.classList.toggle('hovered',part===middle?.hover)
+      const parent=middle?levelGroup(host,part.tile):host
+      if(el.parentElement!==parent)parent.append(el)
       el.style.transform='translate('+left+'px,'+top+'px)'
     }
     for(const [key,el] of mounted)if(!visibleDiagrams.has(key)){
       el.remove()
       mounted.delete(key)
+    }
+    // A task drawing never receives focus on its own in the atlas.
+    for(const [tile,group] of groups){
+      if(!middle||!group.childElementCount){
+        group.remove()
+        groups.delete(tile)
+      }else{
+        group.classList.toggle('focused',tile===middle.focus)
+        group.classList.toggle('hovered',tile===middle.hover)
+      }
     }
     return shown
   }

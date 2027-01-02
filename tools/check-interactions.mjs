@@ -171,8 +171,15 @@ async function onMap(view='local'){
   await page.waitForFunction(mode=>lab.byId('atlas').dataset.view===mode&&
     lab.workspace.map.browsing&&!lab.workspace.map.traveling,view)
   await frames()
-  assert.match(await first('#atlas-tools').textContent(),/^通关 \d+\/406★ 摘星 \d+\/52$/)
-  assert(await page.locator('#atlas-tools button,#tools [data-do="map"]').evaluateAll(keys=>
+  const counts=page.locator('#atlas-tools .progress-count')
+  const values=await counts.allTextContents()
+  assert.equal(values.length,2)
+  assert.match(values[0],/^\d+\/406$/)
+  assert.match(values[1],/^\d+\/52$/)
+  assert.deepEqual(await counts.evaluateAll(keys=>keys.map(el=>el.querySelector('svg path')&&el.getAttribute('aria-label'))),
+    ['通关 '+values[0],'摘星 '+values[1]])
+  assert(await first('#atlas-tools').evaluate(bar=>bar.getBoundingClientRect().right<=innerWidth))
+  assert(await page.locator('#atlas-tools .world-key,#tools [data-do="map"]').evaluateAll(keys=>
     keys.length>=3&&keys.every(key=>key.getAttribute('aria-label')&&key.querySelector('svg')&&
       !key.title&&!key.textContent)))
 }
@@ -207,14 +214,28 @@ async function enterPreview(number){
   const {x,y}=await center('#map-faces [data-task="'+number+'"] .node')
   await page.touchscreen.tap(x,y)
 }
-async function dragMiddle(number){
-  const target=first('#map-faces [data-task="'+number+'"]')
-  const position=()=>target.evaluate(el=>{
-    const cards=Array.from(el.querySelectorAll('.node'),n=>n.getBoundingClientRect())
-    const middle=(a,b)=>(Math.min(...cards.map(c=>c[a]))+Math.max(...cards.map(c=>c[b])))/2
-    return {x:middle('left','right'),y:middle('top','bottom')}
-  })
+async function dragMiddle(number,arrow){
   const {width,height}=page.viewportSize(),touch=width<height&&engine==='chromium'
+  // The visible tasks can have very different sizes. Use the level
+  // reached with one arrow as the reference for drag and snap.
+  const offset=()=>first('#map-faces').evaluate(el=>{
+    const {x,y}=el.getBoundingClientRect()
+    return {x,y}
+  })
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await frames()
+  await page.keyboard.press(arrow)
+  await frames()
+  assert.equal(await first('#atlas').getAttribute('data-focus-level'),number)
+  const reference=await offset()
+  await page.keyboard.press('Home')
+  await frames()
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await frames()
+  const position=async()=>{
+    const {x,y}=await offset()
+    return {x:width/2+x-reference.x,y:height/2+y-reference.y}
+  }
   const from=await position()
   const to={x:width/2+(width>height?22:0),y:height/2+(width<height?22:0)}
   const cdp=touch&&await page.context().newCDPSession(page)
@@ -231,8 +252,11 @@ async function dragMiddle(number){
   await frames()
   const p=await position(),gap=Math.hypot(p.x-width/2,p.y-height/2)
   assert(gap>1&&gap<20,'The held board should be attracted to the center, gap '+gap)
-  assert.equal(await first('#atlas').getAttribute('data-focus-task'),number)
+  assert.equal(await first('#atlas').getAttribute('data-focus-level'),number)
   assert.equal(await page.locator('#map-faces .focused').count(),1)
+  assert.equal(await first('#map-faces .focused').getAttribute('data-level'),number)
+  assert(await page.locator('#map-faces .map-preview').evaluateAll(parts=>
+    parts.every(p=>p.parentElement.dataset.level===p.dataset.task.split('.')[0])))
   if(touch){
     await send('End')
     await cdp.detach()
@@ -267,7 +291,7 @@ async function pinchMaps(){
   await checkAtlasFootprint()
   await page.touchscreen.tap(phone.width/2,phone.height/2)
   await onMap()
-  assert.match(await first('#atlas').getAttribute('data-focus-task'),/^57-7\./)
+  assert.equal(await first('#atlas').getAttribute('data-focus-level'),'57-7')
   await page.touchscreen.tap(phone.width/2,phone.height/2)
   assert.match(await first('#atlas-hint').innerText(),/尚未解锁/)
   assert.equal(await page.locator('#map-faces .node').count(),0)
@@ -347,10 +371,21 @@ async function progression(){
   await onMap()
   assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-3')
   assert.equal(await page.locator('#map-faces :is([id],button,[tabindex],[data-do])').count(),0)
-  const options=page.locator('#atlas-hint button')
-  assert.deepEqual(await options.allTextContents(),['主线 2-1.1函数应用与推理','支线 1-4字母与数值的类型'])
-  assert(await options.evaluateAll(buttons=>buttons.every(b=>b.clientHeight>=44&&b.clientWidth>=100)))
-  await tap('atlas:side')
+  assert(await first('#atlas-hint').isHidden())
+  assert.equal(await page.locator('#atlas button:not(#atlas-tools button)').count(),0)
+  const routes=await first('#announcement').textContent()
+  assert.match(routes,/向左主线 2-1 函数应用与推理/)
+  assert.match(routes,/向上支线 1-4 字母与数值的类型/)
+  assert.equal(await first('#atlas').getAttribute('aria-label'),'1-3 命题与证明')
+  for(const [i,label] of ['通关 3/406','摘星 0/52'].entries()){
+    await page.locator('#atlas-tools .progress-count').nth(i).tap()
+    await visible('.icon-tooltip[role=tooltip]')
+    assert((await first('.icon-tooltip').textContent()).startsWith(label+' · '))
+    assert(await first('.icon-tooltip').evaluate(el=>
+      el.getBoundingClientRect().top>=lab.byId('atlas-tools').getBoundingClientRect().bottom))
+    assert.equal(await first('#atlas').getAttribute('data-focus-level'),'1-3')
+  }
+  await enterPreview('1-4')
   await intro()
   assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-4')
   await tap('close')
@@ -365,14 +400,21 @@ async function progression(){
   await frames()
   await page.evaluate(()=>lab.workspace.map.open())
   await onMap()
+  assert.equal(await page.locator('#map-faces .focused').count(),1)
+  assert.equal(await page.locator('#map-faces .focused .map-preview').count(),2)
+  await enterPreview('1-3.1')
+  await inEditor()
+  assert.deepEqual(await page.evaluate(()=>[lab.session.lesson.number,lab.session.taskIndex]),['1-3',1])
+  await page.evaluate(()=>lab.workspace.map.open())
+  await onMap()
   for(const target of ['1-4','2-1.1'])await visible('#map-faces [data-task="'+target+'"] .node')
-  await dragMiddle('2-1.1')
+  await dragMiddle('2-1','ArrowLeft')
   assert.equal(await page.evaluate(()=>lab.session.lesson.number),'1-3')
   await tap('atlas:full')
   await onMap('world')
   await tap('atlas:return')
   await onMap()
-  assert.equal(await first('#atlas').getAttribute('data-focus-task'),'2-1.1')
+  assert.equal(await first('#atlas').getAttribute('data-focus-level'),'2-1')
   await enterPreview('2-1.1')
   await intro()
   assert.equal(await page.evaluate(()=>lab.session.lesson.number),'2-1')
@@ -789,18 +831,27 @@ async function desktopMap(){
   await visible(panel+' .watch-label')
   const count=await page.locator('#map-faces .map-preview').count()
   assert(count>9&&count<48)
-  assert(await first(panel).evaluate(el=>el.classList.contains('focused')))
+  assert(await first(panel).evaluate(el=>el.closest('.focused')?.dataset.level==='3-1'))
   assert(await page.evaluate(()=>{
     const canvas=lab.byId('proof-map'),ctx=canvas.getContext('2d')
     return [.05,.5,.95].every(x=>[.05,.5,.95].every(y=>
       ctx.getImageData(Math.floor(x*canvas.width),Math.floor(y*canvas.height),1,1).data[3]>0))
   }))
-  await dragMiddle('2-2.2')
+  await first('#atlas-tools .progress-count').hover()
+  await visible('.icon-tooltip[role=tooltip]')
+  assert.match(await first('.icon-tooltip').textContent(),/^通关 \d+\/406 · /)
+  await dragMiddle('2-2','ArrowUp')
   await page.mouse.wheel(0,100)
   await onMap('world')
   await checkAtlasFootprint()
   assert.equal(await page.locator('#map-faces .node').count(),0)
   assert(await first('#atlas-hint').isHidden())
+  await page.mouse.move(512,300)
+  await frames()
+  assert.equal(await first('#proof-map').evaluate(el=>getComputedStyle(el).cursor),'zoom-in')
+  await page.mouse.move(10,590)
+  await frames()
+  assert.equal(await first('#proof-map').evaluate(el=>getComputedStyle(el).cursor),'grab')
   await page.keyboard.press('Escape')
   await onMap()
   await page.keyboard.press('Escape')
@@ -828,17 +879,17 @@ async function desktopMap(){
   }
   await page.mouse.click(512,300)
   await onMap()
-  const focus=await first('#atlas').getAttribute('data-focus-task')
-  assert.match(focus,/^57-7\./)
+  const focus=await first('#atlas').getAttribute('data-focus-level')
+  assert.equal(focus,'57-7')
   await page.setViewportSize(phone)
   await visible('#atlas-layout.play-phone .node')
-  assert.equal(await first('#atlas').getAttribute('data-focus-task'),focus)
+  assert.equal(await first('#atlas').getAttribute('data-focus-level'),focus)
   await page.setViewportSize({width:1024,height:600})
   await visible('#atlas-layout.play-desk .node')
-  assert.equal(await first('#atlas').getAttribute('data-focus-task'),focus)
+  assert.equal(await first('#atlas').getAttribute('data-focus-level'),focus)
   await page.keyboard.press('Home')
   await frames()
-  assert.equal(await first('#atlas').getAttribute('data-focus-task'),'3-1')
+  assert.equal(await first('#atlas').getAttribute('data-focus-level'),'3-1')
   await tap('atlas:return')
   await inEditor()
   assert.deepEqual(await state(),before)

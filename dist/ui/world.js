@@ -124,6 +124,7 @@ export function mountWorld(enter,resizeBoard){
   function scene(){
     if(!map)build()
     current=map.tiles[session.at].sections[session.taskIndex]
+    if(current.tile.status==='done')current.tile.active=current
     if(current.sample!==activeSample()||current.board!==session.board){
       map.update(current,session.board)
       local=null
@@ -314,8 +315,7 @@ export function mountWorld(enter,resizeBoard){
   }
   window.addEventListener('blur',leave)
   document.addEventListener('visibilitychange',visibility)
-  // Keep the branch buttons mounted until their click reaches the atlas.
-  document.addEventListener('pointerdown',e=>{if(!workspace.gesture&&!e.target.closest?.('#atlas-hint button'))leave()},true)
+  document.addEventListener('pointerdown',()=>{if(!workspace.gesture)leave()},true)
   return {get browsing(){return atlas.browsing()},action:atlas.action,keyboard:atlas.keyboard,
     get traveling(){return traveling},
     get canContinue(){return !!knownBeforeWin},proceed,

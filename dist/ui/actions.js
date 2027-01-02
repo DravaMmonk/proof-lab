@@ -24,6 +24,7 @@ import {showVerification} from './verification.js'
 import {showSource,showInputs} from './origins.js'
 import {showDependencies} from './dependencies.js'
 import {locateLevel} from './map.js'
+import {showTooltip} from './tooltip.js'
 import {exportConfig,showCurriculum,showChangelog,showAbout,manageProfiles,editProfile,updateProfile,manageProgress,confirmProgress,settings} from './settings.js'
 import {catalog,drawCatalog,inspectPart} from './tray.js'
 import {toggleReplay,caseDetail} from './case-replay.js'
@@ -51,6 +52,7 @@ function action(act,el){
       else{closeAll();workspace.map.open()}
       break
     case 'atlas':workspace.map.action(k);break
+    case 'progress':showTooltip(el,true);break
     case 'locate':locateLevel(el.closest('dialog'));break
     case 'level':go(i);break
     case 'unwatch':{

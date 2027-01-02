@@ -22,7 +22,7 @@ function tooltipTarget(target){
   if(mark)return mark
   const button=target.closest?.('button[data-do][aria-label]:not([data-piece],[data-choice])')
   if(!button)return
-  if(button.closest('.play-stops,.task-switcher,.watch-label')||!button.innerText.trim())return button
+  if(button.closest('.play-stops,.task-switcher,.watch-label,.course-progress')||!button.innerText.trim())return button
 }
 function hideTooltip(){
   clearTimeout(tipTimer)
@@ -61,7 +61,7 @@ function showCardTypes(card){
   if(inputs)inputs.style.top=top+'px'
   if(output)output.style.top=(stacked?top+(inputs?inputs.offsetHeight+6:0):below)+'px'
 }
-function showTooltip(el){
+function showTooltip(el,transient=false){
   hideTooltip()
   if(!el.isConnected||!el.getClientRects().length)return
   const button=el.closest('button')||el
@@ -69,7 +69,7 @@ function showTooltip(el){
   // The button keeps its accessible name without a second browser tooltip.
   button.removeAttribute('title')
   tipTarget=el
-  const detail=el.dataset.mark||button.dataset.objective
+  const detail=el.dataset.mark||button.dataset.objective||button.getAttribute('aria-description')
   if(el.dataset.typeTip)tooltip.innerHTML=tipFormula(el)
   else tooltip.textContent=detail?name+' · '+detail:name
   tooltip.classList.toggle('type-tip',!!el.dataset.typeTip)
@@ -78,7 +78,10 @@ function showTooltip(el){
   host.append(tooltip)
   const w=tooltip.offsetWidth,h=tooltip.offsetHeight
   tooltip.style.left=clamp(rect.left+(rect.width-w)/2,8,innerWidth-w-8)+'px'
-  tooltip.style.top=clamp(rect.top>=h+20?rect.top-h-12:rect.bottom+12,8,document.body.clientHeight-h-8)+'px'
+  // The space above the map toolbar can be occupied by the phone's notch.
+  const above=!el.closest('#atlas-tools')&&rect.top>=h+20
+  tooltip.style.top=clamp(above?rect.top-h-12:rect.bottom+12,8,document.body.clientHeight-h-8)+'px'
+  if(transient)tipTimer=setTimeout(hideTooltip,2400)
 }
 document.addEventListener('pointerover',e=>{
   if(e.pointerType!=='mouse'||e.buttons||workspace.gesture)return

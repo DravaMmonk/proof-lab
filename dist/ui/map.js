@@ -70,8 +70,14 @@ function fitHeader(){
 }
 function progressSummary(){
   const {main,side,stars}=routeProgress(data,lessons)
-  return '<div class="course-progress"><span>通关 '+(main.done+side.done)+'/'+(main.total+side.total)+'</span>'+
-    '<span>'+star+' 摘星 '+stars.done+'/'+stars.total+'</span></div>'
+  function count(name,description,glyph,done,total){
+    const value=done+'/'+total
+    return '<button type="button" class="progress-count" data-do="progress" aria-label="'+name+' '+value+
+      '" aria-description="'+description+'">'+glyph+value+'</button>'
+  }
+  return '<div class="course-progress">'+
+    count('通关','完成关内所有任务算一关',icon('completed',19,'var(--play-mint)'),main.done+side.done,main.total+side.total)+
+    count('摘星','每完成一个星标关得一颗星',icon('star',19,'var(--play-gold)'),stars.done,stars.total)+'</div>'
 }
 function routeCounts({main,side}){
   return '<span class="route-count"><span aria-label="主线关卡 '+main.done+'/'+main.total+'">'+circle+main.done+'/'+main.total+'</span>'+
@@ -148,7 +154,7 @@ function showDirectory(){
   }).join('')
   const kinds='<div class="route-key task-key">'+Object.entries(taskLabels).map(([kind,label])=>
     '<span class="ready">'+taskSymbol(kind)+label+'</span>').join('')+'</div>'
-  const key='<div class="route-key"><span>'+star+'综合挑战或拓展</span><span>✓ 已通关</span></div>'
+  const key='<div class="route-key"><span>'+star+'综合挑战或拓展</span></div>'
   const d=dialog('关卡目录',hero+kinds+key+series,'atlas',
     actionBar(data.developer?textBtn('unlock','关卡解锁','code','btn dev-control'):'',textBtn('profiles','游玩档案','file')))
   d.querySelector('h2').insertAdjacentHTML('afterend',textBtn('locate','定位 '+number(session.at),'flag','locate'))

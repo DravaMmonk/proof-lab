@@ -10,7 +10,7 @@ export function mapScales(map,width,height,topInset=71){
 }
 
 // A fork can sit beside a very tall level. Keep the centers of the two
-// choices inside the screen and clear of the tool bar and unlock message.
+// choices within reach below the toolbar and above the home indicator.
 export function forkScale(current,{width,height,full,near},topInset=71){
   const exits=current.exits.filter(w=>w.to.status==='ready')
   if(exits.length<2)return near
@@ -18,7 +18,7 @@ export function forkScale(current,{width,height,full,near},topInset=71){
   for(const {to} of exits){
     const dx=Math.abs(to.x-current.x),dy=to.y-current.y
     if(dx)scale=Math.min(scale,(width/2-36)/dx)
-    if(dy)scale=Math.min(scale,(height/2-(dy<0?topInset:78)-34)/Math.abs(dy))
+    if(dy)scale=Math.min(scale,(height/2-(dy<0?topInset:34)-34)/Math.abs(dy))
   }
   // Keep an exceptionally large custom draft from zooming out to the
   // entire atlas. The adjacent threshold is still visible in that case.
@@ -26,13 +26,13 @@ export function forkScale(current,{width,height,full,near},topInset=71){
 }
 
 // A finished branch may unlock nothing. Point to a nearby unfinished
-// task on the map without drawing a relationship or entering it.
+// level on the map without drawing a relationship or entering it.
 export function nearestReady(map,from){
   let best=Infinity,nearest
-  for(const part of map.tasks){
-    if(part.status!=='ready')continue
-    const distance=Math.hypot(part.x-from.x,part.y-from.y)
-    if(distance<best){best=distance;nearest=part}
+  for(const tile of map.tiles){
+    if(tile.status!=='ready')continue
+    const distance=Math.hypot(tile.x-from.x,tile.y-from.y)
+    if(distance<best){best=distance;nearest=tile}
   }
   return nearest
 }
@@ -55,18 +55,17 @@ export function attract(part,view,limits,release=false){
   return {x:x+dx*pull,y:y+dy*pull,z}
 }
 
-// Follow the boards on screen, including separate tasks of one level.
-export function nextTask(map,part,dx,dy){
+export function nextLevel(map,tile,dx,dy){
   // A neighboring board in the direction of a door wins over a closer
   // corner of another (occasionally very long) proof.
   const facing=(w,sign)=>w.direction?.[0]===sign*dx&&w.direction[1]===sign*dy
-  const exit=part.exits.find(w=>facing(w,1))
+  const exit=tile.exits.find(w=>facing(w,1))
   if(exit)return exit.to
-  const entry=part.entries.find(w=>facing(w,-1))
+  const entry=tile.entries.find(w=>facing(w,-1))
   if(entry)return entry.from
   let best=Infinity,next
-  for(const t of map.tasks){
-    const x=(t.x-part.x)/map.w,y=(t.y-part.y)/map.h
+  for(const t of map.tiles){
+    const x=(t.x-tile.x)/map.w,y=(t.y-tile.y)/map.h
     const forward=dx*x+dy*y,side=Math.abs(dx*y-dy*x)
     if(forward<=0||side>forward||forward+side*2>=best)continue
     next=t
@@ -108,19 +107,14 @@ export function mapView(map,limits,base,zoom,dx=0,dy=0,startX=dx,startY=dy){
   return camera
 }
 
-// Multiple tasks share one outline. Split their hit areas halfway
-// across each gap, matching the cutoff used for the locked overlay.
-export function taskAtPoint(map,x,y){
-  return map.at(x,y)?.sections.find(p=>y<p.extent.bottom)
-}
-
-export const taskLabelZoom=.15
-
 export function focusTarget(map,limits,camera){
-  const part=taskAtPoint(map,camera.x,camera.y)
-  if(!part||part.status==='locked'||camera.z<limits.enter)return
-  // A seam is deliberately neutral. The camera must come to rest inside a task.
-  if(Math.abs(part.x-camera.x)<part.w*.43&&Math.abs(part.y-camera.y)<part.h*.43)return part
+  if(camera.z<limits.enter)return
+  const tile=map.at(camera.x,camera.y)
+  if(!tile||tile.status==='locked')return
+  // Keep a small neutral margin at the outer edge only. A long level
+  // can be entered over any of its boards, including the gaps between them.
+  const x=Math.min(tile.w*.07,40),y=Math.min(tile.h*.07,40)
+  if(camera.x>tile.left+x&&camera.x<tile.right-x&&camera.y>tile.top+y&&camera.y<tile.bottom-y)return tile
 }
 
 // Small wheel steps can continue past the editor's minimum zoom. A pinch
